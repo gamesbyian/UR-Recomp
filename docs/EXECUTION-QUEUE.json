@@ -1,6 +1,6 @@
 {
   "schema": "UR-EXECUTION-QUEUE/1",
-  "updated": "2026-11-25",
+  "updated": "2026-11-28",
   "instructions": "Operational anti-stall pivot. Exact GHA Dragster original result run 45293798231 is the immediate fidelity next step: pair and compare actual native guest result/progression rather than another old WIDE07 data collection. Windows QA03 had false-green first-fixture-only results and is capped at one additional decisive attempt before pivot to an independent Windows QA-02/QA-05 gameplay or persistence journey. On each scheduled run attempt meaningful code execution/repair, never a 10-second main-status-only report; when tools fail record exact error and use another available execution route. No fake 0/45 or 0/12. GitHub-hosted Actions default; owner PC allowed for bounded targeted diagnostics without hourly polling.",
   "acceptance": {
     "usa_courses": "0/45 until independent complete original/native USA event qualification",
@@ -10,7 +10,7 @@
     {
       "id": "FIDELITY-DRAGSTER-PAIRED-COMPLETE",
       "stream": "fidelity",
-      "rank": 1,
+      "rank": 2,
       "owner": "UR Fidelity Execution",
       "execution_location": "GitHub Actions hosted source-controlled script_linux experiment, optional bounded owner-PC only if Windows-specific reproduction warranted",
       "experiment_kind": "script_linux",
@@ -18,17 +18,17 @@
       "next_action": "Source-pinned original-USA Dragster run 45293798231 at SHA 102f59a9cad91b8b1851187b8bb4e4786f3ca3cc reached genuine 'race-results' checkpoint with exit 0 using tests/input/race-finish-dragster.script. Read exact artifact and route first. Immediately replay identical source-controlled route against native product with same input and a paired original/native result, clock/state/progression/receipt comparison. Distinguish checkpoint from independently authenticated complete course. If native fails, prove first causal difference, fix native game or wrong input/driver and test failing-before/passing-after. After at most two evidence-only attempts, switch to authentic Zoom Zoo native result-to-Bowl continuation. This task outranks WIDE-07 for now.",
       "completion_condition": "Independently authentic original USA Dragster full race plus scored result, native same guest-raced result and progression/cold save, explicit audio/visual/other acceptance as required; only then may 0/45 change through independent verification.",
       "on_blocker": "Fix first demonstrated source, fixture, or runner defect; do not claim course credit from result checkpoint alone. Choose a different executable original/native player route after two noncausal probes.",
-      "evidence_observation": "November 23 2026 GHA 45293798231 (branch experiments/dragster-original-complete-20261123, SHA 102f59a9cad91b8b1851187b8bb4e4786f3ca3cc) succeeded. Log DRAGSTER_ORIGINAL_RESULT exit=0, checkpoints include 'race-results'; script explicitly marks Dessyreqt-derived provenance unverified and usa_course_credit=0. No native pairing or complete course acceptance yet."
+      "evidence_observation": "November 23 2026 GHA 45293798231 (branch experiments/dragster-original-complete-20261123, SHA 102f59a9cad91b8b1851187b8bb4e4786f3ca3cc) succeeded. Log DRAGSTER_ORIGINAL_RESULT exit=0, checkpoints include 'race-results'; script explicitly marks Dessyreqt-derived provenance unverified and usa_course_credit=0. No native pairing or complete course acceptance yet. Paired run 46157658706 at 5d9c26be28a268c66e1b60fa8452bfe27dce50b2 succeeded: original/native menu 99 -> F6 -> 16, track 0 and race flag 0 at all three checkpoints. Independent route identity and scored outcome remain unproven; prior native run 46053061759 also succeeded. Pivot to Zoo/Bowl."
     },
     {
       "id": "FIDELITY-FIRST-USA",
       "stream": "fidelity",
-      "rank": 2,
+      "rank": 1,
       "owner": "UR Fidelity Execution",
       "execution_location": "GitHub Actions hosted ubuntu via agent-bounded-experiments",
       "experiment_kind": "qa01_rf095_pcm",
       "existing_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/43532930092",
-      "next_action": "After the current source-registered WIDE-07 adjacent-frame comparison, run a full authentic original-USA Zoo race through scored result and subsequent progression, compare native guest clocks/output using RF095 evidence where decisive, then fix the first independently reproduced game-source defect and rerun. Original RF095 PCM sample correlation is not audio parity; don't commission another duplicate correlation experiment. Source event is 0/45 until complete original/native event accepted. Private Zoo artifact preservation is completed 2026-11-23 on owner's PC; do not redundantly re-download. Focus on scored progression and causally justified source changes.",
+      "next_action": "Execute existing qa01_zoo original/native Zoo-to-Bowl continuation; inspect scored result and next course identity, then fix first demonstrated divergence. No retention-only rerun.",
       "completion_condition": "One independently reproduced original USA course from authentic source race through result, progression and cold save, satisfying explicit observed behavior, audio and visual criteria. Audio onset mismatch must be investigated with clock/output-boundary registration, not dismissed as a stack-byte technicality.",
       "on_blocker": "One bounded original/native discriminator if it changes a specific runtime edit. If unable to resolve in two evidence-only sessions, switch to the WIDE-07 concrete mismatch/capture phase or another real course completion instead of maintaining an investigation thread.",
       "evidence_observation": "RF095 original/native source-pinned captured sound from run 43532930092; case artifact 14088083271. Merged PR #3353 offers a hash-bound waveform comparator. High measured correlation is diagnostic, not audio parity. Source original/native startup offset and output stage remain unproven; 0/45. November 23: authenticated gh CLI privately preserved Zoo run 44954472753 artifacts 14727143188/14726528257 as 322 SHA-256-manifested files (49,435,318 bytes) under %LOCALAPPDATA%/UR-Recomp/private-evidence/zoo-20261121-run-44954472753. No public ROM upload; not formal gate."

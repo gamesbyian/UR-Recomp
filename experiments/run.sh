@@ -2,6 +2,9 @@
 set -euo pipefail
 OUT="$UR_EXPERIMENT_OUTPUT_DIR"
 mkdir -p "$OUT/native" "$OUT/user"
+# Hosted experiment sandbox does not export GitHub runner internals.
+RUNNER_TEMP="$(mktemp -d)"
+trap 'rm -rf -- "$RUNNER_TEMP"' EXIT
 ROUTE="$GITHUB_WORKSPACE/tests/input/race-finish-dragster.script"
 ROM="$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc"
 test "$(git hash-object "$ROUTE")" = "c4b013d4154c412e6cb8f3a69ff0312738044b8f"

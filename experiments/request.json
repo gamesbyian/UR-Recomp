@@ -4,5 +4,5 @@
   "question": "Does the exact original Dragster controller route reach the stock results state on current native product in authentic mode?",
   "expected": "Native WRAM and visual dumps plus actual exit and track/menu/race bytes; no qualification or progression claim.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

@@ -10,6 +10,39 @@ ROM="$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc"
 test "$(git hash-object "$ROUTE")" = "c4b013d4154c412e6cb8f3a69ff0312738044b8f"
 sha256sum "$ROUTE" > "$OUT/route.sha256"
 python3 tools/verify_rom.py "$ROM" > "$OUT/rom-identity.txt"
+# Extend the exact verified route without changing any preceding input.
+ROUTE="$RUNNER_TEMP/dragster-progression.script"
+sed '$d' "$GITHUB_WORKSPACE/tests/input/race-finish-dragster.script" > "$ROUTE"
+cat >> "$ROUTE" <<'EOF'
+press a 2
+wait 120
+dump after-result-confirm
+press a 2
+wait 120
+dump after-second-confirm
+press a 2
+wait 120
+dump after-third-confirm
+quit
+EOF
+sha256sum "$ROUTE" > "$OUT/progression-route.sha256"
+mkdir -p "$OUT/dumps"
+if ! pkg-config --exists sdl2; then
+ sudo apt-get -o Acquire::Retries=3 update > "$OUT/apt.log" 2>&1
+ sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends libsdl2-dev >> "$OUT/apt.log" 2>&1
+fi
+git submodule update --init --recursive snesrecomp > "$OUT/submodule.log" 2>&1
+python3 tools/bootstrap_toolchain.py --offline --tool snes9x-libretro --jobs 2 > "$OUT/core-build.log" 2>&1
+cmake -S snesrecomp/tools/snesref -B /tmp/ur-dragster-snesref -DCMAKE_BUILD_TYPE=Release > "$OUT/cmake.log" 2>&1
+cmake --build /tmp/ur-dragster-snesref -j2 >> "$OUT/cmake.log" 2>&1
+CORE="$GITHUB_WORKSPACE/.tools/src/snes9x-libretro/libretro/snes9x_libretro.so"
+EXE=/tmp/ur-dragster-snesref/snesref
+sha256sum "$CORE" "$EXE" >> "$OUT/route.sha256"
+set +e
+SNESREF_HEADLESS=1 SNESREF_FAST=1 SNESREF_WRAM_FILL=0 SNESREF_SCRIPT="$ROUTE" SNESREF_DUMP_DIR="$OUT/dumps" SDL_AUDIODRIVER=dummy timeout --signal=TERM --kill-after=10s 780s "$EXE" "$CORE" "$ROM" > "$OUT/original.log" 2>&1
+original_status=$?
+set -e
+test "$original_status" = 0
 (
 # cmake and Ninja are part of the GitHub-hosted Ubuntu image. Avoid
 # downloading them again on every run; fail clearly if the image contract changes.
@@ -102,4 +135,13 @@ result=dict(original_run=45293798231,native_exit=int(sys.argv[2]),checkpoints=ro
 print(json.dumps(result))
 assert int(sys.argv[2])==0
 assert any(r['tag']=='race-results' and r['menu']==0x99 for r in rows)
+paired=[]
+for tag in ('race-results','after-result-confirm','after-second-confirm','after-third-confirm'):
+ a=(root/'dumps'/f'{tag}.wram.bin').read_bytes()
+ b=(root/'native'/f'{tag}.wram.bin').read_bytes()
+ paired.append(dict(tag=tag,original=[a[i] for i in (0x9f,0xce,0x313,0x9b)],native=[b[i] for i in (0x9f,0xce,0x313,0x9b)],differing_bytes=sum(x!=y for x,y in zip(a,b))))
+(root/'paired-progression.json').write_text(json.dumps(paired,indent=2))
+assert paired[0]['original'][0]==0x99
+assert any(p['original'][0]!=0x99 for p in paired[1:]), 'Original did not leave results'
+assert all(p['original']==p['native'] for p in paired), 'Paired progression state mismatch'
 PY

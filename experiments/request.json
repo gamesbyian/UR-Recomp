@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
+  "question": "Does the merged fourth-process QA02 regression preserve recovered canonical bytes on the current main product source?",
+  "expected": "Packaged Win32 A/B overlap, stale A refusal, cold C and D boot SRAM witnesses and byte-identical four canonical files; retain candidate identity and no automatic gate credit.",
   "owner": "windows",
-  "attempt": 24
+  "attempt": 26
 }

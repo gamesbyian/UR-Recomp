@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does reusable source-bound Dragster result+three acknowledgement regression still pass when independently executed against original USA and native guest using unchanged input?",
-  "expected": "Actual original/native 128KiB WRAM snapshots at four stages; verify narrow selected guest parity and result progression, fail on mismatch, no 0/45 credit.",
+  "question": "Does the corrected single-line caller now run the authentic original/native four-checkpoint Dragster progression comparator and reject mismatches?",
+  "expected": "Original and native 128KiB WRAM results and three confirmation snapshots tested by separate actual guest players; diagnostic-only success if narrow fields match, no 0/45.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

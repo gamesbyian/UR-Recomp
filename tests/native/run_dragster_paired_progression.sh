@@ -126,9 +126,6 @@ set -e
 # The source and native player have completed the SAME real guest input.
 # Reject any failed execution before comparing their independent snapshots.
 test "$status" -eq 0
-python3 "$GITHUB_WORKSPACE/tools/compare_dragster_guest_result.py" \\
-  --original "$OUT/dumps" \\
-  --native "$OUT/native" \\
-  --out "$OUT/paired-progression.json"
+python3 "$GITHUB_WORKSPACE/tools/compare_dragster_guest_result.py" --original "$OUT/dumps" --native "$OUT/native" --out "$OUT/paired-progression.json"
 # This is a narrowly scoped original/native guest-state regression, not full QA01.
 echo 'DRAGSTER_PAIRED_GUEST_RESULT=PASS_DIAGNOSTIC_ONLY'

@@ -8,6 +8,52 @@ with [the executable queue](docs/EXECUTION-QUEUE.json). Read fresh GitHub
 `main`, current Actions/PRs and actual evidence before deciding an action.
 Do not spend a run rediscovering historical blockers or rewriting the board.
 
+## Current executable state: persistent handoff (December 4, 2026)
+
+**Read this before any older dated priority paragraphs.** Workstream checkpoints
+live on *independent, durable GitHub branches*, not in automation-run memory:
+
+- Fidelity: `agent-state/fidelity`, file `docs/agent-state/fidelity.json`.
+- Windows: `agent-state/windows`, file `docs/agent-state/windows.json`.
+
+Read the indicated path at its **own branch ref** through the GitHub connector
+at the **start of every invocation**. The copies on `main` are seed examples
+and may be stale. They are not a substitute for the live per-agent branch.
+Use `python3 tools/agent_execution_checkpoint.py show fidelity` (or
+`windows`) on a checkout of the corresponding branch when a terminal is
+available; `validate` enforces the local contract. The active state file
+takes priority over the historical November 18/25 immediate-task paragraphs
+below, but **never** overrides original-game source truth, release-gate
+definitions, least privilege, exact-source evidence or owner safety rules.
+
+**Stop rebuilding yesterday's knowledge:** Dec 2 Dragster run 46798773223
+already reached original and native results and passed selected post-result
+menu/state pairing; a new agent must NOT claim native replay has never been
+tried. Dec 2 Windows run 46803681812 already passed actual packaged Win32
+play/save/reopen journeys; PR #3380 already merged the fourth cold-process
+regression. These are real **diagnostics**, not accepted 0/45 or 0/12.
+
+**Each scheduled invocation's first substantive action** is to execute the
+checkpoint's `next.first_move` (or inspect the exact changed-source result
+of work already in flight). Then **write the next checkpoint revision back
+to the same agent-state branch** using a GitHub contents update with the
+latest blob SHA, after actual execution/commit or an independently established
+blocker. Update exact `last_confirmed` run URL/head SHA and
+`completed_run_ids`, record whether the proposed behavior was observed,
+increment `revision`, set `no_progress_attempts`, and name the new
+`next.first_move` and falsifiable `pass_condition`. Never clobber a newer
+checkpoint with an older copy; on SHA conflict re-read and reconcile.
+Do not commit source ROMs or nonpublic artifacts. **No need for an hourly
+PR to update state; these branches are the durable workspace.**
+
+A status-only run without executing the checkpoint is a failure to carry out
+the task. It must not be turned into a false success by simply incrementing
+the revision. Once Windows reaches one noncausal attempt on the primary QA03
+task, or Fidelity reaches two on its primary Dragster regression task,
+**switch work IDs** to the respective explicit fallback. Do not retest an
+unchanged already-green revision. Genuine product/game code and stable
+regressions still require normal reviewed PRs and CI on main.
+
 ## Required outcome of every run
 
 Advance **Fidelity** (first fully accepted original-USA course; 0/45) or

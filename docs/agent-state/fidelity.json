@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 2,
+  "revision": 3,
   "status": "running",
   "updated_utc": "2026-12-04",
   "last_confirmed": {
@@ -27,7 +27,8 @@
     46053061759,
     46157658706,
     46754235087,
-    46798773223
+    46798773223,
+    47293941603
   ],
   "next": {
     "work_id": "FIDELITY-DRAGSTER-REGRESSION",
@@ -35,7 +36,7 @@
     "source_sha": "f52186f145d61be4f2b4cd20bb29183a402fcc7c",
     "action": "Integrate the already-dispatched reusable Dragster guest result+three acknowledgements checker, including negative unit regressions; inspect exact-source game experiment and merge if authentic/green; after that prioritize remaining full-course requirements.",
     "pass_condition": "Successful exact GHA 47293941603 with separate original/native captures, actual four-stage comparator PASS and independent test negatives, and merged tested PR #3382. No automatic 0/45.",
-    "first_move": "FIRST inspect existing exact Actions run 47293941603 and PR #3382 HEAD checks (already dispatched). If original/native comparer and full unit suite pass, inspect the actual four WRAM result/ack selected states and merge PR #3382; do not duplicate the running SHA."
+    "first_move": "Inspect GHA run 47294512933 at SHA 9090f51bcefd73f64948646b50779b7d573c1750 and PR #3382 head 1a3702493f541f86ce718002b0a3c246a75c8b41; read actual DRAGSTER_GUEST_RESULT_PAIR and exact PR unit/hygiene checks. If green, merge #3382 and advance full-course criteria; if red, repair first causal failure. Never re-dispatch unchanged request."
   },
   "fallback": {
     "trigger": "Two substantive attempts cannot convert result/menu parity into a reusable regression or qualification discriminator",
@@ -47,10 +48,15 @@
     "kind": "exact_source_game_experiment_and_pr",
     "pr_number": 3382,
     "pr_url": "https://github.com/gamesbyian/UR-Recomp/pull/3382",
-    "pr_head_sha": "6b357540efafcd814c1a56bac22482d3a1f8ce97",
-    "experiment_run_id": 47293941603,
-    "experiment_source_sha": "a98c5718477d997e346273fd3aa8a354484d01aa",
-    "experiment_url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47293941603",
-    "note": "Hosted request validation succeeded; real source-exact original/native script_linux run started, pending measured result and PR unit tests."
+    "pr_head_sha": "1a3702493f541f86ce718002b0a3c246a75c8b41",
+    "experiment_run_id": 47294512933,
+    "experiment_source_sha": "9090f51bcefd73f64948646b50779b7d573c1750",
+    "experiment_url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47294512933",
+    "note": "Attempt 2 after shell argument-forwarding fix, verified unit/hygiene before and additional launcher unit test in latest PR; exact-head checks in flight."
+  },
+  "previous_failed_attempt": {
+    "run_id": 47293941603,
+    "head_sha": "a98c5718477d997e346273fd3aa8a354484d01aa",
+    "reason": "Test-driver shell escaped argument continuation; Python compare CLI received no flags, native/original execution reached comparator. Corrected in PR 3382, regression added."
   }
 }

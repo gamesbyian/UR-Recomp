@@ -8,6 +8,34 @@ general source-controlled experiment execution have both been demonstrated
 against real original/native game data. No existing evidence or source revision
 is silently discarded.
 
+## Durable per-agent execution handoff (December 4, 2026)
+
+The authoritative *next action* now lives in two independent persistent
+state branches, `agent-state/fidelity` and `agent-state/windows`, each
+holding `docs/agent-state/<owner>.json`. Read that file from its own branch
+at the start of every scheduled execution, not the bootstrap copy on
+`main`. Run `python3 tools/agent_execution_checkpoint.py show <owner>`
+on that checkout when available. After executing the next action, write a
+source/run-bound revised state to the same branch; the single-file SHA
+precondition prevents silent overwrite of concurrent handoffs. If a push
+experiment is still running, keep its exact SHA and run ID as the pending
+action and perform independent game work, without duplicating the run.
+
+Precedence: source authenticity and independent release ledger acceptance
+always outrank anything in state; for *which task to do next*, this live
+checkpoint outranks dated queue prose and old automation summaries. Work
+delivery still happens through normal GitHub PR + genuine hosted execution,
+not through state-file revision counts. The state branch is not itself
+a qualification mechanism. Do not create new workers, self-hosted runners,
+or continuous PC polling merely to operate this handoff.
+
+The December 2 evidence already includes authentic original/native Dragster
+result and selected post-result state pairing (run 46798773223), and genuine
+packaged Windows 1P/2P/cold recovery journeys (run 46803681812). The
+checkpoint first moves therefore begin **after those successes**, with a
+reusable Dragster original/native regression and a single causal QA03
+second-fixture attempt respectively. No formal course or gate credit yet.
+
 ## What a worker does
 
 Choose one of two independent outcomes: **first fully accepted USA course**

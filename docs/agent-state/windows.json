@@ -1,0 +1,43 @@
+{
+  "schema": "ur-agent-resume/1",
+  "acceptance": {
+    "usa_courses": 0,
+    "windows_release_gates": 0
+  },
+  "policy": {
+    "default_runner": "GitHub-hosted Actions",
+    "pc": "Owner PC/Remote Desktop Commander is opt-in for a specific bounded native-Windows diagnostic; no persistent runner or private ROM upload",
+    "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
+  },
+  "owner": "windows",
+  "revision": 1,
+  "status": "ready",
+  "updated_utc": "2026-12-04",
+  "last_confirmed": {
+    "kind": "hosted_experiment",
+    "result": "diagnostic_pass",
+    "source_sha": "ac78a16c7de9338857d1ef656c9f7351f71a930e",
+    "run_id": 46803681812,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/46803681812",
+    "source_branch": "experiments/qa02-main-cold-20261201",
+    "observed": "Exact-hosted Windows x64 candidate journey passed real 1P/2P scores/Records, named profiles, source guest boots, cross-process cold recovery and tested fault handling. Merged main PR #3380 retains fourth cold-process byte-stability regression. This is not physical Windows gate signoff."
+  },
+  "completed_run_ids": [
+    46126245094,
+    46803681812
+  ],
+  "next": {
+    "work_id": "WINDOWS-QA03-REAL-SECOND-FIXTURE",
+    "source_branch": "experiments/qa03-guest-second-leg-20261121",
+    "source_sha": "83cbb879129bcc18c36fa444899f7cc41a8489ba",
+    "action": "Inspect stock guest state and host controller ownership at the post-fixture menu on the already-executed QA03 attempt-28 branch, contrasting first fixture vs second. Implement the smallest proven native/product or fixture/input-driver correction; dispatch ONE changed exact-head host experiment that must finish a second actual scored guest race, commit fixture 1 and retain a distinct receipt. The historical 45259968883 green result is diagnostics only, not a second race. If no causal new finding, invoke fallback immediately.",
+    "pass_condition": "Actual second guest fixture result and independently distinguishable committed fixture=1 receipt, not first-commit+second-armed and not a script-green alone; follow with third fixture, standings, Records and cold reopen before claiming complete QA03.",
+    "first_move": "Use exact existing QA03 branch and saved run 45259968883 to inspect first-vs-second input/menu transition; choose one falsifiable source or driver change and execute it. Never rerun QA02 candidate or a generic tooling check as substitute."
+  },
+  "fallback": {
+    "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",
+    "action": "Change work_id to WINDOWS-QA05-CONTROLLER-RETURN. Select an already runnable actual Windows native controller restart/return test, add one missing real source-bound input/guest assertion, execute the precise test, then integrate a demonstrated product/test fix. Do not run the entire unchanged candidate pipeline for status."
+  },
+  "no_progress_attempts": 0,
+  "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/windows branch with exact source SHA, run/PR result and next first_move; do not overwrite newer results with stale prompt text or claim physical QA."
+}

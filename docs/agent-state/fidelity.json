@@ -10,8 +10,8 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 1,
-  "status": "ready",
+  "revision": 2,
+  "status": "running",
   "updated_utc": "2026-12-04",
   "last_confirmed": {
     "kind": "hosted_experiment",
@@ -33,14 +33,24 @@
     "work_id": "FIDELITY-DRAGSTER-REGRESSION",
     "source_branch": "experiments/dragster-native-pair-20261201",
     "source_sha": "f52186f145d61be4f2b4cd20bb29183a402fcc7c",
-    "action": "Inspect the successful branch experiments/run.sh and artifact 46798773223. Preserve its authentic result and three-post-confirmation assertions as a reusable, source-exact regression under tests/native or tools/tests without changing the guest source. Exercise it on current main, validate the paired real original/native result and progression, then submit a focused PR. Do not relaunch the unchanged branch merely to discover whether native Dragster reaches results; it already does.",
-    "pass_condition": "Genuine original/native Dragster result+acknowledgement regression runs on exact proposed source, rejects deliberately invalid paired states, is inspected, and is merged. No 0/45 credit without independent full-course evidence.",
-    "first_move": "Fetch experiments/run.sh from ref f52186f145d61be4f2b4cd20bb29183a402fcc7c; compare it with existing tests/native and tests/input; implement the smallest reusable regression rather than produce a report."
+    "action": "Integrate the already-dispatched reusable Dragster guest result+three acknowledgements checker, including negative unit regressions; inspect exact-source game experiment and merge if authentic/green; after that prioritize remaining full-course requirements.",
+    "pass_condition": "Successful exact GHA 47293941603 with separate original/native captures, actual four-stage comparator PASS and independent test negatives, and merged tested PR #3382. No automatic 0/45.",
+    "first_move": "FIRST inspect existing exact Actions run 47293941603 and PR #3382 HEAD checks (already dispatched). If original/native comparer and full unit suite pass, inspect the actual four WRAM result/ack selected states and merge PR #3382; do not duplicate the running SHA."
   },
   "fallback": {
     "trigger": "Two substantive attempts cannot convert result/menu parity into a reusable regression or qualification discriminator",
     "action": "Change work_id to FIDELITY-ZOO-BOWL. Compare the already retained original Zoo result and subsequent Bowl event against the native route using run 46194822481; isolate the first independently observed guest progression defect, or switch to a different actual playable USA race."
   },
   "no_progress_attempts": 0,
-  "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA."
+  "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
+  "in_flight": {
+    "kind": "exact_source_game_experiment_and_pr",
+    "pr_number": 3382,
+    "pr_url": "https://github.com/gamesbyian/UR-Recomp/pull/3382",
+    "pr_head_sha": "6b357540efafcd814c1a56bac22482d3a1f8ce97",
+    "experiment_run_id": 47293941603,
+    "experiment_source_sha": "a98c5718477d997e346273fd3aa8a354484d01aa",
+    "experiment_url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47293941603",
+    "note": "Hosted request validation succeeded; real source-exact original/native script_linux run started, pending measured result and PR unit tests."
+  }
 }

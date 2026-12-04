@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 3,
-  "status": "running",
+  "revision": 4,
+  "status": "ready",
   "updated_utc": "2026-12-04",
   "last_confirmed": {
     "kind": "hosted_experiment",
     "result": "diagnostic_pass",
-    "source_sha": "f52186f145d61be4f2b4cd20bb29183a402fcc7c",
-    "run_id": 46798773223,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/46798773223",
-    "source_branch": "experiments/dragster-native-pair-20261201",
-    "observed": "Original and native Dragster reached guest results menu 0x99 and left results under identical scripted confirmations; paired selected guest menu/track/race/selection bytes agree at result and successive acknowledgement checkpoints. The script assertions passed; whole-course visual/audio provenance and independent acceptance not established."
+    "source_sha": "9090f51bcefd73f64948646b50779b7d573c1750",
+    "run_id": 47294512933,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47294512933",
+    "source_branch": "experiments/dragster-regression-20261204",
+    "observed": "Genuine source-bound original/native Dragster result and three subsequent stock guest acknowledgements, with result_seen_on_both=true, both_left_results=true and selected_guest_states_match=true. Full Python negative suite and repo hygiene passed; reusable comparator/runner merged in PR #3382 as 8527691285493af35612e2bb83d4aa1e9280355f. Not a full-course visual/audio/clock/score parity or qualified USA course."
   },
   "completed_run_ids": [
     45293798231,
@@ -28,35 +28,32 @@
     46157658706,
     46754235087,
     46798773223,
-    47293941603
+    47293941603,
+    47294512933
   ],
   "next": {
-    "work_id": "FIDELITY-DRAGSTER-REGRESSION",
-    "source_branch": "experiments/dragster-native-pair-20261201",
-    "source_sha": "f52186f145d61be4f2b4cd20bb29183a402fcc7c",
-    "action": "Integrate the already-dispatched reusable Dragster guest result+three acknowledgements checker, including negative unit regressions; inspect exact-source game experiment and merge if authentic/green; after that prioritize remaining full-course requirements.",
-    "pass_condition": "Successful exact GHA 47293941603 with separate original/native captures, actual four-stage comparator PASS and independent test negatives, and merged tested PR #3382. No automatic 0/45.",
-    "first_move": "Inspect GHA run 47294512933 at SHA 9090f51bcefd73f64948646b50779b7d573c1750 and PR #3382 head 1a3702493f541f86ce718002b0a3c246a75c8b41; read actual DRAGSTER_GUEST_RESULT_PAIR and exact PR unit/hygiene checks. If green, merge #3382 and advance full-course criteria; if red, repair first causal failure. Never re-dispatch unchanged request."
+    "work_id": "FIDELITY-DRAGSTER-SCORED-RESULT-PARITY",
+    "source_branch": "main",
+    "source_sha": "8527691285493af35612e2bb83d4aa1e9280355f",
+    "action": "Use merged tests/native/run_dragster_paired_progression.sh and verified run 47294512933. Identify the actual source and native scored Dragster result (time/laps/finish) and source guest/frame clock at the results boundary, beyond the already-proven four menu/track/race fields. Add ONE falsifiable original/native score-clock discriminator or source-correctness regression. If a product defect is demonstrated, patch native game code, test failing-before/passing-after, and merge. Do not re-prove that both leave the results menu.",
+    "first_move": "Read the source-bound run 47294512933 evidence and the current QA01 scoring/timing code to identify the real original/native race-result score and completion frame witness. Then create a focused regression or causal source fix; avoid rerunning unchanged four-stage menu parity.",
+    "pass_condition": "Independent original/native scored result and progression timing/value witness, not just menu state; any real defect fixed with exact-source regression and PR. Full 0/45 course credit still requires separately reviewed complete-event visual/audio/parity criteria."
   },
   "fallback": {
-    "trigger": "Two substantive attempts cannot convert result/menu parity into a reusable regression or qualification discriminator",
-    "action": "Change work_id to FIDELITY-ZOO-BOWL. Compare the already retained original Zoo result and subsequent Bowl event against the native route using run 46194822481; isolate the first independently observed guest progression defect, or switch to a different actual playable USA race."
+    "trigger": "Two new attempts cannot establish a decisive scored result/clock discrepancy or acceptance witness",
+    "action": "Pivot to original Zoo result -> Bowl continuation using already retained source-bound Zoo artifacts and GHA run 46194822481; locate first real native progression mismatch. Do not return to old Dragster menu-only probes."
   },
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
-  "in_flight": {
-    "kind": "exact_source_game_experiment_and_pr",
-    "pr_number": 3382,
-    "pr_url": "https://github.com/gamesbyian/UR-Recomp/pull/3382",
-    "pr_head_sha": "1a3702493f541f86ce718002b0a3c246a75c8b41",
-    "experiment_run_id": 47294512933,
-    "experiment_source_sha": "9090f51bcefd73f64948646b50779b7d573c1750",
-    "experiment_url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47294512933",
-    "note": "Attempt 2 after shell argument-forwarding fix, verified unit/hygiene before and additional launcher unit test in latest PR; exact-head checks in flight."
-  },
   "previous_failed_attempt": {
     "run_id": 47293941603,
     "head_sha": "a98c5718477d997e346273fd3aa8a354484d01aa",
     "reason": "Test-driver shell escaped argument continuation; Python compare CLI received no flags, native/original execution reached comparator. Corrected in PR 3382, regression added."
+  },
+  "last_delivered": {
+    "type": "merged_test_regression",
+    "pr_number": 3382,
+    "commit_sha": "8527691285493af35612e2bb83d4aa1e9280355f",
+    "gameplay_scope": "authentic 4-stage original/native Dragster result and acknowledgement states only"
   }
 }

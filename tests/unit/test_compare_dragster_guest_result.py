@@ -78,6 +78,14 @@ class DragsterGuestPairTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "separate"):
             compare_progression(self.orig, self.orig)
 
+    def test_real_runner_passes_comparator_flags_in_one_shell_command(self):
+        runner = (Path(__file__).resolve().parents[2] /
+                  "tests/native/run_dragster_paired_progression.sh").read_text()
+        call = ('python3 "$GITHUB_WORKSPACE/tools/compare_dragster_guest_result.py" '
+                '--original "$OUT/dumps" --native "$OUT/native" '
+                '--out "$OUT/paired-progression.json"')
+        self.assertIn(call, runner)
+
     def test_nonselected_difference_is_visible_but_not_claimed_as_parity(self):
         self.set_byte(self.native, TAGS[2], 0x1000, 0x55)
         result = compare_progression(self.orig, self.native)

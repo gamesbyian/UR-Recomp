@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "qa01_zoo",
+  "question": "Does the actual pinned native host save.srm written on exit from genuine Zoo gameplay contain the newly earned 25.10-second record and reload it in a separate native process?",
+  "expected": "Retain post-exit host-written 8KiB disk image before cleanup, require clean exit and unearned-to-earned record/checksum transition, prove reload from that file rather than a guest dump, preserve raw SRAM/WRAM and stock route evidence; never change strict candidate or release credit.",
+  "owner": "fidelity",
+  "attempt": 4
 }

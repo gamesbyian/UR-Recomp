@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 16,
+  "revision": 17,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
-    "kind": "native_p2_controller_return_experiment",
+    "kind": "native_p2_controller_return_regression_merged",
     "result": "diagnostic_pass",
-    "source_sha": "66f656a3d430eab1975ab4e532d4e035b6685967",
-    "run_id": 47912195676,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47912195676",
-    "source_branch": "experiments/qa05-p2-controller-return-20261207",
-    "observed": "Exact push head confirmed by Actions query and checkout log. Native Windows job 146952400356 passed QA05_P2_CONTROLLER_RETURN_PASS virtual=1 physical=0. P1=3 remained seated, P2=4 departed, replacement=5 assigned absent_owner_seat, disconnect seat=2 applied=1, 40 frozen ticks; four held frames incoming=c0008000 filtered=guest=c0000000, release then fresh press at GO elapsed=176, frame 1989 incoming=filtered=guest=c0008000, cleanup frame 1993 c0000000; native lifecycle pass at 184 resumed frames. No APU timeout per driver. Clean PR #3388 head 76bda8812b71d9a446b7faf898e38bc79bb0a5d7 retains three tested source files and adds mandatory regression to existing native Windows workflow, excludes experiment-only workflow. Independent CI pending; no product fix or physical credit."
+    "source_sha": "76bda8812b71d9a446b7faf898e38bc79bb0a5d7",
+    "run_id": 47923371627,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47923371627",
+    "source_branch": "qa/qa05-p2-controller-return-regression",
+    "observed": "Independent PR native Windows job 146992121682 checkout log identifies merge of exact PR head 76bda8812b71d9a446b7faf898e38bc79bb0a5d7 into main 5ffa380930163c3ed1c5e45b5a4d8620fb0856a1. All three mandatory markers passed: QA05_P2_NATIVE_MAPPED_LATCH_PASS, QA05_P2_STOCK_COUNTDOWN_PAUSE_RESUME_PASS, QA05_P2_CONTROLLER_RETURN_PASS virtual=1 physical=0. P1=3, departed P2=4, replacement=5; frozen 40 ticks; four held samples c0008000 -> c0000000; fresh Start at GO elapsed=176 frame 1989 -> c0008000, cleanup frame 1993, pass at 184 resumed frames. No APU timeout in driver. Four applicable workflow runs successful, visual baseline skipped; reviewed four patches, no review threads or reviews; expected-head squash PR #3388 merged a6aa8cdb5faaa6d9a81bd3acdd117e4500f398ab. This is regression coverage only. Physical gate credit remains zero."
   },
   "completed_run_ids": [
     46126245094,
@@ -48,16 +48,19 @@
     47891415904,
     47891415894,
     47891415931,
-    47912195676
+    47912195676,
+    47923371558,
+    47923371627,
+    47923371435,
+    47923371501,
+    47923371458
   ],
   "next": {
-    "work_id": "WINDOWS-QA05-CONTROLLER-RETURN",
-    "source_branch": "qa/qa05-p2-controller-return-regression",
-    "source_sha": "76bda8812b71d9a446b7faf898e38bc79bb0a5d7",
-    "pr": 3388,
-    "action": "Qualify and integrate PR #3388 on its independently built normal Windows CI head.",
-    "first_move": "Fetch exact PR head Actions workflows for 76bda8812b71d9a446b7faf898e38bc79bb0a5d7, inspect native Windows job logs for QA05_P2_CONTROLLER_RETURN_PASS and both preceding restart/stock pause markers, fix any demonstrated fault. Review four changed files and review threads, confirm all applicable exact-head checks and expected-head squash merge PR #3388 if qualified.",
-    "pass_condition": "Independent normal Windows workflow proves P1 incumbent, replacement P2, frozen 40 ticks, Resume GO and mapped/guest Start isolation; previous Restart and stock countdown regressions remain passing, required PR checks pass and qualified merge recorded; zero physical gate credit."
+    "work_id": "WINDOWS-QA05-CONTROLLER-ONLY-RESUME",
+    "source_sha": "a6aa8cdb5faaa6d9a81bd3acdd117e4500f398ab",
+    "action": "Close the controller-only recovery gap after P2 hotplug without Escape or a direct lifecycle call; repair a demonstrated failure or integrate a new native regression.",
+    "first_move": "Read tools/baldosa_native_pause_lifecycle.cpp lifecycle_pause_smoke_tick (return mode queues Escape at tick 40), tools/qa05_native_p2_return_probe.py and the actual Modern pause panel controller Confirm/Resume mapping. Branch from current main, add a separate bounded mode using a fresh mapped controller Confirm on the visible Resume row while replacement P2 Start stays held. Release Confirm after Resume and assert mapped and guest action isolation, frozen WRAM, both seats, GO and fresh P2 Start; preserve existing Escape regression. Launch only changed-source native Windows test and inspect exact push head logs.",
+    "pass_condition": "Actual SDL controller-only Resume reaches live guest without Escape or direct session call; pause frozen and seat continuity proven, confirm edge does not leak into resumed guest, held P2 Start suppressed until release and fresh edge reaches only P2 after GO; no APU timeout, existing regressions unweakened; virtual only."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

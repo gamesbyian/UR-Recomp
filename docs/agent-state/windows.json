@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 11,
+  "revision": 12,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
@@ -20,7 +20,7 @@
     "run_id": 47856010998,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47856010998",
     "source_branch": "qa/qa05-native-p2-restart-regression",
-    "observed": "Exact-head native Windows job 146757266231 passed. Candidate suite ran all 12 tests without skips (real ACL denial classification and cleanup retained); two distinct SDL seats, delayed Restart SRAM equal/WRAM rewound, Resume frame 1953, held P2 c0008000 masked to c0000000, release, GO frame 2158, accepted re-press sample 33, QA05_P2_NATIVE_MAPPED_LATCH_PASS virtual=1 physical=0. Four executing PR workflows passed; visual baseline skipped. All five files reviewed, no outstanding reviews/threads, active ruleset linear history; owner-agent review comment 6225334034. PR #3384 squash merged expected head to 2b78585215e3e2d26e2f814bdd1995a10f077f4a. Earlier run 47821663698 admitted pre-GO Start on frames 1960-1963, did not reach GO. It remains unresolved whether stock guest pause/state transition or APU timing causes the stall; no physical/gate credit."
+    "observed": "Exact-head native Windows job 146757266231 passed. Candidate suite ran all 12 tests without skips (real ACL denial classification and cleanup retained); two distinct SDL seats, delayed Restart SRAM equal/WRAM rewound, Resume frame 1953, held P2 c0008000 masked to c0000000, release, GO frame 2158, accepted re-press sample 33, QA05_P2_NATIVE_MAPPED_LATCH_PASS virtual=1 physical=0. Four executing PR workflows passed; visual baseline skipped. All five files reviewed, no outstanding reviews/threads, active ruleset linear history; owner-agent review comment 6225334034. PR #3384 squash merged expected head to 2b78585215e3e2d26e2f814bdd1995a10f077f4a. Earlier run 47821663698 admitted pre-GO Start on frames 1960-1963, did not reach GO. It remains unresolved whether stock guest pause/state transition or APU timing causes the stall; no physical/gate credit. Rechecked recent Actions exact heads; no superseding result at launch. Pinned Baldosa decomp/ram.txt documents stock pause cursor $0EE9, countdown $11BB and GO beep $11C3; generated Race_UpdatePauseMenu at $83F873 checks P2 Start $0337. These source facts do not establish runtime pause. Existing completed qualification remains last_confirmed; queued experiment is tracked in next."
   },
   "completed_run_ids": [
     46126245094,
@@ -46,12 +46,13 @@
   ],
   "next": {
     "work_id": "WINDOWS-QA05-CONTROLLER-RETURN",
-    "source_branch": "main",
-    "source_sha": "2b78585215e3e2d26e2f814bdd1995a10f077f4a",
-    "pr": 3384,
-    "action": "Discriminate the pre-GO P2 Start stall from genuine original stock pause behavior versus restart/APU synchronization failure, using a single bounded changed-source experiment.",
-    "first_move": "Branch from merged #3384 (2b78585215e3e2d26e2f814bdd1995a10f077f4a or newer compatible main). Inspect source-qualified guest pause/state and APU wait symbols plus tools/baldosa_native_pause_lifecycle.cpp. Add an opt-in early re-press variant at resumed elapsed=8 with read-only per-frame stock pause/state and APU wait witnesses around frames 1960-1964; if source confirms an intentional stock pause, issue a real second P2 Start edge after release and require GO. Dispatch only that changed-source native Windows experiment, preserve existing post-GO CI regression unchanged.",
-    "pass_condition": "Exact-head native trace proves whether early Start enters original pause or stalls synchronization, and a source-valid real controller resume or causal repair reaches GO and original route exit with SRAM preservation and mapped latch assertions intact; no gate or physical credit."
+    "source_branch": "experiments/qa05-early-stock-pause-20261207",
+    "source_sha": "c243f6a5160d37664bd1c1c25d6e6cbd88720b0e",
+    "run_id": 47880236587,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47880236587",
+    "action": "Inspect the exact-head early P2 Start experiment and resolve the demonstrated stock pause or synchronization fault.",
+    "first_move": "Fetch run 47880236587 jobs and logs, compare exact push SHA c243f6a5160d37664bd1c1c25d6e6cbd88720b0e against recent Actions runs. Examine UR_QA05_EARLY_STATE cursor/countdown/P2 decoded Start/sound queue, existing APU timeout diagnostics and stock_resume edge; if a deliberate stock pause is demonstrated, retain only qualified evidence or correct the test driver, else fix the first proven native timing or runner fault. Do not repeat an unchanged run.",
+    "pass_condition": "Early Start accepted by actual mapped latch; native cursor trace discriminates pause from synchronization stall; source-qualified controller resume or causal repair reaches GO and original route exit with SRAM/WRAM and all established latch assertions retained. No physical or gate credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

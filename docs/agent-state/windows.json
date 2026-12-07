@@ -10,33 +10,34 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 4,
+  "revision": 5,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
     "kind": "hosted_experiment",
     "result": "causal_difference",
-    "source_sha": "52f5d8bd67465dd10dbc10220340786b47654a8c",
-    "run_id": 47781775918,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47781775918",
+    "source_sha": "e6b6cb0b714a486d0f6153c5d296cc22338800d2",
+    "run_id": 47790458679,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47790458679",
     "source_branch": "experiments/qa05-two-seat-restart-20261207",
-    "observed": "Job 146502208463 verified original ZIP/PE/project revision, loaded keybinds, entered guest race at f1592 and advanced to f1792, but timed out waiting for legacy UR_PAUSE_ACCEPTANCE OPENED and emitted zero legacy Restart samples. Exact retained Baldosa source tools/baldosa_native_pause_lifecycle.cpp uses native Escape, Down, Return with UR_BALDOSA_NATIVE_PAUSE_MENU and preserves pause after Restart; native/product/baldosa_execution_backend.hpp has a two-seat release latch, and tools/baldosa_native_product_execution.cpp does not emit legacy P2 post-Restart samples. Prior driver was targeting a different backend. Changed only the bounded experiment workflow to drive the real native key path and explicitly fail strict P2 gate until native mapped-word evidence exists."
+    "observed": "Job 146531137437 verified retained exact Dec 2 PE and race dump at f1592, but failed before posting Escape: guest had already crossed f2492 while driver resolved window after race marker. All sampled human frames through f3599 remained host_owns=1, so the stock INPUT_FILE route also bypassed actual Modern root ownership handoff. Changed experiment to direct exact retained PE with isolated anonymous profile root, existing native Modern 2P key-smoke root -> stock handoff and downstream source script, no legacy INPUT_FILE, real NMI/GO and live race barriers, and exact visible HWND enumeration by launched PID before race. No P2 latch or physical evidence yet."
   },
   "completed_run_ids": [
     46126245094,
     46803681812,
     47764404459,
     47772742466,
-    47781775918
+    47781775918,
+    47790458679
   ],
   "next": {
     "work_id": "WINDOWS-QA05-CONTROLLER-RETURN",
     "source_branch": "experiments/qa05-two-seat-restart-20261207",
-    "source_sha": "e6b6cb0b714a486d0f6153c5d296cc22338800d2",
-    "run_id": 47790458679,
-    "action": "Resolve actual Baldosa Win32 Pause -> Restart -> explicit Resume while Return remains held; retain diagnostic-only host path evidence, then implement bounded source-native mapped-word witness at the actual two-seat release filter if the native route executes.",
-    "first_move": "Inspect exact-head run 47790458679 job log at e6b6cb0b714a486d0f6153c5d296cc22338800d2. If native route passes, add opt-in source-bound mapped-human P2 pre/post release-latch samples in tools/baldosa_native_product_execution.cpp with genuine held mapped input and release/repress control; build only the changed candidate. If the host route fails, fix the first actual native marker/driver fault; do not retry the legacy audio guard or QA03.",
-    "pass_condition": "Real native Windows race enters, Escape pauses, Down selects Restart, Return activates Restart with pause preserved, explicit Resume advances guest. Non-vacuous P2 mapped input reaching the actual Baldosa latch is suppressed while held and admitted after release/repress; distinguish host-consumed Return from raw mapped Start. No physical or release gate credit without independent review."
+    "source_sha": "fc7dca2de0d927502d7dd75bfb9a246b69199c87",
+    "run_id": 47801199593,
+    "action": "Complete the changed native Modern root-to-2P stock handoff driver experiment with early PID-bound HWND; then add actual mapped P2 release-latch instrumentation only if native Pause/Restart/Resume succeeds.",
+    "first_move": "Inspect exact-head run 47801199593 job 146567429080 (fc7dca2de0d927502d7dd75bfb9a246b69199c87). Check exact HWND readiness, actual root stock_entered players=2 menu=3d, NMI/GO and race marker, Escape/Down/Return/Resume markers. If route passes, instrument tools/baldosa_native_product_execution.cpp pre/post latch with genuine mapped P2 held input and release/repress control, building only changed candidate. If route fails, fix first evidenced driver fault (if marker buffering, use source-bound dump/file or flushed race marker, not longer blind sleeps).",
+    "pass_condition": "Actual 2P native stock handoff and live race; exact PID-bound HWND ready before race; Pause, Restart with pause preserved, explicit Resume while Return held and subsequent guest advance. Strict mapped P2 nonzero incoming Start through actual latch suppressed while held and admitted after release/repress remains required, distinct from host-consumed Return; independent review required for gate credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

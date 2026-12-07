@@ -1328,11 +1328,15 @@ def decode_qa01_crawler_battery_sram(path: Path, course_track: int) -> dict:
 def validate_zoo_cold_record(seed: dict, loaded: dict, expected: int,
                              holder: int) -> bool:
     """Check all three ranks and checksums; a matching hash alone is not proof."""
-    ranks = seed["crawler_record_three_ranks"]
+    ranks = [
+        {"rank": 0, "value_word": expected, "holder_index": holder},
+        {"rank": 1, "value_word": 60000, "holder_index": 16},
+        {"rank": 2, "value_word": 60000, "holder_index": 16},
+    ]
     return bool(
         seed["record_table_checksum_matches_at_sample"]
         and loaded["record_table_checksum_matches_at_sample"]
-        and ranks[0] == {"rank": 0, "value_word": expected, "holder_index": holder}
+        and seed["crawler_record_three_ranks"] == ranks
         and loaded["crawler_record_three_ranks"] == ranks
         and loaded["record_table_checksum_stored"] == seed["record_table_checksum_stored"])
 

@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 15,
+  "revision": 16,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
-    "kind": "native_stock_pause_regression_merged",
+    "kind": "native_p2_controller_return_experiment",
     "result": "diagnostic_pass",
-    "source_sha": "d49685ec34847984b3ef1a6a3629a75797472a6e",
-    "run_id": 47891415931,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47891415931",
-    "source_branch": "qa/qa05-stock-pause-resume-regression",
-    "observed": "Exact PR head independently verified via recent Actions list and native Windows job 146882384782: both QA05_P2_NATIVE_MAPPED_LATCH_PASS and QA05_P2_STOCK_COUNTDOWN_PAUSE_RESUME_PASS, virtual=1 physical=0. At elapsed 9 cursor=1 countdown=0109, at elapsed 16 decoded Start released and countdown unchanged; elapsed 17 cursor=0, elapsed 21 countdown=0108, GO at frame 2170. No APU sync timeout in this run. Four exact-head workflows successful. Reviewed all three changed files, no review threads or blocking review. Expected-head squash merged PR #3387 to main 5ffa380930163c3ed1c5e45b5a4d8620fb0856a1. No product defect repair or physical gate credit; earlier APU timeout remains independently unexplained. Existing lifecycle disconnect smoke detaches pad then directly resumes without reconnecting, proving frozen WRAM but not controller return ownership."
+    "source_sha": "66f656a3d430eab1975ab4e532d4e035b6685967",
+    "run_id": 47912195676,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47912195676",
+    "source_branch": "experiments/qa05-p2-controller-return-20261207",
+    "observed": "Exact push head confirmed by Actions query and checkout log. Native Windows job 146952400356 passed QA05_P2_CONTROLLER_RETURN_PASS virtual=1 physical=0. P1=3 remained seated, P2=4 departed, replacement=5 assigned absent_owner_seat, disconnect seat=2 applied=1, 40 frozen ticks; four held frames incoming=c0008000 filtered=guest=c0000000, release then fresh press at GO elapsed=176, frame 1989 incoming=filtered=guest=c0008000, cleanup frame 1993 c0000000; native lifecycle pass at 184 resumed frames. No APU timeout per driver. Clean PR #3388 head 76bda8812b71d9a446b7faf898e38bc79bb0a5d7 retains three tested source files and adds mandatory regression to existing native Windows workflow, excludes experiment-only workflow. Independent CI pending; no product fix or physical credit."
   },
   "completed_run_ids": [
     46126245094,
@@ -47,17 +47,17 @@
     47891416007,
     47891415904,
     47891415894,
-    47891415931
+    47891415931,
+    47912195676
   ],
   "next": {
     "work_id": "WINDOWS-QA05-CONTROLLER-RETURN",
-    "source_branch": "experiments/qa05-p2-controller-return-20261207",
-    "source_sha": "66f656a3d430eab1975ab4e532d4e035b6685967",
-    "run_id": 47912195676,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47912195676",
-    "action": "Qualify the new native Windows P2 replacement diagnostic and fix the first demonstrated failure.",
-    "first_move": "List recent Actions runs filtering exact head 66f656a3d430eab1975ab4e532d4e035b6685967 and inspect run 47912195676 native Windows job and actual log. The new return variant disconnects actual P2 with incumbent P1, requires frozen WRAM for 40 ticks, attaches a different replacement at tick 20, verifies P2 seat at tick 30, holds Start, queues real SDL Escape Resume, checks mapped and completed guest words, releases then represses after GO. Repair first observed fault or open a clean regression PR without the experiment-only workflow if passed.",
-    "pass_condition": "Native return smoke and independent driver pass marker QA05_P2_CONTROLLER_RETURN_PASS; P1 unchanged, new P2 identity, disconnect seat=2, 40 frozen ticks, actual resumed race reaches GO, held P2 Start suppressed, release and fresh press admitted only to P2, cleanup releases; no physical or acceptance credit."
+    "source_branch": "qa/qa05-p2-controller-return-regression",
+    "source_sha": "76bda8812b71d9a446b7faf898e38bc79bb0a5d7",
+    "pr": 3388,
+    "action": "Qualify and integrate PR #3388 on its independently built normal Windows CI head.",
+    "first_move": "Fetch exact PR head Actions workflows for 76bda8812b71d9a446b7faf898e38bc79bb0a5d7, inspect native Windows job logs for QA05_P2_CONTROLLER_RETURN_PASS and both preceding restart/stock pause markers, fix any demonstrated fault. Review four changed files and review threads, confirm all applicable exact-head checks and expected-head squash merge PR #3388 if qualified.",
+    "pass_condition": "Independent normal Windows workflow proves P1 incumbent, replacement P2, frozen 40 ticks, Resume GO and mapped/guest Start isolation; previous Restart and stock countdown regressions remain passing, required PR checks pass and qualified merge recorded; zero physical gate credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

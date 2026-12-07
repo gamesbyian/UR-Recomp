@@ -29,7 +29,11 @@ class SwitcherWitness(unittest.TestCase):
     def test_frame_and_input(self):
         line="script f=123 dump race-entered ok\n"
         self.assertEqual(frame(line,"race-entered"),123)
-        for log in ("",line+line):
+        ref="script f=1079 dump race-entered fb=256x224 RGB565 sram=8192 ppuw=4\n"
+        self.assertEqual(frame(ref,"race-entered"),1079)
+        self.assertEqual(frame(ref.replace("\n","\r\n"),"race-entered"),1079)
+        for log in ("",line+line,ref+line,ref.replace("8192","0"),
+                    line.replace(" ok"," failed"),line.replace("race-entered","race-entered-other")):
             with self.assertRaises(ValueError): frame(log,"race-entered")
         self.assertTrue(shifted([(10,2,128)],[(12,2,128)],2))
         self.assertFalse(shifted([(10,2,128)],[(12,2,256)],2))

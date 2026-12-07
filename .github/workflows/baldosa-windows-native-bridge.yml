@@ -64,6 +64,7 @@ on:
       - "tests/unit/test_baldosa_native_1p_records_probe.py"
       - "tests/unit/test_baldosa_windows_native_pause_route.py"
       - "tools/baldosa_native_pause_lifecycle.cpp"
+      - "tools/qa05_native_p2_restart_probe.py"
       - "native/product/baldosa_native_options_user_root.hpp"
       - "tools/baldosa_product_pause_spike.py"
       - "tools/baldosa_modern_user_data_spike.py"
@@ -423,6 +424,25 @@ jobs:
             --exe "baldosa/build-ur-win/UniracersSNESRecomp.exe" \
             --source-epoch "$SOURCE_DATE_EPOCH"
           echo "PASS: original linked AMD64 PE COFF/debug timestamps are exact source epoch; no post-link mutation, no release QA credit." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify native P2 Start isolation across Restart and Resume
+        run: |
+          set -euo pipefail
+          python tools/qa05_native_p2_restart_probe.py \
+            "baldosa/build-ur-win/UniracersSNESRecomp.exe" \
+            "reference/roms/retail/Uniracers_USA.sfc" \
+            "baldosa/tests/routes/race_2p_split.txt" \
+            "$RUNNER_TEMP/qa05-native-p2"
+          echo "PASS: native virtual P2 held Start suppressed through Restart and Resume, released, then admitted after GO. No physical or release gate credit." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Retain bounded native P2 Restart evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa05-native-p2-log
+          path: ${{ runner.temp }}/qa05-native-p2/native-game.log
+          if-no-files-found: warn
+          retention-days: 7
 
       # Reuse the exact native Windows PE built above. This is genuine host
       # title/root source and presented SDL evidence, not physical/art approval.

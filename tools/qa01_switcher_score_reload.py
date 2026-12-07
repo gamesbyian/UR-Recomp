@@ -12,6 +12,8 @@ TAGS = ("race-entered", "result-onset", "result-stable",
         "original-follow-08", "original-follow-16", "original-follow-24",
         "original-follow-32", "original-follow-64", "original-follow-72")
 CLOCK = (0xe0f, 0xe13, 0xe17, 0xe1b, 0xe1f)
+# Capture the first observed menu/track disagreement and both nearby boundaries.
+BOUNDARY_TAGS = tuple(f"scene-{f:05d}" for f in (4663,4664,4665,4666,4697,4698,4699,4700,4701))
 
 def require(ok, why):
     if not ok:
@@ -46,7 +48,7 @@ def reload_matches(seed, loaded):
             and seed["ranks"] == loaded["ranks"])
 
 def frame(log, tag):
-    matches = re.findall(r"^script f=(\d+) dump "+re.escape(tag)+r" ok\s*$", log, re.M)
+    matches = re.findall(r"^script f=(\d+) dump "+re.escape(tag)+r"(?: ok| fb=\d+x\d+ \S+ sram=8192 ppuw=\d+)[ \t]*\r?$", log, re.M)
     require(len(matches)==1, "missing or ambiguous executed dump: "+tag)
     return int(matches[0])
 
@@ -102,6 +104,11 @@ def run(args):
         for tag in TAGS[3:]:
             require(rows[tag]["frame"]==rows["result-onset"]["frame"]+int(tag[-2:]),
                     "result-relative clock contradiction")
+        boundary={}
+        for tag in BOUNDARY_TAGS:
+            w=retain(replay/folder/(tag+".wram.bin"),dest/(tag+".wram.bin"))
+            require(frame(log,tag)==origin+int(tag[-5:]), "boundary capture clock mismatch")
+            boundary[tag]={"frame":frame(log,tag),"state":state(w)}
         before=rows["race-entered"]["records"]
         # Use the last valid newly earned snapshot if present, without fabricating a record.
         candidates=[tag for tag in TAGS[2:] if earned(before,rows[tag]["records"])]
@@ -128,7 +135,7 @@ def run(args):
                             "state":active,"frame":frame(coldlog,"race-entered"),
                             "passed":reload_matches(records(initial),loaded)
                             and active["track"]==3 and active["in_race"]==1}
-        sides[side]={"rows":rows,"earned_tag":selected,"reloads":reloads}
+        sides[side]={"rows":rows,"boundary":boundary,"earned_tag":selected,"reloads":reloads}
     a,b=(sides[k] for k in ("original","native"))
     score=lambda side: None if side["earned_tag"] is None else side["rows"][side["earned_tag"]]["records"]["ranks"]
     durations=[side["rows"]["result-onset"]["frame"]-side["rows"]["race-entered"]["frame"] for side in (a,b)]
@@ -136,7 +143,10 @@ def run(args):
             "controller_rows":len(input_rows(replay/"ref.input")), "sides":sides,
             "earned_rank_match":score(a) is not None and score(a)==score(b),
             "strict_relative_result_frame_match":durations[0]==durations[1],
-            "relative_result_frames":durations,"usa_course_credit":0}
+            "relative_result_frames":durations,
+            "same_absolute_result_host_frame":a["rows"]["result-onset"]["frame"]==b["rows"]["result-onset"]["frame"],
+            "all_four_cold_reloads_passed":all(set(side["reloads"])=={"earned","unearned"} and all(r["passed"] for r in side["reloads"].values()) for side in (a,b)),
+            "usa_course_credit":0}
     (args.out/"switcher-score-reload.json").write_text(json.dumps(result,indent=2)+"\n")
 
 if __name__=="__main__":

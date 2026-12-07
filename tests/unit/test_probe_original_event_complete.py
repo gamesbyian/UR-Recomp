@@ -42,6 +42,30 @@ def capture(menu=0xBC, text=None):
 
 
 class CompleteEventProducerTests(unittest.TestCase):
+    def test_zoo_dense_handoff_keeps_exact_canonical_frame_offsets(self):
+        route = target.replay_script(2, 0xBC, [0], False,
+                                     source_followthrough=True, zoo_next_bowl=True)
+        offset = None
+        observed = {}
+        for line in route.splitlines():
+            if line == "dump result-onset":
+                offset = 0
+            elif offset is not None and line.startswith("wait "):
+                offset += int(line.split()[1])
+            elif offset is not None and line.startswith(
+                    ("dump zoo-next-bowl-", "dump zoo-handoff-dense-")):
+                name = line.split()[1]
+                self.assertNotIn(name, observed)
+                self.assertEqual(offset, int(name.rsplit("-", 1)[1]))
+                observed[name] = offset
+        canonical = set(target.ZOO_NEXT_BOWL_OFFSETS)
+        dense = set(range(73, 263)) - canonical
+        self.assertEqual(observed, {
+            **{f"zoo-next-bowl-{n:03d}": n for n in canonical},
+            **{f"zoo-handoff-dense-{n:03d}": n for n in dense},
+        })
+        self.assertEqual(offset, 280)
+
     def test_terminal_result_is_guest_frame_bound_not_menu_alone(self):
         log = ("script f=3190 dump race-entered\n"
                "script f=8353 dump result-onset\n"

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does authentic 2014 stock-entry Switcher Race B earn matching original/native ranked records and independently preserve each across cold guest reload despite strict result timing discrepancy?",
-  "expected": "Fresh exact source original/native route, raw entry/onset/stable/post-result SRAM and WRAM, actual rebased input files, independent three-rank and checksum decoding, earned and unearned cold reload and negative tests; no gate credit.",
+  "question": "Can both independently executed Switcher Race B guests preserve the reported 68.81-second record across cold guest reload, with real Snes9x/native dump receipt parsing and raw terminal transition evidence?",
+  "expected": "Correct both observed dump receipt dialects, reject duplicate/failed/foreign tags, retain raw nine relative boundary captures per engine, 18 score captures, four cold reloads and source receipt. Preserve absolute vs relative timing distinction and zero acceptance credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

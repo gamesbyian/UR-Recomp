@@ -37,6 +37,8 @@ assert re.search(r"UR_BALDOSA_NATIVE_RESTART DELAYED .*paused=1 sram_equal=1 wra
 assert "UR_BALDOSA_NATIVE_PAUSE RESUMED " in data
 assert data.count("UR_QA05_P2_RESTART host_owns=1") == 1
 assert data.count("UR_QA05_P2_SEATED ") == 1
+assert data.count("UR_QA05_P2_GO_BEFORE_REPRESS ") == 1
+assert data.index("UR_QA05_P2_PHASE release") < data.index("UR_QA05_P2_GO_BEFORE_REPRESS ") < data.index("UR_QA05_P2_PHASE repress")
 phase = None
 observed = {k: [] for k in ("held", "release", "repress")}
 samples = []
@@ -50,7 +52,7 @@ for line in data.splitlines():
         continue
     n, frame = map(int, m.group(1, 2))
     incoming, filtered, guest = (int(x, 16) for x in m.group(3, 4, 5))
-    assert (incoming & 0xff000000) == (filtered & 0xff000000) == (guest & 0xff000000)
+    assert (incoming & 0xff000000) == (filtered & 0xff000000) == (guest & 0xff000000) == 0xc0000000
     samples.append(n)
     if phase in observed:
         observed[phase].append(tuple(bool(x & 0x8000) for x in (incoming, filtered, guest)))

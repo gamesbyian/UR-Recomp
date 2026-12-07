@@ -752,6 +752,7 @@ SDL_JoystickID g_qa05_pad_ids[2]{};
 SDL_Joystick* g_qa05_pads[2]{};
 SDL_Joystick* g_qa05_p2 = nullptr;
 unsigned g_qa05_resumed_frames = 0;
+unsigned g_qa05_repress_at = 0;
 
 bool qa05_p2_enabled() {
     const char* opt = std::getenv("UR_BALDOSA_QA05_P2_RESTART_SMOKE");
@@ -792,12 +793,34 @@ void qa05_p2_frame(unsigned frame) {
         std::fflush(stderr);
     }
     if (g_frozen_ticks < 24 || !g_armed || !g_qa05_p2) return;
-    switch (++g_qa05_resumed_frames) {
-    case 4: qa05_p2_set(false, "release"); break;
-    case 8: qa05_p2_set(true, "repress"); break;
-    case 12: qa05_p2_set(false, "cleanup"); break;
-    default: break;
+    // Causal control: hold/release exactly as before, but do not inject
+    // the second Start edge until the source guest's existing route GO
+    // predicate is true. A stalled countdown BEFORE this edge cannot be
+    // caused by the re-press. Keep the original route's until/dumps/quit.
+    const unsigned elapsed = ++g_qa05_resumed_frames;
+    if (elapsed == 4) qa05_p2_set(false, "release");
+    if (elapsed == 1 || elapsed == 4 || elapsed == 60 ||
+        elapsed == 180 || elapsed == 360 || elapsed == 900) {
+        std::fprintf(stderr,
+            "UR_QA05_P2_GUEST elapsed=%u frame=%u race=%02x go=%02x state=%02x%02x repress_at=%u\n",
+            elapsed, frame, static_cast<unsigned>(g_ram[0x0313]),
+            static_cast<unsigned>(g_ram[0x0e1f]),
+            static_cast<unsigned>(g_ram[0x0054]),
+            static_cast<unsigned>(g_ram[0x0053]), g_qa05_repress_at);
+        std::fflush(stderr);
     }
+    if (elapsed >= 8 && !g_qa05_repress_at && g_ram[0x0e1f] != 0) {
+        require(g_ram[0x0313] == 1, "qa05_go_without_live_race");
+        g_qa05_repress_at = elapsed;
+        std::fprintf(stderr, "UR_QA05_P2_GO_BEFORE_REPRESS frame=%u go=%02x\n",
+            frame, static_cast<unsigned>(g_ram[0x0e1f]));
+        std::fflush(stderr);
+        qa05_p2_set(true, "repress");
+    }
+    if (g_qa05_repress_at && elapsed == g_qa05_repress_at + 4)
+        qa05_p2_set(false, "cleanup");
+    if (elapsed == 900)
+        require(g_qa05_repress_at != 0, "qa05_go_stalled_before_p2_repress");
 }
 #endif
 

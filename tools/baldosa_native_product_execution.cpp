@@ -16,6 +16,7 @@ ur::product::BaldosaGuestInputAuthority g_input;
 std::uint16_t g_pending_stock_menu_mask;
 unsigned g_host_owned_samples = 0;
 unsigned g_qa05_post_restart_samples = 0;
+std::uint32_t g_qa05_previous_word = 0;
 bool g_qa05_trace_restart = false;
 bool g_attract_p1_physical_start_held = false;
 bool g_attract_source_demo_observed = false;
@@ -77,11 +78,13 @@ extern "C" std::uint32_t ur_baldosa_product_filter_human_frame_inputs(
     g_pending_stock_menu_mask = 0;
     // Bounded read-only witness at the actual mapped-human filter, BEFORE
     // scripted/debug inputs merge. No synthetic button word or guest write.
-    if (g_qa05_trace_restart && !host_owned && g_qa05_post_restart_samples < 32u) {
+    if (g_qa05_trace_restart && !host_owned && g_qa05_post_restart_samples < 64u &&
+        (g_qa05_post_restart_samples < 32u || word != g_qa05_previous_word)) {
         std::fprintf(stderr,
             "UR_QA05_P2_FILTER sample=%u frame=%u incoming=%08x filtered=%08x guest=%08x host_owns=0\n",
             ++g_qa05_post_restart_samples, frame, static_cast<unsigned>(word),
             static_cast<unsigned>(filtered), static_cast<unsigned>(accepted));
+        g_qa05_previous_word = word;
         std::fflush(stderr);
     }
     // Opt-in real mapped-human-word witness. Modern-owned physical buttons
@@ -138,6 +141,7 @@ extern "C" void ur_baldosa_product_guest_restarted(void) {
     if (was_host_owned && std::getenv("UR_BALDOSA_QA05_P2_RESTART_SMOKE")) {
         g_qa05_trace_restart = true;
         g_qa05_post_restart_samples = 0;
+        g_qa05_previous_word = 0;
         std::fprintf(stderr, "UR_QA05_P2_RESTART host_owns=1\n");
         std::fflush(stderr);
     }

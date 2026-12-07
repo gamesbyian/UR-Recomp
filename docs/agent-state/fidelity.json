@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 8,
+  "revision": 9,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
     "kind": "hosted_experiment",
     "result": "diagnostic_pass",
-    "source_sha": "27ac1b3b9a3a391811822afe63044feed7bbdb29",
-    "run_id": 47776278278,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47776278278",
-    "source_branch": "experiments/dragster-terminal-trace-20261207",
-    "observed": "Both exact-source jobs passed. Independently decoded all 80 raw WRAM/SRAM/frame metadata snapshots per side in artifact 16039874367 against terminal-trace.json, including ranked checksums and earned record 2856/holder 0 after confirmation. Exact requested offsets verified. First sampled semantic divergence menu $009F: 0x84 at terminal+504 original/+505 native (+1); 0x16 at +538 original, native still 0x84 at +540 (native onset not sampled), flag clear +542/+545, result 0x99 +543/+546. Sampled laps and clocks agree, but sparse sampling before +480 cannot exclude earlier transition differences. Full WRAM differences also occur earlier; no causal attribution or runtime fix. Source inspection found existing native WRAM writer trace and original CPU opcode trace infrastructure for later causal follow-up."
+    "source_sha": "c3c920045e6315d70020aa26c873e9369c1bef3a",
+    "run_id": 47795299433,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47795299433",
+    "source_branch": "experiments/dragster-finish-phase-20261207",
+    "observed": "Exact push validate and script_linux succeeded; artifact 16048781538 receipt binds source SHA. Independently decoded 114 raw WRAM/SRAM/frame samples per side (228 total), verified exact requested offsets and checksums against summary. Both lap transitions occur at terminal+140 and +174, final clock digit change at +414 (32.54 running clock, distinct from ranked score). Menu 0x84 starts +504 original/+505 native, 0x16 original +538/native after +540 and by +545. Race clear +542/+545; result 0x99 +543/+546. Both earned record 2856 holder 0 with valid checksum. Raw archive uncompressed 57,403,317 bytes. Additional pre-menu differences include $00C6/$00C8/$00C9 and stack/other bytes; not causal attribution. No runtime fix or course credit."
   },
   "completed_run_ids": [
     45293798231,
@@ -33,21 +33,22 @@
     47760950787,
     47768509078,
     47776278278,
-    47786510790
+    47786510790,
+    47795299433
   ],
   "next": {
-    "work_id": "FIDELITY-DRAGSTER-FINISH-PHASE",
-    "source_branch": "experiments/dragster-finish-phase-20261207",
-    "source_sha": "c3c920045e6315d70020aa26c873e9369c1bef3a",
-    "action": "Repair evidence transport: commit 3ed1d1c44757da7123bf1738d2e94a0117a16329 keeps all new raw WRAM/SRAM/frame metadata and seven late control offsets, omits redundant late raw samples (previous exact run already retains them), emits phase transitions in job logs, and enforces 60 MiB preflight. Request commit c3c920045e6315d70020aa26c873e9369c1bef3a triggered exact push run 47795299433; validate succeeded, script_linux in progress. Reviewed original opcode trace patch and native WRAM writer tooling on main; no writer attribution yet.",
-    "first_move": "Fetch exact push run 47795299433, inspect result and retained artifact, independently decode all new lap/clock windows and late controls. If raw confirms early windows align, use original opcode trace and native WRAM writer infrastructure to identify actual $009F transition writer. If repaired evidence run fails without decisive progress, pivot immediately to Zoo -> Bowl fallback rather than another Dragster retention retry.",
-    "pass_condition": "Raw source-bound exact neutral frame offsets and earned score preserved; new lap and clock transitions independently decoded, earliest menu discrepancy localized. For runtime repair require failing-before/passing-after. No course credit."
+    "work_id": "FIDELITY-DRAGSTER-MENU-WRITER",
+    "source_branch": "experiments/dragster-menu-writer-20261207",
+    "source_sha": "a68cf95dad4ab488a48324d99e7a5200a4347ba8",
+    "action": "Fresh-main experiment script c531772a644bfb852015bf41fae2c435d3ad73f4 runs existing authentic paired progression, samples sparse late controls, applies disposable original opcode trace and native writer window patch, compares traced versus clean WRAM/SRAM controls, retains bounded writer logs. Request commit a68cf95dad4ab488a48324d99e7a5200a4347ba8 triggered exact push run 47805611668; validate in progress when inspected. No qualified merge.",
+    "first_move": "Fetch exact push run 47805611668, inspect both jobs and download retained writer logs and clean control samples. Verify original/native terminal-relative frame anchoring, raw menu values, traced/clean WRAM/SRAM equality and actual opcode/helper scopes for $009F=84 and =16 (including overlapping 16-bit stores). If writer attribution is absent, distinguish logger coverage from missing game writes; if two attempts without causal progress pivot immediately to Zoo -> Bowl.",
+    "pass_condition": "Trace shows actual original executing opcode and native helper candidate associated with raw menu boundary, with nonperturbing control equality and score preservation; distinguish host pre-run vs dump counter. Source-causal runtime fix requires failing-before/passing-after; no gate credit."
   },
   "fallback": {
     "trigger": "Two new attempts cannot establish a decisive scored result/clock discrepancy or acceptance witness",
     "action": "Pivot to original Zoo result -> Bowl continuation using already retained source-bound Zoo artifacts and GHA run 46194822481; locate first real native progression mismatch. Do not return to old Dragster menu-only probes."
   },
-  "no_progress_attempts": 1,
+  "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "previous_failed_attempt": {
     "run_id": 47786510790,

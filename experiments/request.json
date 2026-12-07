@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "qa01_zoo",
   "question": "Where does fresh native Zoo-to-Bowl handoff first diverge before the prior +259 sample, and is its earlier relative entry merely a result-axis artifact?",
-  "expected": "Retain dense +73..262 original/native WRAM/SRAM, verify unchanged canonical input and sample offsets, compare result-relative and same-host axes independently. No automatic credit.",
+  "expected": "Execute dense +73..262 WRAM/SRAM capture with both corrected dense-route tests, verify unchanged controller route and compare both clock axes; no automatic credit.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

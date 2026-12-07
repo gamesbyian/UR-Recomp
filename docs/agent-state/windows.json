@@ -10,36 +10,37 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 2,
+  "revision": 3,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
     "kind": "hosted_experiment",
     "result": "diagnostic_fail",
-    "source_sha": "9e92f074d086cd4d02119a7bcdd446b7174aee4f",
-    "run_id": 47764404459,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47764404459",
+    "source_sha": "3f33b6ee5017351d5bc4941455587f4fac1c35f1",
+    "run_id": 47772742466,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47772742466",
     "source_branch": "experiments/qa05-two-seat-restart-20261207",
-    "observed": "Job 146446111670 failed before execution: no successful first-party main smoke retained windows-native-smoke artifact. No guest input evidence. Dec 2 QA02 evidence remains valid; retained ROM-free candidate artifact 15569121836 confirmed available, exact ZIP and PE hashes from producer job 143196363967. Changed workflow now downloads that pinned candidate, verifies hashes and manifest, and uses its original launcher with trusted local ROM only."
+    "observed": "Job 146472745233 downloaded pinned candidate artifact 15569121836 and passed ZIP SHA, exact member set and PE SHA assertions. Failed at manifest KeyError: source_revision before local ROM provision or guest execution. Exact producer tools/assemble_baldosa_windows_candidate.py uses project_revision. Corrected schema field and added format assertion, keeping all original hash checks. No game behaviour established."
   },
   "completed_run_ids": [
     46126245094,
     46803681812,
-    47764404459
+    47764404459,
+    47772742466
   ],
   "next": {
     "work_id": "WINDOWS-QA05-CONTROLLER-RETURN",
     "source_branch": "experiments/qa05-two-seat-restart-20261207",
-    "source_sha": "3f33b6ee5017351d5bc4941455587f4fac1c35f1",
-    "run_id": 47772742466,
-    "action": "Inspect exact changed-head run 47772742466, fix first proven package, route or input driver fault, and integrate only the independently qualified native Restart witness. No QA03 rerun or full rebuild.",
-    "first_move": "Read job and actual logs for run 47772742466 at exact head 3f33b6ee5017351d5bc4941455587f4fac1c35f1; confirm pinned candidate and two-seat raw/pre/post/final guest words, then repair first demonstrated failure.",
+    "source_sha": "52f5d8bd67465dd10dbc10220340786b47654a8c",
+    "run_id": 47781775918,
+    "action": "Complete the bounded QA05 native two-seat Restart experiment, using retained package and strict P2 input witness. If setup still fails, isolate the actual verified fault rather than repeat unchanged execution; integrate only qualified evidence.",
+    "first_move": "Inspect exact-head job logs for run 47781775918 at 52f5d8bd67465dd10dbc10220340786b47654a8c; verify the candidate schema check and original launcher, then repair the first proven input/route failure; do not restart QA03 or rebuild.",
     "pass_condition": "Source-bound real Windows two-seat Restart completes with non-vacuous P2 mapped Return reaching the input path, Start suppressed specifically at Restart guard, release and guest race resumed; no gate credit until independent reviewed acceptance."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",
     "action": "Change work_id to WINDOWS-QA05-CONTROLLER-RETURN. Select an already runnable actual Windows native controller restart/return test, add one missing real source-bound input/guest assertion, execute the precise test, then integrate a demonstrated product/test fix. Do not run the entire unchanged candidate pipeline for status."
   },
-  "no_progress_attempts": 1,
+  "no_progress_attempts": 2,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/windows branch with exact source SHA, run/PR result and next first_move; do not overwrite newer results with stale prompt text or claim physical QA."
 }

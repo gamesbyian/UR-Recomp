@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 20,
+  "revision": 21,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "result": "diagnostic_fail",
-    "source_sha": "19d5330f44078b0b7abccc33970bc4c9157e2b10",
-    "run_id": 47918546486,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47918546486",
+    "result": "diagnostic_pass",
+    "source_sha": "f8bb058ed5eb9c1e1365174dc8203827d130b2cf",
+    "run_id": 47929124375,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47929124375",
     "source_branch": "experiments/fidelity-switcher-score-reload-20261207",
-    "observed": "Exact push validate succeeded; script_linux 146975231878 failed at verifier line 88: parser accepted native 'dump ... ok' only, rejecting genuine Snes9x 'dump ... fb=256x224 RGB565 sram=8192 ppuw=4'. Independently downloaded artifact 16104229532 and verified ZIP SHA256 1ebf5b4754bfba2ff7ee06e4273ac2e63e6f7899f2f5bff7d0465ff5183c28d0 and exact-source receipt. Actual 576 controller intervals match +2 rebase; independently parsed 36 actual dump receipts with corrected regex and 108 negative controls. Entries 1079/1081, both result host 5783 (4704/4702 relative), stable both 5789. Producer reports same 68.81 seconds and unearned ranks through +32, earned 6881/0 at +64/+72; raw SRAM/WRAM not retained due verifier failure, so independent score/cold reload unproven. 46 reported relative samples each: first menu/track divergence +4664, and same-host paired comparisons show prelude original host 5744 vs native 5745 transition (original at relative 4665 menu 132, native relative 4663 menu 0), reconverge by 5745; no causal runtime repair. Corrected verifier and added raw nine boundary captures per side, tests and four-cold aggregate, without modifying runtime or accepting course."
+    "observed": "Exact push validation and script_linux 147012694437 succeeded. Independently downloaded and hashed artifact 16109847207 (SHA256 8400491ae85525c764f0e78d45863e7d7135e7d5eced518350f4bc09b42d950c), checked canonical ROM identity and source receipt, 22 raw 8KiB SRAMs, 40 raw 128KiB WRAMs, 576 controller intervals shifted +2, five actual log/input/script hash bindings and 36 unique main dump receipts. Both sides unearned ranks 60000/16 x3 checksum 56576 through +32, earned 6881/0,60000/16,60000/16 checksum 3457 at +64/+72. Four cold guest routes (original 1075/native 1077) preserve earned/unearned ranks/checksums and active track 3; actual host disk not tested here. Producer exit 1 because strict relative result timing differs 4704/4702; both absolute result 5783, stable 5789. Raw same-host prelude transition original 5744/native 5745, both restored by 5778; native race flag clears at 5782. First six stock route waits identical (440,503,573,636,741,776), final launch press 836 and active entry 1079/1081 (240/242 waited); source result timing not repaired. Opened PR #3389 from fresh main a6aa8cdb5faaa6d9a81bd3acdd117e4500f398ab with qualified source and unit test blobs, head 1837b6dc067011a172c86626d23421925e068f7f; hygiene 47940613439 passed, unit 47940613222 pending. No course acceptance."
   },
   "completed_run_ids": [
     45293798231,
@@ -48,19 +48,20 @@
     47874083105,
     47897520486,
     47906242888,
-    47918546486
+    47918546486,
+    47929124375
   ],
   "next": {
-    "work_id": "FIDELITY-SWITCHER-SCORE-RELOAD",
-    "action": "Qualify independently executed Switcher Race B scoring and cold guest persistence on the fresh stock-entry source route. Fix actual runtime or test failure if demonstrated; no gate credit for partial fidelity.",
-    "first_move": "Fetch exact push run 47929124375 at f8bb058ed5eb9c1e1365174dc8203827d130b2cf. Inspect script_linux 147012694437 and download retained receipt, raw Switcher score and cold captures, actual input/route logs, and nine boundary WRAMs per engine. Independently verify 6881/0, remaining ranks, checksum, all four cold reloads, and relative versus absolute first prelude boundary. If qualified integrate source/test regression from fresh main, with no acceptance credit; if no causal progress on second attempt pivot per fallback.",
-    "pass_condition": "Exact source receipt, independently executed original and native stock entries, unchanged 2014 input rebased only by observed entry clocks, matching newly earned three-rank values and holder/checksum with genuine cold reload from each own battery image. Strict result timing and other acceptance gates remain separately required; never grant credit for diagnostic success."
+    "work_id": "FIDELITY-SWITCHER-ENTRY-CLOCK",
+    "action": "Resolve the two-frame stock launch discrepancy before attributing result-relative timing to race execution. Qualify the independently proven Switcher scoring regression separately.",
+    "first_move": "Fetch exact push run 47940991357 at f3d8d984f3560b91a1547f6e6a6ef55738d10f64, script_linux 147054314438; download receipt and 34 same-host raw launch captures per engine with route logs. Independently identify first actual track/menu/race/clock divergence and earliest active frame, distinguish startup vs race timing, then target a causally demonstrated runtime repair. Also verify PR #3389 exact-head unit run 47940613222 and hygiene 47940613439; merge only if qualified and unchanged.",
+    "pass_condition": "Canonical original seed and ROM identity, same stock launch route and host capture clock, genuine unique successful dump receipts and actual raw WRAM differences before any archived controller replay. Identify a falsifiable runtime cause or pivot after two no-progress attempts. No full course acceptance from launch or score evidence alone."
   },
   "fallback": {
-    "trigger": "Two substantive Switcher score/clock or reload attempts without causal progress, or bounded source route fails irreparably.",
-    "action": "Pivot to another source-authentic event or a falsifiable independent runtime repair, not a repeated menu, controller, or already-proven disk diagnostic. Preserve complete strict acceptance requirements."
+    "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
+    "action": "Pivot to another source-authentic course/event or independent proven runtime mismatch; do not repeat already-proven score, cold guest, host disk, controller latch or menu witnesses."
   },
-  "no_progress_attempts": 1,
+  "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "previous_failed_attempt": {
     "run_id": 47786510790,
@@ -85,11 +86,19 @@
   },
   "pending_experiment": {
     "kind": "hosted_script_experiment",
-    "source_sha": "f8bb058ed5eb9c1e1365174dc8203827d130b2cf",
-    "source_branch": "experiments/fidelity-switcher-score-reload-20261207",
-    "run_id": 47929124375,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47929124375",
+    "source_sha": "f3d8d984f3560b91a1547f6e6a6ef55738d10f64",
+    "source_branch": "experiments/fidelity-switcher-entry-clock-20261207",
+    "run_id": 47940991357,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47940991357",
     "status": "in_progress",
-    "observed": "Main still 5ffa380930163c3ed1c5e45b5a4d8620fb0856a1 (same base). Verifier fix commit cfe95148e6749631491d14e913b593cbd05c2dda, test commit dd4441dbddbc22361f37bee3ba574a48bcc7619a; request attempt 2 exact push run 47929124375, validate 147012487524 success, script_linux 147012694437 in progress. Real prior log parser checks executed locally; hosted full cold experiment not yet qualified."
+    "observed": "Fresh main a6aa8cdb5faaa6d9a81bd3acdd117e4500f398ab. Added tools/qa01_switcher_entry_clock.py and negative unit tests (commits c7dee422df236957895cff7749e03260340277fb and 24bb88ecd6bf47579c1742a994b0fdfe19190f06), bounded same-host stock launch offsets 0..250 without archived race inputs. Request exact push validate 147054148295 succeeded, script_linux 147054314438 running."
+  },
+  "pending_pr": {
+    "pr_number": 3389,
+    "head_sha": "1837b6dc067011a172c86626d23421925e068f7f",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3389",
+    "status": "qualification_pending",
+    "unit_run_id": 47940613222,
+    "hygiene_run_id": 47940613439
   }
 }

@@ -78,7 +78,9 @@ class ZooNextBowlTests(unittest.TestCase):
         extended = m.replay_script(2, 0xBC, frames, False, source_followthrough=True,
                                    zoo_next_bowl=True)
         self.assertTrue(extended.endswith("dump zoo-next-bowl-280\nquit\n"))
-        self.assertIn("dump original-follow-72\nwait 187\ndump zoo-next-bowl-259", extended)
+        self.assertIn("dump original-follow-72\nwait 1\ndump zoo-handoff-dense-073", extended)
+        self.assertIn("dump zoo-handoff-dense-258\nwait 1\ndump zoo-next-bowl-259", extended)
+        self.assertIn("dump zoo-handoff-dense-262\nwait 1\ndump zoo-next-bowl-263", extended)
         self.assertEqual([x for x in basic.splitlines() if x.startswith("press ")],
                          [x for x in extended.splitlines() if x.startswith("press ")])
         self.assertNotIn("poke ", extended)

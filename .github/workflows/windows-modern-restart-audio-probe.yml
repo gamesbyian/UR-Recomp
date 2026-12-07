@@ -67,7 +67,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc" "$PACKAGE/Uniracers_USA.sfc"
           echo "QA05_SOURCE_PACKAGE_VERIFIED run_id=46803681812 source_sha=ac78a16c7de9338857d1ef656c9f7351f71a930e"
 
-      - name: Diagnose actual Baldosa two-seat Pause Restart Resume with Win32 Return
+      - name: Diagnose actual Baldosa two-seat Pause Restart Resume after native stock handoff
         run: |
           set -euo pipefail
           PACKAGE="$RUNNER_TEMP/audio-restart-package/UR-Recomp-Baldosa-Windows-x64"
@@ -78,14 +78,29 @@ jobs:
           printf 'UR-HOST-STATE/6\nprofile=\npause_on_focus_loss=0\nvibration_enabled=1\n' > "$ROOT/host-state-v1.txt"
           printf 'seen-v1\n' > "$ROOT/qa05-onboarding.seen"
           printf '[player1]\nstart = None\n[player2]\nstart = Return\n' > "$ROOT/keybinds.ini"
-          printf 'until 0313 == 01 2500\nwait 60\ndump race-entered\nwait 900\ndump native-restart-resumed\nwait 3600\n' > "$SCRIPT"
-          export INPUT_FILE="$(cygpath -w "$GITHUB_WORKSPACE/tests/input/two-player-first-race.input")"
+          export SCRIPT_WIN="$(cygpath -w "$SCRIPT")"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from tools.baldosa_windows_native_pause_route import native_modern_race_entry_script
+          source = native_modern_race_entry_script(2)
+          assert source.startswith("turbo on\n") and source.endswith("dump go\nquit\n")
+          source = source.removeprefix("turbo on\n").removesuffix("quit\n")
+          Path(os.environ["SCRIPT_WIN"]).write_text(
+              source + "until 0313 == 01 2500\nwait 60\ndump race-entered\nwait 900\ndump native-restart-resumed\nwait 3600\n",
+              encoding="ascii")
+          PY
+          unset INPUT_FILE
+          export SNESRECOMP_USER_DATA_DIR="$(cygpath -w "$ROOT")"
+          export UR_EXECUTION_MODE=modern UR_BALDOSA_MODERN_ROOT=1 UR_BALDOSA_MODERN_INPUT=1
+          export UR_BALDOSA_MODERN_ROOT_KEY_SMOKE=2 UR_BALDOSA_MODERN_PROFILE_SELECT=0
           export UR_RECOMP_USER_DATA_ROOT="$(cygpath -w "$ROOT")"
           export UR_ONBOARDING_STATE_PATH="$(cygpath -w "$ROOT/qa05-onboarding.seen")"
-          export SDL_VIDEODRIVER=windows SDL_AUDIO_DRIVER=dummy
+          export SDL_VIDEODRIVER=windows SDL_AUDIODRIVER=dummy
           export UR_BALDOSA_MODERN_INPUT_DIAGNOSTICS=1
           export UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS=1
-          export LAUNCHER_WIN="$(cygpath -w "$PACKAGE/run-baldosa-modern.cmd")"
+          export EXE_WIN="$(cygpath -w "$PACKAGE/UniracersSNESRecomp.exe")"
+          export ROM_WIN="$(cygpath -w "$PACKAGE/Uniracers_USA.sfc")"
           export SCRIPT_WIN="$(cygpath -w "$SCRIPT")"
           export LOG_WIN="$(cygpath -w "$LOG")"
           echo "QA05_DRIVER_HEAD=$GITHUB_SHA"
@@ -94,13 +109,45 @@ jobs:
           import ctypes, os, re, subprocess, time
           from ctypes import wintypes
           from pathlib import Path
-          from tools.capture_modern_resume_audio import _find_game_window
+          from tools.baldosa_windows_native_pause_route import verify_native_modern_root_log
           from tools.capture_modern_paused_audio import _stop_entire_tree
-          launcher, script, log = (Path(os.environ[k]) for k in ("LAUNCHER_WIN", "SCRIPT_WIN", "LOG_WIN"))
-          quote = lambda p: str(p).replace("'", "''")
+          exe, rom, script, log = (Path(os.environ[k]) for k in ("EXE_WIN", "ROM_WIN", "SCRIPT_WIN", "LOG_WIN"))
+          root = Path(os.environ["SNESRECOMP_USER_DATA_DIR"])
+          config = root / "config.ini"
+          config.write_text("[Sound]\nEnableAudio = 0\n", encoding="ascii")
           user32 = ctypes.WinDLL("user32", use_last_error=True)
           user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
           user32.PostMessageW.restype = wintypes.BOOL
+          # Resolve the exact launched PE's HWND before the race; no PowerShell
+          # CIM traversal in the time-critical race window.
+          enum_cb = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+          user32.EnumWindows.argtypes = [enum_cb, wintypes.LPARAM]
+          user32.EnumWindows.restype = wintypes.BOOL
+          user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+          user32.GetWindowThreadProcessId.restype = wintypes.DWORD
+          user32.IsWindowVisible.argtypes = [wintypes.HWND]
+          user32.IsWindowVisible.restype = wintypes.BOOL
+          user32.GetWindowTextLengthW.argtypes = [wintypes.HWND]
+          user32.GetWindowTextLengthW.restype = ctypes.c_int
+          def early_window(proc):
+              deadline = time.monotonic() + 20
+              while time.monotonic() < deadline:
+                  candidates = []
+                  @enum_cb
+                  def visit(hwnd, _):
+                      pid = wintypes.DWORD()
+                      user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+                      if pid.value == proc.pid and user32.IsWindowVisible(hwnd) and user32.GetWindowTextLengthW(hwnd) > 0:
+                          candidates.append(hwnd)
+                      return True
+                  user32.EnumWindows(visit, 0)
+                  if len(candidates) == 1:
+                      print("QA05_EXACT_HWND_READY_BEFORE_RACE", flush=True)
+                      return candidates[0]
+                  if len(candidates) > 1 or proc.poll() is not None:
+                      raise RuntimeError("ambiguous exact PE window or early exit")
+                  time.sleep(.05)
+              raise RuntimeError("no visible titled window for exact PE PID within 20s")
           def edge(hwnd, vk, scan, down, extended=False):
               word = 1 | (scan << 16) | ((1 << 24) if extended else 0)
               if not down:
@@ -127,12 +174,15 @@ jobs:
           race = r"^script f=\d+ dump race-entered ok\s*$"
           resumed = r"^script f=\d+ dump native-restart-resumed ok\s*$"
           with log.open("wb") as sink:
-              proc = subprocess.Popen(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
-                  f"& '{quote(launcher)}' --script '{quote(script)}'; exit $LASTEXITCODE"],
+              proc = subprocess.Popen([str(exe), "--no-launcher", "--config", str(config),
+                  "--script", str(script), str(rom)], cwd=root,
                   stdout=sink, stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
               try:
-                  race_at = await_marker(proc, race, 75)
-                  hwnd = _find_game_window(proc.pid)
+                  hwnd = early_window(proc)
+                  handoff = await_marker(proc, r"^UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d\s*$", 45)
+                  verify_native_modern_root_log(read(), 2)
+                  race_at = await_marker(proc, race, 75, handoff)
+                  print("QA05_LIVE_RACE_MARKER_OBSERVED", flush=True)
                   if re.search(resumed, read(), re.M):
                       raise RuntimeError("guest advanced past intended pause window before input")
                   tap(hwnd, 0x1B, 0x01)
@@ -157,7 +207,7 @@ jobs:
                   _stop_entire_tree(proc)
           PY
           if test -f "$LOG"; then
-            grep -E 'UR_BALDOSA_(NATIVE_PAUSE|MODERN_INPUT|PRODUCT_INPUT)|race-entered|native-restart-resumed|Keybinds' "$LOG" | tail -100 || true
+            grep -E 'UR_BALDOSA_(NATIVE_PAUSE|MODERN_INPUT|PRODUCT_INPUT|MODERN_ROOT)|race-entered|native-restart-resumed|Keybinds' "$LOG" | tail -100 || true
           fi
           test "$rc" -eq 0
           grep -Fq '[Keybinds] Loaded keybinds.ini' "$LOG"

@@ -37,10 +37,34 @@ assert re.search(r"UR_BALDOSA_NATIVE_RESTART DELAYED .*paused=1 sram_equal=1 wra
 assert "UR_BALDOSA_NATIVE_PAUSE RESUMED " in data
 assert data.count("UR_QA05_P2_RESTART host_owns=1") == 1
 assert data.count("UR_QA05_P2_SEATED ") == 1
-assert data.count("UR_QA05_P2_GO_BEFORE_REPRESS ") == 1
-assert data.index("UR_QA05_P2_PHASE release") < data.index("UR_QA05_P2_GO_BEFORE_REPRESS ") < data.index("UR_QA05_P2_PHASE repress")
+if os.environ.get("UR_BALDOSA_QA05_EARLY_START") == "1":
+    # A fresh P2 Start during the countdown intentionally opens stock Continue.
+    # Prove the paused countdown is frozen, then resumes after a new P2 edge.
+    go = re.findall(r"UR_QA05_EARLY_GO frame=(\d+) stock_resume_at=(\d+)", data)
+    assert len(go) == 1, go
+    go_frame, resume_at = map(int, go[0])
+    assert 16 <= resume_at <= 36, resume_at
+    states = {int(elapsed): (int(frame), int(cursor, 16), int(countdown, 16), int(start, 16))
+        for elapsed, frame, cursor, countdown, start in re.findall(
+            r"UR_QA05_EARLY_STATE elapsed=(\d+) frame=(\d+) cursor=([0-9a-f]+) countdown=([0-9a-f]+).*? p2start=([0-9a-f]+)", data)}
+    assert states[8][1] == 0 and states[8][2] > 0
+    frozen = states[8][2]
+    assert states[9][1:] == (1, frozen, 1), states[9]
+    assert all(states[i][1:3] == (1, frozen) for i in range(9, resume_at + 1)), states
+    assert states[resume_at][3] == 0, states[resume_at]
+    assert states[resume_at + 1][1:] == (0, frozen, 1), states[resume_at + 1]
+    assert any(cursor == 0 and countdown < frozen and frame < go_frame
+        for elapsed, (frame, cursor, countdown, _) in states.items()
+        if elapsed > resume_at + 4), states
+    phases = [data.index("UR_QA05_P2_PHASE " + phase + "\n") for phase in
+        ("release", "repress", "cleanup", "stock_resume", "stock_resume_release")]
+    assert phases == sorted(phases) and phases[-1] < data.index("UR_QA05_EARLY_GO ")
+    assert not re.search(r"APU sync timeout", data, re.IGNORECASE)
+else:
+    assert data.count("UR_QA05_P2_GO_BEFORE_REPRESS ") == 1
+    assert data.index("UR_QA05_P2_PHASE release") < data.index("UR_QA05_P2_GO_BEFORE_REPRESS ") < data.index("UR_QA05_P2_PHASE repress")
 phase = None
-observed = {k: [] for k in ("held", "release", "repress")}
+observed = {k: [] for k in ("held", "release", "repress", "stock_resume", "stock_resume_release")}
 samples = []
 for line in data.splitlines():
     m = re.fullmatch(r"UR_QA05_P2_PHASE (\w+)", line)
@@ -62,4 +86,8 @@ assert (True, False, False) in observed["held"], observed
 assert all(not f and not g for _, f, g in observed["held"]), observed
 assert (False, False, False) in observed["release"], observed
 assert (True, True, True) in observed["repress"], observed
+if os.environ.get("UR_BALDOSA_QA05_EARLY_START") == "1":
+    assert (True, True, True) in observed["stock_resume"], observed
+    assert (False, False, False) in observed["stock_resume_release"], observed
+    print("QA05_P2_STOCK_COUNTDOWN_PAUSE_RESUME_PASS virtual=1 physical=0")
 print("QA05_P2_NATIVE_MAPPED_LATCH_PASS virtual=1 physical=0")

@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 6,
+  "revision": 7,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
     "kind": "hosted_experiment",
     "result": "causal_difference",
-    "source_sha": "fc7dca2de0d927502d7dd75bfb9a246b69199c87",
-    "run_id": 47801199593,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47801199593",
+    "source_sha": "3642a2291370c237c253e8d0207be14674326019",
+    "run_id": 47811675468,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47811675468",
     "source_branch": "experiments/qa05-two-seat-restart-20261207",
-    "observed": "Exact job 146567429080 verified retained PE and PID-bound HWND before race; root opened but no painted=1 or stock_entered marker in 45s, before any Restart input. Compared original package source ac78a16c run_native_modern_race_entry: experiment had removed turbo and omitted --framedump, unlike existing source route. Commit 3642a229 restores known route startup turbo and real frame dumps, isolated cwd and explicit dump root, leaves turbo at GO, adds early paint and frame-count discriminator. Cause of stall not yet verified; no guest input witness or gate credit."
+    "observed": "Job 146603392995 verified retained PE, exact HWND, 3020 frame JSON files under turbo; root opened but never logged painted=1, no stock 2P handoff or Restart. Frame activity rules out a completely stalled process but not a root paint or route failure. End retained-PE boot variants. New exact-main derived experiment fb3968e6 stages the existing native delayed Restart path, attaches two SDL virtual pads, resolves actual P2 seat, holds P2 Start across acknowledged Restart/Resume, releases and represses after guest frames, records actual mapped pre-script filter words and verifies presence preservation plus nonzero suppressed/admitted controls. No product behaviour or physical gate yet proven."
   },
   "completed_run_ids": [
     46126245094,
@@ -29,16 +29,17 @@
     47772742466,
     47781775918,
     47790458679,
-    47801199593
+    47801199593,
+    47811675468
   ],
   "next": {
     "work_id": "WINDOWS-QA05-CONTROLLER-RETURN",
-    "source_branch": "experiments/qa05-two-seat-restart-20261207",
-    "source_sha": "3642a2291370c237c253e8d0207be14674326019",
-    "run_id": 47811675468,
-    "action": "Evaluate exact-head changed root startup experiment, then proceed to mapped P2 latch only after genuine native Pause Restart Resume.",
-    "first_move": "Inspect exact-head run 47811675468 (3642a2291370c237c253e8d0207be14674326019) and actual job log. Check early HWND, root painted, actual stock_entered players=2 menu=3d, QA05_NATIVE_FRAME_FILES, GO, race, and Pause/Restart/Resume. If root still never paints, stop repeating retained-PE boot variants; use existing native pause lifecycle source seam and changed candidate with bounded mapped P2 latch instrumentation, including release/repress positive control. If root passes but stdout race marker stalls, use source-bound dump file rather than increasing blind timeouts.",
-    "pass_condition": "Actual 2P native stock handoff and live race; exact PID-bound HWND ready before race; Pause, Restart with pause preserved, explicit Resume while Return held and subsequent guest advance. Strict mapped P2 nonzero incoming Start through actual latch suppressed while held and admitted after release/repress remains required, distinct from host-consumed Return; independent review required for gate credit."
+    "source_branch": "experiments/qa05-native-p2-latch-20261207",
+    "source_sha": "fb3968e60387e144f1cc8194a5b212ec8a321db8",
+    "run_id": 47821663698,
+    "action": "Evaluate exact changed-source native SDL virtual two-seat Restart and mapped-human-word release latch experiment, no retained-root startup variants.",
+    "first_move": "Inspect exact-head run 47821663698 (fb3968e60387e144f1cc8194a5b212ec8a321db8) job and actual trace. If compile or seat binding fails, fix first demonstrated fault in the test-only seam. Verify P2 held input at filter after acknowledged delayed Restart and Resume, zero release then admitted re-press. Check actual live race, immutable rewind and preserved SRAM. If native trace qualifies, integrate portable source/test changes via reviewed PR; do not merge the branch-only workflow indiscriminately.",
+    "pass_condition": "Exact changed Windows executable: two distinct SDL virtual seats, actual source live race, paused Restart rewinds WRAM preserving SRAM, Resume advances guest, incoming mapped P2 Start nonzero while held but filtered and accepted Start zero, observed release and re-press admitted, unchanged high presence bits. No synthetic word or physical signoff; independent review before any acceptance credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

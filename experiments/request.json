@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "qa01_zoo",
   "question": "Do fresh original and native Zoo guests reload their own genuinely earned 25.10 record, with an unearned pre-race control?",
-  "expected": "Execute the source-qualified Zoo race and four independent fresh guest boots with unchanged captured battery bytes; verify all three ranks, holders, checksum and stock course entry; no host-disk or release credit.",
+  "expected": "Execute the source-qualified Zoo race and four independent fresh guest boots with unchanged captured battery bytes; verify all three ranks, holders, checksum and stock course entry; no host-disk or release credit. Corrected load_state validated-track contract.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

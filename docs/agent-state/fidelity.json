@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 11,
+  "revision": 12,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
     "kind": "hosted_experiment",
     "result": "diagnostic_pass",
-    "source_sha": "777d97bcb138bcf176c418509dd7034b28e4d4e8",
-    "run_id": 47815922068,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47815922068",
-    "source_branch": "experiments/dragster-menu-timer-20261207",
-    "observed": "Exact push and both jobs succeeded. Artifact 16058161164 receipt binds source. Independently recomputed 84 retained clean WRAM/SRAM SHA256 hashes against recorded clean/traced digest pairs (traced bytes not retained); independently recomputed all 20 score/clock stages and ranked checksums from raw bytes; both 2856 holder 0. At +480 original C6/C8/C9=1D/01/03, native=05/03/02; original +504 menu 84 vs native +505; original +538 menu 16 vs native +541. Timer state already differs before first menu change; original opcode observer and native scope logger are not equivalent clocks. No source-causal repair candidate. Two inconclusive attempts reached; pivoted as mandated."
+    "source_sha": "bf362549e14405a0b8e9f3299ba9a7d055eb14a8",
+    "run_id": 47826571000,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47826571000",
+    "source_branch": "experiments/fidelity-zoo-bowl-dense-20261207",
+    "observed": "Exact push jobs succeeded but producer strict comparator negative (5163 original vs 5162 native relative result); no release credit. Independently reopened artifact 16064640268, checked producer hash, canonical raw hashes, and 412 paired-time-axis guest captures (206 stages per guest, each 128KiB WRAM plus 8KiB SRAM). Relative axis 206 pairs: 30649 WRAM and 2563 SRAM byte occurrences differ; absolute-host axis 197 pairs: 9634 WRAM and 2434 SRAM differences. First newly sampled named result-relative difference +113 (original host6293 menu16 vs native host6294 menu00); same-host menu first differs at 6323 (16 vs08), track2/race0. Both switch menu16→00 at host6294 and enter Bowl at 6447; menu field appears transient during 6323..6343, no source-causal runtime patch established. All post-award sampled records 2510 holder0/checksum valid from +32. Both supplied input hashes match and all 397 controller segments match with exact +2 native entry shift; script hash matches. Source-movie original window hash unchanged. Pivoted to independent cold guest reload as mandated."
   },
   "completed_run_ids": [
     45293798231,
@@ -37,21 +37,22 @@
     47795299433,
     47805611668,
     47815922068,
-    46194822481
+    46194822481,
+    47826571000
   ],
   "next": {
-    "work_id": "FIDELITY-ZOO-BOWL-DENSE",
-    "source_branch": "experiments/fidelity-zoo-bowl-dense-20261207",
-    "source_sha": "bf362549e14405a0b8e9f3299ba9a7d055eb14a8",
-    "action": "Executed fallback: downloaded and reconciled retained aggregate 15283611332 from exact-source run 46194822481 (2f5ea0c65955e2695c679cd8431bdcd01d9a11f9); raw case archive no longer listed. Independently cross-checked producer/source hashes and axes: race entry host 1017/1019, result 6180/6181, Bowl entry both 6447 despite result-relative +267/+266. Named divergence first sampled +259, 1525 raw differing byte occurrences reported, earned Zoo record preserved in aggregate. Fresh-main experiment adds dense +73..262 supplementary guest dumps while retaining canonical tags, controller route and total frames; adds route test and updates old sparse assertion. Initial request 429dabf236f901f83865048ba93a73596e276435 run 47826440471 has stale assertion; corrected request exact push bf362549e14405a0b8e9f3299ba9a7d055eb14a8 run 47826571000 pending. No merge or repair claimed.",
-    "first_move": "Inspect exact push run 47826571000 and its per-case raw ZIP immediately; confirm both route tests and unchanged supplied controller route. Recompute unmasked original/native WRAM/SRAM and named menu/track/race differences across dense +73..262 samples and canonical offsets, comparing result-relative and same-absolute-host axes separately. If case artifact unavailable inspect retention/logs and recover bounded raw captures, never rerun a green identical SHA.",
-    "pass_condition": "Locate earliest sampled named progression divergence after +72, verify actual frame and bytes on both axes, preserve strict timing negative and earned record; identify a falsifiable source-correlated repair or pivot to independent cold record witness. No automatic course credit."
+    "work_id": "FIDELITY-ZOO-COLD-RECORD",
+    "source_branch": "experiments/fidelity-zoo-cold-record-20261207",
+    "source_sha": "76ba482a9eb32819c2a5800bcb1f75f451ff061b",
+    "action": "Fresh main experiment adds four stock-route cold-process boot witnesses (original/native × unearned race-entered and earned +32 untouched raw battery snapshots), with genuine race route, all three ranks, holder and checksum checks, negative unit cases, strict course gate unchanged. Initial push f3d7c0cdb56cb4911d92a386d81fd15c022f5346 run 47838134430 validated but had a known absent load_state track-key error; corrected by relying on load_state's explicit track validation. Corrected push 76ba482a9eb32819c2a5800bcb1f75f451ff061b run 47838279505 pending. No claim of cold result, host disk persistence or merged work yet.",
+    "first_move": "Inspect exact push run 47838279505 and retained per-case raw ZIP immediately. Recompute pre-race and +32 earned seed versus cold-unearned and cold-earned SRAM for both engines, all three ranks and checksum; corroborate fresh stock route race entry logs/WRAM and control, check producer report zoo_cold_record.guest_reload_passed. Do not rerun obsolete 47838134430. If retention omits cold evidence, fix bounded retention and new exact-source request.",
+    "pass_condition": "Independent raw seed-to-cold guest reload record equivalence for both guests: pre-race 60000/holder16, earned 2510/holder0, valid checksum and preserved three ranks; no host-disk claim, strict negative and 0/45 retained. Qualified test integration only after exact head checks."
   },
   "fallback": {
-    "trigger": "Two substantive new Zoo-to-Bowl attempts fail to localize a source-causal progression repair",
-    "action": "Pivot to an independent original/native earned Zoo record cold-process reload witness using source-qualified QA01 cold guest route; distinguish guest SRAM reload from host disk persistence and keep full-course admission at zero until independently proven."
+    "trigger": "Two substantive cold-record attempts fail to independently demonstrate guest reload or localize a source-causal failure",
+    "action": "Inspect guest reset/load SRAM ownership and source-qualified stock menu record-table path, isolate original/native boot-stage corruption with bounded before/after captures rather than rerunning the entire handoff."
   },
-  "no_progress_attempts": 2,
+  "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "previous_failed_attempt": {
     "run_id": 47786510790,

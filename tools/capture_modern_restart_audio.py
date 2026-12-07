@@ -97,7 +97,7 @@ def _press_key(hwnd: int, virtual_key: int, scan_code: int,
     base = 1 | (scan_code << 16) | ((1 << 24) if extended else 0)
     if not user32.PostMessageW(hwnd, 0x0100, virtual_key, base):
         raise RuntimeError("failed to send native Win32 keydown to packaged game")
-    time.sleep(0.09)
+    time.sleep(0.35 if virtual_key == 0x0D and os.environ.get("UR_QA05_TWO_SEAT_RESTART") == "1" else 0.09)
     if not user32.PostMessageW(hwnd, 0x0101, virtual_key,
                                base | (1 << 30) | (1 << 31)):
         raise RuntimeError("failed to send native Win32 keyup to packaged game")

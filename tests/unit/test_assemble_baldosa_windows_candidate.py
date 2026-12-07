@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Consumer-facing invariants for ROMless native Windows candidate."""
+import csv
 import json
 import os
 import shutil
@@ -393,11 +394,16 @@ class BaldosaNativeWindowsCandidateTest(unittest.TestCase):
             self.skipTest("canonical ROM unavailable in this checkout")
         self.assertEqual(candidate.sha256(rom.read_bytes()),
                          candidate.USA_SHA256)
-        sid = subprocess.check_output(
-            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
-             "[Security.Principal.WindowsIdentity]::GetCurrent().User.Value"],
-            text=True, timeout=15).strip()
-        self.assertRegex(sid, r"^S-1-")
+        # Query the current token directly with Windows' native whoami.
+        # Avoid starting a second PowerShell runtime merely to obtain its SID.
+        identity = subprocess.check_output(
+            ["whoami.exe", "/user", "/fo", "csv", "/nh"],
+            text=True, errors="replace", timeout=15)
+        rows = list(csv.reader(identity.splitlines()))
+        self.assertEqual(len(rows), 1, identity)
+        self.assertEqual(len(rows[0]), 2, identity)
+        sid = rows[0][1]
+        self.assertRegex(sid, r"^S-1-(?:[0-9]+-)*[0-9]+$")
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             package = root / "extracted package"

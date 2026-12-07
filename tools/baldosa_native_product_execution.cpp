@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
 
 namespace {
@@ -18,6 +19,9 @@ unsigned g_host_owned_samples = 0;
 unsigned g_qa05_post_restart_samples = 0;
 std::uint32_t g_qa05_previous_word = 0;
 bool g_qa05_trace_restart = false;
+bool g_qa05_trace_return = false;
+unsigned g_qa05_return_samples = 0;
+std::uint32_t g_qa05_return_previous = 0;
 bool g_attract_p1_physical_start_held = false;
 bool g_attract_source_demo_observed = false;
 }
@@ -87,6 +91,15 @@ extern "C" std::uint32_t ur_baldosa_product_filter_human_frame_inputs(
         g_qa05_previous_word = word;
         std::fflush(stderr);
     }
+    if (g_qa05_trace_return && !host_owned && g_qa05_return_samples < 64u &&
+        (g_qa05_return_samples < 24u || word != g_qa05_return_previous)) {
+        std::fprintf(stderr,
+            "UR_QA05_RETURN_FILTER sample=%u frame=%u incoming=%08x filtered=%08x guest=%08x\n",
+            ++g_qa05_return_samples, frame, static_cast<unsigned>(word),
+            static_cast<unsigned>(filtered), static_cast<unsigned>(accepted));
+        g_qa05_return_previous = word;
+        std::fflush(stderr);
+    }
     // Opt-in real mapped-human-word witness. Modern-owned physical buttons
     // must be masked while presence bits survive. Count actual filter calls.
     if (host_owned) {
@@ -124,6 +137,13 @@ extern "C" std::uint32_t ur_baldosa_product_filter_human_frame_inputs(
 // does not pause emulation. Pausing requires the framework's genuine host
 // execution hold before returning success from the product lifecycle hook.
 extern "C" void ur_baldosa_product_set_host_focus(int owned) {
+    const char* lifecycle = std::getenv("UR_BALDOSA_LIFECYCLE_PAUSE_SMOKE");
+    if (!owned && g_input.host_owns_input() && lifecycle &&
+        std::strcmp(lifecycle, "return") == 0) {
+        g_qa05_trace_return = true;
+        g_qa05_return_samples = 0;
+        g_qa05_return_previous = 0;
+    }
     if (!owned) {
         g_pending_stock_menu_mask = 0;
         g_attract_p1_physical_start_held = false;

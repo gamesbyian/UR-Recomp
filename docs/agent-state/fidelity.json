@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 15,
+  "revision": 16,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
-    "kind": "hosted_experiment",
+    "kind": "pr_qualification",
     "result": "diagnostic_pass",
-    "source_sha": "d00906165a7ac3b3cad61b76dda5ae812c43be30",
-    "run_id": 47861935175,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47861935175",
-    "source_branch": "experiments/fidelity-zoo-host-save-20261207",
-    "observed": "Exact push success; case artifact 16078778505 SHA256 8daff0385fde01bdaa4baec95fff99fda3f9abc09c67addfe21c988ab3812462 and aggregate 16080740544 SHA256 de0de821f7af5e650e743af3a29c72ab476802d22ee088a9a6b7c39a186ad26f independently hashed; producer hash 5e728bf5fe9adaa78171c3132e3ec087ea7feea047814c5035e4f931b3a6ba39 matches aggregate. Independently decoded five 8KiB raw SRAM files: native entry all three ranks 60000/16 checksum 56576; original/native earned, actual native post-exit host disk and distinct process reload each ranks 2510/0,60000/16,60000/16 checksum 64622 recomputed across 150 words. Actual host disk SHA256 32571b602ac001925061ea69e21734f0ac72096ca086f986d059a40c04dd0622 distinct from guest dump and reported seed a6af0ddf25ae5feafba301100938f5ef81137ee76dcdc483a04fb6e961347828 (cross-bound with aggregate; raw seed and exit text not individually retained). Producer confirms clean exit and unchanged disk after reload. Raw 128KiB reload WRAM b10f406051f8b2c9a3928529d1641db5ae3bd49cef1ce6363fbd33a2d744b173 track 1, race flag 1, menu 0, laps 4/4; retained route has seven successful untils, unique race-entered dump and quit at frame 1016. Native Linux actual host file restart diagnostic passed, no Windows or strict credit. Strict durations 5163/5162 and next Bowl WRAM residual unchanged. Opened PR #3386 from fresh main 2b78585215e3e2d26e2f814bdd1995a10f077f4a with exact source/test blobs 2f5abc34500fef50efca0b1b2ab68eaa21f10e38 and c2d9de1f4265628e8efd1825362c935fcadfaf40; no experiment request. Hygiene 47874083090 green; unit 47874083100, Bowl 47874083000 and Dragster 47874083105 still running at last check."
+    "source_sha": "80124526f9e51770329220f8cd30073932ce4f64",
+    "run_id": 47874083105,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47874083105",
+    "source_branch": "fidelity/zoo-host-save-regression",
+    "observed": "Exact-head PR workflow query returned four completed successes; individually inspected job steps for hygiene 47874083090, full Python unit shards 47874083100, authentic original/native Bowl 47874083000 and Dragster-to-Zoo 47874083105 (including independent raw handoff reopen, supplied masks binding and earned SRAM restart). PR #3386 mergeable and safely squash merged as 726cdc13f7322a9318feeb66452234f6a99dbd0c with expected head. Verified merged source/test blobs exactly match hosted disk witness qualification: 2f5abc34500fef50efca0b1b2ab68eaa21f10e38 and c2d9de1f4265628e8efd1825362c935fcadfaf40. No new gameplay experiment or strict timing credit; Linux disk diagnostic preserved."
   },
   "completed_run_ids": [
     45293798231,
@@ -41,19 +41,21 @@
     47826571000,
     47838279505,
     47849175164,
-    47861935175
+    47861935175,
+    47874083090,
+    47874083100,
+    47874083000,
+    47874083105
   ],
   "next": {
-    "work_id": "FIDELITY-ZOO-HOST-DISK-REGRESSION-INTEGRATION",
-    "source_branch": "fidelity/zoo-host-save-regression",
-    "source_sha": "80124526f9e51770329220f8cd30073932ce4f64",
-    "action": "PR #3386 contains exact source and test blobs qualified by hosted run 47861935175, based on fresh main without experiment request. Actual Linux native disk save/restart evidence passed independently; do not rerun it. After safe integration return to unresolved strict timing, particularly independently supplied versus consumed controller masks and frame/guest phase alignment.",
-    "first_move": "Inspect PR #3386 exact-head unit run 47874083100 and triggered QA-01 runs 47874083000 and 47874083105; confirm hygiene 47874083090 and current mergeability, distinguish existing diagnostic strict failures from new regressions, merge only if qualified. If waiting, inspect pinned native controller consumption and guest frame boundary source for a new falsifiable strict-timing repair, not another already-passed persistence run.",
-    "pass_condition": "Exact qualified source/test blobs preserved, required PR checks pass and no new regression; integrate safe PR. Native disk witness stays diagnostic, strict 5163/5162 timing and USA 0/45 unchanged until independently accepted."
+    "work_id": "FIDELITY-GUEST-CONTROLLER-CONSUMPTION",
+    "action": "Separate supplied source masks from actual guest controller latch/read and frame boundary timing. The merged harness run_pinned_baldosa writes only nonzero source intervals to UR_QA_SCENE_INPUT_FILE and independently rebases start frame; that is transport evidence, not consumption. Do not repeat passed persistence or prior menu trace.",
+    "first_move": "From fresh main inspect pinned Baldosa QA scene input shim injection and original Snes9x joypad polling hooks in QA-01 Zoo/Dragster workflow build tools. Implement a bounded paired guest-consumed controller mask/frame witness (including zero transitions, guest phase and host frame), with a negative off-by-one test and observer-disabled controls; trigger a new exact-source script_linux experiment and inspect actual traces.",
+    "pass_condition": "Independently bind actual consumed P1 masks on both engines to source input intervals and guest phase; identify earliest real consumption/frame discrepancy or eliminate it using bounded raw evidence with no changed score, input or timing due to observation. If causal fix follows, require exact-head regression and strict acceptance evidence."
   },
   "fallback": {
-    "trigger": "PR qualification shows a new causal test/runtime failure or two substantive strict timing attempts yield no progress",
-    "action": "Repair the actual failing source/test with negative regression; if integration is sound, investigate actual guest controller consumption versus supplied masks across original/native frame boundaries or pivot to another authentic USA course candidate without waiving strict gates."
+    "trigger": "Two substantive guest controller timing attempts without causal progress or source hooks unavailable for a bounded genuine experiment.",
+    "action": "Pivot to another authentic USA course candidate using retained exact source and independent stock-entry original/native comparison, without waiving strict gates or repeating passed disk/menu diagnostics."
   },
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
@@ -65,8 +67,17 @@
   },
   "last_delivered": {
     "type": "merged_test_regression",
-    "pr_number": 3385,
-    "commit_sha": "80174abd27d4e850a0663f052ea87f62fcf5cfd9",
-    "gameplay_scope": "Genuine earned/unearned Zoo guest battery record reload across four independent stock-route processes, all ranks, checksums and logs; no host disk or strict timing acceptance."
+    "pr_number": 3386,
+    "commit_sha": "726cdc13f7322a9318feeb66452234f6a99dbd0c",
+    "gameplay_scope": "Actual native Linux host-written Zoo 25.10 record disk save and independent cold process reload; no Windows or strict timing acceptance."
+  },
+  "last_host_disk_witness": {
+    "kind": "hosted_experiment",
+    "result": "diagnostic_pass",
+    "source_sha": "d00906165a7ac3b3cad61b76dda5ae812c43be30",
+    "run_id": 47861935175,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47861935175",
+    "source_branch": "experiments/fidelity-zoo-host-save-20261207",
+    "observed": "Exact push success; case artifact 16078778505 SHA256 8daff0385fde01bdaa4baec95fff99fda3f9abc09c67addfe21c988ab3812462 and aggregate 16080740544 SHA256 de0de821f7af5e650e743af3a29c72ab476802d22ee088a9a6b7c39a186ad26f independently hashed; producer hash 5e728bf5fe9adaa78171c3132e3ec087ea7feea047814c5035e4f931b3a6ba39 matches aggregate. Independently decoded five 8KiB raw SRAM files: native entry all three ranks 60000/16 checksum 56576; original/native earned, actual native post-exit host disk and distinct process reload each ranks 2510/0,60000/16,60000/16 checksum 64622 recomputed across 150 words. Actual host disk SHA256 32571b602ac001925061ea69e21734f0ac72096ca086f986d059a40c04dd0622 distinct from guest dump and reported seed a6af0ddf25ae5feafba301100938f5ef81137ee76dcdc483a04fb6e961347828 (cross-bound with aggregate; raw seed and exit text not individually retained). Producer confirms clean exit and unchanged disk after reload. Raw 128KiB reload WRAM b10f406051f8b2c9a3928529d1641db5ae3bd49cef1ce6363fbd33a2d744b173 track 1, race flag 1, menu 0, laps 4/4; retained route has seven successful untils, unique race-entered dump and quit at frame 1016. Native Linux actual host file restart diagnostic passed, no Windows or strict credit. Strict durations 5163/5162 and next Bowl WRAM residual unchanged. Opened PR #3386 from fresh main 2b78585215e3e2d26e2f814bdd1995a10f077f4a with exact source/test blobs 2f5abc34500fef50efca0b1b2ab68eaa21f10e38 and c2d9de1f4265628e8efd1825362c935fcadfaf40; no experiment request. Hygiene 47874083090 green; unit 47874083100, Bowl 47874083000 and Dragster 47874083105 still running at last check."
   }
 }

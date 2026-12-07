@@ -64,6 +64,11 @@ class CompleteEventProducerTests(unittest.TestCase):
         altered = snapshot(2510, 0)
         altered["crawler_record_three_ranks"][1]["value_word"] = 1234
         self.assertFalse(check(earned, altered, 2510, 0))
+        # Equal corruption in both captures must not qualify as reload parity.
+        self.assertFalse(check(altered, altered, 2510, 0))
+        truncated = snapshot(2510, 0)
+        truncated["crawler_record_three_ranks"].pop()
+        self.assertFalse(check(truncated, truncated, 2510, 0))
 
     def test_terminal_result_is_guest_frame_bound_not_menu_alone(self):
         log = ("script f=3190 dump race-entered\n"

@@ -1324,6 +1324,81 @@ def decode_qa01_crawler_battery_sram(path: Path, course_track: int) -> dict:
     }
 
 
+
+def validate_zoo_cold_record(seed: dict, loaded: dict, expected: int,
+                             holder: int) -> bool:
+    """Check all three ranks and checksums; a matching hash alone is not proof."""
+    ranks = [
+        {"rank": 0, "value_word": expected, "holder_index": holder},
+        {"rank": 1, "value_word": 60000, "holder_index": 16},
+        {"rank": 2, "value_word": 60000, "holder_index": 16},
+    ]
+    return bool(
+        seed["record_table_checksum_matches_at_sample"]
+        and loaded["record_table_checksum_matches_at_sample"]
+        and seed["crawler_record_three_ranks"] == ranks
+        and loaded["crawler_record_three_ranks"] == ranks
+        and loaded["record_table_checksum_stored"] == seed["record_table_checksum_stored"])
+
+
+def observe_zoo_cold_record(replay: Path, args, decoded: bytes) -> dict:
+    """Fresh processes seeded with each guest's own raw battery snapshot.
+    
+    Tests guest SRAM reload, not whether the shipping host saved to disk.
+    Both negative and earned inputs originate in the executed race, unchanged.
+    """
+    original_seed = args.sram
+    rows = {}
+    for side, folder in (("original", "ref"), ("native", "native")):
+        rows[side] = {}
+        for label, source_tag, expected, holder in (
+                ("unearned", "race-entered", 60000, 16),
+                ("earned", "original-follow-32", 2510, 0)):
+            seed = replay / folder / (source_tag + ".sram.bin")
+            cold = replay / ("cold-" + side + "-" + label)
+            cold.mkdir()
+            script = cold / "cold.script"
+            script.write_text(stock_crawler_script(2) + "quit\n")
+            before = decode_qa01_crawler_battery_sram(seed, 1)
+            try:
+                args.sram = seed
+                log = (engine.run_reference(cold, args, script, [])
+                       if side == "original" else replay_native(cold, args, script, [], 0))
+            finally:
+                args.sram = original_seed
+            if sha(seed) != before["sram_sha256"]:
+                raise CompleteEventError("cold reload mutated its source battery seed")
+            frame = observed_dump_frame(log, "race-entered")
+            # The case archive retains the producer report but drops the
+            # separate cold-process logs. Preserve bounded route evidence.
+            route_log = [line for line in log.splitlines()
+                         if re.match(r"^script f=\d+ ", line)]
+            if not route_log or len(route_log) > 64 or sum(map(len, route_log)) > 8192:
+                raise CompleteEventError("missing or oversized cold route log")
+            raw = cold / folder / "race-entered.sram.bin"
+            wram = cold / folder / "race-entered.wram.bin"
+            state = load_state(wram, decoded, 1, True)
+            for ext, path in (("sram.bin", raw), ("wram.bin", wram)):
+                shutil.copyfile(path, replay / folder / ("cold-" + label + "." + ext))
+            (replay / ("cold-" + side + "-" + label + ".log")).write_text(log)
+            after = decode_qa01_crawler_battery_sram(raw, 1)
+            rows[side][label] = {
+                "seed_tag": source_tag, "seed": before, "loaded": after,
+                "fresh_race_entry_host_frame": frame,
+                "stock_route_script": script.read_text(),
+                "stock_route_log": route_log,
+                "source_seed_unchanged": True,
+                "loaded_wram_sha256": sha(wram),
+                "passed": (state["in_race"] == 1
+                           and validate_zoo_cold_record(before, after, expected, holder)),
+            }
+    return {"schema": "ur-qa01-zoo-cold-record/1", "cases": rows,
+            "guest_reload_passed": all(row["passed"] for side in rows.values()
+                                       for row in side.values()),
+            "host_disk_persistence_proven": False,
+            "release_credit": 0}
+
+
 def observe_source_terminal_followthrough(
         original_dir: Path, native_dir: Path,
         original_log: str, native_log: str,
@@ -2122,6 +2197,8 @@ def main(argv: list[str] | None = None) -> int:
         original_event["source_next_bowl"], rf, nf,
         terminal_frames["reference_relative"], terminal_frames["native_relative"])
         if args.zoo_next_bowl else None)
+    zoo_cold = (observe_zoo_cold_record(replay, args, decoded)
+                if args.zoo_next_bowl else None)
     next_switcher = (bowl_handoff.observe_next_switcher(
         replay / "ref", replay / "native", rl, nl,
         original_event["source_next_switcher"], rf, nf,
@@ -2272,6 +2349,7 @@ def main(argv: list[str] | None = None) -> int:
         "switcher_same_host_full_memory_offsets": switcher_same_host_memory,
         "source_terminal_followthrough": source_followthrough,
         "zoo_next_bowl_handoff": next_bowl,
+        "zoo_cold_record": zoo_cold,
         "bowl_next_switcher_handoff": next_switcher,
         "bowl_source_movie_three_guest_memory": source_movie_handoff,
         "dragster_next_zoo_handoff": next_zoo,

@@ -67,41 +67,105 @@ jobs:
           cp "$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc" "$PACKAGE/Uniracers_USA.sfc"
           echo "QA05_SOURCE_PACKAGE_VERIFIED run_id=46803681812 source_sha=ac78a16c7de9338857d1ef656c9f7351f71a930e"
 
-      - name: Exercise real two-seat guest Restart with held mapped Return
+      - name: Diagnose actual Baldosa two-seat Pause Restart Resume with Win32 Return
         run: |
           set -euo pipefail
           PACKAGE="$RUNNER_TEMP/audio-restart-package/UR-Recomp-Baldosa-Windows-x64"
           ROOT="$RUNNER_TEMP/qa05-two-seat-user"
           LOG="$RUNNER_TEMP/qa05-two-seat.log"
-          PCM="$RUNNER_TEMP/qa05-two-seat.raw"
-          OUT="$RUNNER_TEMP/qa05-two-seat.json"
           SCRIPT="$RUNNER_TEMP/qa05-two-seat.script"
           mkdir -p "$ROOT"
-          trap 'rm -f "$PCM"' EXIT
           printf 'UR-HOST-STATE/6\nprofile=\npause_on_focus_loss=0\nvibration_enabled=1\n' > "$ROOT/host-state-v1.txt"
           printf 'seen-v1\n' > "$ROOT/qa05-onboarding.seen"
           printf '[player1]\nstart = None\n[player2]\nstart = Return\n' > "$ROOT/keybinds.ini"
-          printf 'until 0313 == 01 2500\nwait 60\ndump race-entered\nwait 200\ndump audio-restart-guest\nwait 3600\n' > "$SCRIPT"
+          printf 'until 0313 == 01 2500\nwait 60\ndump race-entered\nwait 900\ndump native-restart-resumed\nwait 3600\n' > "$SCRIPT"
           export INPUT_FILE="$(cygpath -w "$GITHUB_WORKSPACE/tests/input/two-player-first-race.input")"
-          export UR_QA05_TWO_SEAT_RESTART=1
-          export UR_EXECUTION_MODE=modern UR_PRODUCT_DIAGNOSTICS=1 UR_PAUSE_OPEN_ACCEPTANCE=1
           export UR_RECOMP_USER_DATA_ROOT="$(cygpath -w "$ROOT")"
           export UR_ONBOARDING_STATE_PATH="$(cygpath -w "$ROOT/qa05-onboarding.seen")"
-          export SDL_VIDEODRIVER=windows SDL_AUDIO_DRIVER=disk SDL_AUDIO_FORMAT=S16LE
-          export SDL_AUDIO_CHANNELS=2 SDL_AUDIO_FREQUENCY=44100 SDL_AUDIO_DISK_TIMESCALE=1.0
-          export SDL_AUDIO_DISK_OUTPUT_FILE="$(cygpath -w "$PCM")"
+          export SDL_VIDEODRIVER=windows SDL_AUDIO_DRIVER=dummy
+          export UR_BALDOSA_MODERN_INPUT_DIAGNOSTICS=1
+          export UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS=1
+          export LAUNCHER_WIN="$(cygpath -w "$PACKAGE/run-baldosa-modern.cmd")"
+          export SCRIPT_WIN="$(cygpath -w "$SCRIPT")"
+          export LOG_WIN="$(cygpath -w "$LOG")"
           echo "QA05_DRIVER_HEAD=$GITHUB_SHA"
           rc=0
-          python -m tools.capture_modern_restart_audio "$(cygpath -w "$PACKAGE/run-baldosa-modern.cmd")" "$(cygpath -w "$SCRIPT")" "$(cygpath -w "$LOG")" "$(cygpath -w "$PCM")" --json-out "$(cygpath -w "$OUT")" || rc=$?
+          python - <<'PY' || rc=$?
+          import ctypes, os, re, subprocess, time
+          from ctypes import wintypes
+          from pathlib import Path
+          from tools.capture_modern_resume_audio import _find_game_window
+          from tools.capture_modern_paused_audio import _stop_entire_tree
+          launcher, script, log = (Path(os.environ[k]) for k in ("LAUNCHER_WIN", "SCRIPT_WIN", "LOG_WIN"))
+          quote = lambda p: str(p).replace("'", "''")
+          user32 = ctypes.WinDLL("user32", use_last_error=True)
+          user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+          user32.PostMessageW.restype = wintypes.BOOL
+          def edge(hwnd, vk, scan, down, extended=False):
+              word = 1 | (scan << 16) | ((1 << 24) if extended else 0)
+              if not down:
+                  word |= (1 << 30) | (1 << 31)
+              if not user32.PostMessageW(hwnd, 0x0100 if down else 0x0101, vk, word):
+                  raise OSError("native Win32 message rejected")
+          def tap(hwnd, vk, scan, extended=False):
+              edge(hwnd, vk, scan, True, extended)
+              time.sleep(.09)
+              edge(hwnd, vk, scan, False, extended)
+          def read():
+              return log.read_text(encoding="utf-8", errors="replace")
+          def await_marker(proc, expression, seconds, after=0):
+              deadline = time.monotonic() + seconds
+              while time.monotonic() < deadline:
+                  text = read()
+                  match = re.search(expression, text[after:], re.M)
+                  if match:
+                      return after + match.end()
+                  if proc.poll() is not None:
+                      raise RuntimeError(f"game exited before {expression}: {proc.returncode}")
+                  time.sleep(.05)
+              raise RuntimeError(f"missing native marker: {expression}")
+          race = r"^script f=\d+ dump race-entered ok\s*$"
+          resumed = r"^script f=\d+ dump native-restart-resumed ok\s*$"
+          with log.open("wb") as sink:
+              proc = subprocess.Popen(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                  f"& '{quote(launcher)}' --script '{quote(script)}'; exit $LASTEXITCODE"],
+                  stdout=sink, stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+              try:
+                  race_at = await_marker(proc, race, 75)
+                  hwnd = _find_game_window(proc.pid)
+                  if re.search(resumed, read(), re.M):
+                      raise RuntimeError("guest advanced past intended pause window before input")
+                  tap(hwnd, 0x1B, 0x01)
+                  opened = await_marker(proc, r"^UR_BALDOSA_MODERN_INPUT key=escape action=0 paused=1\s*$", 7, race_at)
+                  tap(hwnd, 0x28, 0x50, True)
+                  selected = await_marker(proc, r"^UR_BALDOSA_NATIVE_PAUSE_MENU action=2 selected=1 result=0 paused=1\s*$", 7, opened)
+                  edge(hwnd, 0x0D, 0x1C, True)
+                  try:
+                      # Baldosa Restart preserves pause. Resume via Escape
+                      # while the original confirming Return remains held.
+                      restarted = await_marker(proc, r"^UR_BALDOSA_NATIVE_PAUSE_MENU action=3 selected=1 result=0 paused=1\s*$", 10, selected)
+                      if re.search(resumed, read(), re.M):
+                          raise RuntimeError("guest advanced before explicit Resume")
+                      tap(hwnd, 0x1B, 0x01)
+                      unpaused = await_marker(proc, r"^UR_BALDOSA_MODERN_INPUT key=escape action=0 paused=0\s*$", 7, restarted)
+                      time.sleep(.35)
+                  finally:
+                      edge(hwnd, 0x0D, 0x1C, False)
+                  await_marker(proc, resumed, 35, unpaused)
+                  print("QA05_BALDOSA_NATIVE_ROUTE_PASS held_return_across_resume=1 guest_advanced=1", flush=True)
+              finally:
+                  _stop_entire_tree(proc)
+          PY
           if test -f "$LOG"; then
-            grep -E 'UR_RESTART_INPUT|UR_PAUSE_|race-entered|audio-restart-guest|Keybinds|input: loaded' "$LOG" || true
-            python -m tools.qa05_restart_input_guard "$LOG" --require-p2-start-witness
-            grep -Fq '[Keybinds] Loaded keybinds.ini' "$LOG"
-          else
-            exit 1
+            grep -E 'UR_BALDOSA_(NATIVE_PAUSE|MODERN_INPUT|PRODUCT_INPUT)|race-entered|native-restart-resumed|Keybinds' "$LOG" | tail -100 || true
           fi
           test "$rc" -eq 0
-          echo "QA05_TWO_SEAT_RESTART_DIAGNOSTIC_PASS"
+          grep -Fq '[Keybinds] Loaded keybinds.ini' "$LOG"
+          # Native route success is diagnostic only. This retained PE lacks
+          # the legacy UR_RESTART_INPUT_P2 producer; do not grant a strict
+          # mapped-word witness or acceptance on host navigation alone.
+          echo "QA05_P2_MAPPED_WORD_NOT_PROVEN: native Baldosa filter requires its own source-bound post-Resume instrumentation"
+          exit 1
       - name: Retain bounded logs without PCM
         if: always()
         uses: actions/upload-artifact@v4

@@ -1355,24 +1355,35 @@ def observe_zoo_cold_record(replay: Path, args, decoded: bytes) -> dict:
             cold.mkdir()
             script = cold / "cold.script"
             script.write_text(stock_crawler_script(2) + "quit\n")
+            before = decode_qa01_crawler_battery_sram(seed, 1)
             try:
                 args.sram = seed
                 log = (engine.run_reference(cold, args, script, [])
                        if side == "original" else replay_native(cold, args, script, [], 0))
             finally:
                 args.sram = original_seed
+            if sha(seed) != before["sram_sha256"]:
+                raise CompleteEventError("cold reload mutated its source battery seed")
             frame = observed_dump_frame(log, "race-entered")
+            # The case archive retains the producer report but drops the
+            # separate cold-process logs. Preserve bounded route evidence.
+            route_log = [line for line in log.splitlines()
+                         if re.match(r"^script f=\d+ ", line)]
+            if not route_log or len(route_log) > 64 or sum(map(len, route_log)) > 8192:
+                raise CompleteEventError("missing or oversized cold route log")
             raw = cold / folder / "race-entered.sram.bin"
             wram = cold / folder / "race-entered.wram.bin"
             state = load_state(wram, decoded, 1, True)
             for ext, path in (("sram.bin", raw), ("wram.bin", wram)):
                 shutil.copyfile(path, replay / folder / ("cold-" + label + "." + ext))
             (replay / ("cold-" + side + "-" + label + ".log")).write_text(log)
-            before = decode_qa01_crawler_battery_sram(seed, 1)
             after = decode_qa01_crawler_battery_sram(raw, 1)
             rows[side][label] = {
                 "seed_tag": source_tag, "seed": before, "loaded": after,
                 "fresh_race_entry_host_frame": frame,
+                "stock_route_script": script.read_text(),
+                "stock_route_log": route_log,
+                "source_seed_unchanged": True,
                 "loaded_wram_sha256": sha(wram),
                 "passed": (state["in_race"] == 1
                            and validate_zoo_cold_record(before, after, expected, holder)),

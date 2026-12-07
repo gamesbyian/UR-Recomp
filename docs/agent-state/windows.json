@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 14,
+  "revision": 15,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
@@ -51,11 +51,13 @@
   ],
   "next": {
     "work_id": "WINDOWS-QA05-CONTROLLER-RETURN",
-    "source_branch": "main",
-    "source_sha": "5ffa380930163c3ed1c5e45b5a4d8620fb0856a1",
-    "action": "Exercise actual SDL controller return after a disconnect-triggered Modern pause, which current native lifecycle smoke does not cover.",
-    "first_move": "Read tools/baldosa_native_pause_lifecycle.cpp lifecycle_pause_smoke_frame/tick and existing qa05_p2 mapped latch instrumentation at merged main; branch from current main and add a bounded opt-in disconnect/reconnect variant to the existing lifecycle smoke. At paused tick 20 attach replacement virtual pad, verify seat ownership through the native seat-source API, drive held Start across real Resume and verify mapped word suppression then release/repress admission, retaining frozen WRAM and forward-progress assertions. Run only the changed-source native Windows workflow and inspect actual trace; repair first demonstrated fault.",
-    "pass_condition": "Original disconnect pause and frozen WRAM checks retained; replacement seat identity witnessed, held Start cannot leak into guest across Resume, release then new press admitted in the correct seat only, actual race advances. If seating is explicitly unsupported during pause, record the exact transition and repair or adapt to intended owner selection without bypassing it. No physical credit."
+    "source_branch": "experiments/qa05-p2-controller-return-20261207",
+    "source_sha": "66f656a3d430eab1975ab4e532d4e035b6685967",
+    "run_id": 47912195676,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47912195676",
+    "action": "Qualify the new native Windows P2 replacement diagnostic and fix the first demonstrated failure.",
+    "first_move": "List recent Actions runs filtering exact head 66f656a3d430eab1975ab4e532d4e035b6685967 and inspect run 47912195676 native Windows job and actual log. The new return variant disconnects actual P2 with incumbent P1, requires frozen WRAM for 40 ticks, attaches a different replacement at tick 20, verifies P2 seat at tick 30, holds Start, queues real SDL Escape Resume, checks mapped and completed guest words, releases then represses after GO. Repair first observed fault or open a clean regression PR without the experiment-only workflow if passed.",
+    "pass_condition": "Native return smoke and independent driver pass marker QA05_P2_CONTROLLER_RETURN_PASS; P1 unchanged, new P2 identity, disconnect seat=2, 40 frozen ticks, actual resumed race reaches GO, held P2 Start suppressed, release and fresh press admitted only to P2, cleanup releases; no physical or acceptance credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

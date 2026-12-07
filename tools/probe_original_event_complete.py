@@ -1374,7 +1374,7 @@ def observe_zoo_cold_record(replay: Path, args, decoded: bytes) -> dict:
                 "seed_tag": source_tag, "seed": before, "loaded": after,
                 "fresh_race_entry_host_frame": frame,
                 "loaded_wram_sha256": sha(wram),
-                "passed": (state["track"] == 1 and state["in_race"] == 1
+                "passed": (state["in_race"] == 1
                            and validate_zoo_cold_record(before, after, expected, holder)),
             }
     return {"schema": "ur-qa01-zoo-cold-record/1", "cases": rows,

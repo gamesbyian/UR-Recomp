@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 8,
+  "revision": 9,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "result": "causal_difference",
-    "source_sha": "fb3968e60387e144f1cc8194a5b212ec8a321db8",
-    "run_id": 47821663698,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47821663698",
+    "result": "diagnostic_pass",
+    "source_sha": "2470d06d3fb4d06d88e0ef2a9eda3c73fb1c19b9",
+    "run_id": 47831793383,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47831793383",
     "source_branch": "experiments/qa05-native-p2-latch-20261207",
-    "observed": "Job 146637446183 compiled native Windows AMD64, distinct virtual seats 3/4, live race 1952, delayed Restart to anchor 1783 verified immutable WRAM and unchanged SRAM, 23 frozen presentations, Resume 1952->1953. Actual pre-script mapped P2 Start c0008000 suppressed to c0000000 samples 1-4; released samples 5-8; admitted c0008000 samples 9-12; presence c0000000 preserved in all 32. Artifact 16061121941 also reports two APU CPU-port guest-clock sync timeouts immediately after Restart and script until 00E1F timed out after 36000 frames, exit 3. Input latch behavior demonstrated, whole native route FAILED; no gate credit. New changed-source control defers re-press until real GO predicate, logs read-only source countdown/state and fails after 900 resumed frames if GO never arrives. It retains original until/dumps/quit and exit-zero check, strengthens presence assertion."
+    "observed": "Exact push head matched repository runs; job 146672301422 success. Two distinct SDL virtual seats 3/4; paused Restart rewound WRAM to anchor 1783, unchanged SRAM, Resume 1952->1953; P2 mapped Start c0008000 masked to c0000000 samples 1-4; released, GO frame 2158 before re-press, sample 33 admitted c0008000; presence bits retained, guest GO still true at 2312 and original route exited zero. Bounded full-log artifact 16066291402 retained; inspected job-emitted trace and test exit assertions. Pre-GO re-press failure remains unresolved, not repaired. Clean PR #3384 head 64e740251a8324d2843eaf5d6c1d25f3463eed9c contains byte-identical three tested source/test blobs and excludes experimental workflow; pending independent qualification. No physical or gate credit."
   },
   "completed_run_ids": [
     46126245094,
@@ -31,16 +31,17 @@
     47790458679,
     47801199593,
     47811675468,
-    47821663698
+    47821663698,
+    47831793383
   ],
   "next": {
     "work_id": "WINDOWS-QA05-CONTROLLER-RETURN",
-    "source_branch": "experiments/qa05-native-p2-latch-20261207",
-    "source_sha": "2470d06d3fb4d06d88e0ef2a9eda3c73fb1c19b9",
-    "run_id": 47831793383,
-    "action": "Evaluate one causal control isolating stock Start re-press from the post-Restart GO countdown stall, without weakening the original race route.",
-    "first_move": "Inspect exact push run 47831793383 (2470d06d3fb4d06d88e0ef2a9eda3c73fb1c19b9), job and full native-game.log. If GO stalls before any P2 re-press, investigate actual native restart clock/APU restoration (two CPU-port guest-clock sync timeouts on previous run) and fix the first source-proven fault, not another input experiment. If GO arrives before re-press but route later stalls, inspect stock pause/Start ownership and restore real race progress. If full route qualifies, integrate reviewed portable regression source/test changes on a clean PR excluding the experiment-only workflow.",
-    "pass_condition": "Native Windows exact-head two distinct SDL virtual seats, live race, paused Restart rewinds WRAM and preserves SRAM, Resume advances guest, held mapped P2 Start suppressed with both presence bits, release then original GO predicate before re-press, re-press admitted, original route completes and process exits zero. No physical signoff or automatic gate credit."
+    "source_branch": "qa/qa05-native-p2-restart-regression",
+    "source_sha": "64e740251a8324d2843eaf5d6c1d25f3463eed9c",
+    "pr": 3384,
+    "action": "Qualify and integrate clean native regression PR, then address the demonstrated pre-GO re-press stall without altering stock guest authority.",
+    "first_move": "Inspect PR #3384 exact-head required checks, changed-file review and independent qualification; fix any concrete failures and merge only if qualified. If checks still running, inspect source-bound stock pre-GO Start handling for the actual causal fault from run 47821663698 and implement one bounded product repair or negative control; do not repeat the successful post-GO probe unchanged.",
+    "pass_condition": "PR #3384 reviewed and exact-head checks qualified before merge, preserving original native route and opt-in virtual input witness; subsequent changed-source test distinguishes or repairs early Start countdown stall with no gate or physical credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

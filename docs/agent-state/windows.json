@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 17,
+  "revision": 18,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
@@ -57,10 +57,13 @@
   ],
   "next": {
     "work_id": "WINDOWS-QA05-CONTROLLER-ONLY-RESUME",
-    "source_sha": "a6aa8cdb5faaa6d9a81bd3acdd117e4500f398ab",
-    "action": "Close the controller-only recovery gap after P2 hotplug without Escape or a direct lifecycle call; repair a demonstrated failure or integrate a new native regression.",
-    "first_move": "Read tools/baldosa_native_pause_lifecycle.cpp lifecycle_pause_smoke_tick (return mode queues Escape at tick 40), tools/qa05_native_p2_return_probe.py and the actual Modern pause panel controller Confirm/Resume mapping. Branch from current main, add a separate bounded mode using a fresh mapped controller Confirm on the visible Resume row while replacement P2 Start stays held. Release Confirm after Resume and assert mapped and guest action isolation, frozen WRAM, both seats, GO and fresh P2 Start; preserve existing Escape regression. Launch only changed-source native Windows test and inspect exact push head logs.",
-    "pass_condition": "Actual SDL controller-only Resume reaches live guest without Escape or direct session call; pause frozen and seat continuity proven, confirm edge does not leak into resumed guest, held P2 Start suppressed until release and fresh edge reaches only P2 after GO; no APU timeout, existing regressions unweakened; virtual only."
+    "source_sha": "1a6d9b7d72e0d67cea9000d843ed9d436e63d588",
+    "run_id": 47945185654,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47945185654",
+    "source_branch": "experiments/qa05-controller-only-resume-20261207",
+    "action": "Inspect the exact changed-source native controller-only Resume experiment and repair the first proven failure, or integrate a successful regression alongside the existing Escape variant.",
+    "first_move": "Fetch Actions run 47945185654 jobs and native Windows test log; verify exact push head 1a6d9b7d72e0d67cea9000d843ed9d436e63d588 via actions/runs?per_page=100. If completed, append the run ID and record actual result, confirm ordered menu activation and Confirm ownership/release plus held/repressed P2 Start samples. If pass, create a PR with three source/driver files and add mandatory return-pad invocation to existing Windows workflow using the same build; omit experimental workflow. If fail, repair first concrete failing condition.",
+    "pass_condition": "QA05_P2_CONTROLLER_ONLY_RESUME_PASS virtual=1 physical=0, actual SDL South activates visible Resume without Escape or direct session call, both seats preserved, WRAM frozen 40 ticks, Confirm owned and released without guest leak, P2 held Start masked until release and fresh Start reaches P2 after GO; no APU timeout. Existing Escape variant retained."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

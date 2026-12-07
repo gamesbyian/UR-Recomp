@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 5,
+  "revision": 6,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
     "kind": "hosted_experiment",
     "result": "causal_difference",
-    "source_sha": "e6b6cb0b714a486d0f6153c5d296cc22338800d2",
-    "run_id": 47790458679,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47790458679",
+    "source_sha": "fc7dca2de0d927502d7dd75bfb9a246b69199c87",
+    "run_id": 47801199593,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47801199593",
     "source_branch": "experiments/qa05-two-seat-restart-20261207",
-    "observed": "Job 146531137437 verified retained exact Dec 2 PE and race dump at f1592, but failed before posting Escape: guest had already crossed f2492 while driver resolved window after race marker. All sampled human frames through f3599 remained host_owns=1, so the stock INPUT_FILE route also bypassed actual Modern root ownership handoff. Changed experiment to direct exact retained PE with isolated anonymous profile root, existing native Modern 2P key-smoke root -> stock handoff and downstream source script, no legacy INPUT_FILE, real NMI/GO and live race barriers, and exact visible HWND enumeration by launched PID before race. No P2 latch or physical evidence yet."
+    "observed": "Exact job 146567429080 verified retained PE and PID-bound HWND before race; root opened but no painted=1 or stock_entered marker in 45s, before any Restart input. Compared original package source ac78a16c run_native_modern_race_entry: experiment had removed turbo and omitted --framedump, unlike existing source route. Commit 3642a229 restores known route startup turbo and real frame dumps, isolated cwd and explicit dump root, leaves turbo at GO, adds early paint and frame-count discriminator. Cause of stall not yet verified; no guest input witness or gate credit."
   },
   "completed_run_ids": [
     46126245094,
@@ -28,21 +28,22 @@
     47764404459,
     47772742466,
     47781775918,
-    47790458679
+    47790458679,
+    47801199593
   ],
   "next": {
     "work_id": "WINDOWS-QA05-CONTROLLER-RETURN",
     "source_branch": "experiments/qa05-two-seat-restart-20261207",
-    "source_sha": "fc7dca2de0d927502d7dd75bfb9a246b69199c87",
-    "run_id": 47801199593,
-    "action": "Complete the changed native Modern root-to-2P stock handoff driver experiment with early PID-bound HWND; then add actual mapped P2 release-latch instrumentation only if native Pause/Restart/Resume succeeds.",
-    "first_move": "Inspect exact-head run 47801199593 job 146567429080 (fc7dca2de0d927502d7dd75bfb9a246b69199c87). Check exact HWND readiness, actual root stock_entered players=2 menu=3d, NMI/GO and race marker, Escape/Down/Return/Resume markers. If route passes, instrument tools/baldosa_native_product_execution.cpp pre/post latch with genuine mapped P2 held input and release/repress control, building only changed candidate. If route fails, fix first evidenced driver fault (if marker buffering, use source-bound dump/file or flushed race marker, not longer blind sleeps).",
+    "source_sha": "3642a2291370c237c253e8d0207be14674326019",
+    "run_id": 47811675468,
+    "action": "Evaluate exact-head changed root startup experiment, then proceed to mapped P2 latch only after genuine native Pause Restart Resume.",
+    "first_move": "Inspect exact-head run 47811675468 (3642a2291370c237c253e8d0207be14674326019) and actual job log. Check early HWND, root painted, actual stock_entered players=2 menu=3d, QA05_NATIVE_FRAME_FILES, GO, race, and Pause/Restart/Resume. If root still never paints, stop repeating retained-PE boot variants; use existing native pause lifecycle source seam and changed candidate with bounded mapped P2 latch instrumentation, including release/repress positive control. If root passes but stdout race marker stalls, use source-bound dump file rather than increasing blind timeouts.",
     "pass_condition": "Actual 2P native stock handoff and live race; exact PID-bound HWND ready before race; Pause, Restart with pause preserved, explicit Resume while Return held and subsequent guest advance. Strict mapped P2 nonzero incoming Start through actual latch suppressed while held and admitted after release/repress remains required, distinct from host-consumed Return; independent review required for gate credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",
     "action": "Change work_id to WINDOWS-QA05-CONTROLLER-RETURN. Select an already runnable actual Windows native controller restart/return test, add one missing real source-bound input/guest assertion, execute the precise test, then integrate a demonstrated product/test fix. Do not run the entire unchanged candidate pipeline for status."
   },
-  "no_progress_attempts": 0,
+  "no_progress_attempts": 1,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/windows branch with exact source SHA, run/PR result and next first_move; do not overwrite newer results with stale prompt text or claim physical QA."
 }

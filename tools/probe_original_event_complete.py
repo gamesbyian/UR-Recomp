@@ -1399,6 +1399,53 @@ def observe_zoo_cold_record(replay: Path, args, decoded: bytes) -> dict:
             "release_credit": 0}
 
 
+def observe_zoo_host_save(replay: Path, args, decoded: bytes) -> dict:
+    """Native host disk witness, distinct from guest-dump seeded reload."""
+    native = replay / "native"
+    disk = native / "host-exit.sram.bin"
+    exit_path = native / "host-save-exit.txt"
+    report = {"schema": "ur-qa01-zoo-host-save/1", "release_credit": 0,
+              "host_disk_persistence_proven": False,
+              "process_exit": int(exit_path.read_text()) if exit_path.is_file() else None}
+    if report["process_exit"] != 0 or not disk.is_file():
+        return dict(report, status="missing_8k_host_save_or_clean_exit")
+    baseline = decode_qa01_crawler_battery_sram(native / "race-entered.sram.bin", 1)
+    earned = decode_qa01_crawler_battery_sram(native / "original-follow-32.sram.bin", 1)
+    saved = decode_qa01_crawler_battery_sram(disk, 1)
+    report.update(baseline=baseline, earned=earned, saved=saved,
+                  source_seed_sha256=sha(args.sram))
+    if (not validate_zoo_cold_record(baseline, baseline, 60000, 16)
+            or not validate_zoo_cold_record(earned, saved, 2510, 0)
+            or saved["sram_sha256"] == report["source_seed_sha256"]):
+        return dict(report, status="host_save_not_new_earned_record")
+    cold = replay / "cold-native-host-disk"
+    cold.mkdir()
+    script = cold / "cold.script"
+    script.write_text(stock_crawler_script(2) + "quit\n")
+    original_seed = args.sram
+    try:
+        args.sram = disk
+        log = replay_native(cold, args, script, [], 0)
+    finally:
+        args.sram = original_seed
+    frame = observed_dump_frame(log, "race-entered")
+    raw = cold / "native" / "race-entered.sram.bin"
+    wram = cold / "native" / "race-entered.wram.bin"
+    state = load_state(wram, decoded, 1, True)
+    loaded = decode_qa01_crawler_battery_sram(raw, 1)
+    route = [line for line in log.splitlines() if re.match(r"^script f=\d+ ", line)]
+    if not route or len(route) > 64 or sum(map(len, route)) > 8192:
+        raise CompleteEventError("missing or oversized host disk reload route log")
+    shutil.copyfile(raw, native / "host-reloaded.sram.bin")
+    shutil.copyfile(wram, native / "host-reloaded.wram.bin")
+    unchanged = sha(disk) == saved["sram_sha256"]
+    passed = unchanged and state["in_race"] == 1 and validate_zoo_cold_record(saved, loaded, 2510, 0)
+    return dict(report, status="native_host_save_reloaded" if passed else "native_host_reload_diverged",
+                host_disk_persistence_proven=passed, source_disk_unchanged=unchanged,
+                loaded=loaded, loaded_wram_sha256=sha(wram), fresh_race_entry_host_frame=frame,
+                stock_route_script=script.read_text(), stock_route_log=route)
+
+
 def observe_source_terminal_followthrough(
         original_dir: Path, native_dir: Path,
         original_log: str, native_log: str,
@@ -1917,6 +1964,14 @@ def run_pinned_baldosa(work: Path, args, script: Path,
         )
         if bus_log is not None:
             verify_rf084_native_bus_wlog(bus_log)
+        if (getattr(args, "zoo_next_bowl", False)
+                and script.name == "complete.script"):
+            # Capture the actual host-written file after process exit, before
+            # the disposable save root is removed. Never substitute a guest dump.
+            disk = save_root / "save.srm"
+            (output / "host-save-exit.txt").write_text(str(proc.returncode))
+            if disk.is_file() and disk.stat().st_size == 8192:
+                shutil.copyfile(disk, output / "host-exit.sram.bin")
         return proc.stdout + proc.stderr
     finally:
         shutil.rmtree(save_root, ignore_errors=True)
@@ -2199,6 +2254,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.zoo_next_bowl else None)
     zoo_cold = (observe_zoo_cold_record(replay, args, decoded)
                 if args.zoo_next_bowl else None)
+    zoo_host_save = (observe_zoo_host_save(replay, args, decoded)
+                     if args.zoo_next_bowl and args.native_backend == "pinned-baldosa" else None)
     next_switcher = (bowl_handoff.observe_next_switcher(
         replay / "ref", replay / "native", rl, nl,
         original_event["source_next_switcher"], rf, nf,
@@ -2350,6 +2407,7 @@ def main(argv: list[str] | None = None) -> int:
         "source_terminal_followthrough": source_followthrough,
         "zoo_next_bowl_handoff": next_bowl,
         "zoo_cold_record": zoo_cold,
+        "zoo_host_save": zoo_host_save,
         "bowl_next_switcher_handoff": next_switcher,
         "bowl_source_movie_three_guest_memory": source_movie_handoff,
         "dragster_next_zoo_handoff": next_zoo,

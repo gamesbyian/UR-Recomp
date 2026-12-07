@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 10,
+  "revision": 11,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
     "kind": "pr_qualification",
-    "result": "diagnostic_fail",
-    "source_sha": "64e740251a8324d2843eaf5d6c1d25f3463eed9c",
-    "run_id": 47843030320,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47843030320",
+    "result": "diagnostic_pass",
+    "source_sha": "ce7436bcf83309b72b2d1d777e8735125c4f722f",
+    "run_id": 47856010998,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47856010998",
     "source_branch": "qa/qa05-native-p2-restart-regression",
-    "observed": "PR #3384 exact-head native Windows job 146711402103 failed before build/gameplay: test_win32_acl_denies_staging_before_guest_launch timed out after 15s launching PowerShell solely for current-token SID. Other PR unit/hygiene/native seam checks passed; visual baseline skipped. Commit 8906c569d599d7cae4da36e5ac3d93ea73d29c2b replaces SID subprocess with native whoami /user CSV; actual ACL denial, timeout and launcher assertions remain. Commit ce7436bcf83309b72b2d1d777e8735125c4f722f also wires the existing successful QA05 native probe into normal Windows CI after existing PE build with bounded log and path trigger. Three tested gameplay/probe blobs unchanged from prior successful experiment 47831793383. New exact-head runs not yet visible; intermediate head CI started. No merge, no physical/gate credit. Pre-GO re-press stall remains unresolved."
+    "observed": "Exact-head native Windows job 146757266231 passed. Candidate suite ran all 12 tests without skips (real ACL denial classification and cleanup retained); two distinct SDL seats, delayed Restart SRAM equal/WRAM rewound, Resume frame 1953, held P2 c0008000 masked to c0000000, release, GO frame 2158, accepted re-press sample 33, QA05_P2_NATIVE_MAPPED_LATCH_PASS virtual=1 physical=0. Four executing PR workflows passed; visual baseline skipped. All five files reviewed, no outstanding reviews/threads, active ruleset linear history; owner-agent review comment 6225334034. PR #3384 squash merged expected head to 2b78585215e3e2d26e2f814bdd1995a10f077f4a. Earlier run 47821663698 admitted pre-GO Start on frames 1960-1963, did not reach GO. It remains unresolved whether stock guest pause/state transition or APU timing causes the stall; no physical/gate credit."
   },
   "completed_run_ids": [
     46126245094,
@@ -37,16 +37,21 @@
     47843030311,
     47843030256,
     47843030253,
-    47843030367
+    47843030367,
+    47856010998,
+    47856011104,
+    47856011080,
+    47856011049,
+    47856011019
   ],
   "next": {
     "work_id": "WINDOWS-QA05-CONTROLLER-RETURN",
-    "source_branch": "qa/qa05-native-p2-restart-regression",
-    "source_sha": "ce7436bcf83309b72b2d1d777e8735125c4f722f",
+    "source_branch": "main",
+    "source_sha": "2b78585215e3e2d26e2f814bdd1995a10f077f4a",
     "pr": 3384,
-    "action": "Qualify and integrate the native P2 Restart regression, now exercised in normal Windows CI, with the specific ACL fixture startup repair; then diagnose pre-GO Start stall.",
-    "first_move": "Discover PR #3384 latest exact-head checks for ce7436bcf83309b72b2d1d777e8735125c4f722f; inspect native Windows job ACL denial result and QA05 log marker QA05_P2_NATIVE_MAPPED_LATCH_PASS, confirm remaining required checks and review before expected-head merge. If still running, inspect source-bound pre-GO Start handling for a bounded causal repair rather than re-running the successful post-GO test.",
-    "pass_condition": "Native ACL staging denial classification remains proven, exact-head Windows CI actually executes two-seat Restart probe on its existing PE and all required checks/review qualify before merging PR #3384. No gate or physical credit; follow with changed-source pre-GO fault discrimination."
+    "action": "Discriminate the pre-GO P2 Start stall from genuine original stock pause behavior versus restart/APU synchronization failure, using a single bounded changed-source experiment.",
+    "first_move": "Branch from merged #3384 (2b78585215e3e2d26e2f814bdd1995a10f077f4a or newer compatible main). Inspect source-qualified guest pause/state and APU wait symbols plus tools/baldosa_native_pause_lifecycle.cpp. Add an opt-in early re-press variant at resumed elapsed=8 with read-only per-frame stock pause/state and APU wait witnesses around frames 1960-1964; if source confirms an intentional stock pause, issue a real second P2 Start edge after release and require GO. Dispatch only that changed-source native Windows experiment, preserve existing post-GO CI regression unchanged.",
+    "pass_condition": "Exact-head native trace proves whether early Start enters original pause or stalls synchronization, and a source-valid real controller resume or causal repair reaches GO and original route exit with SRAM preservation and mapped latch assertions intact; no gate or physical credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

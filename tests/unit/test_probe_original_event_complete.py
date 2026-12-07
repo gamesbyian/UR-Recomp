@@ -1193,8 +1193,10 @@ class CompleteEventProducerTests(unittest.TestCase):
                 self.assertEqual((root / "saves" / "save.srm").read_bytes(),
                                  sram.read_bytes())
                 self.assertFalse((build / "saves" / "save.srm").exists())
+                if getattr(args, "zoo_next_bowl", False):
+                    (root / "saves" / "save.srm").write_bytes(b"W" * 8192)
                 return types.SimpleNamespace(stdout="script f=123 dump race-entered ok\n",
-                                             stderr="")
+                                             stderr="", returncode=0)
             with mock.patch.object(target.subprocess, "run", side_effect=fake_run):
                 result = target.replay_native(root, args, script, [], 0)
                 self.assertIn("script f=123", result)
@@ -1210,6 +1212,16 @@ class CompleteEventProducerTests(unittest.TestCase):
                 self.assertIn("--no-launcher", invocations[-1][0])
                 self.assertIn("--config", invocations[-1][0])
                 self.assertFalse((build / "saves").exists())
+                self.assertFalse((root / "native" / "host-exit.sram.bin").exists())
+                args.zoo_next_bowl = True
+                complete = root / "complete.script"
+                complete.write_text("dump race-entered\nquit\n")
+                target.replay_native(root, args, complete, [], 0)
+                self.assertEqual((root / "native" / "host-exit.sram.bin").read_bytes(),
+                                 b"W" * 8192)
+                self.assertEqual((root / "native" / "host-save-exit.txt").read_text(), "0")
+                self.assertEqual(sram.read_bytes(), b"S" * 8192)
+                self.assertFalse((root / "saves").exists())
             with self.assertRaisesRegex(target.CompleteEventError, "invalid"):
                 target.replay_native(root, args, script,
                                      [(10, 1, 0x1000)], 0)

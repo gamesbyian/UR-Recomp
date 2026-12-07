@@ -1,0 +1,137 @@
+name: QA05 exact-source native P2 Restart latch
+on:
+  push:
+    branches: ["experiments/qa05-native-p2-latch-20261207"]
+permissions:
+  contents: read
+  actions: read # read-only retrieval of the preserved original exact-main candidate
+
+concurrency:
+  group: baldosa-windows-probe-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  native-windows-x64:
+    # Draft computational PRs may opt into this exact-source Windows route via
+    # workflow_dispatch. The automatic 35-minute job is deferred until review,
+    # then ready_for_review invokes the full unmodified source+Windows journeys.
+    # A reusable workflow inherits its caller event. Its default-true
+    # workflow_call run_on_draft input explicitly preserves called campaigns.
+    # Direct PR events have no such input and remain deferred while draft.
+    # Converting a running PR back to draft cancels its superseded run.
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out owning UR product bridge
+        uses: actions/checkout@v4
+
+      - name: Check out exact pinned native AOT and framework
+        uses: actions/checkout@v4
+        with:
+          repository: gamesbyian/uniracers-recomp
+          ref: 10b864b9d14a7b7416dd909eb7b054c88faef101
+          path: baldosa
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Verify immutable native source pins
+        run: |
+          set -euo pipefail
+          test "$(git -C baldosa rev-parse HEAD)" = 10b864b9d14a7b7416dd909eb7b054c88faef101
+          test "$(git -C baldosa/snesrecomp rev-parse HEAD)" = 075fbe4c8e0d97b0013be541795c39cb644a9709
+          test -s baldosa/src/gen/dispatch_v2.c
+          git -C baldosa submodule status --recursive
+
+      - name: Stage only the verified UR native boundary
+        run: |
+          set -euo pipefail
+          # RF-015: source-qualified DRAM-refresh beam correction.
+          python tools/baldosa_dram_refresh_beam_rate_patch.py --game baldosa
+          # RF-017: source-qualified in-order CPU I/O clocks.
+          # The existing Windows bridge must regenerate exact USA game source,
+          # not link RF-015-only code.
+          python tools/baldosa_io_access_clock_order_patch.py --game baldosa
+          (cd baldosa && bash tools/regen.sh --cfg-roots \
+            --rom "$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc")
+          python tools/baldosa_io_access_clock_order_patch.py \
+            --game baldosa --verify-gen | tee "$RUNNER_TEMP/rf017-generated-source.txt"
+          grep -Fx 'verified 89 generated files: 15484 in-order charge statements, every block total unchanged' \
+            "$RUNNER_TEMP/rf017-generated-source.txt"
+          echo "RF-015 + RF-017 generated game/CPU clock-order source verified; independent Windows event acceptance remains outstanding." >> "$GITHUB_STEP_SUMMARY"
+          python tools/baldosa_guest_adapter_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_product_execution_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_product_pause_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_modern_user_data_spike.py --game baldosa
+          python tools/baldosa_modern_user_data_spike.py --game baldosa
+          python tools/baldosa_modern_profile_activation_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_modern_profile_activation_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_modern_options_spike.py --game baldosa
+          python tools/baldosa_modern_options_spike.py --game baldosa
+          python tools/baldosa_sdl_controller_lifecycle_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_sdl_controller_lifecycle_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          # After the Options seam: SDL3 exclusive/borderless and display events.
+          python tools/baldosa_sdl_display_lifecycle_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_sdl_display_lifecycle_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          # After the display seam: exit-time saves also on session end / console close.
+          python tools/baldosa_session_end_spike.py --game baldosa
+          python tools/baldosa_session_end_spike.py --game baldosa
+          # No second native core, ROM or alternate product frontend.
+          test -s baldosa/src/main.c
+          test -s baldosa/snesrecomp/runner/src/desktop/host_main.c
+
+      - name: Use Baldosa's already-proven Windows clang toolchain path
+        run: |
+          set -euo pipefail
+          # Source-bound player candidates must never silently follow mutable latest.
+          bash baldosa/snesrecomp/tools/ci/fetch_toolchain.sh --artifact windows-x64 --tag v1.0.14
+
+      - name: Build real native AOT Windows x64 title plus UR host bridges
+        run: |
+          set -euo pipefail
+          # Same toolchain as pinned Baldosa upstream Windows workflow.
+          source "${TOOLCHAIN_DIR}/env.sh"
+          # Proven original Windows packages differ only in two linked
+          # COFF/debug timestamp fields. LLD 22 honors SOURCE_DATE_EPOCH;
+          # bind both fields to THIS exact GitHub checkout commit, not wall
+          # clock, and do not post-link patch/rewrite tested PE bytes.
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ["TOOLCHAIN_DIR"])
+          v = json.loads((root / "retcomm-toolchain.json").read_text())
+          assert v["version"] == "1.0.14", ("toolchain version drift", v.get("version"))
+          PY
+          clang --version | head -n1 | grep -F "22.1.8"
+          SOURCE_DATE_EPOCH="$(git show -s --format=%ct "$GITHUB_SHA")"
+          export SOURCE_DATE_EPOCH
+          [[ "$SOURCE_DATE_EPOCH" =~ ^[0-9]{10}$ ]] || {
+            echo "::error::source commit timestamp invalid"; exit 1;
+          }
+          cmake -S baldosa -B baldosa/build-ur-win -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_ENABLE_TRACE=OFF
+          cmake --build baldosa/build-ur-win --target UniracersSNESRecomp -j 3
+          test -s baldosa/build-ur-win/UniracersSNESRecomp.exe
+          python tools/check_windows_pe_timestamp.py \
+            --exe "baldosa/build-ur-win/UniracersSNESRecomp.exe" \
+            --source-epoch "$SOURCE_DATE_EPOCH"
+          echo "PASS: original linked AMD64 PE COFF/debug timestamps are exact source epoch; no post-link mutation, no release QA credit." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Exercise exact native P2 Start across paused Restart and Resume
+        run: |
+          set -euo pipefail
+          python tools/qa05_native_p2_restart_probe.py \
+            "baldosa/build-ur-win/UniracersSNESRecomp.exe" \
+            "reference/roms/retail/Uniracers_USA.sfc" \
+            "baldosa/tests/routes/race_2p_split.txt" \
+            "$RUNNER_TEMP/qa05-native-p2"
+      - name: Retain only bounded native log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa05-native-p2-log
+          path: ${{ runner.temp }}/qa05-native-p2/native-game.log
+          if-no-files-found: warn
+          retention-days: 7

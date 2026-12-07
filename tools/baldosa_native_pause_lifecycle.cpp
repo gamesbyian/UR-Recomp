@@ -743,6 +743,64 @@ extern "C" int ur_baldosa_product_pause_draw(
     return 1;
 }
 
+
+// Test-only SDL3 virtual devices, never a synthetic mapped word. Seat 2's
+// Start is held through actual Restart + Resume, released, then repressed.
+// The actual input filter independently records the incoming and guest words.
+#if SNESRECOMP_SDL3
+SDL_JoystickID g_qa05_pad_ids[2]{};
+SDL_Joystick* g_qa05_pads[2]{};
+SDL_Joystick* g_qa05_p2 = nullptr;
+unsigned g_qa05_resumed_frames = 0;
+
+bool qa05_p2_enabled() {
+    const char* opt = std::getenv("UR_BALDOSA_QA05_P2_RESTART_SMOKE");
+    return opt && std::strcmp(opt, "1") == 0;
+}
+void qa05_p2_set(bool down, const char* phase) {
+    require(g_qa05_p2 && SDL_SetJoystickVirtualButton(
+        g_qa05_p2, SDL_GAMEPAD_BUTTON_START, down), "qa05_virtual_start_failed");
+    std::fprintf(stderr, "UR_QA05_P2_PHASE %s\n", phase);
+    std::fflush(stderr);
+}
+void qa05_p2_frame(unsigned frame) {
+    if (!qa05_p2_enabled()) return;
+    require(g_delayed_restart_enabled && g_physical_smoke,
+            "qa05_requires_native_delayed_restart");
+    if (frame == g_pause_at_frame - 52u) {
+        for (unsigned i = 0; i < 2; ++i) {
+            SDL_VirtualJoystickDesc desc;
+            SDL_INIT_INTERFACE(&desc);
+            desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+            desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
+            desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+            desc.name = i ? "UR QA05 pad B" : "UR QA05 pad A";
+            g_qa05_pad_ids[i] = SDL_AttachVirtualJoystick(&desc);
+            g_qa05_pads[i] = g_qa05_pad_ids[i] ? SDL_OpenJoystick(g_qa05_pad_ids[i]) : nullptr;
+            require(g_qa05_pads[i] != nullptr, "qa05_virtual_pad_unavailable");
+        }
+    }
+    if (!g_armed && frame == g_pause_at_frame) {
+        const auto p1 = snesrecomp_desktop_product_seat_source(0);
+        const auto p2 = snesrecomp_desktop_product_seat_source(1);
+        require(p1 != p2 &&
+            ((p1 == g_qa05_pad_ids[0] && p2 == g_qa05_pad_ids[1]) ||
+             (p1 == g_qa05_pad_ids[1] && p2 == g_qa05_pad_ids[0])),
+            "qa05_two_distinct_virtual_seats_not_bound");
+        g_qa05_p2 = g_qa05_pads[p2 == g_qa05_pad_ids[0] ? 0 : 1];
+        std::fprintf(stderr, "UR_QA05_P2_SEATED p1=%lld p2=%lld\n", p1, p2);
+        std::fflush(stderr);
+    }
+    if (g_frozen_ticks < 24 || !g_armed || !g_qa05_p2) return;
+    switch (++g_qa05_resumed_frames) {
+    case 4: qa05_p2_set(false, "release"); break;
+    case 8: qa05_p2_set(true, "repress"); break;
+    case 12: qa05_p2_set(false, "cleanup"); break;
+    default: break;
+    }
+}
+#endif
+
 extern "C" void ur_baldosa_product_after_run_frame(
     const SnesDesktopHostFrameStats* stats) {
     // Existing verified two-seat guest observer remains intact.
@@ -1002,6 +1060,9 @@ extern "C" void ur_baldosa_product_after_run_frame(
     }
     if (!smoke_enabled()) return;
     require(stats != nullptr, "missing_frame_statistics");
+#if SNESRECOMP_SDL3
+    qa05_p2_frame(stats->frame);
+#endif
 
     if (g_resumed && stats->frame == g_guest_frame + 1) {
         require(g_frozen_ticks >= 24, "insufficient_frozen_event_pumps");
@@ -1186,6 +1247,10 @@ extern "C" void ur_baldosa_product_host_tick(void) {
         default: break;
         }
     }
+#if SNESRECOMP_SDL3
+    if (qa05_p2_enabled() && g_frozen_ticks == 4)
+        qa05_p2_set(true, "held");
+#endif
     if (g_delayed_restart_enabled && g_frozen_ticks == 8)
         queue_restart_edge(); // SDL processes this BEFORE the next host tick
     if (g_frozen_ticks == 24 && !g_pause_quit_smoke) {

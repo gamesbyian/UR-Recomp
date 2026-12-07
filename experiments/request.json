@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Are the exact final lap transitions or clock-freeze phase already delayed before the observed +1 frame menu 0x84 and +3 frame result clearance?",
+  "expected": "Same proven input, exact +121..180 and +391..420 frame samples, existing +481..540 control, compare lap/clock/menu changes and retain available registers. Distinguish first phase difference; no course credit.",
+  "owner": "fidelity",
+  "attempt": 4
 }

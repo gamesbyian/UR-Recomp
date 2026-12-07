@@ -435,12 +435,25 @@ jobs:
             "$RUNNER_TEMP/qa05-native-p2"
           echo "PASS: native virtual P2 held Start suppressed through Restart and Resume, released, then admitted after GO. No physical or release gate credit." >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Verify native stock countdown pause and controller resume
+        run: |
+          set -euo pipefail
+          export UR_BALDOSA_QA05_EARLY_START=1
+          python tools/qa05_native_p2_restart_probe.py \
+            "baldosa/build-ur-win/UniracersSNESRecomp.exe" \
+            "reference/roms/retail/Uniracers_USA.sfc" \
+            "baldosa/tests/routes/race_2p_split.txt" \
+            "$RUNNER_TEMP/qa05-native-p2-early"
+          echo "PASS: fresh P2 Start opens stock Continue during countdown; a new edge resumes the countdown and reaches GO. Virtual only." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Retain bounded native P2 Restart evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: qa05-native-p2-log
-          path: ${{ runner.temp }}/qa05-native-p2/native-game.log
+          path: |
+            ${{ runner.temp }}/qa05-native-p2/native-game.log
+            ${{ runner.temp }}/qa05-native-p2-early/native-game.log
           if-no-files-found: warn
           retention-days: 7
 

@@ -753,6 +753,16 @@ SDL_Joystick* g_qa05_pads[2]{};
 SDL_Joystick* g_qa05_p2 = nullptr;
 unsigned g_qa05_resumed_frames = 0;
 unsigned g_qa05_repress_at = 0;
+unsigned g_qa05_stock_resume_at = 0;
+bool g_qa05_early_go = false;
+bool qa05_early_variant() {
+    const char* opt = std::getenv("UR_BALDOSA_QA05_EARLY_START");
+    return opt && std::strcmp(opt, "1") == 0;
+}
+unsigned qa05_wram16(unsigned offset) {
+    return static_cast<unsigned>(g_ram[offset]) |
+           (static_cast<unsigned>(g_ram[offset + 1]) << 8);
+}
 
 bool qa05_p2_enabled() {
     const char* opt = std::getenv("UR_BALDOSA_QA05_P2_RESTART_SMOKE");
@@ -808,6 +818,46 @@ void qa05_p2_frame(unsigned frame) {
             static_cast<unsigned>(g_ram[0x0054]),
             static_cast<unsigned>(g_ram[0x0053]), g_qa05_repress_at);
         std::fflush(stderr);
+    }
+    if (qa05_early_variant()) {
+        // Pinned Baldosa decomp/ram.txt; Race_UpdatePauseMenu $83F602,
+        // $83F873 checks $0337 (P2 Start). Read-only sound queue witnesses.
+        const unsigned cursor = qa05_wram16(0x0ee9);
+        if (elapsed <= 40 || elapsed == 60 || elapsed == 180 ||
+            elapsed == 360 || elapsed == 900) {
+            std::fprintf(stderr,
+                "UR_QA05_EARLY_STATE elapsed=%u frame=%u cursor=%04x countdown=%04x go_beep=%04x tick=%04x p2start=%04x nmi=%02x%04x snd_read=%02x snd_write=%02x snd_toggle=%02x snd_xfer=%02x\n",
+                elapsed, frame, cursor, qa05_wram16(0x11bb),
+                qa05_wram16(0x11c3), qa05_wram16(0x0e1f),
+                qa05_wram16(0x0337), static_cast<unsigned>(g_ram[0x55]),
+                qa05_wram16(0x53), static_cast<unsigned>(g_ram[0x2000]),
+                static_cast<unsigned>(g_ram[0x2002]),
+                static_cast<unsigned>(g_ram[0x2004]),
+                static_cast<unsigned>(g_ram[0x69]));
+            std::fflush(stderr);
+        }
+        if (elapsed == 8) {
+            g_qa05_repress_at = elapsed;
+            qa05_p2_set(true, "repress");
+        }
+        if (elapsed == 12) qa05_p2_set(false, "cleanup");
+        // Continue selected and actual decoded Start released: new edge.
+        if (elapsed >= 16 && elapsed <= 120 && !g_qa05_stock_resume_at &&
+            cursor == 1 && qa05_wram16(0x0337) == 0) {
+            g_qa05_stock_resume_at = elapsed;
+            qa05_p2_set(true, "stock_resume");
+        }
+        if (g_qa05_stock_resume_at && elapsed == g_qa05_stock_resume_at + 4)
+            qa05_p2_set(false, "stock_resume_release");
+        if (elapsed > 12 && !g_qa05_early_go && cursor == 0 &&
+            g_ram[0x0e1f] != 0 && qa05_wram16(0x11c3) != 0) {
+            g_qa05_early_go = true;
+            std::fprintf(stderr, "UR_QA05_EARLY_GO frame=%u stock_resume_at=%u\n",
+                         frame, g_qa05_stock_resume_at);
+            std::fflush(stderr);
+        }
+        if (elapsed == 900) require(g_qa05_early_go, "qa05_early_go_stalled");
+        return;
     }
     if (elapsed >= 8 && !g_qa05_repress_at && g_ram[0x0e1f] != 0) {
         require(g_ram[0x0313] == 1, "qa05_go_without_live_race");

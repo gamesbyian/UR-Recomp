@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does fixed neutral-input sampling before Dragster race flag clear reveal first clock or lap divergence without altering the established result boundary?",
+  "expected": "Independently captured exact relative frames at +30 increments to +480 and every frame +481..540 after terminal, with raw WRAM and SRAM retained. Verify score, sampling neutrality and boundary latency; no course credit.",
+  "owner": "fidelity",
+  "attempt": 3
 }

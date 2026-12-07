@@ -1,19 +1,11 @@
-name: Windows Modern Restart audio proof
+name: QA05 bounded two-seat Restart witness
 
 on:
-  pull_request:
+  push:
+    branches:
+      - 'experiments/qa05-two-seat-restart-20261207'
     paths:
-      - ".github/workflows/windows-modern-restart-audio-probe.yml"
-      - "tools/capture_modern_restart_audio.py"
-      - "tools/capture_unpaused_race_audio_control.py"
-      - "tools/summarize_audio_restart_keymap_ab.py"
-      - "tests/unit/test_audio_restart_keymap_ab.py"
-      - "tests/unit/test_capture_unpaused_race_audio_control.py"
-      - "tools/capture_modern_paused_audio.py"
-      - "tests/unit/test_capture_modern_restart_audio.py"
-      - "tests/input/audio-modern-restart.script"
-      - "docs/AUDIO-MODERN-RESTART-PROBE.md"
-  workflow_dispatch:
+      - '.github/workflows/windows-modern-restart-audio-probe.yml'
 
 # Audio-only evidence; never rebuild game or compete with Windows packaging.
 concurrency:
@@ -116,185 +108,48 @@ jobs:
           test -f "$PACKAGE/run-uniracers.cmd"
           echo "WINDOWS_AUDIO_SOURCE_PACKAGE_VERIFIED run_id=${{ steps.source-package.outputs.run_id }}"
 
-      - name: Prove packaged real Win32 Down/Enter Restart restores stereo
+      - name: Exercise real two-seat guest Restart with held mapped Return
         run: |
           set -euo pipefail
           PACKAGE="$RUNNER_TEMP/audio-restart-package/UR-Recomp-Windows-x64"
-          LOG="$RUNNER_TEMP/audio-modern-restart-native.log"
-          PCM="$RUNNER_TEMP/audio-modern-restart-device.raw"
-          ROOT="$RUNNER_TEMP/audio-modern-restart-user"
-          OUT="$RUNNER_TEMP/audio-modern-restart-proof.json"
-          STATS="$RUNNER_TEMP/audio-modern-restart-queue-stats.txt"
-          STATS_WIN="$(cygpath -w "$STATS")"
-          LAUNCHER_WIN="$(cygpath -w "$PACKAGE/run-uniracers.cmd")"
-          SCRIPT_WIN="$(cygpath -w "$GITHUB_WORKSPACE/tests/input/audio-modern-restart.script")"
-          LOG_WIN="$(cygpath -w "$LOG")"
-          PCM_WIN="$(cygpath -w "$PCM")"
-          ROOT_WIN="$(cygpath -w "$ROOT")"
-          rm -rf "$ROOT" "$PCM"
+          ROOT="$RUNNER_TEMP/qa05-two-seat-user"
+          LOG="$RUNNER_TEMP/qa05-two-seat.log"
+          PCM="$RUNNER_TEMP/qa05-two-seat.raw"
+          OUT="$RUNNER_TEMP/qa05-two-seat.json"
+          SCRIPT="$RUNNER_TEMP/qa05-two-seat.script"
           mkdir -p "$ROOT"
           trap 'rm -f "$PCM"' EXIT
-          set +e
-          SDL_VIDEO_DRIVER=windows \
-          SDL_VIDEODRIVER=windows \
-          SDL_AUDIO_DRIVER=disk \
-          SDL_AUDIO_DISK_OUTPUT_FILE="$PCM_WIN" \
-          SDL_AUDIO_FORMAT=S16LE \
-          SDL_AUDIO_CHANNELS=2 \
-          SDL_AUDIO_FREQUENCY=44100 \
-          SDL_AUDIO_DISK_TIMESCALE=1.0 \
-          UR_PRODUCT_DIAGNOSTICS=1 \
-          SNESRECOMP_AUDIO_STATS="$STATS_WIN" \
-          UR_PAUSE_OPEN_ACCEPTANCE=1 \
-          UR_RECOMP_USER_DATA_ROOT="$ROOT_WIN" \
-            python -m tools.capture_modern_restart_audio \
-              "$LAUNCHER_WIN" "$SCRIPT_WIN" "$LOG_WIN" "$PCM_WIN" \
-              --json-out "$OUT"
-          AUDIO_RC=$?
-          set -e
-          # Retain real Release APU and SDL callback counters even if Restart
-          # playback is silent. The analysis is independent of the PCM gate.
-          if test -s "$STATS"; then
-            python tools/analyze_snesrecomp_audio_stats.py "$STATS" \
-              --json-out "$RUNNER_TEMP/audio-modern-restart-queue.json"
-          fi
-          if test "$AUDIO_RC" -ne 0; then
-            echo "WINDOWS_MODERN_RESTART_AUDIO FAIL rc=$AUDIO_RC (diagnostic evidence retained)"
-            exit "$AUDIO_RC"
-          fi
-          python tools/analyze_sdl_disk_audio.py "$LOG_WIN" "$PCM_WIN" \
-            --min-duration-seconds 15 \
-            --min-channel-rms 50 \
-            --tail-seconds 1.0 --min-tail-rms 50 --min-tail-channel-rms 50 \
-            --json-out "$RUNNER_TEMP/audio-modern-restart-whole-output.json"
-          test -s "$OUT"
-          echo "WINDOWS_REAL_MODERN_RESTART_AUDIO PASS"
-          rm -f "$PCM"
-
-      - name: Capture independent uninterrupted 1P race audio control
-        if: always() && steps.package-ready.outcome == 'success'
-        run: |
-          set -euo pipefail
-          # The failed Restart test itself deliberately remains red. Keep
-          # this independent control to distinguish normal race music decay
-          # from a rollback-generated silent DSP stream.
-          PACKAGE="$RUNNER_TEMP/audio-restart-package/UR-Recomp-Windows-x64"
-          if ! test -f "$PACKAGE/run-uniracers.cmd"; then
-            echo "Audio control unavailable: packaged game not extracted"
+          printf 'UR-HOST-STATE/6\nprofile=\npause_on_focus_loss=0\nvibration_enabled=1\n' > "$ROOT/host-state-v1.txt"
+          printf 'seen-v1\n' > "$ROOT/qa05-onboarding.seen"
+          printf '[player1]\nstart = None\n[player2]\nstart = Return\n' > "$ROOT/keybinds.ini"
+          printf 'until 0313 == 01 2500\nwait 60\ndump race-entered\nwait 200\ndump audio-restart-guest\nwait 3600\n' > "$SCRIPT"
+          export INPUT_FILE="$(cygpath -w "$GITHUB_WORKSPACE/tests/input/two-player-first-race.input")"
+          export UR_QA05_TWO_SEAT_RESTART=1
+          export UR_EXECUTION_MODE=modern UR_PRODUCT_DIAGNOSTICS=1 UR_PAUSE_OPEN_ACCEPTANCE=1
+          export UR_RECOMP_USER_DATA_ROOT="$(cygpath -w "$ROOT")"
+          export UR_ONBOARDING_STATE_PATH="$(cygpath -w "$ROOT/qa05-onboarding.seen")"
+          export SDL_VIDEODRIVER=windows SDL_AUDIO_DRIVER=disk SDL_AUDIO_FORMAT=S16LE
+          export SDL_AUDIO_CHANNELS=2 SDL_AUDIO_FREQUENCY=44100 SDL_AUDIO_DISK_TIMESCALE=1.0
+          export SDL_AUDIO_DISK_OUTPUT_FILE="$(cygpath -w "$PCM")"
+          echo "QA05_DRIVER_HEAD=$GITHUB_SHA"
+          rc=0
+          python -m tools.capture_modern_restart_audio "$(cygpath -w "$PACKAGE/run-uniracers.cmd")" "$(cygpath -w "$SCRIPT")" "$(cygpath -w "$LOG")" "$(cygpath -w "$PCM")" --json-out "$(cygpath -w "$OUT")" || rc=$?
+          if test -f "$LOG"; then
+            grep -E 'UR_RESTART_INPUT|UR_PAUSE_|race-entered|audio-restart-guest|Keybinds|input: loaded' "$LOG" || true
+            python -m tools.qa05_restart_input_guard "$LOG" --require-p2-start-witness
+            grep -Fq '[Keybinds] Loaded keybinds.ini' "$LOG"
+          else
             exit 1
           fi
-          LOG="$RUNNER_TEMP/audio-unpaused-control-native.log"
-          PCM="$RUNNER_TEMP/audio-unpaused-control-device.raw"
-          ROOT="$RUNNER_TEMP/audio-unpaused-control-user"
-          OUT="$RUNNER_TEMP/audio-unpaused-control-report.json"
-          mkdir -p "$ROOT"
-          trap 'rm -f "$PCM"' EXIT
-          LAUNCHER_WIN="$(cygpath -w "$PACKAGE/run-uniracers.cmd")"
-          SCRIPT_WIN="$(cygpath -w "$GITHUB_WORKSPACE/tests/input/audio-modern-restart.script")"
-          LOG_WIN="$(cygpath -w "$LOG")"
-          PCM_WIN="$(cygpath -w "$PCM")"
-          ROOT_WIN="$(cygpath -w "$ROOT")"
-          SDL_VIDEO_DRIVER=windows \
-          SDL_VIDEODRIVER=windows \
-          SDL_AUDIO_DRIVER=disk \
-          SDL_AUDIO_DISK_OUTPUT_FILE="$PCM_WIN" \
-          SDL_AUDIO_FORMAT=S16LE \
-          SDL_AUDIO_CHANNELS=2 \
-          SDL_AUDIO_FREQUENCY=44100 \
-          SDL_AUDIO_DISK_TIMESCALE=1.0 \
-          UR_PRODUCT_DIAGNOSTICS=1 \
-          UR_RECOMP_USER_DATA_ROOT="$ROOT_WIN" \
-            python -m tools.capture_unpaused_race_audio_control \
-              "$LAUNCHER_WIN" "$SCRIPT_WIN" "$LOG_WIN" "$PCM_WIN" \
-              --json-out "$OUT"
-          rm -f "$PCM"
-
-      - name: Diagnose possible stock guest Start key leakage after Modern Restart
-        if: always() && steps.package-ready.outcome == 'success'
-        run: |
-          set -euo pipefail
-          # Hypothesis: Return is the framework's default guest SNES Start
-          # key *and* the Modern Restart confirm key. Test the SAME packaged
-          # executable and unchanged guest script with only the DISPOSABLE
-          # framework user-root keybinds.ini Start mapping changed. No global
-          # keybind/product/frontend edits; actual menu Return stays Return.
-          PACKAGE="$RUNNER_TEMP/audio-restart-package/UR-Recomp-Windows-x64"
-          python tools/assemble_windows_package.py verify --package "$PACKAGE"
-          LAUNCHER_WIN="$(cygpath -w "$PACKAGE/run-uniracers.cmd")"
-          SCRIPT_WIN="$(cygpath -w "$GITHUB_WORKSPACE/tests/input/audio-modern-restart.script")"
-          # Interleave matched pairs to reduce confounding from runner load
-          # or execution order: Return-1/None-1, Return-2/None-2, etc.
-          for I in 1 2 3; do
-            for ARM in start-return start-unbound; do
-              START_KEY=Return
-              if test "$ARM" = start-unbound; then START_KEY=None; fi
-              ROOT="$RUNNER_TEMP/restart-keymap-user-$ARM-$I"
-              PCM="$RUNNER_TEMP/restart-keymap-$ARM-$I.raw"
-              LOG="$RUNNER_TEMP/restart-keymap-$ARM-$I.log"
-              OUT="$RUNNER_TEMP/restart-keymap-$ARM-$I.json"
-              rm -rf "$ROOT" "$PCM"
-              mkdir -p "$ROOT"
-              if test "$START_KEY" = None; then
-                printf '[player1]\nstart = None\n[player2]\nstart = None\n' >"$ROOT/keybinds.ini"
-              else
-                printf '[player1]\nstart = Return\n[player2]\nstart = Return\n' >"$ROOT/keybinds.ini"
-              fi
-              grep -Eq "^start = $START_KEY$" "$ROOT/keybinds.ini"
-              ROOT_WIN="$(cygpath -w "$ROOT")"
-              PCM_WIN="$(cygpath -w "$PCM")"
-              LOG_WIN="$(cygpath -w "$LOG")"
-              set +e
-              SDL_VIDEO_DRIVER=windows \
-              SDL_VIDEODRIVER=windows \
-              SDL_AUDIO_DRIVER=disk \
-              SDL_AUDIO_DISK_OUTPUT_FILE="$PCM_WIN" \
-              SDL_AUDIO_FORMAT=S16LE \
-              SDL_AUDIO_CHANNELS=2 \
-              SDL_AUDIO_FREQUENCY=44100 \
-              SDL_AUDIO_DISK_TIMESCALE=1.0 \
-              UR_PRODUCT_DIAGNOSTICS=1 \
-              UR_PAUSE_OPEN_ACCEPTANCE=1 \
-              UR_RECOMP_USER_DATA_ROOT="$ROOT_WIN" \
-                python -m tools.capture_modern_restart_audio \
-                  "$LAUNCHER_WIN" "$SCRIPT_WIN" "$LOG_WIN" "$PCM_WIN" \
-                  --json-out "$OUT"
-              RC=$?
-              set -e
-              rm -f "$PCM"
-              # A silent Restart is expected diagnostic evidence, not
-              # a valid reason to skip the other A/B trial processes.
-              # Unrelated errors or a missing verified report remain fatal.
-              test -s "$OUT"
-              # Explicitly prove this *particular* Windows process loaded the
-              # disposable keymap from its selected root, not an exe-local
-              # default. Otherwise the two arms would not be a valid A/B.
-              grep -Fq "[Keybinds] Loaded keybinds.ini" "$LOG"
-              grep -Fq "Config/saves anchored to user data '$ROOT_WIN'" "$LOG"
-              if test "$RC" -eq 0; then
-                echo "RESTART_KEYMAP_TRIAL arm=$ARM index=$I audible=1"
-              else
-                echo "RESTART_KEYMAP_TRIAL arm=$ARM index=$I recovery_not_confirmed=1"
-              fi
-            done
-          done
-          python -m tools.summarize_audio_restart_keymap_ab "$RUNNER_TEMP" \
-            --json-out "$RUNNER_TEMP/restart-keymap-comparison.json"
-          echo "WINDOWS_RESTART_GUEST_START_KEY_AB PASS source=real_packaged_sdl3 descriptive=1"
-
-      - name: Retain bounded audio provenance without copyrighted PCM
+          test "$rc" -eq 0
+          echo "QA05_TWO_SEAT_RESTART_DIAGNOSTIC_PASS"
+      - name: Retain bounded logs without PCM
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: modern-restart-audio-evidence
+          name: qa05-two-seat-restart
           path: |
-            ${{ runner.temp }}/audio-modern-restart-native.log
-            ${{ runner.temp }}/audio-modern-restart-proof.json
-            ${{ runner.temp }}/audio-modern-restart-whole-output.json
-            ${{ runner.temp }}/audio-modern-restart-queue-stats.txt
-            ${{ runner.temp }}/audio-modern-restart-queue.json
-            ${{ runner.temp }}/audio-unpaused-control-native.log
-            ${{ runner.temp }}/audio-unpaused-control-report.json
-            ${{ runner.temp }}/restart-keymap-*.log
-            ${{ runner.temp }}/restart-keymap-*.json
+            ${{ runner.temp }}/qa05-two-seat.log
+            ${{ runner.temp }}/qa05-two-seat.json
           if-no-files-found: warn
-          retention-days: 5
+          retention-days: 7

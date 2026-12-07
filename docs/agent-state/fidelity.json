@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 7,
+  "revision": 8,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
@@ -32,26 +32,28 @@
     47294512933,
     47760950787,
     47768509078,
-    47776278278
+    47776278278,
+    47786510790
   ],
   "next": {
     "work_id": "FIDELITY-DRAGSTER-FINISH-PHASE",
     "source_branch": "experiments/dragster-finish-phase-20261207",
-    "source_sha": "0b02ad73f3d1304596b17badfef43e57aec78851",
-    "action": "Fresh-main test source changes 013acddf34b6900e0c1d7baf7f218fe782f956f4 and 6214b79e35f916cf8d9893b4319bcc4402d54366 add exact sampling +121..180 and +391..420, retain available registers, report field transition frames; request commit 0b02ad73f3d1304596b17badfef43e57aec78851 triggered push run 47786510790. Validate passed, script_linux in progress.",
-    "first_move": "Fetch exact push run 47786510790, download its retained artifact, inspect raw lap and clock-freeze transition frames, compare +504/+505 menu and +3 clear gap with run 47776278278. If earlier lap/clock divergence absent, use the existing native WRAM writer and original CPU opcode trace infrastructure (tools/trace_native_wram_writers.py and tools/qa01_rf057_original_bowl_transition_trace_patch.py as templates) to identify actual writer and timing of $009F menu initialization rather than guessing runtime fix. If run fails, inspect exact logs and repair demonstrated defect.",
-    "pass_condition": "Exact neutral frame offsets and newly earned score preserved; identify earliest observable phase discrepancy or demonstrate both early windows align. Any causal runtime fix needs failing-before/passing-after. No gate credit."
+    "source_sha": "c3c920045e6315d70020aa26c873e9369c1bef3a",
+    "action": "Repair evidence transport: commit 3ed1d1c44757da7123bf1738d2e94a0117a16329 keeps all new raw WRAM/SRAM/frame metadata and seven late control offsets, omits redundant late raw samples (previous exact run already retains them), emits phase transitions in job logs, and enforces 60 MiB preflight. Request commit c3c920045e6315d70020aa26c873e9369c1bef3a triggered exact push run 47795299433; validate succeeded, script_linux in progress. Reviewed original opcode trace patch and native WRAM writer tooling on main; no writer attribution yet.",
+    "first_move": "Fetch exact push run 47795299433, inspect result and retained artifact, independently decode all new lap/clock windows and late controls. If raw confirms early windows align, use original opcode trace and native WRAM writer infrastructure to identify actual $009F transition writer. If repaired evidence run fails without decisive progress, pivot immediately to Zoo -> Bowl fallback rather than another Dragster retention retry.",
+    "pass_condition": "Raw source-bound exact neutral frame offsets and earned score preserved; new lap and clock transitions independently decoded, earliest menu discrepancy localized. For runtime repair require failing-before/passing-after. No course credit."
   },
   "fallback": {
     "trigger": "Two new attempts cannot establish a decisive scored result/clock discrepancy or acceptance witness",
     "action": "Pivot to original Zoo result -> Bowl continuation using already retained source-bound Zoo artifacts and GHA run 46194822481; locate first real native progression mismatch. Do not return to old Dragster menu-only probes."
   },
-  "no_progress_attempts": 0,
+  "no_progress_attempts": 1,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "previous_failed_attempt": {
-    "run_id": 47293941603,
-    "head_sha": "a98c5718477d997e346273fd3aa8a354484d01aa",
-    "reason": "Test-driver shell escaped argument continuation; Python compare CLI received no flags, native/original execution reached comparator. Corrected in PR 3382, regression added."
+    "run_id": 47786510790,
+    "head_sha": "0b02ad73f3d1304596b17badfef43e57aec78851",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47786510790",
+    "reason": "Exact script_linux logs report guest result pair passed, no sampled lap/clock divergence, first menu divergence +504 and +3 clear/results gap. Execution receipt in artifact 16043514431 confirms success but job failed because uncompressed retained evidence exceeded 64 MiB; workflow removed raw captures. No independently verified new phase evidence."
   },
   "last_delivered": {
     "type": "merged_test_regression",

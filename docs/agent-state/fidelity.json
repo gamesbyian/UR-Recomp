@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 18,
+  "revision": 19,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "result": "diagnostic_pass",
-    "source_sha": "c6cd6503c155b950370f83913d047ba24bbeab85",
-    "run_id": 47897520486,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47897520486",
-    "source_branch": "experiments/fidelity-zoo-controller-reads-20261207",
-    "observed": "Exact source validation and script_linux 146904270540 passed. Independently downloaded aggregate artifact 16095142686 and verified ZIP SHA256 240be2247e8187f2912f0d33adf317a22cdeb794846b358f3ef91cbb63055c87, source receipt, reopened raw reference/native read logs and 374 interval rows per engine. Independent bit reversal and comparison: 10068 actual P1 byte reads per engine in source window; zero mismatches at actual host input clock (original host=core+1 for every read); negative offsets -2,-1,+1,+2 original 617,355,355,617, native 618,354,355,618; released-input reads original 2/native 4. 5030 shared relative read frames have identical byte sequences and sampled phase/menu, four read frames exclusive to each engine (original +5172,+5175,+5220,+5221; native +5170,+5171,+5174,+5219), all after result onset. No shared-frame byte mismatch, so simple input mask shift is eliminated on this route. Both off/on script log pairs independently identical; eight retained entry/stable raw memory hashes match producer report. Other A/B raw states only reported as hashes, not both individually retained. No runtime repair, no gate credit. Source review confirms ordinary native P1 returns live data deliberately; whether native stored latch differs and whether substitution changes gameplay remains unproven."
+    "result": "causal_difference",
+    "source_sha": "f23fa9acaf67fa4887f8720dfbe5ab3a66febd7c",
+    "run_id": 47906242888,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47906242888",
+    "source_branch": "experiments/fidelity-zoo-latch-policy-20261207",
+    "observed": "Exact push validation and script_linux 146931660402 succeeded. Independently downloaded artifact 16099199767; ZIP SHA256 04d46082f5e7bafda456fb5afad3dcefa8bb590d6b5acabac264fd4919d823d3 and receipt source match. Raw actual input files: 374 intervals, exact +2 entry-frame rebase. Parsed 10634 live and 10638 latched actual reads, every latch valid and selected byte obeys assigned policy; only one live/stored mismatch each, $4218 at host 6238 (80/00), AFTER result onset 6181 and stable 6187. All three script logs byte-identical; baseline/live 100 memory hashes reported identical, 14 retained raw images independently verified against reports. Latched first changed retained SRAM at follow+64: exactly byte 0x10a7 0D->0B. Both policies still have ranks 2510/0,60000/16,60000/16 and recomputed checksum 64622; no raw result-stable or entry difference. Latched follow+64/+72 WRAM hashes differ but raw WRAM not retained for those stages; neither policy SRAM digest matches original at +64. Thus late input semantics have a real bounded post-result effect but cannot explain earlier finish timing, no qualified improvement or production repair. Two controller attempts exhausted: pivoted to authentic Switcher rather than repeat Zoo."
   },
   "completed_run_ids": [
     45293798231,
@@ -46,19 +46,20 @@
     47874083100,
     47874083000,
     47874083105,
-    47897520486
+    47897520486,
+    47906242888
   ],
   "next": {
-    "work_id": "FIDELITY-P1-LATCH-COUNTERFACTUAL",
-    "action": "Inspect actual native live/latched counterfactual and qualify any causally demonstrated repair; if no actionable change, pivot to a different authentic USA course per fallback rather than repeat Zoo controller diagnostics.",
-    "first_move": "Fetch exact push run 47906242888 at f23fa9acaf67fa4887f8720dfbe5ab3a66febd7c, inspect script_linux and independently reopen latch-policy report, raw baseline/live/latched script and read logs, source interval and retained memory pairs. If a causal gameplay change is demonstrated, isolate first changed read and result impact before proposing production repair. If no actionable change, immediately pivot to fresh authentic USA course candidate with independent source route, not another controller diagnostic.",
-    "pass_condition": "Verify exact-source receipt, same stock-entry source input bytes, live observer baseline script and raw state equality, selected bytes obey policy and retained latch-valid evidence. Demonstrate or eliminate actual causal effect of returning stored P1 data on result timing/guest state. If no improvement after two attempts, pivot; never award strict course credit absent complete gates."
+    "work_id": "FIDELITY-SWITCHER-SCORE-RELOAD",
+    "action": "Qualify independently executed Switcher Race B scoring and cold guest persistence on the fresh stock-entry source route. Fix actual runtime or test failure if demonstrated; no gate credit for partial fidelity.",
+    "first_move": "Fetch exact push run 47918546486 at 19d5330f44078b0b7abccc33970bc4c9157e2b10; inspect script_linux and reopen retained switcher-score-reload.json, producer report, actual input/route logs and raw original/native entry/result/postresult/cold WRAM/SRAM. Independently decode three ranked records and checksum, confirm score and result-relative clocks; verify cold seed identity and reload. If qualified, integrate the reusable regression from fresh main with negative tests; if timing differs, isolate earliest causal boundary, not an assumed fix.",
+    "pass_condition": "Exact source receipt, independently executed original and native stock entries, unchanged 2014 input rebased only by observed entry clocks, matching newly earned three-rank values and holder/checksum with genuine cold reload from each own battery image. Strict result timing and other acceptance gates remain separately required; never grant credit for diagnostic success."
   },
   "fallback": {
-    "trigger": "Two substantive guest controller timing attempts without causal progress or source hooks unavailable for a bounded genuine experiment.",
-    "action": "Pivot to another authentic USA course candidate using retained exact source and independent stock-entry original/native comparison, without waiving strict gates or repeating passed disk/menu diagnostics."
+    "trigger": "Two substantive Switcher score/clock or reload attempts without causal progress, or bounded source route fails irreparably.",
+    "action": "Pivot to another source-authentic event or a falsifiable independent runtime repair, not a repeated menu, controller, or already-proven disk diagnostic. Preserve complete strict acceptance requirements."
   },
-  "no_progress_attempts": 1,
+  "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "previous_failed_attempt": {
     "run_id": 47786510790,
@@ -83,11 +84,11 @@
   },
   "pending_experiment": {
     "kind": "hosted_script_experiment",
-    "source_sha": "f23fa9acaf67fa4887f8720dfbe5ab3a66febd7c",
-    "source_branch": "experiments/fidelity-zoo-latch-policy-20261207",
-    "run_id": 47906242888,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47906242888",
+    "source_sha": "19d5330f44078b0b7abccc33970bc4c9157e2b10",
+    "source_branch": "experiments/fidelity-switcher-score-reload-20261207",
+    "run_id": 47918546486,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47918546486",
     "status": "in_progress",
-    "observed": "Fresh main 5ffa380930163c3ed1c5e45b5a4d8620fb0856a1; added tools/qa01_p1_latch_policy.py and tests/unit/test_qa01_p1_latch_policy.py, exact unique source anchor confirmed in pinned framework joypad.c at 075fbe4c8e0d97b0013be541795c39cb644a9709. Test-only env-controlled counterfactual P1 return value, logs live, stored, validity and selected byte per actual read, both native processes replay same stock-entry source route; compares baseline/live A/B hashes and script logs and retains entry/result and first differing state. Tests cover missing/ambiguous anchors, incorrect returned policy, malformed/overflow/ordering/coverage. No production framework change. Exact API list matched push source, validate 146931427066 completed success; script_linux 146931660402 in progress. No result yet."
+    "observed": "Fresh main 5ffa380930163c3ed1c5e45b5a4d8620fb0856a1. New tools/qa01_switcher_score_reload.py and tests/unit/test_qa01_switcher_score_reload.py, with independent 3-rank and checksum decoder, actual controller row rebase check, entry/result clock witness and separate original/native cold guest reload from raw earned/initial seed. Negative cases include corrupted checksum, wrong record, missing/duplicate dump, wrong mask. Retain raw entry, onset, stable and six post-result WRAM/SRAM pairs, route logs and each cold guest capture; no manufactured record and no strict credit. Exact push matched from API; validate 146974986543 success; script_linux 146975231878 in progress. No game result or merge yet."
   }
 }

@@ -37,8 +37,17 @@ assert re.search(r"UR_BALDOSA_NATIVE_RESTART DELAYED .*paused=1 sram_equal=1 wra
 assert "UR_BALDOSA_NATIVE_PAUSE RESUMED " in data
 assert data.count("UR_QA05_P2_RESTART host_owns=1") == 1
 assert data.count("UR_QA05_P2_SEATED ") == 1
-assert data.count("UR_QA05_P2_GO_BEFORE_REPRESS ") == 1
-assert data.index("UR_QA05_P2_PHASE release") < data.index("UR_QA05_P2_GO_BEFORE_REPRESS ") < data.index("UR_QA05_P2_PHASE repress")
+if os.environ.get("UR_BALDOSA_QA05_EARLY_START") == "1":
+    assert data.count("UR_QA05_EARLY_GO ") == 1
+    assert data.index("UR_QA05_P2_PHASE release") < data.index("UR_QA05_P2_PHASE repress") < data.index("UR_QA05_EARLY_GO ")
+    assert re.search(r"UR_QA05_EARLY_STATE elapsed=8 .*cursor=0000", data)
+    if "UR_QA05_P2_PHASE stock_resume\n" in data:
+        assert re.search(r"UR_QA05_EARLY_STATE .*cursor=0001", data)
+        assert data.index("UR_QA05_P2_PHASE cleanup") < data.index("UR_QA05_P2_PHASE stock_resume\n") < data.index("UR_QA05_EARLY_GO ")
+    assert "APU sync timeout" not in data
+else:
+    assert data.count("UR_QA05_P2_GO_BEFORE_REPRESS ") == 1
+    assert data.index("UR_QA05_P2_PHASE release") < data.index("UR_QA05_P2_GO_BEFORE_REPRESS ") < data.index("UR_QA05_P2_PHASE repress")
 phase = None
 observed = {k: [] for k in ("held", "release", "repress")}
 samples = []

@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 5,
+  "revision": 6,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
     "kind": "hosted_experiment",
     "result": "diagnostic_pass",
-    "source_sha": "e00c2ceeeb04d6af6d15917a55307e7a57ab1bfd",
-    "run_id": 47760950787,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47760950787",
-    "source_branch": "experiments/dragster-score-clock-20261207",
-    "observed": "Inspected actual artifact 16033419822 score-clock.json and logs: equal earned rank-zero 2856-centisecond score and holder with valid SRAM checksums, equal sampled guest clocks/laps. Race-relative finish-probe-terminal at 1685 on both; result samples at 2258 original and 2261 native, acknowledgement at 2381/2384. Original terminal-to-menu wait 543 frames, native 546; cause unproven. PR #3383 exact-head unit and hygiene checks passed, experiment files blob-identical, merged fd8e1cb4954d7fca3e1391cb2d4bf8bccc6d2e07. Independent retained framebuffer analysis: all six midrace probes and terminal differ by at most 2 per RGB channel; result capture shows visibly different animated background phase and medal, despite identical text. No full-event visual/audio/timing or USA credit."
+    "source_sha": "bdc2c90e5b7c8f73ae0f089d213ea00d568713c9",
+    "run_id": 47768509078,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47768509078",
+    "source_branch": "experiments/dragster-finish-boundaries-20261207",
+    "observed": "Exact-source jobs passed; inspected artifact 16037641533 execution receipt, finish-boundaries.json, independent raw WRAM and original/native logs. Race-relative terminal 1685 both; first observed race flag clear 2227 original/2230 native (laps zero, menu 0x16), result entry 2228/2231 (0x99), result sample 2258/2261. Both flag-clear to menu waits exactly one frame; inserting boundary dump preserved earlier +3 result delta. Delay already present by flag clear, not in subsequent menu entry. Sampled clock digits equal at terminal and flag-clear. Raw full WRAM differs at 19 identical offsets at race-entered and terminal, 41 at clear (not a causal diagnosis). No runtime fix or course credit."
   },
   "completed_run_ids": [
     45293798231,
@@ -30,15 +30,16 @@
     46798773223,
     47293941603,
     47294512933,
-    47760950787
+    47760950787,
+    47768509078
   ],
   "next": {
-    "work_id": "FIDELITY-DRAGSTER-FINISH-BOUNDARIES",
-    "source_branch": "experiments/dragster-finish-boundaries-20261207",
-    "source_sha": "bdc2c90e5b7c8f73ae0f089d213ea00d568713c9",
-    "action": "Inspect exact push run 47768509078 and retained finish-boundaries.json; experiment branch from fresh main adds separate first observed race flag clear and result menu entry snapshots, preserves original input and scored regression. No duplicate run. If divergence begins before flag clear, trace native finish/race clock path; otherwise trace result transition or interpreter sampling. Compare the changed boundary sampling against previous terminal-to-menu 543/546 waits. Fix only a demonstrated defect.",
-    "first_move": "Fetch jobs and artifact for exact-source run 47768509078 (bdc2c90e5b7c8f73ae0f089d213ea00d568713c9), inspect finish-boundaries.json and original/native logs for relative frame divergence at race flag clear vs result menu entry; if not complete, inspect source for script until polling semantics without rerunning.",
-    "pass_condition": "Establish first observable divergence in finish transition with independent raw guest witnesses, control for any altered script sampling, and merge a causal fix only after failing-before/passing-after regression. Score and sampled clock already proven; no course credit until independent complete-event qualification."
+    "work_id": "FIDELITY-DRAGSTER-TERMINAL-TRACE",
+    "source_branch": "experiments/dragster-terminal-trace-20261207",
+    "source_sha": "27ac1b3b9a3a391811822afe63044feed7bbdb29",
+    "action": "New fresh-main experiment tests fixed neutral-input sampling +30 through +480 then +481..540 after terminal, captures original/native WRAM, SRAM, and frame metadata, preserves paired score check and separately polls clear/menu. Request-triggered exact push run 47776278278 confirmed in progress; validate passed. Compare the trace against run 47768509078 and use raw fields to find the first differing transition rather than guess a runtime fix.",
+    "first_move": "Fetch exact push run 47776278278 (27ac1b3b9a3a391811822afe63044feed7bbdb29), download retained evidence, inspect terminal-trace.json and raw WRAM/SRAM/metadata, verify neutral sampling and prior +3 boundary gap; identify earliest new lap/clock or other guest-state transition. If experiment fails, inspect exact logs and repair only the demonstrated trace defect.",
+    "pass_condition": "Independent samples match intended frame offsets; earned score and original input unchanged; isolate first observable guest-state divergence before flag clear or show that sampling semantics account for it. A runtime fix needs failing-before/passing-after evidence; no USA acceptance from diagnostic."
   },
   "fallback": {
     "trigger": "Two new attempts cannot establish a decisive scored result/clock discrepancy or acceptance witness",

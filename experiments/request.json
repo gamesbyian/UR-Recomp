@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "question": "Are the exact final lap transitions or clock-freeze phase already delayed before the observed +1 frame menu 0x84 and +3 frame result clearance?",
-  "expected": "Same proven input, exact +121..180 and +391..420 frame samples, existing +481..540 control, compare lap/clock/menu changes and retain available registers. Distinguish first phase difference; no course credit.",
+  "expected": "Same exact route and phase sampling; retain new raw WRAM/SRAM/frame metadata, selected late raw controls, and all transition summaries. Enforce evidence size under 60 MiB; no course credit.",
   "owner": "fidelity",
-  "attempt": 4
+  "attempt": 5
 }

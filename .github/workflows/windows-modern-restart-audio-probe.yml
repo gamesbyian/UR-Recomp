@@ -74,7 +74,7 @@ jobs:
           ROOT="$RUNNER_TEMP/qa05-two-seat-user"
           LOG="$RUNNER_TEMP/qa05-two-seat.log"
           SCRIPT="$RUNNER_TEMP/qa05-two-seat.script"
-          mkdir -p "$ROOT"
+          mkdir -p "$ROOT" "$RUNNER_TEMP/qa05-two-seat-frames" "$RUNNER_TEMP/qa05-two-seat-dumps" "$RUNNER_TEMP/qa05-two-seat-cwd"
           printf 'UR-HOST-STATE/6\nprofile=\npause_on_focus_loss=0\nvibration_enabled=1\n' > "$ROOT/host-state-v1.txt"
           printf 'seen-v1\n' > "$ROOT/qa05-onboarding.seen"
           printf '[player1]\nstart = None\n[player2]\nstart = Return\n' > "$ROOT/keybinds.ini"
@@ -85,9 +85,9 @@ jobs:
           from tools.baldosa_windows_native_pause_route import native_modern_race_entry_script
           source = native_modern_race_entry_script(2)
           assert source.startswith("turbo on\n") and source.endswith("dump go\nquit\n")
-          source = source.removeprefix("turbo on\n").removesuffix("quit\n")
+          source = source.removesuffix("quit\n")
           Path(os.environ["SCRIPT_WIN"]).write_text(
-              source + "until 0313 == 01 2500\nwait 60\ndump race-entered\nwait 900\ndump native-restart-resumed\nwait 3600\n",
+              source + "turbo off\nuntil 0313 == 01 2500\nwait 60\ndump race-entered\nwait 900\ndump native-restart-resumed\nwait 3600\n",
               encoding="ascii")
           PY
           unset INPUT_FILE
@@ -97,6 +97,10 @@ jobs:
           export UR_RECOMP_USER_DATA_ROOT="$(cygpath -w "$ROOT")"
           export UR_ONBOARDING_STATE_PATH="$(cygpath -w "$ROOT/qa05-onboarding.seen")"
           export SDL_VIDEODRIVER=windows SDL_AUDIODRIVER=dummy
+          export SNESRECOMP_FRAMEDUMP_PIXELS=0
+          export FRAMES_WIN="$(cygpath -w "$RUNNER_TEMP/qa05-two-seat-frames")"
+          export SNESRECOMP_DUMP_DIR="$(cygpath -w "$RUNNER_TEMP/qa05-two-seat-dumps")"
+          export CWD_WIN="$(cygpath -w "$RUNNER_TEMP/qa05-two-seat-cwd")"
           export UR_BALDOSA_MODERN_INPUT_DIAGNOSTICS=1
           export UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS=1
           export EXE_WIN="$(cygpath -w "$PACKAGE/UniracersSNESRecomp.exe")"
@@ -113,7 +117,7 @@ jobs:
           from tools.capture_modern_paused_audio import _stop_entire_tree
           exe, rom, script, log = (Path(os.environ[k]) for k in ("EXE_WIN", "ROM_WIN", "SCRIPT_WIN", "LOG_WIN"))
           root = Path(os.environ["SNESRECOMP_USER_DATA_DIR"])
-          config = root / "config.ini"
+          config = Path(os.environ["CWD_WIN"]) / "config.ini"
           config.write_text("[Sound]\nEnableAudio = 0\n", encoding="ascii")
           user32 = ctypes.WinDLL("user32", use_last_error=True)
           user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
@@ -175,10 +179,13 @@ jobs:
           resumed = r"^script f=\d+ dump native-restart-resumed ok\s*$"
           with log.open("wb") as sink:
               proc = subprocess.Popen([str(exe), "--no-launcher", "--config", str(config),
-                  "--script", str(script), str(rom)], cwd=root,
+                  "--script", str(script), "--framedump", os.environ["FRAMES_WIN"], str(rom)], cwd=os.environ["CWD_WIN"],
                   stdout=sink, stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
               try:
                   hwnd = early_window(proc)
+                  # Match the shipping native route startup: turbo and actual framedump.
+                  # Only leave turbo after the source GO barrier, before native keys.
+                  await_marker(proc, r"^UR_BALDOSA_MODERN_ROOT painted=1 destinations=5 renderer=shared\s*$", 20)
                   handoff = await_marker(proc, r"^UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d\s*$", 45)
                   verify_native_modern_root_log(read(), 2)
                   race_at = await_marker(proc, race, 75, handoff)
@@ -204,6 +211,7 @@ jobs:
                   await_marker(proc, resumed, 35, unpaused)
                   print("QA05_BALDOSA_NATIVE_ROUTE_PASS held_return_across_resume=1 guest_advanced=1", flush=True)
               finally:
+                  print("QA05_NATIVE_FRAME_FILES", len(list(Path(os.environ["FRAMES_WIN"]).glob("frame_*.json"))), flush=True)
                   _stop_entire_tree(proc)
           PY
           if test -f "$LOG"; then

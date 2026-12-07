@@ -12,7 +12,15 @@ sha256sum "$ROUTE" > "$OUT/route.sha256"
 python3 tools/verify_rom.py "$ROM" > "$OUT/rom-identity.txt"
 # Extend the exact verified route without changing any preceding input.
 ROUTE="$RUNNER_TEMP/dragster-progression.script"
-sed '$d' "$GITHUB_WORKSPACE/tests/input/race-finish-dragster.script" > "$ROUTE"
+# Experiment only: split the previously observed terminal-to-results wait.
+# Leave all input and the final result acknowledgement unchanged.
+sed '$d' "$GITHUB_WORKSPACE/tests/input/race-finish-dragster.script" | sed '
+/^until 009F == 99 600$/i\
+until 0313 != 01 600\
+dump race-flag-cleared
+/^until 009F == 99 600$/a\
+dump result-menu-entered
+' > "$ROUTE"
 cat >> "$ROUTE" <<'EOF'
 press a 2
 wait 120

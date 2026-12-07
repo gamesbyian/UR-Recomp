@@ -29,89 +29,47 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Select already successful first-party main Windows package
-        id: source-package
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const { owner, repo } = context.repo;
-            const { data } = await github.rest.actions.listWorkflowRuns({
-              owner, repo, workflow_id: "windows-native-smoke.yml",
-              branch: "main", status: "success", per_page: 10
-            });
-            // A successful build run does NOT imply any particular artifact
-            // was uploaded. ROM-bearing Windows portable ZIPs are forbidden
-            // by current windows-native-smoke upload policy (issue #2852).
-            const candidates = data.workflow_runs.filter(run =>
-              run.conclusion === "success" &&
-              run.head_branch === "main" &&
-              run.head_repository?.full_name === owner + "/" + repo &&
-              /^[0-9a-f]{40}$/.test(run.head_sha || "")
-            );
-            let source = null;
-            for (const run of candidates) {
-              const { data: retained } = await github.rest.actions.listWorkflowRunArtifacts({
-                owner, repo, run_id: run.id, per_page: 100
-              });
-              const available = retained.artifacts.some(a =>
-                a.name === "windows-native-smoke" &&
-                !a.expired && a.size_in_bytes > 0
-              );
-              if (available) {
-                source = run;
-                break;
-              }
-            }
-            if (!source) {
-              core.setFailed(
-                "No successful first-party main smoke retains the verified " +
-                "windows-native-smoke ROM-free evidence artifact. " +
-                "An original ZIP can only be locally rehydrated from " +
-                "its source-bound PE and original manifest; see issue #2852."
-              );
-            } else {
-              core.setOutput("run_id", String(source.id));
-              core.setOutput("source_sha", source.head_sha);
-              core.info("Using retained ROM-free evidence from run " +
-                source.id + " source_sha=" + source.head_sha);
-            }
-
-      - name: Download first-party ROM-free evidence; never transfer packaged ROM
+      - name: Download pinned December 2 ROM-free Windows candidate
         uses: actions/download-artifact@v4
         with:
-          name: windows-native-smoke
+          name: baldosa-modern-windows-x64-romless-candidate
           repository: ${{ github.repository }}
-          run-id: ${{ steps.source-package.outputs.run_id }}
+          run-id: 46803681812
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/audio-source
 
-      - name: Reconstruct byte-identical original ZIP within trusted Windows runner
-        run: |
-          set -euo pipefail
-          python tools/verify_rom.py "$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc"
-          python -m tools.ci.rehydrate_windows_romfree_package \
-            --artifact-root "$RUNNER_TEMP/audio-source" \
-            --rom "$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc" \
-            --archive "$RUNNER_TEMP/audio-source/UR-Recomp-Windows-x64.zip" \
-            --expected-source "${{ steps.source-package.outputs.source_sha }}"
-
-      - name: Verify and extract the exact selected portable package
+      - name: Verify exact retained ZIP and PE; provision trusted local ROM
         id: package-ready
         run: |
           set -euo pipefail
-          ARCHIVE="$RUNNER_TEMP/audio-source/UR-Recomp-Windows-x64.zip"
+          ARCHIVE="$RUNNER_TEMP/audio-source/UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
           EXTRACT="$RUNNER_TEMP/audio-restart-package"
-          python tools/assemble_windows_package.py verify-archive --archive "$ARCHIVE"
-          python -m zipfile -e "$ARCHIVE" "$EXTRACT"
-          PACKAGE="$EXTRACT/UR-Recomp-Windows-x64"
-          python tools/assemble_windows_package.py verify --package "$PACKAGE"
-          test -f "$PACKAGE/run-uniracers.cmd"
-          echo "WINDOWS_AUDIO_SOURCE_PACKAGE_VERIFIED run_id=${{ steps.source-package.outputs.run_id }}"
+          export ARCHIVE EXTRACT
+          python - <<'PY'
+          import hashlib, json, os, zipfile
+          from pathlib import Path
+          archive = Path(os.environ["ARCHIVE"])
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == "e66fd64e66ccc1dcddf4f09a18e5b8869ed4944910449425158bf6573ef446f1"
+          prefix = "UR-Recomp-Baldosa-Windows-x64/"
+          exe = prefix + "UniracersSNESRecomp.exe"
+          with zipfile.ZipFile(archive) as z:
+              assert sorted(z.namelist()) == sorted(prefix + name for name in (
+                  "UniracersSNESRecomp.exe", "run-baldosa-modern.cmd",
+                  "README-BALDOSA-CANDIDATE.txt", "BALDOSA-CANDIDATE-MANIFEST.json"))
+              assert hashlib.sha256(z.read(exe)).hexdigest() == "f9f2a035d25c4ba7b2cdae3871d0e85b49c1f12c1800d1f5294c17d703e2272d"
+              manifest = json.loads(z.read(prefix + "BALDOSA-CANDIDATE-MANIFEST.json"))
+              assert manifest["source_revision"] == "ac78a16c7de9338857d1ef656c9f7351f71a930e"
+              z.extractall(os.environ["EXTRACT"])
+          PY
+          PACKAGE="$EXTRACT/UR-Recomp-Baldosa-Windows-x64"
+          python tools/verify_rom.py "$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc"
+          cp "$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc" "$PACKAGE/Uniracers_USA.sfc"
+          echo "QA05_SOURCE_PACKAGE_VERIFIED run_id=46803681812 source_sha=ac78a16c7de9338857d1ef656c9f7351f71a930e"
 
       - name: Exercise real two-seat guest Restart with held mapped Return
         run: |
           set -euo pipefail
-          PACKAGE="$RUNNER_TEMP/audio-restart-package/UR-Recomp-Windows-x64"
+          PACKAGE="$RUNNER_TEMP/audio-restart-package/UR-Recomp-Baldosa-Windows-x64"
           ROOT="$RUNNER_TEMP/qa05-two-seat-user"
           LOG="$RUNNER_TEMP/qa05-two-seat.log"
           PCM="$RUNNER_TEMP/qa05-two-seat.raw"
@@ -133,7 +91,7 @@ jobs:
           export SDL_AUDIO_DISK_OUTPUT_FILE="$(cygpath -w "$PCM")"
           echo "QA05_DRIVER_HEAD=$GITHUB_SHA"
           rc=0
-          python -m tools.capture_modern_restart_audio "$(cygpath -w "$PACKAGE/run-uniracers.cmd")" "$(cygpath -w "$SCRIPT")" "$(cygpath -w "$LOG")" "$(cygpath -w "$PCM")" --json-out "$(cygpath -w "$OUT")" || rc=$?
+          python -m tools.capture_modern_restart_audio "$(cygpath -w "$PACKAGE/run-baldosa-modern.cmd")" "$(cygpath -w "$SCRIPT")" "$(cygpath -w "$LOG")" "$(cygpath -w "$PCM")" --json-out "$(cygpath -w "$OUT")" || rc=$?
           if test -f "$LOG"; then
             grep -E 'UR_RESTART_INPUT|UR_PAUSE_|race-entered|audio-restart-guest|Keybinds|input: loaded' "$LOG" || true
             python -m tools.qa05_restart_input_guard "$LOG" --require-p2-start-witness

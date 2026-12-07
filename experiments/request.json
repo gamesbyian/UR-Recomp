@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "qa01_zoo",
+  "question": "Do fresh original and native Zoo guests reload their own genuinely earned 25.10 record, with an unearned pre-race control?",
+  "expected": "Execute the source-qualified Zoo race and four independent fresh guest boots with unchanged captured battery bytes; verify all three ranks, holders, checksum and stock course entry; no host-disk or release credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

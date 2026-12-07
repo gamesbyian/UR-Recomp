@@ -58,7 +58,8 @@ jobs:
                   "README-BALDOSA-CANDIDATE.txt", "BALDOSA-CANDIDATE-MANIFEST.json"))
               assert hashlib.sha256(z.read(exe)).hexdigest() == "f9f2a035d25c4ba7b2cdae3871d0e85b49c1f12c1800d1f5294c17d703e2272d"
               manifest = json.loads(z.read(prefix + "BALDOSA-CANDIDATE-MANIFEST.json"))
-              assert manifest["source_revision"] == "ac78a16c7de9338857d1ef656c9f7351f71a930e"
+              assert manifest["format"] == "ur-recomp-baldosa-windows-x64-romless-candidate-v1"
+              assert manifest["project_revision"] == "ac78a16c7de9338857d1ef656c9f7351f71a930e"
               z.extractall(os.environ["EXTRACT"])
           PY
           PACKAGE="$EXTRACT/UR-Recomp-Baldosa-Windows-x64"

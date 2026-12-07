@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 9,
+  "revision": 10,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
     "kind": "hosted_experiment",
     "result": "diagnostic_pass",
-    "source_sha": "c3c920045e6315d70020aa26c873e9369c1bef3a",
-    "run_id": 47795299433,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47795299433",
-    "source_branch": "experiments/dragster-finish-phase-20261207",
-    "observed": "Exact push validate and script_linux succeeded; artifact 16048781538 receipt binds source SHA. Independently decoded 114 raw WRAM/SRAM/frame samples per side (228 total), verified exact requested offsets and checksums against summary. Both lap transitions occur at terminal+140 and +174, final clock digit change at +414 (32.54 running clock, distinct from ranked score). Menu 0x84 starts +504 original/+505 native, 0x16 original +538/native after +540 and by +545. Race clear +542/+545; result 0x99 +543/+546. Both earned record 2856 holder 0 with valid checksum. Raw archive uncompressed 57,403,317 bytes. Additional pre-menu differences include $00C6/$00C8/$00C9 and stack/other bytes; not causal attribution. No runtime fix or course credit."
+    "source_sha": "a68cf95dad4ab488a48324d99e7a5200a4347ba8",
+    "run_id": 47805611668,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47805611668",
+    "source_branch": "experiments/dragster-menu-writer-20261207",
+    "observed": "Both exact-source jobs passed; artifact 16052898110 execution receipt binds SHA. Independently checked 28 raw WRAM/SRAM controls and ranked checksums, both records 2856 holder 0. Raw original/native terminal frames 2720/2730; menu 84 sampled +504/+505; menu 16 +538/+541; race clear +542/+545, results +543/+546. Original opcode delta observer reports $80A190 write 84 at ICPU f3222 and $83988A write 16 at f3256. Native logger reports bank_80_A15B_M1X0 at f3234 and interp@$828077 overlapping $009E/$009F writes at f3270; scopes are not necessarily individual opcode PCs. Logger counters differ from dump counters; do not equate their relative frames. Hosted script cmp verified traced vs clean WRAM/SRAM at all controls, but traced copies discarded; independent control equality limited to recorded assertion. Score preserved; observed writer candidates, no root cause or runtime repair. Raw archive 29,320,326 bytes."
   },
   "completed_run_ids": [
     45293798231,
@@ -34,21 +34,22 @@
     47768509078,
     47776278278,
     47786510790,
-    47795299433
+    47795299433,
+    47805611668
   ],
   "next": {
-    "work_id": "FIDELITY-DRAGSTER-MENU-WRITER",
-    "source_branch": "experiments/dragster-menu-writer-20261207",
-    "source_sha": "a68cf95dad4ab488a48324d99e7a5200a4347ba8",
-    "action": "Fresh-main experiment script c531772a644bfb852015bf41fae2c435d3ad73f4 runs existing authentic paired progression, samples sparse late controls, applies disposable original opcode trace and native writer window patch, compares traced versus clean WRAM/SRAM controls, retains bounded writer logs. Request commit a68cf95dad4ab488a48324d99e7a5200a4347ba8 triggered exact push run 47805611668; validate in progress when inspected. No qualified merge.",
-    "first_move": "Fetch exact push run 47805611668, inspect both jobs and download retained writer logs and clean control samples. Verify original/native terminal-relative frame anchoring, raw menu values, traced/clean WRAM/SRAM equality and actual opcode/helper scopes for $009F=84 and =16 (including overlapping 16-bit stores). If writer attribution is absent, distinguish logger coverage from missing game writes; if two attempts without causal progress pivot immediately to Zoo -> Bowl.",
-    "pass_condition": "Trace shows actual original executing opcode and native helper candidate associated with raw menu boundary, with nonperturbing control equality and score preservation; distinguish host pre-run vs dump counter. Source-causal runtime fix requires failing-before/passing-after; no gate credit."
+    "work_id": "FIDELITY-DRAGSTER-MENU-TIMER",
+    "source_branch": "experiments/dragster-menu-timer-20261207",
+    "source_sha": "777d97bcb138bcf176c418509dd7034b28e4d4e8",
+    "action": "Fresh main experiment script f4c500e476d9e6b0ff967ec46d4ebeb01c609dc3 adds anchored controls around +500..507 and +530..541, original $009E/$009F/$00C6..C9 opcode deltas, native overlapping writer range $009D..00C9, framework logger scope source context and SHA256 digests for clean/traced controls. Exact push request 777d97bcb138bcf176c418509dd7034b28e4d4e8 run 47815922068; validate passed, script_linux in progress when inspected.",
+    "first_move": "Inspect exact push run 47815922068 and its raw retained timer/writer/digest evidence. Determine whether adjacent timer progression or interpreter scope explains the additional two-frame menu dwell, with independently checked clean/traced hashes and score. If no source-causal actionable discrepancy, increment no_progress_attempts to 2 and execute Zoo -> Bowl fallback immediately; no further speculative Dragster trace loops.",
+    "pass_condition": "Source-correlated timer/writer divergence with a falsifiable runtime repair candidate, or execute the fallback. No timing or course credit based solely on diagnostic success."
   },
   "fallback": {
     "trigger": "Two new attempts cannot establish a decisive scored result/clock discrepancy or acceptance witness",
     "action": "Pivot to original Zoo result -> Bowl continuation using already retained source-bound Zoo artifacts and GHA run 46194822481; locate first real native progression mismatch. Do not return to old Dragster menu-only probes."
   },
-  "no_progress_attempts": 0,
+  "no_progress_attempts": 1,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "previous_failed_attempt": {
     "run_id": 47786510790,

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "qa01_zoo",
-  "question": "Do fresh original and native Zoo guests reload their own genuinely earned 25.10 record, with an unearned pre-race control?",
-  "expected": "Execute the source-qualified Zoo race and four independent fresh guest boots with unchanged captured battery bytes; verify all three ranks, holders, checksum and stock course entry; no host-disk or release credit. Corrected load_state validated-track contract.",
+  "question": "Can the already verified Zoo cold guest record witness also retain independently inspectable stock-route execution logs and prove no input-seed mutation, rejecting equal secondary-rank corruption?",
+  "expected": "Prior exact-source run 47838279505 raw SRAM and WRAM verified; separate cold logs were omitted. Require four bounded route logs and exact scripts in retained producer report, unchanged seed hash, exact expected three ranks, negative tests; strict course gate unchanged.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

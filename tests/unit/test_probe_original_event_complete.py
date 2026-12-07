@@ -42,6 +42,29 @@ def capture(menu=0xBC, text=None):
 
 
 class CompleteEventProducerTests(unittest.TestCase):
+    def test_cold_record_requires_earned_rank_and_valid_checksum(self):
+        def snapshot(value, holder, valid=True):
+            return {
+                "crawler_record_three_ranks": [
+                    {"rank": 0, "value_word": value, "holder_index": holder},
+                    {"rank": 1, "value_word": 60000, "holder_index": 16},
+                    {"rank": 2, "value_word": 60000, "holder_index": 16}],
+                "record_table_checksum_matches_at_sample": valid,
+                "record_table_checksum_stored": 64622,
+            }
+        earned = snapshot(2510, 0)
+        baseline = snapshot(60000, 16)
+        check = target.validate_zoo_cold_record
+        self.assertTrue(check(earned, earned, 2510, 0))
+        self.assertTrue(check(baseline, baseline, 60000, 16))
+        self.assertFalse(check(earned, baseline, 2510, 0))
+        self.assertFalse(check(baseline, baseline, 2510, 0))
+        self.assertFalse(check(earned, snapshot(2510, 1), 2510, 0))
+        self.assertFalse(check(earned, snapshot(2510, 0, False), 2510, 0))
+        altered = snapshot(2510, 0)
+        altered["crawler_record_three_ranks"][1]["value_word"] = 1234
+        self.assertFalse(check(earned, altered, 2510, 0))
+
     def test_terminal_result_is_guest_frame_bound_not_menu_alone(self):
         log = ("script f=3190 dump race-entered\n"
                "script f=8353 dump result-onset\n"

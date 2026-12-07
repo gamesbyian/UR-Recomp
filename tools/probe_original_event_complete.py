@@ -484,10 +484,15 @@ def replay_script(slot: int, result_menu: int, frames: list[int],
             previous = offset
     if zoo_next_bowl:
         previous = SOURCE_RESULT_FOLLOWTHROUGH_OFFSETS[-1]
-        for offset in ZOO_NEXT_BOWL_OFFSETS:
+        # Investigative-only dense samples bridge the previous +72..+259
+        # blind interval. Keep the canonical handoff tags and all controller
+        # masks/frame totals unchanged; the strict comparator remains unchanged.
+        dense_offsets = set(range(73, 263)) - set(ZOO_NEXT_BOWL_OFFSETS)
+        for offset in sorted(set(ZOO_NEXT_BOWL_OFFSETS) | dense_offsets):
             if offset <= previous or offset > 280:
                 raise CompleteEventError("nonmonotonic genuine Zoo-to-Bowl source handoff")
-            lines += [f"wait {offset - previous}", f"dump zoo-next-bowl-{offset:03d}"]
+            prefix = "zoo-next-bowl" if offset in ZOO_NEXT_BOWL_OFFSETS else "zoo-handoff-dense"
+            lines += [f"wait {offset - previous}", f"dump {prefix}-{offset:03d}"]
             previous = offset
     if bowl_next_switcher:
         previous = SOURCE_RESULT_FOLLOWTHROUGH_OFFSETS[-1]

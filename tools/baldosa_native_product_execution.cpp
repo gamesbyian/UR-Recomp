@@ -139,7 +139,8 @@ extern "C" std::uint32_t ur_baldosa_product_filter_human_frame_inputs(
 extern "C" void ur_baldosa_product_set_host_focus(int owned) {
     const char* lifecycle = std::getenv("UR_BALDOSA_LIFECYCLE_PAUSE_SMOKE");
     if (!owned && g_input.host_owns_input() && lifecycle &&
-        std::strcmp(lifecycle, "return") == 0) {
+        (std::strcmp(lifecycle, "return") == 0 ||
+         std::strcmp(lifecycle, "return-pad") == 0)) {
         g_qa05_trace_return = true;
         g_qa05_return_samples = 0;
         g_qa05_return_previous = 0;

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Do adjacent timer/scheduler bytes $00C6..C9 or menu dwell writer cadence explain the +3 native finish delay, and is interp scope the actual opcode or entry PC?",
+  "expected": "Additional anchored samples at +500..507 and +530..541; original opcode and native overlapping writer scopes, logger source context, per-capture clean/traced digest controls and preserved score. No credit or speculative runtime patch.",
+  "owner": "fidelity",
+  "attempt": 7
 }

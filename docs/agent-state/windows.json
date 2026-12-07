@@ -10,37 +10,38 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 3,
+  "revision": 4,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "result": "diagnostic_fail",
-    "source_sha": "3f33b6ee5017351d5bc4941455587f4fac1c35f1",
-    "run_id": 47772742466,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47772742466",
+    "result": "causal_difference",
+    "source_sha": "52f5d8bd67465dd10dbc10220340786b47654a8c",
+    "run_id": 47781775918,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47781775918",
     "source_branch": "experiments/qa05-two-seat-restart-20261207",
-    "observed": "Job 146472745233 downloaded pinned candidate artifact 15569121836 and passed ZIP SHA, exact member set and PE SHA assertions. Failed at manifest KeyError: source_revision before local ROM provision or guest execution. Exact producer tools/assemble_baldosa_windows_candidate.py uses project_revision. Corrected schema field and added format assertion, keeping all original hash checks. No game behaviour established."
+    "observed": "Job 146502208463 verified original ZIP/PE/project revision, loaded keybinds, entered guest race at f1592 and advanced to f1792, but timed out waiting for legacy UR_PAUSE_ACCEPTANCE OPENED and emitted zero legacy Restart samples. Exact retained Baldosa source tools/baldosa_native_pause_lifecycle.cpp uses native Escape, Down, Return with UR_BALDOSA_NATIVE_PAUSE_MENU and preserves pause after Restart; native/product/baldosa_execution_backend.hpp has a two-seat release latch, and tools/baldosa_native_product_execution.cpp does not emit legacy P2 post-Restart samples. Prior driver was targeting a different backend. Changed only the bounded experiment workflow to drive the real native key path and explicitly fail strict P2 gate until native mapped-word evidence exists."
   },
   "completed_run_ids": [
     46126245094,
     46803681812,
     47764404459,
-    47772742466
+    47772742466,
+    47781775918
   ],
   "next": {
     "work_id": "WINDOWS-QA05-CONTROLLER-RETURN",
     "source_branch": "experiments/qa05-two-seat-restart-20261207",
-    "source_sha": "52f5d8bd67465dd10dbc10220340786b47654a8c",
-    "run_id": 47781775918,
-    "action": "Complete the bounded QA05 native two-seat Restart experiment, using retained package and strict P2 input witness. If setup still fails, isolate the actual verified fault rather than repeat unchanged execution; integrate only qualified evidence.",
-    "first_move": "Inspect exact-head job logs for run 47781775918 at 52f5d8bd67465dd10dbc10220340786b47654a8c; verify the candidate schema check and original launcher, then repair the first proven input/route failure; do not restart QA03 or rebuild.",
-    "pass_condition": "Source-bound real Windows two-seat Restart completes with non-vacuous P2 mapped Return reaching the input path, Start suppressed specifically at Restart guard, release and guest race resumed; no gate credit until independent reviewed acceptance."
+    "source_sha": "e6b6cb0b714a486d0f6153c5d296cc22338800d2",
+    "run_id": 47790458679,
+    "action": "Resolve actual Baldosa Win32 Pause -> Restart -> explicit Resume while Return remains held; retain diagnostic-only host path evidence, then implement bounded source-native mapped-word witness at the actual two-seat release filter if the native route executes.",
+    "first_move": "Inspect exact-head run 47790458679 job log at e6b6cb0b714a486d0f6153c5d296cc22338800d2. If native route passes, add opt-in source-bound mapped-human P2 pre/post release-latch samples in tools/baldosa_native_product_execution.cpp with genuine held mapped input and release/repress control; build only the changed candidate. If the host route fails, fix the first actual native marker/driver fault; do not retry the legacy audio guard or QA03.",
+    "pass_condition": "Real native Windows race enters, Escape pauses, Down selects Restart, Return activates Restart with pause preserved, explicit Resume advances guest. Non-vacuous P2 mapped input reaching the actual Baldosa latch is suppressed while held and admitted after release/repress; distinguish host-consumed Return from raw mapped Start. No physical or release gate credit without independent review."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",
     "action": "Change work_id to WINDOWS-QA05-CONTROLLER-RETURN. Select an already runnable actual Windows native controller restart/return test, add one missing real source-bound input/guest assertion, execute the precise test, then integrate a demonstrated product/test fix. Do not run the entire unchanged candidate pipeline for status."
   },
-  "no_progress_attempts": 2,
+  "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/windows branch with exact source SHA, run/PR result and next first_move; do not overwrite newer results with stale prompt text or claim physical QA."
 }

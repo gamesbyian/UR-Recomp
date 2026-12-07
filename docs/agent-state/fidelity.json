@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 13,
+  "revision": 14,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
     "kind": "hosted_experiment",
     "result": "diagnostic_pass",
-    "source_sha": "76ba482a9eb32819c2a5800bcb1f75f451ff061b",
-    "run_id": 47838279505,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47838279505",
+    "source_sha": "706f478ed5ee164053ef1d392c6f67f67e19faf5",
+    "run_id": 47849175164,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47849175164",
     "source_branch": "experiments/fidelity-zoo-cold-record-20261207",
-    "observed": "Exact-source push succeeded; case strict_divergence, producer_exit_code 1, release_credit 0 (5163 vs 5162 relative result). Independently verified archive 16070405370 SHA256 and producer report hash; decoded eight raw SRAM seeds/reloads and four cold WRAM images. Both original/native unearned seeds and cold reloads retain ranks (60000,16) x3, checksum 56576; earned +32 seeds and reloads retain (2510,0),(60000,16),(60000,16), checksum 64622. Recomputed sum of all 150 little-endian record words, all raw hashes matched. Four cold WRAMs track 1, active 1, menu 0, laps (4,4), identical upper 64KiB to respective fresh race-entry. Producer guest_reload_passed true, reported cold entry frames original 1013/1014 native 1014/1015. Full SRAM differs seed-to-loaded as expected; no host disk claim. Separate cold route logs omitted from retained archive, so route provenance not independently complete. New experiment includes bounded route logs/scripts in report, detects source seed mutation and requires expected values for every rank with equal-corruption and truncated-rank negatives."
+    "observed": "Exact-source hosted push success; artifact 16073114627 SHA256 f028d51827ec417973b60dd64d0088ec8012872429d544e2791fe06fda9f4622 verified, producer report hash independently verified. Recomputed eight raw 8KiB seed/reload SRAM images, all three ranks and 150-word checksum. Unearned ranks (60000,16)x3 checksum 56576; earned ranks (2510,0),(60000,16),(60000,16) checksum 64622. Four 128KiB cold WRAM captures each track 1, race flag 1, menu 0, laps (4,4), upper 64KiB matches each fresh entry. All four retained stock scripts identical and seven successful untils, unique race-entered dump matches original 1013/1014 and native 1014/1015; source_seed_unchanged flags true and all raw seed hashes verified. Strict divergence remains 5163 vs 5162 frames, no host disk claim. PR #3385 exact head 10b76600826512a6ffd79adfe994ae73a99da6cc unit/hygiene 47849353713/47849353642 green, both source/test blobs identical to qualified experiment. Squash merge 80174abd27d4e850a0663f052ea87f62fcf5cfd9."
   },
   "completed_run_ids": [
     45293798231,
@@ -39,19 +39,20 @@
     47815922068,
     46194822481,
     47826571000,
-    47838279505
+    47838279505,
+    47849175164
   ],
   "next": {
-    "work_id": "FIDELITY-ZOO-COLD-RECORD-QUALIFY",
-    "source_branch": "experiments/fidelity-zoo-cold-record-20261207",
-    "source_sha": "706f478ed5ee164053ef1d392c6f67f67e19faf5",
-    "action": "Enhanced experiment 47849175164 validation and plan succeeded, build underway. Draft PR #3385 clean main-based source/test only (head 10b76600826512a6ffd79adfe994ae73a99da6cc; identical producer and unit-test blobs to enhanced experiment), PR unit/hygiene runs 47849353713/47849353642 pending. No merge or release credit.",
-    "first_move": "Inspect exact push run 47849175164 and retained case ZIP; recompute seed/reloaded three-rank/checksum and cold WRAM track/race/course, independently verify retained stock_route_script and each stock_route_log's unique race-entered dump frame against report, source_seed_unchanged, guest_reload_passed. Confirm PR #3385 exact head and unit/hygiene checks; mark ready and merge only when qualified. Do not rerun 47838279505.",
-    "pass_condition": "Four independently corroborated cold route logs and unchanged-source seeds with expected all-three-rank record/checksum proof in both engines; exact-head PR unit/hygiene green and no strict gate relaxation. Then integrate PR and pivot to actual native host save/disk persistence or other source-grounded runtime repair; 0/45 until full course proof."
+    "work_id": "FIDELITY-ZOO-HOST-DISK-PERSISTENCE",
+    "source_branch": "experiments/fidelity-zoo-host-save-20261207",
+    "source_sha": "d00906165a7ac3b3cad61b76dda5ae812c43be30",
+    "action": "New main-based experiment 47861935175 started; source captures actual pinned Baldosa cwd/saves/save.srm after complete genuine Zoo gameplay process exits, before cleanup, retains post-exit file and attempts stock-route cold reload from THAT file. Mock transport regression verifies actual disk write capture and seed immutability. Validation in progress; new source not qualified or merged. Do not rerun completed cold guest dump experiment.",
+    "first_move": "Inspect exact push run 47861935175 and retained producer-report zoo_host_save. If clean exit and host-exit.sram.bin present, independently recompute raw disk ranks/checksum against unearned race-entered and earned original-follow-32 captures, source seed hash, then verify host-reloaded SRAM/WRAM and unique stock-route entry log. If missing/stale disk, inspect pinned native RtlWriteSram/shutdown and save-root ownership, make a source-grounded repair with regression; do not substitute guest snapshot.",
+    "pass_condition": "Actual 8KiB native host disk file after clean exit contains newly earned 2510/0 with other two ranks 60000/16 and checksum 64622, initial guest unearned, file not source-seed identical, distinct native process using captured disk preserves record and enters genuine Zoo route, independently verified raw evidence. No strict timing or Windows release credit; integrate only qualified source/test change."
   },
   "fallback": {
-    "trigger": "Two substantive cold-record attempts fail to independently demonstrate guest reload or localize a source-causal failure",
-    "action": "Inspect guest reset/load SRAM ownership and source-qualified stock menu record-table path, isolate original/native boot-stage corruption with bounded before/after captures rather than rerunning the entire handoff."
+    "trigger": "Two substantive actual-host save attempts cannot demonstrate disk persistence or localize source-causal failure",
+    "action": "Inspect pinned host RtlReadSram/RtlWriteSram lifecycle and shutdown/save-root ownership with bounded source-level diagnostics, then pivot to strict timing repair if already-proven host behavior is unrelated. Never count dump-seeded guest reload as disk persistence."
   },
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
@@ -63,8 +64,8 @@
   },
   "last_delivered": {
     "type": "merged_test_regression",
-    "pr_number": 3383,
-    "commit_sha": "fd8e1cb4954d7fca3e1391cb2d4bf8bccc6d2e07",
-    "gameplay_scope": "Genuine original/native Dragster score/guest clock parity at sampled stages; explicit +3 native results frame delay, not strict timing parity."
+    "pr_number": 3385,
+    "commit_sha": "80174abd27d4e850a0663f052ea87f62fcf5cfd9",
+    "gameplay_scope": "Genuine earned/unearned Zoo guest battery record reload across four independent stock-route processes, all ranks, checksums and logs; no host disk or strict timing acceptance."
   }
 }

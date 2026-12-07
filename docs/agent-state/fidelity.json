@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 16,
+  "revision": 17,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
@@ -49,9 +49,9 @@
   ],
   "next": {
     "work_id": "FIDELITY-GUEST-CONTROLLER-CONSUMPTION",
-    "action": "Separate supplied source masks from actual guest controller latch/read and frame boundary timing. The merged harness run_pinned_baldosa writes only nonzero source intervals to UR_QA_SCENE_INPUT_FILE and independently rebases start frame; that is transport evidence, not consumption. Do not repeat passed persistence or prior menu trace.",
-    "first_move": "From fresh main inspect pinned Baldosa QA scene input shim injection and original Snes9x joypad polling hooks in QA-01 Zoo/Dragster workflow build tools. Implement a bounded paired guest-consumed controller mask/frame witness (including zero transitions, guest phase and host frame), with a negative off-by-one test and observer-disabled controls; trigger a new exact-source script_linux experiment and inspect actual traces.",
-    "pass_condition": "Independently bind actual consumed P1 masks on both engines to source input intervals and guest phase; identify earliest real consumption/frame discrepancy or eliminate it using bounded raw evidence with no changed score, input or timing due to observation. If causal fix follows, require exact-head regression and strict acceptance evidence."
+    "action": "Complete the in-flight original/native Zoo controller consumption witness. No repeat of earlier menu, SRAM or host-save diagnostics. Independently assess actual returned bytes against source input clocks and guest phase; inspect the live-versus-latched native source difference before any repair.",
+    "first_move": "Fetch exact push run 47897520486 at c6cd6503c155b950370f83913d047ba24bbeab85, inspect script_linux job and independently reopen retained raw read logs, source files and off/on frame and state controls. If actual P1 reads differ at input boundaries, correlate original auto-joy latch timing versus native live-return branch before proposing scoped repair. If job failed, inspect exact failure and fix only the causal instrumentation/build issue; do not rerun identical source.",
+    "pass_condition": "Independently reopen both raw $4218/$4219 traces and source interval files; prove original host/core and native frame axes, zero releases, no observer-induced input/timing/state difference and a causal earliest read discrepancy or elimination. Use negative off-by-one controls and preserve exact source identity; no strict acceptance without all gates."
   },
   "fallback": {
     "trigger": "Two substantive guest controller timing attempts without causal progress or source hooks unavailable for a bounded genuine experiment.",
@@ -79,5 +79,15 @@
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47861935175",
     "source_branch": "experiments/fidelity-zoo-host-save-20261207",
     "observed": "Exact push success; case artifact 16078778505 SHA256 8daff0385fde01bdaa4baec95fff99fda3f9abc09c67addfe21c988ab3812462 and aggregate 16080740544 SHA256 de0de821f7af5e650e743af3a29c72ab476802d22ee088a9a6b7c39a186ad26f independently hashed; producer hash 5e728bf5fe9adaa78171c3132e3ec087ea7feea047814c5035e4f931b3a6ba39 matches aggregate. Independently decoded five 8KiB raw SRAM files: native entry all three ranks 60000/16 checksum 56576; original/native earned, actual native post-exit host disk and distinct process reload each ranks 2510/0,60000/16,60000/16 checksum 64622 recomputed across 150 words. Actual host disk SHA256 32571b602ac001925061ea69e21734f0ac72096ca086f986d059a40c04dd0622 distinct from guest dump and reported seed a6af0ddf25ae5feafba301100938f5ef81137ee76dcdc483a04fb6e961347828 (cross-bound with aggregate; raw seed and exit text not individually retained). Producer confirms clean exit and unchanged disk after reload. Raw 128KiB reload WRAM b10f406051f8b2c9a3928529d1641db5ae3bd49cef1ce6363fbd33a2d744b173 track 1, race flag 1, menu 0, laps 4/4; retained route has seven successful untils, unique race-entered dump and quit at frame 1016. Native Linux actual host file restart diagnostic passed, no Windows or strict credit. Strict durations 5163/5162 and next Bowl WRAM residual unchanged. Opened PR #3386 from fresh main 2b78585215e3e2d26e2f814bdd1995a10f077f4a with exact source/test blobs 2f5abc34500fef50efca0b1b2ab68eaa21f10e38 and c2d9de1f4265628e8efd1825362c935fcadfaf40; no experiment request. Hygiene 47874083090 green; unit 47874083100, Bowl 47874083000 and Dragster 47874083105 still running at last check."
+  },
+  "pending_experiment": {
+    "kind": "hosted_script_experiment",
+    "source_sha": "c6cd6503c155b950370f83913d047ba24bbeab85",
+    "source_branch": "experiments/fidelity-zoo-controller-reads-20261207",
+    "run_id": 47897520486,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47897520486",
+    "status": "in_progress",
+    "observed": "Exact GET /actions/runs?per_page=100 matched head_sha and push. Validation job 146903991274 completed success, script_linux job 146904270540 checked out exact source and executing. Logs currently unavailable (404 BlobNotFound on job logs). New test-source files instrument_qa01_guest_pad_reads.py, qa01_guest_pad_reads.py and unit test; actual P1 auto-read register returned bytes, core and host frame, beam, guest phase/menu, original source host input markers, zero gaps, observer-off/on same replay inputs and raw WRAM/SRAM equality, explicit offsets and negative tests. All three source insertion anchors uniquely verified against pinned source. No trace results yet; no completed-run ID or gate awarded.",
+    "source_review": "Original S9xDoAutoJoypad in controls.cpp latches and writes FillRAM $4218/9 at ScreenHeight+3 in cpuexec.cpp; native pinned framework joypad_auto_read_reg_addr in runner/src/snes/joypad.c deliberately returns live input1_currentState for ordinary non-multitap P1, ignoring auto_word latched value. RtlRunFrame updates input before game run and increments snes_frame_counter afterward; original snesref g_frame is pre-run input time, with distinct core frame. This is a source-level causal candidate, NOT a demonstrated gameplay divergence. Test read timing before any compatibility-sensitive repair. Local public-source fetch fallback DNS unavailable; hosted execution unaffected."
   }
 }

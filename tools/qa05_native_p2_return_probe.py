@@ -47,12 +47,17 @@ if repeat:
 assert re.search(r"UR_BALDOSA_LIFECYCLE_PAUSE reason=\S+ seat=2 applied=1", data)
 assert re.search(rf"UR_BALDOSA_LIFECYCLE_PAUSE_SMOKE mode={mode} result=pass detail=return_seated_frozen_resumed_go_fresh_start race_frames=\d+ paused_ticks={ticks} frames_after_resume=\d+", data)
 phase = None
-observed = {k: [] for k in ("held", "release", "repress", "cleanup")}
-samples = []
+cycles = []
+frames = []
 for line in data.splitlines():
     m = re.match(r"UR_QA05_RETURN_PHASE (\w+)", line)
     if m:
         phase = m[1]
+        if phase == "held":
+            observed = {k: [] for k in ("held", "release", "repress", "cleanup")}
+            samples = []
+            cycles.append((samples, observed))
+        assert cycles and phase in observed, phase
         continue
     m = re.fullmatch(r"UR_QA05_RETURN_FILTER sample=(\d+) frame=(\d+) incoming=([0-9a-f]{8}) filtered=([0-9a-f]{8}) guest=([0-9a-f]{8})", line)
     if not m:
@@ -63,12 +68,24 @@ for line in data.splitlines():
     assert all(not w & 8 for w in words), words
     if mode in ("return-pad", "return-p2-pad"):
         assert all(not w & 0x1001 for w in words[1:]), words
+    assert cycles and phase in observed, phase
     samples.append(n)
-    assert phase in observed, phase
+    frames.append(int(m[2]))
     observed[phase].append(tuple(bool(w & 0x8000) for w in words))
-assert samples == list(range(1, len(samples)+1)), samples
-assert (True, False, False) in observed["held"], observed
-assert all(not f and not g for _, f, g in observed["held"]), observed
+# Native counters restart at each controller recovery; validate both
+# cycles independently, never discard the first cycle's held samples.
+assert len(cycles) == (2 if repeat else 1), cycles
+for samples, observed in cycles:
+    assert samples == list(range(1, len(samples)+1)), samples
+    assert (True, False, False) in observed["held"], observed
+    assert all(not f and not g for _, f, g in observed["held"]), observed
+if repeat:
+    first_samples, first = cycles[0]
+    assert first_samples == [1, 2], first_samples
+    assert first["held"] == [(True, False, False), (False, False, False)], first
+    assert not any(first[k] for k in ("release", "repress", "cleanup")), first
+    assert all(a < b for a, b in zip(frames, frames[1:])), frames
+samples, observed = cycles[-1]
 assert (False, False, False) in observed["release"], observed
 assert (True, True, True) in observed["repress"], observed
 assert (False, False, False) in observed["cleanup"], observed

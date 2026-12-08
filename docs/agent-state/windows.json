@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 30,
+  "revision": 31,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
-    "kind": "repeated_p2_native_pass_driver_sequence_failure",
-    "result": "diagnostic_fail",
-    "source_sha": "d77fb8e9504fee85ec439f0b85420078456971da",
-    "run_id": 48039984310,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48039984310",
+    "kind": "repeated_p2_native_and_driver_pass",
+    "result": "diagnostic_pass",
+    "source_sha": "529a388fb580f7000f479b48a6749815de0a76d5",
+    "run_id": 48050956329,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48050956329",
     "source_branch": "experiments/qa05-repeated-p2-return-20261208",
-    "observed": "Exact push native job 147386460381 compiled and linked Windows x64; SDL P1=3 throughout, P2=4→5→6, two disconnect pauses applied, first menu Confirm owned then detached held after 40 frozen ticks, second Confirm release at frame 8, fresh post-GO Start and 182 resumed frames; native result pass, Python line 69 incorrectly required global sample numbering despite native restart [1,2,1,...,26]. No runtime defect proven. Fixed driver in 529a388fb580f7000f479b48a6749815de0a76d5 with independent strict contiguous per-cycle counters, exact first-cycle held words, no premature release/repress/cleanup and monotonic frames, retaining all existing isolation and final phase assertions."
+    "observed": "Exact push job 147424224891 succeeded, checkout SHA verified in log; QA05_REPEATED_P2_RETURN_PASS cycles=2 distinct_p2=3 virtual=1 physical=0. P1=3, P2=4→5→6, first departure with Confirm held and 40 frozen ticks, two applied pauses, second Confirm release frame 8, independent per-cycle sample sequences 1..2 and 1..26, no guest leakage, fresh post-GO Start and 182 resumed gameplay frames. Opened PR #3393 from current main with exact tested C++ and Python blobs plus seventh mandatory regression and retained log in existing native workflow; no extra build or product policy change."
   },
   "completed_run_ids": [
     46126245094,
@@ -77,17 +77,19 @@
     48020168019,
     48020168073,
     48020168159,
-    48039984310
+    48039984310,
+    48050956329
   ],
   "next": {
-    "work_id": "WINDOWS-QA05-REPEATED-P2-RETURN",
-    "source_sha": "529a388fb580f7000f479b48a6749815de0a76d5",
-    "source_branch": "experiments/qa05-repeated-p2-return-20261208",
-    "run_id": 48050956329,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48050956329",
-    "action": "Inspect corrected repeat-cycle native experiment and qualify it for mandatory CI only after the independent driver passes.",
-    "first_move": "Fetch /actions/runs?per_page=100 and filter exact push head 529a388fb580f7000f479b48a6749815de0a76d5; inspect run 48050956329 native job and log. If green, branch from current main with only C++ and Python regression changes plus seventh mandatory native CI step and log retention; open qualification PR. If red, repair first demonstrated fault; no identical rerun.",
-    "pass_condition": "Two actual SDL disconnect/resume cycles, three distinct P2 IDs, same P1, first Confirm held at departure, 40 frozen ticks each, correct final Confirm ownership/release and no B/Start leakage, guest gameplay and fresh P2 Start after GO; virtual only, zero release credit.; both per-cycle sample sequences must independently pass strict parser checks and final QA05_REPEATED_P2_RETURN_PASS marker."
+    "work_id": "WINDOWS-QA05-REPEATED-P2-QUALIFY",
+    "source_sha": "ba3db3ce3178bb09a6aad866b72003b47678662e",
+    "source_branch": "qa05/repeated-p2-return-regression-20261208",
+    "pr_number": 3393,
+    "run_id": 48059749692,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48059749692",
+    "action": "Qualify seventh mandatory native controller regression and merge only after independent exact-head checks pass.",
+    "first_move": "Fetch exact-head pull_request workflows for PR #3393 SHA ba3db3ce3178bb09a6aad866b72003b47678662e; inspect native Windows job log and seven mandatory QA05 steps including repeated P2 mode. Check all applicable workflows, PR head and mergeability; merge with SHA guard only if qualified. Repair first proven failure rather than rerun unchanged. If still running, inspect current results without dispatching redundant build.",
+    "pass_condition": "Independent native Windows job passes all seven QA05 regressions including QA05_REPEATED_P2_RETURN_PASS cycles=2 distinct_p2=3 virtual=1 physical=0, all applicable checks successful and exact head merged; no physical or release credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",
@@ -96,10 +98,11 @@
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/windows branch with exact source SHA, run/PR result and next first_move; do not overwrite newer results with stale prompt text or claim physical QA.",
   "pending_evidence": {
-    "source_sha": "529a388fb580f7000f479b48a6749815de0a76d5",
-    "run_id": 48050956329,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48050956329",
-    "status": "in_progress",
-    "observed": "Exact-head push discovered via repository runs list. Driver-only causal repair, native runtime and assertions unchanged; independent run not completed."
+    "source_sha": "ba3db3ce3178bb09a6aad866b72003b47678662e",
+    "pr_number": 3393,
+    "run_id": 48059749692,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48059749692",
+    "status": "queued",
+    "observed": "PR opened with exact tested source and seventh required step; independent qualification not yet established."
   }
 }

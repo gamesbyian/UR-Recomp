@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does the original NMI before SRAM direct page restoration explain the missing native champions counter tick and two-frame terminal result gap?",
-  "expected": "Retain exact repaired source route and strict comparator. Observe original NMI entry and native interrupt boundaries, beam and master clocks on actual target writes in 5695-5790. Require exact native write keys and complete trace coverage. No acceptance credit.",
+  "question": "Does delivering the latched NMITIMEN rising edge within the current native field restore the missing pre-SRAM NMI and strict Switcher timing?",
+  "expected": "Retain original route, candidate pointer ledger, original CPU register transition and native actual 4200 edge trace. Require all existing strict comparisons, no frame offsets or acceptance credit. Compare pre-restore ordering to run 48076271356.",
   "owner": "fidelity",
-  "attempt": 11
+  "attempt": 12
 }

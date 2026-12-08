@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "After correcting original scanline-zero versus native VBlank-225 sampling phase, do corresponding decompressor mutations accumulate excess native master clocks, rather than merely crossing different frame boundaries?",
+  "expected": "Capture native master clock at every targeted 0x9f writer (without guest reads), verify monotonic timestamp and source/value match against complete original opcode journal; compare phase-adjusted relative elapsed clocks; retain all 68 original/native WRAM captures and no gate credit.",
+  "owner": "fidelity",
+  "attempt": 4
 }

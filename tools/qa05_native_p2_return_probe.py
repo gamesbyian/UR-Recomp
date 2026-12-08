@@ -19,6 +19,8 @@ repeat = os.environ.get("UR_QA05_RETURN_REPEAT") == "1"
 assert not repeat or (mode == "return-p2-pad" and not scope), mode
 reset = os.environ.get("UR_QA05_RETURN_RESET") == "1"
 assert not reset or (mode == "return-p2-pad" and not scope and not repeat), mode
+dual = os.environ.get("UR_QA05_RETURN_DUAL") == "1"
+assert not dual or (mode == "return-p2-pad" and not scope and not repeat and not reset), mode
 ticks = 72 if scope else 40
 env = dict(os.environ, SNESRECOMP_USER_DATA_DIR=str(user),
     SDL_VIDEODRIVER="windows", SDL_AUDIODRIVER="dummy",
@@ -39,8 +41,20 @@ departed = re.findall(r"UR_QA05_RETURN_DEPART p1=(\d+) p2=(\d+)", data)
 seated = re.findall(r"UR_QA05_RETURN_SEATED p1=(\d+) p2=(\d+)", data)
 assert len(departed) == len(seated) == (2 if repeat else 1), (departed, seated)
 for old, new in zip(departed, seated):
-    assert old[0] == new[0] and old[1] != new[1]
+    assert (old[0] != new[0] if dual else old[0] == new[0]) and old[1] != new[1]
     assert new[0] != new[1]
+if dual:
+    old, new = departed[0], seated[0]
+    assert len(set(old + new)) == 4, (old, new)
+    assert len(re.findall(r"UR_BALDOSA_LIFECYCLE_PAUSE reason=\S+ seat=\d+ applied=1", data)) == 1
+    expected = [
+        f"UR_QA05_RETURN_DUAL tick=6 p1={old[0]} p2=-1 notice=P2 CONTROLLER DISCONNECTED frozen=1",
+        "UR_QA05_RETURN_DUAL tick=12 p1=-1 p2=-1 notice=P1 CONTROLLER DISCONNECTED frozen=1",
+        f"UR_QA05_RETURN_DUAL tick=18 p1={new[0]} p2=-1 notice=P2 CONTROLLER DISCONNECTED frozen=1",
+        f"UR_QA05_RETURN_DUAL tick=30 p1={new[0]} p2={new[1]} notice=P1 CONTROLLER RECONNECTED frozen=1",
+    ]
+    assert re.findall(r"UR_QA05_RETURN_DUAL [^\n]+", data) == expected
+    assert data.index(expected[-1]) < data.index("UR_QA05_RETURN_CONFIRM_REQUEST")
 if repeat:
     assert departed[1] == seated[0]
     assert len({departed[0][1], seated[0][1], seated[1][1]}) == 3
@@ -165,6 +179,8 @@ if mode in ("return-pad", "return-p2-pad"):
             assert actual == expected, (actual, expected)
             assert data.index(actual[-1]) < positions[0]
             print("QA05_REPLACEMENT_P2_SCOPE_PASS restart=blocked options=blocked quit=blocked virtual=1 physical=0")
+        if dual:
+            print("QA05_DUAL_SEAT_RETURN_PASS distinct_ids=4 pauses=1 priority=1 virtual=1 physical=0")
         print("QA05_REPLACEMENT_P2_RESUME_PASS virtual=1 physical=0")
     else:
         print("QA05_P2_CONTROLLER_ONLY_RESUME_PASS virtual=1 physical=0")

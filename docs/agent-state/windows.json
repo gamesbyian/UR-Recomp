@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 23,
+  "revision": 24,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
-    "kind": "replacement_p2_confirm_dispatch_rejected",
-    "result": "causal_difference",
-    "source_sha": "c5765a564354a03bf9691aacf330bf7527b3c5fd",
-    "run_id": 47978896669,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47978896669",
+    "kind": "replacement_p2_resume_repair_verified",
+    "result": "runtime_fix",
+    "source_sha": "c6873ecb3c440b6abf6d5cd526d51e92ce897f72",
+    "run_id": 47987067811,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47987067811",
     "source_branch": "experiments/qa05-replacement-pad-resume-20261208",
-    "observed": "Exact-head Windows job 147183108455 compiled and ran. P1=3, departed P2=4, replacement P2=5; visible Resume selected=0, actual SDL Confirm dispatch seat=2 pressed=1 paused=1; no menu action, return_controller_resume_timeout at race_frames=31 paused_ticks=40 frames_after_resume=0. Production player != 0 guard rejects this event. Changed native bridge in c6873ecb3c440b6abf6d5cd526d51e92ce897f72: P2 South only on visible Resume after a P2 disconnect pause, source-specific owned press/release independent of P1, no P2 Start/other navigation routing changes, strengthened mode-5 seat-latch assertions. Native repair verification queued; no merge or physical signoff."
+    "observed": "Exact Windows job 147209999507 passed QA05_REPLACEMENT_P2_RESUME_PASS virtual=1 physical=0: P1=3, departed P2=4, replacement P2=5, SDL seat=2 Confirm down while paused, P2-owned press and release, frozen guest for 40 ticks, 184 resumed frames, fresh P2 Start after GO. Opened PR #3391 head 618334e350c9278ee3ce628971c190831edb8156 from current main, carrying exact verified three source/fixture blobs plus fifth mandatory native test in existing CI build and unit guard updated for mode >=4. Five-file diff only; no experimental workflow, no merge yet."
   },
   "completed_run_ids": [
     46126245094,
@@ -65,17 +65,18 @@
     47962621835,
     47962621808,
     47962621792,
-    47978896669
+    47978896669,
+    47987067811
   ],
   "next": {
-    "work_id": "WINDOWS-QA05-REPLACEMENT-PAD-RESUME",
-    "source_sha": "c6873ecb3c440b6abf6d5cd526d51e92ce897f72",
-    "source_branch": "experiments/qa05-replacement-pad-resume-20261208",
-    "run_id": 47987067811,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47987067811",
-    "action": "Verify the changed-source P2 Resume recovery repair, then integrate product and regression into normal Windows CI if demonstrated.",
-    "first_move": "Fetch jobs and native log for exact-head push run 47987067811 (discover via actions/runs?per_page=100 and filter head_sha). Check seat=2 dispatch, real Resume action, P2-specific owned/released Confirm, no guest leak, fresh P2 Start after GO. If pass, move only the source and fixture changes (not the experimental workflow) to a PR on current main and add the fifth native regression to the existing Windows job, review diff and all exact-head checks before merging. If fail, repair first proven fault; do not rerun unchanged.",
-    "pass_condition": "Native mode return-p2-pad reaches QA05_REPLACEMENT_P2_RESUME_PASS virtual=1 physical=0; P1 stays idle and P1 latch unset, P2 source correct, frozen WRAM for 40 ticks, actual Resume, Confirm release consumed, no Start/Confirm leakage, fresh P2 Start only after GO; all existing four native regression modes retained and independent PR checks pass. No acceptance credit."
+    "work_id": "WINDOWS-QA05-REPLACEMENT-PAD-RESUME-INTEGRATE",
+    "source_sha": "618334e350c9278ee3ce628971c190831edb8156",
+    "source_branch": "fix/qa05-replacement-p2-resume",
+    "pr_number": 3391,
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3391",
+    "action": "Independently qualify and integrate the demonstrated product repair and fifth mandatory Windows native regression.",
+    "first_move": "Fetch exact-head pull_request runs for PR #3391 head 618334e350c9278ee3ce628971c190831edb8156; inspect Windows native job log for all five passing QA05 modes including QA05_REPLACEMENT_P2_RESUME_PASS, plus all applicable checks and PR review/mergeability. Fix the first demonstrated failure if any; otherwise merge with exact-head guard. Do not rerun unchanged.",
+    "pass_condition": "All applicable exact-head PR workflows green, five native controller regression modes pass in the existing Windows build, no APU timeout, product and fixture match verified repair, PR merged with exact SHA; virtual-only, no physical or acceptance credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

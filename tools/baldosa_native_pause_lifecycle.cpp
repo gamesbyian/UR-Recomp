@@ -388,7 +388,7 @@ void adopt_live_display_change() {
 // real window. Either must pause through the ordinary session within the
 // next completed frame, keep guest WRAM frozen while paused, then resume and
 // advance. Virtual devices and a scripted minimize are not hardware QA.
-int g_lps_mode = -1;  // 0 off, 1 disconnect, 2 focus, 3 P2 return, 4 P2 return via pad
+int g_lps_mode = -1;  // 0 off, 1 disconnect, 2 focus, 3 P2 return, 4 return via P1, 5 return via replacement P2
 int g_lps_stage;      // 0 wait, 1 armed, 2 triggered, 3 paused, 4 resumed, 5 done
 unsigned g_lps_race_frames, g_lps_trigger_frame, g_lps_ticks, g_lps_after_resume;
 unsigned g_lps_pauses_before;
@@ -423,7 +423,8 @@ int lifecycle_smoke_mode() {
         g_lps_mode = !v ? 0 : std::strcmp(v, "disconnect") == 0 ? 1
                    : std::strcmp(v, "focus") == 0 ? 2
                    : std::strcmp(v, "return") == 0 ? 3
-                   : std::strcmp(v, "return-pad") == 0 ? 4 : 0;
+                   : std::strcmp(v, "return-pad") == 0 ? 4
+                   : std::strcmp(v, "return-p2-pad") == 0 ? 5 : 0;
     }
     return g_lps_mode;
 }
@@ -433,7 +434,7 @@ void lifecycle_smoke_finish(const char* result, const char* detail) {
         "UR_BALDOSA_LIFECYCLE_PAUSE_SMOKE mode=%s result=%s detail=%s "
         "race_frames=%u paused_ticks=%u frames_after_resume=%u\n",
         g_lps_mode == 1 ? "disconnect" : g_lps_mode == 3 ? "return" :
-        g_lps_mode == 4 ? "return-pad" : "focus", result, detail,
+        g_lps_mode == 4 ? "return-pad" : g_lps_mode == 5 ? "return-p2-pad" : "focus", result, detail,
         g_lps_race_frames, g_lps_ticks, g_lps_after_resume);
     std::fflush(stderr);
     g_lps_stage = 5;
@@ -471,7 +472,7 @@ void lifecycle_pause_smoke_frame(std::uint32_t guest_word) {
             return lifecycle_smoke_finish("fail", "return_seat_or_live_race_lost");
         // SDL South is the host Confirm; the pinned default guest mapping
         // is SNES B (bit 0 of each 12-bit seat). Neither seat may see it.
-        if (g_lps_mode == 4) {
+        if (g_lps_mode >= 4) {
             if (guest_word & 0x1001u)
                 return lifecycle_smoke_finish("fail", "return_confirm_guest_leak");
             if (elapsed == 1) {
@@ -480,7 +481,8 @@ void lifecycle_pause_smoke_frame(std::uint32_t guest_word) {
                 std::fprintf(stderr, "UR_QA05_RETURN_CONFIRM_OWNED frame=1\n");
             }
             if (elapsed == 4 &&
-                !SDL_SetJoystickVirtualButton(g_lps_other, SDL_GAMEPAD_BUTTON_SOUTH, false))
+                !SDL_SetJoystickVirtualButton(g_lps_mode == 5 ? g_lps_pad : g_lps_other,
+                                              SDL_GAMEPAD_BUTTON_SOUTH, false))
                 return lifecycle_smoke_finish("fail", "return_confirm_release_failed");
             if (elapsed == 8) {
                 if (g_pause_navigation_pad[2])
@@ -620,7 +622,7 @@ void lifecycle_pause_smoke_frame(std::uint32_t guest_word) {
 void lifecycle_pause_smoke_tick() {
 #if SNESRECOMP_SDL3
     if (!lifecycle_smoke_mode()) return;
-    if (g_lps_mode == 4 && g_lps_stage == 4 &&
+    if (g_lps_mode >= 4 && g_lps_stage == 4 &&
         snesrecomp_desktop_product_is_paused()) {
         if (std::memcmp(g_ram, g_lps_frozen, sizeof(g_lps_frozen)) != 0)
             return lifecycle_smoke_finish("fail", "guest_advanced_while_confirm_pending");
@@ -661,15 +663,23 @@ void lifecycle_pause_smoke_tick() {
         if (g_lps_ticks == 40) {
             if (snesrecomp_desktop_product_pause_presentations() < 23u)
                 return lifecycle_smoke_finish("fail", "return_frozen_raster_missing");
-            if (g_lps_mode == 4) {
+            if (g_lps_mode >= 4) {
                 if (!g_pause_panel_logged ||
                     g_native_pause_menu.selected != UR_MODERN_PAUSE_RESUME ||
                     g_pause_navigation_pad[2])
                     return lifecycle_smoke_finish("fail", "return_resume_row_not_ready");
-                if (!SDL_SetJoystickVirtualButton(g_lps_other, SDL_GAMEPAD_BUTTON_SOUTH, true))
+                if (!SDL_SetJoystickVirtualButton(g_lps_mode == 5 ? g_lps_pad : g_lps_other,
+                                                  SDL_GAMEPAD_BUTTON_SOUTH, true))
                     return lifecycle_smoke_finish("fail", "return_confirm_press_failed");
-                std::fprintf(stderr, "UR_QA05_RETURN_CONFIRM_REQUEST selected=0 p1=%lld\n",
-                    snesrecomp_desktop_product_seat_source(0));
+                if (g_lps_mode == 5) {
+                    std::fprintf(stderr,
+                        "UR_QA05_RETURN_CONFIRM_REQUEST selected=0 p2=%lld p1=%lld\n",
+                        snesrecomp_desktop_product_seat_source(1),
+                        snesrecomp_desktop_product_seat_source(0));
+                } else {
+                    std::fprintf(stderr, "UR_QA05_RETURN_CONFIRM_REQUEST selected=0 p1=%lld\n",
+                        snesrecomp_desktop_product_seat_source(0));
+                }
                 std::fflush(stderr);
             } else {
                 queue_escape_edge();
@@ -828,6 +838,17 @@ extern "C" int ur_baldosa_product_system_key(int key, int pressed) {
 extern "C" int ur_baldosa_product_system_gamepad(
     int player, int button, int pressed) {
     if (ur_baldosa_modern_root_gamepad(player, button, pressed)) return 1;
+    // Bounded diagnostic only: identify the actual host dispatch seat before
+    // the existing P1-only policy; do not change product routing in this probe.
+    if (lifecycle_smoke_mode() == 5 && g_lps_stage == 4 &&
+        button == kGamepadBtn_A) {
+        std::fprintf(stderr,
+            "UR_QA05_RETURN_CONFIRM_DISPATCH seat=%d pressed=%d p1=%lld p2=%lld paused=%d\n",
+            player + 1, pressed, snesrecomp_desktop_product_seat_source(0),
+            snesrecomp_desktop_product_seat_source(1),
+            snesrecomp_desktop_product_is_paused());
+        std::fflush(stderr);
+    }
     if (!physical_modern_enabled() ||
         (smoke_enabled() && !g_physical_smoke) || player != 0) return 0;
     int nav = -1;

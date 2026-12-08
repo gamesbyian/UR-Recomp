@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 30,
+  "revision": 31,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "source_sha": "74b56ecbf6bd6a3726c49cdfb1981e654d8a727e",
-    "run_id": 48016421134,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48016421134",
-    "source_branch": "experiments/fidelity-switcher-decomp-phase-20261208",
+    "source_sha": "f35d98627ebe854db32297bd65bc8940b158219b",
+    "run_id": 48025715135,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48025715135",
+    "source_branch": "experiments/fidelity-switcher-decomp-block-20261208",
     "result": "causal_difference",
-    "observed": "Exact GET Actions push head completed success. Independently downloaded artifact 16148121689 SHA256 ec6f5d2d5060b1ec73bb7118b078a461f3972f073a130aa3711e437c174ea315, matches API digest; receipt exact source, canonical USA ROM SHA256 and zero gate credit. Prior artifact 16143929858 hash d9ee3aaed9836f8cbb50ec1cb06fafdb419e17a0b5110b3c799ad16ef589dd60; all 68 WRAM captures byte-identical. Independently parsed 3011 original and 3012 native changed values (excluded same known intermediate index 43 value 6), native timestamps monotonic; all 3011 values and 90 sampled reported clock residuals matched raw logs. At last corresponding decompression mutation index 3009, original nominal elapsed 35116446 vs native 35820470, excess 704024 (~2.00%, 1.97 fields), far exceeds nominal field/observer granularity. Additional independent interval analysis: 2113 adjacent 81:B967 original mutations with native B95A writer label at both ends each had positive residual, median 216 clocks, aggregate 478116; 257 B98C->B98C each positive median 186; B95A/B98C cross-pairs also uniformly positive. Not a single frame-phase or APU wait issue. Pinned Baldosa actual generated src/gen/bank01_part07_v2.c B95A and B960 use live PB/MEMSEL weighted opcode fetches, paced data accessors (despite widths.PACED_BUS default False), and WatchdogCheck calls refresh accounting; e.g. B960 charges 27 CPU cycles, 15 code bytes*speed+12 internal clocks and ten paced data bytes. Pinned common_cpu_infra.c refresh charges 40 per 1364 accumulated execution clocks and exempts parked time; actual contribution unmeasured. Source trace is block-granular, and no causal cycle-charge defect yet proved; no repair or course credit."
+    "observed": "Exact push completed success. Independently downloaded artifact 16151149624 SHA256 e545a3c766d7ccd23575dc3df64813fbddd0e73cbf6aa39482e9373d55fcfa94 matches API digest, receipt exact SHA and zero credit, canonical USA ROM SHA256 859ec99fdc25dd9b239d9085bf656e4f49c93a32faa5bb248da83efd68ebd478. Baseline 16148121689 independently hashed and all 68 WRAM captures match. Independently parsed both 4096-entry raw logs, contiguous sequence, matched 4040 PC/A/X/Y entries and reproduced every histogram (3254 adjacent pairs). Most transitions have only 0/+/-40 clock residual; BA26->BA35 has positive non-refresh residuals (30 clocks 32 times, 48 clocks 20 times, 66 clocks 7 times, 88 clocks 5 times etc.), BA35->BA7A residual 6 clocks 100 times, -34 28, +46 21. Actual pinned Baldosa source blob a145566cbad27063f67fa6ec5008c497c0f4a97e shows bank and offset arguments separately re-evaluate the same paced 24-bit direct-page pointer expression, charging six rather than three pointer bytes per guest indirect operand. Seven exact sites in M0X0 DecodeSymbol BA2A/BA2C/BA35, additional sites elsewhere intentionally untouched. This is a concrete source accounting defect, not proof that it explains all 704024 clocks; no accepted repair or course credit yet."
   },
   "completed_run_ids": [
     45293798231,
@@ -60,13 +60,14 @@
     47983587770,
     47999316391,
     48006885518,
-    48016421134
+    48016421134,
+    48025715135
   ],
   "next": {
-    "work_id": "FIDELITY-SWITCHER-DECOMP-BLOCK",
-    "action": "Localize the positive native clock residual to particular source-equivalent generated block transitions, then repair only a proven accounting defect or pivot.",
-    "first_move": "Inspect exact push 48025715135 / f35d98627ebe854db32297bd65bc8940b158219b; independently hash artifact and receipt, compare all 68 captures to 16148121689, verify block-clock.json PC/A/X/Y contiguous match pairs, source PB/MEMSEL, and elapsed histograms against raw logs. Identify recurrent positive non-refresh charge residual and inspect actual emitted block and original opcode accounting. If observer fails, repair exact anchor or align native duplicate/LLE entries without relaxing state match; count substantive no-progress attempts and pivot at two.",
-    "pass_condition": "Source-backed excess native cycle charge localized beyond observer and refresh granularity, then justified runtime fix qualified with strict original/native race timing, score, cold persistence and regression evidence; never credit a diagnostic alone."
+    "work_id": "FIDELITY-SWITCHER-POINTER-CANDIDATE",
+    "action": "Qualify the concrete duplicate paced pointer repair against source-equivalent gameplay timing and guest-state behavior.",
+    "first_move": "Inspect exact push 48035761423 / bab469472b40d3be3363d23ea73bb063cb9e6a39; independently hash artifact/receipt and compare canonical original captures, native state sequence, block and decompression clock residuals against artifact 16151149624. Confirm actual generated candidate ran and retained guest mutations; identify timing improvement without changing semantics. If qualified, generalize at generator source or integrate properly pinned upstream repair, then strict race/score/persistence regression. If fails, inspect exact failure and correct or pivot after two substantive nonprogress attempts.",
+    "pass_condition": "Measured improvement attributable to eliminated duplicate bus reads with unchanged corresponding guest state, then fully qualified source runtime fix and strict independent course acceptance. No credit for experiment alone."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
@@ -103,10 +104,10 @@
   },
   "pending_experiment": {
     "kind": "hosted_experiment",
-    "source_sha": "f35d98627ebe854db32297bd65bc8940b158219b",
-    "run_id": 48025715135,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48025715135",
-    "source_branch": "experiments/fidelity-switcher-decomp-block-20261208",
-    "observed": "Atomic commit from fresh main 750c577842ad98df79119d8d114f2d26de4fad33. Pinned generated bank01_part07_v2.c label instrumentation at 13 source-confirmed block PCs; original pre-op journal matches PC/A/X/Y, native logs actual PB81 master and MEMSEL before watchdog. Bounded 4096 rows per side; report only adjacent state-matched pairs on same original scanline and same native field, histogram of residuals with examples, negative tests for wrong state, clock/sequence, and missing patch anchors. Native deadline duplicates can affect matching and native refresh tax can still appear; neither is treated as proven charge. Exact push queued, no qualification yet."
+    "source_sha": "bab469472b40d3be3363d23ea73bb063cb9e6a39",
+    "run_id": 48035761423,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48035761423",
+    "source_branch": "experiments/fidelity-switcher-pointer-20261208",
+    "observed": "Atomic candidate from fresh main 11c9892170bc59c291f638bde1317e4a5b9553fa. Fail-closed exact seven-site generated source transform computes pointer once, low word then bank byte, then adds Y; no manual cycle discounts. Tests assert exact scope, one bank read and one low-word read per expression, and reject missing anchor/reapplication. Preserves previous full launch and clock reports. Exact push in progress; no merge or credit."
   }
 }

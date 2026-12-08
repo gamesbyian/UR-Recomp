@@ -1964,7 +1964,9 @@ def run_pinned_baldosa(work: Path, args, script: Path,
         )
         if bus_log is not None:
             verify_rf084_native_bus_wlog(bus_log)
-        if (getattr(args, "zoo_next_bowl", False)
+        if ((getattr(args, "zoo_next_bowl", False)
+                 or (getattr(args, "case", None) == "switcher"
+                     and getattr(args, "source_followthrough", False)))
                 and script.name == "complete.script"):
             # Capture the actual host-written file after process exit, before
             # the disposable save root is removed. Never substitute a guest dump.

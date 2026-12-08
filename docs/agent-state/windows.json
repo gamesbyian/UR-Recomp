@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 18,
+  "revision": 19,
   "status": "running",
-  "updated_utc": "2026-12-07",
+  "updated_utc": "2026-12-08",
   "last_confirmed": {
-    "kind": "native_p2_controller_return_regression_merged",
+    "kind": "native_p2_controller_only_resume_pass",
     "result": "diagnostic_pass",
-    "source_sha": "76bda8812b71d9a446b7faf898e38bc79bb0a5d7",
-    "run_id": 47923371627,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47923371627",
-    "source_branch": "qa/qa05-p2-controller-return-regression",
-    "observed": "Independent PR native Windows job 146992121682 checkout log identifies merge of exact PR head 76bda8812b71d9a446b7faf898e38bc79bb0a5d7 into main 5ffa380930163c3ed1c5e45b5a4d8620fb0856a1. All three mandatory markers passed: QA05_P2_NATIVE_MAPPED_LATCH_PASS, QA05_P2_STOCK_COUNTDOWN_PAUSE_RESUME_PASS, QA05_P2_CONTROLLER_RETURN_PASS virtual=1 physical=0. P1=3, departed P2=4, replacement=5; frozen 40 ticks; four held samples c0008000 -> c0000000; fresh Start at GO elapsed=176 frame 1989 -> c0008000, cleanup frame 1993, pass at 184 resumed frames. No APU timeout in driver. Four applicable workflow runs successful, visual baseline skipped; reviewed four patches, no review threads or reviews; expected-head squash PR #3388 merged a6aa8cdb5faaa6d9a81bd3acdd117e4500f398ab. This is regression coverage only. Physical gate credit remains zero."
+    "source_sha": "1a6d9b7d72e0d67cea9000d843ed9d436e63d588",
+    "run_id": 47945185654,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47945185654",
+    "source_branch": "experiments/qa05-controller-only-resume-20261207",
+    "observed": "Exact push run and checkout verified, native Windows job 147068705258 successful. QA05_P2_CONTROLLER_ONLY_RESUME_PASS virtual=1 physical=0. P1=3, departed P2=4, replacement=5; visible Resume selected via SDL South; ordered Confirm request/activation/owned frame 1/released frame 8; 40 frozen ticks; 4 held Start samples c0008000 -> c0000000; fresh P2 Start at GO elapsed=176 frame 1989 -> c0008000, cleanup frame 1993; 184 resumed frames, no APU timeout by driver assertion. PR #3390 head 166411c9d1af5b2e14799c0554a58b202b7c010e carries three identical source blobs plus mandatory separate return-pad invocation and bounded log in existing Windows CI; no temporary workflow; Escape retained. Qualification queued (47955052845 Windows, 47955052867 execution seam). No merge or physical QA credit yet."
   },
   "completed_run_ids": [
     46126245094,
@@ -53,17 +53,19 @@
     47923371627,
     47923371435,
     47923371501,
-    47923371458
+    47923371458,
+    47945185654
   ],
   "next": {
-    "work_id": "WINDOWS-QA05-CONTROLLER-ONLY-RESUME",
-    "source_sha": "1a6d9b7d72e0d67cea9000d843ed9d436e63d588",
-    "run_id": 47945185654,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47945185654",
-    "source_branch": "experiments/qa05-controller-only-resume-20261207",
-    "action": "Inspect the exact changed-source native controller-only Resume experiment and repair the first proven failure, or integrate a successful regression alongside the existing Escape variant.",
-    "first_move": "Fetch Actions run 47945185654 jobs and native Windows test log; verify exact push head 1a6d9b7d72e0d67cea9000d843ed9d436e63d588 via actions/runs?per_page=100. If completed, append the run ID and record actual result, confirm ordered menu activation and Confirm ownership/release plus held/repressed P2 Start samples. If pass, create a PR with three source/driver files and add mandatory return-pad invocation to existing Windows workflow using the same build; omit experimental workflow. If fail, repair first concrete failing condition.",
-    "pass_condition": "QA05_P2_CONTROLLER_ONLY_RESUME_PASS virtual=1 physical=0, actual SDL South activates visible Resume without Escape or direct session call, both seats preserved, WRAM frozen 40 ticks, Confirm owned and released without guest leak, P2 held Start masked until release and fresh Start reaches P2 after GO; no APU timeout. Existing Escape variant retained."
+    "work_id": "WINDOWS-QA05-CONTROLLER-ONLY-RESUME-INTEGRATE",
+    "source_sha": "166411c9d1af5b2e14799c0554a58b202b7c010e",
+    "source_branch": "qa/qa05-controller-only-resume-regression",
+    "pr_number": 3390,
+    "run_id": 47955052845,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47955052845",
+    "action": "Independently qualify PR #3390, fix the first proven failure or merge at the exact expected head after all applicable checks pass.",
+    "first_move": "Fetch PR #3390 current head and all exact-head PR workflow runs; inspect native Windows job 47955052845 and ordered controller-only Resume trace plus existing Escape, Restart and stock countdown regressions. Verify all applicable checks, review patches and review threads; merge only using expected head when qualified. If any concrete fault occurs, repair it without weakening assertions.",
+    "pass_condition": "Independent normal CI shows all four native markers QA05_P2_NATIVE_MAPPED_LATCH_PASS, QA05_P2_STOCK_COUNTDOWN_PAUSE_RESUME_PASS, QA05_P2_CONTROLLER_RETURN_PASS and QA05_P2_CONTROLLER_ONLY_RESUME_PASS virtual=1 physical=0; all applicable checks successful, no unresolved blocking review, expected-head merge and checkpoint updated. Physical release gates remain zero."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

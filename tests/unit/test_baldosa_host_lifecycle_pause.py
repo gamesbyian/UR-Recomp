@@ -119,7 +119,24 @@ class BaldosaHostLifecyclePauseTests(unittest.TestCase):
         source = LIFECYCLE.read_text(encoding="utf-8")
         self.assertIn('std::getenv("UR_BALDOSA_LIFECYCLE_PAUSE_SMOKE")', source)
         self.assertIn("if (!lifecycle_smoke_mode() || g_lps_stage == 5) return;", source)
-        self.assertIn("if (!lifecycle_smoke_mode() || g_lps_stage != 3) return;", source)
+        # Controller-only Resume has one additional, bounded paused stage
+        # while SDL dispatches the Confirm edge. Disabled smoke must still
+        # return before any state observation, and legacy modes must bypass it.
+        smoke_tick = body(source, "void lifecycle_pause_smoke_tick() {", "\n}\n")
+        self.assertEqual(smoke_tick.splitlines()[1:3], [
+            "#if SNESRECOMP_SDL3",
+            "    if (!lifecycle_smoke_mode()) return;",
+        ])
+        pending = body(smoke_tick,
+                       "if (g_lps_mode == 4 && g_lps_stage == 4 &&",
+                       "    if (g_lps_stage != 3) return;")
+        self.assertIn("snesrecomp_desktop_product_is_paused()) {", pending)
+        self.assertIn("if (std::memcmp(g_ram, g_lps_frozen, sizeof(g_lps_frozen)) != 0)", pending)
+        self.assertIn('return lifecycle_smoke_finish("fail", "guest_advanced_while_confirm_pending");', pending)
+        self.assertIn("if (++g_lps_resume_wait >= 20)", pending)
+        self.assertIn('return lifecycle_smoke_finish("fail", "return_controller_resume_timeout");', pending)
+        self.assertLess(smoke_tick.index("if (g_lps_stage != 3) return;"),
+                        smoke_tick.index("++g_lps_ticks;"))
         tick = body(source, 'extern "C" void ur_baldosa_product_host_tick(void) {', "\n}\n")
         self.assertTrue(tick.split("\n", 2)[1].strip() == "lifecycle_pause_smoke_tick();")
 

@@ -12,7 +12,7 @@ user.mkdir()
 config = out / "config.ini"
 config.write_text("[Sound]\nEnableAudio = 0\n", encoding="ascii")
 mode = os.environ.get("UR_QA05_RETURN_MODE", "return")
-assert mode in ("return", "return-pad"), mode
+assert mode in ("return", "return-pad", "return-p2-pad"), mode
 env = dict(os.environ, SNESRECOMP_USER_DATA_DIR=str(user),
     SDL_VIDEODRIVER="windows", SDL_AUDIODRIVER="dummy",
     SNESRECOMP_UR_BACKGROUND_PAD_INPUT="1",
@@ -50,7 +50,7 @@ for line in data.splitlines():
     words = [int(x, 16) for x in m.group(3, 4, 5)]
     assert all(w & 0xff000000 == 0xc0000000 for w in words), words
     assert all(not w & 8 for w in words), words
-    if mode == "return-pad":
+    if mode in ("return-pad", "return-p2-pad"):
         assert all(not w & 0x1001 for w in words[1:]), words
     samples.append(n)
     assert phase in observed, phase
@@ -62,8 +62,14 @@ assert (False, False, False) in observed["release"], observed
 assert (True, True, True) in observed["repress"], observed
 assert (False, False, False) in observed["cleanup"], observed
 assert not re.search(r"APU sync timeout", data, re.IGNORECASE)
-if mode == "return-pad":
-    request = f"UR_QA05_RETURN_CONFIRM_REQUEST selected=0 p1={seated[0][0]}"
+if mode in ("return-pad", "return-p2-pad"):
+    if mode == "return-p2-pad":
+        p1, p2 = seated[0]
+        request = f"UR_QA05_RETURN_CONFIRM_REQUEST selected=0 p2={p2} p1={p1}"
+        assert f"UR_QA05_RETURN_CONFIRM_DISPATCH seat=2 pressed=1 p1={p1} p2={p2} paused=1" in data
+        assert not re.search(r"UR_QA05_RETURN_CONFIRM_DISPATCH seat=1 ", data)
+    else:
+        request = f"UR_QA05_RETURN_CONFIRM_REQUEST selected=0 p1={seated[0][0]}"
     markers = (request,
         "UR_BALDOSA_NATIVE_PAUSE_MENU action=3 selected=0 result=0 paused=0",
         "UR_QA05_RETURN_CONFIRM_OWNED frame=1",
@@ -71,6 +77,10 @@ if mode == "return-pad":
     positions = [data.index(marker) for marker in markers]
     assert positions == sorted(positions), positions
     assert all(data.count(marker) == 1 for marker in markers), markers
-    print("QA05_P2_CONTROLLER_ONLY_RESUME_PASS virtual=1 physical=0")
+    if mode == "return-p2-pad":
+        assert f"UR_QA05_RETURN_CONFIRM_DISPATCH seat=2 pressed=0 p1={p1} p2={p2} paused=0" in data
+        print("QA05_REPLACEMENT_P2_RESUME_PASS virtual=1 physical=0")
+    else:
+        print("QA05_P2_CONTROLLER_ONLY_RESUME_PASS virtual=1 physical=0")
 else:
     print("QA05_P2_CONTROLLER_RETURN_PASS virtual=1 physical=0")

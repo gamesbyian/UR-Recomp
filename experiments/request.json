@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "question": "Does the independently proven pointer and internal-cycle repair change Zoo first-divergence and terminal timing with the original control unchanged?",
-  "expected": "Compare distinct baseline and pointer-only repaired native executables with exact same source, input and original WRAM; retain raw Zoo entry, DP window and result samples. No acceptance credit.",
+  "expected": "Use the producer default source horizon; compare exact original controls and independently rebased native masks; retain all 13 DP captures and logs. No acceptance credit.",
   "owner": "fidelity",
-  "attempt": 15
+  "attempt": 16
 }

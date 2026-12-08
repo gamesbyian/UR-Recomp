@@ -7,6 +7,19 @@ from pathlib import Path
 def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
+def relative_native_input(path, entry):
+    """Native supplied starts are absolute; compare only calibrated relative masks."""
+    rows = []
+    for line in path.read_text(encoding="ascii").splitlines():
+        start, duration, mask = line.split(":")
+        start, duration, mask = int(start), int(duration), int(mask, 16)
+        if start < entry or duration < 1 or not 0 < mask <= 0xFFF:
+            raise ValueError("invalid native controller interval")
+        rows.append((start - entry, duration, mask))
+    if not rows:
+        raise ValueError("empty native input")
+    return rows
+
 def compare(root):
     b, t = (root / arm for arm in ("baseline", "repaired"))
     x, y = (json.loads((p / "report.json").read_text()) for p in (b,t))
@@ -18,10 +31,12 @@ def compare(root):
         raise ValueError("no distinct treatment executable")
     if x["name"] != "zoom-zoo" or not all(z["comparison"]["both_reached_terminal_menu"] for z in (x,y)):
         raise ValueError("missing complete Zoo event")
-    for f in ("ref.input","pinned-baldosa.input","complete.script"):
+    for f in ("ref.input","complete.script"):
         if digest(b/f) != digest(t/f):
             raise ValueError("input or route drift: " + f)
-    tags = ("race-entered","result-onset","result-stable","scene-05034","scene-05040","scene-05046")
+    if relative_native_input(b/"pinned-baldosa.input", x["native_entry"]) != relative_native_input(t/"pinned-baldosa.input", y["native_entry"]):
+        raise ValueError("relative native input drift")
+    tags = ("race-entered","result-onset","result-stable",*(f"scene-{i:05d}" for i in range(5034,5047)))
     raw = {}
     for side in ("ref","native"):
         raw[side] = {}

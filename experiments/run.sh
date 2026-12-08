@@ -7,6 +7,7 @@ ROM="$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc"
 python3 tools/verify_rom.py "$ROM" > "$OUT/rom-identity.txt"
 python3 -m unittest discover -s tests/unit -p test_qa01_switcher_pointer_candidate.py > "$OUT/unit.log" 2>&1
 python3 -m unittest discover -s tests/unit -p test_probe_original_event_complete.py >> "$OUT/unit.log" 2>&1
+python3 -m unittest discover -s tests/unit -p test_qa01_zoo_pointer_ab.py >> "$OUT/unit.log" 2>&1
 (
 sudo apt-get -o Acquire::Retries=3 update
 sudo apt-get install -y --no-install-recommends ninja-build pkg-config build-essential cmake libsdl2-dev libgl-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libwayland-dev libxkbcommon-dev libegl-dev libgles-dev libdrm-dev libgbm-dev libasound2-dev libpulse-dev libudev-dev libdbus-1-dev xvfb
@@ -31,16 +32,16 @@ sha256sum "$CORE" "$NATIVE" "$REF" > "$OUT/binaries.sha256"
 run_case() {
   local arm="$1" rc=0
   mkdir -p "$OUT/$arm"
-  python3 tools/probe_original_event_complete.py --case zoom-zoo --native-backend pinned-baldosa --zoo-race-mesh --zoo-dp-window --source-horizon 12000 --work-dir "$TMP/$arm" --json-out "$OUT/$arm/report.json" --rom "$ROM" --native "$NATIVE" --snesref "$REF" --core "$CORE" > "$OUT/$arm/paired.log" 2>&1 || rc=$?
+  python3 tools/probe_original_event_complete.py --case zoom-zoo --native-backend pinned-baldosa --zoo-race-mesh --zoo-dp-window --work-dir "$TMP/$arm" --json-out "$OUT/$arm/report.json" --rom "$ROM" --native "$NATIVE" --snesref "$REF" --core "$CORE" > "$OUT/$arm/paired.log" 2>&1 || rc=$?
   test "$rc" -eq 0 || test "$rc" -eq 1
   test -s "$OUT/$arm/report.json"
   printf '%s\n' "$rc" > "$OUT/$arm/producer-exit.txt"
   sha256sum "$CORE" "$NATIVE" "$REF" > "$OUT/$arm/binaries.sha256"
   local replay="$TMP/$arm/zoom-zoo/replay"
-  cp "$replay"/{ref.input,pinned-baldosa.input,complete.script} "$OUT/$arm/"
+  cp "$replay"/{ref.input,pinned-baldosa.input,complete.script,reference.log,native.log} "$OUT/$arm/"
   for side in ref native; do
     mkdir -p "$OUT/$arm/$side"
-    for tag in race-entered result-onset result-stable scene-05034 scene-05040 scene-05046; do
+    for tag in race-entered result-onset result-stable $(printf "scene-%05d " $(seq 5034 5046)); do
       cp "$replay/$side/$tag.wram.bin" "$OUT/$arm/$side/"
     done
   done

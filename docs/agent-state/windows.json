@@ -10,8 +10,8 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 21,
-  "status": "ready",
+  "revision": 22,
+  "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
     "kind": "controller_only_resume_ci_integrated",
@@ -68,11 +68,13 @@
   ],
   "next": {
     "work_id": "WINDOWS-QA05-REPLACEMENT-PAD-RESUME",
-    "source_sha": "a2eb8fe62436b79afa6da9fcf6bd63621e8094cb",
-    "source_branch": "main",
-    "action": "Run one bounded source-changed native experiment for the replacement P2 itself to resume the visible host pause menu, with P1 idle and simultaneous held Start suppression on P2.",
-    "first_move": "Read tools/baldosa_native_pause_lifecycle.cpp and tools/qa05_native_p2_return_probe.py at current main; branch from current main and add a separate return mode using SDL South on g_lps_pad (replacement P2) instead of g_lps_other (P1), with explicit seat-source and Confirm ownership/release witnesses. Keep existing four CI modes unchanged. Inspect recent exact push runs via /repos/gamesbyian/UR-Recomp/actions/runs?per_page=100 before launching one bounded native changed-source experiment.",
-    "pass_condition": "Replacement P2 alone selects real visible Resume via SDL, while P1 remains idle; frozen WRAM until resume, P1 ownership preserved, no guest Confirm or held Start in either seat, fresh P2 Start reaches only P2 after GO, actual native trace succeeds. If failure, repair first proven product fault rather than repeat the same probe; virtual only, acceptance remains zero."
+    "source_sha": "c5765a564354a03bf9691aacf330bf7527b3c5fd",
+    "source_branch": "experiments/qa05-replacement-pad-resume-20261208",
+    "run_id": 47978896669,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47978896669",
+    "action": "Inspect exact-head replacement P2 SDL Confirm experiment; P1-only production guard is a concrete source-level candidate, but native delivery to seat 2 is not yet confirmed.",
+    "first_move": "Fetch exact push run 47978896669 jobs and native log; inspect UR_QA05_RETURN_CONFIRM_REQUEST, CONFIRM_DISPATCH seat=2, timeout or real menu action, and frozen-WRAM result. If dispatch reaches P2 and Resume times out, repair the P1-only routing at ur_baldosa_product_system_gamepad with a seat-specific owned Confirm press/release restricted to the intended recovery surface; preserve P1 controls, P2 Start guest semantics, Authentic and existing tests. If no dispatch, repair the first proven upstream route instead.",
+    "pass_condition": "Replacement P2 alone activates actual visible Resume with P1 idle; explicit source/seat dispatch, owned Confirm release, frozen guest until Resume, no held Start/Confirm guest leakage, fresh P2 Start only after GO. Exact native pass and independent PR qualification; virtual only, acceptance zero."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

@@ -8,6 +8,7 @@ python3 tools/verify_rom.py "$ROM" > "$OUT/rom-identity.txt"
 python3 -m unittest discover -s tests/unit -p test_qa01_switcher_pointer_candidate.py > "$OUT/unit.log" 2>&1
 python3 -m unittest discover -s tests/unit -p test_qa01_switcher_terminal_trace.py >> "$OUT/unit.log" 2>&1
 python3 -m unittest discover -s tests/unit -p test_qa01_switcher_late_nmi_candidate.py >> "$OUT/unit.log" 2>&1
+python3 -m unittest discover -s tests/unit -p test_qa01_switcher_resource_clock.py >> "$OUT/unit.log" 2>&1
 python3 -m unittest discover -s tests/unit -p test_probe_original_event_complete.py >> "$OUT/unit.log" 2>&1
 (
 sudo apt-get -o Acquire::Retries=3 update
@@ -21,6 +22,7 @@ python3 tools/baldosa_qa_dense_scene_input_patch.py --host "$TMP/baldosa/snesrec
 python3 tools/qa01_switcher_pointer_candidate.py "$TMP/baldosa/src/gen/bank01_part07_v2.c" > "$OUT/pointer-candidate.txt"
 python3 tools/qa01_switcher_terminal_trace.py patch .tools/src/snes9x-libretro/cpuexec.cpp "$TMP/baldosa/snesrecomp/runner/src/cpu_state.c" "$TMP/baldosa/snesrecomp/runner/src/beam_frame_driver.c"
 python3 tools/qa01_switcher_late_nmi_candidate.py "$TMP/baldosa/snesrecomp/runner/src" .tools/src/snes9x-libretro/cpuexec.cpp > "$OUT/late-nmi-candidate.txt"
+python3 tools/qa01_switcher_resource_clock.py patch .tools/src/snes9x-libretro/cpuexec.cpp "$TMP/baldosa/src/gen/bank02_v2.c"
 make -C .tools/src/snes9x-libretro/libretro -j2
 cmake -S "$TMP/baldosa/snesrecomp/tools/snesref" -B "$TMP/snesref" -DCMAKE_BUILD_TYPE=Release
 cmake --build "$TMP/snesref" -j2
@@ -43,6 +45,7 @@ REPLAY="$TMP/race/switcher/replay"
 cp "$REPLAY"/{ref.input,pinned-baldosa.input,complete.script,reference.log,native.log} "$OUT/"
 cp "$REPLAY/native/terminal-writers.log" "$OUT/"
 python3 tools/qa01_switcher_terminal_trace.py validate "$OUT/reference.log" "$OUT/terminal-writers.log" "$OUT/native.log" > "$OUT/trace-validation.txt"
+python3 tools/qa01_switcher_resource_clock.py report "$OUT/reference.log" "$OUT/native.log" > "$OUT/resource-clock.txt"
 for pair in ref:original native:native; do
   folder="${pair%%:*}"; side="${pair##*:}"
   mkdir -p "$OUT/$side"

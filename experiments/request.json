@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does delivering the latched NMITIMEN rising edge within the current native field restore the missing pre-SRAM NMI and strict Switcher timing?",
-  "expected": "Retain original route, candidate pointer ledger, original CPU register transition and native actual 4200 edge trace. Require all existing strict comparisons, no frame offsets or acceptance credit. Compare pre-restore ordering to run 48076271356.",
+  "question": "Where does the remaining terminal resource-stream timing divergence accumulate after restoring the genuine late NMI edge?",
+  "expected": "Preserve previous candidate and source route. Sample executed bank 82 B1F5 B1FC B293 B299 block ordinals and register states after the native deadline guard. Compare original V/H and native master clocks, retain strict failure and raw evidence without frame offsets or acceptance credit.",
   "owner": "fidelity",
-  "attempt": 12
+  "attempt": 13
 }

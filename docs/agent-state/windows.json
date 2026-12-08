@@ -10,19 +10,18 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 36,
+  "revision": 37,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
-    "kind": "qa05_p2_recovery_permission_reset_mandatory_merge",
-    "result": "diagnostic_pass",
-    "source_sha": "d17c79b6b76cdf42b2b14930506a75f249ceb453",
-    "source_branch": "qa05/recovery-permission-reset-regression-20261208",
-    "run_id": 48095175108,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48095175108",
-    "observed": "Independent exact-head PR checkout 1d253eb219570b333cc672a4269417281596e5bf (merge d17c79b6b76cdf42b2b14930506a75f249ceb453 into 8e424a3d9696a6a305bb7bb71efcdc99ee28334a), native Windows job 147579208274: all eight mandatory controller regression steps passed, including QA05_P2_RECOVERY_PERMISSION_RESET_PASS p2_blocked=1 p1_resumed=1 virtual=1 physical=0. All four applicable workflows passed; no reviews or unresolved threads; mergeable exact head. SHA-guarded squash merge #3395 succeeded. No physical QA or acceptance credit.",
-    "pr_number": 3395,
-    "merge_sha": "086665e94cccfa377f04d08a6f2c1b288384d227"
+    "kind": "qa05_dual_seat_paused_notice_runtime_fix",
+    "result": "runtime_fix",
+    "source_sha": "bdc981d233efc20ce5b827dd392891113cafefca",
+    "source_branch": "experiments/qa05-dual-seat-return-20261208",
+    "run_id": 48120041041,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48120041041",
+    "observed": "Exact push native Windows job 147667827816 passed. Four ordered notice snapshots at ticks 6,12,18,30; distinct SDL IDs 3,4,5,6; one applied pause, frozen guest and no frame callback during pause; P2 Resume, held Confirm isolated, fresh post-GO Start at frame 1989. QA05_DUAL_SEAT_RETURN_PASS distinct_ids=4 pauses=1 priority=1 virtual=1 physical=0. Main-based PR #3396 carries exact product and probe blobs plus ninth mandatory regression, no experiment workflow.",
+    "pr_number": 3396
   },
   "completed_run_ids": [
     46126245094,
@@ -89,17 +88,25 @@
     48095175108,
     48095175052,
     48095174808,
-    48095174680
+    48095174680,
+    48120041041
   ],
   "next": {
-    "work_id": "WINDOWS-QA05-DUAL-SEAT-RETURN",
-    "source_sha": "bdc981d233efc20ce5b827dd392891113cafefca",
-    "source_branch": "experiments/qa05-dual-seat-return-20261208",
-    "run_id": 48120041041,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48120041041",
-    "action": "Verify exact-head Windows product repair and dual-seat SDL regression; the paused guest previously stopped all lifecycle observations because apply_host_lifecycle_pause was called exclusively after a completed guest frame. The experiment now observes lifecycle on acknowledged paused host ticks and asserts four ordered notice/seat snapshots, one initial pause, no guest step, and P2 recovery with existing input-isolation checks.",
-    "first_move": "Inspect run 48120041041 jobs and native test log at exact push SHA bdc981d233efc20ce5b827dd392891113cafefca; discover any newer exact-head push run first. If failed, repair the first demonstrated source or driver defect; if passed, open a main-based PR containing the runtime fix and probe with ninth mandatory regression in existing Windows workflow, no experiment-only workflow, and independently qualify before merge.",
-    "pass_condition": "Native Windows log demonstrates four distinct SDL IDs, ordered disconnected/reconnected notice priority, one pause, full WRAM freeze and no completed frames during pause, real P2 Resume and post-GO fresh Start, no leakage; independently qualify exact-head PR before merge. No physical acceptance credit."
+    "work_id": "WINDOWS-QA05-DUAL-SEAT-QUALIFY",
+    "source_sha": "dbca59408513eb6c2b5afdf01cff7663b0cf8dd0",
+    "source_branch": "qa05/dual-seat-notice-repair-20261208",
+    "pr_number": 3396,
+    "run_id": 48130841042,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48130841042",
+    "workflow_run_ids": [
+      48130841042,
+      48130841174,
+      48130841366,
+      48130841137
+    ],
+    "action": "Independently qualify main-based PR #3396 with nine mandatory controller modes on the existing native Windows build, then integrate the product fix only when all applicable workflows pass.",
+    "first_move": "Fetch exact-head PR workflow runs for dbca59408513eb6c2b5afdf01cff7663b0cf8dd0, inspect native job steps and dual-seat log; inspect PR mergeability and reviews. Repair any demonstrated failure or SHA-guarded squash merge only after all applicable workflows pass.",
+    "pass_condition": "All nine native regression modes pass on exact PR head checkout, including QA05_DUAL_SEAT_RETURN_PASS and four ordered notice snapshots with frozen guest, one pause, P2 Resume and fresh post-GO Start; all applicable workflows green and no unresolved reviews. No physical acceptance credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

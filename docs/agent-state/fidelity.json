@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 28,
+  "revision": 29,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "source_sha": "fc73c179c75d03b6f9834681b37656ded207a768",
-    "run_id": 47999316391,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47999316391",
-    "source_branch": "experiments/fidelity-switcher-early-mutation-20261208",
+    "source_sha": "f21093ee9a6b82f930bbc1f0ef839c15f968479f",
+    "run_id": 48006885518,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48006885518",
+    "source_branch": "experiments/fidelity-switcher-decomp-writer-20261208",
     "result": "causal_difference",
-    "observed": "Exact push validate success, script_linux failure solely at native writer journal cap assertion (100000 rows; last frame 954). Verified artifact 16141021297 SHA256 04198be7ea1e16a474188a3f48c371058449d91927aaabdc49d01698bdc36d1a, exact receipt, canonical USA ROM identity and all 68 raw 128KiB WRAM captures plus entry-clock JSON byte-identical to independently hashed prior artifact 16134455842. Verified all 3218 contiguous URSWEARLY rows with every CPU frame 871-1003. Original 81:BB15 and native Decomp_BuildHuffTable_FastRom_M0X0 / Decomp_BuildHuffTable_BAED_M0X0 emit identical first 14 changes to 0x9f (2,0,4,6,8,10,2,12,22,16,24,14,18,0); original completes all 14 at CPU f872, native writes 7-14 at host f873. This is a corresponding decompressor state boundary before upload, NOT proof of absolute clock equivalence or wrong cycle charge. Native log capped due unrelated decompressor bit writes; byte-overlap filter retains 13261 of the first 100000 observed rows (including 0x82 word covering 0x83). Source-backed early progress reset nonprogress count; no runtime fix or credit."
+    "observed": "Exact push validate and script_linux success. Independently downloaded artifact 16143929858 SHA256 d9ee3aaed9836f8cbb50ec1cb06fafdb419e17a0b5110b3c799ad16ef589dd60, checked exact receipt and canonical ROM identity; all 68 raw WRAM captures and entry-clock JSON byte-identical to prior independently hashed artifact 16141021297. All 3218 contiguous original early rows; 16546 native writer rows, f872–1079, 124 distinct frames, uncapped. Source-pinned runner/src/beam_frame_driver.c defines BFD_VBLANK_LINE=225 and deadline at that edge; native frame boundary v225 versus original CPU counter v0. Previous first-14 Huffman boundary is sampling phase, not causal delay: first 43 corresponding value changes exactly align after adding one to original frame when v>=225. Original 3011 changed 0x9f samples match all 3011 native changes after excluding one intermediate native write 6 from Decomp_ToRam_B98C_M0X0 at index 43 (not visible in original post-op observer). Phase-corrected residual host fields histogram 0:727, 1:1535, 2:749. First residual +1 at index 44 original f873 v220 h1092 value B2 versus native f874 Decomp_ToRam_B960_M0X0; gradual lag grows during 81:B967 decompression, final original f971 v11 h374 value 11 versus native f973. Corrected false early timing attribution, still no proven runtime cycle-charge cause. No course credit."
   },
   "completed_run_ids": [
     45293798231,
@@ -58,13 +58,14 @@
     47967439179,
     47976212421,
     47983587770,
-    47999316391
+    47999316391,
+    48006885518
   ],
   "next": {
-    "work_id": "FIDELITY-SWITCHER-DECOMP-CLOCK",
-    "action": "Qualify repaired targeted writer recorder and isolate decompression timing before the APU upload, then evaluate a causally justified runtime timing repair or fallback.",
-    "first_move": "Inspect exact push 48006885518 / f21093ee9a6b82f930bbc1f0ef839c15f968479f. Independently hash artifact and verify receipt, 68 unchanged captures, 3218 early rows, complete uncapped writer scope through f1003 or later. Align original and native Huffman table mutations by sequence/value/source, not frame number alone; investigate CPU cycle accounting versus frame phase at 81:BB15 / Decomp_BuildHuffTable before proposing a repair. If no new causal progress after two substantive attempts, pivot to another source-authentic course.",
-    "pass_condition": "Targeted writer journal uncapped with real source coverage; establish a source-backed cycle or frame-phase cause in decompression, then qualify any runtime correction with strict timing, scoring, cold persistence and regression checks. No credit for observer alone."
+    "work_id": "FIDELITY-SWITCHER-DECOMP-MASTER",
+    "action": "Measure phase-corrected elapsed native clock residual during source-equivalent decompression, then identify causal cycle-accounting seam or pivot.",
+    "first_move": "Inspect exact push 48016421134 / 74b56ecbf6bd6a3726c49cdfb1981e654d8a727e, independently hash artifact/receipt and compare all 68 captures to 16143929858. Verify 3011 corresponding changed values and timestamp samples in decomp-clock.json against raw logs; nominal original elapsed uses pre-op V/H and 357368 field clocks, native timestamps may be block-granular. Inspect pinned Baldosa/snesrecomp 075fbe4c8e0d97b0013be541795c39cb644a9709 actual generated block charges and refresh accounting before any causal runtime repair. If two attempts fail to advance, pivot per fallback.",
+    "pass_condition": "Demonstrate a source-backed elapsed-clock accounting mismatch beyond frame-phase and observation granularity; qualify justified runtime correction on original/native strict timing, scoring, cold persistence and regressions; no observer-only credit."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
@@ -101,10 +102,10 @@
   },
   "pending_experiment": {
     "kind": "hosted_experiment",
-    "source_sha": "f21093ee9a6b82f930bbc1f0ef839c15f968479f",
-    "run_id": 48006885518,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48006885518",
-    "source_branch": "experiments/fidelity-switcher-decomp-writer-20261208",
-    "observed": "Atomic commit from fresh main 750c577842ad98df79119d8d114f2d26de4fad33. Targeted native logger filters overlapping bytes 0x9f/0x83/0x6f before capacity (not just exact starting address), added pinned-source negative test and uncapped/early-late coverage assertions. Exact push matched via list endpoint, validate queued. No execution result yet."
+    "source_sha": "74b56ecbf6bd6a3726c49cdfb1981e654d8a727e",
+    "run_id": 48016421134,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48016421134",
+    "source_branch": "experiments/fidelity-switcher-decomp-phase-20261208",
+    "observed": "Atomic commit from fresh main 750c577842ad98df79119d8d114f2d26de4fad33. Native targeted writer now records actual g_cpu.master_cycles per overlapping 0x9f write without guest bus accesses; added strict marker negative tests and sequence/value/monotonic timestamp verifier with nominal original relative master-clock estimates. Exact push queued. No runtime correction. Need verify sampling granularity and source/clock accounting before interpreting residual."
   }
 }

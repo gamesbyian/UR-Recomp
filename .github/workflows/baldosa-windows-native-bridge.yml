@@ -507,6 +507,19 @@ jobs:
             "$RUNNER_TEMP/qa05-native-p2-return-repeat"
           echo "PASS: two native P2 disconnect/Resume cycles with three distinct P2 identities, held Confirm at first replacement departure, guest isolation and fresh post-GO Start. Virtual only." >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Verify native P2 recovery permission expires on ordinary P1 pause
+        env:
+          UR_QA05_RETURN_MODE: return-p2-pad
+          UR_QA05_RETURN_RESET: '1'
+        run: |
+          set -euo pipefail
+          python tools/qa05_native_p2_return_probe.py \
+            "baldosa/build-ur-win/UniracersSNESRecomp.exe" \
+            "reference/roms/retail/Uniracers_USA.sfc" \
+            "baldosa/tests/routes/race_2p_split.txt" \
+            "$RUNNER_TEMP/qa05-native-p2-return-reset"
+          echo "PASS: replacement P2 recovery permission expires before ordinary P1 pause; six ordered SDL edges, frozen guest for 12 ticks, P1 Resume and eight advancing frames. Virtual only." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Retain bounded native P2 Restart evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -520,6 +533,7 @@ jobs:
             ${{ runner.temp }}/qa05-native-p2-return-p2-pad/native-game.log
             ${{ runner.temp }}/qa05-native-p2-return-scope/native-game.log
             ${{ runner.temp }}/qa05-native-p2-return-repeat/native-game.log
+            ${{ runner.temp }}/qa05-native-p2-return-reset/native-game.log
           if-no-files-found: warn
           retention-days: 7
 

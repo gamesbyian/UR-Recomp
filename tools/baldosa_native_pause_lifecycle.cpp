@@ -413,6 +413,7 @@ unsigned g_lps_resume_wait;
 bool g_lps_fresh_start_seen;
 SDL_JoystickID g_lps_initial_departed_id;
 unsigned g_lps_repeat_cycle;
+unsigned g_lps_reset_ticks, g_lps_reset_frames, g_lps_reset_wait;
 SDL_Joystick* lifecycle_attach_pad(SDL_JoystickID& id, unsigned product,
                                   const char* name) {
     SDL_VirtualJoystickDesc desc;
@@ -445,6 +446,11 @@ bool lifecycle_repeat_smoke() {
     return g_lps_mode == 5 && v && std::strcmp(v, "1") == 0;
 }
 
+bool lifecycle_reset_smoke() {
+    const char* v = std::getenv("UR_QA05_RETURN_RESET");
+    return g_lps_mode == 5 && v && std::strcmp(v, "1") == 0;
+}
+
 void lifecycle_smoke_finish(const char* result, const char* detail) {
     std::fprintf(stderr,
         "UR_BALDOSA_LIFECYCLE_PAUSE_SMOKE mode=%s result=%s detail=%s "
@@ -473,6 +479,34 @@ void lifecycle_smoke_finish(const char* result, const char* detail) {
 void lifecycle_pause_smoke_frame(std::uint32_t guest_word) {
 #if SNESRECOMP_SDL3
     if (!lifecycle_smoke_mode() || g_lps_stage == 5) return;
+    if (g_lps_stage == 7)
+        return lifecycle_smoke_finish("fail", "reset_guest_frame_while_paused");
+    if (g_lps_stage == 6) return; // waiting for actual P1 Start dispatch
+    if (g_lps_stage == 8) {
+        ++g_lps_reset_frames;
+        if (snesrecomp_desktop_product_is_paused() ||
+            ur_modern_session_is_paused(g_modern_session) ||
+            snesrecomp_desktop_product_seat_source(0) != g_lps_other_id ||
+            snesrecomp_desktop_product_seat_source(1) != g_lps_pad_id ||
+            g_pause_p2_recovery_allowed || g_pause_p2_confirm_held ||
+            g_ram[0x0313] != 1 || (guest_word & 0x9009u))
+            return lifecycle_smoke_finish("fail", "reset_resume_ownership_or_guest_leak");
+        if (g_lps_reset_frames == 1 && !g_pause_navigation_pad[2])
+            return lifecycle_smoke_finish("fail", "reset_p1_confirm_not_owned");
+        if (g_lps_reset_frames == 4 &&
+            !SDL_SetJoystickVirtualButton(g_lps_other, SDL_GAMEPAD_BUTTON_SOUTH, false))
+            return lifecycle_smoke_finish("fail", "reset_p1_confirm_release_failed");
+        if (g_lps_reset_frames == 8) {
+            if (g_pause_navigation_pad[2] ||
+                std::memcmp(g_ram, g_lps_frozen, sizeof(g_lps_frozen)) == 0)
+                return lifecycle_smoke_finish("fail", "reset_guest_did_not_advance_or_release");
+            std::fprintf(stderr, "UR_QA05_RETURN_RESET_RESUMED frames=8 p1=%lld p2=%lld advancing=1\n",
+                         snesrecomp_desktop_product_seat_source(0),
+                         snesrecomp_desktop_product_seat_source(1));
+            return lifecycle_smoke_finish("pass", "return_seated_frozen_resumed_go_fresh_start");
+        }
+        return;
+    }
     if (g_lps_stage == 4) {
         ++g_lps_after_resume;
         if (g_lps_mode < 3) {
@@ -570,6 +604,19 @@ void lifecycle_pause_smoke_frame(std::uint32_t guest_word) {
             if (elapsed == g_lps_repress_at + 8) {
                 if (guest_word & 0x8000u)
                     return lifecycle_smoke_finish("fail", "return_cleanup_leaked");
+                if (lifecycle_reset_smoke()) {
+                    if (g_pause_p2_confirm_held || g_pause_p2_confirm_source != -1 ||
+                        g_pause_navigation_pad[2] ||
+                        g_lifecycle_pauses_applied != g_lps_pauses_before + 1)
+                        return lifecycle_smoke_finish("fail", "reset_initial_recovery_not_complete");
+                    g_lps_stage = 6;
+                    std::fprintf(stderr, "UR_QA05_RETURN_RESET_BEGIN p1=%lld p2=%lld\n",
+                                 snesrecomp_desktop_product_seat_source(0),
+                                 snesrecomp_desktop_product_seat_source(1));
+                    if (!SDL_SetJoystickVirtualButton(g_lps_other, SDL_GAMEPAD_BUTTON_START, true))
+                        return lifecycle_smoke_finish("fail", "reset_p1_start_failed");
+                    return;
+                }
                 return lifecycle_smoke_finish("pass", "return_seated_frozen_resumed_go_fresh_start");
             }
         }
@@ -728,6 +775,56 @@ bool lifecycle_scope_tick() {
 void lifecycle_pause_smoke_tick() {
 #if SNESRECOMP_SDL3
     if (!lifecycle_smoke_mode()) return;
+    if (g_lps_stage == 6) {
+        if (++g_lps_reset_wait >= 30)
+            return lifecycle_smoke_finish("fail", "reset_ordinary_pause_timeout");
+        if (!snesrecomp_desktop_product_is_paused()) return;
+        if (!g_modern_session || !ur_modern_session_is_paused(g_modern_session) ||
+            g_pause_p2_recovery_allowed || g_pause_p2_confirm_held ||
+            g_lifecycle_pauses_applied != g_lps_pauses_before + 1)
+            return lifecycle_smoke_finish("fail", "reset_ordinary_pause_permission_or_cause");
+        std::memcpy(g_lps_frozen, g_ram, sizeof(g_lps_frozen));
+        g_lps_stage = 7;
+        if (!SDL_SetJoystickVirtualButton(g_lps_other, SDL_GAMEPAD_BUTTON_START, false))
+            return lifecycle_smoke_finish("fail", "reset_p1_start_release_failed");
+        return;
+    }
+    if (g_lps_stage == 7) {
+        if (!snesrecomp_desktop_product_is_paused() ||
+            !ur_modern_session_is_paused(g_modern_session) ||
+            g_pause_p2_recovery_allowed || g_pause_p2_confirm_held ||
+            g_pause_navigation_pad[2] ||
+            snesrecomp_desktop_product_seat_source(0) != g_lps_other_id ||
+            snesrecomp_desktop_product_seat_source(1) != g_lps_pad_id ||
+            std::memcmp(g_ram, g_lps_frozen, sizeof(g_lps_frozen)) != 0)
+            return lifecycle_smoke_finish("fail", "reset_ordinary_pause_not_frozen");
+        const auto tick = ++g_lps_reset_ticks;
+        if (tick >= 4 && (!g_pause_panel_logged ||
+            g_native_pause_menu.selected != UR_MODERN_PAUSE_RESUME))
+            return lifecycle_smoke_finish("fail", "reset_resume_row_not_ready");
+        if (tick == 4) {
+            std::fprintf(stderr, "UR_QA05_RETURN_RESET_PAUSED selected=0 permission=0\n");
+            if (!SDL_SetJoystickVirtualButton(g_lps_pad, SDL_GAMEPAD_BUTTON_SOUTH, true))
+                return lifecycle_smoke_finish("fail", "reset_p2_confirm_press_failed");
+        }
+        if (tick == 8 &&
+            !SDL_SetJoystickVirtualButton(g_lps_pad, SDL_GAMEPAD_BUTTON_SOUTH, false))
+            return lifecycle_smoke_finish("fail", "reset_p2_confirm_release_failed");
+        if (tick == 12) {
+            std::fprintf(stderr, "UR_QA05_RETURN_RESET_BLOCKED ticks=12 frozen=1\n");
+            g_lps_stage = 8;
+            g_lps_reset_wait = 0;
+            if (!SDL_SetJoystickVirtualButton(g_lps_other, SDL_GAMEPAD_BUTTON_SOUTH, true))
+                return lifecycle_smoke_finish("fail", "reset_p1_confirm_press_failed");
+        }
+        return;
+    }
+    if (g_lps_stage == 8 && snesrecomp_desktop_product_is_paused()) {
+        if (std::memcmp(g_ram, g_lps_frozen, sizeof(g_lps_frozen)) != 0 ||
+            ++g_lps_reset_wait >= 20)
+            return lifecycle_smoke_finish("fail", "reset_p1_resume_pending_failed");
+        return;
+    }
     if (g_lps_mode >= 4 && g_lps_stage == 4 &&
         snesrecomp_desktop_product_is_paused()) {
         if (std::memcmp(g_ram, g_lps_frozen, sizeof(g_lps_frozen)) != 0)
@@ -957,6 +1054,16 @@ extern "C" int ur_baldosa_product_system_gamepad(
         std::fprintf(stderr,
             "UR_QA05_RETURN_CONFIRM_DISPATCH seat=%d pressed=%d p1=%lld p2=%lld paused=%d\n",
             player + 1, pressed, snesrecomp_desktop_product_seat_source(0),
+            snesrecomp_desktop_product_seat_source(1),
+            snesrecomp_desktop_product_is_paused());
+        std::fflush(stderr);
+    }
+    if (lifecycle_reset_smoke() && g_lps_stage >= 6 && g_lps_stage <= 8 &&
+        (button == kGamepadBtn_A || button == kGamepadBtn_Start)) {
+        std::fprintf(stderr,
+            "UR_QA05_RETURN_RESET_DISPATCH seat=%d button=%s pressed=%d p1=%lld p2=%lld paused=%d\n",
+            player + 1, button == kGamepadBtn_A ? "confirm" : "start", pressed,
+            snesrecomp_desktop_product_seat_source(0),
             snesrecomp_desktop_product_seat_source(1),
             snesrecomp_desktop_product_is_paused());
         std::fflush(stderr);

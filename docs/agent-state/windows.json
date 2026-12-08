@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 28,
+  "revision": 29,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
@@ -82,15 +82,25 @@
   ],
   "next": {
     "work_id": "WINDOWS-QA05-REPEATED-P2-RETURN",
-    "source_sha": "11c9892170bc59c291f638bde1317e4a5b9553fa",
-    "action": "Exercise one actual repeated P2 hotplug recovery with Confirm still held at the second disconnection; repair a proven stale source/latch fault or integrate a qualified regression.",
-    "first_move": "Inspect tools/baldosa_native_pause_lifecycle.cpp stage 4 and pause reset logic at merged SHA. Branch from current main and add an opt-in variant of the existing return-p2-pad route: after first SDL Resume and its frame-1 ownership assertion, detach P2 before South release, await second genuine seat-2 pause, attach a third distinct pad ID, then fresh P2 South Resume and release via SDL. Extend the Python driver to require ordered two-cycle evidence; launch only one changed-source native experiment, retaining existing modes.",
-    "pass_condition": "Two actual SDL disconnect/reattach/resume cycles with three distinct P2 IDs and unchanged P1, frozen guest WRAM during each pause, no stale Confirm owner or guest B/Start leakage, release consumed for final pad, genuine guest frames and fresh P2 Start after GO. Repair first demonstrated failure; virtual only, no gate credit."
+    "source_sha": "d77fb8e9504fee85ec439f0b85420078456971da",
+    "source_branch": "experiments/qa05-repeated-p2-return-20261208",
+    "run_id": 48039984310,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48039984310",
+    "action": "Inspect the exact-head repeated P2 held-Confirm Windows native experiment; repair the first proven runtime or driver fault or promote the independently verified regression into mandatory CI.",
+    "first_move": "Fetch /actions/runs?per_page=100, filter push head d77fb8e9504fee85ec439f0b85420078456971da and inspect run 48039984310 jobs and native log when complete. If queued/running do not duplicate. If passed, branch from current main with only the C++ and Python regression changes plus a seventh native CI step and log retention, then open qualification PR. If failed, identify the first actual source/driver failure before a changed-source retry.",
+    "pass_condition": "Two actual SDL disconnect/resume cycles, three distinct P2 IDs, same P1, first Confirm held at departure, 40 frozen ticks each, correct final Confirm ownership/release and no B/Start leakage, guest gameplay and fresh P2 Start after GO; virtual only, zero release credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",
     "action": "Change work_id to WINDOWS-QA05-CONTROLLER-RETURN. Select an already runnable actual Windows native controller restart/return test, add one missing real source-bound input/guest assertion, execute the precise test, then integrate a demonstrated product/test fix. Do not run the entire unchanged candidate pipeline for status."
   },
   "no_progress_attempts": 0,
-  "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/windows branch with exact source SHA, run/PR result and next first_move; do not overwrite newer results with stale prompt text or claim physical QA."
+  "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/windows branch with exact source SHA, run/PR result and next first_move; do not overwrite newer results with stale prompt text or claim physical QA.",
+  "pending_evidence": {
+    "source_sha": "d77fb8e9504fee85ec439f0b85420078456971da",
+    "run_id": 48039984310,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48039984310",
+    "status": "in_progress",
+    "observed": "Changed C++ opt-in repeated cycle and Python ordered two-cycle evidence committed; first replacement detaches immediately following genuine frame-1 menu-owned Confirm, without synthetic release, then a third pad independently resumes. Test permits stale old-source latch only until fresh dispatch and requires final owner cleared. Standalone exact-source Windows workflow only. Job 147386460381 began checkout; no completed result yet."
+  }
 }

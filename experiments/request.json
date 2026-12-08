@@ -4,5 +4,5 @@
   "question": "After exact Zoo frame +5039, which original opcode and native clocked write first diverge at DP 0063/0069 during +5040?",
   "expected": "Bound original mutations and native writer clocks to 6055..6064, retain exact predecessor and DP captures and correctly padded terminal raw files. No score or acceptance credit.",
   "owner": "fidelity",
-  "attempt": 18
+  "attempt": 19
 }

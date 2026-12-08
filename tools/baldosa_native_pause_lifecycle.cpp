@@ -630,6 +630,65 @@ void lifecycle_pause_smoke_frame(std::uint32_t guest_word) {
 #endif
 }
 
+// A separately opted-in extension of the already proven replacement route.
+bool lifecycle_scope_smoke() {
+    const char* v = std::getenv("UR_QA05_RETURN_SCOPE");
+    return g_lps_mode == 5 && v && std::strcmp(v, "1") == 0;
+}
+
+#if SNESRECOMP_SDL3
+bool lifecycle_scope_tick() {
+    // Physical SDL P1 navigation, followed by P2 South press and release.
+    // Never set the menu selection or call a lifecycle command directly.
+    const unsigned tick = g_lps_ticks;
+    const auto selected = ur_modern_pause_menu_selected(
+        &g_native_pause_menu, ur_modern_session_restart_available(g_modern_session));
+    const auto unchanged = [&](UrModernPauseItem row) {
+        return selected == row && g_native_pause_menu.selected == row &&
+            !g_pause_p2_confirm_held && !g_pause_navigation_pad[2] &&
+            !g_native_quit_queued && !ur_baldosa_modern_root_pause_options_active() &&
+            snesrecomp_desktop_product_is_paused() &&
+            ur_modern_session_is_paused(g_modern_session) &&
+            snesrecomp_desktop_product_seat_source(0) == g_lps_other_id &&
+            snesrecomp_desktop_product_seat_source(1) == g_lps_pad_id &&
+            std::memcmp(g_ram, g_lps_frozen, sizeof(g_lps_frozen)) == 0;
+    };
+    const auto nav = [&](SDL_GamepadButton button, bool pressed) {
+        return SDL_SetJoystickVirtualButton(g_lps_other, button, pressed);
+    };
+    const auto confirm = [&](bool pressed) {
+        return SDL_SetJoystickVirtualButton(g_lps_pad, SDL_GAMEPAD_BUTTON_SOUTH, pressed);
+    };
+    struct Row { unsigned start; UrModernPauseItem item; SDL_GamepadButton direction; };
+    const Row rows[] = {
+        {32, UR_MODERN_PAUSE_RESTART, SDL_GAMEPAD_BUTTON_DPAD_DOWN},
+        {40, UR_MODERN_PAUSE_OPTIONS, SDL_GAMEPAD_BUTTON_DPAD_DOWN},
+        {56, UR_MODERN_PAUSE_QUIT, SDL_GAMEPAD_BUTTON_DPAD_UP},
+    };
+    for (const auto& row : rows) {
+        if (tick == row.start) return nav(row.direction, true);
+        if (tick == row.start + 1) return nav(row.direction, false);
+        if (tick == row.start + 2) return unchanged(row.item) && confirm(true);
+        if (tick == row.start + 3) return unchanged(row.item) && confirm(false);
+        if (tick == row.start + 4) {
+            if (!unchanged(row.item)) return false;
+            std::fprintf(stderr, "UR_QA05_RETURN_SCOPE_BLOCKED selected=%d press_release=1 frozen=1\n",
+                         static_cast<int>(row.item));
+            std::fflush(stderr);
+            return true;
+        }
+    }
+    if (tick == 48 || tick == 52) return nav(SDL_GAMEPAD_BUTTON_DPAD_UP, true);
+    if (tick == 49 || tick == 53) return nav(SDL_GAMEPAD_BUTTON_DPAD_UP, false);
+    if (tick == 50) return unchanged(UR_MODERN_PAUSE_RESTART);
+    if (tick == 54) return unchanged(UR_MODERN_PAUSE_RESUME);
+    if (tick == 64) return nav(SDL_GAMEPAD_BUTTON_DPAD_DOWN, true);
+    if (tick == 65) return nav(SDL_GAMEPAD_BUTTON_DPAD_DOWN, false);
+    if (tick == 66) return unchanged(UR_MODERN_PAUSE_RESUME);
+    return true;
+}
+#endif
+
 // Every host loop iteration, including while paused.
 void lifecycle_pause_smoke_tick() {
 #if SNESRECOMP_SDL3
@@ -672,7 +731,10 @@ void lifecycle_pause_smoke_tick() {
             std::fprintf(stderr, "UR_QA05_RETURN_PHASE held\n");
             std::fflush(stderr);
         }
-        if (g_lps_ticks == 40) {
+        if (lifecycle_scope_smoke() && g_lps_ticks >= 32 && g_lps_ticks <= 66 &&
+            !lifecycle_scope_tick())
+            return lifecycle_smoke_finish("fail", "return_scope_negative_or_navigation_failed");
+        if (g_lps_ticks == (lifecycle_scope_smoke() ? 72u : 40u)) {
             if (snesrecomp_desktop_product_pause_presentations() < 23u)
                 return lifecycle_smoke_finish("fail", "return_frozen_raster_missing");
             if (g_lps_mode >= 4) {
@@ -857,6 +919,15 @@ extern "C" int ur_baldosa_product_system_gamepad(
         std::fprintf(stderr,
             "UR_QA05_RETURN_CONFIRM_DISPATCH seat=%d pressed=%d p1=%lld p2=%lld paused=%d\n",
             player + 1, pressed, snesrecomp_desktop_product_seat_source(0),
+            snesrecomp_desktop_product_seat_source(1),
+            snesrecomp_desktop_product_is_paused());
+        std::fflush(stderr);
+    }
+    if (lifecycle_scope_smoke() && g_lps_stage == 3 &&
+        player == 1 && button == kGamepadBtn_A) {
+        std::fprintf(stderr,
+            "UR_QA05_RETURN_SCOPE_DISPATCH selected=%d pressed=%d p2=%lld paused=%d\n",
+            g_native_pause_menu.selected, pressed,
             snesrecomp_desktop_product_seat_source(1),
             snesrecomp_desktop_product_is_paused());
         std::fflush(stderr);

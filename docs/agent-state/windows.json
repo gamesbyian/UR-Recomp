@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 24,
+  "revision": 25,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
-    "kind": "replacement_p2_resume_repair_verified",
+    "kind": "replacement_p2_resume_repair_integrated",
     "result": "runtime_fix",
-    "source_sha": "c6873ecb3c440b6abf6d5cd526d51e92ce897f72",
-    "run_id": 47987067811,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47987067811",
-    "source_branch": "experiments/qa05-replacement-pad-resume-20261208",
-    "observed": "Exact Windows job 147209999507 passed QA05_REPLACEMENT_P2_RESUME_PASS virtual=1 physical=0: P1=3, departed P2=4, replacement P2=5, SDL seat=2 Confirm down while paused, P2-owned press and release, frozen guest for 40 ticks, 184 resumed frames, fresh P2 Start after GO. Opened PR #3391 head 618334e350c9278ee3ce628971c190831edb8156 from current main, carrying exact verified three source/fixture blobs plus fifth mandatory native test in existing CI build and unit guard updated for mode >=4. Five-file diff only; no experimental workflow, no merge yet."
+    "source_sha": "618334e350c9278ee3ce628971c190831edb8156",
+    "run_id": 47994573168,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47994573168",
+    "source_branch": "fix/qa05-replacement-p2-resume",
+    "observed": "Exact PR Windows job 147234712291 passed all five QA05 native modes, including replacement P2 Confirm dispatch seat=2, P1=3 P2=5, owned release, 40 frozen ticks, 184 resumed frames and fresh Start after GO. No APU sync timeout. Three runtime/fixture blobs identical to verified experiment. Four applicable workflows green, visual QA skipped, no review threads. PR #3391 squash merged with expected head guard to 750c577842ad98df79119d8d114f2d26de4fad33. Virtual only, no physical or release acceptance."
   },
   "completed_run_ids": [
     46126245094,
@@ -66,17 +66,20 @@
     47962621808,
     47962621792,
     47978896669,
-    47987067811
+    47987067811,
+    47994573126,
+    47994573104,
+    47994573143,
+    47994573168,
+    47994573271
   ],
   "next": {
-    "work_id": "WINDOWS-QA05-REPLACEMENT-PAD-RESUME-INTEGRATE",
-    "source_sha": "618334e350c9278ee3ce628971c190831edb8156",
-    "source_branch": "fix/qa05-replacement-p2-resume",
-    "pr_number": 3391,
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3391",
-    "action": "Independently qualify and integrate the demonstrated product repair and fifth mandatory Windows native regression.",
-    "first_move": "Fetch exact-head pull_request runs for PR #3391 head 618334e350c9278ee3ce628971c190831edb8156; inspect Windows native job log for all five passing QA05 modes including QA05_REPLACEMENT_P2_RESUME_PASS, plus all applicable checks and PR review/mergeability. Fix the first demonstrated failure if any; otherwise merge with exact-head guard. Do not rerun unchanged.",
-    "pass_condition": "All applicable exact-head PR workflows green, five native controller regression modes pass in the existing Windows build, no APU timeout, product and fixture match verified repair, PR merged with exact SHA; virtual-only, no physical or acceptance credit."
+    "work_id": "WINDOWS-QA05-P2-RECOVERY-SCOPE",
+    "source_sha": "750c577842ad98df79119d8d114f2d26de4fad33",
+    "source_branch": "main",
+    "action": "Add one bounded native negative-control regression to ensure replacement P2 cannot activate non-Resume rows after disconnect.",
+    "first_move": "Read tools/baldosa_native_pause_lifecycle.cpp and tools/qa05_native_p2_return_probe.py at merged main. Extend the existing actual SDL replacement P2 smoke with a single scope-negative case: P1 navigates to a non-Resume row, P2 Confirm must not activate it or advance guest WRAM, then P1 returns selection to Resume and P2 fresh Confirm must succeed. Use a changed-source Windows experiment, not a repeat of the five green modes. If a real fault is observed repair routing and qualify PR.",
+    "pass_condition": "Actual Win32 SDL input shows non-Resume selection remains unchanged and guest frozen across P2 Confirm press/release; P2 cannot activate Restart/Quit/Options, fresh P2 Confirm on Resume recovers gameplay with seat ownership and no guest leakage or APU timeout. Virtual only."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

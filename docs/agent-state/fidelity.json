@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 31,
+  "revision": 32,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "source_sha": "f35d98627ebe854db32297bd65bc8940b158219b",
-    "run_id": 48025715135,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48025715135",
-    "source_branch": "experiments/fidelity-switcher-decomp-block-20261208",
+    "source_sha": "bab469472b40d3be3363d23ea73bb063cb9e6a39",
+    "run_id": 48035761423,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48035761423",
+    "source_branch": "experiments/fidelity-switcher-pointer-20261208",
     "result": "causal_difference",
-    "observed": "Exact push completed success. Independently downloaded artifact 16151149624 SHA256 e545a3c766d7ccd23575dc3df64813fbddd0e73cbf6aa39482e9373d55fcfa94 matches API digest, receipt exact SHA and zero credit, canonical USA ROM SHA256 859ec99fdc25dd9b239d9085bf656e4f49c93a32faa5bb248da83efd68ebd478. Baseline 16148121689 independently hashed and all 68 WRAM captures match. Independently parsed both 4096-entry raw logs, contiguous sequence, matched 4040 PC/A/X/Y entries and reproduced every histogram (3254 adjacent pairs). Most transitions have only 0/+/-40 clock residual; BA26->BA35 has positive non-refresh residuals (30 clocks 32 times, 48 clocks 20 times, 66 clocks 7 times, 88 clocks 5 times etc.), BA35->BA7A residual 6 clocks 100 times, -34 28, +46 21. Actual pinned Baldosa source blob a145566cbad27063f67fa6ec5008c497c0f4a97e shows bank and offset arguments separately re-evaluate the same paced 24-bit direct-page pointer expression, charging six rather than three pointer bytes per guest indirect operand. Seven exact sites in M0X0 DecodeSymbol BA2A/BA2C/BA35, additional sites elsewhere intentionally untouched. This is a concrete source accounting defect, not proof that it explains all 704024 clocks; no accepted repair or course credit yet."
+    "observed": "Exact push success, but pointer-only repair rejected as an overall timing fix. Independently downloaded and SHA256-verified artifact 16157151413 dd389ea868eb94a7c5a7b747e38d7c4d2f49d9b1fa584bb9d17102c4feae5f96 and baseline 16151149624 e545a3c766d7ccd23575dc3df64813fbddd0e73cbf6aa39482e9373d55fcfa94. Receipt exact SHA, canonical USA ROM SHA256 859ec99fdc25dd9b239d9085bf656e4f49c93a32faa5bb248da83efd68ebd478, candidate application marker, five unit suites pass, all 68 capture hashes recomputed; all 34 original captures byte identical, 14/34 native captures identical (timing changed). All 3032 native target mutation address/width/value keys identical to baseline, not a claim of full guest equivalence. Independently parsed both 4096-entry raw logs in both artifacts and reproduced all 3257 candidate and 3254 baseline histogram pairs, 4042 and 4040 matches. At mutation 3009 the residual reverses from +704024 to -804436 clocks; first native active frame moves 1081 to 1077 vs original 1079. BA35->BA7A modal residual shifts +6 to -18 (exact 24-clock duplicate pointer removal); BA26->BA35 also overcorrects. Inspected actual pinned generated blob a145566cbad27063f67fa6ec5008c497c0f4a97e: after unique pointer reads, block ledgers leave uncharged internal cycles: BA2A 26-11 fetch-10 actual bus=5 internal, emitted zero; BA2C 22-9-10=3, emitted zero; BA35 30-15-9=6, emitted three (18 clocks). Candidate repair derives missing clocks from these exact instruction budgets, not frame tuning; qualification pending."
   },
   "completed_run_ids": [
     45293798231,
@@ -61,13 +61,14 @@
     47999316391,
     48006885518,
     48016421134,
-    48025715135
+    48025715135,
+    48035761423
   ],
   "next": {
-    "work_id": "FIDELITY-SWITCHER-POINTER-CANDIDATE",
-    "action": "Qualify the concrete duplicate paced pointer repair against source-equivalent gameplay timing and guest-state behavior.",
-    "first_move": "Inspect exact push 48035761423 / bab469472b40d3be3363d23ea73bb063cb9e6a39; independently hash artifact/receipt and compare canonical original captures, native state sequence, block and decompression clock residuals against artifact 16151149624. Confirm actual generated candidate ran and retained guest mutations; identify timing improvement without changing semantics. If qualified, generalize at generator source or integrate properly pinned upstream repair, then strict race/score/persistence regression. If fails, inspect exact failure and correct or pivot after two substantive nonprogress attempts.",
-    "pass_condition": "Measured improvement attributable to eliminated duplicate bus reads with unchanged corresponding guest state, then fully qualified source runtime fix and strict independent course acceptance. No credit for experiment alone."
+    "work_id": "FIDELITY-SWITCHER-INTERNAL-LEDGER",
+    "action": "Qualify the combined unique pointer and exact internal-cycle ledger repair, including strict state sequence and clock evidence.",
+    "first_move": "Inspect exact push run 48045402609 / bf6ebdf3d85a765fdaad4292cb5d6371815a9a04; independently hash receipt and evidence, verify both original/native execution, compare raw target mutation sequence, matched block residual histograms, mutation 3009 clock residual and first active frame against artifacts 16157151413 and 16151149624. Confirm the five exact static budget sites and seven pointer sites applied. If the residual is reduced without semantic regressions, qualify a source-level or properly pinned generator repair with strict gameplay, score and persistence regressions; otherwise inspect actual remaining causal discrepancy and pivot after two substantive nonprogress attempts.",
+    "pass_condition": "Original captures identical, corresponding guest mutations preserved, source-derived block budgets correct, decompression clock discrepancy reduced without new state defects, then strict original/native race, score and persistence qualification before awarding course credit."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
@@ -104,10 +105,10 @@
   },
   "pending_experiment": {
     "kind": "hosted_experiment",
-    "source_sha": "bab469472b40d3be3363d23ea73bb063cb9e6a39",
-    "run_id": 48035761423,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48035761423",
-    "source_branch": "experiments/fidelity-switcher-pointer-20261208",
-    "observed": "Atomic candidate from fresh main 11c9892170bc59c291f638bde1317e4a5b9553fa. Fail-closed exact seven-site generated source transform computes pointer once, low word then bank byte, then adds Y; no manual cycle discounts. Tests assert exact scope, one bank read and one low-word read per expression, and reject missing anchor/reapplication. Preserves previous full launch and clock reports. Exact push in progress; no merge or credit."
+    "source_sha": "bf6ebdf3d85a765fdaad4292cb5d6371815a9a04",
+    "run_id": 48045402609,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48045402609",
+    "source_branch": "experiments/fidelity-switcher-pointer-ledger-20261208",
+    "observed": "Atomic commit from fresh main 11c9892170bc59c291f638bde1317e4a5b9553fa; combines seven unique pointer transforms with five exact label budget repairs (BA2A +30, BA2C +18, BA35 +18 each of three copies), derives from existing cycle totals minus instruction fetch and actual bus bytes, leaves branch/D penalties intact, rejects source drift/reapplication and adds unit assertions. Request validation green, script_linux in progress. No merge or credit."
   }
 }

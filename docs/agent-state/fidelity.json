@@ -10,16 +10,16 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 24,
+  "revision": 25,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "source_sha": "4bc3731e25eb8fc08c26923106ebcce49f12f61e",
-    "run_id": 47959374911,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47959374911",
-    "source_branch": "experiments/fidelity-switcher-entry-trace-20261207",
-    "observed": "Exact push validate and script_linux passed. Downloaded artifact 16123332787 SHA256 e5d37708bb771e6ec1d3d94ee9fe9052e95c8d199bd31b8c5f439a48c9fc4f68 and previous 16113224035 SHA256 1274e2f2efd9b0b9aaf36a1171b08d85f3fbd43f602f7bbd59a36362997ee097; source-bound receipt and canonical USA ROM identity verified. All 68 raw WRAM images and reported hashes independently match prior byte-for-byte. Validated 356 contiguous original opcode mutations, 41 ordered native beam rows with monotonic master/beam clocks and complete frame/interrupt stage order, and parsed 2433 native precommit writer rows including both bank 00 and 01. Original CPU f1073..1077 heartbeats remain in $82:8301/$8304 upload poll; at CPU f1077 v54..66 the actual DEC $6F sequence is 14..0; exactly the same ordered 15 decrements occur at native host f1079 in Snd_UploadBlockList. Original then writes $00=02 at $83:CC0E and clears $57 at $82:D4EC; native does same AFTER completing upload f1079. Native beam resume stays at $82:8301/$8306/$82EF through host f1078, NMI wait $82:D4EE appears at end f1079, first delivered native NMI f1080. Original first NMI CPU f1077; CPU counter and host Vblank boundary are distinct and must not directly compare as absolute clocks. Same-host two-frame WRAM lag arises before NMI wait, during prolonged APU upload polling; specific reason SPC echo is late not yet proven. No runtime correction or course credit.",
+    "source_sha": "7d1a2f09f7c6f0711d90945107e3227b1fde9943",
+    "run_id": 47967439179,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47967439179",
+    "source_branch": "experiments/fidelity-switcher-apu-echo-20261208",
+    "observed": "Exact push 47967439179 validate and script_linux completed success. Artifact 16126766530 SHA256 b8e7dad7a9ca6d0823e2682283cb0e34ffcfc8fbe6b4136eb8a1cafcbadad42a matches Actions digest; receipt exact head and canonical USA ROM identity verified; all 68 reported raw WRAM SHA256 independently recomputed and byte-identical to 47959374911 artifact 16123332787. Independently parsed 5518 contiguous original opcode rows and 4114 contiguous native sync rows. Every sync returned true; guest target minus native portClock after sync is exactly 589344 throughout, before/after and cross-row SPC clocks monotonic. Pinned apu.c maps guest timestamps to local SPC epoch via portGuestAnchor/portTargetAnchor and clamps to portLastTarget; raw guest-minus-local offset is not itself evidence of synchronization debt. In full observed frames original has about 1312-1313 two-opcode poll state changes (~656 byte advances), native 657-658 raw echo state changes; native echo still advances during stagnant frames. Original already has X=0AC4 and A=FE13 at first CPU f1073 observation; native first host f1073 out2=ED. Comparable throughput in observed segment suggests a difference established before trace start, not an observed sync timeout. Native raw echo is not proof of consumed value and original CPU vs host frame boundaries remain distinct. No speculative correction or gate credit.",
     "result": "diagnostic_pass"
   },
   "completed_run_ids": [
@@ -54,13 +54,14 @@
     47940613222,
     47940613439,
     47959374911,
-    47967298483
+    47967298483,
+    47967439179
   ],
   "next": {
     "work_id": "FIDELITY-SWITCHER-ENTRY-CLOCK",
-    "action": "Resolve why the native sound upload echo poll persists longer before NMI wait.",
-    "first_move": "Inspect exact push 47967439179 / 7d1a2f09f7c6f0711d90945107e3227b1fde9943. If complete, download raw artifact, verify receipt, 68 same-host WRAM hashes against 47959374911, independently parse original URSWORGPOLL and native URSWAPUSYNC ordered rows, compare raw echo and upload counters during stagnant frames; distinguish target/portClock synchronization deficit from genuinely late SPC echo despite successful sync. Keep CPU and host frame clocks separately labeled. If source anchors or coverage fail, repair only the observed failure; do not rerun accepted trace. If two substantive causal attempts fail, execute fallback.",
-    "pass_condition": "Source-bound actual upload poll evidence and guest-time SPC sync target versus actual portClock plus raw echo observations establish a narrower causal predicate, with no instrumentation-induced raw-state change; if necessary trace actual guest-returned port value before any runtime change. A production fix requires authentic source and negative regression, strict timing and scoring/persistence requalification."
+    "action": "Determine whether upload starts at a different time or actual guest-consumed echo differs.",
+    "first_move": "Inspect exact push 47976212421 / 059f8c5a6c48bea250898cdad9f59b14f1e78b4b. Download artifact if complete, independently verify receipt and all 68 raw WRAM captures against 47967439179. Parse contiguous URSWUPLOADORIG/READ/SYNC rows, compute local mapped target max(target_anchor + guest - guest_anchor, last_target) only when valid and guest >= guest_anchor, check native returned vs raw echo, find first upload progress and compare original A/X and per-frame echo progression. Distinguish CPU vs host clocks and do not treat native CPU X snapshot as independently verified actual interpreter X. Repair observed build/coverage failure if needed. If first observed transfer is already underway, locate actual earlier origin rather than rerun accepted trace; after two substantive nonprogress attempts use fallback.",
+    "pass_condition": "Source-bound earlier progress plus actual guest-returned echo and mapped synchronization establish narrower causal predicate without instrumentation-induced raw-state change. Production correction must follow proven mismatch and pass strict timing/scoring/persistence and negative regressions."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
@@ -91,10 +92,10 @@
   },
   "pending_experiment": {
     "kind": "hosted_experiment",
-    "source_sha": "7d1a2f09f7c6f0711d90945107e3227b1fde9943",
-    "run_id": 47967439179,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47967439179",
-    "source_branch": "experiments/fidelity-switcher-apu-echo-20261208",
-    "observed": "Fresh main d62edbec093df949010fde8de45873a3dba40422; added bounded original executed $82:8301/$8304 poll opcode state/count observer and native existing apu_runToGuestCycle target, before/after SPC portClock, sync status, raw outPorts[2], WRAM counters. Exact anchor / duplicate / no-extra-access unit tests. Same stock route and trace; patch only on disposable pinned original/native source. Source inspection shows pinned runtime guest-time synchronization after frame start; synthetic pre-frame touch estimate not established as relevant. Raw SPC out2 sampled after sync is not proof of guest-consumed value. Initial request ASCII rejected; corrected exact push run located via repo Actions list, validation job 147144669792 in progress at last check; tests and gameplay not yet confirmed."
+    "source_sha": "059f8c5a6c48bea250898cdad9f59b14f1e78b4b",
+    "run_id": 47976212421,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47976212421",
+    "source_branch": "experiments/fidelity-switcher-upload-start-20261208",
+    "observed": "Fresh main a2eb8fe62436b79afa6da9fcf6bd63621e8094cb; carried prior qualified bounded stock entry witness sources, added earlier 1058-1083 original actual opcode A/X observations (before pinned PC increment), native final observer-returned port-2 vs raw value and actual guest/SPC mapping anchors; negative anchor and unchanged dispatch/return tests. Native CPU X is explicitly a snapshot, not independently established as actual interpreter X. Script includes bounded trace checks and same raw WRAM captures. Exact push located via repository actions/runs?per_page=100; validate job 147174091864 in progress, no qualification yet."
   }
 }

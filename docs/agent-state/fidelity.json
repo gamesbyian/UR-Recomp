@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 41,
+  "revision": 42,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
@@ -76,25 +76,26 @@
     48101557648,
     48114306688,
     48124690084,
-    48137755335
+    48137755335,
+    48148984163
   ],
   "next": {
-    "work_id": "FIDELITY-ZOO-LATE-NMI",
-    "action": "Determine whether independently confirmed late NMI delivery improves Zoo terminal timing after verified launch repair.",
-    "first_move": "Inspect exact push 48148984163 / fdd003f28db19bc790332e254cf46b5c8c72879e. Independently hash receipt and all retained captures; compare unchanged original raw/input controls and treated native entry/DP/result to artifact 16204526069; decode first stable menu frame and inspect late NMI edge/interrupt ordering in fixed-window logs.",
-    "pass_condition": "Original controls and relative input masks unchanged, same repaired launch entry; raw fixed-frame result and strict until report establish whether late NMI affects one-frame gap. Require exact strict result-frame equality, named state equivalence and actual cold host persistence with same binary before course credit. If no edge occurs or timing remains unchanged, use observed DP/terminal first mismatch to select different causal witness."
+    "work_id": "FIDELITY-ZOO-DP-CLOCK",
+    "action": "Locate causal DP writer timing/value divergence at the first two-byte mismatch after a byte-exact Zoo frame.",
+    "first_move": "Inspect exact pushes 48160789847 / 2c91f2000cb4d9f67a7106b9b54225741ec26065 and 48160834737 / 28f66fd1122fb1935f22e7677fa2f67ca2ba67a9; use earliest completed source-bound artifact, verify raw captures, controller controls and trace-validation JSON. Match original opcode mutations to native clocked writer sequence around host 6056..6057, starting from byte-exact +5039.",
+    "pass_condition": "Require same entry and controls, exact raw +5039, confirmed first divergent 0063/0069 mutation or timing with real opcode/native function evidence, then source-derived correction and strict result qualification. If writer sequence cannot isolate a causal difference, pivot to fallback; no credit without full strict equality and actual cold host save with same binary."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
     "action": "Pivot to another source-authentic course/event or independent proven runtime mismatch; do not repeat already-proven score, cold guest, host disk, controller latch or menu witnesses."
   },
-  "no_progress_attempts": 0,
+  "no_progress_attempts": 1,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "previous_failed_attempt": {
-    "run_id": 48124690084,
-    "head_sha": "9d98835a63ecde5f7b8105b20ebd1b04ed7b4941",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48124690084",
-    "reason": "Exact repository runs API matched push failure. Independently SHA256 verified artifact 16196839391 (14491c1cb03c946a1de27d34b35dccf31fdffc77f7602e3fc02672adcf26bef9), exact receipt and canonical USA ROM. Build and 4+39 tests passed; baseline producer rejected --source-horizon 12000 (allowed 12500..24000) before gameplay; no repaired executable or A/B raw captures produced. Runner error, not substantive failed timing hypothesis. Last successful evidence preserved."
+    "run_id": 48148984163,
+    "head_sha": "fdd003f28db19bc790332e254cf46b5c8c72879e",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48148984163",
+    "reason": "Exact push completed failure; validation green, all 48 unit tests passed, producer exit 1. Independently hashed artifact 16210008769 b3ed631e1ca49bb9c7639dd5a32f0fc7efe9e3395c89ec3a3ae608f10991080d and prior artifact 16204526069 7622a0739f098a45879f4a1e01b0a5881be34c0ef9ba93ef423ec4c660aa8c41. Receipt source exact. All 16 retained original 128KiB captures and both inputs and complete script byte-identical to repaired predecessor; native raw and fixed-window raw absent because shell copy uses unpadded zoo-phase-5156 instead of zoo-phase-05156 and exits before copying native. Report and logs give entry 1017/1017 and strict/fixed result +5163/+5162. Original actual late NMI f6173 V229:H808 resume809A3D after 4200 rise V229:H744; native edge at same f6173 V229:H724 and interrupt_entry seq72 same resume809A3D. Late delivery still does not remove terminal gap. Independent prior raw pair +5039 exact, +5040 exactly two mismatches 0063 original115/native81, 0069 original190/native155; precedes late edge. No independent candidate raw terminal verification, no credit. Preserve last successful evidence."
   },
   "last_delivered": {
     "type": "merged_test_regression",
@@ -119,11 +120,11 @@
   },
   "pending_experiment": {
     "kind": "hosted_experiment",
-    "source_sha": "fdd003f28db19bc790332e254cf46b5c8c72879e",
-    "run_id": 48148984163,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48148984163",
-    "source_branch": "experiments/fidelity-zoo-late-nmi-20261208",
-    "observed": "Exact push matched repository runs API; validation job 147770627344 in progress at check. Fresh main 086665e94cccfa377f04d08a6f2c1b288384d227, atomic tree f82d4179c951f6cb061b91775143bcc72812dfaa. Reuse seven-pointer/five-cycle repair and previously confirmed late NMI predicate/scheduler repair, original/beam observers re-windowed Zoo 6150..6189. Adds raw four-frame stable result verifier and two tests; candidate not yet executed/qualified. Retains 13 DP and 18 contiguous terminal raw captures per guest, logs and input. No repeat baseline."
+    "source_sha": "28f66fd1122fb1935f22e7677fa2f67ca2ba67a9",
+    "run_id": 48160834737,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48160834737",
+    "source_branch": "experiments/fidelity-zoo-dp-clock-20261208",
+    "observed": "Fresh main d0174780f81388780e060fafb81c244b9b40d632, atomic tree 8e35dc36623c64d28bc5a8df229bac55ad011596. New original mutation and native clocked writer witness at DP 0062/63/64/68/69 host frames 6055..6064, three new tests; retained pinned launch and NMI candidates, fixed shell zero-padding and expanded terminal raw retention to all 31 captures per guest. Exact push pending. Branch creation had already triggered equivalent run 48160789847 SHA 2c91f2000cb4d9f67a7106b9b54225741ec26065; initial exact lookup was empty, request attempt bumped from 18 to 19 before run surfaced. No cancel tool exposed. Inspect either completed exact run first, no further duplicate execution; reconcile both if completed. No candidate result yet."
   },
   "last_launch_repair": {
     "kind": "hosted_experiment",

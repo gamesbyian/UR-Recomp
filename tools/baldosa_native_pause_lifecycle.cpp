@@ -412,6 +412,7 @@ unsigned g_lps_repress_at;
 unsigned g_lps_resume_wait;
 bool g_lps_fresh_start_seen;
 SDL_JoystickID g_lps_initial_departed_id;
+SDL_JoystickID g_lps_dual_departed_p1;
 unsigned g_lps_repeat_cycle;
 unsigned g_lps_reset_ticks, g_lps_reset_frames, g_lps_reset_wait;
 SDL_Joystick* lifecycle_attach_pad(SDL_JoystickID& id, unsigned product,
@@ -443,6 +444,11 @@ int lifecycle_smoke_mode() {
 
 bool lifecycle_repeat_smoke() {
     const char* v = std::getenv("UR_QA05_RETURN_REPEAT");
+    return g_lps_mode == 5 && v && std::strcmp(v, "1") == 0;
+}
+
+bool lifecycle_dual_smoke() {
+    const char* v = std::getenv("UR_QA05_RETURN_DUAL");
     return g_lps_mode == 5 && v && std::strcmp(v, "1") == 0;
 }
 
@@ -479,6 +485,8 @@ void lifecycle_smoke_finish(const char* result, const char* detail) {
 void lifecycle_pause_smoke_frame(std::uint32_t guest_word) {
 #if SNESRECOMP_SDL3
     if (!lifecycle_smoke_mode() || g_lps_stage == 5) return;
+    if (lifecycle_dual_smoke() && g_lps_stage == 3)
+        return lifecycle_smoke_finish("fail", "dual_guest_frame_while_paused");
     if (g_lps_stage == 7)
         return lifecycle_smoke_finish("fail", "reset_guest_frame_while_paused");
     if (g_lps_stage == 6) return; // waiting for actual P1 Start dispatch
@@ -844,6 +852,45 @@ void lifecycle_pause_smoke_tick() {
         if (!snesrecomp_desktop_product_is_paused() ||
             !ur_modern_session_is_paused(g_modern_session))
             return lifecycle_smoke_finish("fail", "return_unexpected_unpause");
+        if (lifecycle_dual_smoke()) {
+            if (g_lifecycle_pauses_applied != g_lps_pauses_before + 1 ||
+                !g_pause_p2_recovery_allowed)
+                return lifecycle_smoke_finish("fail", "dual_extra_pause_or_permission_lost");
+            const auto witness = [&](long long p1, long long p2, const char* expected) {
+                const char* notice = ur::product::controller_hotplug_notice_text(g_lifecycle_pause.hotplug());
+                const auto a = snesrecomp_desktop_product_seat_source(0);
+                const auto b = snesrecomp_desktop_product_seat_source(1);
+                std::fprintf(stderr, "UR_QA05_RETURN_DUAL tick=%u p1=%lld p2=%lld notice=%s frozen=1\n",
+                             g_lps_ticks, a, b, notice ? notice : "-");
+                std::fflush(stderr);
+                return a == p1 && b == p2 && notice && std::strcmp(notice, expected) == 0;
+            };
+            if (g_lps_ticks == 6) {
+                if (!witness(g_lps_other_id, -1, "P2 CONTROLLER DISCONNECTED"))
+                    return lifecycle_smoke_finish("fail", "dual_initial_notice");
+                g_lps_dual_departed_p1 = g_lps_other_id;
+                SDL_CloseJoystick(g_lps_other);
+                g_lps_other = nullptr;
+                if (!SDL_DetachVirtualJoystick(g_lps_other_id))
+                    return lifecycle_smoke_finish("fail", "dual_p1_detach_failed");
+                g_lps_other_id = 0;
+            }
+            if (g_lps_ticks == 12) {
+                if (!witness(-1, -1, "P1 CONTROLLER DISCONNECTED"))
+                    return lifecycle_smoke_finish("fail", "dual_both_vacant_notice");
+                g_lps_other = lifecycle_attach_pad(g_lps_other_id, 0x5505, "UR dual P1 replacement");
+                if (!g_lps_other || g_lps_other_id == g_lps_dual_departed_p1 ||
+                    g_lps_other_id == g_lps_departed_id)
+                    return lifecycle_smoke_finish("fail", "dual_p1_replacement_unavailable");
+            }
+            if (g_lps_ticks == 18 &&
+                !witness(g_lps_other_id, -1, "P2 CONTROLLER DISCONNECTED"))
+                return lifecycle_smoke_finish("fail", "dual_disconnected_priority");
+            if (g_lps_ticks == 30 &&
+                (!witness(g_lps_other_id, g_lps_pad_id, "P1 CONTROLLER RECONNECTED") ||
+                 g_lps_pad_id == g_lps_dual_departed_p1))
+                return lifecycle_smoke_finish("fail", "dual_reconnected_notice_or_identity");
+        }
         if (g_lps_ticks == 20) {
             if (snesrecomp_desktop_product_seat_source(0) != g_lps_other_id ||
                 snesrecomp_desktop_product_seat_source(1) != -1)
@@ -1639,6 +1686,11 @@ extern "C" void ur_baldosa_product_after_run_frame(
 }
 
 extern "C" void ur_baldosa_product_host_tick(void) {
+    // A frozen guest has no completed-frame callbacks. Keep the hotplug
+    // notice model current from the real host event loop while paused.
+    // The policy consumes disconnects without issuing another pause.
+    if (g_modern_session && ur_modern_session_is_paused(g_modern_session))
+        apply_host_lifecycle_pause();
     lifecycle_pause_smoke_tick();
     if (!smoke_enabled() || !g_armed || g_resumed ||
         (g_frozen_ticks >= 24 && !g_pause_quit_smoke)) return;

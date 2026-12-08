@@ -457,6 +457,18 @@ jobs:
             "$RUNNER_TEMP/qa05-native-p2-return"
           echo "PASS: P2 disconnect freezes guest, replacement takes vacant seat, held Start is suppressed across Resume and fresh Start reaches P2 only after GO. Virtual only." >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Verify native P2 replacement and controller-only Resume
+        env:
+          UR_QA05_RETURN_MODE: return-pad
+        run: |
+          set -euo pipefail
+          python tools/qa05_native_p2_return_probe.py \
+            "baldosa/build-ur-win/UniracersSNESRecomp.exe" \
+            "reference/roms/retail/Uniracers_USA.sfc" \
+            "baldosa/tests/routes/race_2p_split.txt" \
+            "$RUNNER_TEMP/qa05-native-p2-return-pad"
+          echo "PASS: P1 controller Confirm resumes after P2 replacement; Confirm and held Start stay out of guest input until release, and fresh P2 Start reaches the guest after GO. Virtual only." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Retain bounded native P2 Restart evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -466,6 +478,7 @@ jobs:
             ${{ runner.temp }}/qa05-native-p2/native-game.log
             ${{ runner.temp }}/qa05-native-p2-early/native-game.log
             ${{ runner.temp }}/qa05-native-p2-return/native-game.log
+            ${{ runner.temp }}/qa05-native-p2-return-pad/native-game.log
           if-no-files-found: warn
           retention-days: 7
 

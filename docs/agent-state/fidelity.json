@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 22,
+  "revision": 23,
   "status": "running",
-  "updated_utc": "2026-12-07",
+  "updated_utc": "2026-12-08",
   "last_confirmed": {
     "kind": "hosted_experiment",
     "result": "diagnostic_pass",
@@ -57,8 +57,8 @@
   "next": {
     "work_id": "FIDELITY-SWITCHER-ENTRY-CLOCK",
     "action": "Isolate the two native stagnant WRAM frames after full same-host convergence, using the source-executed wait/interrupt path instead of more generic controller or menu tests.",
-    "first_move": "From fresh main, reuse the existing pinned RF058 original opcode-WRAM observer (its four watched addresses exactly match the new first changes) at original frames 1074..1081, and native bounded writer/beam or RF047 NMI observer at host frames 1074..1083. First inspect existing related source reports for an already-proven causal repair. Run the stock Switcher launch alone with raw checkpoint and sequence provenance, capture actual PC/wait condition, NMI/resume or APU handshake and the first 20->02 mutation at 7E:0000 in both engines; target only a demonstrated runtime difference. No archived controller input, no re-awarding prior witness.",
-    "pass_condition": "Source-authentic ROM and unchanged seed, bounded complete trace with real writers or branch observations across full WRAM convergence f1069..1077 and first mutation original f1078/native f1080; independently explain the two missing native progress frames, and demonstrate a repair only if supported by evidence and negative tests. If no causal progress after two attempts pivot; keep 0/45."
+    "first_move": "Inspect exact push run 47959374911 / 4bc3731e25eb8fc08c26923106ebcce49f12f61e. Download retained bounded source receipt and raw artifact; independently compare all 68 images against prior run 47940991357, validate original opcode and NMI sequence and native frame/interrupt/slice and precommit writer traces. Correlate f1073..1083 across separately labeled CPU/host clocks and identify whether native remains in APU echo poll or NMI wait. If missing coverage, correct only the proven recorder/clock transport issue; do not rerun a passed experiment. If exact run completed with no causal progress, increment attempts and pivot after two.",
+    "pass_condition": "Unchanged authentic stock launch, raw checkpoints independently match prior uninstrumented evidence, complete original opcode and native ordered beam/writer traces identify actual cause of the two stagnant frames, or explicitly isolate a narrower falsifiable wait predicate. No runtime repair without evidence and negative regressions; no strict credit."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
@@ -86,5 +86,13 @@
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47861935175",
     "source_branch": "experiments/fidelity-zoo-host-save-20261207",
     "observed": "Exact push success; case artifact 16078778505 SHA256 8daff0385fde01bdaa4baec95fff99fda3f9abc09c67addfe21c988ab3812462 and aggregate 16080740544 SHA256 de0de821f7af5e650e743af3a29c72ab476802d22ee088a9a6b7c39a186ad26f independently hashed; producer hash 5e728bf5fe9adaa78171c3132e3ec087ea7feea047814c5035e4f931b3a6ba39 matches aggregate. Independently decoded five 8KiB raw SRAM files: native entry all three ranks 60000/16 checksum 56576; original/native earned, actual native post-exit host disk and distinct process reload each ranks 2510/0,60000/16,60000/16 checksum 64622 recomputed across 150 words. Actual host disk SHA256 32571b602ac001925061ea69e21734f0ac72096ca086f986d059a40c04dd0622 distinct from guest dump and reported seed a6af0ddf25ae5feafba301100938f5ef81137ee76dcdc483a04fb6e961347828 (cross-bound with aggregate; raw seed and exit text not individually retained). Producer confirms clean exit and unchanged disk after reload. Raw 128KiB reload WRAM b10f406051f8b2c9a3928529d1641db5ae3bd49cef1ce6363fbd33a2d744b173 track 1, race flag 1, menu 0, laps 4/4; retained route has seven successful untils, unique race-entered dump and quit at frame 1016. Native Linux actual host file restart diagnostic passed, no Windows or strict credit. Strict durations 5163/5162 and next Bowl WRAM residual unchanged. Opened PR #3386 from fresh main 2b78585215e3e2d26e2f814bdd1995a10f077f4a with exact source/test blobs 2f5abc34500fef50efca0b1b2ab68eaa21f10e38 and c2d9de1f4265628e8efd1825362c935fcadfaf40; no experiment request. Hygiene 47874083090 green; unit 47874083100, Bowl 47874083000 and Dragster 47874083105 still running at last check."
+  },
+  "pending_experiment": {
+    "kind": "hosted_experiment",
+    "source_sha": "4bc3731e25eb8fc08c26923106ebcce49f12f61e",
+    "run_id": 47959374911,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47959374911",
+    "source_branch": "experiments/fidelity-switcher-entry-trace-20261207",
+    "observed": "Fresh main d62edbec093df949010fde8de45873a3dba40422. Exact push found via repo Actions list. Validation job 147117465062 passed, script_linux job 147117630182 in progress. Reused stock launch/raw checkpoints and RF058 opcode mutation hook plus actual RF044 original NMI entry, adapted native beam observer using pinned RF047 boundary patterns without stack-helper dependency, native precommit WRAM write journal 0000..0083 with frame gate, sequence/completeness checks and negative pinned-anchor tests. No runtime correction, tests/gameplay not yet confirmed. Independently inspected RF058 and RF047 historical reports and original USA disassembly: 82:82B5 STX $83 and 82:8318 DEC $6F belong to actual APU upload loop with repeated $2142 echo polls; 82:D4EC STZ $57 is a separate NMI wait. These remain candidates, not a demonstrated Switcher cause. Native writer journal is precommit and resume PC is a modeled boundary, not exact physical writer PC; no claim of instruction parity."
   }
 }

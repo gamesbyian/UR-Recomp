@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 39,
+  "revision": 40,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
@@ -74,12 +74,13 @@
     48076271356,
     48089319789,
     48101557648,
-    48114306688
+    48114306688,
+    48124690084
   ],
   "next": {
     "work_id": "FIDELITY-ZOO-POINTER-AB",
     "action": "Qualify the isolated source-pinned decompressor repair across the independent authentic Zoo course before selecting further timing work.",
-    "first_move": "Inspect exact push run 48124690084 / 9d98835a63ecde5f7b8105b20ebd1b04ed7b4941; independently verify receipt, artifact hashes, original control, distinct native binaries and raw DP/terminal captures. Compare first divergence and relative result frames; if route bytes differ, distinguish legitimate independent entry rebase from changed relative inputs before drawing causal conclusions.",
+    "first_move": "Inspect exact push 48137755335 / dfb95da2c357611e40929fed8713c0633a710c51; independently verify receipt, artifact hashes, original control, distinct native binaries, calibrated controller masks and all 13 DP/terminal raw captures. Compare first divergence and relative result frames. The prior run failed argument validation, so this is the first actual A/B replay.",
     "pass_condition": "Original reference control and relative controller masks unchanged, source-pinned repair alone changes or preserves measured native timing and raw guest state. For acceptance require strict result-frame equality, named state equivalence and independently verified real cold host persistence with same repaired binary; no course credit on A/B diagnostic alone."
   },
   "fallback": {
@@ -89,10 +90,10 @@
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "previous_failed_attempt": {
-    "run_id": 48114306688,
-    "head_sha": "4c7c3cfe567e23ad8c623c4090c4654401bd1c90",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48114306688",
-    "reason": "Successful diagnostic did not establish causal +8 clock defect; two consecutive nonprogress attempts exhausted Switcher resource tracing. Pivoted rather than arbitrary clock adjustment."
+    "run_id": 48124690084,
+    "head_sha": "9d98835a63ecde5f7b8105b20ebd1b04ed7b4941",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48124690084",
+    "reason": "Exact repository runs API matched push failure. Independently SHA256 verified artifact 16196839391 (14491c1cb03c946a1de27d34b35dccf31fdffc77f7602e3fc02672adcf26bef9), exact receipt and canonical USA ROM. Build and 4+39 tests passed; baseline producer rejected --source-horizon 12000 (allowed 12500..24000) before gameplay; no repaired executable or A/B raw captures produced. Runner error, not substantive failed timing hypothesis. Last successful evidence preserved."
   },
   "last_delivered": {
     "type": "merged_test_regression",
@@ -117,11 +118,11 @@
   },
   "pending_experiment": {
     "kind": "hosted_experiment",
-    "source_sha": "9d98835a63ecde5f7b8105b20ebd1b04ed7b4941",
-    "run_id": 48124690084,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48124690084",
+    "source_sha": "dfb95da2c357611e40929fed8713c0633a710c51",
+    "run_id": 48137755335,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48137755335",
     "source_branch": "experiments/fidelity-zoo-pointer-ab-20261208",
-    "observed": "Fresh main 086665e94cccfa377f04d08a6f2c1b288384d227. Atomic commit reuses exact source-pinned seven pointer/five internal cycle repair and unit tests, adds independent raw A/B comparator and two-arm Zoo original/native real replay. Same source ROM/movie, reference binary, inputs and original raw captures required; native baseline versus rebuilt isolated pointer treatment, no late NMI or frame adjustment. Exact push 48124690084 queued; validate job 147684422191 queued. New hypothesis: whether independently proven decompressor timing repair changes Zoo first divergence and one-frame result residual. No new execution outcome claimed."
+    "observed": "Atomic retry removes invalid explicit horizon (producer default 22000), adds relative native-input rebase check and retains all 13 DP samples and both guest logs. Exact commit blobs 9191337ecb7eb9dd5c4bc57e065caeb6f28c3b98, 4ffdb319f2c8a6bea05239c447c4c26860199838 and effbd0459c7d26c5b2fbb2bc616d96fe56a8866e independently reproduced locally; bash -n and all three new tests passed. Independently rehashed prior Zoo artifact 16078778505 and tested its actual 397 reference/native controller intervals: relative masks exactly equal despite calibrated starts 1017/1019. Prior strict result 5163/5162. Exact push 48137755335 validation 147730747447 passed, script 147731028334 in progress. No gameplay A/B outcome yet; no acceptance or production merge."
   },
   "last_launch_repair": {
     "kind": "hosted_experiment",

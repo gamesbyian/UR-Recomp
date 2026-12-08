@@ -86,6 +86,11 @@ bool g_native_live_race;
 UrModernPauseMenu g_native_pause_menu{};
 bool g_pause_navigation_keys[3]{};
 bool g_pause_navigation_pad[4]{};
+// Only the replacement P2 may confirm Resume on a P2 disconnect pause.
+// Its physical gesture is independent of P1's navigation latch.
+bool g_pause_p2_recovery_allowed;
+bool g_pause_p2_confirm_held;
+long long g_pause_p2_confirm_source = -1;
 // Independent physical latches for the paused Options panel: up, down,
 // confirm, back (Esc / pad B), left, right; the pad adds Start (back).
 bool g_pause_options_keys[6]{};
@@ -233,6 +238,7 @@ bool pause_options_edge(int pressed, bool& holding, int action) {
 }
 
 void reset_native_pause_menu_on_open() {
+    g_pause_p2_recovery_allowed = false;
     ur_baldosa_modern_root_pause_options_close();
     if (g_modern_session && ur_modern_session_is_paused(g_modern_session)) {
         ur_modern_pause_menu_reset(&g_native_pause_menu);
@@ -342,6 +348,9 @@ void apply_host_lifecycle_pause() {
     if (result == UR_MODERN_SESSION_APPLIED) {
         ++g_lifecycle_pauses_applied;
         reset_native_pause_menu_on_open();
+        g_pause_p2_recovery_allowed =
+            reason == ur::product::BaldosaLifecyclePauseReason::ControllerDisconnect &&
+            (g_lifecycle_pause.disconnected_seats_mask() & 0x2u) != 0;
     }
     const char* notice =
         ur::product::controller_hotplug_notice_text(g_lifecycle_pause.hotplug());
@@ -476,8 +485,11 @@ void lifecycle_pause_smoke_frame(std::uint32_t guest_word) {
             if (guest_word & 0x1001u)
                 return lifecycle_smoke_finish("fail", "return_confirm_guest_leak");
             if (elapsed == 1) {
-                if (!g_pause_navigation_pad[2])
+                if (!(g_lps_mode == 5 ? g_pause_p2_confirm_held : g_pause_navigation_pad[2]))
                     return lifecycle_smoke_finish("fail", "return_confirm_not_menu_owned");
+                if (g_lps_mode == 5 && (g_pause_navigation_pad[2] ||
+                    g_pause_p2_confirm_source != g_lps_pad_id))
+                    return lifecycle_smoke_finish("fail", "return_confirm_wrong_owner");
                 std::fprintf(stderr, "UR_QA05_RETURN_CONFIRM_OWNED frame=1\n");
             }
             if (elapsed == 4 &&
@@ -485,7 +497,7 @@ void lifecycle_pause_smoke_frame(std::uint32_t guest_word) {
                                               SDL_GAMEPAD_BUTTON_SOUTH, false))
                 return lifecycle_smoke_finish("fail", "return_confirm_release_failed");
             if (elapsed == 8) {
-                if (g_pause_navigation_pad[2])
+                if (g_pause_navigation_pad[2] || g_pause_p2_confirm_held)
                     return lifecycle_smoke_finish("fail", "return_confirm_release_not_consumed");
                 std::fprintf(stderr, "UR_QA05_RETURN_CONFIRM_RELEASED frame=8\n");
             }
@@ -666,7 +678,7 @@ void lifecycle_pause_smoke_tick() {
             if (g_lps_mode >= 4) {
                 if (!g_pause_panel_logged ||
                     g_native_pause_menu.selected != UR_MODERN_PAUSE_RESUME ||
-                    g_pause_navigation_pad[2])
+                    g_pause_navigation_pad[2] || g_pause_p2_confirm_held)
                     return lifecycle_smoke_finish("fail", "return_resume_row_not_ready");
                 if (!SDL_SetJoystickVirtualButton(g_lps_mode == 5 ? g_lps_pad : g_lps_other,
                                                   SDL_GAMEPAD_BUTTON_SOUTH, true))
@@ -838,8 +850,8 @@ extern "C" int ur_baldosa_product_system_key(int key, int pressed) {
 extern "C" int ur_baldosa_product_system_gamepad(
     int player, int button, int pressed) {
     if (ur_baldosa_modern_root_gamepad(player, button, pressed)) return 1;
-    // Bounded diagnostic only: identify the actual host dispatch seat before
-    // the existing P1-only policy; do not change product routing in this probe.
+    // Bounded diagnostic: identify the actual host dispatch seat before
+    // the independent P2 recovery and ordinary P1 menu routes.
     if (lifecycle_smoke_mode() == 5 && g_lps_stage == 4 &&
         button == kGamepadBtn_A) {
         std::fprintf(stderr,
@@ -848,6 +860,34 @@ extern "C" int ur_baldosa_product_system_gamepad(
             snesrecomp_desktop_product_seat_source(1),
             snesrecomp_desktop_product_is_paused());
         std::fflush(stderr);
+    }
+    // P2's South edge can acknowledge only the visible Resume row after
+    // a P2 disconnect pause. It cannot navigate, Restart, Quit, open
+    // Options, or intercept P2 Start. Keep the release owned after Resume.
+    if (player == 1 && button == kGamepadBtn_A && physical_modern_enabled() &&
+        (!smoke_enabled() || g_physical_smoke)) {
+        const auto source = snesrecomp_desktop_product_seat_source(1);
+        if (g_pause_p2_confirm_held && source != g_pause_p2_confirm_source) {
+            g_pause_p2_confirm_held = false;
+            g_pause_p2_confirm_source = -1;
+        }
+        if (g_pause_p2_confirm_held) {
+            if (!pressed) {
+                g_pause_p2_confirm_held = false;
+                g_pause_p2_confirm_source = -1;
+            }
+            return 1;
+        }
+        if (pressed && source >= 0 && g_pause_p2_recovery_allowed &&
+            g_modern_session && ur_modern_session_is_paused(g_modern_session) &&
+            g_pause_panel_logged && !ur_baldosa_modern_root_pause_options_active() &&
+            ur_modern_pause_menu_selected(&g_native_pause_menu,
+                ur_modern_session_restart_available(g_modern_session)) == UR_MODERN_PAUSE_RESUME) {
+            g_pause_p2_confirm_source = source;
+            return pause_navigation_edge(pressed, g_pause_p2_confirm_held,
+                                         UR_MODERN_PAUSE_ACTIVATE) ? 1 : 0;
+        }
+        return 0;
     }
     if (!physical_modern_enabled() ||
         (smoke_enabled() && !g_physical_smoke) || player != 0) return 0;

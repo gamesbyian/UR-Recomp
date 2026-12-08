@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 32,
+  "revision": 33,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
@@ -88,11 +88,13 @@
   ],
   "next": {
     "work_id": "WINDOWS-QA05-RECOVERY-PERMISSION-RESET",
-    "source_sha": "009b1565b3358ffa66002f943bb50e86726ed4d7",
-    "source_branch": "main",
-    "action": "Prove that the recovered P2 cannot independently resume a subsequent ordinary P1 pause, and P1 retains exclusive Resume ownership outside the P2 disconnect recovery context.",
-    "first_move": "Branch from current main; extend tools/baldosa_native_pause_lifecycle.cpp and tools/qa05_native_p2_return_probe.py with one opt-in native SDL mode after a genuine P2 replacement Resume and Confirm release. Open a new pause via actual P1 Start, check Resume row is presented and P2 recovery permission cleared, press/release P2 South through SDL while P1 is idle, assert guest WRAM remains frozen and no Resume occurs, then use fresh P1 South to Resume and verify guest advances. Use one bounded changed-source Windows workflow run, preserving all seven mandatory regressions; fix only demonstrated runtime or driver defects. Do not rerun QA03.",
-    "pass_condition": "Exact-head native evidence shows initial genuine P2 replacement Resume, later ordinary P1 pause, P2 South press/release dispatched to seat 2 without unpausing or advancing WRAM, and P1 fresh Confirm resumes with original P1/P2 seats and advancing guest frames. No physical credit."
+    "source_sha": "c46161215796a85d04f2fdf32707f99168a2b89a",
+    "source_branch": "experiments/qa05-recovery-permission-reset-20261208",
+    "run_id": 48081854221,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48081854221",
+    "action": "Qualify the changed-source native P2 recovery permission reset experiment; repair the first proven defect or integrate the eighth mandatory regression.",
+    "first_move": "Inspect exact push run 48081854221 for c46161215796a85d04f2fdf32707f99168a2b89a, its job and native log. Require the initial full genuine P2 recovery and fresh guest Start proof plus later actual P1 Start pause, two blocked P2 Confirm edges, frozen WRAM for 12 ticks, fresh P1 Resume and eight advancing guest frames. Fix first proven causal failure; if passed, integrate only the native source and driver with mandatory CI, not the experiment workflow.",
+    "pass_condition": "Exact-head native log and driver pass QA05_P2_RECOVERY_PERMISSION_RESET_PASS with unchanged seats, six ordered real SDL edges, no guest input leakage, frozen ordinary pause and eight resumed frames. Independently qualify PR with all eight native regressions and applicable workflows; no physical gate credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

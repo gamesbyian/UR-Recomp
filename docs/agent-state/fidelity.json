@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 38,
+  "revision": 39,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "source_sha": "b29d8afb942e1c7a36c88d71c736bbe7735120b5",
-    "run_id": 48089319789,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48089319789",
-    "source_branch": "experiments/fidelity-switcher-terminal-interrupts-20261208",
-    "result": "runtime_fix",
-    "observed": "Exact repository runs API matched push head and success. Artifact 16181730907 SHA256 0c52c5df227ecbc0af5c02792530ee98fb17c5fd27cb2bd50a0555861376c948 independently verified; canonical USA ROM and exact receipt, strict producer exit 1. Independently verified all 5 input/script/log hashes, all 26 raw WRAM captures, 164 sequential original mutations, 321 sequential native beam events with 96 complete frame pairs, 169 clocked writer keys (normalized numeric fields) and actual edge ordering. All 13 original captures and both input files and complete script byte-identical to prior artifact 16175118928 (independently hashed); 6/13 native captures unchanged including every retained pre-edge capture. Original f5776 V229:H442 PC80:D366 4200 00->81 latch82, actual NMI V229:H506 resume809A3D, C8 FF then 06, then SRAM restore. Native f5775 V229:H554 00->81 latch1 edge1, NMI vector008588 resume809A3D at master2063755758, C8 FF at 2063756410 then 06 at 2063756488, restore 2063771080, now correct ordering with 15322 master clocks from edge delivery to restore. Same race entry f1079 and identical 1:08.81 result and named onset guest fields, but strict relative result frames still 4704/4702. First sampled mismatch relative4664 predates the late edge. Late NMI defect confirmed and locally repaired, not sufficient for full course timing; exact six-clock scheduling, nested handler and snapshot/reset still not qualified. No merge or acceptance credit. Current experiment did not repeat cold host disk persistence."
+    "source_sha": "4c7c3cfe567e23ad8c623c4090c4654401bd1c90",
+    "run_id": 48114306688,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48114306688",
+    "source_branch": "experiments/fidelity-switcher-resource-dense-20261208",
+    "result": "diagnostic_pass",
+    "observed": "Exact repository runs API matched completed successful push. Artifact 16193901658 independently SHA256 verified 34ae75d6214b396c84c97217d311fdd3a1a4cae38af456d5b4f71434c1e5c29c, receipt binds source, zero credit; canonical ROM SHA and strict producer exit 1. All 26 raw 128KiB WRAM captures and both input files, complete script and terminal writer journal byte-identical to prior artifact 16181730907 (independently rehashed). Independently parsed dense sequential original/native observations: B1F5 24192/22247, B1FC 24192/22252, B293 48480/44485, B299 48479/44486. Unique three-register-window same-original-line and native same-field interval reconstruction gave 14328/14332/36564/36563 pairs respectively. B293 residual counts zero 25135, -40 6518, +40 4911; all four sites only 0 or +/-40 master clocks. No +8 evidence, no basis for B293 patch; generated entries exclude non-generated execution, totals cannot be summed as global causal residual. Strict result frames still 4704/4702. Second attempt without causal repair, pivot under fallback to cross-course Zoo isolated pointer treatment. Preserve proven launch and late NMI candidate records; no production merge."
   },
   "completed_run_ids": [
     45293798231,
@@ -73,25 +73,26 @@
     48065852649,
     48076271356,
     48089319789,
-    48101557648
+    48101557648,
+    48114306688
   ],
   "next": {
-    "work_id": "FIDELITY-SWITCHER-RESOURCE-DENSE",
-    "action": "Use dense resource entry observations to establish matched local timing or isolate the authoritative interpreter path; preserve the late NMI candidate.",
-    "first_move": "Inspect exact push run 48114306688 / 4c7c3cfe567e23ad8c623c4090c4654401bd1c90. Independently verify receipt, artifact digest and all captures. Recompute unique consecutive register-window interval matches and same-original-scanline deltas; test source-specific B293 +8 candidate only if matching evidence supports it. If no causal progress, this is the second substantive attempt: pivot to fallback on a different source-authentic course or independently proven runtime mismatch; do not rerun sparse tracing.",
-    "pass_condition": "Source-confirmed local timing difference with matched register windows and actual execution source; repair only with source instruction accounting and negative controls. Strict original/native relative result frame equality, named guest and cold disk persistence remain mandatory for acceptance; exact instruction timing, reset/snapshot and nested-handler tests and independent QA before production integration."
+    "work_id": "FIDELITY-ZOO-POINTER-AB",
+    "action": "Qualify the isolated source-pinned decompressor repair across the independent authentic Zoo course before selecting further timing work.",
+    "first_move": "Inspect exact push run 48124690084 / 9d98835a63ecde5f7b8105b20ebd1b04ed7b4941; independently verify receipt, artifact hashes, original control, distinct native binaries and raw DP/terminal captures. Compare first divergence and relative result frames; if route bytes differ, distinguish legitimate independent entry rebase from changed relative inputs before drawing causal conclusions.",
+    "pass_condition": "Original reference control and relative controller masks unchanged, source-pinned repair alone changes or preserves measured native timing and raw guest state. For acceptance require strict result-frame equality, named state equivalence and independently verified real cold host persistence with same repaired binary; no course credit on A/B diagnostic alone."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
     "action": "Pivot to another source-authentic course/event or independent proven runtime mismatch; do not repeat already-proven score, cold guest, host disk, controller latch or menu witnesses."
   },
-  "no_progress_attempts": 1,
+  "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "previous_failed_attempt": {
-    "run_id": 48101557648,
-    "head_sha": "99962edd5919f3295785e9c480b9dae3a32a2591",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48101557648",
-    "reason": "Exact push failure in script_linux job 147602214477: resource reporter rejected insufficient ordinal/register matches B1F5 after actual gameplay. Artifact 16186362407 bytes independently SHA256 verified dde1533e67378d432c67f603a3fa5b18bea0be7418a7b3d34f304d887335f1b0; receipt binds source, failure, zero credit. Canonical USA ROM report, strict producer exit 1, 164 original mutations/169 native writes/321 beam observations reported. Raw register samples independently parsed: first B1F5 original A/X/Y 0000/2000/C5D9 at f5742 versus native 00FF/1ADC/CAFD f5743, only 2 unique sparse register matches at offsets 1102/1945; B293 offsets 3994, B1FC 1100/1517/1940. Absolute per-site ordinals are not comparable; generated bank02 pinned source explicitly dispatches multiple M/X variants through authoritative LLE. Unmatched same-line B293 distributions show +8 clock candidates (252/260, 202/210, 242/250), not causal proof. B1F5 intervals 470/510 in both. Failure before WRAM copy; no raw captures retained in this artifact. Prior successful repair remains canonical; no course credit."
+    "run_id": 48114306688,
+    "head_sha": "4c7c3cfe567e23ad8c623c4090c4654401bd1c90",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48114306688",
+    "reason": "Successful diagnostic did not establish causal +8 clock defect; two consecutive nonprogress attempts exhausted Switcher resource tracing. Pivoted rather than arbitrary clock adjustment."
   },
   "last_delivered": {
     "type": "merged_test_regression",
@@ -116,11 +117,11 @@
   },
   "pending_experiment": {
     "kind": "hosted_experiment",
-    "source_sha": "4c7c3cfe567e23ad8c623c4090c4654401bd1c90",
-    "run_id": 48114306688,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48114306688",
-    "source_branch": "experiments/fidelity-switcher-resource-dense-20261208",
-    "observed": "Fresh main 086665e94cccfa377f04d08a6f2c1b288384d227, atomic commit copies exact previous candidate helpers and changes only resource trace/report/tests, request attempt 14 and capture ordering. Dense capped executed site samples; compare unique consecutive register triples, reject ambiguous or sparse windows, original same-line and native same-field intervals only. Three additional negative/offset tests; preserve raw WRAM before reporter. Exact push 48114306688 queued, validate job 147647444362 queued; no claim of passing."
+    "source_sha": "9d98835a63ecde5f7b8105b20ebd1b04ed7b4941",
+    "run_id": 48124690084,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48124690084",
+    "source_branch": "experiments/fidelity-zoo-pointer-ab-20261208",
+    "observed": "Fresh main 086665e94cccfa377f04d08a6f2c1b288384d227. Atomic commit reuses exact source-pinned seven pointer/five internal cycle repair and unit tests, adds independent raw A/B comparator and two-arm Zoo original/native real replay. Same source ROM/movie, reference binary, inputs and original raw captures required; native baseline versus rebuilt isolated pointer treatment, no late NMI or frame adjustment. Exact push 48124690084 queued; validate job 147684422191 queued. New hypothesis: whether independently proven decompressor timing repair changes Zoo first divergence and one-frame result residual. No new execution outcome claimed."
   },
   "last_launch_repair": {
     "kind": "hosted_experiment",

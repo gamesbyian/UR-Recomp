@@ -17,6 +17,8 @@ scope = os.environ.get("UR_QA05_RETURN_SCOPE") == "1"
 assert not scope or mode == "return-p2-pad", mode
 repeat = os.environ.get("UR_QA05_RETURN_REPEAT") == "1"
 assert not repeat or (mode == "return-p2-pad" and not scope), mode
+reset = os.environ.get("UR_QA05_RETURN_RESET") == "1"
+assert not reset or (mode == "return-p2-pad" and not scope and not repeat), mode
 ticks = 72 if scope else 40
 env = dict(os.environ, SNESRECOMP_USER_DATA_DIR=str(user),
     SDL_VIDEODRIVER="windows", SDL_AUDIODRIVER="dummy",
@@ -46,6 +48,32 @@ if repeat:
     assert len(re.findall(r"UR_QA05_RETURN_REPEAT_DETACH p2=\d+ frozen_ticks=40 confirm_held=1", data)) == 1
 assert re.search(r"UR_BALDOSA_LIFECYCLE_PAUSE reason=\S+ seat=2 applied=1", data)
 assert re.search(rf"UR_BALDOSA_LIFECYCLE_PAUSE_SMOKE mode={mode} result=pass detail=return_seated_frozen_resumed_go_fresh_start race_frames=\d+ paused_ticks={ticks} frames_after_resume=\d+", data)
+if reset:
+    # Preserve every original recovery assertion on the first phase. The
+    # second ordinary pause has its own exact ordered SDL and WRAM witness.
+    assert data.count("UR_QA05_RETURN_RESET_BEGIN ") == 1
+    data, reset_data = data.split("UR_QA05_RETURN_RESET_BEGIN ", 1)
+    p1, p2 = seated[0]
+    assert reset_data.startswith(f"p1={p1} p2={p2}\n")
+    edges = re.findall(r"UR_QA05_RETURN_RESET_DISPATCH [^\n]+", reset_data)
+    expected = [
+        f"UR_QA05_RETURN_RESET_DISPATCH seat={seat} button={button} pressed={pressed} p1={p1} p2={p2} paused={paused}"
+        for seat, button, pressed, paused in (
+            (1, "start", 1, 0), (1, "start", 0, 1),
+            (2, "confirm", 1, 1), (2, "confirm", 0, 1),
+            (1, "confirm", 1, 1), (1, "confirm", 0, 0))
+    ]
+    assert edges == expected, (edges, expected)
+    ordered = [edges[0], edges[1],
+        "UR_QA05_RETURN_RESET_PAUSED selected=0 permission=0",
+        edges[2], edges[3], "UR_QA05_RETURN_RESET_BLOCKED ticks=12 frozen=1",
+        edges[4], "UR_BALDOSA_NATIVE_PAUSE_MENU action=3 selected=0 result=0 paused=0",
+        edges[5], f"UR_QA05_RETURN_RESET_RESUMED frames=8 p1={p1} p2={p2} advancing=1"]
+    positions = [reset_data.index(marker) for marker in ordered]
+    assert positions == sorted(positions)
+    assert all(reset_data.count(marker) == 1 for marker in ordered)
+    assert not re.search(r"APU sync timeout", reset_data, re.IGNORECASE)
+    print("QA05_P2_RECOVERY_PERMISSION_RESET_PASS p2_blocked=1 p1_resumed=1 virtual=1 physical=0")
 phase = None
 cycles = []
 frames = []

@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 27,
+  "revision": 28,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "source_sha": "99a9eb90df5971ef84edaf32c9f99b6086558ece",
-    "run_id": 47983587770,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47983587770",
-    "source_branch": "experiments/fidelity-switcher-upload-origin-20261208",
-    "result": "diagnostic_pass",
-    "observed": "Exact push validate and script_linux completed success. Independently hashed artifact 16134455842 ff183a271986d0cd2f73e370d54a0bb47fb302bc9c5cc2ca5b29ad6eaaa29285; receipt exact source and canonical USA ROM identity. All 68 raw 128KiB WRAM captures match 16130840949 byte-for-byte and entry-clock JSON SHA256 by side and frame. Independently verified contiguous 158 original, 85 native read and 105 native sync observations. First original monitored poll is CPU f1001 bank 82:8301 dp83/dp6f=55/40, A=0982 X=0016; native first corresponding block is host f1003, returned 80, snapshot X is not actual CPU X. The original observer covered only two late-loop PCs, so cannot explain earlier divergence. Raw menu first differs at sampled f903, 143 bytes, while f871 has eight stack-region differences only. No causal repair or gate credit; count one nonprogress attempt for missing early routine coverage."
+    "source_sha": "fc73c179c75d03b6f9834681b37656ded207a768",
+    "run_id": 47999316391,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47999316391",
+    "source_branch": "experiments/fidelity-switcher-early-mutation-20261208",
+    "result": "causal_difference",
+    "observed": "Exact push validate success, script_linux failure solely at native writer journal cap assertion (100000 rows; last frame 954). Verified artifact 16141021297 SHA256 04198be7ea1e16a474188a3f48c371058449d91927aaabdc49d01698bdc36d1a, exact receipt, canonical USA ROM identity and all 68 raw 128KiB WRAM captures plus entry-clock JSON byte-identical to independently hashed prior artifact 16134455842. Verified all 3218 contiguous URSWEARLY rows with every CPU frame 871-1003. Original 81:BB15 and native Decomp_BuildHuffTable_FastRom_M0X0 / Decomp_BuildHuffTable_BAED_M0X0 emit identical first 14 changes to 0x9f (2,0,4,6,8,10,2,12,22,16,24,14,18,0); original completes all 14 at CPU f872, native writes 7-14 at host f873. This is a corresponding decompressor state boundary before upload, NOT proof of absolute clock equivalence or wrong cycle charge. Native log capped due unrelated decompressor bit writes; byte-overlap filter retains 13261 of the first 100000 observed rows (including 0x82 word covering 0x83). Source-backed early progress reset nonprogress count; no runtime fix or credit."
   },
   "completed_run_ids": [
     45293798231,
@@ -57,25 +57,26 @@
     47967298483,
     47967439179,
     47976212421,
-    47983587770
+    47983587770,
+    47999316391
   ],
   "next": {
-    "work_id": "FIDELITY-SWITCHER-ENTRY-CLOCK",
-    "action": "Isolate first early original menu/upload mutation relative to native writer and beam evidence, or pivot to independent course if no causal progress.",
-    "first_move": "Inspect exact push 47999316391 / fc73c179c75d03b6f9834681b37656ded207a768. Verify actual job outcome, artifact digest, receipt, ROM identity and all 68 raw captures against 47983587770. Parse contiguous URSWEARLY rows with every CPU frame 871-1003 present, locate first non-stack menu/dp83/dp6f mutation, compare native writer and URSWBEAM earlier frame/resume/menu observations without assuming original CPU and native host frame equivalence. If coverage/build fails, repair only genuine tool error; if second substantive attempt yields no new causal boundary, execute fallback to a different source-authentic course or proven independent runtime mismatch, not another Switcher launch sweep.",
-    "pass_condition": "Identify first source-backed differing launch state mutation with preserved raw memory and actual writer provenance, then qualify a real runtime correction with strict timing, scoring and persistence; otherwise pivot after second nonprogress attempt."
+    "work_id": "FIDELITY-SWITCHER-DECOMP-CLOCK",
+    "action": "Qualify repaired targeted writer recorder and isolate decompression timing before the APU upload, then evaluate a causally justified runtime timing repair or fallback.",
+    "first_move": "Inspect exact push 48006885518 / f21093ee9a6b82f930bbc1f0ef839c15f968479f. Independently hash artifact and verify receipt, 68 unchanged captures, 3218 early rows, complete uncapped writer scope through f1003 or later. Align original and native Huffman table mutations by sequence/value/source, not frame number alone; investigate CPU cycle accounting versus frame phase at 81:BB15 / Decomp_BuildHuffTable before proposing a repair. If no new causal progress after two substantive attempts, pivot to another source-authentic course.",
+    "pass_condition": "Targeted writer journal uncapped with real source coverage; establish a source-backed cycle or frame-phase cause in decompression, then qualify any runtime correction with strict timing, scoring, cold persistence and regression checks. No credit for observer alone."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
     "action": "Pivot to another source-authentic course/event or independent proven runtime mismatch; do not repeat already-proven score, cold guest, host disk, controller latch or menu witnesses."
   },
-  "no_progress_attempts": 1,
+  "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "previous_failed_attempt": {
-    "run_id": 47967298483,
-    "head_sha": "aeebae9851534f766d3ff3b5c47ac1aa0b7f6c01",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47967298483",
-    "reason": "Strict request rejected Unicode apostrophe in question: ValueError question must be 12-500 printable ASCII characters. No gameplay executed. Corrected punctuation and incremented attempt; not a substantive causal failure."
+    "run_id": 47999316391,
+    "head_sha": "fc73c179c75d03b6f9834681b37656ded207a768",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47999316391",
+    "reason": "Real gameplay completed and retained all 68 captures; postprocessing rejected exactly-full broad writer journal. Genuine recorder scope defect, repaired by targeted byte-overlap filtering before capacity rather than relaxing assertion."
   },
   "last_delivered": {
     "type": "merged_test_regression",
@@ -100,10 +101,10 @@
   },
   "pending_experiment": {
     "kind": "hosted_experiment",
-    "source_sha": "fc73c179c75d03b6f9834681b37656ded207a768",
-    "run_id": 47999316391,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47999316391",
-    "source_branch": "experiments/fidelity-switcher-early-mutation-20261208",
-    "observed": "Atomic experiment commit from verified main a2eb8fe62436b79afa6da9fcf6bd63621e8094cb. Original all-bank opcode pre/post observation of menu and upload counters plus frame heartbeat f871-1003, negative source marker/window tests, native extended beam menu and existing writer window. Exact push matched via actions/runs?per_page=100, validate job 147250277499 queued at last inspection. No qualified execution outcome yet."
+    "source_sha": "f21093ee9a6b82f930bbc1f0ef839c15f968479f",
+    "run_id": 48006885518,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48006885518",
+    "source_branch": "experiments/fidelity-switcher-decomp-writer-20261208",
+    "observed": "Atomic commit from fresh main 750c577842ad98df79119d8d114f2d26de4fad33. Targeted native logger filters overlapping bytes 0x9f/0x83/0x6f before capacity (not just exact starting address), added pinned-source negative test and uncapped/early-late coverage assertions. Exact push matched via list endpoint, validate queued. No execution result yet."
   }
 }

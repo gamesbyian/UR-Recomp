@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 21,
+  "revision": 22,
   "status": "running",
   "updated_utc": "2026-12-07",
   "last_confirmed": {
     "kind": "hosted_experiment",
     "result": "diagnostic_pass",
-    "source_sha": "f8bb058ed5eb9c1e1365174dc8203827d130b2cf",
-    "run_id": 47929124375,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47929124375",
-    "source_branch": "experiments/fidelity-switcher-score-reload-20261207",
-    "observed": "Exact push validation and script_linux 147012694437 succeeded. Independently downloaded and hashed artifact 16109847207 (SHA256 8400491ae85525c764f0e78d45863e7d7135e7d5eced518350f4bc09b42d950c), checked canonical ROM identity and source receipt, 22 raw 8KiB SRAMs, 40 raw 128KiB WRAMs, 576 controller intervals shifted +2, five actual log/input/script hash bindings and 36 unique main dump receipts. Both sides unearned ranks 60000/16 x3 checksum 56576 through +32, earned 6881/0,60000/16,60000/16 checksum 3457 at +64/+72. Four cold guest routes (original 1075/native 1077) preserve earned/unearned ranks/checksums and active track 3; actual host disk not tested here. Producer exit 1 because strict relative result timing differs 4704/4702; both absolute result 5783, stable 5789. Raw same-host prelude transition original 5744/native 5745, both restored by 5778; native race flag clears at 5782. First six stock route waits identical (440,503,573,636,741,776), final launch press 836 and active entry 1079/1081 (240/242 waited); source result timing not repaired. Opened PR #3389 from fresh main a6aa8cdb5faaa6d9a81bd3acdd117e4500f398ab with qualified source and unit test blobs, head 1837b6dc067011a172c86626d23421925e068f7f; hygiene 47940613439 passed, unit 47940613222 pending. No course acceptance."
+    "source_sha": "f3d8d984f3560b91a1547f6e6a6ef55738d10f64",
+    "run_id": 47940991357,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47940991357",
+    "source_branch": "experiments/fidelity-switcher-entry-clock-20261207",
+    "observed": "Exact push succeeded; independently downloaded artifact 16113224035, SHA256 1274e2f2efd9b0b9aaf36a1171b08d85f3fbd43f602f7bbd59a36362997ee097, source-bound execution receipt, canonical USA identity, 68 raw 128KiB WRAM captures with independent hashes, 68 unique successful dump receipts and 34 recomputed full-memory pair comparisons. Both stock launch origins f839; first sampled menu divergence f903 (21 vs 103), full WRAM reconverges f1031 and again f1069..1077. Original first changes at f1078 (62 bytes), native stays completely unchanged f1078 and f1079; native f1080 is byte-identical to original f1078. Active flag original f1079/native f1081. Two-frame shifted pairs original f1077..1087 vs native f1079..1089: 7 full matches, 4 pairs differ ONLY stack bytes 01ED..01F0. No archived race input involved. The two-frame delay is concentrated before first active initialization, not a constant offset across the stock launch; exact CPU/APU/beam cause unproven. PR #3389 exact head 1837b6dc067011a172c86626d23421925e068f7f unit 47940613222 and hygiene 47940613439 green, main compare ahead 2 behind 0, both source/test blobs identical to qualified experiment f8bb058ed5eb. Merged squash d62edbec093df949010fde8de45873a3dba40422. No strict course credit."
   },
   "completed_run_ids": [
     45293798231,
@@ -49,13 +49,16 @@
     47897520486,
     47906242888,
     47918546486,
-    47929124375
+    47929124375,
+    47940991357,
+    47940613222,
+    47940613439
   ],
   "next": {
     "work_id": "FIDELITY-SWITCHER-ENTRY-CLOCK",
-    "action": "Resolve the two-frame stock launch discrepancy before attributing result-relative timing to race execution. Qualify the independently proven Switcher scoring regression separately.",
-    "first_move": "Fetch exact push run 47940991357 at f3d8d984f3560b91a1547f6e6a6ef55738d10f64, script_linux 147054314438; download receipt and 34 same-host raw launch captures per engine with route logs. Independently identify first actual track/menu/race/clock divergence and earliest active frame, distinguish startup vs race timing, then target a causally demonstrated runtime repair. Also verify PR #3389 exact-head unit run 47940613222 and hygiene 47940613439; merge only if qualified and unchanged.",
-    "pass_condition": "Canonical original seed and ROM identity, same stock launch route and host capture clock, genuine unique successful dump receipts and actual raw WRAM differences before any archived controller replay. Identify a falsifiable runtime cause or pivot after two no-progress attempts. No full course acceptance from launch or score evidence alone."
+    "action": "Isolate the two native stagnant WRAM frames after full same-host convergence, using the source-executed wait/interrupt path instead of more generic controller or menu tests.",
+    "first_move": "From fresh main, reuse the existing pinned RF058 original opcode-WRAM observer (its four watched addresses exactly match the new first changes) at original frames 1074..1081, and native bounded writer/beam or RF047 NMI observer at host frames 1074..1083. First inspect existing related source reports for an already-proven causal repair. Run the stock Switcher launch alone with raw checkpoint and sequence provenance, capture actual PC/wait condition, NMI/resume or APU handshake and the first 20->02 mutation at 7E:0000 in both engines; target only a demonstrated runtime difference. No archived controller input, no re-awarding prior witness.",
+    "pass_condition": "Source-authentic ROM and unchanged seed, bounded complete trace with real writers or branch observations across full WRAM convergence f1069..1077 and first mutation original f1078/native f1080; independently explain the two missing native progress frames, and demonstrate a repair only if supported by evidence and negative tests. If no causal progress after two attempts pivot; keep 0/45."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
@@ -71,9 +74,9 @@
   },
   "last_delivered": {
     "type": "merged_test_regression",
-    "pr_number": 3386,
-    "commit_sha": "726cdc13f7322a9318feeb66452234f6a99dbd0c",
-    "gameplay_scope": "Actual native Linux host-written Zoo 25.10 record disk save and independent cold process reload; no Windows or strict timing acceptance."
+    "pr_number": 3389,
+    "commit_sha": "d62edbec093df949010fde8de45873a3dba40422",
+    "gameplay_scope": "Switcher original/native earned 68.81 score and independent cold guest reload regression; strict timing and host-disk Switcher persistence not claimed."
   },
   "last_host_disk_witness": {
     "kind": "hosted_experiment",
@@ -83,22 +86,5 @@
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47861935175",
     "source_branch": "experiments/fidelity-zoo-host-save-20261207",
     "observed": "Exact push success; case artifact 16078778505 SHA256 8daff0385fde01bdaa4baec95fff99fda3f9abc09c67addfe21c988ab3812462 and aggregate 16080740544 SHA256 de0de821f7af5e650e743af3a29c72ab476802d22ee088a9a6b7c39a186ad26f independently hashed; producer hash 5e728bf5fe9adaa78171c3132e3ec087ea7feea047814c5035e4f931b3a6ba39 matches aggregate. Independently decoded five 8KiB raw SRAM files: native entry all three ranks 60000/16 checksum 56576; original/native earned, actual native post-exit host disk and distinct process reload each ranks 2510/0,60000/16,60000/16 checksum 64622 recomputed across 150 words. Actual host disk SHA256 32571b602ac001925061ea69e21734f0ac72096ca086f986d059a40c04dd0622 distinct from guest dump and reported seed a6af0ddf25ae5feafba301100938f5ef81137ee76dcdc483a04fb6e961347828 (cross-bound with aggregate; raw seed and exit text not individually retained). Producer confirms clean exit and unchanged disk after reload. Raw 128KiB reload WRAM b10f406051f8b2c9a3928529d1641db5ae3bd49cef1ce6363fbd33a2d744b173 track 1, race flag 1, menu 0, laps 4/4; retained route has seven successful untils, unique race-entered dump and quit at frame 1016. Native Linux actual host file restart diagnostic passed, no Windows or strict credit. Strict durations 5163/5162 and next Bowl WRAM residual unchanged. Opened PR #3386 from fresh main 2b78585215e3e2d26e2f814bdd1995a10f077f4a with exact source/test blobs 2f5abc34500fef50efca0b1b2ab68eaa21f10e38 and c2d9de1f4265628e8efd1825362c935fcadfaf40; no experiment request. Hygiene 47874083090 green; unit 47874083100, Bowl 47874083000 and Dragster 47874083105 still running at last check."
-  },
-  "pending_experiment": {
-    "kind": "hosted_script_experiment",
-    "source_sha": "f3d8d984f3560b91a1547f6e6a6ef55738d10f64",
-    "source_branch": "experiments/fidelity-switcher-entry-clock-20261207",
-    "run_id": 47940991357,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47940991357",
-    "status": "in_progress",
-    "observed": "Fresh main a6aa8cdb5faaa6d9a81bd3acdd117e4500f398ab. Added tools/qa01_switcher_entry_clock.py and negative unit tests (commits c7dee422df236957895cff7749e03260340277fb and 24bb88ecd6bf47579c1742a994b0fdfe19190f06), bounded same-host stock launch offsets 0..250 without archived race inputs. Request exact push validate 147054148295 succeeded, script_linux 147054314438 running."
-  },
-  "pending_pr": {
-    "pr_number": 3389,
-    "head_sha": "1837b6dc067011a172c86626d23421925e068f7f",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3389",
-    "status": "qualification_pending",
-    "unit_run_id": 47940613222,
-    "hygiene_run_id": 47940613439
   }
 }

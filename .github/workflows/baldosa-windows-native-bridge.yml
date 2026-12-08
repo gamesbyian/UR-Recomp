@@ -481,6 +481,19 @@ jobs:
             "$RUNNER_TEMP/qa05-native-p2-return-p2-pad"
           echo "PASS: replacement P2 alone confirms Resume, owns its Confirm release, preserves P1 seat and admits fresh P2 Start only after GO. Virtual only." >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Verify native replacement P2 recovery permission is Resume-only
+        env:
+          UR_QA05_RETURN_MODE: return-p2-pad
+          UR_QA05_RETURN_SCOPE: 1
+        run: |
+          set -euo pipefail
+          python tools/qa05_native_p2_return_probe.py \
+            "baldosa/build-ur-win/UniracersSNESRecomp.exe" \
+            "reference/roms/retail/Uniracers_USA.sfc" \
+            "baldosa/tests/routes/race_2p_split.txt" \
+            "$RUNNER_TEMP/qa05-native-p2-return-scope"
+          echo "PASS: P2 Confirm press and release blocked on Restart, Options and Quit with guest frozen and seat ownership intact; fresh Resume and post-GO Start succeed. Virtual only." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Retain bounded native P2 Restart evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -492,6 +505,7 @@ jobs:
             ${{ runner.temp }}/qa05-native-p2-return/native-game.log
             ${{ runner.temp }}/qa05-native-p2-return-pad/native-game.log
             ${{ runner.temp }}/qa05-native-p2-return-p2-pad/native-game.log
+            ${{ runner.temp }}/qa05-native-p2-return-scope/native-game.log
           if-no-files-found: warn
           retention-days: 7
 

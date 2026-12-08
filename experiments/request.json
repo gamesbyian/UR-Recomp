@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does the original NMI before SRAM direct page restoration explain the missing native champions counter tick and two-frame terminal result gap?",
+  "expected": "Retain exact repaired source route and strict comparator. Observe original NMI entry and native interrupt boundaries, beam and master clocks on actual target writes in 5695-5790. Require exact native write keys and complete trace coverage. No acceptance credit.",
+  "owner": "fidelity",
+  "attempt": 11
 }

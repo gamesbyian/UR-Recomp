@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 25,
+  "revision": 26,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "source_sha": "7d1a2f09f7c6f0711d90945107e3227b1fde9943",
-    "run_id": 47967439179,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47967439179",
-    "source_branch": "experiments/fidelity-switcher-apu-echo-20261208",
-    "observed": "Exact push 47967439179 validate and script_linux completed success. Artifact 16126766530 SHA256 b8e7dad7a9ca6d0823e2682283cb0e34ffcfc8fbe6b4136eb8a1cafcbadad42a matches Actions digest; receipt exact head and canonical USA ROM identity verified; all 68 reported raw WRAM SHA256 independently recomputed and byte-identical to 47959374911 artifact 16123332787. Independently parsed 5518 contiguous original opcode rows and 4114 contiguous native sync rows. Every sync returned true; guest target minus native portClock after sync is exactly 589344 throughout, before/after and cross-row SPC clocks monotonic. Pinned apu.c maps guest timestamps to local SPC epoch via portGuestAnchor/portTargetAnchor and clamps to portLastTarget; raw guest-minus-local offset is not itself evidence of synchronization debt. In full observed frames original has about 1312-1313 two-opcode poll state changes (~656 byte advances), native 657-658 raw echo state changes; native echo still advances during stagnant frames. Original already has X=0AC4 and A=FE13 at first CPU f1073 observation; native first host f1073 out2=ED. Comparable throughput in observed segment suggests a difference established before trace start, not an observed sync timeout. Native raw echo is not proof of consumed value and original CPU vs host frame boundaries remain distinct. No speculative correction or gate credit.",
-    "result": "diagnostic_pass"
+    "source_sha": "059f8c5a6c48bea250898cdad9f59b14f1e78b4b",
+    "run_id": 47976212421,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47976212421",
+    "source_branch": "experiments/fidelity-switcher-upload-start-20261208",
+    "result": "diagnostic_pass",
+    "observed": "Exact push validate and script_linux success; artifact 16130840949 SHA256 9636f0f491c73cb3949ba9674c2f47f637d227b3cfa5a6d7891f01b63230753f matches Actions digest, receipt exact source and canonical USA ROM identity. Independently checked 68 raw 128KiB WRAM captures by exact tag/frame receipt and SHA256; all byte-identical to prior artifact 16126766530, independently hashed. Parsed contiguous 25001 original opcode observations, 27717 native port-2 read observations and 13919 mapped SPC sync observations. Every recorded raw port value equals the final observer-returned guest value; every sync succeeds and actual after clock equals max(target_anchor+guest-guest_anchor,last_target) exactly. Native dp83/dp6f is 6A/2B at host f1058 initial read; original already at 6B/2A at CPU f1058 initial poll. Original reaches block 86/0F during CPU f1066, native during host f1068. Earlier raw menu divergence exists by f903, with both WRAM identical at f1031; cause not proven. Trace begins mid-upload, and CPU/host frame boundaries are distinct. Observer-return corruption and mapped synchronization debt are unsupported in this observed window. No runtime repair, gate credit or merge."
   },
   "completed_run_ids": [
     45293798231,
@@ -55,13 +55,14 @@
     47940613439,
     47959374911,
     47967298483,
-    47967439179
+    47967439179,
+    47976212421
   ],
   "next": {
     "work_id": "FIDELITY-SWITCHER-ENTRY-CLOCK",
-    "action": "Determine whether upload starts at a different time or actual guest-consumed echo differs.",
-    "first_move": "Inspect exact push 47976212421 / 059f8c5a6c48bea250898cdad9f59b14f1e78b4b. Download artifact if complete, independently verify receipt and all 68 raw WRAM captures against 47967439179. Parse contiguous URSWUPLOADORIG/READ/SYNC rows, compute local mapped target max(target_anchor + guest - guest_anchor, last_target) only when valid and guest >= guest_anchor, check native returned vs raw echo, find first upload progress and compare original A/X and per-frame echo progression. Distinguish CPU vs host clocks and do not treat native CPU X snapshot as independently verified actual interpreter X. Repair observed build/coverage failure if needed. If first observed transfer is already underway, locate actual earlier origin rather than rerun accepted trace; after two substantive nonprogress attempts use fallback.",
-    "pass_condition": "Source-bound earlier progress plus actual guest-returned echo and mapped synchronization establish narrower causal predicate without instrumentation-induced raw-state change. Production correction must follow proven mismatch and pass strict timing/scoring/persistence and negative regressions."
+    "action": "Locate first differing upload block progress within stock launch and determine whether a source-backed repair is warranted.",
+    "first_move": "Inspect exact push 47983587770 / 99a9eb90df5971ef84edaf32c9f99b6086558ece. If complete, verify artifact digest, exact receipt, ROM identity, all 68 tag/frame raw captures against 47976212421; parse contiguous URSWUPLOADORIG/READ/SYNC sparse rows and find first corresponding upload block/frame transitions from f839 through f1058. Compare actual original A/X and native guest-consumed port values without assuming CPU/host frame equality or native snapshot X accuracy; sparse rows cannot prove all intermediate reads. Investigate only first new causal discrepancy or pivot after two substantive nonprogress attempts; do not repeat earlier accepted windows. Repair observed coverage/build failure if necessary.",
+    "pass_condition": "Earlier launch block trace establishes the first divergent progress boundary with source-grounded semantics and no raw state perturbation; any runtime fix must pass strict timing, score, persistence and negative regressions. Otherwise pivot according to fallback."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
@@ -92,10 +93,10 @@
   },
   "pending_experiment": {
     "kind": "hosted_experiment",
-    "source_sha": "059f8c5a6c48bea250898cdad9f59b14f1e78b4b",
-    "run_id": 47976212421,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47976212421",
-    "source_branch": "experiments/fidelity-switcher-upload-start-20261208",
-    "observed": "Fresh main a2eb8fe62436b79afa6da9fcf6bd63621e8094cb; carried prior qualified bounded stock entry witness sources, added earlier 1058-1083 original actual opcode A/X observations (before pinned PC increment), native final observer-returned port-2 vs raw value and actual guest/SPC mapping anchors; negative anchor and unchanged dispatch/return tests. Native CPU X is explicitly a snapshot, not independently established as actual interpreter X. Script includes bounded trace checks and same raw WRAM captures. Exact push located via repository actions/runs?per_page=100; validate job 147174091864 in progress, no qualification yet."
+    "source_sha": "99a9eb90df5971ef84edaf32c9f99b6086558ece",
+    "run_id": 47983587770,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47983587770",
+    "source_branch": "experiments/fidelity-switcher-upload-origin-20261208",
+    "observed": "Created atomic experiment commit from freshly verified main a2eb8fe62436b79afa6da9fcf6bd63621e8094cb with prior bounded witness and modified original/native observer plus negative tests for sparse frame/block predicate. Window 839-1058 instead of 1058-1083, logs first actual opcode poll A/X per PC/frame and dp83/dp6f change, native first read per frame/block and raw/returned mismatch, mapped sync per frame/block or failure. No production change; sparse read rows cannot establish all unobserved returns. Exact push matched via actions/runs?per_page=100; validate 147198486969 success, script_linux 147198615654 in progress, no qualified outcome yet."
   }
 }

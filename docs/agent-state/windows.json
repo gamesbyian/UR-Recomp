@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 25,
+  "revision": 26,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
@@ -75,11 +75,13 @@
   ],
   "next": {
     "work_id": "WINDOWS-QA05-P2-RECOVERY-SCOPE",
-    "source_sha": "750c577842ad98df79119d8d114f2d26de4fad33",
-    "source_branch": "main",
-    "action": "Add one bounded native negative-control regression to ensure replacement P2 cannot activate non-Resume rows after disconnect.",
-    "first_move": "Read tools/baldosa_native_pause_lifecycle.cpp and tools/qa05_native_p2_return_probe.py at merged main. Extend the existing actual SDL replacement P2 smoke with a single scope-negative case: P1 navigates to a non-Resume row, P2 Confirm must not activate it or advance guest WRAM, then P1 returns selection to Resume and P2 fresh Confirm must succeed. Use a changed-source Windows experiment, not a repeat of the five green modes. If a real fault is observed repair routing and qualify PR.",
-    "pass_condition": "Actual Win32 SDL input shows non-Resume selection remains unchanged and guest frozen across P2 Confirm press/release; P2 cannot activate Restart/Quit/Options, fresh P2 Confirm on Resume recovers gameplay with seat ownership and no guest leakage or APU timeout. Virtual only."
+    "source_sha": "ad7e5e58a6ffb0d0a51f22e2b2e3aa7fafd107e4",
+    "source_branch": "experiments/qa05-p2-recovery-scope-20261208",
+    "run_id": 48011573384,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48011573384",
+    "action": "Inspect exact-head native scope experiment; fix any proven routing or driver fault, or promote the verified regression to mandatory CI without the experiment workflow.",
+    "first_move": "Fetch run 48011573384 and its exact-head jobs/logs. The changed-source experiment tests actual SDL P1 navigation and replacement P2 South press/release on Restart, Options, Quit, then fresh P2 Resume at tick 72. Require the three ordered dispatch/blocked markers, frozen WRAM and original post-GO isolation evidence; if failed fix first demonstrated cause, if green create clean qualification PR adding scope mode to ordinary Windows CI.",
+    "pass_condition": "Exact-head native log passes QA05_REPLACEMENT_P2_SCOPE_PASS, three ordered source-bound negative dispatch pairs, 72 frozen ticks, then P2 Confirm ownership/release and fresh Start after GO with no APU timeout; independently qualify before merge. Virtual only."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

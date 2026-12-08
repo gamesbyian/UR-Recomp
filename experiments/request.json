@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Which source-equivalent Huffman decompression block transitions account for the independently measured 704024-master-clock native residual?",
+  "expected": "Bounded original pre-op and native generated block-entry PC/register clock journals; match adjacent register states and report same-scanline residual histograms; retain canonical 68 WRAM captures, full prior mutation witness, negative verifier tests and zero course credit.",
+  "owner": "fidelity",
+  "attempt": 5
 }

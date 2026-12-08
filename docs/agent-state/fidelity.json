@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 23,
+  "revision": 24,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "result": "diagnostic_pass",
-    "source_sha": "f3d8d984f3560b91a1547f6e6a6ef55738d10f64",
-    "run_id": 47940991357,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47940991357",
-    "source_branch": "experiments/fidelity-switcher-entry-clock-20261207",
-    "observed": "Exact push succeeded; independently downloaded artifact 16113224035, SHA256 1274e2f2efd9b0b9aaf36a1171b08d85f3fbd43f602f7bbd59a36362997ee097, source-bound execution receipt, canonical USA identity, 68 raw 128KiB WRAM captures with independent hashes, 68 unique successful dump receipts and 34 recomputed full-memory pair comparisons. Both stock launch origins f839; first sampled menu divergence f903 (21 vs 103), full WRAM reconverges f1031 and again f1069..1077. Original first changes at f1078 (62 bytes), native stays completely unchanged f1078 and f1079; native f1080 is byte-identical to original f1078. Active flag original f1079/native f1081. Two-frame shifted pairs original f1077..1087 vs native f1079..1089: 7 full matches, 4 pairs differ ONLY stack bytes 01ED..01F0. No archived race input involved. The two-frame delay is concentrated before first active initialization, not a constant offset across the stock launch; exact CPU/APU/beam cause unproven. PR #3389 exact head 1837b6dc067011a172c86626d23421925e068f7f unit 47940613222 and hygiene 47940613439 green, main compare ahead 2 behind 0, both source/test blobs identical to qualified experiment f8bb058ed5eb. Merged squash d62edbec093df949010fde8de45873a3dba40422. No strict course credit."
+    "source_sha": "4bc3731e25eb8fc08c26923106ebcce49f12f61e",
+    "run_id": 47959374911,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47959374911",
+    "source_branch": "experiments/fidelity-switcher-entry-trace-20261207",
+    "observed": "Exact push validate and script_linux passed. Downloaded artifact 16123332787 SHA256 e5d37708bb771e6ec1d3d94ee9fe9052e95c8d199bd31b8c5f439a48c9fc4f68 and previous 16113224035 SHA256 1274e2f2efd9b0b9aaf36a1171b08d85f3fbd43f602f7bbd59a36362997ee097; source-bound receipt and canonical USA ROM identity verified. All 68 raw WRAM images and reported hashes independently match prior byte-for-byte. Validated 356 contiguous original opcode mutations, 41 ordered native beam rows with monotonic master/beam clocks and complete frame/interrupt stage order, and parsed 2433 native precommit writer rows including both bank 00 and 01. Original CPU f1073..1077 heartbeats remain in $82:8301/$8304 upload poll; at CPU f1077 v54..66 the actual DEC $6F sequence is 14..0; exactly the same ordered 15 decrements occur at native host f1079 in Snd_UploadBlockList. Original then writes $00=02 at $83:CC0E and clears $57 at $82:D4EC; native does same AFTER completing upload f1079. Native beam resume stays at $82:8301/$8306/$82EF through host f1078, NMI wait $82:D4EE appears at end f1079, first delivered native NMI f1080. Original first NMI CPU f1077; CPU counter and host Vblank boundary are distinct and must not directly compare as absolute clocks. Same-host two-frame WRAM lag arises before NMI wait, during prolonged APU upload polling; specific reason SPC echo is late not yet proven. No runtime correction or course credit.",
+    "result": "diagnostic_pass"
   },
   "completed_run_ids": [
     45293798231,
@@ -52,13 +52,15 @@
     47929124375,
     47940991357,
     47940613222,
-    47940613439
+    47940613439,
+    47959374911,
+    47967298483
   ],
   "next": {
     "work_id": "FIDELITY-SWITCHER-ENTRY-CLOCK",
-    "action": "Isolate the two native stagnant WRAM frames after full same-host convergence, using the source-executed wait/interrupt path instead of more generic controller or menu tests.",
-    "first_move": "Inspect exact push run 47959374911 / 4bc3731e25eb8fc08c26923106ebcce49f12f61e. Download retained bounded source receipt and raw artifact; independently compare all 68 images against prior run 47940991357, validate original opcode and NMI sequence and native frame/interrupt/slice and precommit writer traces. Correlate f1073..1083 across separately labeled CPU/host clocks and identify whether native remains in APU echo poll or NMI wait. If missing coverage, correct only the proven recorder/clock transport issue; do not rerun a passed experiment. If exact run completed with no causal progress, increment attempts and pivot after two.",
-    "pass_condition": "Unchanged authentic stock launch, raw checkpoints independently match prior uninstrumented evidence, complete original opcode and native ordered beam/writer traces identify actual cause of the two stagnant frames, or explicitly isolate a narrower falsifiable wait predicate. No runtime repair without evidence and negative regressions; no strict credit."
+    "action": "Resolve why the native sound upload echo poll persists longer before NMI wait.",
+    "first_move": "Inspect exact push 47967439179 / 7d1a2f09f7c6f0711d90945107e3227b1fde9943. If complete, download raw artifact, verify receipt, 68 same-host WRAM hashes against 47959374911, independently parse original URSWORGPOLL and native URSWAPUSYNC ordered rows, compare raw echo and upload counters during stagnant frames; distinguish target/portClock synchronization deficit from genuinely late SPC echo despite successful sync. Keep CPU and host frame clocks separately labeled. If source anchors or coverage fail, repair only the observed failure; do not rerun accepted trace. If two substantive causal attempts fail, execute fallback.",
+    "pass_condition": "Source-bound actual upload poll evidence and guest-time SPC sync target versus actual portClock plus raw echo observations establish a narrower causal predicate, with no instrumentation-induced raw-state change; if necessary trace actual guest-returned port value before any runtime change. A production fix requires authentic source and negative regression, strict timing and scoring/persistence requalification."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
@@ -67,10 +69,10 @@
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "previous_failed_attempt": {
-    "run_id": 47786510790,
-    "head_sha": "0b02ad73f3d1304596b17badfef43e57aec78851",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47786510790",
-    "reason": "Exact script_linux logs report guest result pair passed, no sampled lap/clock divergence, first menu divergence +504 and +3 clear/results gap. Execution receipt in artifact 16043514431 confirms success but job failed because uncompressed retained evidence exceeded 64 MiB; workflow removed raw captures. No independently verified new phase evidence."
+    "run_id": 47967298483,
+    "head_sha": "aeebae9851534f766d3ff3b5c47ac1aa0b7f6c01",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47967298483",
+    "reason": "Strict request rejected Unicode apostrophe in question: ValueError question must be 12-500 printable ASCII characters. No gameplay executed. Corrected punctuation and incremented attempt; not a substantive causal failure."
   },
   "last_delivered": {
     "type": "merged_test_regression",
@@ -89,10 +91,10 @@
   },
   "pending_experiment": {
     "kind": "hosted_experiment",
-    "source_sha": "4bc3731e25eb8fc08c26923106ebcce49f12f61e",
-    "run_id": 47959374911,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47959374911",
-    "source_branch": "experiments/fidelity-switcher-entry-trace-20261207",
-    "observed": "Fresh main d62edbec093df949010fde8de45873a3dba40422. Exact push found via repo Actions list. Validation job 147117465062 passed, script_linux job 147117630182 in progress. Reused stock launch/raw checkpoints and RF058 opcode mutation hook plus actual RF044 original NMI entry, adapted native beam observer using pinned RF047 boundary patterns without stack-helper dependency, native precommit WRAM write journal 0000..0083 with frame gate, sequence/completeness checks and negative pinned-anchor tests. No runtime correction, tests/gameplay not yet confirmed. Independently inspected RF058 and RF047 historical reports and original USA disassembly: 82:82B5 STX $83 and 82:8318 DEC $6F belong to actual APU upload loop with repeated $2142 echo polls; 82:D4EC STZ $57 is a separate NMI wait. These remain candidates, not a demonstrated Switcher cause. Native writer journal is precommit and resume PC is a modeled boundary, not exact physical writer PC; no claim of instruction parity."
+    "source_sha": "7d1a2f09f7c6f0711d90945107e3227b1fde9943",
+    "run_id": 47967439179,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47967439179",
+    "source_branch": "experiments/fidelity-switcher-apu-echo-20261208",
+    "observed": "Fresh main d62edbec093df949010fde8de45873a3dba40422; added bounded original executed $82:8301/$8304 poll opcode state/count observer and native existing apu_runToGuestCycle target, before/after SPC portClock, sync status, raw outPorts[2], WRAM counters. Exact anchor / duplicate / no-extra-access unit tests. Same stock route and trace; patch only on disposable pinned original/native source. Source inspection shows pinned runtime guest-time synchronization after frame start; synthetic pre-frame touch estimate not established as relevant. Raw SPC out2 sampled after sync is not proof of guest-consumed value. Initial request ASCII rejected; corrected exact push run located via repo Actions list, validation job 147144669792 in progress at last check; tests and gameplay not yet confirmed."
   }
 }

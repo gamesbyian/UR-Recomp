@@ -10,19 +10,18 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 40,
+  "revision": 41,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
-    "kind": "qa05_dual_seat_notice_repair_merged",
-    "result": "runtime_fix",
-    "source_sha": "a4ed66e8fbc601f2e8e73adb09bdc7c56d00cdb4",
-    "source_branch": "qa05/dual-seat-notice-repair-20261208",
-    "run_id": 48142865604,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48142865604",
-    "pr_number": 3396,
-    "merge_sha": "d0174780f81388780e060fafb81c244b9b40d632",
-    "observed": "All four applicable exact-head PR workflows succeeded. Windows job 147748948763 checkout cd70659145d1bd2f827057fd9e26f21fe73269ba merged a4ed66e8fbc601f2e8e73adb09bdc7c56d00cdb4 into 086665e94cccfa377f04d08a6f2c1b288384d227. Lifecycle guard and all nine mandatory native modes succeeded. QA05_DUAL_SEAT_RETURN_PASS distinct_ids=4 pauses=1 priority=1 virtual=1 physical=0; four ordered frozen notice snapshots at ticks 6/12/18/30; replacement P2 Resume pass. No unresolved reviews; SHA-guarded squash merge succeeded. No physical gate credit."
+    "kind": "qa05_reverse_seat_return_native_pass",
+    "result": "diagnostic_pass",
+    "source_sha": "b04e829d9c062b67d3ce4d0006ab384add416d88",
+    "source_branch": "experiments/qa05-reverse-seat-return-20261208",
+    "run_id": 48165411602,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48165411602",
+    "pr_number": 3397,
+    "observed": "Native job 147828845331 checked out exact push b04e829d9c062b67d3ce4d0006ab384add416d88 and passed QA05_REVERSE_SEAT_RETURN_PASS distinct_ids=4 pauses=1 p2_blocked=1 p1_resumed=1 virtual=1 physical=0. Ordered notices at 6/12/18/30 ticks, permission=0, four Confirm edges, fresh post-GO P2 Start reached guest, 184 resumed frames. PR 3397 contains identical two fixture blobs and mandatory tenth mode plus retained log in existing Windows workflow, no experiment workflow. No new runtime fault or gate credit."
   },
   "completed_run_ids": [
     46126245094,
@@ -98,17 +97,19 @@
     48142865604,
     48142865636,
     48142865726,
-    48142865834
+    48142865834,
+    48165411602
   ],
   "next": {
-    "work_id": "WINDOWS-QA05-REVERSE-SEAT-RETURN",
-    "source_sha": "b04e829d9c062b67d3ce4d0006ab384add416d88",
-    "source_branch": "experiments/qa05-reverse-seat-return-20261208",
-    "run_id": 48165411602,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48165411602",
-    "action": "Verify the changed-source native P1-first dual-seat recovery experiment, repair first proven fault or integrate the tenth mandatory controller regression.",
-    "first_move": "Inspect exact push run 48165411602 and native job 147828845331, including actual game log and source checkout; if complete and successful, integrate only the two fixture files and mandatory workflow step on latest main, excluding the experiment workflow, then independently qualify PR. If failed, fix first causal fault before another attempt.",
-    "pass_condition": "Four distinct identities; exactly one seat=1 controller-disconnect pause; four ordered frozen notice observations; P2 Confirm press/release rejected while permission stays false; P1 Confirm resumes, isolated held Start then fresh post-GO P2 input reaches guest; all existing nine modes preserved."
+    "work_id": "WINDOWS-QA05-REVERSE-SEAT-QUALIFY",
+    "source_sha": "cf5dbac10b967be16001d3b6c9e5e93a41fd935e",
+    "source_branch": "qa05/reverse-seat-return-20261208",
+    "pr_number": 3397,
+    "run_id": 48176790285,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48176790285",
+    "action": "Independently qualify and merge PR 3397, the tenth native controller regression.",
+    "first_move": "Fetch exact-head PR workflow runs for cf5dbac10b967be16001d3b6c9e5e93a41fd935e and inspect Windows native job logs, all applicable checks and review threads. Repair first proven failure or SHA-guarded squash merge if qualified; do not rerun the successful experiment.",
+    "pass_condition": "All applicable exact-head workflows succeed, lifecycle guard and all ten native modes pass including QA05_REVERSE_SEAT_RETURN_PASS, no unresolved reviews, qualified PR merged; retain virtual-only evidence and zero physical gate credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

@@ -138,7 +138,22 @@ class BaldosaHostLifecyclePauseTests(unittest.TestCase):
         self.assertLess(smoke_tick.index("if (g_lps_stage != 3) return;"),
                         smoke_tick.index("++g_lps_ticks;"))
         tick = body(source, 'extern "C" void ur_baldosa_product_host_tick(void) {', "\n}\n")
-        self.assertTrue(tick.split("\n", 2)[1].strip() == "lifecycle_pause_smoke_tick();")
+        # Production lifecycle observations must refresh before the smoke
+        # samples notices, even when no guest frame completes. The only
+        # permitted pre-smoke work is the session-guarded policy call.
+        prefix = tick.split("    lifecycle_pause_smoke_tick();", 1)[0]
+        self.assertEqual(
+            [line.strip() for line in prefix.splitlines()[1:]
+             if line.strip() and not line.lstrip().startswith("//")],
+            [
+                "if (g_modern_session && ur_modern_session_is_paused(g_modern_session))",
+                "apply_host_lifecycle_pause();",
+            ],
+        )
+        self.assertEqual(tick.count("apply_host_lifecycle_pause();"), 1)
+        self.assertEqual(tick.count("lifecycle_pause_smoke_tick();"), 1)
+        self.assertLess(tick.index("lifecycle_pause_smoke_tick();"),
+                        tick.index("if (!smoke_enabled()"))
 
     def test_runner_accepts_only_the_matching_pause(self):
         for mode in ("disconnect", "focus"):

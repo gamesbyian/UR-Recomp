@@ -411,6 +411,8 @@ SDL_Joystick* g_lps_other;
 unsigned g_lps_repress_at;
 unsigned g_lps_resume_wait;
 bool g_lps_fresh_start_seen;
+SDL_JoystickID g_lps_initial_departed_id;
+unsigned g_lps_repeat_cycle;
 SDL_Joystick* lifecycle_attach_pad(SDL_JoystickID& id, unsigned product,
                                   const char* name) {
     SDL_VirtualJoystickDesc desc;
@@ -436,6 +438,11 @@ int lifecycle_smoke_mode() {
                    : std::strcmp(v, "return-p2-pad") == 0 ? 5 : 0;
     }
     return g_lps_mode;
+}
+
+bool lifecycle_repeat_smoke() {
+    const char* v = std::getenv("UR_QA05_RETURN_REPEAT");
+    return g_lps_mode == 5 && v && std::strcmp(v, "1") == 0;
 }
 
 void lifecycle_smoke_finish(const char* result, const char* detail) {
@@ -491,13 +498,41 @@ void lifecycle_pause_smoke_frame(std::uint32_t guest_word) {
                     g_pause_p2_confirm_source != g_lps_pad_id))
                     return lifecycle_smoke_finish("fail", "return_confirm_wrong_owner");
                 std::fprintf(stderr, "UR_QA05_RETURN_CONFIRM_OWNED frame=1\n");
+                if (lifecycle_repeat_smoke() && g_lps_repeat_cycle == 0) {
+                    if (g_lps_ticks != 40 || (guest_word & 0x8008u) ||
+                        g_lifecycle_pauses_applied != g_lps_pauses_before + 1 ||
+                        std::memcmp(g_ram, g_lps_frozen, sizeof(g_lps_frozen)) == 0)
+                        return lifecycle_smoke_finish("fail", "repeat_first_resume_not_genuine");
+                    // Detach while South and Start are still physically held.
+                    // Do not clear the product latch or synthesize a release.
+                    g_lps_initial_departed_id = g_lps_departed_id;
+                    g_lps_departed_id = g_lps_pad_id;
+                    std::fprintf(stderr, "UR_QA05_RETURN_REPEAT_DETACH p2=%u frozen_ticks=%u confirm_held=1\n",
+                                 static_cast<unsigned>(g_lps_pad_id), g_lps_ticks);
+                    std::fprintf(stderr, "UR_QA05_RETURN_DEPART p1=%lld p2=%lld\n",
+                                 snesrecomp_desktop_product_seat_source(0),
+                                 snesrecomp_desktop_product_seat_source(1));
+                    std::fflush(stderr);
+                    SDL_CloseJoystick(g_lps_pad);
+                    g_lps_pad = nullptr;
+                    if (!SDL_DetachVirtualJoystick(g_lps_pad_id))
+                        return lifecycle_smoke_finish("fail", "repeat_detach_failed");
+                    g_lps_pad_id = 0;
+                    g_lps_repeat_cycle = 1;
+                    g_lps_pauses_before = g_lifecycle_pauses_applied;
+                    g_lps_trigger_frame = g_lps_race_frames;
+                    g_lps_ticks = g_lps_after_resume = g_lps_resume_wait = 0;
+                    g_lps_stage = 2;
+                    return;
+                }
             }
             if (elapsed == 4 &&
                 !SDL_SetJoystickVirtualButton(g_lps_mode == 5 ? g_lps_pad : g_lps_other,
                                               SDL_GAMEPAD_BUTTON_SOUTH, false))
                 return lifecycle_smoke_finish("fail", "return_confirm_release_failed");
             if (elapsed == 8) {
-                if (g_pause_navigation_pad[2] || g_pause_p2_confirm_held)
+                if (g_pause_navigation_pad[2] || g_pause_p2_confirm_held ||
+                    (lifecycle_repeat_smoke() && g_pause_p2_confirm_source != -1))
                     return lifecycle_smoke_finish("fail", "return_confirm_release_not_consumed");
                 std::fprintf(stderr, "UR_QA05_RETURN_CONFIRM_RELEASED frame=8\n");
             }
@@ -716,8 +751,10 @@ void lifecycle_pause_smoke_tick() {
             if (snesrecomp_desktop_product_seat_source(0) != g_lps_other_id ||
                 snesrecomp_desktop_product_seat_source(1) != -1)
                 return lifecycle_smoke_finish("fail", "return_departure_not_observed");
-            g_lps_pad = lifecycle_attach_pad(g_lps_pad_id, 0x5503, "UR return replacement");
-            if (!g_lps_pad || g_lps_pad_id == g_lps_departed_id)
+            g_lps_pad = lifecycle_attach_pad(g_lps_pad_id, g_lps_repeat_cycle ? 0x5504 : 0x5503,
+                                               g_lps_repeat_cycle ? "UR return replacement C" : "UR return replacement");
+            if (!g_lps_pad || g_lps_pad_id == g_lps_departed_id ||
+                (g_lps_repeat_cycle && g_lps_pad_id == g_lps_initial_departed_id))
                 return lifecycle_smoke_finish("fail", "return_replacement_unavailable");
         }
         if (g_lps_ticks == 30) {
@@ -740,7 +777,8 @@ void lifecycle_pause_smoke_tick() {
             if (g_lps_mode >= 4) {
                 if (!g_pause_panel_logged ||
                     g_native_pause_menu.selected != UR_MODERN_PAUSE_RESUME ||
-                    g_pause_navigation_pad[2] || g_pause_p2_confirm_held)
+                    g_pause_navigation_pad[2] || (g_pause_p2_confirm_held &&
+                        (!g_lps_repeat_cycle || g_pause_p2_confirm_source != g_lps_departed_id)))
                     return lifecycle_smoke_finish("fail", "return_resume_row_not_ready");
                 if (!SDL_SetJoystickVirtualButton(g_lps_mode == 5 ? g_lps_pad : g_lps_other,
                                                   SDL_GAMEPAD_BUTTON_SOUTH, true))

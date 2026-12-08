@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 from qa01_switcher_entry_trace_patch import once
 
-ORIG = "\t\t\t(*Opcodes[Op].S9xOpcode)();"
+ORIG = "\t\t\tRegisters.PCw++;\n\t\t\t(*Opcodes[Op].S9xOpcode)();"
 PRE = r"""
             const unsigned ur_upload_frame = (unsigned)ICPU.Frame;
             const unsigned ur_upload_pc = (unsigned)Registers.PCw;

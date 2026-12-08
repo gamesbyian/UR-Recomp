@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does the independently proven pointer and internal-cycle repair change Zoo first-divergence and terminal timing with the original control unchanged?",
+  "expected": "Compare distinct baseline and pointer-only repaired native executables with exact same source, input and original WRAM; retain raw Zoo entry, DP window and result samples. No acceptance credit.",
+  "owner": "fidelity",
+  "attempt": 15
 }

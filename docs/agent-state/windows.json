@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 35,
+  "revision": 36,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
@@ -93,11 +93,13 @@
   ],
   "next": {
     "work_id": "WINDOWS-QA05-DUAL-SEAT-RETURN",
-    "source_sha": "086665e94cccfa377f04d08a6f2c1b288384d227",
-    "source_branch": "main",
-    "action": "Exercise a second seat departure while a genuine P2 recovery pause is already active, with both controllers subsequently replaced. This covers a new lifecycle edge rather than re-running the single-seat permission expiry experiment.",
-    "first_move": "Read current main tools/baldosa_native_pause_lifecycle.cpp, tools/qa05_native_p2_return_probe.py and native/product/controller_hotplug_policy.hpp; add one opt-in native SDL probe mode on a fresh main-based experiment branch and bounded Windows workflow. During the existing P2 disconnect frozen pause, detach P1 before either replacement; attach distinct replacements in P1 then P2 seat order, assert the documented disconnected-over-reconnected notice priority while either seat is still vacant, and use the actual P2 Confirm edge to Resume after both seats are occupied. Capture exact seat IDs, notice state, guest WRAM and actual SDL dispatch. Discover the exact push SHA via repository Actions runs, and repair first proven product or driver fault only.",
-    "pass_condition": "One native Windows run demonstrates one initial lifecycle pause, no extra pause or guest frame while the second seat leaves, correct disconnected-over-reconnected notice priority, two distinct replacement IDs in expected seats, fresh P2 Resume with both seats occupied, no guest Confirm/Start leakage and advancing guest frames. No physical credit. Integrate only after independent exact-head qualification."
+    "source_sha": "bdc981d233efc20ce5b827dd392891113cafefca",
+    "source_branch": "experiments/qa05-dual-seat-return-20261208",
+    "run_id": 48120041041,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48120041041",
+    "action": "Verify exact-head Windows product repair and dual-seat SDL regression; the paused guest previously stopped all lifecycle observations because apply_host_lifecycle_pause was called exclusively after a completed guest frame. The experiment now observes lifecycle on acknowledged paused host ticks and asserts four ordered notice/seat snapshots, one initial pause, no guest step, and P2 recovery with existing input-isolation checks.",
+    "first_move": "Inspect run 48120041041 jobs and native test log at exact push SHA bdc981d233efc20ce5b827dd392891113cafefca; discover any newer exact-head push run first. If failed, repair the first demonstrated source or driver defect; if passed, open a main-based PR containing the runtime fix and probe with ninth mandatory regression in existing Windows workflow, no experiment-only workflow, and independently qualify before merge.",
+    "pass_condition": "Native Windows log demonstrates four distinct SDL IDs, ordered disconnected/reconnected notice priority, one pause, full WRAM freeze and no completed frames during pause, real P2 Resume and post-GO fresh Start, no leakage; independently qualify exact-head PR before merge. No physical acceptance credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

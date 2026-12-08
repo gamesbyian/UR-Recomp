@@ -13,6 +13,9 @@ config = out / "config.ini"
 config.write_text("[Sound]\nEnableAudio = 0\n", encoding="ascii")
 mode = os.environ.get("UR_QA05_RETURN_MODE", "return")
 assert mode in ("return", "return-pad", "return-p2-pad"), mode
+scope = os.environ.get("UR_QA05_RETURN_SCOPE") == "1"
+assert not scope or mode == "return-p2-pad", mode
+ticks = 72 if scope else 40
 env = dict(os.environ, SNESRECOMP_USER_DATA_DIR=str(user),
     SDL_VIDEODRIVER="windows", SDL_AUDIODRIVER="dummy",
     SNESRECOMP_UR_BACKGROUND_PAD_INPUT="1",
@@ -34,7 +37,7 @@ assert len(departed) == len(seated) == 1, (departed, seated)
 assert departed[0][0] == seated[0][0] and departed[0][1] != seated[0][1]
 assert seated[0][0] != seated[0][1]
 assert re.search(r"UR_BALDOSA_LIFECYCLE_PAUSE reason=\S+ seat=2 applied=1", data)
-assert re.search(rf"UR_BALDOSA_LIFECYCLE_PAUSE_SMOKE mode={mode} result=pass detail=return_seated_frozen_resumed_go_fresh_start race_frames=\d+ paused_ticks=40 frames_after_resume=\d+", data)
+assert re.search(rf"UR_BALDOSA_LIFECYCLE_PAUSE_SMOKE mode={mode} result=pass detail=return_seated_frozen_resumed_go_fresh_start race_frames=\d+ paused_ticks={ticks} frames_after_resume=\d+", data)
 phase = None
 observed = {k: [] for k in ("held", "release", "repress", "cleanup")}
 samples = []
@@ -79,6 +82,19 @@ if mode in ("return-pad", "return-p2-pad"):
     assert all(data.count(marker) == 1 for marker in markers), markers
     if mode == "return-p2-pad":
         assert f"UR_QA05_RETURN_CONFIRM_DISPATCH seat=2 pressed=0 p1={p1} p2={p2} paused=0" in data
+        if scope:
+            # Require actual dispatched edges, in order, on every non-Resume
+            # row, with a separate native assertion after each release.
+            pattern = r"UR_QA05_RETURN_SCOPE_(?:DISPATCH|BLOCKED) [^\n]+"
+            actual = re.findall(pattern, data)
+            expected = []
+            for row in (1, 6, 5):
+                for pressed in (1, 0):
+                    expected.append(f"UR_QA05_RETURN_SCOPE_DISPATCH selected={row} pressed={pressed} p2={p2} paused=1")
+                expected.append(f"UR_QA05_RETURN_SCOPE_BLOCKED selected={row} press_release=1 frozen=1")
+            assert actual == expected, (actual, expected)
+            assert data.index(actual[-1]) < positions[0]
+            print("QA05_REPLACEMENT_P2_SCOPE_PASS restart=blocked options=blocked quit=blocked virtual=1 physical=0")
         print("QA05_REPLACEMENT_P2_RESUME_PASS virtual=1 physical=0")
     else:
         print("QA05_P2_CONTROLLER_ONLY_RESUME_PASS virtual=1 physical=0")

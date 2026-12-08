@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 33,
+  "revision": 34,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "source_sha": "bf6ebdf3d85a765fdaad4292cb5d6371815a9a04",
-    "run_id": 48045402609,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48045402609",
-    "source_branch": "experiments/fidelity-switcher-pointer-ledger-20261208",
-    "result": "runtime_fix",
-    "observed": "Exact push success via repository runs API. Artifact 16161790787 independently SHA256 verified 4e968ecf3bc332c4e086a5593e8ba71d1069b47583752a7e2c646b91467e7b50, source receipt, canonical USA ROM identity, seven pointer/five internal-budget marker, 16 unit tests pass. Recomputed all 68 raw capture hashes and decoded menu/track/race fields in each of candidate and both baseline archives 16151149624 and 16157151413. All 34 original captures unchanged; 17/34 native captures unchanged vs unpatched baseline. All 3032 native targeted mutation address/width/value keys unchanged across all three. Independently parsed raw logs, matched 3011 changed values and recomputed all 90 residual samples in each; independently reconstructed all 3257 candidate and pointer-only and 3254 unpatched same-line interval histogram pairs. BA26->BA35 and BA35->BA7A modal residuals now 0, compared to +30/+6 baseline and -18/-18 pointer-only. Mutation 3009 residual +58904 vs +704024 baseline and -804436 pointer-only (91.63% reduction vs baseline). First active sample now exactly 1079 both (previous 1079/1081 then 1079/1077). Remaining 58904 nominal clocks and later 103972 residual are not full parity; no course credit or production merge. Candidate source verifies seven and five exact sites; confirmed raw generated source blob a145566cbad27063f67fa6ec5008c497c0f4a97e at pinned Baldosa commit."
+    "source_sha": "618cbdd47f8baa31654754f08dcaed0028d1c95c",
+    "run_id": 48055572450,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48055572450",
+    "source_branch": "experiments/fidelity-switcher-repaired-full-event-20261208",
+    "result": "causal_difference",
+    "observed": "Exact push success, 45 unit tests passed, producer exited 1 (strict event qualification failed). Artifact 16165871667 SHA256 0236faca1d14c03f4199f775fb71de0f1fb63d2c22d07369163ca2ce7d45d471 independently verified with exact source receipt, canonical ROM identity, binary hash manifest, matching producer input/script and both guest log hashes. All 576 decoded controller rows match at absolute host frames. Independently checked 18 score WRAM/SRAM pairs, 18 boundary WRAM captures, four cold reload pairs and raw host disk/seed/reload. Baseline exact source artifact 16109847207 SHA256 8400491ae85525c764f0e78d45863e7d7135e7d5eced518350f4bc09b42d950c verified. Source movie/window/seed identity and original report samples unchanged; 31/31 original and 23/31 native shared raw captures byte-identical to baseline. Entry reference/native 1079/1079 versus baseline 1079/1081, result 5783/5781 versus baseline 5783/5783. Relative duration remains 4704/4702 and first named mismatch remains +4664 menu/track 0/3 versus 132/0; +4663 raw state already differs in c6 and stack, +4697/+4698 menu 132/22 and track 0/3, +4701 native already outside race. All four distinct cold guest reloads correct; rendered score 1:08.81, earned ranks 6881/0,60000/16,60000/16 with independently recomputed checksum 3457. Actual clean exit host disk SHA256 5eca6931cca08e235bafd3ee57ae1303248120cd89220f862849fdc8e2eaaa61 distinct from source seed, cold guest SRAM 7c7748c812b19ee4bf6556f951700e6ede519606fd8f2eb3cbde52d663a9b585 same ranks/checksum, cold raw WRAM track 3 active, clean cold log at 1075. Thus launch timing and terminal relative timing are distinct; host disk persistence proven, full timing not. No runtime merge or course credit."
   },
   "completed_run_ids": [
     45293798231,
@@ -63,13 +63,15 @@
     48016421134,
     48025715135,
     48035761423,
-    48045402609
+    48045402609,
+    48055572450,
+    48065516459
   ],
   "next": {
-    "work_id": "FIDELITY-SWITCHER-REPAIRED-FULL-EVENT",
-    "action": "Qualify the pinned repair against actual original/native complete event, earned score, and real host persistence.",
-    "first_move": "Inspect exact push run 48055572450 / 618cbdd47f8baa31654754f08dcaed0028d1c95c. Independently verify artifact hash, source receipt, original/native producer and exact controller hashes, raw result/WRAM/SRAM and host disk/cold reload. Compare calibrated entry and result relative/absolute clocks, first sample disagreement, source/rendered score and all persistence ranks against the pre-repair source. If proven, integrate a properly pinned runtime correction and strict regression from fresh main with exact-head checks; if not, retain causal difference and repair the actual first mismatch or pivot per fallback.",
-    "pass_condition": "Genuine original source and native complete race with exact input, source-bound unmasked timing/state and score qualification, actual clean host disk persistence and independent cold reload; repair must be integrated and independently accepted under authoritative QA before changing 0/45."
+    "work_id": "FIDELITY-SWITCHER-TERMINAL-MUTATIONS",
+    "action": "Identify the actual first terminal-phase scheduling or instruction-state mismatch after the independently repaired matching entry clock.",
+    "first_move": "Inspect exact push run 48065949178 / d77d1b1570841231ddd318ecaa642b721cf393b2; verify artifact and source receipt, actual original opcode mutation and native target-overlapping writer sequence in frames 5695-5790, and raw WRAM/controller preservation versus repaired full event. Compare first 9f/c6/c8/ce/313 value transitions and writer/source identity before +4664, then around +4697/+4701; repair only source-proven defect or pivot per fallback. Independently merge host-save PR 3394 only after all exact-head qualification runs pass.",
+    "pass_condition": "Source-confirmed mutation ordering and phase difference explains the unchanged two-frame relative terminal gap; a source-derived repair must qualify original/native complete race, result timing, raw guest state and real host persistence without rebasing or masking, with authoritative QA acceptance before changing 0/45."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
@@ -78,10 +80,10 @@
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "previous_failed_attempt": {
-    "run_id": 47999316391,
-    "head_sha": "fc73c179c75d03b6f9834681b37656ded207a768",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47999316391",
-    "reason": "Real gameplay completed and retained all 68 captures; postprocessing rejected exactly-full broad writer journal. Genuine recorder scope defect, repaired by targeted byte-overlap filtering before capacity rather than relaxing assertion."
+    "run_id": 48065516459,
+    "head_sha": "a95da77a70808be4e12a41ee4a068d2ea9068ae8",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48065516459",
+    "reason": "Validate job 147474409667 rejected non-ASCII en dash in request.expected; gameplay not started. Corrected to ASCII and incremented attempt, exact new push validated."
   },
   "last_delivered": {
     "type": "merged_test_regression",
@@ -106,10 +108,25 @@
   },
   "pending_experiment": {
     "kind": "hosted_experiment",
-    "source_sha": "618cbdd47f8baa31654754f08dcaed0028d1c95c",
-    "run_id": 48055572450,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48055572450",
-    "source_branch": "experiments/fidelity-switcher-repaired-full-event-20261208",
-    "observed": "Atomic commit from fresh main 11c9892170bc59c291f638bde1317e4a5b9553fa. Exact generated blob guard plus negative unit test, same seven pointer and five source-ledger repairs in a clean native build without diagnostic clock observers. Full original 2014 Switcher source-authentic replay, normal symmetric route (not obsolete penultimate offset probe), source followthrough, existing score/cold guest regression and new actual native post-exit host file capture/reload witness. Producer 0/1 outcomes retained without awarding credit. Exact push run found, validate in progress; no result yet."
+    "source_sha": "d77d1b1570841231ddd318ecaa642b721cf393b2",
+    "run_id": 48065949178,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48065949178",
+    "source_branch": "experiments/fidelity-switcher-terminal-mutations-20261208",
+    "observed": "Fresh main 11c9892170bc59c291f638bde1317e4a5b9553fa; same pinned launch repair, original opcode-before/after observer and native byte-overlap writer journal for 9f,c6,c8,ce,313 across host/CPU frames 5695-5790, explicit target and coverage checks, exact marker and negative tests. Strict comparator unchanged. Initial source a95da77a70808be4e12a41ee4a068d2ea9068ae8 rejected ASCII request; corrected exact push validate completed success, script_linux executing. No terminal trace results yet."
+  },
+  "last_launch_repair": {
+    "kind": "hosted_experiment",
+    "source_sha": "bf6ebdf3d85a765fdaad4292cb5d6371815a9a04",
+    "run_id": 48045402609,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48045402609",
+    "source_branch": "experiments/fidelity-switcher-pointer-ledger-20261208",
+    "result": "runtime_fix",
+    "observed": "Exact push success via repository runs API. Artifact 16161790787 independently SHA256 verified 4e968ecf3bc332c4e086a5593e8ba71d1069b47583752a7e2c646b91467e7b50, source receipt, canonical USA ROM identity, seven pointer/five internal-budget marker, 16 unit tests pass. Recomputed all 68 raw capture hashes and decoded menu/track/race fields in each of candidate and both baseline archives 16151149624 and 16157151413. All 34 original captures unchanged; 17/34 native captures unchanged vs unpatched baseline. All 3032 native targeted mutation address/width/value keys unchanged across all three. Independently parsed raw logs, matched 3011 changed values and recomputed all 90 residual samples in each; independently reconstructed all 3257 candidate and pointer-only and 3254 unpatched same-line interval histogram pairs. BA26->BA35 and BA35->BA7A modal residuals now 0, compared to +30/+6 baseline and -18/-18 pointer-only. Mutation 3009 residual +58904 vs +704024 baseline and -804436 pointer-only (91.63% reduction vs baseline). First active sample now exactly 1079 both (previous 1079/1081 then 1079/1077). Remaining 58904 nominal clocks and later 103972 residual are not full parity; no course credit or production merge. Candidate source verifies seven and five exact sites; confirmed raw generated source blob a145566cbad27063f67fa6ec5008c497c0f4a97e at pinned Baldosa commit."
+  },
+  "pending_integration": {
+    "pr_number": 3394,
+    "head_sha": "1006abe04c454229452346135422cde0230f4979",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3394",
+    "observed": "Fresh main, verified host persistence source-identical capture/witness, six synthetic negative controls, no experiment request or runtime candidate. Exact head hygiene 48065852773 passed; unit 48065852708, Dragster 48065852755 and Bowl 48065852649 still in progress. Merge only after all four green and exact head verification."
   }
 }

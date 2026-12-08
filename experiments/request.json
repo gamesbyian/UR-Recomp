@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Can dense unique register windows distinguish executed resource block timing from skipped native entry observations?",
+  "expected": "Retain dense original and native logs, same-line original intervals and unique consecutive register triples, no assumed ordinal alignment. Preserve raw WRAM and strict result evidence even if the comparison rejects. No acceptance credit.",
+  "owner": "fidelity",
+  "attempt": 14
 }

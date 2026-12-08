@@ -10,17 +10,19 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 31,
+  "revision": 32,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
-    "kind": "repeated_p2_native_and_driver_pass",
+    "kind": "repeated_p2_mandatory_regression_merged",
     "result": "diagnostic_pass",
-    "source_sha": "529a388fb580f7000f479b48a6749815de0a76d5",
-    "run_id": 48050956329,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48050956329",
-    "source_branch": "experiments/qa05-repeated-p2-return-20261208",
-    "observed": "Exact push job 147424224891 succeeded, checkout SHA verified in log; QA05_REPEATED_P2_RETURN_PASS cycles=2 distinct_p2=3 virtual=1 physical=0. P1=3, P2=4→5→6, first departure with Confirm held and 40 frozen ticks, two applied pauses, second Confirm release frame 8, independent per-cycle sample sequences 1..2 and 1..26, no guest leakage, fresh post-GO Start and 182 resumed gameplay frames. Opened PR #3393 from current main with exact tested C++ and Python blobs plus seventh mandatory regression and retained log in existing native workflow; no extra build or product policy change."
+    "source_sha": "ba3db3ce3178bb09a6aad866b72003b47678662e",
+    "run_id": 48059749692,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48059749692",
+    "source_branch": "qa05/repeated-p2-return-regression-20261208",
+    "observed": "Independent PR native Windows job 147454448702 checked out synthetic merge e26b54ec32405bd01945d2e768e894ebca2ed6d6 (exact PR head ba3db3ce3178bb09a6aad866b72003b47678662e into main 11c9892170bc59c291f638bde1317e4a5b9553fa). All seven native QA05 regression steps passed; log QA05_REPEATED_P2_RETURN_PASS cycles=2 distinct_p2=3 virtual=1 physical=0. All four applicable exact-head workflows succeeded. PR #3393 SHA-guarded squash merged into main 009b1565b3358ffa66002f943bb50e86726ed4d7. Regression only, no physical or release credit.",
+    "merged_main_sha": "009b1565b3358ffa66002f943bb50e86726ed4d7",
+    "pr_number": 3393
   },
   "completed_run_ids": [
     46126245094,
@@ -78,31 +80,24 @@
     48020168073,
     48020168159,
     48039984310,
-    48050956329
+    48050956329,
+    48059749692,
+    48059749685,
+    48059749741,
+    48059749792
   ],
   "next": {
-    "work_id": "WINDOWS-QA05-REPEATED-P2-QUALIFY",
-    "source_sha": "ba3db3ce3178bb09a6aad866b72003b47678662e",
-    "source_branch": "qa05/repeated-p2-return-regression-20261208",
-    "pr_number": 3393,
-    "run_id": 48059749692,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48059749692",
-    "action": "Qualify seventh mandatory native controller regression and merge only after independent exact-head checks pass.",
-    "first_move": "Fetch exact-head pull_request workflows for PR #3393 SHA ba3db3ce3178bb09a6aad866b72003b47678662e; inspect native Windows job log and seven mandatory QA05 steps including repeated P2 mode. Check all applicable workflows, PR head and mergeability; merge with SHA guard only if qualified. Repair first proven failure rather than rerun unchanged. If still running, inspect current results without dispatching redundant build.",
-    "pass_condition": "Independent native Windows job passes all seven QA05 regressions including QA05_REPEATED_P2_RETURN_PASS cycles=2 distinct_p2=3 virtual=1 physical=0, all applicable checks successful and exact head merged; no physical or release credit."
+    "work_id": "WINDOWS-QA05-RECOVERY-PERMISSION-RESET",
+    "source_sha": "009b1565b3358ffa66002f943bb50e86726ed4d7",
+    "source_branch": "main",
+    "action": "Prove that the recovered P2 cannot independently resume a subsequent ordinary P1 pause, and P1 retains exclusive Resume ownership outside the P2 disconnect recovery context.",
+    "first_move": "Branch from current main; extend tools/baldosa_native_pause_lifecycle.cpp and tools/qa05_native_p2_return_probe.py with one opt-in native SDL mode after a genuine P2 replacement Resume and Confirm release. Open a new pause via actual P1 Start, check Resume row is presented and P2 recovery permission cleared, press/release P2 South through SDL while P1 is idle, assert guest WRAM remains frozen and no Resume occurs, then use fresh P1 South to Resume and verify guest advances. Use one bounded changed-source Windows workflow run, preserving all seven mandatory regressions; fix only demonstrated runtime or driver defects. Do not rerun QA03.",
+    "pass_condition": "Exact-head native evidence shows initial genuine P2 replacement Resume, later ordinary P1 pause, P2 South press/release dispatched to seat 2 without unpausing or advancing WRAM, and P1 fresh Confirm resumes with original P1/P2 seats and advancing guest frames. No physical credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",
     "action": "Change work_id to WINDOWS-QA05-CONTROLLER-RETURN. Select an already runnable actual Windows native controller restart/return test, add one missing real source-bound input/guest assertion, execute the precise test, then integrate a demonstrated product/test fix. Do not run the entire unchanged candidate pipeline for status."
   },
   "no_progress_attempts": 0,
-  "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/windows branch with exact source SHA, run/PR result and next first_move; do not overwrite newer results with stale prompt text or claim physical QA.",
-  "pending_evidence": {
-    "source_sha": "ba3db3ce3178bb09a6aad866b72003b47678662e",
-    "pr_number": 3393,
-    "run_id": 48059749692,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48059749692",
-    "status": "queued",
-    "observed": "PR opened with exact tested source and seventh required step; independent qualification not yet established."
-  }
+  "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/windows branch with exact source SHA, run/PR result and next first_move; do not overwrite newer results with stale prompt text or claim physical QA."
 }

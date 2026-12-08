@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 37,
+  "revision": 38,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
-    "kind": "qa05_dual_seat_paused_notice_runtime_fix",
-    "result": "runtime_fix",
-    "source_sha": "bdc981d233efc20ce5b827dd392891113cafefca",
-    "source_branch": "experiments/qa05-dual-seat-return-20261208",
-    "run_id": 48120041041,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48120041041",
-    "observed": "Exact push native Windows job 147667827816 passed. Four ordered notice snapshots at ticks 6,12,18,30; distinct SDL IDs 3,4,5,6; one applied pause, frozen guest and no frame callback during pause; P2 Resume, held Confirm isolated, fresh post-GO Start at frame 1989. QA05_DUAL_SEAT_RETURN_PASS distinct_ids=4 pauses=1 priority=1 virtual=1 physical=0. Main-based PR #3396 carries exact product and probe blobs plus ninth mandatory regression, no experiment workflow.",
+    "kind": "qa05_dual_seat_qualification_guard_failure",
+    "result": "diagnostic_fail",
+    "source_sha": "dbca59408513eb6c2b5afdf01cff7663b0cf8dd0",
+    "source_branch": "qa05/dual-seat-notice-repair-20261208",
+    "run_id": 48130841042,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48130841042",
+    "observed": "Exact PR head Windows job 147706284504 stopped before native build at lifecycle unit guard; tooling and Modern seam logs independently show the same sole test_smoke_is_inert_unless_requested failure (obsolete first-line assertion). Native dual-seat experiment bdc981d233efc20ce5b827dd392891113cafefca run 48120041041 had already passed. Fixed test in a4ed66e8fbc601f2e8e73adb09bdc7c56d00cdb4: assert exact session-paused-only production refresh before unconditional single smoke dispatch and before smoke early exit; all existing native witnesses unchanged. Source inspection confirmed guard and ordering. No merge or acceptance credit.",
     "pr_number": 3396
   },
   "completed_run_ids": [
@@ -89,23 +89,27 @@
     48095175052,
     48095174808,
     48095174680,
-    48120041041
+    48120041041,
+    48130841042,
+    48130841174,
+    48130841366,
+    48130841137
   ],
   "next": {
     "work_id": "WINDOWS-QA05-DUAL-SEAT-QUALIFY",
-    "source_sha": "dbca59408513eb6c2b5afdf01cff7663b0cf8dd0",
+    "source_sha": "a4ed66e8fbc601f2e8e73adb09bdc7c56d00cdb4",
     "source_branch": "qa05/dual-seat-notice-repair-20261208",
     "pr_number": 3396,
-    "run_id": 48130841042,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48130841042",
+    "run_id": 48142865604,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48142865604",
     "workflow_run_ids": [
-      48130841042,
-      48130841174,
-      48130841366,
-      48130841137
+      48142865604,
+      48142865636,
+      48142865726,
+      48142865834
     ],
     "action": "Independently qualify main-based PR #3396 with nine mandatory controller modes on the existing native Windows build, then integrate the product fix only when all applicable workflows pass.",
-    "first_move": "Fetch exact-head PR workflow runs for dbca59408513eb6c2b5afdf01cff7663b0cf8dd0, inspect native job steps and dual-seat log; inspect PR mergeability and reviews. Repair any demonstrated failure or SHA-guarded squash merge only after all applicable workflows pass.",
+    "first_move": "Fetch corrected exact-head PR workflow runs for a4ed66e8fbc601f2e8e73adb09bdc7c56d00cdb4, inspect lifecycle unit guard, native nine regression steps and dual-seat log. Check mergeability and reviews, then SHA-guarded squash merge #3396 only if all applicable workflows pass; repair the first demonstrated failure otherwise.",
     "pass_condition": "All nine native regression modes pass on exact PR head checkout, including QA05_DUAL_SEAT_RETURN_PASS and four ordered notice snapshots with frozen guest, one pause, P2 Resume and fresh post-GO Start; all applicable workflows green and no unresolved reviews. No physical acceptance credit."
   },
   "fallback": {

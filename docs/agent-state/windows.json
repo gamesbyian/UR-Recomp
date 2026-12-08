@@ -10,18 +10,19 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 38,
+  "revision": 39,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
-    "kind": "qa05_dual_seat_qualification_guard_failure",
-    "result": "diagnostic_fail",
-    "source_sha": "dbca59408513eb6c2b5afdf01cff7663b0cf8dd0",
+    "kind": "qa05_dual_seat_notice_repair_merged",
+    "result": "pass",
+    "source_sha": "a4ed66e8fbc601f2e8e73adb09bdc7c56d00cdb4",
     "source_branch": "qa05/dual-seat-notice-repair-20261208",
-    "run_id": 48130841042,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48130841042",
-    "observed": "Exact PR head Windows job 147706284504 stopped before native build at lifecycle unit guard; tooling and Modern seam logs independently show the same sole test_smoke_is_inert_unless_requested failure (obsolete first-line assertion). Native dual-seat experiment bdc981d233efc20ce5b827dd392891113cafefca run 48120041041 had already passed. Fixed test in a4ed66e8fbc601f2e8e73adb09bdc7c56d00cdb4: assert exact session-paused-only production refresh before unconditional single smoke dispatch and before smoke early exit; all existing native witnesses unchanged. Source inspection confirmed guard and ordering. No merge or acceptance credit.",
-    "pr_number": 3396
+    "run_id": 48142865604,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48142865604",
+    "pr_number": 3396,
+    "merge_sha": "d0174780f81388780e060fafb81c244b9b40d632",
+    "observed": "All four applicable exact-head PR workflows succeeded. Windows job 147748948763 checkout cd70659145d1bd2f827057fd9e26f21fe73269ba merged a4ed66e8fbc601f2e8e73adb09bdc7c56d00cdb4 into 086665e94cccfa377f04d08a6f2c1b288384d227. Lifecycle guard and all nine mandatory native modes succeeded. QA05_DUAL_SEAT_RETURN_PASS distinct_ids=4 pauses=1 priority=1 virtual=1 physical=0; four ordered frozen notice snapshots at ticks 6/12/18/30; replacement P2 Resume pass. No unresolved reviews; SHA-guarded squash merge succeeded. No physical gate credit."
   },
   "completed_run_ids": [
     46126245094,
@@ -93,24 +94,19 @@
     48130841042,
     48130841174,
     48130841366,
-    48130841137
+    48130841137,
+    48142865604,
+    48142865636,
+    48142865726,
+    48142865834
   ],
   "next": {
-    "work_id": "WINDOWS-QA05-DUAL-SEAT-QUALIFY",
-    "source_sha": "a4ed66e8fbc601f2e8e73adb09bdc7c56d00cdb4",
-    "source_branch": "qa05/dual-seat-notice-repair-20261208",
-    "pr_number": 3396,
-    "run_id": 48142865604,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48142865604",
-    "workflow_run_ids": [
-      48142865604,
-      48142865636,
-      48142865726,
-      48142865834
-    ],
-    "action": "Independently qualify main-based PR #3396 with nine mandatory controller modes on the existing native Windows build, then integrate the product fix only when all applicable workflows pass.",
-    "first_move": "Fetch corrected exact-head PR workflow runs for a4ed66e8fbc601f2e8e73adb09bdc7c56d00cdb4, inspect lifecycle unit guard, native nine regression steps and dual-seat log. Check mergeability and reviews, then SHA-guarded squash merge #3396 only if all applicable workflows pass; repair the first demonstrated failure otherwise.",
-    "pass_condition": "All nine native regression modes pass on exact PR head checkout, including QA05_DUAL_SEAT_RETURN_PASS and four ordered notice snapshots with frozen guest, one pause, P2 Resume and fresh post-GO Start; all applicable workflows green and no unresolved reviews. No physical acceptance credit."
+    "work_id": "WINDOWS-QA05-REVERSE-SEAT-RETURN",
+    "source_sha": "d0174780f81388780e060fafb81c244b9b40d632",
+    "source_branch": "main",
+    "action": "Bounded native reverse-order dual-seat controller return, exercising P1 departure first and checking the P2 recovery permission when P2 also disappears during the existing pause.",
+    "first_move": "Read merged dual-seat fixture and apply_host_lifecycle_pause implementation on d0174780f81388780e060fafb81c244b9b40d632. Determine whether P2 loss during a P1-initiated frozen pause should grant P2 temporary Resume per existing policy; add one bounded reverse-order native regression with source-bound seat/notice/permission witnesses and dispatch changed-source Windows experiment. Do not repeat prior dual-seat order or rebuild unchanged source.",
+    "pass_condition": "Four distinct controller identities, ordered notices and stable seat ownership, one pause and unchanged guest memory throughout; resume ownership matches documented existing policy, fresh post-GO input reaches guest, all existing assertions preserved. Repair any proven product fault; no physical acceptance credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 42,
+  "revision": 43,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
@@ -77,25 +77,27 @@
     48114306688,
     48124690084,
     48137755335,
-    48148984163
+    48148984163,
+    48160789847,
+    48160834737
   ],
   "next": {
-    "work_id": "FIDELITY-ZOO-DP-CLOCK",
-    "action": "Locate causal DP writer timing/value divergence at the first two-byte mismatch after a byte-exact Zoo frame.",
-    "first_move": "Inspect exact pushes 48160789847 / 2c91f2000cb4d9f67a7106b9b54225741ec26065 and 48160834737 / 28f66fd1122fb1935f22e7677fa2f67ca2ba67a9; use earliest completed source-bound artifact, verify raw captures, controller controls and trace-validation JSON. Match original opcode mutations to native clocked writer sequence around host 6056..6057, starting from byte-exact +5039.",
-    "pass_condition": "Require same entry and controls, exact raw +5039, confirmed first divergent 0063/0069 mutation or timing with real opcode/native function evidence, then source-derived correction and strict result qualification. If writer sequence cannot isolate a causal difference, pivot to fallback; no credit without full strict equality and actual cold host save with same binary."
+    "work_id": "FIDELITY-ZOO-APU-POLL",
+    "action": "Isolate the real sound upload handshake wait or upstream APU clock discrepancy using source-bound original/native poll episodes.",
+    "first_move": "Inspect exact push 48173285620 / 472187d866ba8140528870b9708793bb2d8b3ab7; verify artifact digest, raw 94 captures, control hashes, original and native writer keys and apu-poll-validation.json. Compare complete BBAA poll duration and counts with the independently measured 28720 nominal master-clock seek-to-upload residual.",
+    "pass_condition": "Require original 809A branch sequence and native 8097 actual word compare through a real BBAA success; determine whether excess wait accounts for the residual, with bounded timing proof. If confirmed, inspect APU clock/port sync and source-derived repair, then rerun strict gameplay and actual cold host save with same binary. If not, pivot to independent proven mismatch under fallback; no course credit without full qualification."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
     "action": "Pivot to another source-authentic course/event or independent proven runtime mismatch; do not repeat already-proven score, cold guest, host disk, controller latch or menu witnesses."
   },
-  "no_progress_attempts": 1,
+  "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "previous_failed_attempt": {
-    "run_id": 48148984163,
-    "head_sha": "fdd003f28db19bc790332e254cf46b5c8c72879e",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48148984163",
-    "reason": "Exact push completed failure; validation green, all 48 unit tests passed, producer exit 1. Independently hashed artifact 16210008769 b3ed631e1ca49bb9c7639dd5a32f0fc7efe9e3395c89ec3a3ae608f10991080d and prior artifact 16204526069 7622a0739f098a45879f4a1e01b0a5881be34c0ef9ba93ef423ec4c660aa8c41. Receipt source exact. All 16 retained original 128KiB captures and both inputs and complete script byte-identical to repaired predecessor; native raw and fixed-window raw absent because shell copy uses unpadded zoo-phase-5156 instead of zoo-phase-05156 and exits before copying native. Report and logs give entry 1017/1017 and strict/fixed result +5163/+5162. Original actual late NMI f6173 V229:H808 resume809A3D after 4200 rise V229:H744; native edge at same f6173 V229:H724 and interrupt_entry seq72 same resume809A3D. Late delivery still does not remove terminal gap. Independent prior raw pair +5039 exact, +5040 exactly two mismatches 0063 original115/native81, 0069 original190/native155; precedes late edge. No independent candidate raw terminal verification, no credit. Preserve last successful evidence."
+    "run_id": 48160834737,
+    "head_sha": "28f66fd1122fb1935f22e7677fa2f67ca2ba67a9",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48160834737",
+    "reason": "Both exact push attempts completed failure solely at dp-clock validator: original observer cap of 8192 consumed during late f6064, no dp-clock-validation JSON. Earlier f6055..6057 evidence complete and reproduced identically. No qualification or runtime merge."
   },
   "last_delivered": {
     "type": "merged_test_regression",
@@ -120,11 +122,11 @@
   },
   "pending_experiment": {
     "kind": "hosted_experiment",
-    "source_sha": "28f66fd1122fb1935f22e7677fa2f67ca2ba67a9",
-    "run_id": 48160834737,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48160834737",
-    "source_branch": "experiments/fidelity-zoo-dp-clock-20261208",
-    "observed": "Fresh main d0174780f81388780e060fafb81c244b9b40d632, atomic tree 8e35dc36623c64d28bc5a8df229bac55ad011596. New original mutation and native clocked writer witness at DP 0062/63/64/68/69 host frames 6055..6064, three new tests; retained pinned launch and NMI candidates, fixed shell zero-padding and expanded terminal raw retention to all 31 captures per guest. Exact push pending. Branch creation had already triggered equivalent run 48160789847 SHA 2c91f2000cb4d9f67a7106b9b54225741ec26065; initial exact lookup was empty, request attempt bumped from 18 to 19 before run surfaced. No cancel tool exposed. Inspect either completed exact run first, no further duplicate execution; reconcile both if completed. No candidate result yet."
+    "source_sha": "472187d866ba8140528870b9708793bb2d8b3ab7",
+    "run_id": 48173285620,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48173285620",
+    "source_branch": "experiments/fidelity-zoo-apu-poll-20261208",
+    "observed": "Fresh main d0174780f81388780e060fafb81c244b9b40d632; atomic tree 6dbf243a18b727b4a530f4b60d15e942fa72a3cc; exact push request validation succeeded, script_linux running. New original branch observation at 82:809A and native actual already-read word at both pinned 8097 clones, no extra bus operations; increased original mutation cap to 16384, two new synthetic test methods with negative controls. Actual unit/build and poll qualification pending; no duplicate dispatch."
   },
   "last_launch_repair": {
     "kind": "hosted_experiment",
@@ -152,5 +154,14 @@
     "source_branch": "experiments/fidelity-switcher-terminal-interrupts-20261208",
     "result": "runtime_fix",
     "observed": "Exact repository runs API matched push head and success. Artifact 16181730907 SHA256 0c52c5df227ecbc0af5c02792530ee98fb17c5fd27cb2bd50a0555861376c948 independently verified; canonical USA ROM and exact receipt, strict producer exit 1. Independently verified all 5 input/script/log hashes, all 26 raw WRAM captures, 164 sequential original mutations, 321 sequential native beam events with 96 complete frame pairs, 169 clocked writer keys (normalized numeric fields) and actual edge ordering. All 13 original captures and both input files and complete script byte-identical to prior artifact 16175118928 (independently hashed); 6/13 native captures unchanged including every retained pre-edge capture. Original f5776 V229:H442 PC80:D366 4200 00->81 latch82, actual NMI V229:H506 resume809A3D, C8 FF then 06, then SRAM restore. Native f5775 V229:H554 00->81 latch1 edge1, NMI vector008588 resume809A3D at master2063755758, C8 FF at 2063756410 then 06 at 2063756488, restore 2063771080, now correct ordering with 15322 master clocks from edge delivery to restore. Same race entry f1079 and identical 1:08.81 result and named onset guest fields, but strict relative result frames still 4704/4702. First sampled mismatch relative4664 predates the late edge. Late NMI defect confirmed and locally repaired, not sufficient for full course timing; exact six-clock scheduling, nested handler and snapshot/reset still not qualified. No merge or acceptance credit. Current experiment did not repeat cold host disk persistence."
+  },
+  "last_dp_clock_witness": {
+    "kind": "hosted_experiment",
+    "result": "causal_difference",
+    "source_sha": "2c91f2000cb4d9f67a7106b9b54225741ec26065",
+    "run_id": 48160789847,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48160789847",
+    "source_branch": "experiments/fidelity-zoo-dp-clock-20261208",
+    "observed": "Exact repository runs API confirmed both push SHAs failed validation after gameplay; artifacts 16217022186 SHA256 5144853fc92dcb97977f651228b9c8b844358711d9d10ac71baa3346c47f21d8 and 16219142688 SHA256 ceb86d8e93e00c270013c21e1c2cbb533b14ec3eb857ee6cfcb28ec6fa91fca2 independently hashed; exact source receipts and canonical USA identity. All 94 128KiB captures and normalized 354 controls per guest per replay and fixed window identical across runs. All 8203 original and 7992 native URSW observation lines byte-identical across attempts; 8192 consecutive original mutations before cap, 7962 native clocks matched to writer keys, monotonic. Exact entry and +5039, +5040 only DP 63/69 differ (115/81,190/155). Reconstructed all 51 seek pointer writes from raw +5038 and original 813B/814B byte deltas; identical to native Snd_SeekDataBlock, final C6B0. Final seek to first original 8154 increment interval 295546 nominal NTSC master clocks vs native 324266, excess 28720 (+/- short scanline). First 155 same-value counter increments 80E0/native 0069 span 116096 vs 115964: discrepancy largely predates upload loop, not missing DP mutation. Pinned generated bank02 blob 15a22e70694acd206443fc7f22b25f0f2e9645db confirms both 8097 clones poll actual $2140 word against BBAA with BNE 809A. APU handshake duration is the next falsifiable question; no proof yet of which APU scheduling mechanism is defective. Raw terminal 5163/5162 persists. No qualification or acceptance; preserve last successful run."
   }
 }

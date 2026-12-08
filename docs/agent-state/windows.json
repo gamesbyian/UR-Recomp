@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 19,
+  "revision": 20,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
-    "kind": "native_p2_controller_only_resume_pass",
-    "result": "diagnostic_pass",
-    "source_sha": "1a6d9b7d72e0d67cea9000d843ed9d436e63d588",
-    "run_id": 47945185654,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47945185654",
-    "source_branch": "experiments/qa05-controller-only-resume-20261207",
-    "observed": "Exact push run and checkout verified, native Windows job 147068705258 successful. QA05_P2_CONTROLLER_ONLY_RESUME_PASS virtual=1 physical=0. P1=3, departed P2=4, replacement=5; visible Resume selected via SDL South; ordered Confirm request/activation/owned frame 1/released frame 8; 40 frozen ticks; 4 held Start samples c0008000 -> c0000000; fresh P2 Start at GO elapsed=176 frame 1989 -> c0008000, cleanup frame 1993; 184 resumed frames, no APU timeout by driver assertion. PR #3390 head 166411c9d1af5b2e14799c0554a58b202b7c010e carries three identical source blobs plus mandatory separate return-pad invocation and bounded log in existing Windows CI; no temporary workflow; Escape retained. Qualification queued (47955052845 Windows, 47955052867 execution seam). No merge or physical QA credit yet."
+    "kind": "controller_only_resume_ci_guard_contract_failure",
+    "result": "diagnostic_fail",
+    "source_sha": "166411c9d1af5b2e14799c0554a58b202b7c010e",
+    "run_id": 47955052845,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47955052845",
+    "source_branch": "qa/qa05-controller-only-resume-regression",
+    "observed": "Exact PR head #3390 failed Windows job 147102770643 before native compilation, at test_smoke_is_inert_unless_requested; unit job 147102770744 and execution seam job 147102771087 failed the same stale literal combined guard assertion. Mode 4 intentionally adds a bounded paused Confirm-dispatch stage between the initial disabled-mode return and stage-3 guard. Reviewed four-file patch and empty review threads/reviews. Fixed test at 1f262cd217bb724f998a512e163760b693b4dc20: assert initial disabled guard is first, mode-4/stage-4 paused predicate, frozen WRAM fail and 20-tick timeout, plus stage-3 guard before tick advance. Runtime and native driver blobs unchanged; no assertions removed from native regressions. Exact-head Windows qualification 47962621901 underway; no merge or physical credit."
   },
   "completed_run_ids": [
     46126245094,
@@ -54,17 +54,22 @@
     47923371435,
     47923371501,
     47923371458,
-    47945185654
+    47945185654,
+    47955052845,
+    47955052849,
+    47955052867,
+    47955052949,
+    47955052938
   ],
   "next": {
     "work_id": "WINDOWS-QA05-CONTROLLER-ONLY-RESUME-INTEGRATE",
-    "source_sha": "166411c9d1af5b2e14799c0554a58b202b7c010e",
+    "source_sha": "1f262cd217bb724f998a512e163760b693b4dc20",
     "source_branch": "qa/qa05-controller-only-resume-regression",
     "pr_number": 3390,
-    "run_id": 47955052845,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47955052845",
+    "run_id": 47962621901,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47962621901",
     "action": "Independently qualify PR #3390, fix the first proven failure or merge at the exact expected head after all applicable checks pass.",
-    "first_move": "Fetch PR #3390 current head and all exact-head PR workflow runs; inspect native Windows job 47955052845 and ordered controller-only Resume trace plus existing Escape, Restart and stock countdown regressions. Verify all applicable checks, review patches and review threads; merge only using expected head when qualified. If any concrete fault occurs, repair it without weakening assertions.",
+    "first_move": "Fetch #3390 current head and exact-head PR runs for 1f262cd217bb724f998a512e163760b693b4dc20 (Windows 47962621901, unit 47962621762, seam 47962621835, hygiene 47962621808, visual 47962621792); inspect guard results then native ordered controller-only Resume trace and other three QA05 markers. Fix any proven fault or merge at exact expected head after all applicable checks and review threads are clear.",
     "pass_condition": "Independent normal CI shows all four native markers QA05_P2_NATIVE_MAPPED_LATCH_PASS, QA05_P2_STOCK_COUNTDOWN_PAUSE_RESUME_PASS, QA05_P2_CONTROLLER_RETURN_PASS and QA05_P2_CONTROLLER_ONLY_RESUME_PASS virtual=1 physical=0; all applicable checks successful, no unresolved blocking review, expected-head merge and checkpoint updated. Physical release gates remain zero."
   },
   "fallback": {

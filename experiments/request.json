@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "At stock guest frame 41048, does the P1 direction pulse change multiplayer course-selection state? Inspect early guest transitions without another 78k-frame timeout.",
-  "expected": "Expose early stock guest menu and selection RAM transitions; no tournament credit without actual fixture receipt.",
+  "question": "Can a fresh second game restore the genuine first tournament receipt, rejoin through stock 2P, arm fixture 1 and score it without the stuck post-results menu?",
+  "expected": "Two genuinely guest-earned commits in separate processes, two immutable fixture receipts in the same event, two run/match pairs, unchanged first-phase hashes; no release credit.",
   "owner": "windows",
-  "attempt": 28
+  "attempt": 29
 }

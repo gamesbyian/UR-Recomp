@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 26,
+  "revision": 27,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "source_sha": "059f8c5a6c48bea250898cdad9f59b14f1e78b4b",
-    "run_id": 47976212421,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47976212421",
-    "source_branch": "experiments/fidelity-switcher-upload-start-20261208",
+    "source_sha": "99a9eb90df5971ef84edaf32c9f99b6086558ece",
+    "run_id": 47983587770,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47983587770",
+    "source_branch": "experiments/fidelity-switcher-upload-origin-20261208",
     "result": "diagnostic_pass",
-    "observed": "Exact push validate and script_linux success; artifact 16130840949 SHA256 9636f0f491c73cb3949ba9674c2f47f637d227b3cfa5a6d7891f01b63230753f matches Actions digest, receipt exact source and canonical USA ROM identity. Independently checked 68 raw 128KiB WRAM captures by exact tag/frame receipt and SHA256; all byte-identical to prior artifact 16126766530, independently hashed. Parsed contiguous 25001 original opcode observations, 27717 native port-2 read observations and 13919 mapped SPC sync observations. Every recorded raw port value equals the final observer-returned guest value; every sync succeeds and actual after clock equals max(target_anchor+guest-guest_anchor,last_target) exactly. Native dp83/dp6f is 6A/2B at host f1058 initial read; original already at 6B/2A at CPU f1058 initial poll. Original reaches block 86/0F during CPU f1066, native during host f1068. Earlier raw menu divergence exists by f903, with both WRAM identical at f1031; cause not proven. Trace begins mid-upload, and CPU/host frame boundaries are distinct. Observer-return corruption and mapped synchronization debt are unsupported in this observed window. No runtime repair, gate credit or merge."
+    "observed": "Exact push validate and script_linux completed success. Independently hashed artifact 16134455842 ff183a271986d0cd2f73e370d54a0bb47fb302bc9c5cc2ca5b29ad6eaaa29285; receipt exact source and canonical USA ROM identity. All 68 raw 128KiB WRAM captures match 16130840949 byte-for-byte and entry-clock JSON SHA256 by side and frame. Independently verified contiguous 158 original, 85 native read and 105 native sync observations. First original monitored poll is CPU f1001 bank 82:8301 dp83/dp6f=55/40, A=0982 X=0016; native first corresponding block is host f1003, returned 80, snapshot X is not actual CPU X. The original observer covered only two late-loop PCs, so cannot explain earlier divergence. Raw menu first differs at sampled f903, 143 bytes, while f871 has eight stack-region differences only. No causal repair or gate credit; count one nonprogress attempt for missing early routine coverage."
   },
   "completed_run_ids": [
     45293798231,
@@ -56,19 +56,20 @@
     47959374911,
     47967298483,
     47967439179,
-    47976212421
+    47976212421,
+    47983587770
   ],
   "next": {
     "work_id": "FIDELITY-SWITCHER-ENTRY-CLOCK",
-    "action": "Locate first differing upload block progress within stock launch and determine whether a source-backed repair is warranted.",
-    "first_move": "Inspect exact push 47983587770 / 99a9eb90df5971ef84edaf32c9f99b6086558ece. If complete, verify artifact digest, exact receipt, ROM identity, all 68 tag/frame raw captures against 47976212421; parse contiguous URSWUPLOADORIG/READ/SYNC sparse rows and find first corresponding upload block/frame transitions from f839 through f1058. Compare actual original A/X and native guest-consumed port values without assuming CPU/host frame equality or native snapshot X accuracy; sparse rows cannot prove all intermediate reads. Investigate only first new causal discrepancy or pivot after two substantive nonprogress attempts; do not repeat earlier accepted windows. Repair observed coverage/build failure if necessary.",
-    "pass_condition": "Earlier launch block trace establishes the first divergent progress boundary with source-grounded semantics and no raw state perturbation; any runtime fix must pass strict timing, score, persistence and negative regressions. Otherwise pivot according to fallback."
+    "action": "Isolate first early original menu/upload mutation relative to native writer and beam evidence, or pivot to independent course if no causal progress.",
+    "first_move": "Inspect exact push 47999316391 / fc73c179c75d03b6f9834681b37656ded207a768. Verify actual job outcome, artifact digest, receipt, ROM identity and all 68 raw captures against 47983587770. Parse contiguous URSWEARLY rows with every CPU frame 871-1003 present, locate first non-stack menu/dp83/dp6f mutation, compare native writer and URSWBEAM earlier frame/resume/menu observations without assuming original CPU and native host frame equivalence. If coverage/build fails, repair only genuine tool error; if second substantive attempt yields no new causal boundary, execute fallback to a different source-authentic course or proven independent runtime mismatch, not another Switcher launch sweep.",
+    "pass_condition": "Identify first source-backed differing launch state mutation with preserved raw memory and actual writer provenance, then qualify a real runtime correction with strict timing, scoring and persistence; otherwise pivot after second nonprogress attempt."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
     "action": "Pivot to another source-authentic course/event or independent proven runtime mismatch; do not repeat already-proven score, cold guest, host disk, controller latch or menu witnesses."
   },
-  "no_progress_attempts": 0,
+  "no_progress_attempts": 1,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "previous_failed_attempt": {
     "run_id": 47967298483,
@@ -89,14 +90,20 @@
     "run_id": 47861935175,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47861935175",
     "source_branch": "experiments/fidelity-zoo-host-save-20261207",
-    "observed": "Exact push success; case artifact 16078778505 SHA256 8daff0385fde01bdaa4baec95fff99fda3f9abc09c67addfe21c988ab3812462 and aggregate 16080740544 SHA256 de0de821f7af5e650e743af3a29c72ab476802d22ee088a9a6b7c39a186ad26f independently hashed; producer hash 5e728bf5fe9adaa78171c3132e3ec087ea7feea047814c5035e4f931b3a6ba39 matches aggregate. Independently decoded five 8KiB raw SRAM files: native entry all three ranks 60000/16 checksum 56576; original/native earned, actual native post-exit host disk and distinct process reload each ranks 2510/0,60000/16,60000/16 checksum 64622 recomputed across 150 words. Actual host disk SHA256 32571b602ac001925061ea69e21734f0ac72096ca086f986d059a40c04dd0622 distinct from guest dump and reported seed a6af0ddf25ae5feafba301100938f5ef81137ee76dcdc483a04fb6e961347828 (cross-bound with aggregate; raw seed and exit text not individually retained). Producer confirms clean exit and unchanged disk after reload. Raw 128KiB reload WRAM b10f406051f8b2c9a3928529d1641db5ae3bd49cef1ce6363fbd33a2d744b173 track 1, race flag 1, menu 0, laps 4/4; retained route has seven successful untils, unique race-entered dump and quit at frame 1016. Native Linux actual host file restart diagnostic passed, no Windows or strict credit. Strict durations 5163/5162 and next Bowl WRAM residual unchanged. Opened PR #3386 from fresh main 2b78585215e3e2d26e2f814bdd1995a10f077f4a with exact source/test blobs 2f5abc34500fef50efca0b1b2ab68eaa21f10e38 and c2d9de1f4265628e8efd1825362c935fcadfaf40; no experiment request. Hygiene 47874083090 green; unit 47874083100, Bowl 47874083000 and Dragster 47874083105 still running at last check."
+    "observed": "Exact push success; case artifact 16078778505 SHA256 8daff0385fde01bdaa4baec95fff99fda3f9abc09c67addfe21c988ab3812462 and aggregate 16080740544 SHA256 de0de821f7af5e650e743af3a29c72ab476802d22ee088a9a6b7c39a186ad26f independently hashed; producer hash 5e728bf5fe9adaa78171c3132e3ec087ea7feea047814c5035e4f931b3a6ba39 matches aggregate. Independently decoded five 8KiB raw SRAM files: native entry all three ranks 60000/16 checksum 56576; original/native earned, actual native post-exit host disk and distinct process reload each ranks 2510/0,60000/16,60000/16 checksum 64622 recomputed across 150 words. Actual host disk SHA256 32571b602ac001925061ea69e21734f0ac72096ca086f986d059a40c04dd0622 distinct from guest dump and reported seed a6af0ddf25ae5feafba301100938f5ef81137ee76dcdc483a04fb6e961347828 (cross-bound with aggregate; raw seed and exit text not individually retained). Producer confirms clean exit and unchanged disk after reload. Raw 128KiB reload WRAM b10f406051f8b2c9a3928529d1641db5ae3bd49cef1ce6363fbd33a2d744b173 track 1, race flag 1, menu 0, laps 4/4; retained route has seven successful untils, unique race-entered dump and quit at frame 1016. Native Linux actual host file restart diagnostic passed, no Windows or strict credit. Strict durations 5163/5162 and next Bowl WRAM residual unchanged. Opened PR #3386 from fresh main 2b78585215e3e2d26e2f814bdd1995a10f077f4a with exact source/test blobs 2f5abc34500fef50efca0b1b2ab68eaa21f10e38 and c2d9de1f4265628e8efd1825362c935fcadfaf40; no experiment request. Hygiene 47874083090 green; unit 47874083100, Bowl 47874083000 and Dragster 47874083105 still running at last check.",
+    "integration": {
+      "pr_number": 3386,
+      "head_sha": "80124526f9e51770329220f8cd30073932ce4f64",
+      "merge_commit_sha": "726cdc13f7322a9318feeb66452234f6a99dbd0c",
+      "observed": "PR already merged by earlier work; exact head hygiene, unit, Bowl and Dragster runs 47874083090/47874083100/47874083000/47874083105 all completed success; no new gate credit."
+    }
   },
   "pending_experiment": {
     "kind": "hosted_experiment",
-    "source_sha": "99a9eb90df5971ef84edaf32c9f99b6086558ece",
-    "run_id": 47983587770,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47983587770",
-    "source_branch": "experiments/fidelity-switcher-upload-origin-20261208",
-    "observed": "Created atomic experiment commit from freshly verified main a2eb8fe62436b79afa6da9fcf6bd63621e8094cb with prior bounded witness and modified original/native observer plus negative tests for sparse frame/block predicate. Window 839-1058 instead of 1058-1083, logs first actual opcode poll A/X per PC/frame and dp83/dp6f change, native first read per frame/block and raw/returned mismatch, mapped sync per frame/block or failure. No production change; sparse read rows cannot establish all unobserved returns. Exact push matched via actions/runs?per_page=100; validate 147198486969 success, script_linux 147198615654 in progress, no qualified outcome yet."
+    "source_sha": "fc73c179c75d03b6f9834681b37656ded207a768",
+    "run_id": 47999316391,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47999316391",
+    "source_branch": "experiments/fidelity-switcher-early-mutation-20261208",
+    "observed": "Atomic experiment commit from verified main a2eb8fe62436b79afa6da9fcf6bd63621e8094cb. Original all-bank opcode pre/post observation of menu and upload counters plus frame heartbeat f871-1003, negative source marker/window tests, native extended beam menu and existing writer window. Exact push matched via actions/runs?per_page=100, validate job 147250277499 queued at last inspection. No qualified execution outcome yet."
   }
 }

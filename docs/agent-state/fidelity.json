@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 29,
+  "revision": 30,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "source_sha": "f21093ee9a6b82f930bbc1f0ef839c15f968479f",
-    "run_id": 48006885518,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48006885518",
-    "source_branch": "experiments/fidelity-switcher-decomp-writer-20261208",
+    "source_sha": "74b56ecbf6bd6a3726c49cdfb1981e654d8a727e",
+    "run_id": 48016421134,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48016421134",
+    "source_branch": "experiments/fidelity-switcher-decomp-phase-20261208",
     "result": "causal_difference",
-    "observed": "Exact push validate and script_linux success. Independently downloaded artifact 16143929858 SHA256 d9ee3aaed9836f8cbb50ec1cb06fafdb419e17a0b5110b3c799ad16ef589dd60, checked exact receipt and canonical ROM identity; all 68 raw WRAM captures and entry-clock JSON byte-identical to prior independently hashed artifact 16141021297. All 3218 contiguous original early rows; 16546 native writer rows, f872–1079, 124 distinct frames, uncapped. Source-pinned runner/src/beam_frame_driver.c defines BFD_VBLANK_LINE=225 and deadline at that edge; native frame boundary v225 versus original CPU counter v0. Previous first-14 Huffman boundary is sampling phase, not causal delay: first 43 corresponding value changes exactly align after adding one to original frame when v>=225. Original 3011 changed 0x9f samples match all 3011 native changes after excluding one intermediate native write 6 from Decomp_ToRam_B98C_M0X0 at index 43 (not visible in original post-op observer). Phase-corrected residual host fields histogram 0:727, 1:1535, 2:749. First residual +1 at index 44 original f873 v220 h1092 value B2 versus native f874 Decomp_ToRam_B960_M0X0; gradual lag grows during 81:B967 decompression, final original f971 v11 h374 value 11 versus native f973. Corrected false early timing attribution, still no proven runtime cycle-charge cause. No course credit."
+    "observed": "Exact GET Actions push head completed success. Independently downloaded artifact 16148121689 SHA256 ec6f5d2d5060b1ec73bb7118b078a461f3972f073a130aa3711e437c174ea315, matches API digest; receipt exact source, canonical USA ROM SHA256 and zero gate credit. Prior artifact 16143929858 hash d9ee3aaed9836f8cbb50ec1cb06fafdb419e17a0b5110b3c799ad16ef589dd60; all 68 WRAM captures byte-identical. Independently parsed 3011 original and 3012 native changed values (excluded same known intermediate index 43 value 6), native timestamps monotonic; all 3011 values and 90 sampled reported clock residuals matched raw logs. At last corresponding decompression mutation index 3009, original nominal elapsed 35116446 vs native 35820470, excess 704024 (~2.00%, 1.97 fields), far exceeds nominal field/observer granularity. Additional independent interval analysis: 2113 adjacent 81:B967 original mutations with native B95A writer label at both ends each had positive residual, median 216 clocks, aggregate 478116; 257 B98C->B98C each positive median 186; B95A/B98C cross-pairs also uniformly positive. Not a single frame-phase or APU wait issue. Pinned Baldosa actual generated src/gen/bank01_part07_v2.c B95A and B960 use live PB/MEMSEL weighted opcode fetches, paced data accessors (despite widths.PACED_BUS default False), and WatchdogCheck calls refresh accounting; e.g. B960 charges 27 CPU cycles, 15 code bytes*speed+12 internal clocks and ten paced data bytes. Pinned common_cpu_infra.c refresh charges 40 per 1364 accumulated execution clocks and exempts parked time; actual contribution unmeasured. Source trace is block-granular, and no causal cycle-charge defect yet proved; no repair or course credit."
   },
   "completed_run_ids": [
     45293798231,
@@ -59,13 +59,14 @@
     47976212421,
     47983587770,
     47999316391,
-    48006885518
+    48006885518,
+    48016421134
   ],
   "next": {
-    "work_id": "FIDELITY-SWITCHER-DECOMP-MASTER",
-    "action": "Measure phase-corrected elapsed native clock residual during source-equivalent decompression, then identify causal cycle-accounting seam or pivot.",
-    "first_move": "Inspect exact push 48016421134 / 74b56ecbf6bd6a3726c49cdfb1981e654d8a727e, independently hash artifact/receipt and compare all 68 captures to 16143929858. Verify 3011 corresponding changed values and timestamp samples in decomp-clock.json against raw logs; nominal original elapsed uses pre-op V/H and 357368 field clocks, native timestamps may be block-granular. Inspect pinned Baldosa/snesrecomp 075fbe4c8e0d97b0013be541795c39cb644a9709 actual generated block charges and refresh accounting before any causal runtime repair. If two attempts fail to advance, pivot per fallback.",
-    "pass_condition": "Demonstrate a source-backed elapsed-clock accounting mismatch beyond frame-phase and observation granularity; qualify justified runtime correction on original/native strict timing, scoring, cold persistence and regressions; no observer-only credit."
+    "work_id": "FIDELITY-SWITCHER-DECOMP-BLOCK",
+    "action": "Localize the positive native clock residual to particular source-equivalent generated block transitions, then repair only a proven accounting defect or pivot.",
+    "first_move": "Inspect exact push 48025715135 / f35d98627ebe854db32297bd65bc8940b158219b; independently hash artifact and receipt, compare all 68 captures to 16148121689, verify block-clock.json PC/A/X/Y contiguous match pairs, source PB/MEMSEL, and elapsed histograms against raw logs. Identify recurrent positive non-refresh charge residual and inspect actual emitted block and original opcode accounting. If observer fails, repair exact anchor or align native duplicate/LLE entries without relaxing state match; count substantive no-progress attempts and pivot at two.",
+    "pass_condition": "Source-backed excess native cycle charge localized beyond observer and refresh granularity, then justified runtime fix qualified with strict original/native race timing, score, cold persistence and regression evidence; never credit a diagnostic alone."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
@@ -102,10 +103,10 @@
   },
   "pending_experiment": {
     "kind": "hosted_experiment",
-    "source_sha": "74b56ecbf6bd6a3726c49cdfb1981e654d8a727e",
-    "run_id": 48016421134,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48016421134",
-    "source_branch": "experiments/fidelity-switcher-decomp-phase-20261208",
-    "observed": "Atomic commit from fresh main 750c577842ad98df79119d8d114f2d26de4fad33. Native targeted writer now records actual g_cpu.master_cycles per overlapping 0x9f write without guest bus accesses; added strict marker negative tests and sequence/value/monotonic timestamp verifier with nominal original relative master-clock estimates. Exact push queued. No runtime correction. Need verify sampling granularity and source/clock accounting before interpreting residual."
+    "source_sha": "f35d98627ebe854db32297bd65bc8940b158219b",
+    "run_id": 48025715135,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48025715135",
+    "source_branch": "experiments/fidelity-switcher-decomp-block-20261208",
+    "observed": "Atomic commit from fresh main 750c577842ad98df79119d8d114f2d26de4fad33. Pinned generated bank01_part07_v2.c label instrumentation at 13 source-confirmed block PCs; original pre-op journal matches PC/A/X/Y, native logs actual PB81 master and MEMSEL before watchdog. Bounded 4096 rows per side; report only adjacent state-matched pairs on same original scanline and same native field, histogram of residuals with examples, negative tests for wrong state, clock/sequence, and missing patch anchors. Native deadline duplicates can affect matching and native refresh tax can still appear; neither is treated as proven charge. Exact push queued, no qualification yet."
   }
 }

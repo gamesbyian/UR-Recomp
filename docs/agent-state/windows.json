@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 20,
-  "status": "running",
+  "revision": 21,
+  "status": "ready",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
-    "kind": "controller_only_resume_ci_guard_contract_failure",
-    "result": "diagnostic_fail",
-    "source_sha": "166411c9d1af5b2e14799c0554a58b202b7c010e",
-    "run_id": 47955052845,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47955052845",
+    "kind": "controller_only_resume_ci_integrated",
+    "result": "diagnostic_pass",
+    "source_sha": "1f262cd217bb724f998a512e163760b693b4dc20",
+    "run_id": 47962621901,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47962621901",
     "source_branch": "qa/qa05-controller-only-resume-regression",
-    "observed": "Exact PR head #3390 failed Windows job 147102770643 before native compilation, at test_smoke_is_inert_unless_requested; unit job 147102770744 and execution seam job 147102771087 failed the same stale literal combined guard assertion. Mode 4 intentionally adds a bounded paused Confirm-dispatch stage between the initial disabled-mode return and stage-3 guard. Reviewed four-file patch and empty review threads/reviews. Fixed test at 1f262cd217bb724f998a512e163760b693b4dc20: assert initial disabled guard is first, mode-4/stage-4 paused predicate, frozen WRAM fail and 20-tick timeout, plus stage-3 guard before tick advance. Runtime and native driver blobs unchanged; no assertions removed from native regressions. Exact-head Windows qualification 47962621901 underway; no merge or physical credit."
+    "observed": "Exact-head normal PR Windows job 147128571705 passed all four QA05 native markers virtual=1 physical=0. Controller-only ordered trace: P1=3, departed P2=4, replacement=5; SDL South Confirm requested by P1 on Resume row, menu action=3 selected=0 result=0 paused=0, Confirm owned frame 1 and released frame 8; guest frozen 40 ticks, fresh Start after GO, 184 resumed frames. Guard, native seam, hygiene and unit checks passed; visual baseline skipped. Reviewed all five changed files and empty review threads/reviews. PR #3390 squash merged with expected head to a2eb8fe62436b79afa6da9fcf6bd63621e8094cb. No physical signoff or runtime repair claimed."
   },
   "completed_run_ids": [
     46126245094,
@@ -59,18 +59,20 @@
     47955052849,
     47955052867,
     47955052949,
-    47955052938
+    47955052938,
+    47962621901,
+    47962621762,
+    47962621835,
+    47962621808,
+    47962621792
   ],
   "next": {
-    "work_id": "WINDOWS-QA05-CONTROLLER-ONLY-RESUME-INTEGRATE",
-    "source_sha": "1f262cd217bb724f998a512e163760b693b4dc20",
-    "source_branch": "qa/qa05-controller-only-resume-regression",
-    "pr_number": 3390,
-    "run_id": 47962621901,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47962621901",
-    "action": "Independently qualify PR #3390, fix the first proven failure or merge at the exact expected head after all applicable checks pass.",
-    "first_move": "Fetch #3390 current head and exact-head PR runs for 1f262cd217bb724f998a512e163760b693b4dc20 (Windows 47962621901, unit 47962621762, seam 47962621835, hygiene 47962621808, visual 47962621792); inspect guard results then native ordered controller-only Resume trace and other three QA05 markers. Fix any proven fault or merge at exact expected head after all applicable checks and review threads are clear.",
-    "pass_condition": "Independent normal CI shows all four native markers QA05_P2_NATIVE_MAPPED_LATCH_PASS, QA05_P2_STOCK_COUNTDOWN_PAUSE_RESUME_PASS, QA05_P2_CONTROLLER_RETURN_PASS and QA05_P2_CONTROLLER_ONLY_RESUME_PASS virtual=1 physical=0; all applicable checks successful, no unresolved blocking review, expected-head merge and checkpoint updated. Physical release gates remain zero."
+    "work_id": "WINDOWS-QA05-REPLACEMENT-PAD-RESUME",
+    "source_sha": "a2eb8fe62436b79afa6da9fcf6bd63621e8094cb",
+    "source_branch": "main",
+    "action": "Run one bounded source-changed native experiment for the replacement P2 itself to resume the visible host pause menu, with P1 idle and simultaneous held Start suppression on P2.",
+    "first_move": "Read tools/baldosa_native_pause_lifecycle.cpp and tools/qa05_native_p2_return_probe.py at current main; branch from current main and add a separate return mode using SDL South on g_lps_pad (replacement P2) instead of g_lps_other (P1), with explicit seat-source and Confirm ownership/release witnesses. Keep existing four CI modes unchanged. Inspect recent exact push runs via /repos/gamesbyian/UR-Recomp/actions/runs?per_page=100 before launching one bounded native changed-source experiment.",
+    "pass_condition": "Replacement P2 alone selects real visible Resume via SDL, while P1 remains idle; frozen WRAM until resume, P1 ownership preserved, no guest Confirm or held Start in either seat, fresh P2 Start reaches only P2 after GO, actual native trace succeeds. If failure, repair first proven product fault rather than repeat the same probe; virtual only, acceptance remains zero."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

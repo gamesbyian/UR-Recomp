@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does eliminating seven duplicate paced direct-page pointer evaluations in generated DecodeSymbol reduce the source-matched decompression timing residual without changing guest behavior?",
+  "expected": "Pinned candidate only; negative tests, canonical original/native launch captures, block and mutation clock journals and zero gate credit. Compare to exact baseline and reject unexpected guest-state changes.",
+  "owner": "fidelity",
+  "attempt": 6
 }

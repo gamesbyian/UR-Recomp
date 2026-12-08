@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "During Switcher’s prolonged sound upload echo wait, is native SPC portClock late relative to requested guest cycle, or is the actual SPC echo itself delayed despite successful synchronization?",
+  "question": "During Switcher's prolonged sound upload echo wait, is native SPC portClock late relative to requested guest cycle, or is the actual SPC echo itself delayed despite successful synchronization?",
   "expected": "Bounded original executed poll instruction state/counts and native guest cycle target, actual portClock, raw out2 and upload counters; same 68 stock launch WRAM captures, no production change or credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

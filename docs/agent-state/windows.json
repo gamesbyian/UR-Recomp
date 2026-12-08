@@ -10,17 +10,19 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 27,
+  "revision": 28,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
-    "kind": "replacement_p2_recovery_scope_verified",
+    "kind": "replacement_p2_recovery_scope_merged",
     "result": "diagnostic_pass",
-    "source_sha": "ad7e5e58a6ffb0d0a51f22e2b2e3aa7fafd107e4",
-    "run_id": 48011573384,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48011573384",
-    "source_branch": "experiments/qa05-p2-recovery-scope-20261208",
-    "observed": "Exact push native job 147290505779 passed ordered P2 South press/release and blocked assertions on Restart=1, Options=6, Quit=5; frozen guest WRAM and seats P1=3 P2=5 retained, 72 paused ticks, P2 Confirm ownership and release, 184 resumed frames, fresh P2 Start after GO, no APU sync timeout observed. QA05_REPLACEMENT_P2_SCOPE_PASS virtual=1 physical=0. PR #3392 carries identical verified lifecycle and Python blobs with ordinary native CI sixth mode and artifact retention; no experiment workflow or extra build."
+    "source_sha": "12cf27cd58d7d2d07c4b3b654e3e7860e34bfa4c",
+    "run_id": 48020168048,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48020168048",
+    "source_branch": "test/qa05-p2-recovery-scope",
+    "pr": 3392,
+    "merge_sha": "11c9892170bc59c291f638bde1317e4a5b9553fa",
+    "observed": "Exact-head pull_request native job 147319026194 tested synthetic merge aa852b0561ec18ac82d3da731d578cd6a21fa008; all six QA05 steps passed, including ordered press/release/blocked rows 1,6,5, P2 Confirm ownership frame 1 and release frame 8, 72 frozen ticks, 184 resumed frames, post-GO fresh Start, virtual=1 physical=0. No APU timeout line. All four applicable workflows passed, no review threads/reviews, three-file patch adds opted-in test only and mandatory CI. Head-guarded squash merge succeeded."
   },
   "completed_run_ids": [
     46126245094,
@@ -72,19 +74,18 @@
     47994573143,
     47994573168,
     47994573271,
-    48011573384
+    48011573384,
+    48020168048,
+    48020168019,
+    48020168073,
+    48020168159
   ],
   "next": {
-    "work_id": "WINDOWS-QA05-P2-SCOPE-QUALIFY",
-    "source_sha": "12cf27cd58d7d2d07c4b3b654e3e7860e34bfa4c",
-    "source_branch": "test/qa05-p2-recovery-scope",
-    "pr": 3392,
-    "pr_url": "https://github.com/gamesbyian/UR-Recomp/pull/3392",
-    "run_id": 48020168048,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48020168048",
-    "action": "Qualify PR #3392 from exact head native logs and all applicable workflows, repair first demonstrated failure or merge with expected head guard.",
-    "first_move": "Fetch PR #3392 exact-head pull_request workflow runs for 12cf27cd58d7d2d07c4b3b654e3e7860e34bfa4c; inspect Windows job and all applicable workflows, check review threads and changed files. Repair a proven failure if present; merge only if six QA05 modes pass, including scope markers, and all applicable checks are green.",
-    "pass_condition": "Independent exact-head Windows run passes all six modes including three ordered negative dispatch pairs, 72 frozen ticks, P2 Resume ownership/release and post-GO Start; no APU timeout, no weakened assertions, all applicable workflows green and no unresolved review blockers. Virtual only, no gate acceptance."
+    "work_id": "WINDOWS-QA05-REPEATED-P2-RETURN",
+    "source_sha": "11c9892170bc59c291f638bde1317e4a5b9553fa",
+    "action": "Exercise one actual repeated P2 hotplug recovery with Confirm still held at the second disconnection; repair a proven stale source/latch fault or integrate a qualified regression.",
+    "first_move": "Inspect tools/baldosa_native_pause_lifecycle.cpp stage 4 and pause reset logic at merged SHA. Branch from current main and add an opt-in variant of the existing return-p2-pad route: after first SDL Resume and its frame-1 ownership assertion, detach P2 before South release, await second genuine seat-2 pause, attach a third distinct pad ID, then fresh P2 South Resume and release via SDL. Extend the Python driver to require ordered two-cycle evidence; launch only one changed-source native experiment, retaining existing modes.",
+    "pass_condition": "Two actual SDL disconnect/reattach/resume cycles with three distinct P2 IDs and unchanged P1, frozen guest WRAM during each pause, no stale Confirm owner or guest B/Start leakage, release consumed for final pad, genuine guest frames and fresh P2 Start after GO. Repair first demonstrated failure; virtual only, no gate credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

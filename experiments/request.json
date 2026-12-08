@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "question": "Where do the repaired Switcher original/native terminal menu, track and phase-counter mutations first diverge when entry and exact controller timing already agree?",
-  "expected": "Trace actual opcode-boundary mutations and target-overlapping native writes from frames 5695–5790, retaining raw guest snapshots and unchanged strict result comparator; distinguish persistent terminal scheduling error from launch timing. No acceptance credit.",
+  "expected": "Trace actual opcode-boundary mutations and target-overlapping native writes from frames 5695-5790, retaining raw guest snapshots and unchanged strict result comparator; distinguish persistent terminal scheduling error from launch timing. No acceptance credit.",
   "owner": "fidelity",
-  "attempt": 9
+  "attempt": 10
 }

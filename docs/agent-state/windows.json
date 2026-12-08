@@ -10,19 +10,19 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 33,
+  "revision": 34,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
-    "kind": "repeated_p2_mandatory_regression_merged",
+    "kind": "qa05_p2_recovery_permission_reset_native_pass",
     "result": "diagnostic_pass",
-    "source_sha": "ba3db3ce3178bb09a6aad866b72003b47678662e",
-    "run_id": 48059749692,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48059749692",
-    "source_branch": "qa05/repeated-p2-return-regression-20261208",
-    "observed": "Independent PR native Windows job 147454448702 checked out synthetic merge e26b54ec32405bd01945d2e768e894ebca2ed6d6 (exact PR head ba3db3ce3178bb09a6aad866b72003b47678662e into main 11c9892170bc59c291f638bde1317e4a5b9553fa). All seven native QA05 regression steps passed; log QA05_REPEATED_P2_RETURN_PASS cycles=2 distinct_p2=3 virtual=1 physical=0. All four applicable exact-head workflows succeeded. PR #3393 SHA-guarded squash merged into main 009b1565b3358ffa66002f943bb50e86726ed4d7. Regression only, no physical or release credit.",
-    "merged_main_sha": "009b1565b3358ffa66002f943bb50e86726ed4d7",
-    "pr_number": 3393
+    "source_sha": "c46161215796a85d04f2fdf32707f99168a2b89a",
+    "source_branch": "experiments/qa05-recovery-permission-reset-20261208",
+    "run_id": 48081854221,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48081854221",
+    "observed": "Exact push checkout c46161215796a85d04f2fdf32707f99168a2b89a, native Windows job 147531756616 passed. QA05_P2_RECOVERY_PERMISSION_RESET_PASS p2_blocked=1 p1_resumed=1 virtual=1 physical=0. Genuine replacement P2 recovery 184 resumed frames and fresh post-GO guest input; ordinary P1 pause, six ordered SDL edges, both P2 Confirm edges blocked, 12 ticks frozen WRAM, P1 Resume and eight advancing frames with P1=3 P2=5 intact. PR #3395 integrates exact tested native probe and driver plus mandatory eighth step and bounded log only; independent qualification pending.",
+    "pr_number": 3395,
+    "pr_head_sha": "d17c79b6b76cdf42b2b14930506a75f249ceb453"
   },
   "completed_run_ids": [
     46126245094,
@@ -84,17 +84,19 @@
     48059749692,
     48059749685,
     48059749741,
-    48059749792
+    48059749792,
+    48081854221
   ],
   "next": {
-    "work_id": "WINDOWS-QA05-RECOVERY-PERMISSION-RESET",
-    "source_sha": "c46161215796a85d04f2fdf32707f99168a2b89a",
-    "source_branch": "experiments/qa05-recovery-permission-reset-20261208",
-    "run_id": 48081854221,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48081854221",
-    "action": "Qualify the changed-source native P2 recovery permission reset experiment; repair the first proven defect or integrate the eighth mandatory regression.",
-    "first_move": "Inspect exact push run 48081854221 for c46161215796a85d04f2fdf32707f99168a2b89a, its job and native log. Require the initial full genuine P2 recovery and fresh guest Start proof plus later actual P1 Start pause, two blocked P2 Confirm edges, frozen WRAM for 12 ticks, fresh P1 Resume and eight advancing guest frames. Fix first proven causal failure; if passed, integrate only the native source and driver with mandatory CI, not the experiment workflow.",
-    "pass_condition": "Exact-head native log and driver pass QA05_P2_RECOVERY_PERMISSION_RESET_PASS with unchanged seats, six ordered real SDL edges, no guest input leakage, frozen ordinary pause and eight resumed frames. Independently qualify PR with all eight native regressions and applicable workflows; no physical gate credit."
+    "work_id": "WINDOWS-QA05-RECOVERY-PERMISSION-RESET-MERGE",
+    "source_sha": "d17c79b6b76cdf42b2b14930506a75f249ceb453",
+    "source_branch": "qa05/recovery-permission-reset-regression-20261208",
+    "pr_number": 3395,
+    "run_id": 48095175108,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48095175108",
+    "action": "Qualify and integrate the eighth mandatory native controller regression using the independent exact-head PR workflows.",
+    "first_move": "Inspect PR #3395 exact head d17c79b6b76cdf42b2b14930506a75f249ceb453, Windows run 48095175108 native job and log, plus applicable workflow runs 48095175052, 48095174808, 48095174680. Require eight mandatory native controller regressions including QA05_P2_RECOVERY_PERMISSION_RESET_PASS. Fix first proven causal fault if any; if all applicable checks pass and PR remains mergeable without head drift, SHA-guarded squash merge.",
+    "pass_condition": "All eight native controller regression steps and four applicable exact-head PR workflows pass; no unresolved blocking reviews or conflicts. Qualified SHA-guarded merge into main. Record exact run, merge SHA, and select next nonredundant product/driver discriminator; no physical QA or acceptance credit."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

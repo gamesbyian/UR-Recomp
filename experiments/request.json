@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does a complete targeted native writer journal locate the early decompressor progress difference before APU upload, without truncating on unrelated direct-page writes?",
+  "expected": "Preserve all 68 WRAM captures and original opcode and native beam evidence; filter before capacity using byte-overlap for three observed bytes; retain native writer identities through late upload; no gate credit.",
+  "owner": "fidelity",
+  "attempt": 3
 }

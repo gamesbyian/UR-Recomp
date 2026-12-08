@@ -15,6 +15,8 @@ mode = os.environ.get("UR_QA05_RETURN_MODE", "return")
 assert mode in ("return", "return-pad", "return-p2-pad"), mode
 scope = os.environ.get("UR_QA05_RETURN_SCOPE") == "1"
 assert not scope or mode == "return-p2-pad", mode
+repeat = os.environ.get("UR_QA05_RETURN_REPEAT") == "1"
+assert not repeat or (mode == "return-p2-pad" and not scope), mode
 ticks = 72 if scope else 40
 env = dict(os.environ, SNESRECOMP_USER_DATA_DIR=str(user),
     SDL_VIDEODRIVER="windows", SDL_AUDIODRIVER="dummy",
@@ -33,9 +35,15 @@ print("\n".join(s for s in data.splitlines() if "UR_QA05_RETURN" in s or
 assert p.returncode == 0, p.returncode
 departed = re.findall(r"UR_QA05_RETURN_DEPART p1=(\d+) p2=(\d+)", data)
 seated = re.findall(r"UR_QA05_RETURN_SEATED p1=(\d+) p2=(\d+)", data)
-assert len(departed) == len(seated) == 1, (departed, seated)
-assert departed[0][0] == seated[0][0] and departed[0][1] != seated[0][1]
-assert seated[0][0] != seated[0][1]
+assert len(departed) == len(seated) == (2 if repeat else 1), (departed, seated)
+for old, new in zip(departed, seated):
+    assert old[0] == new[0] and old[1] != new[1]
+    assert new[0] != new[1]
+if repeat:
+    assert departed[1] == seated[0]
+    assert len({departed[0][1], seated[0][1], seated[1][1]}) == 3
+    assert len(re.findall(r"UR_BALDOSA_LIFECYCLE_PAUSE reason=\S+ seat=2 applied=1", data)) == 2
+    assert len(re.findall(r"UR_QA05_RETURN_REPEAT_DETACH p2=\d+ frozen_ticks=40 confirm_held=1", data)) == 1
 assert re.search(r"UR_BALDOSA_LIFECYCLE_PAUSE reason=\S+ seat=2 applied=1", data)
 assert re.search(rf"UR_BALDOSA_LIFECYCLE_PAUSE_SMOKE mode={mode} result=pass detail=return_seated_frozen_resumed_go_fresh_start race_frames=\d+ paused_ticks={ticks} frames_after_resume=\d+", data)
 phase = None
@@ -67,7 +75,7 @@ assert (False, False, False) in observed["cleanup"], observed
 assert not re.search(r"APU sync timeout", data, re.IGNORECASE)
 if mode in ("return-pad", "return-p2-pad"):
     if mode == "return-p2-pad":
-        p1, p2 = seated[0]
+        p1, p2 = seated[-1]
         request = f"UR_QA05_RETURN_CONFIRM_REQUEST selected=0 p2={p2} p1={p1}"
         assert f"UR_QA05_RETURN_CONFIRM_DISPATCH seat=2 pressed=1 p1={p1} p2={p2} paused=1" in data
         assert not re.search(r"UR_QA05_RETURN_CONFIRM_DISPATCH seat=1 ", data)
@@ -77,9 +85,26 @@ if mode in ("return-pad", "return-p2-pad"):
         "UR_BALDOSA_NATIVE_PAUSE_MENU action=3 selected=0 result=0 paused=0",
         "UR_QA05_RETURN_CONFIRM_OWNED frame=1",
         "UR_QA05_RETURN_CONFIRM_RELEASED frame=8")
-    positions = [data.index(marker) for marker in markers]
+    positions = [data.rindex(marker) for marker in markers]
     assert positions == sorted(positions), positions
-    assert all(data.count(marker) == 1 for marker in markers), markers
+    if repeat:
+        p1a, p2a = seated[0]
+        first_markers = (
+            f"UR_QA05_RETURN_DEPART p1={departed[0][0]} p2={departed[0][1]}",
+            f"UR_QA05_RETURN_SEATED p1={p1a} p2={p2a}",
+            f"UR_QA05_RETURN_CONFIRM_REQUEST selected=0 p2={p2a} p1={p1a}",
+            f"UR_QA05_RETURN_CONFIRM_DISPATCH seat=2 pressed=1 p1={p1a} p2={p2a} paused=1",
+            markers[1], markers[2],
+            f"UR_QA05_RETURN_REPEAT_DETACH p2={p2a} frozen_ticks=40 confirm_held=1",
+            f"UR_QA05_RETURN_DEPART p1={p1a} p2={p2a}",
+            f"UR_QA05_RETURN_SEATED p1={p1} p2={p2}")
+        first_positions = [data.index(marker) for marker in first_markers]
+        assert first_positions == sorted(first_positions) and first_positions[-1] < positions[0]
+        assert data.count(markers[1]) == data.count(markers[2]) == 2
+        assert data.count(markers[3]) == 1
+        print("QA05_REPEATED_P2_RETURN_PASS cycles=2 distinct_p2=3 virtual=1 physical=0")
+    else:
+        assert all(data.count(marker) == 1 for marker in markers), markers
     if mode == "return-p2-pad":
         assert f"UR_QA05_RETURN_CONFIRM_DISPATCH seat=2 pressed=0 p1={p1} p2={p2} paused=0" in data
         if scope:

@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 35,
+  "revision": 36,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "source_sha": "d77d1b1570841231ddd318ecaa642b721cf393b2",
-    "run_id": 48065949178,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48065949178",
-    "source_branch": "experiments/fidelity-switcher-terminal-mutations-20261208",
+    "source_sha": "5100619709913e9bb07ff95fdbf8a213cd41c3f9",
+    "run_id": 48076271356,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48076271356",
+    "source_branch": "experiments/fidelity-switcher-terminal-interrupts-20261208",
     "result": "causal_difference",
-    "observed": "Exact push completed success; artifact 16171335533 independently SHA256 verified b834987efb6c0787e204fe3a8573f3f0826eb18f5583a97993e892aadedadf57, exact source execution receipt and canonical USA ROM identity. Strict producer exit 1, original/native entry 1079/1079, terminal relative 4704/4702. Baseline full event artifact 16165871667 independently SHA256 verified 0236faca1d14c03f4199f775fb71de0f1fb63d2c22d07369163ca2ce7d45d471. Both controller inputs and complete script byte-identical; 24/24 shared raw WRAM captures byte-identical, two additional scene-04653 captures absent from baseline. Decoded 164 original actual opcode intervals and 167 native target-overlapping writes into 165 changed target bytes. First four mutation keys and CPU frame labels exactly agree: C6=0D f5741, C6=0C and 9F=84 and CE=00 f5742. Host capture phase differs (native +4664 vs original +4665), so not itself a source mutation defect. First genuine ordering divergence: original f5776 C6=0B then C8=FF/06 at 80:FA4C/FA52 precede 83:988A direct-page restore 9F=16,C6=0E,C8=00,CE=03; native f5775 C6=0B then Sram_RestoreDirectPage_FastRom without intervening C8 tick, later f5776 champion tick. Original 0313 clear f5781 versus native f5779; original text 9F=99 f5782 vs native f5780. Original NMI ordering / native master clocks not recorded, so exact scheduling cause remains unproven. No course credit. Merged host persistence-only PR 3394 after exact head four checks green, squash 8e424a3d9696a6a305bb7bb71efcdc99ee28334a."
+    "observed": "Exact push success. Artifact 16175118928 independently SHA256 verified 0b3095747adb69b31fb32c13194ff74ec7bbccb604db563a425ba0537e9331d3; receipt binds exact source, canonical USA ROM, strict producer exit 1. All 26/26 retained WRAM captures and both input files, full script and writer journal byte-identical to run 48065949178. Independently parsed 164 sequential original mutations, 318 sequential native beam events (96 complete frame boundaries), 167 native master-clock write keys, 15 actual original NMI entries and 15 native NMI entries. Original f5776 C6 decrement at V225:H270, actual late NMI at V229:H506 PC809A3D, C8 tick at V229:H1214, then first SRAM restore at V240:H836. Native f5775 cursor decrement master2063750118, restore master2063768928, no intervening interrupt; NMI f5776 at master2064107106 resume80FADB, 338178 master clocks after restore. Source-confirmed defect: pinned native beam_frame_driver.c only delivers NMI at frame entry; snes.c $4200 explicitly has TODO for enabling NMI during VBlank. Vendored original ppu.cpp $4200 triggers on rising bit7 with uncleared $4210 latch during VBlank; cpuexec.cpp schedules +6 clocks. Actual exact original $4200 change and native latch value not yet observed, so late-edge hypothesis requires candidate evidence. Relative result gap still 4704/4702; no credit."
   },
   "completed_run_ids": [
     45293798231,
@@ -70,13 +70,14 @@
     48065852773,
     48065852755,
     48065852708,
-    48065852649
+    48065852649,
+    48076271356
   ],
   "next": {
-    "work_id": "FIDELITY-SWITCHER-TERMINAL-INTERRUPTS",
-    "action": "Establish whether actual NMI ordering, beam scheduling or source instruction costs explain the missing pre-restore champions counter tick.",
-    "first_move": "Inspect exact push run 48076271356 / 5100619709913e9bb07ff95fdbf8a213cd41c3f9; independently verify artifact, source receipt, original NMI entry PC/beam and native interrupt boundary/master-clock traces against terminal mutation baseline 48065949178, preserving controller and WRAM evidence. Align CPU versus host frame boundaries and isolate original C8 tick before SRAM restore (f5776) absent in native f5775. Repair only causally source-proven scheduling or instruction defect; otherwise pivot per fallback.",
-    "pass_condition": "Proven original/native interrupt or instruction timing explains missing pre-restore C8 mutation and two-frame relative result gap; source-derived repair must qualify complete original/native race, result timing, guest state and host disk persistence without rebasing or masking; authoritative QA before changing 0/45."
+    "work_id": "FIDELITY-SWITCHER-LATE-NMI-EDGE",
+    "action": "Qualify the source-derived late NMITIMEN rising-edge candidate and distinguish its effect from the residual launch and result timing defects.",
+    "first_move": "Inspect exact push run 48089319789 / b29d8afb942e1c7a36c88d71c736bbe7735120b5; verify artifact hash, execution receipt, canonical source, actual original 4200 transition at or before PC809A3D and native 4200 latch edge, native interrupt before SRAM restore and original/native controller and WRAM comparisons. If candidate fails, inspect the exact failure and repair only the demonstrated edge or block-resume defect; if no causal progress after two attempts pivot to fallback.",
+    "pass_condition": "Source-proven same-field NMI before SRAM restore, preserved complete original/native route and result, strict relative result frame equality, guest state and cold host disk persistence; no phase offsets. Before production integration qualify exact instruction timing, reset/snapshot and nested-handler behavior and authoritative independent QA."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
@@ -113,11 +114,11 @@
   },
   "pending_experiment": {
     "kind": "hosted_experiment",
-    "source_sha": "5100619709913e9bb07ff95fdbf8a213cd41c3f9",
-    "run_id": 48076271356,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48076271356",
+    "source_sha": "b29d8afb942e1c7a36c88d71c736bbe7735120b5",
+    "run_id": 48089319789,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48089319789",
     "source_branch": "experiments/fidelity-switcher-terminal-interrupts-20261208",
-    "observed": "Fresh main after PR3394 merge at 8e424a3d9696a6a305bb7bb71efcdc99ee28334a. Same pinned pointer/internal-cycle candidate and exact input/strict comparator. Added original actual NMI entry beam/PC, native beam frame/interrupt/slice boundaries and native writer master clock cross-key checks, two negative validation tests; exact push validation in progress. No gameplay result yet."
+    "observed": "Fresh main confirmed unchanged at 8e424a3d9696a6a305bb7bb71efcdc99ee28334a; atomic candidate commit on existing experiment branch. Adds separate lateNmiPending edge latch, actual native 4200 write/edge trace, original opcode-boundary 4200 and 4210 snapshots, bridge yield and scheduler delivery before IRQ when edge pending, compiled 16-case negative predicate controls and pinned marker checks. Existing complete-event comparator retained. Request validate job 147558296691 passed; script_linux 147558591217 in progress. Candidate only: native block-boundary granularity, nested-handler behavior, pending-edge snapshot persistence and exact six-clock trigger lag not qualified. Do not merge or award credit solely from green workflow."
   },
   "last_launch_repair": {
     "kind": "hosted_experiment",

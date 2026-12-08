@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 26,
+  "revision": 27,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
-    "kind": "replacement_p2_resume_repair_integrated",
-    "result": "runtime_fix",
-    "source_sha": "618334e350c9278ee3ce628971c190831edb8156",
-    "run_id": 47994573168,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/47994573168",
-    "source_branch": "fix/qa05-replacement-p2-resume",
-    "observed": "Exact PR Windows job 147234712291 passed all five QA05 native modes, including replacement P2 Confirm dispatch seat=2, P1=3 P2=5, owned release, 40 frozen ticks, 184 resumed frames and fresh Start after GO. No APU sync timeout. Three runtime/fixture blobs identical to verified experiment. Four applicable workflows green, visual QA skipped, no review threads. PR #3391 squash merged with expected head guard to 750c577842ad98df79119d8d114f2d26de4fad33. Virtual only, no physical or release acceptance."
+    "kind": "replacement_p2_recovery_scope_verified",
+    "result": "diagnostic_pass",
+    "source_sha": "ad7e5e58a6ffb0d0a51f22e2b2e3aa7fafd107e4",
+    "run_id": 48011573384,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48011573384",
+    "source_branch": "experiments/qa05-p2-recovery-scope-20261208",
+    "observed": "Exact push native job 147290505779 passed ordered P2 South press/release and blocked assertions on Restart=1, Options=6, Quit=5; frozen guest WRAM and seats P1=3 P2=5 retained, 72 paused ticks, P2 Confirm ownership and release, 184 resumed frames, fresh P2 Start after GO, no APU sync timeout observed. QA05_REPLACEMENT_P2_SCOPE_PASS virtual=1 physical=0. PR #3392 carries identical verified lifecycle and Python blobs with ordinary native CI sixth mode and artifact retention; no experiment workflow or extra build."
   },
   "completed_run_ids": [
     46126245094,
@@ -71,17 +71,20 @@
     47994573104,
     47994573143,
     47994573168,
-    47994573271
+    47994573271,
+    48011573384
   ],
   "next": {
-    "work_id": "WINDOWS-QA05-P2-RECOVERY-SCOPE",
-    "source_sha": "ad7e5e58a6ffb0d0a51f22e2b2e3aa7fafd107e4",
-    "source_branch": "experiments/qa05-p2-recovery-scope-20261208",
-    "run_id": 48011573384,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48011573384",
-    "action": "Inspect exact-head native scope experiment; fix any proven routing or driver fault, or promote the verified regression to mandatory CI without the experiment workflow.",
-    "first_move": "Fetch run 48011573384 and its exact-head jobs/logs. The changed-source experiment tests actual SDL P1 navigation and replacement P2 South press/release on Restart, Options, Quit, then fresh P2 Resume at tick 72. Require the three ordered dispatch/blocked markers, frozen WRAM and original post-GO isolation evidence; if failed fix first demonstrated cause, if green create clean qualification PR adding scope mode to ordinary Windows CI.",
-    "pass_condition": "Exact-head native log passes QA05_REPLACEMENT_P2_SCOPE_PASS, three ordered source-bound negative dispatch pairs, 72 frozen ticks, then P2 Confirm ownership/release and fresh Start after GO with no APU timeout; independently qualify before merge. Virtual only."
+    "work_id": "WINDOWS-QA05-P2-SCOPE-QUALIFY",
+    "source_sha": "12cf27cd58d7d2d07c4b3b654e3e7860e34bfa4c",
+    "source_branch": "test/qa05-p2-recovery-scope",
+    "pr": 3392,
+    "pr_url": "https://github.com/gamesbyian/UR-Recomp/pull/3392",
+    "run_id": 48020168048,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48020168048",
+    "action": "Qualify PR #3392 from exact head native logs and all applicable workflows, repair first demonstrated failure or merge with expected head guard.",
+    "first_move": "Fetch PR #3392 exact-head pull_request workflow runs for 12cf27cd58d7d2d07c4b3b654e3e7860e34bfa4c; inspect Windows job and all applicable workflows, check review threads and changed files. Repair a proven failure if present; merge only if six QA05 modes pass, including scope markers, and all applicable checks are green.",
+    "pass_condition": "Independent exact-head Windows run passes all six modes including three ordered negative dispatch pairs, 72 frozen ticks, P2 Resume ownership/release and post-GO Start; no APU timeout, no weakened assertions, all applicable workflows green and no unresolved review blockers. Virtual only, no gate acceptance."
   },
   "fallback": {
     "trigger": "One bounded QA03 session produces no concrete new causal discriminator or actual second scored guest result",

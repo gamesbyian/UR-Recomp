@@ -3,6 +3,8 @@ name: Baldosa 2014 complete-Zoo frame-dense transplant
 on:
   pull_request:
     paths:
+      - "tools/baldosa_decode_symbol_cycle_patch.py"
+      - "tests/unit/test_baldosa_decode_symbol_cycle_patch.py"
       - ".github/workflows/baldosa-2014-zoo-scene.yml"
       - "tools/baldosa_2014_zoo_scene_route.py"
       - "tools/baldosa_2014_zoo_calibrated_input.py"
@@ -129,6 +131,7 @@ jobs:
           python3 tools/baldosa_qa_native_writer_window_patch.py \
             --framework-cpu-state baldosa/snesrecomp/runner/src/cpu_state.c
           git -C baldosa/snesrecomp diff --check
+          python3 tools/baldosa_decode_symbol_cycle_patch.py baldosa/src/gen/bank01_part07_v2.c
           cmake -S baldosa -B baldosa/build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 \
             -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF

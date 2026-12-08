@@ -128,7 +128,7 @@ class BaldosaHostLifecyclePauseTests(unittest.TestCase):
             "    if (!lifecycle_smoke_mode()) return;",
         ])
         pending = body(smoke_tick,
-                       "if (g_lps_mode == 4 && g_lps_stage == 4 &&",
+                       "if (g_lps_mode >= 4 && g_lps_stage == 4 &&",
                        "    if (g_lps_stage != 3) return;")
         self.assertIn("snesrecomp_desktop_product_is_paused()) {", pending)
         self.assertIn("if (std::memcmp(g_ram, g_lps_frozen, sizeof(g_lps_frozen)) != 0)", pending)

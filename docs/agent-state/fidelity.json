@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 37,
+  "revision": 38,
   "status": "running",
   "updated_utc": "2026-12-08",
   "last_confirmed": {
@@ -72,25 +72,26 @@
     48065852708,
     48065852649,
     48076271356,
-    48089319789
+    48089319789,
+    48101557648
   ],
   "next": {
-    "work_id": "FIDELITY-SWITCHER-RESOURCE-CLOCK",
-    "action": "Isolate the remaining resource-stream timing drift in the terminal interval before the now-confirmed late NMI delivery.",
-    "first_move": "Inspect exact push run 48101557648 / 99962edd5919f3295785e9c480b9dae3a32a2591. Verify artifact receipt/hash, raw original V/H and native executed block clock samples at B1F5/B1FC/B293/B299, matching ordinal and A/X/Y registers; distinguish true per-block residual from frame origin and short-line geometry. Confirm preserved pre-restore late NMI and compare strict results; if a causal cycle deficit is proven, repair it with exact instruction accounting and negative tests, not phase offsets. If sampling fails because native executes authoritative LLE variants, trace that path instead; apply two-attempt fallback.",
-    "pass_condition": "Source-proven executed resource block interval mismatch or a genuinely qualified causal runtime repair, preserved source route and late NMI ordering. Strict original/native relative result frame equality, named guest and cold host disk persistence required before course acceptance; exact instruction timing, reset/snapshot and nested-handler tests and independent QA before production integration."
+    "work_id": "FIDELITY-SWITCHER-RESOURCE-DENSE",
+    "action": "Use dense resource entry observations to establish matched local timing or isolate the authoritative interpreter path; preserve the late NMI candidate.",
+    "first_move": "Inspect exact push run 48114306688 / 4c7c3cfe567e23ad8c623c4090c4654401bd1c90. Independently verify receipt, artifact digest and all captures. Recompute unique consecutive register-window interval matches and same-original-scanline deltas; test source-specific B293 +8 candidate only if matching evidence supports it. If no causal progress, this is the second substantive attempt: pivot to fallback on a different source-authentic course or independently proven runtime mismatch; do not rerun sparse tracing.",
+    "pass_condition": "Source-confirmed local timing difference with matched register windows and actual execution source; repair only with source instruction accounting and negative controls. Strict original/native relative result frame equality, named guest and cold disk persistence remain mandatory for acceptance; exact instruction timing, reset/snapshot and nested-handler tests and independent QA before production integration."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
     "action": "Pivot to another source-authentic course/event or independent proven runtime mismatch; do not repeat already-proven score, cold guest, host disk, controller latch or menu witnesses."
   },
-  "no_progress_attempts": 0,
+  "no_progress_attempts": 1,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "previous_failed_attempt": {
-    "run_id": 48065516459,
-    "head_sha": "a95da77a70808be4e12a41ee4a068d2ea9068ae8",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48065516459",
-    "reason": "Validate job 147474409667 rejected non-ASCII en dash in request.expected; gameplay not started. Corrected to ASCII and incremented attempt, exact new push validated."
+    "run_id": 48101557648,
+    "head_sha": "99962edd5919f3295785e9c480b9dae3a32a2591",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48101557648",
+    "reason": "Exact push failure in script_linux job 147602214477: resource reporter rejected insufficient ordinal/register matches B1F5 after actual gameplay. Artifact 16186362407 bytes independently SHA256 verified dde1533e67378d432c67f603a3fa5b18bea0be7418a7b3d34f304d887335f1b0; receipt binds source, failure, zero credit. Canonical USA ROM report, strict producer exit 1, 164 original mutations/169 native writes/321 beam observations reported. Raw register samples independently parsed: first B1F5 original A/X/Y 0000/2000/C5D9 at f5742 versus native 00FF/1ADC/CAFD f5743, only 2 unique sparse register matches at offsets 1102/1945; B293 offsets 3994, B1FC 1100/1517/1940. Absolute per-site ordinals are not comparable; generated bank02 pinned source explicitly dispatches multiple M/X variants through authoritative LLE. Unmatched same-line B293 distributions show +8 clock candidates (252/260, 202/210, 242/250), not causal proof. B1F5 intervals 470/510 in both. Failure before WRAM copy; no raw captures retained in this artifact. Prior successful repair remains canonical; no course credit."
   },
   "last_delivered": {
     "type": "merged_test_regression",
@@ -115,11 +116,11 @@
   },
   "pending_experiment": {
     "kind": "hosted_experiment",
-    "source_sha": "99962edd5919f3295785e9c480b9dae3a32a2591",
-    "run_id": 48101557648,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48101557648",
-    "source_branch": "experiments/fidelity-switcher-terminal-interrupts-20261208",
-    "observed": "Fresh main still 8e424a3d9696a6a305bb7bb71efcdc99ee28334a. Atomic experiment commit with new resource-clock observer and six unit tests, request attempt 13; native instrumentation after deadline guard counts only executed labels. Independently checked actual pinned bank02 source has exactly 2/4/1/2 matching guard sites for B1F5/B1FC/B293/B299. Samples first 32, every 64th and first per field, preserving registers and raw clocks; nominal geometry residual only, not exact timing proof. Request validation 147601941568 passed, script_linux 147602214477 running. No claim of completion."
+    "source_sha": "4c7c3cfe567e23ad8c623c4090c4654401bd1c90",
+    "run_id": 48114306688,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48114306688",
+    "source_branch": "experiments/fidelity-switcher-resource-dense-20261208",
+    "observed": "Fresh main 086665e94cccfa377f04d08a6f2c1b288384d227, atomic commit copies exact previous candidate helpers and changes only resource trace/report/tests, request attempt 14 and capture ordering. Dense capped executed site samples; compare unique consecutive register triples, reject ambiguous or sparse windows, original same-line and native same-field intervals only. Three additional negative/offset tests; preserve raw WRAM before reporter. Exact push 48114306688 queued, validate job 147647444362 queued; no claim of passing."
   },
   "last_launch_repair": {
     "kind": "hosted_experiment",

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does independently repaired beam execution state preserve Bowl and Dragster, and does the APU rollback clock restore correct real runahead now that the beam driver no longer crashes?",
-  "expected": "Three exact-source binaries: pristine, beam-only, combined beam+APU rollback. Rehash raw course anchors across both courses for each arm, plus actual beam-only and combined ordinary/runahead WRAM/SRAM through frame660. Fail on BRK, missing captures or rollback load failure. No course credit.",
+  "question": "Does actual rewind commit or persistent RTLS load reconstruct the beam execution position and resume the uninterrupted guest trajectory, independently of APU rollback repair?",
+  "expected": "Three pinned binaries, actual desktop rewind open/step/commit and live file load at frame 660, cold --resume-state, reset/fresh arms. Retain raw WRAM before and after restoration/replay, BRK and commit logs, exact binary hashes; distinguish negative controls from passing qualification. No course credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

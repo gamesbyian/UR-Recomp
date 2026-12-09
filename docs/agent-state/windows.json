@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 47,
+  "revision": 48,
   "status": "running",
   "updated_utc": "2026-12-09",
   "last_confirmed": {
@@ -119,9 +119,14 @@
   ],
   "next": {
     "work_id": "WINDOWS-QA11-SCOPED-REPLAY",
-    "action": "Implement private profile-scoped replay arming and then native sandbox and read-only guest observer integration.",
-    "first_move": "Add native replay scoped arming in completed_run_replay using current verified user root and profile ID, cached profile ID, direct .urrun path and current playback target; use existing baldosa_native_profile_path_guard.hpp for all ancestors and file. Reject foreign profile, traversal, stale selection, and incompatible build; test before wiring into existing practice sandbox.",
-    "pass_condition": "Qualified exact-head tests accept only direct current-profile compatible immutable record, reject redirected ancestors/reparse points and profile switches; then isolated native actual guest replay matches bytes with no Records or career writes."
+    "source_sha": "41ffde44d9be530e249f66be043f593fe78c03b1",
+    "source_branch": "qa11/profile-scoped-replay-20261208",
+    "pr_number": 3402,
+    "run_id": 48228874904,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48228874904",
+    "action": "Qualify and merge scoped native replay arming, then implement private stock-route practice sandbox lifecycle and actual read-only guest replay observation.",
+    "first_move": "Inspect exact-head PR #3402 workflows 48228874904, 48228874854, 48228874993 and focused completed-run-replay job; fix any proven fault, merge qualified. Then connect scoped arming to root's existing verified profile, canonical build/ROM provenance and begin_practice_session; consume only real guest frames using a separate result observer and nonpublishing assembly.",
+    "pass_condition": "Scoped tests reject foreign profile, stale owner/build, traversal and redirected ancestor, preserve legitimate records. Native actual guest replay must match selected record bytes while leaving career and Records unchanged and restoring ownership on completion/abort."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",

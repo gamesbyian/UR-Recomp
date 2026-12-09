@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does the guarded persistent execution candidate atop current merged private beam and APU rollback fixes reject malformed APU queue metadata while preserving genuine native continuation and run-ahead?",
+  "expected": "Exact source: apply pinned candidate, verify native cold/live/rewind, 16 negative cases before mutation, ordinary vs run-ahead WRAM and paired interrupt returns; retain bounded PCM for independent continuity analysis. No course credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

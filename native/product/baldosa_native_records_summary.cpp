@@ -1,6 +1,7 @@
 #include "baldosa_native_records_summary.hpp"
 
 #include "completed_run_store.hpp"
+#include "baldosa_native_profile_path_guard.hpp"
 #include "local_tournament_utf8_path.hpp"
 
 #include <cstdio>
@@ -30,20 +31,12 @@ BaldosaNativeRecordsSummary inspect_baldosa_native_records_archive(
     // Product directory APIs carry UTF-8; a narrow path constructor on
     // Windows interprets these bytes using the active ANSI code page.
     const std::filesystem::path root = host_native_path_from_utf8(directory);
-    std::error_code ec;
-    // A missing first-run directory is a valid empty archive, but a
-    // dangling symlink is NOT missing: exists() follows its target and
-    // otherwise quietly misclassifies it as an empty profile archive.
-    // Inspect the entry itself, rejecting all symlinks before reading runs.
-    const auto status = std::filesystem::symlink_status(root, ec);
-    if (status.type() == std::filesystem::file_type::not_found) {
-        if (!ec || ec == std::errc::no_such_file_or_directory)
-            out.directory_available = true;
+    const auto status = baldosa_native_archive_directory(root);
+    if (status == BaldosaNativeArchiveDirectory::Missing) {
+        out.directory_available = true;
         return out;
     }
-    if (ec || std::filesystem::is_symlink(status) ||
-        !std::filesystem::is_directory(status))
-        return out;
+    if (status != BaldosaNativeArchiveDirectory::Present) return out;
     // An existing directory can still refuse enumeration (permissions,
     // I/O failure or a concurrent removal). Do not report an empty Records
     // history when the canonical inspector could not finish its scan.

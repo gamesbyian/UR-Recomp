@@ -1,5 +1,6 @@
 #include "completed_run_replay.hpp"
 #include "local_tournament_utf8_path.hpp"
+#include "baldosa_native_profile_path_guard.hpp"
 
 #include <atomic>
 #include <chrono>
@@ -159,6 +160,32 @@ bool NativeCompletedRunReplay::arm(
     cursor_ = 0;
     phase_ = NativeReplayPhase::Armed;
     return true;
+}
+
+bool NativeCompletedRunReplay::arm_profile_record(
+    const std::string& user_root, const std::string& active_profile_id,
+    const std::string& selected_profile_id, const std::string& path,
+    const CompletedRunRecord& selected, const RunPlaybackTarget& target) {
+    namespace fs = std::filesystem;
+    if (phase_ != NativeReplayPhase::Idle || active_profile_id.empty() ||
+        selected_profile_id != active_profile_id ||
+        active_profile_id == "." || active_profile_id == ".." ||
+        active_profile_id.find_first_not_of(
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") !=
+            std::string::npos)
+        return false;
+    const auto root = host_native_path_from_utf8(user_root);
+    const auto entry = host_native_path_from_utf8(path);
+    const auto archive = root / "runs" / active_profile_id;
+    // Require the exact direct archive path, not an equivalent normalized
+    // traversal or a path derived from the cached record's metadata.
+    // Existing native guard rejects Windows junctions/reparse ancestors too.
+    if (!root.is_absolute() || !entry.is_absolute() ||
+        entry.parent_path() != archive || entry.extension() != ".urrun" ||
+        !baldosa_native_real_directory_chain(archive) ||
+        !baldosa_native_real_file(entry))
+        return false;
+    return arm(path, selected, target);
 }
 
 bool NativeCompletedRunReplay::admit_first_active_frame(

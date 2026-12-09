@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 45,
+  "revision": 46,
   "status": "running",
   "updated_utc": "2026-12-09",
   "last_confirmed": {
-    "kind": "qa11_native_cold_saved_input_exact_bytes",
+    "kind": "qa11_native_replay_authority_component_qualified",
     "result": "diagnostic_pass",
-    "source_sha": "a309b0061f3080a011cbee0a1412a25faaf94871",
-    "source_branch": "qa/qa11-native-saved-input-redrive-20261208",
-    "run_id": 48205929305,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48205929305",
-    "observed": "Win32 job 147969699682 passed strict fresh guest re-drive: source and independent replayed record SHA256 877d8dafd6b466f3716b19215242b7c3b60d416a678e968e2aee973905150d8c, source unchanged; probe required exactly one BOUND and INPUT_EXHAUSTED marker and no scripted race controls. Linux seam run 48205929273 failed on undefined guest/root and record codec symbols introduced by the diagnostic. Closed PR #3399 unmerged; no environment injector in production. Implemented explicit NativeCompletedRunReplay authority and adversarial lifecycle tests on fresh main-based PR #3400; no UI or native runtime integration yet."
+    "source_sha": "7d18e7bc757ce1b0e9c2e43c8618e96e47472611",
+    "source_branch": "qa11/native-replay-authority-20261208",
+    "run_id": 48214223836,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48214223836",
+    "observed": "PR #3400 merged squash 050ff320d0fcae9871167d5acbe25b97558f76b7 after hygiene, native build smoke, and heavy router passed. Focused completed-run-replay job 147999368648 passed unit contracts and existing Linux guest replay/browser routes; Windows heavy job skipped by classifier, not new Windows playback evidence. Existing Windows fresh exact-byte replay diagnostic 48205929305 remains the native evidence. Read root practice sandbox and stock course route; identified concrete replay selection flaw: direct record loader follows a byte-identical symlink substituted after archive scan, and special files can block. PR #3401 adds direct parent and entry checks and adversarial regressions; does not claim race-free filesystem security."
   },
   "completed_run_ids": [
     46126245094,
@@ -110,18 +110,20 @@
     48205929368,
     48205929325,
     48205929298,
-    48214223712
+    48214223712,
+    48214223754,
+    48214223836
   ],
   "next": {
-    "work_id": "WINDOWS-QA11-REPLAY-AUTHORITY",
-    "source_sha": "7d18e7bc757ce1b0e9c2e43c8618e96e47472611",
-    "source_branch": "qa11/native-replay-authority-20261208",
-    "pr_number": 3400,
-    "run_id": 48214223754,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48214223754",
-    "action": "Qualify production replay authority component, then implement ordinary native Records replay selection and a separately sandboxed, non-publishing guest replay lifecycle.",
-    "first_move": "Inspect exact head PR #3400 runs 48214223754 and 48214223836 and their focused completed_run_replay_test results; fix proven failures, merge only after all applicable checks qualify. Next wire a profile-scoped immutable record selection into native root with exact stock course route and isolated save root. Keep ordinary practice publication suppression; native guest_players currently returns zero during practice, so route replay results to a separate read-only observer using assemble_baldosa_native_run_record, never the normal publisher. Preserve standalone mapped-human seam link independence (the closed diagnostic failed Linux link). Feed cursor only after first actual active frame and settle immediately after last recorded frame. Do not expose UI until isolation, abort/restart and exact-result tests pass.",
-    "pass_condition": "Exact-head unit and native qualification pass for explicit replay authority; subsequent production native UI playback consumes saved frames once, exact result matches, original career/Records unchanged and ordinary play/pause ownership restored. No ghost or physical gate claim."
+    "work_id": "WINDOWS-QA11-REPLAY-SELECTION",
+    "source_sha": "e93679ea38701b71e4057620e81e9b635cacec41",
+    "source_branch": "qa11/replay-selection-revalidation-20261208",
+    "pr_number": 3401,
+    "action": "Qualify the redirect rejection repair, then implement profile-scoped native replay selection and nonpublishing guest playback using existing practice route.",
+    "first_move": "Inspect exact-head PR #3401 applicable workflow runs and focused completed-run-replay job; fix proven faults and merge if qualified. Then implement profile-scoped immutable record selection from direct canonical archive and current native build provenance, and wire through root's begin_practice_session and observe_practice_guest; keep selection private until full lifecycle tests pass. Use separate read-only Baldosa guest result observer and assemble_baldosa_native_run_record for replay, never normal publisher. Keep practice guest_players zero, no mapped-human seam dependency. Consume only actual guest frames after first active frame and settle at recorded exhaustion.",
+    "pass_condition": "Exact-head replay selection tests reject file/parent aliases and preserve legitimate source. Then native Records playback on actual guest consumes saved frames exactly once, matches record bytes, leaves career and Records unchanged, and restores play/pause ownership on abort or finish.",
+    "run_id": 48222256800,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48222256800"
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",

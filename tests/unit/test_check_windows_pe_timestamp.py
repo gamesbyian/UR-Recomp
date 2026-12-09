@@ -85,7 +85,22 @@ class WindowsPETimestampContract(unittest.TestCase):
     def test_workflow_pins_compiler_and_source_commit_timestamp(self):
         source = (ROOT / ".github/workflows/baldosa-windows-native-bridge.yml"
                   ).read_text(encoding="utf-8")
-        self.assertIn("--artifact windows-x64 --tag v1.0.14", source)
+        # The transport changed after the upstream repository relocation.
+        # Retain the exact version contract and additionally require its
+        # published asset identity and verification before extraction.
+        self.assertIn(
+            "https://github.com/RetroPortingToolKit/RetroPorting-Toolchains/"
+            "releases/download/v1.0.14/cmake-clang-v1-windows-x64.zip", source)
+        self.assertIn(
+            'expected = "28da9742385e7ff875b3d9311e8ed89dbdc84f27b6ecba2bc0d0acc11f6d2b4d"',
+            source)
+        self.assertIn("assert archive.stat().st_size == 209497009", source)
+        self.assertIn("digest = hashlib.sha256()", source)
+        self.assertIn("digest.update(chunk)", source)
+        self.assertIn("assert digest.hexdigest() == expected", source)
+        self.assertLess(source.index("assert digest.hexdigest() == expected"),
+                        source.index("package.extractall(unpacked)"))
+        self.assertIn('v["version"] == "1.0.14"', source)
         self.assertIn("SOURCE_DATE_EPOCH", source)
         self.assertIn('git show -s --format=%ct "$GITHUB_SHA"', source)
         self.assertIn("python tools/check_windows_pe_timestamp.py", source)

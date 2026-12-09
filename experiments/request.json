@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does the production RF015+RF017 regenerated source combination with the DecodeSymbol repair preserve Bowl tally timing, compared with the same combination without the repair?",
+  "expected": "Compile one pinned original and both native arms on fresh main. Keep immutable ROM and source pins. Run actual Bowl source-derived replays, retain exact producer exit, binary hashes, anchor logs and raw guest WRAM for independently rederived race/tally/result clocks. No relaxed acceptance or historical allowlist changes.",
+  "owner": "fidelity",
+  "attempt": 1
 }

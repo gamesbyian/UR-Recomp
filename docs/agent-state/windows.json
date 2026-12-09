@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 62,
+  "revision": 63,
   "status": "running",
   "updated_utc": "2026-12-09",
   "last_confirmed": {
-    "kind": "qa11_native_ghost_raster_qualified_merged",
+    "kind": "qa11_native_ghost_file_admission_qualified_merged",
     "result": "diagnostic_pass",
-    "source_sha": "ef804aa18c88845eee7f3c147bf1e5ecd2724d20",
-    "source_branch": "qa11/ghost-raster-native-format-20261209",
-    "run_id": 48338515333,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48338515333",
-    "observed": "Reconciled #3409 merge cf4ba3b2938b094e51b05d4fcfe45e509d022d86; exact presentation, router, hygiene jobs green, native Windows router skipped. #3397 already merged. All 12 ledger statuses reviewed (none accepted). Identified optional ghost archive defect: existing sidecar symlink/dir/FIFO could reach ordinary ifstream, potentially block live race, and writer could replace an alias. #3411 31e8d838e94594a1ec25b5c35e9aeffa02e840e8 adds direct regular-entry checks on load/write and selected .urrun revalidation, plus alias/dangling alias/FIFO regressions. Exact-head workflows 48363571812, 48363571628, 48363571599, 48363571439 in progress; not qualified. No new merge or live visible ghost yet."
+    "source_sha": "31e8d838e94594a1ec25b5c35e9aeffa02e840e8",
+    "source_branch": "qa11/native-ghost-file-admission-20261209",
+    "run_id": 48363571599,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48363571599",
+    "observed": "All four #3411 exact-head workflows successful (PR merge checkout 5a29254182b0ffbec2cfa3083ab0026788b79ab3); native Windows log reports 13/13 journeys and source-ghost artifact. Squash merged 15bce6d97cc60be7f37f1214363750313f22e380 after inspecting nonoverlapping main changes and patch. All twelve gate statuses reviewed, none accepted. #3412 5e3704290ef3e770b571bad81eb7bedd3ecfbdfa implements observer-owned active 1P attempt/course/frame cursor, with regression for skipped entry, interstitial, host frame gaps and reset. Not qualified or attached yet. No visible ghost or physical acceptance."
   },
   "completed_run_ids": [
     46126245094,
@@ -188,15 +188,19 @@
     48324390272,
     48338515333,
     48338515380,
-    48338515309
+    48338515309,
+    48363571812,
+    48363571628,
+    48363571599,
+    48363571439
   ],
   "next": {
     "work_id": "WINDOWS-QA11-GHOST-NATIVE-PRESENTATION",
-    "source_sha": "31e8d838e94594a1ec25b5c35e9aeffa02e840e8",
-    "source_branch": "qa11/native-ghost-file-admission-20261209",
-    "action": "Qualify #3411 direct-entry repair, then implement and exercise real native ghost attachment with the existing authoritative frame clock.",
-    "first_move": "Inspect exact-head jobs 48363571812, 48363571628, 48363571599, 48363571439; repair any proven failure and merge #3411 only after qualification. Expose observer-owned current 1P active-frame cursor from BaldosaGuestResultObserver (first active frame skipped, captured_input_frames prior to increment, reset each observation; inactive transitions count but do not draw), consume in native pause lifecycle after result observe, bind profile compatible records with native_replay_target and read live WRAM camera; clear on loss of ownership/restart/private replay. Wire native ARGB renderer at actual draw callback; stage frame/projection/selector/raster sources in existing native build; add functional profile-local choice, prove on second ordinary guest race with Off control.",
-    "pass_condition": "Exact #3411 green with special-file refusal and preserved normal ghost capture; real second earned ordinary 1P race draws moving source-bound ghost pixels across live camera changes, no result/input/save changes from presentation; Off/Authentic/2P/private replay inert. No gate credit before independent L4 review."
+    "source_sha": "5e3704290ef3e770b571bad81eb7bedd3ecfbdfa",
+    "source_branch": "qa11/native-ghost-frame-cursor-20261209",
+    "action": "Qualify native observer cursor #3412 and connect source-bound ghost selection and presentation to native rendering.",
+    "first_move": "Inspect #3412 exact-head Actions and fix first proven failure; merge if qualified. Consume ghost_frame_cursor after g_native_result_observer.observe in tools/baldosa_native_pause_lifecycle.cpp; bind profile-compatible archived records via native_replay_target in native Modern root, clear on ownership loss/restart/private replay. Resolve frame from live WRAM camera, draw in tools/baldosa_native_racer_presentation.cpp after safe native ARGB composition including 1x fallback, stage existing frame/projection/selector/raster sources. Expose functional profile-local target (native Options currently omits Ghost). Exercise ordinary second race and Off control; do not add a nonfunctional toggle.",
+    "pass_condition": "Observer regression and actual second ordinary guest race draw moving source-bound ghost pixels with live camera changes; Off, Authentic, 2P, private replay and stale authority inert; input/result/save bytes unchanged apart from explicit profile preference. No gate credit without independent review."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",

@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 64,
+  "revision": 65,
   "status": "running",
   "updated_utc": "2026-12-09",
   "last_confirmed": {
-    "kind": "qa11_cursor_windows_toolchain_extraction_failure",
+    "kind": "qa11_toolchain_pin_contract_repaired",
     "result": "diagnostic_fail",
-    "source_sha": "5e3704290ef3e770b571bad81eb7bedd3ecfbdfa",
+    "source_sha": "96e0062cde3c1d1be8c3a9b51b89a26d6131464f",
     "source_branch": "qa11/native-ghost-frame-cursor-20261209",
-    "run_id": 48375598158,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48375598158",
-    "observed": "Both attempts failed before native build at pinned toolchain extraction (jobs 148559324099, 148595790190: tar reports not a tar archive, exit 2); native smoke and hygiene green. Official upstream moved to RetroPortingToolKit/RetroPorting-Toolchains, exact v1.0.14 Windows asset still exists with size 209497009 and published SHA256 28da9742385e7ff875b3d9311e8ed89dbdc84f27b6ecba2bc0d0acc11f6d2b4d. #3412 updated 96e0062cde3c1d1be8c3a9b51b89a26d6131464f to canonical URL, verify bytes and digest, extract ZIP via Python, verify manifest and emit existing environment. New Windows run 48387095582 executing; no native advance or merge yet. #3397 confirmed merged. All twelve release gates reviewed, none accepted."
+    "run_id": 48387095582,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48387095582",
+    "observed": "Job 148600429805 failed before native build at test_check_windows_pe_timestamp.py: old test required literal --artifact windows-x64 --tag v1.0.14 despite canonical SHA256-bound ZIP transport. Commit 9a51b99d9195d45b6ef7a57fa8cc7e54b18cddcc on #3412 replaces obsolete literal with exact official URL, size, SHA256, digest-before-extract order and manifest checks; existing compiler/version, source epoch and PE checks retained. New PR runs 48398280185 Windows, 48398280167 tooling, 48398280227 native smoke in progress, 48398280188 hygiene passed; new Windows guard, title and pin checks passed, staging underway. #3397 merged; main 2d331980c9a5f992814ae3dfdec62ac8c243bedf includes independent APU rollback fix #3413; #3412 reports mergeable. Release ledger reviewed, none accepted. No new merge or player-facing behavior yet."
   },
   "completed_run_ids": [
     46126245094,
@@ -195,20 +195,22 @@
     48363571439,
     48375598158,
     48375597917,
-    48375597935
+    48375597935,
+    48387095582,
+    48398280188
   ],
   "next": {
     "work_id": "WINDOWS-QA11-GHOST-NATIVE-PRESENTATION",
-    "source_sha": "96e0062cde3c1d1be8c3a9b51b89a26d6131464f",
+    "source_sha": "9a51b99d9195d45b6ef7a57fa8cc7e54b18cddcc",
     "source_branch": "qa11/native-ghost-frame-cursor-20261209",
     "action": "Qualify native observer cursor #3412 and connect source-bound ghost selection and presentation to native rendering.",
-    "first_move": "Inspect changed-head #3412 Windows run 48387095582 and all ancillary checks; verify pinned asset receipt, actual build and journeys before merge. Fix first proven failure, not another unchanged retry. Then attach observer-owned cursor and validated profile ghost archive to actual shipping ur_baldosa_modern_root_draw_frame (256x224 ARGB; racer_presentation.cpp is separate HD experiment), stage existing projection/raster sources and expose functional profile-local target via native UI. Exercise second ordinary race versus Off, not private replay.",
+    "first_move": "Inspect actual #3412 changed-head Windows run 48398280185 job 148640647856 and ancillary runs 48398280167/48398280227/48398280188; verify pinned asset receipt, actual build and journeys, merge only qualified exact head. Fix first proven failure, not unchanged retry. Then wire the observer cursor in tools/baldosa_native_pause_lifecycle.cpp after observe into tools/baldosa_native_modern_root.cpp draw_frame; use profile-local validated Previous/PB trace, native ARGB and current camera projection, respecting owner art restrictions. Existing exact-build-only workflow still uses old upstream fetch script; repair if this blocks actual exact release build. Exercise second ordinary race vs Off, not private replay.",
     "pass_condition": "Observer regression and actual second ordinary guest race draw moving source-bound ghost pixels with live camera changes; Off, Authentic, 2P, private replay and stale authority inert; input/result/save bytes unchanged apart from explicit profile preference. No gate credit without independent review."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",
     "action": "Audit and execute a different unresolved release blocker such as QA01 real audio or native presentation using existing exact-source evidence, avoiding repeated QA05 permutations and redundant candidate builds."
   },
-  "no_progress_attempts": 1,
+  "no_progress_attempts": 2,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/windows branch with exact source SHA, run/PR result and next first_move; do not overwrite newer results with stale prompt text or claim physical QA."
 }

@@ -10,6 +10,7 @@
 #include "modern_title_presenter.hpp"
 #include "modern_root_physical_edges.hpp"
 #include "baldosa_native_records_summary.hpp"
+#include "baldosa_native_profile_path_guard.hpp"
 #include "baldosa_native_multiplayer_records_summary.hpp"
 #include "baldosa_native_run_save_feedback.hpp"
 #include "uniracers_two_player_result.hpp"
@@ -349,8 +350,8 @@ bool begin_practice_session() {
     if (user_root.empty()) return deny("user_root_absent");
     if (!user_root.is_absolute()) return deny("user_root_not_absolute");
     std::error_code ec;
-    if (!fs::is_directory(user_root, ec) || ec ||
-        fs::is_symlink(user_root, ec) || ec) return deny("user_root_untrusted");
+    if (!ur::product::baldosa_native_real_directory_chain(user_root))
+        return deny("user_root_untrusted");
     const fs::path session_path = user_root / "practice-session";
     const auto status = fs::symlink_status(session_path, ec);
     if (status.type() == fs::file_type::not_found) {
@@ -359,18 +360,8 @@ bool begin_practice_session() {
     } else if (ec || !fs::is_directory(status) || fs::is_symlink(status)) {
         return deny("scratch_root_untrusted");
     }
-    ec.clear();
-    const auto scratch_save = fs::symlink_status(
-        session_path / "save.srm", ec);
-    // A never-used scratch directory normally has NO save.srm. Standard
-    // std::filesystem reports ENOENT even through is_symlink(path, ec):
-    // that absence is safe, unlike an actual redirected or special file.
-    if (scratch_save.type() == fs::file_type::not_found) {
-        if (ec && ec != std::errc::no_such_file_or_directory)
-            return deny("scratch_missing_unexpected_error");
-    } else if (ec || !fs::is_regular_file(scratch_save)) {
+    if (!ur::product::baldosa_native_practice_scratch_is_private(user_root))
         return deny("scratch_save_untrusted");
-    }
     const char* original = RtlSaveRoot();
     g_practice_previous_save_root = original ? original : "";
     g_practice_sram_snapshot.assign(

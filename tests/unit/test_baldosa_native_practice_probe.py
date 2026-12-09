@@ -83,6 +83,8 @@ class NativePracticeProbeTests(unittest.TestCase):
             'RtlSetSaveRoot(requested_root.c_str());',
             'const std::string requested_root = "practice-session";',
             "g_practice_sram_snapshot.assign(",
+            "baldosa_native_real_directory_chain(user_root)",
+            "baldosa_native_practice_scratch_is_private(user_root)",
             "std::memcpy(g_sram, g_practice_sram_snapshot.data(),",
             "practice_sram_restored=1",
             "ur_baldosa_modern_root_practice_active(void)",

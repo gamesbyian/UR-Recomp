@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 57,
+  "revision": 58,
   "status": "running",
   "updated_utc": "2026-12-09",
   "last_confirmed": {
-    "kind": "qa11_native_private_replay_exact_career_isolation",
-    "result": "diagnostic_pass",
-    "source_sha": "afd18ac6ff456c3a645c5486a7ce589dc70d6298",
+    "kind": "qa11_native_private_replay_merged",
+    "result": "merged",
+    "source_sha": "850f483175e2a32c63277898c499483cbdd84b1f",
     "source_branch": "qa11/private-records-replay-20261209",
-    "run_id": 48292652024,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48292652024",
-    "observed": "Exact-head PR native job 148263862440 checked out synthetic merge 50506215603847a6b92b562b1d967fd90e266518 with main e3d65834452ae99c94873a7737f58ed269b6fb98. All 13 parallel Windows journeys passed including real native 1P Records three-process probe; reviewed its strict source assertions for armed/admitted/exact settled, scratch restoration, career_baseline_preserved, no publication, unchanged original archive and all four raw/typed/selector/catalog files. Raw artifact 16280920159 retained; did not directly extract individual replay log this session. Practice 48292651939, router 48292652067, boot 48292651984 and hygiene 48292652184 passed. Unit 48292651930 and execution 48292652098 failed the standalone profile fixture link (undefined ur_baldosa_modern_root_replay_only_session). Committed 850f483175e2a32c63277898c499483cbdd84b1f on #3406, adding fixture-owned root signal and actual locked save preflight test proving replay-only live mutation discarded, raw/typed baseline preserved; existing real advanced career CAS still required. No production code changed. New exact-head PR runs identified; main-only changes are two nonoverlapping QA01 lossless archive files. #3397 already merged cf45c1208fba. All twelve ledger statuses reviewed, none accepted. Ghost trace native attachment and actual audio fidelity remain open."
+    "run_id": 48302937116,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48302937116",
+    "observed": "PR #3406 squash merged with expected head lease to main 2305b4cd9d4f7fe4c4c8f3127d0e9f01e2d61d34; base unchanged e3d65834452ae99c94873a7737f58ed269b6fb98. Seven applicable exact-head workflows success; visual baseline skipped. Native job 148299745213 parallel gameplay pilot passed, unit 148299743793 full tests and native execution jobs 148299743946/148299744493 passed. Three-process exact replay and career isolation previously verified at afd18ac6; current head changes only test fixture. Ghost and physical acceptance not verified."
   },
   "completed_run_ids": [
     46126245094,
@@ -165,15 +165,23 @@
     48292652067,
     48292651984,
     48292652184,
-    48292651866
+    48292651866,
+    48302936951,
+    48302936808,
+    48302936862,
+    48302936721,
+    48302937116,
+    48302936920,
+    48302936847,
+    48302936777
   ],
   "next": {
-    "work_id": "WINDOWS-QA11-PRIVATE-REPLAY-FIXTURE-QUALIFY",
-    "source_sha": "850f483175e2a32c63277898c499483cbdd84b1f",
-    "source_branch": "qa11/private-records-replay-20261209",
-    "action": "Qualify the standalone profile fixture fix and integrate native replay PR #3406 without relaxing production isolation checks.",
-    "first_move": "Inspect 48302936721 unit, 48302936920 execution, 48302937116 Windows and remaining exact-head PR checks. If failures inspect precise job logs. If green, verify head lease and merge #3406; confirm durable trigger for private playback rather than branch-only QA. Then inspect native Baldosa ghost world-sample capture against existing completed_run_ghost_trace interfaces; implement smallest genuine 1P sidecar capture or pivot to QA06 source-aligned audio.",
-    "pass_condition": "All applicable exact-head checks pass; Windows three-process replay exact result and all four career authority files plus source archive unchanged; replay-only baseline and normal advanced career CAS both tested. Merge without claiming ghost or physical acceptance."
+    "work_id": "WINDOWS-QA11-GHOST-CAPTURE",
+    "source_sha": "2305b4cd9d4f7fe4c4c8f3127d0e9f01e2d61d34",
+    "source_branch": "main",
+    "action": "Implement source-qualified native ghost trace capture or pivot to real audio blocker.",
+    "first_move": "Inspect existing completed_run_ghost_trace and native guest observation sources. Identify a proven world-coordinate sample seam, wire into completed 1P capture and verify actual sidecar; also replace branch-only replay pilot selection with durable exact-source trigger if still present.",
+    "pass_condition": "Actual scored 1P source-bound trace is persisted and checked, no fake or synthetic native position evidence; all applicable checks green."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",

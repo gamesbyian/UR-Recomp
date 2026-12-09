@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does preserving the existing extended APU frame clock in the process-local rollback envelope fix exact clock/queued-port restoration and two-frame actual native replay, without changing persistent RTLS or the shipping clock ratio?",
+  "expected": "Build pinned actual native source on fresh main, execute real save/advance/restore/replay. Negative arm omits clock restore and must fail at clock equality; corrupt tail must fail before state mutation; treatment must restore all four clock fields and actual port scheduler then replay. No course credit; no speculative beam-clock treatment.",
+  "owner": "fidelity",
+  "attempt": 1
 }

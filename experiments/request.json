@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "On the shipping RF015+RF017+DecodeSymbol Zoo candidate with exact entry and result anchors, are residual stack-page differences below both actual stack pointers and does the untouched original movie followthrough into Bowl preserve guest and earned SRAM state?",
+  "expected": "Run only repaired shipping route, not already-green A/B. Read-only stack S/D observed in both actual guests, full WRAM and SRAM retained at result and original followthrough/next Bowl, unchanged strict comparator, fail-closed source markers and tests. No masking, no course credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

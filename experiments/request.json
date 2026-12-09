@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "After cold restore correctly arms Switcher, can ordinary 2P stock track selection explicitly reach course:04 instead of repeating Dragster, then earn the second fixture?",
+  "question": "Corrected newline-delimited driver: after cold restore arms Switcher, select it via three ordinary stock down edges before Confirm; capture actual course and result.",
   "expected": "Stock menu cursor trace, actual course:04 capture tagged to fixture 1, two genuine receipts and unchanged fixture 0 bytes; if no result, report precise menu/course boundary; no gate credit.",
   "owner": "windows",
-  "attempt": 30
+  "attempt": 31
 }

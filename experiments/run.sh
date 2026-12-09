@@ -23,6 +23,15 @@ assert s.count(anchor)==1
 s=s.replace(anchor,anchor+'''    const char* cold = std::getenv("UR_QA03_COLD_PHASE");
     if (continue_legs && cold && std::strcmp(cold, "second") == 0) {
         if (step >= 2) {
+            // Observe actual stock menu cursor changes; never write guest state.
+            static int last_menu = -1, last_row = -1, last_option = -1;
+            if (g_ram && g_ram[0x0313] != 1) {
+                const int menu = g_ram[0x009F], row = g_ram[0x000E], option = g_ram[0x009B];
+                if (menu != last_menu || row != last_row || option != last_option) {
+                    std::fprintf(stderr, "QA03_COLD_STOCK_MENU menu=%02X row=%02X option=%02X\\n", menu, row, option);
+                    last_menu = menu; last_row = row; last_option = option;
+                }
+            }
             if (g_local_tournament_session && local_tournament_session_complete() &&
                 g_local_tournament_session->results.results.size() == 2 &&
                 g_local_tournament_session->results.results[0] &&
@@ -88,9 +97,31 @@ printf 'UR-PROFILE-CATALOG/1\njoin.alpha|0|MIKE\njoin.bravo|1|ANDREW\n' >"$PREF/
 printf 'seen-v1\n' >"$PREF/onboarding-v1.seen"
 printf 'UR-HOST-STATE/6\nprofile=\npause_on_focus_loss=0\nvibration_enabled=1\n' >"$WORK/host-state.txt"
 INPUT="$GITHUB_WORKSPACE/tests/input/two-player-joined-records-acceptance.input"
+# First process keeps the proven Dragster input. Second process explicitly
+# navigates three rows down on the stock track menu to Switcher (course:04).
+# The verified ordinary 2P setup reaches 0x91 after tour Confirm; joined
+# route is shifted by 240 frames. Allow 60 frames between direction edges.
+python3 - "$INPUT" "$OUT/qa03-second.input" <<'PY'
+from pathlib import Path
+import sys
+src,dst=map(Path,sys.argv[1:])
+lines=[]
+for line in src.read_text().splitlines():
+    if not line or line.startswith('#'):
+        continue
+    frame,duration,p1,p2=line.split(':')
+    frame=int(frame)
+    if frame==1120:
+        lines.extend(['1100:2:020:000','1160:2:020:000','1220:2:020:000'])
+    if frame>=1120:
+        frame+=180
+    lines.append(f'{frame}:{duration}:{p1}:{p2}')
+dst.write_text('\\n'.join(lines)+'\\n')
+PY
 printf 'turbo on\nwait 48000\nquit\n' >"$OUT/qa03-cold.script"
 run_phase() {
-    local phase="$1"
+    local phase="$1" phase_input="$INPUT"
+    if [ "$phase" = second ]; then phase_input="$OUT/qa03-second.input"; fi
     env -u UR_MULTIPLAYER_MATCH_ACCEPTANCE -u UR_LOCAL_TOURNAMENT_NATIVE_ACCEPTANCE \
         SDL_AUDIODRIVER=dummy XDG_DATA_HOME="$WORK/prefs" \
         UR_HOST_STATE_PATH="$WORK/host-state.txt" \
@@ -98,13 +129,13 @@ run_phase() {
         UR_LOCAL_MULTIPLAYER_JOIN_ACCEPTANCE=capture \
         UR_LOCAL_TOURNAMENT_PANEL_ACCEPTANCE=legs_continue \
         UR_QA03_COLD_PHASE="$phase" UR_PRODUCT_DIAGNOSTICS=1 \
-        SNESRECOMP_INPUT_FILE="$INPUT" timeout 480s xvfb-run -a \
+        SNESRECOMP_INPUT_FILE="$phase_input" timeout 480s xvfb-run -a \
         "$ROOT/build/UniracersSNESRecomp" \
         "$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc" \
         --script "$OUT/qa03-cold.script" >"$OUT/$phase.log" 2>&1 || {
             tail -n 80 "$OUT/$phase.log"; return 1;
         }
-    grep -E 'UR_LOCAL_TOURNAMENT|UR_MULTIPLAYER_MATCH|QA03_COLD_' "$OUT/$phase.log" | tail -n 80
+    grep -E 'UR_LOCAL_TOURNAMENT|UR_MULTIPLAYER_MATCH|QA03_COLD_' "$OUT/$phase.log" | tail -n 160
 }
 run_phase first
 grep -q 'QA03_COLD_FIRST_RESULT' "$OUT/first.log"
@@ -125,6 +156,7 @@ run_phase second
 grep -q 'QA03_COLD_RESTORED_FIRST_RECEIPT' "$OUT/second.log"
 grep -q 'UR_LOCAL_TOURNAMENT ARMED fixture=1' "$OUT/second.log"
 grep -q 'UR_LOCAL_TOURNAMENT CAPTURE_TAGGED' "$OUT/second.log"
+grep -q 'UR_MULTIPLAYER_MATCH CAPTURED .* course=course:04 ' "$OUT/second.log"
 grep -q 'QA03_COLD_SECOND_RESULT' "$OUT/second.log"
 test "$(grep -c 'UR_LOCAL_TOURNAMENT FIXTURE_COMMITTED' "$OUT/second.log")" -eq 1
 python3 - "$WORK" "$OUT" <<'PY'

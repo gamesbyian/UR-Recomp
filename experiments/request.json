@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Can a fresh second game restore the genuine first tournament receipt, rejoin through stock 2P, arm fixture 1 and score it without the stuck post-results menu?",
-  "expected": "Two genuinely guest-earned commits in separate processes, two immutable fixture receipts in the same event, two run/match pairs, unchanged first-phase hashes; no release credit.",
+  "question": "After cold restore correctly arms Switcher, can ordinary 2P stock track selection explicitly reach course:04 instead of repeating Dragster, then earn the second fixture?",
+  "expected": "Stock menu cursor trace, actual course:04 capture tagged to fixture 1, two genuine receipts and unchanged fixture 0 bytes; if no result, report precise menu/course boundary; no gate credit.",
   "owner": "windows",
-  "attempt": 29
+  "attempt": 30
 }

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does title-specific restored APU frame clock reproduce native pre-ring DSP output during cold/live/rewind replay, independent of saturated host audio ring?",
-  "expected": "Canonical USA ROM, fresh main; 60 exact clock tuples per route plus nonempty nonsilent raw native stereo PCM captured at DSP generation before drop; omissions must differ in clock; validate 450-650 samples/frame, four malformed controls. Do not retain ROM or savestates. No course credit.",
+  "question": "Do the source-owned resumable PC and CPU field guards reject malformed persistent snapshots without mutation while correctly frame-aligned DSP capture preserves replay?",
+  "expected": "Genuine USA source; 60 correctly aligned nonsilent PCM frames each for ordinary/cold/live/rewind, divergent clock and PCM omission controls (zero produced samples allowed only for negative); ten malformed or legacy rejection cases preserve runtime and WRAM; no ROM or snapshot artifacts; no credit.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

@@ -275,6 +275,11 @@ bool g_existing_switch_failed = false;
 std::string g_existing_switch_target;
 std::size_t g_existing_switch_preset = 1;
 bool g_ever_entered_stock = false;
+// A Records-only process must not publish autonomous title/menu SRAM changes.
+// Once actual career input ownership has been granted, retain legitimate live
+// progress even if the player subsequently launches a private replay.
+bool g_career_stock_handed_off = false;
+bool g_private_replay_requested = false;
 std::size_t g_second_racer_preset = 1;
 ur::product::BaldosaNativeRunSaveFeedback g_run_save_feedback =
     ur::product::BaldosaNativeRunSaveFeedback::None;
@@ -1118,6 +1123,7 @@ void adjust(int delta) {
             g_records_status = "REPLAY SANDBOX UNAVAILABLE";
             return;
         }
+        g_private_replay_requested = true;
         g_private_replay_observer.reset();
         g_records_open = false;
         g_practice_target_track = course - 1;
@@ -1316,6 +1322,8 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
     g_existing_switch_preset = 1;
     g_existing_switch_available = false;
     g_ever_entered_stock = false;
+    g_career_stock_handed_off = false;
+    g_private_replay_requested = false;
     g_can_add_second_racer = false;
     if (const char* selected = ur_baldosa_modern_profile_selected_id()) {
         const char* catalog = ur_baldosa_modern_profile_catalog_path();
@@ -2146,6 +2154,7 @@ extern "C" void ur_baldosa_modern_root_stock_observe_guest(void) {
             g_visible = false;
             g_stock_handed_off = true;
             g_ever_entered_stock = true;
+            g_career_stock_handed_off = true;
             g_handed_off_players = static_cast<unsigned>(players);
             g_handed_off_saw_race = false;
             ur_baldosa_product_set_host_focus(0);
@@ -3852,6 +3861,9 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
 // no authority to classify guest results as player-owned.
 extern "C" int ur_baldosa_modern_root_practice_active(void) {
     return configured() && g_practice_session_active ? 1 : 0;
+}
+extern "C" int ur_baldosa_modern_root_replay_only_session(void) {
+    return configured() && g_private_replay_requested && !g_career_stock_handed_off ? 1 : 0;
 }
 extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void) {
     cancel_private_replay("shutdown");

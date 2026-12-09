@@ -172,7 +172,8 @@ def run(exe: Path, rom: Path, fixture: Path, seed: Path, output: Path,
     for marker in ("UR_BALDOSA_PRIVATE_REPLAY armed=1 course=1",
                    "UR_BALDOSA_PRIVATE_REPLAY admitted=1",
                    "UR_BALDOSA_PRIVATE_REPLAY settled=1 exact_record_bytes=1",
-                   "practice_sram_restored=1"):
+                   "practice_sram_restored=1",
+                   "UR_BALDOSA_PRIVATE_REPLAY career_baseline_preserved=1"):
         if replay.count(marker) != 1:
             raise ValueError("Private native replay evidence missing: " + marker + "\n" +
                              "\n".join(line for line in replay.splitlines()
@@ -182,8 +183,15 @@ def run(exe: Path, rom: Path, fixture: Path, seed: Path, output: Path,
         raise ValueError("Private replay published career Records")
     if runs[0].read_bytes() != existing or len(list(archive.glob("*.urrun"))) != 1:
         raise ValueError("Private native replay changed the source archive")
-    if any(path.read_bytes() != old for path, old in before.items()):
-        raise ValueError("Private replay changed career authority bytes")
+    changed = []
+    for path, old in before.items():
+        actual = path.read_bytes()
+        if actual != old:
+            changed.append(f"{path.relative_to(user)}: "
+                           f"{hashlib.sha256(old).hexdigest()} -> "
+                           f"{hashlib.sha256(actual).hexdigest()}")
+    if changed:
+        raise ValueError("Private replay changed career authority bytes: " + "; ".join(changed))
     return {
         "scope": "native-windows-modern-real-guest-1p-product-integration",
         "source": "pinned Baldosa AOT stock 1P result, existing Modern codecs",

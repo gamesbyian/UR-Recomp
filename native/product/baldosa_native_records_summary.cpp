@@ -68,6 +68,7 @@ BaldosaNativeRecordsSummary inspect_baldosa_native_records_archive(
         // This is a *historical archive*, not playback-compatible recent/PB.
         out.recent_course = artifact.record->provenance.course_id;
         out.recent_ticks60 = artifact.record->elapsed_ticks60;
+        out.recent_record = StoredRunRecord{artifact.path, *artifact.record};
     }
     return out;
 }

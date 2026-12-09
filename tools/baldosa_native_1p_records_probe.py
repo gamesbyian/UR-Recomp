@@ -82,7 +82,7 @@ def native_records_reopened(log: str, *, profile: str = PROFILE) -> None:
 
 
 def run_game(exe: Path, rom: Path, work: Path, user: Path,
-             *, script: str, video: str, timeout: int) -> str:
+             *, script: str, video: str, timeout: int, root_smoke: str = "1") -> str:
     work.mkdir(parents=True, exist_ok=False)
     route = work / "stock-input-route.txt"
     route.write_text(script, encoding="ascii")
@@ -93,7 +93,7 @@ def run_game(exe: Path, rom: Path, work: Path, user: Path,
         "SNESRECOMP_USER_DATA_DIR": str(user),
         "UR_EXECUTION_MODE": "modern",
         "UR_BALDOSA_MODERN_ROOT": "1",
-        "UR_BALDOSA_MODERN_ROOT_KEY_SMOKE": "1",
+        "UR_BALDOSA_MODERN_ROOT_KEY_SMOKE": root_smoke,
         "UR_BALDOSA_MODERN_PROFILE_SELECT": "1",
         "UR_BALDOSA_PROFILE_BOOT_SRAM_WITNESS": "1",
         "UR_BALDOSA_MODERN_INPUT": "1",
@@ -161,6 +161,29 @@ def run(exe: Path, rom: Path, fixture: Path, seed: Path, output: Path,
     if (user / "saves/save.srm").exists():
         raise ValueError("Named native Records leaked into anonymous SRAM")
     verify_native_profile_checkpoint(fixture, user, PROFILE, second, timeout)
+    # The production archive action itself owns playback; the script only
+    # advances the ordinary guest. No environment record injection.
+    authorities = [user / "host-state-v1.txt", user / "profiles-v1.txt",
+                   selected_sram, selected_sram.parent / "host-profile.txt"]
+    before = {path: path.read_bytes() for path in authorities}
+    replay = run_game(exe, rom, output / "private_records_replay", user,
+                      script="turbo on\nwait 10000\nquit\n", video=video,
+                      timeout=max(timeout, 180), root_smoke="38")
+    for marker in ("UR_BALDOSA_PRIVATE_REPLAY armed=1 course=1",
+                   "UR_BALDOSA_PRIVATE_REPLAY admitted=1",
+                   "UR_BALDOSA_PRIVATE_REPLAY settled=1 exact_record_bytes=1",
+                   "practice_sram_restored=1"):
+        if replay.count(marker) != 1:
+            raise ValueError("Private native replay evidence missing: " + marker + "\n" +
+                             "\n".join(line for line in replay.splitlines()
+                                       if "PRIVATE_REPLAY" in line or "practice_" in line)[-4000:])
+    if any(marker in replay for marker in ("UR_BALDOSA_NATIVE_RUN CAPTURED=1",
+                                            "UR_BALDOSA_NATIVE_RESULT observed=1")):
+        raise ValueError("Private replay published career Records")
+    if runs[0].read_bytes() != existing or len(list(archive.glob("*.urrun"))) != 1:
+        raise ValueError("Private native replay changed the source archive")
+    if any(path.read_bytes() != old for path, old in before.items()):
+        raise ValueError("Private replay changed career authority bytes")
     return {
         "scope": "native-windows-modern-real-guest-1p-product-integration",
         "source": "pinned Baldosa AOT stock 1P result, existing Modern codecs",
@@ -170,6 +193,7 @@ def run(exe: Path, rom: Path, fixture: Path, seed: Path, output: Path,
         "new_run_sha256": record_sha256,
         "second_native_game_process_reopened_exact_new_record": True,
         "second_process_reloaded_previous_native_sram": True,
+        "private_records_replay_exact_bytes_and_career_isolation": True,
         "original_native_strict_event_pass": False,
         "physical_controller_hardware_tested": False,
         "release_gate_credit": 0,

@@ -1214,8 +1214,8 @@ jobs:
             --profile-fixture "baldosa/build-ur-win/ur-baldosa-modern-profile-fixture.exe"
           echo "PASS: Win32 real native guest boot with two distinct catalog-backed Modern profiles, exact acknowledged native post-save typed SRAM publication/readback, per-rider isolation, pause/Restart, fresh-process reload, clean-machine DLL and invalid-profile gates. No completed event, physical hardware or unified frontend claim." >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Real stock 1P result and newly saved Records reopened by fresh native game
-        if: ${{ github.event_name != 'pull_request' && inputs.parallel_journeys != true }}
+      - name: Real stock 1P result, Records readback and isolated native replay
+        if: ${{ (github.event_name != 'pull_request' && inputs.parallel_journeys != true) || github.head_ref == 'qa11/private-records-replay-20261209' }}
         run: |
           set -euo pipefail
           python tools/baldosa_native_1p_records_probe.py \
@@ -2047,6 +2047,7 @@ jobs:
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_real_1p_records/report.json
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_real_1p_records/played_native_event/log.txt
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_real_1p_records/fresh_game_records/log.txt
+            ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_real_1p_records/private_records_replay/log.txt
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_real_2p_records/report.json
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_real_2p_records/played_native_2p/log.txt
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_real_2p_records/fresh_game_2p_records/log.txt

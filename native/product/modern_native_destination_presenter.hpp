@@ -433,7 +433,9 @@ inline bool render_modern_native_destination(
                 v.records_detail, kModernMenuCheckerLegibleGrey, 9, 1, true);
         modern_native_destination_line(
             p, pixels, stride, surface_height, c, 114,
-            "REPLAY UNAVAILABLE", kModernMenuCheckerLegibleGrey);
+            v.records_replay_available && !v.read_only_records_two_player
+                ? "RIGHT REPLAY LAST RUN" : "REPLAY UNAVAILABLE",
+            kModernMenuCheckerLegibleGrey);
         modern_native_destination_line(
             p, pixels, stride, surface_height, c, 125,
             v.read_only_records_pages_available

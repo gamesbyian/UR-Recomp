@@ -25,6 +25,7 @@ MODERN_SESSION_SOURCES = (
     "modern_session_c_api.cpp",
     "modern_pause_menu.cpp",
     "modern_pause_input.cpp",
+    "completed_run_replay.cpp",
 )
 # Original source-owned readers; never duplicate their result rules.
 NATIVE_TITLE_RESULT_SOURCES = (
@@ -185,6 +186,7 @@ def patch_game_main(source: str) -> str:
         "extern void ur_baldosa_product_after_run_frame("
         "const SnesDesktopHostFrameStats *stats);\n"
         "extern void ur_baldosa_product_host_tick(void);\n"
+        "extern uint32_t ur_baldosa_modern_root_replay_guest_word(uint32_t);\n"
         "extern int ur_baldosa_product_pause_draw(uint8_t *pixels,\n"
         "    size_t pitch, int width, int height);\n"
         "extern int ur_baldosa_product_system_key(int key, int pressed);\n"
@@ -193,6 +195,7 @@ def patch_game_main(source: str) -> str:
     host = (
         "    .after_run_frame     = &ur_baldosa_product_after_run_frame,\n"
         "    .product_tick        = &ur_baldosa_product_host_tick,\n"
+        "    .filter_guest_frame_inputs = &ur_baldosa_modern_root_replay_guest_word,\n"
         "    .product_pause_draw  = &ur_baldosa_product_pause_draw,\n"
         "    .product_system_key  = &ur_baldosa_product_system_key,\n"
         "    .product_system_gamepad = &ur_baldosa_product_system_gamepad,\n")

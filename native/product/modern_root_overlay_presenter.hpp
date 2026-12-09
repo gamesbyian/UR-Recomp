@@ -99,6 +99,7 @@ struct ModernRootOverlayView {
     // One short player-facing sentence (a refused route, a stale racer...)
     // shown in place of the racer hint until the next player action.
     std::string_view root_notice{};
+    bool records_replay_available = false;
     // Courses the original game's own tour menu currently offers this rider.
     // 0 keeps the historical single-course wording for older callers.
     std::uint8_t practice_courses_open = 0;

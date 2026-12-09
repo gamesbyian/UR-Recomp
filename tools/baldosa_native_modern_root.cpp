@@ -10,6 +10,8 @@
 #include "modern_title_presenter.hpp"
 #include "modern_root_physical_edges.hpp"
 #include "baldosa_native_records_summary.hpp"
+#include "baldosa_native_run_record_admission.hpp"
+#include "completed_run_replay.hpp"
 #include "baldosa_native_profile_path_guard.hpp"
 #include "baldosa_native_multiplayer_records_summary.hpp"
 #include "baldosa_native_run_save_feedback.hpp"
@@ -277,6 +279,38 @@ std::string g_records_two_status;
 std::string g_records_two_recent;
 std::string g_records_two_detail;
 bool g_records_two_player = false;
+std::optional<ur::product::StoredRunRecord> g_replay_selection;
+std::string g_replay_selection_owner;
+ur::product::NativeCompletedRunReplay g_private_replay;
+ur::product::BaldosaGuestResultObserver g_private_replay_observer;
+
+ur::product::RunPlaybackTarget native_replay_target(int course) {
+    char id[16]{};
+    std::snprintf(id, sizeof(id), "course:%02d", course);
+    return {"uniracers-usa",
+        "859ec99fdc25dd9b239d9085bf656e4f49c93a32faa5bb248da83efd68ebd478",
+        ur::product::kBaldosaNativeRunCompatId, id, "race-1p"};
+}
+int replay_selection_course() {
+    if (!g_replay_selection) return -1;
+    const auto& rec = g_replay_selection->record;
+    const auto& id = rec.provenance.course_id;
+    if (id.size() != 9u || id.compare(0, 7, "course:") ||
+        id[7] < '0' || id[7] > '9' || id[8] < '0' || id[8] > '9') return -1;
+    const int course = (id[7] - '0') * 10 + id[8] - '0';
+    if (course < 1 || course > 45 || !rec.frame_count ||
+        !ur::product::compatible_for_playback(rec, native_replay_target(course)) ||
+        !ur::product::quick_practice_track_available(native_practice_availability(),
+            static_cast<std::uint8_t>(course - 1))) return -1;
+    for (const auto& run : rec.inputs) if (run.p2_mask) return -1;
+    return course;
+}
+void cancel_private_replay(const char* reason) {
+    if (g_private_replay.phase() != ur::product::NativeReplayPhase::Idle)
+        std::fprintf(stderr, "UR_BALDOSA_PRIVATE_REPLAY cancelled=%s\n", reason);
+    g_private_replay.cancel();
+    g_private_replay_observer.reset();
+}
 bool g_render_reported = false;
 unsigned g_paint_count = 0;
 // Receipt of the actually painted destination and source-root geometry.
@@ -446,6 +480,7 @@ bool reopen_on_observed_stock_main() {
         g_stock_target != -1 || g_ram[0x009f] != 0xd7u ||
         g_ram[0x0313] == 0x01u) return false;
     if (!restore_practice_session()) return false;
+    cancel_private_replay("stock_main");
     g_menu = ur::product::modern_root_menu_reset();
     g_title = ur::product::modern_title_boot(false); // no intro on reentry
     g_visible = true;
@@ -489,6 +524,8 @@ void open_records_archive() {
     g_records_open = true;
     g_records_two_player = false;
     g_records_two_detail.clear();
+    g_replay_selection.reset();
+    g_replay_selection_owner.clear();
     const char* directory = ur_baldosa_modern_profile_records_directory();
     const char* match_directory =
         ur_baldosa_modern_profile_multiplayer_records_directory();
@@ -522,6 +559,8 @@ void open_records_archive() {
                     result.recent_ticks60);
         }
     }
+    g_replay_selection = result.recent_record;
+    g_replay_selection_owner = profile_id;
     const auto matches =
         ur::product::inspect_baldosa_native_two_player_records_archive(
             match_directory, profile_id);
@@ -1042,8 +1081,38 @@ void navigate(int delta) {
         ur::product::modern_root_destination_index(
             ur::product::modern_root_menu_selected(g_menu)));
 }
-// LEFT / RIGHT. Only the Options modal consumes them today.
+// RIGHT explicitly replays the exact displayed, compatible 1P record.
+// A/B retain their established archive navigation semantics.
 void adjust(int delta) {
+    using namespace ur::product;
+    if (g_records_open && !g_records_two_player && delta > 0) {
+        const int course = replay_selection_course();
+        const char* profile = ur_baldosa_modern_profile_selected_id();
+        if (course < 1 || !profile || !*profile || !named_profile_still_playable() ||
+            !original_stock_attract_source_ready() ||
+            g_private_replay.phase() != NativeReplayPhase::Idle) return;
+        const auto target = quick_practice_target_for_track(
+            static_cast<std::uint8_t>(course - 1));
+        if (!target.valid || !g_private_replay.arm_profile_record(
+            modern_user_data_root().u8string(), profile, g_replay_selection_owner,
+            g_replay_selection->path, g_replay_selection->record,
+            native_replay_target(course))) {
+            g_records_status = "REPLAY SELECTION CHANGED";
+            return;
+        }
+        if (!begin_practice_session()) {
+            cancel_private_replay("sandbox_rejected");
+            g_records_status = "REPLAY SANDBOX UNAVAILABLE";
+            return;
+        }
+        g_private_replay_observer.reset();
+        g_records_open = false;
+        g_practice_target_track = course - 1;
+        g_practice_input_gap = 0;
+        g_practice_launch = begin_quick_practice_launch(target);
+        std::fprintf(stderr, "UR_BALDOSA_PRIVATE_REPLAY armed=1 course=%d\n", course);
+        return;
+    }
     if (g_practice_picker.visible && g_stock_target == -1 &&
         !ur::product::quick_practice_launch_owns_player_input(
             g_practice_launch)) {
@@ -1158,6 +1227,7 @@ extern "C" void ur_baldosa_modern_root_set_racer_name(const char* name) {
 extern "C" void ur_baldosa_modern_root_after_config(void) {
     if (!configured()) return;
     if (!restore_practice_session()) std::abort();
+    cancel_private_replay("configuration");
     g_menu = ur::product::modern_root_menu_reset();
     // Existing scripted journeys start directly at root. Mode 24 is the
     // explicit title journey; ordinary Modern launches display the title.
@@ -1709,6 +1779,8 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
         g_records_open, g_records_status, g_records_recent,
         g_records_two_player, true};
     view.records_detail = g_records_detail;
+    view.records_replay_available = g_records_open && !g_records_two_player &&
+        replay_selection_course() > 0;
     view.root_notice = g_root_notice;
     view.practice_picker_open = g_practice_picker.visible;
     view.practice_launch_pending =
@@ -1976,7 +2048,7 @@ void observe_practice_guest() {
     // the very next frame after a cursor move (measured on the real guest:
     // a one-step tour/track move works, a multi-step walk strands). Give each
     // queued input a short physical-style gap before the next is considered.
-    if (g_practice_input_gap > 0) {
+    if (g_practice_input_gap > 0 && !in_race) {
         // Release the prior input without queuing a second edge. Still
         // observe original menu identity on *every* guest frame: a transient
         // scene during this gap invalidates the saved cursor acknowledgement
@@ -2269,12 +2341,32 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
         if ((!g_visible && !g_original_attract_visible &&
              !source_return_probe) ||
             !opt || !parse_end || *parse_end != '\0' ||
-            mode < 1 || mode > 37) return;
+            mode < 1 || mode > 38) return;
         // Test-only: stop scripted input after this frame so a human or a
         // screenshot harness can inspect the held screen.
         const char* last = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE_LAST_FRAME");
         if (last && *last && frame > static_cast<unsigned>(std::strtoul(
                 last, nullptr, 10))) return;
+    }
+    // CI selects the visible Records action via ordinary SDL key edges.
+    // No saved-record path, input word or result is supplied by this fixture.
+    if (std::strcmp(opt, "38") == 0) {
+        int key = 0;
+        if (frame == 60 || frame == 62 || frame == 64) key = SDLK_DOWN;
+        else if (frame == 66) key = SDLK_RETURN;
+        else if (frame == 900) key = SDLK_RIGHT;
+        if (!key) return;
+        SDL_Event event{};
+        event.type = SDL_KEYDOWN;
+#if SNESRECOMP_SDL3
+        event.key.key = key;
+#else
+        event.key.keysym.sym = key;
+#endif
+        if (SDL_PushEvent(&event) != 1) std::abort();
+        event.type = SDL_KEYUP;
+        if (SDL_PushEvent(&event) != 1) std::abort();
+        return;
     }
     // Controlled host-root edge on an anonymous install. No created racer
     // is activated in this guest; a new process must load canonical SRAM.
@@ -3736,7 +3828,64 @@ extern "C" int ur_baldosa_modern_root_practice_active(void) {
     return configured() && g_practice_session_active ? 1 : 0;
 }
 extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void) {
+    cancel_private_replay("shutdown");
     return restore_practice_session() ? 1 : 0;
+}
+
+// Called after all guest-word sources have merged, never on a pause pump.
+extern "C" std::uint32_t ur_baldosa_modern_root_replay_guest_word(std::uint32_t word) {
+    if (!g_practice_session_active) return word;
+    const auto replay = g_private_replay.next_guest_word(word);
+    return replay ? *replay : word;
+}
+extern "C" void ur_baldosa_modern_root_replay_cancel(void) {
+    cancel_private_replay("restart");
+}
+extern "C" void ur_baldosa_modern_root_replay_observe(
+    unsigned frame, std::uint32_t word) {
+    using namespace ur::product;
+    const auto phase = g_private_replay.phase();
+    if (phase == NativeReplayPhase::Idle) return;
+    if (!g_practice_session_active) {
+        cancel_private_replay("sandbox_lost");
+        return;
+    }
+    if (phase == NativeReplayPhase::Armed) {
+        if (g_ram[0x0313u] != 1u) {
+            if (!quick_practice_launch_owns_player_input(g_practice_launch))
+                cancel_private_replay("stock_route_aborted");
+            return;
+        }
+        const auto identity = ur_uniracers_identify_course(g_ram + 0x10000u, 0x10000u);
+        // Exactly the first real active frame; never begin later in a race.
+        // The private observer drops this first sample, just as career capture does.
+        if (!identity.valid || g_visible || !g_stock_handed_off ||
+            g_handed_off_players != 1u || !named_profile_still_playable() ||
+            !g_private_replay.admit_first_active_frame(native_replay_target(identity.course_index))) {
+            cancel_private_replay("first_frame_not_admitted");
+            practice_route_abort("replay_first_frame_not_admitted");
+            return;
+        }
+        std::fprintf(stderr, "UR_BALDOSA_PRIVATE_REPLAY admitted=1 frame=%u course=%d\n",
+            frame, identity.course_index);
+    } else if (phase == NativeReplayPhase::Diverged || g_visible ||
+               !g_stock_handed_off || g_handed_off_players != 1u) {
+        cancel_private_replay("guest_diverged_or_left_route");
+        return;
+    }
+    const auto result = g_private_replay_observer.observe(1u, g_ram, sizeof(g_ram),
+        g_sram, g_sram_size > 0 ? static_cast<std::size_t>(g_sram_size) : 0u,
+        frame, word);
+    if (!result) return;
+    const auto record = assemble_baldosa_native_run_record(*result, {true, false});
+    const bool matched = record && g_private_replay.settle(*record);
+    std::fprintf(stderr,
+        "UR_BALDOSA_PRIVATE_REPLAY settled=%d exact_record_bytes=%d frames=%llu publication=disabled\n",
+        matched ? 1 : 0, matched ? 1 : 0,
+        static_cast<unsigned long long>(g_private_replay.consumed_frames()));
+    g_root_notice = matched ? "REPLAY COMPLETE" : "REPLAY DID NOT MATCH";
+    g_private_replay.cancel();
+    g_private_replay_observer.reset();
 }
 extern "C" unsigned ur_baldosa_modern_root_guest_players(void) {
     return configured() && !g_practice_session_active &&

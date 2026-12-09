@@ -199,6 +199,56 @@ int main(int argc, char** argv) {
         fs::remove_all(scope);
     }
 
+    // Native Records cannot arm an identical artifact from a different
+    // profile, a stale cached owner, a traversal or a redirected ancestor.
+    {
+        namespace fs = std::filesystem;
+        const auto root = fs::absolute(path.parent_path() / "scoped-native-replay");
+        const auto archive = root / "runs" / "racer-a";
+        const auto other = root / "runs" / "racer-b";
+        fs::create_directories(archive);
+        fs::create_directories(other);
+        const auto selected = archive / "0001.urrun";
+        const auto foreign = other / "0001.urrun";
+        assert(save_completed_run_record_file(selected.u8string(), run));
+        assert(save_completed_run_record_file(foreign.u8string(), run));
+        NativeCompletedRunReplay scoped;
+        const auto arm = [&](const std::string& owner, const fs::path& entry,
+                             const RunPlaybackTarget& requested) {
+            return scoped.arm_profile_record(root.u8string(), "racer-a",
+                owner, entry.u8string(), run, requested);
+        };
+        assert(!arm("racer-b", selected, target));
+        assert(!arm("racer-a", foreign, target));
+        assert(!arm("racer-a", archive / ".." / "racer-a" / "0001.urrun", target));
+        auto stale_build = target;
+        stale_build.build_compat_id = "different-build";
+        assert(!arm("racer-a", selected, stale_build));
+        assert(scoped.phase() == NativeReplayPhase::Idle);
+        assert(arm("racer-a", selected, target));
+        scoped.cancel();
+
+        const auto real_runs = root / "real-runs";
+        fs::rename(root / "runs", real_runs);
+        std::error_code ec;
+        fs::create_directory_symlink(real_runs, root / "runs", ec);
+#if !defined(_WIN32)
+        assert(!ec);
+#endif
+        if (!ec) {
+            assert(!arm("racer-a", selected, target));
+            assert(fs::remove(root / "runs"));
+        }
+        fs::rename(real_runs, root / "runs");
+        assert(arm("racer-a", selected, target));
+        scoped.cancel();
+        assert(encode_completed_run_record(*load_completed_run_record_file(
+            selected.u8string()).record) == encode_completed_run_record(run));
+        assert(encode_completed_run_record(*load_completed_run_record_file(
+            foreign.u8string()).record) == encode_completed_run_record(run));
+        fs::remove_all(root);
+    }
+
     auto modified = run;
     ++modified.elapsed_ticks60;
     assert(save_completed_run_record_file(saved_path, modified, &detail));

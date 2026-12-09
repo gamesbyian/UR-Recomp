@@ -74,6 +74,15 @@ class NativeCompletedRunReplay {
 public:
     bool arm(const std::string& path, const CompletedRunRecord& selected,
              const RunPlaybackTarget& target);
+    // Native Records supplies the current verified profile and the cached
+    // selection's owner separately. Never arm a different profile's file,
+    // even when its bytes and playback target are identical.
+    bool arm_profile_record(const std::string& user_root,
+                            const std::string& active_profile_id,
+                            const std::string& selected_profile_id,
+                            const std::string& path,
+                            const CompletedRunRecord& selected,
+                            const RunPlaybackTarget& target);
     bool admit_first_active_frame(const RunPlaybackTarget& observed);
     std::optional<std::uint32_t> next_guest_word(std::uint32_t mapped_word);
     bool settle(const CompletedRunRecord& observed);

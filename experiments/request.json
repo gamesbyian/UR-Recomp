@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Which exact native block or bus route consumes the unexplained 84216 clocks between the last Zoo seek write and first observed CMP $2140 read? Does the 6055 field perform actual device accesses missed by generated/bridge witnesses?",
+  "expected": "Exact source shipping control, bounded 6055-6056 block entries and actual shared word/byte/queued-write paths with no timing changes. Retain +5039..5056 raw images for equality to run 48258039523; unit regressions fail on marker drift, scopes or altered access paths. No course credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

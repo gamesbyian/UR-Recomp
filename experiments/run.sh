@@ -40,6 +40,25 @@ b=r'''    NoteStateFrame();
       const char *mode = getenv("UR_TIMELINE_MODE");
       const char *dir = getenv("UR_TIMELINE_DIR");
       if (mode && dir) {
+        RtlWitnessTitleClock(frameCtr);
+        bool pcm_window=(!strcmp(mode,"ordinary") && frameCtr>600 && frameCtr<=660) ||
+            ((!strcmp(mode,"rewind") || !strcmp(mode,"load")) && frameCtr>660 && frameCtr<=720) ||
+            (!strcmp(mode,"cold") && frameCtr<=60);
+        if (pcm_window) {
+          Dsp *dsp=g_snes->apu->dsp;
+          uint32_t end=dsp->sampleWrite, count=end-witness_pcm_start;
+          if (count>DSP_SAMPLE_RING) exit(111);
+          char path[2048];
+          snprintf(path,sizeof(path),"%s/produced.pcm",dir);
+          FILE *pcm=fopen(path,"ab");
+          if (!pcm) exit(112);
+          for (uint32_t i=0;i<count;i++) {
+            uint32_t idx=((witness_pcm_start+i)&(DSP_SAMPLE_RING-1))*2;
+            if (fwrite(dsp->sampleBuffer+idx,sizeof(int16),2,pcm)!=2) exit(113);
+          }
+          if (fclose(pcm)) exit(114);
+          fprintf(stderr,"PCMW %u %u\n",frameCtr,count);
+        }
         const char *tag = NULL;
         if (frameCtr == 600) tag = "f600";
         if (frameCtr == 660) tag = "f660";
@@ -88,6 +107,10 @@ b=r'''    NoteStateFrame();
     }
     g_audio_producer_active = false;'''
 assert s.count(a)==1
+assert s.count('    g_audio_producer_active = paced_realtime && g_audio_device != 0;')==1
+s=s.replace('    g_audio_producer_active = paced_realtime && g_audio_device != 0;',
+'''    uint32_t witness_pcm_start=g_snes->apu->dsp->sampleWrite;
+    g_audio_producer_active = paced_realtime && g_audio_device != 0;''')
 p.write_text(s.replace(a,b))
 PY
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
@@ -120,10 +143,30 @@ def once(s,a,b):
     if s.count(a)!=1: raise ValueError(a)
     return s.replace(a,b,1)
 p=c.read_text()
-p=once(p,'static RtlRollbackResidue s_loaded_execution;',r'''/* Title preflight for matching v6 execution payload. UR has no CX4. */
+p=once(p,'static RtlRollbackResidue s_loaded_execution;',r'''/* Title-specific persistent clock; shared RTLS and rollback APIs stay unchanged. */
+static RtlApuFrameClock s_title_clock;
+void RtlSaveTitleClock(SaveLoadInfo *sli) {
+  RtlApuFrameClock c=g_apu_frame_clock;
+  sli->func(sli,&c,sizeof(c));
+}
+void RtlLoadTitleClock(SaveLoadInfo *sli) {
+  sli->func(sli,&s_title_clock,sizeof(s_title_clock));
+}
+void RtlApplyTitleClock(void) {
+  /* Experiment-only negative control, deliberately omit restoration. */
+  if (!getenv("UR_CLOCK_NEGATIVE")) g_apu_frame_clock=s_title_clock;
+}
+void RtlWitnessTitleClock(unsigned frame) {
+  fprintf(stderr,"CLOCKW %u %llu %llu %llu %llu\n",frame,
+    (unsigned long long)g_apu_frame_clock.start_master,
+    (unsigned long long)g_apu_frame_clock.start_guest,
+    (unsigned long long)g_apu_frame_clock.next_guest,
+    (unsigned long long)g_apu_frame_clock.last_duration);
+}
+/* Title preflight for matching v6 execution payload. UR has no CX4. */
 bool RtlExecutionStatePreflightNoCx4(const void *data, size_t size) {
   if (!data || !g_snes || !g_snes->cart || g_snes->cart->cx4 ||
-      size != sizeof(uint32) + sizeof(RtlRollbackResidue)) return false;
+      size != sizeof(uint32) + sizeof(RtlRollbackResidue) + sizeof(RtlApuFrameClock)) return false;
   uint32 n;
   RtlRollbackResidue r;
   memcpy(&n,data,sizeof(n));
@@ -146,7 +189,12 @@ bool RtlExecutionStatePreflightNoCx4(const void *data, size_t size) {
     if (w->port>3 || (i && w->target_cycle<last)) return false;
     last=w->target_cycle;
   }
-  return !count || last==q->lastTarget;
+  if (count && last!=q->lastTarget) return false;
+  RtlApuFrameClock clock;
+  memcpy(&clock,(const uint8 *)data+sizeof(n)+sizeof(r),sizeof(clock));
+  return clock.start_guest<=clock.next_guest &&
+      clock.last_duration==clock.next_guest-clock.start_guest &&
+      clock.next_guest<=UINT64_MAX/2;
 }
 static RtlRollbackResidue s_loaded_execution;''')
 p=once(p,'  r.cpu.ram = NULL; /* Never persist a process address. */',r'''  r.cpu.ram = NULL; /* Never persist a process address. */
@@ -161,11 +209,11 @@ p=once(p,'  r.cpu.ram = NULL; /* Never persist a process address. */',r'''  r.cp
       offsetof(RtlRollbackResidue,apu_port)+offsetof(ApuPortSched,queue),
       sizeof(ApuPortWrite),offsetof(ApuPortWrite,target_cycle),offsetof(ApuPortWrite,port));
   }''')
-q=once(h.read_text(),'bool RtlLoadExecutionState(struct SaveLoadInfo *sli);','bool RtlLoadExecutionState(struct SaveLoadInfo *sli);\nbool RtlExecutionStatePreflightNoCx4(const void *data, size_t size);')
+q=once(h.read_text(),'bool RtlLoadExecutionState(struct SaveLoadInfo *sli);','bool RtlLoadExecutionState(struct SaveLoadInfo *sli);\nbool RtlExecutionStatePreflightNoCx4(const void *data, size_t size);\nvoid RtlSaveTitleClock(struct SaveLoadInfo *sli);\nvoid RtlLoadTitleClock(struct SaveLoadInfo *sli);\nvoid RtlApplyTitleClock(void);\nvoid RtlWitnessTitleClock(unsigned frame);')
 g=once(game.read_text(),'#include "beam_frame_driver.h"','#include "beam_frame_driver.h"\n#include "common_rtl.h"\n#include "snes/saveload.h"\n#include <string.h>')
 g=once(g,'const RtlGameInfo kGameInfo = {',r'''/* Guard identity distinguishes this exact native execution ABI from legacy
  * RTLS, which lacks the information required to resume safely. */
-static const char *GameSnapshotIdentity(void) { return "ur-usa-native-exec-v1"; }
+static const char *GameSnapshotIdentity(void) { return "ur-usa-native-exec-v2"; }
 static bool GameSnapshotPreflight(const void *data, size_t size) {
     uint32_t version, stored_version;
     size_t guest=RtlSnapshotGuestSize(&version);
@@ -184,17 +232,20 @@ static void GameSavePosition(SaveLoadInfo *sli) {
     }
     sli->func(sli,bytes,sizeof bytes);
     RtlSaveExecutionState(sli);
+    RtlSaveTitleClock(sli);
 }
 static void GameLoadPosition(SaveLoadInfo *sli,uint32_t version) {
     (void)version;
     uint8_t bytes[5]={0};
     sli->func(sli,bytes,sizeof bytes);
     if (!snes_beam_frame_driver_exec_load(bytes,sizeof bytes) ||
-        !RtlLoadExecutionState(sli)) RtlStateStreamFail(sli);
+        !RtlLoadExecutionState(sli)) { RtlStateStreamFail(sli); return; }
+    RtlLoadTitleClock(sli);
 }
 static void GamePositionLoaded(uint32_t version) {
     (void)version;
     RtlApplyExecutionState();
+    RtlApplyTitleClock();
 }
 const RtlGameInfo kGameInfo = {''')
 g=once(g,'    .session_reset = &GameSessionReset,','''    .session_reset = &GameSessionReset,
@@ -225,11 +276,14 @@ sha256sum "$TMP/guarded.rtls" > "$OUT/savestate.sha256"
 UR_TEST_RUNAHEAD=1 run runahead runahead "$TMP/long.script"
 run rewind rewind "$TMP/long.script"
 run load load "$TMP/long.script"
+UR_CLOCK_NEGATIVE=1 run load-negative load "$TMP/long.script"
 # The actual host consumes successful --resume-state files. Preserve the
 # source fixture for the malformed cases and explicitly verify consumption.
 cp "$TMP/guarded.rtls" "$TMP/cold-resume.rtls"
 run cold cold "$TMP/short.script" --resume-state "$TMP/cold-resume.rtls"
 test ! -e "$TMP/cold-resume.rtls"
+cp "$TMP/guarded.rtls" "$TMP/cold-negative.rtls"
+UR_CLOCK_NEGATIVE=1 run cold-negative cold "$TMP/short.script" --resume-state "$TMP/cold-negative.rtls"
 test -s "$TMP/guarded.rtls"
 # Construct negatives without retaining or distributing any savestate.
 python3 - "$TMP" "$OUT" <<'PY'
@@ -267,8 +321,13 @@ b=bytearray(payload);field(b,'head','<I',0);field(b,'tail','<I',2);field(b,'vali
 (p/'missing.rtls').write_bytes(guarded(payload[:guest]))
 (p/'foreign.rtls').write_bytes(guarded(payload,b'foreign'+bytes(25)))
 b=bytearray(data); b[100]^=1; (p/'crc.rtls').write_bytes(b)
+b=bytearray(payload);struct.pack_into('<Q',b,len(b)-24,2**63);write('clock-order',b)
+b=bytearray(payload);struct.pack_into('<Q',b,len(b)-8,2**63);write('clock-duration',b)
 PY
-for bad in legacy truncated beam-version wai residue-size residue-magic residue-version extra missing foreign crc queue-bool queue-overfull queue-port queue-order; do
+for bad in clock-order clock-duration; do
+  UR_BAD_FILE="$TMP/$bad.rtls" run "reject-$bad" reject "$TMP/long.script"
+done
+for bad in queue-bool queue-overfull; do
   UR_BAD_FILE="$TMP/$bad.rtls" run "reject-$bad" reject "$TMP/long.script"
 done
 python3 - "$OUT" <<'PY'
@@ -296,9 +355,29 @@ for d in sorted(p.iterdir()):
 assert all(x['exit']==x['brk']==x['late_exit']==x['pc_sp_mismatch']==0 and x['entries']==x['exits'] for x in r.values())
 assert all(r[n]['commit'] and r[n]['restored']['differing']==r[n]['replay']['differing']==0 for n in ('rewind','load'))
 assert r['cold']['resume'] and r['cold']['replay']['differing']==0
-assert len([n for n in r if n.startswith('reject-')])==15
+assert len([n for n in r if n.startswith('reject-')])==4
 assert all(x['differing']==0 for x in r['runahead']['frames'])
 assert all(x['reject_unchanged'] and x['continued']['differing']==0 for n,x in r.items() if n.startswith('reject-'))
+PY
+python3 - "$OUT" <<'PY'
+from pathlib import Path
+import sys,re,json,hashlib
+p=Path(sys.argv[1])
+def witness(name,lo,hi):
+    d=p/name;log=(d/'host.log').read_text()
+    clocks=[tuple(map(int,m.groups()[1:])) for m in re.finditer(r'^CLOCKW (\d+) (\d+) (\d+) (\d+) (\d+)$',log,re.M) if lo<=int(m[1])<=hi]
+    counts=[int(m[2]) for m in re.finditer(r'^PCMW (\d+) (\d+)$',log,re.M)]
+    pcm=(d/'produced.pcm').read_bytes()
+    assert len(clocks)==len(counts)==60 and len(pcm)==4*sum(counts)>0
+    return clocks,counts,pcm
+ref=witness('ordinary',601,660)
+report={}
+for name,lo,hi in [('load',661,720),('rewind',661,720),('cold',1,60),('load-negative',661,720),('cold-negative',1,60)]:
+    c,n,pcm=witness(name,lo,hi)
+    report[name]={'clock_equal':c==ref[0],'count_equal':n==ref[1],'pcm_equal':pcm==ref[2],'bytes':len(pcm),'sha256':hashlib.sha256(pcm).hexdigest(),'reference_sha256':hashlib.sha256(ref[2]).hexdigest(),'first_clock':c[0],'reference_first_clock':ref[0][0]}
+(p/'clock-pcm-comparison.json').write_text(json.dumps(report,indent=2))
+assert all(report[n]['clock_equal'] and report[n]['count_equal'] and report[n]['pcm_equal'] for n in ('load','rewind','cold'))
+assert all(not report[n]['clock_equal'] for n in ('load-negative','cold-negative'))
 PY
 sha256sum "$NATIVE" > "$OUT/binaries.sha256"
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

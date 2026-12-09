@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 48,
+  "revision": 49,
   "status": "running",
   "updated_utc": "2026-12-09",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "result": "runtime_fix",
-    "source_sha": "99db56525f4033b492c48c4bc9ba25fcd34c6d53",
-    "run_id": 48211008936,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48211008936",
-    "source_branch": "experiments/fidelity-zoo-shipping-stack-followthrough-20261208",
-    "observed": "Exact push both jobs success; artifact 16240887983 SHA256 c792c7b23503b3b1e1260df1c7bcf8af9d1c079e617cc4984ab185896f8d253b independently verified, prior A/B artifact rehashed. 46 experiment tests + 10 request tests. All 20 paired 128KiB WRAM and 8KiB SRAM captures independently compared, actual S/D and all 20 record checksums recomputed; all 6 entry/onset/stable raw WRAM images identical to previous repaired arm. At onset S=496/D=0 both, 4 differences at or below S; stable S=494/D=0 both, 9 at or below S. No masking or dead-byte inference. All six followthrough named states and eleven next-Bowl triplet named states match, all SRAM pairs exact, earned rank 2510/holder0/checksum64622 verified each next-Bowl sample. Actual next entry +267, host 6447 both, source movie 8620. Eight of eleven next-Bowl WRAM pairs exact; +266/+267/+280 residuals retained, $2000/$2004 at +267, exact again +268. Strict candidate exit0. Producer reports all four cold guest routes passed and host exit/disk reload passed, but raw disk/reload evidence omitted by archive copy glob; not independently admitted. PR3398 exact head 956127eeea1829e5a45abc0e2c7867ffd4c2c500 qualified Windows/hygiene/tooling; identical main base cf45c1208fba09b9f7445b011ac858fa94056d94, patch blob 37e1fb158a95ff0dfe96a1bcbdba11b0936c9a0e. Merged squash a0c9daaa24424efa7ab75c1ad570af2db87e3611 after independent narrow correctness/progression qualification; PR comment 7538875394. No full course acceptance."
+    "result": "diagnostic_pass",
+    "source_sha": "aeac5a6af6b45692dd0d0d31683884292031c694",
+    "run_id": 48225247342,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48225247342",
+    "source_branch": "experiments/fidelity-zoo-contiguous-entry-20261209",
+    "observed": "Exact push both jobs success. Artifact 16247373264 independently hashed 813384ba291c3613d80bd9b60f5e12e950fb7a6ff31c08b159c4357aa0c0696d; exact execution receipt, canonical USA ROM; 48 tests. Independently reopened/hash-verified all 484 raw WRAM/SRAM files, 242 actual S/D+host clock register records, supplied input/log/script hashes and 397 identical normalized controller intervals. All 121 SRAM pairs exact; 71/121 WRAM pairs exact; 50 pairs differ exclusively at 01ED..01F0 (200 occurrences), none outside stack page. First +1 host1018 S original492/native496, bytes 26F0D482 vs 81970055, not below both stack pointers; previously identified RF043/RF046 pattern, no masking or causal fix inferred. Strict anchors and Bowl followthrough maintained per producer. Actual native host-exit SRAM, distinct fresh reload SRAM/WRAM and all four cold route raw SRAM/WRAM independently match reported hashes; exit0, reload race flag1. Input supplied not actual CPU consumption. No course credit."
   },
   "completed_run_ids": [
     45293798231,
@@ -92,13 +92,14 @@
     48200999730,
     48200999727,
     48200999640,
-    48211008936
+    48211008936,
+    48225247342
   ],
   "next": {
     "work_id": "FIDELITY-ZOO-CONTINUOUS-ACCEPTANCE",
-    "action": "Advance first strict Zoo candidate on merged runtime toward independent continuous-memory and actual-consumed-input acceptance; preserve shipping save evidence.",
-    "first_move": "On fresh main after PR3398, inspect existing QA01 continuous frame capture and source acceptance contract; run first not-yet-qualified bounded contiguous Zoo window (race-relative 0..120 or first uncovered window), retaining raw pairs plus actual host-exit/host-reloaded SRAM/WRAM and cold route logs omitted by prior archive. Use exact merged RF015+017+DecodeSymbol, no repeat menu or A/B. Locate first non-stack divergence or actual guest poll consumption gap and repair causally.",
-    "pass_condition": "Independently reopen every retained frame and authenticate inputs/clock, preserve strict anchors and source Bowl followthrough; independently verify actual disk and reload, no masked bytes. Advance the first remaining specific course-admission blocker, do not claim full event credit for sparse or bounded capture alone."
+    "action": "Qualify actual CPU-facing controller register return sequence and next unmasked memory window; repair first causally meaningful mismatch.",
+    "first_move": "Inspect exact push run 48233110250 head 945c0e796cc3274e6e03add275b4c08d252ce833 on experiments/fidelity-zoo-joy-consumption-20261209 (fresh main 2855141d0d23b78bfc8dd024e34378c0222c6604). It traces shared native snes_readReg and original S9xGetCPU actual $4016/17 and $4218..1F returns without extra bus reads across host 1017..6186, and captures new 121..240 contiguous raw window. Reconcile result before any dispatch; do not repeat RF043/RF046 stack-only or earlier cold-save witnesses.",
+    "pass_condition": "Independently verify raw pairs and hashes, real register-return ordinal completeness and values, source/native own clock labels and input mapping. Find first non-stack divergence or poll sequence mismatch; causal repair or independently qualified next window. Preserve strict result and Bowl transition; no automatic credit. If source marker/build fails, repair pinned marker once or use fallback."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",

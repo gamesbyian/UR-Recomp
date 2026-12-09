@@ -199,7 +199,7 @@ jobs:
           printf '%s\n' '[Sound]' 'EnableAudio = 0' > baldosa/build/config.ini
           Xvfb :99 -screen 0 1280x720x24 -ac > "$RUNNER_TEMP/baldosa-xvfb.log" 2>&1 &
           export DISPLAY=:99
-          for i in 1 2 3 4 5; do
+          for _ in 1 2 3 4 5; do
             if xdpyinfo -display :99 >/dev/null 2>&1; then break; fi
             sleep 1
           done

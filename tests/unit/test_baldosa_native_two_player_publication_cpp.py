@@ -29,6 +29,8 @@ class BaldosaNativeTwoPlayerPublicationTests(unittest.TestCase):
                 "modern_racer_identity.cpp",
                 "completed_run_record.cpp",
                 "completed_run_store.cpp",
+                "completed_run_ghost.cpp",
+                "completed_run_ghost_trace.cpp",
                 "baldosa_native_run_record_admission.cpp",
                 "local_multiplayer_match_binding.cpp",
                 "multiplayer_match_record.cpp",

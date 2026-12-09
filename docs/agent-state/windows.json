@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 44,
+  "revision": 45,
   "status": "running",
   "updated_utc": "2026-12-09",
   "last_confirmed": {
-    "kind": "qa03_cold_stock_course_unfinished",
-    "result": "causal_difference",
-    "source_sha": "fe132f162b959313c97ea1f81fff6d0c3f1307b5",
-    "source_branch": "experiments/qa03-guest-second-leg-20261121",
-    "run_id": 48197697877,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48197697877",
-    "observed": "Exact script_linux job 147945223662 earned first fixture and restored fixture 1, then observed stock menu 0x91 option 0->1->2->3 before Confirm, but no CAPTURE_TAGGED/second result; UNFINISHED_ROUTE_CANCELLED. Cannot infer actual Switcher admission from menu option alone; pivoted to QA11 rather than another stock input permutation. Superseded run 48197525842 failed before cold process due malformed generated input. QA11 inspection: shipping Baldosa native observer captures relative frames AFTER first active race frame and native Records surface is read-only; existing Linux legacy replay cannot certify native product. Opened branch-only PR #3399 (DO NOT MERGE) to re-drive exact source-earned saved frame stream on same Win32 PE from cloned pre-race CI profile, strict independent canonical record equality, no scripted gameplay after entry, no guest writes; no product replay/ghost credit."
+    "kind": "qa11_native_cold_saved_input_exact_bytes",
+    "result": "diagnostic_pass",
+    "source_sha": "a309b0061f3080a011cbee0a1412a25faaf94871",
+    "source_branch": "qa/qa11-native-saved-input-redrive-20261208",
+    "run_id": 48205929305,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48205929305",
+    "observed": "Win32 job 147969699682 passed strict fresh guest re-drive: source and independent replayed record SHA256 877d8dafd6b466f3716b19215242b7c3b60d416a678e968e2aee973905150d8c, source unchanged; probe required exactly one BOUND and INPUT_EXHAUSTED marker and no scripted race controls. Linux seam run 48205929273 failed on undefined guest/root and record codec symbols introduced by the diagnostic. Closed PR #3399 unmerged; no environment injector in production. Implemented explicit NativeCompletedRunReplay authority and adversarial lifecycle tests on fresh main-based PR #3400; no UI or native runtime integration yet."
   },
   "completed_run_ids": [
     46126245094,
@@ -104,22 +104,28 @@
     48176790515,
     48187483363,
     48197525842,
-    48197697877
+    48197697877,
+    48205929305,
+    48205929273,
+    48205929368,
+    48205929325,
+    48205929298,
+    48214223712
   ],
   "next": {
-    "work_id": "WINDOWS-QA11-NATIVE-REDRIVE",
-    "source_sha": "a309b0061f3080a011cbee0a1412a25faaf94871",
-    "source_branch": "qa/qa11-native-saved-input-redrive-20261208",
-    "run_id": 48205929305,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48205929305",
-    "pr_number": 3399,
-    "action": "Inspect exact Win32 native bridge result for branch-only canonical saved-input re-drive. Do not merge diagnostic injector; actual native guest playback and record equality must precede designing production replay authority.",
-    "first_move": "Inspect exact-head PR 3399 / run 48205929305 Win32 job logs at the real 1P Records probe; require QA11_NATIVE_REDRIVE BOUND and INPUT_EXHAUSTED plus second independent guest-authored record, exact SHA equality and original unchanged. Actual log markers are UR_QA11_REPLAY BOUND and INPUT_EXHAUSTED, QA11_NATIVE_REDRIVE PASS. If red, inspect first causal failure (compile, script, capture boundary, record divergence); only fix a proven defect. If green, remove/close diagnostic PR and develop production replay authority with ordinary UI ownership and separate ghost rendering evidence. Do not award gate credit.",
-    "pass_condition": "Fresh Win32 guest with same exact PE, original saved canonical record validated and consumed once, stock source course 01 actual finish and independent canonical record bytes equal, original archive unchanged; no UI/ghost/physical/release claim."
+    "work_id": "WINDOWS-QA11-REPLAY-AUTHORITY",
+    "source_sha": "7d18e7bc757ce1b0e9c2e43c8618e96e47472611",
+    "source_branch": "qa11/native-replay-authority-20261208",
+    "pr_number": 3400,
+    "run_id": 48214223754,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48214223754",
+    "action": "Qualify production replay authority component, then implement ordinary native Records replay selection and a separately sandboxed, non-publishing guest replay lifecycle.",
+    "first_move": "Inspect exact head PR #3400 runs 48214223754 and 48214223836 and their focused completed_run_replay_test results; fix proven failures, merge only after all applicable checks qualify. Next wire a profile-scoped immutable record selection into native root with exact stock course route and isolated save root. Keep ordinary practice publication suppression; native guest_players currently returns zero during practice, so route replay results to a separate read-only observer using assemble_baldosa_native_run_record, never the normal publisher. Preserve standalone mapped-human seam link independence (the closed diagnostic failed Linux link). Feed cursor only after first actual active frame and settle immediately after last recorded frame. Do not expose UI until isolation, abort/restart and exact-result tests pass.",
+    "pass_condition": "Exact-head unit and native qualification pass for explicit replay authority; subsequent production native UI playback consumes saved frames once, exact result matches, original career/Records unchanged and ordinary play/pause ownership restored. No ghost or physical gate claim."
   },
   "fallback": {
-    "trigger": "Native saved-input re-drive fails without an actionable causal difference or no safe production replay authority can be implemented within the bounded task.",
-    "action": "Audit another unresolved release blocker such as QA01 native visible source presentation/real audio, choose a concrete missing acceptance witness using existing exact-source native candidate evidence; no more QA05 permutations. Close diagnostic PR rather than merge injection."
+    "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",
+    "action": "Audit and execute a different unresolved release blocker such as QA01 real audio or native presentation using existing exact-source evidence, avoiding repeated QA05 permutations and redundant candidate builds."
   },
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/windows branch with exact source SHA, run/PR result and next first_move; do not overwrite newer results with stale prompt text or claim physical QA."

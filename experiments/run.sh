@@ -195,7 +195,12 @@ test -s "$TMP/guarded.rtls"
 sha256sum "$TMP/guarded.rtls" > "$OUT/savestate.sha256"
 run rewind rewind "$TMP/long.script"
 run load load "$TMP/long.script"
-run cold cold "$TMP/short.script" --resume-state "$TMP/guarded.rtls"
+# The actual host consumes successful --resume-state files. Preserve the
+# source fixture for the malformed cases and explicitly verify consumption.
+cp "$TMP/guarded.rtls" "$TMP/cold-resume.rtls"
+run cold cold "$TMP/short.script" --resume-state "$TMP/cold-resume.rtls"
+test ! -e "$TMP/cold-resume.rtls"
+test -s "$TMP/guarded.rtls"
 # Construct negatives without retaining or distributing any savestate.
 python3 - "$TMP" "$OUT" <<'PY'
 from pathlib import Path

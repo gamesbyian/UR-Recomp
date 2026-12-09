@@ -138,6 +138,7 @@ on:
       - "native/product/clean_stock_sram.*"
       - "native/product/completed_run_record.*"
       - "native/product/completed_run_store.*"
+      - "native/product/completed_run_replay.*"
       - "native/product/host_product_state.*"
       - "native/product/host_product_store.*"
       - "native/product/host_profile_catalog.*"
@@ -1214,8 +1215,8 @@ jobs:
             --profile-fixture "baldosa/build-ur-win/ur-baldosa-modern-profile-fixture.exe"
           echo "PASS: Win32 real native guest boot with two distinct catalog-backed Modern profiles, exact acknowledged native post-save typed SRAM publication/readback, per-rider isolation, pause/Restart, fresh-process reload, clean-machine DLL and invalid-profile gates. No completed event, physical hardware or unified frontend claim." >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Real stock 1P result, Records readback and isolated native replay
-        if: ${{ (github.event_name != 'pull_request' && inputs.parallel_journeys != true) || github.head_ref == 'qa11/private-records-replay-20261209' }}
+      - name: Real stock 1P result and newly saved Records reopened by fresh native game
+        if: ${{ github.event_name != 'pull_request' && inputs.parallel_journeys != true }}
         run: |
           set -euo pipefail
           python tools/baldosa_native_1p_records_probe.py \
@@ -1225,7 +1226,7 @@ jobs:
             --seed "$RUNNER_TEMP/UR Baldosa Win32 Pause Route/baseline/Modern Player Data With Spaces/saves/save.srm" \
             --out "$RUNNER_TEMP/UR Baldosa Win32 Pause Route/native_real_1p_records" \
             --video windows --timeout 150
-          echo "PASS: same source-bound Win32 guest entered stock 1P from Modern root, committed an actual result to a named .urrun, and a genuinely fresh game process opened that exact Records artifact. Original/native parity and physical controller remain unverified." >> "$GITHUB_STEP_SUMMARY"
+          echo "PASS: same source-bound Win32 guest entered stock 1P from Modern root, committed an actual result to a named .urrun, and a genuinely fresh game process opened that exact Records artifact; a third game privately replayed it with identical result bytes and unchanged career storage. Original/native parity and physical controller remain unverified." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Real named P1/P2 ordinary race through paired Records and fresh native process
         if: ${{ github.event_name != 'pull_request' && inputs.parallel_journeys != true }}

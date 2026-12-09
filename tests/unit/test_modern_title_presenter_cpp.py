@@ -44,10 +44,17 @@ class NativeModernTitleTest(unittest.TestCase):
         self.assertIn('std::strcmp(fixture, "28") != 0', source)
         # Modes 35-37 are bounded real P1 Start demo-exit journeys, not
         # ordinary title controls or generic smoke routes.
-        self.assertIn("mode > 37", source)
+        self.assertIn("mode > 38", source)
         self.assertIn('std::strcmp(fixture, "35") != 0', source)
         self.assertIn('std::strcmp(fixture, "36") != 0', source)
         self.assertIn('std::strcmp(fixture, "37") != 0', source)
+        # Mode 38 adds only ordinary UI edges to the existing bounded CI route.
+        replay = source.split('if (std::strcmp(opt, "38") == 0) {', 1)[1].split('// Controlled host-root edge', 1)[0]
+        for key in ('SDLK_DOWN', 'SDLK_RETURN', 'SDLK_RIGHT', 'SDL_KEYDOWN', 'SDL_KEYUP'):
+            self.assertIn(key, replay)
+        self.assertNotIn('g_ram[', replay)
+        self.assertNotIn('g_private_replay', replay)
+        self.assertNotIn('queue_stock_menu_input', replay)
         # The integrated native SDL journeys 29-34 must start on the
         # real title; legacy controller modes 15-19 remain root-only.
         for mode in range(29, 35):

@@ -5,8 +5,6 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
-      - "tools/baldosa_decode_symbol_cycle_patch.py"
-      - "tests/unit/test_baldosa_decode_symbol_cycle_patch.py"
       - ".github/workflows/qa01-dragster-zoo-2014.yml"
       - "tools/qa01_dragster_zoo_handoff.py"
       - "tools/qa01_event_historical_source_attestation.py"
@@ -93,7 +91,6 @@ jobs:
           # Absolutely no guest code, original ROM, SRAM or gameplay edit.
           python3 tools/baldosa_qa_dense_scene_input_patch.py \
             --host baldosa/snesrecomp/runner/src/desktop/host_main.c
-          python3 tools/baldosa_decode_symbol_cycle_patch.py baldosa/src/gen/bank01_part07_v2.c
           cmake -S baldosa -B baldosa/build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 \
             -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF

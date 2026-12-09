@@ -537,6 +537,19 @@ jobs:
             "$RUNNER_TEMP/qa05-native-p2-return-dual"
           echo "PASS: four distinct SDL identities, ordered notice priority during one frozen pause, P2 Resume and fresh post-GO Start. Virtual only." >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Verify native P1-first dual-seat recovery ownership
+        env:
+          UR_QA05_RETURN_MODE: return-pad
+          UR_QA05_RETURN_REVERSE: '1'
+        run: |
+          set -euo pipefail
+          python tools/qa05_native_p2_return_probe.py \
+            "baldosa/build-ur-win/UniracersSNESRecomp.exe" \
+            "reference/roms/retail/Uniracers_USA.sfc" \
+            "baldosa/tests/routes/race_2p_split.txt" \
+            "$RUNNER_TEMP/qa05-native-p2-return-reverse"
+          echo "PASS: four distinct SDL identities, P1-first pause with ordered notices, P2 Confirm blocked, P1 Resume and fresh post-GO P2 Start. Virtual only." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Retain bounded native P2 Restart evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -552,6 +565,7 @@ jobs:
             ${{ runner.temp }}/qa05-native-p2-return-repeat/native-game.log
             ${{ runner.temp }}/qa05-native-p2-return-reset/native-game.log
             ${{ runner.temp }}/qa05-native-p2-return-dual/native-game.log
+            ${{ runner.temp }}/qa05-native-p2-return-reverse/native-game.log
           if-no-files-found: warn
           retention-days: 7
 

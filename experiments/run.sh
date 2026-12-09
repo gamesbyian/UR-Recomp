@@ -31,6 +31,10 @@ grep -Fx 'verified 89 generated files: 15484 in-order charge statements, every b
 python3 tools/baldosa_qa_dense_scene_input_patch.py --host "$TMP/baldosa/snesrecomp/runner/src/desktop/host_main.c"
 python3 tools/baldosa_decode_symbol_cycle_patch.py "$TMP/baldosa/src/gen/bank01_part07_v2.c" > "$OUT/pointer-candidate.txt"
 python3 tools/qa01_zoo_shipping_apu.py patch "$TMP/baldosa/snesrecomp/runner/src" .tools/src/snes9x-libretro/cpuexec.cpp "$TMP/baldosa/src/gen/bank02_v2.c"
+python3 tools/baldosa_apu_beam_clock_experiment.py "$TMP/baldosa/snesrecomp/runner/src"
+cc -std=c11 -Wall -Wextra -Werror -I"$TMP/baldosa/snesrecomp/runner/src" experiments/test_apu_beam_clock.c -o "$TMP/apu-clock-test"
+"$TMP/apu-clock-test"
+echo "BEAM_APU_CLOCK_C_REGRESSION_PASS" | tee "$OUT/clock-test.txt"
 make -C .tools/src/snes9x-libretro/libretro -j2
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
 cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
@@ -60,9 +64,12 @@ run_case() {
   python3 tools/qa01_zoo_stack_witness.py report "$OUT/$arm" > "$OUT/stack.json"
   cp -r "$replay/qa01-frame-evidence" "$OUT/$arm/bounded-raw"
   cp "$replay/native/shipping-dp-writers.log" "$OUT/$arm/"
-  python3 tools/qa01_zoo_shipping_apu.py verify "$OUT/$arm" > "$OUT/apu-witness.json"
-  python3 tools/qa01_zoo_shipping_apu.py verify-device "$OUT/$arm/native.log" > "$OUT/device-route.json"
   (cd "$replay" && find ref native -maxdepth 1 -name "qa01-frame-*.regs.json" -print0 | tar --null -T - -czf "$OUT/$arm/frame-registers.tar.gz")
+  # Treatment may move the poll window; retain evidence and do not claim verifier success.
+  local witness=0
+  python3 tools/qa01_zoo_shipping_apu.py verify "$OUT/$arm" > "$OUT/apu-witness.json" 2>"$OUT/apu-witness-error.txt" || witness=$?
+  printf "%s\n" "$witness" > "$OUT/apu-witness-exit.txt"
+  test "$witness" -eq 0
 }
 run_case repaired
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

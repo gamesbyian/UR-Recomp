@@ -13,8 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "tools/baldosa_native_modern_root.cpp"
 
 
-def production_restore_function(source: str) -> str:
-    marker = "bool restore_practice_session() {"
+def production_restore_function(source: str, marker: str = "bool restore_practice_session() {") -> str:
     start = source.index(marker)
     depth = 0
     for i in range(source.index("{", start), len(source)):
@@ -90,6 +89,51 @@ int main() {
 '''
 
 
+ABORT_HARNESS = r'''
+std::uint8_t g_ram[0x20000]{};
+int g_practice_target_track = 0;
+int g_practice_launch = 1;
+bool g_named_profile_stale = false;
+bool g_visible = true;
+bool g_stock_handed_off = false;
+bool g_ever_entered_stock = false;
+unsigned g_handed_off_players = 1;
+bool g_handed_off_saw_race = true;
+bool host_focus = true;
+unsigned cancel_calls = 0;
+std::string g_root_notice;
+void ur_baldosa_product_cancel_stock_menu_input() { ++cancel_calls; }
+void ur_baldosa_product_set_host_focus(int owned) { host_focus = owned != 0; }
+'''
+
+ABORT_MAIN = r'''
+int main() {
+    // The incorrect race must remain on scratch SRAM, never career.
+    g_ram[0x0313] = 1;
+    g_ram[0x009f] = 0x99;
+    practice_route_abort("wrong_source_course");
+    assert(g_practice_session_active && live_root == "practice-session");
+    assert(set_root_calls == 0 && memory[0] == 0x22);
+    assert(!g_visible && g_stock_handed_off && g_ever_entered_stock);
+    assert(g_handed_off_players == 0 && !g_handed_off_saw_race && !host_focus);
+    assert(g_practice_launch == 0 && g_practice_target_track == -1);
+    assert(cancel_calls == 1);
+    // A menu-to-race transition is also unsafe even before race=1.
+    g_ram[0x0313] = 0;
+    g_ram[0x009f] = 0x3c;
+    practice_route_abort("cancelled");
+    assert(g_practice_session_active && set_root_calls == 0);
+    assert(memory[0] == 0x22);
+    // Observed MAIN permits the same existing transactional restoration.
+    g_ram[0x009f] = 0xd7;
+    practice_route_abort("cancelled");
+    assert(!g_practice_session_active && live_root == "saves/profile-one");
+    assert(set_root_calls == 1 && memory[0] == 0x11);
+    return 0;
+}
+'''
+
+
 class PracticeRestoreTransactionTests(unittest.TestCase):
     def test_failed_root_restore_does_not_commit_sram(self):
         compiler = shutil.which("g++") or shutil.which("clang++")
@@ -101,6 +145,25 @@ class PracticeRestoreTransactionTests(unittest.TestCase):
             cpp = root / "restore.cpp"
             binary = root / "restore"
             cpp.write_text(HARNESS_PREFIX + "\n" + body + "\n" + HARNESS_SUFFIX,
+                           encoding="utf-8")
+            subprocess.run([compiler, "-std=c++17", "-Wall", "-Wextra",
+                            "-Werror", "-pedantic", str(cpp), "-o", str(binary)],
+                           check=True, capture_output=True, text=True)
+            subprocess.run([str(binary)], check=True, capture_output=True, text=True)
+
+
+    def test_route_abort_retains_scratch_through_live_race_and_transition(self):
+        compiler = shutil.which("g++") or shutil.which("clang++")
+        if not compiler:
+            self.skipTest("No C++17 compiler")
+        source = SOURCE.read_text(encoding="utf-8")
+        restore = production_restore_function(source)
+        abort = production_restore_function(source, "void practice_route_abort(const char* reason) {")
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            cpp = root / "abort.cpp"
+            binary = root / "abort"
+            cpp.write_text(HARNESS_PREFIX + restore + ABORT_HARNESS + abort + ABORT_MAIN,
                            encoding="utf-8")
             subprocess.run([compiler, "-std=c++17", "-Wall", "-Wextra",
                             "-Werror", "-pedantic", str(cpp), "-o", str(binary)],

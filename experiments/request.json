@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Which exact native block or bus route consumes the unexplained 84216 clocks between the last Zoo seek write and first observed CMP $2140 read? Does the 6055 field perform actual device accesses missed by generated/bridge witnesses?",
-  "expected": "Exact source shipping control, bounded 6055-6056 block entries and actual shared word/byte/queued-write paths with no timing changes. Retain +5039..5056 raw images for equality to run 48258039523; unit regressions fail on marker drift, scopes or altered access paths. No course credit.",
+  "question": "Does removing the legacy per-host-field APU minimum only in beam mode, with exact cumulative rounding at the unchanged nominal ratio, eliminate the 16-frame Zoo transfer mismatch?",
+  "expected": "Compile actual pinned header overshoot/carry/WAI/reset regression; run single changed native arm with original USA control, raw +5039..5056, unmasked timing and downstream event. Compare to independently verified run 48272148162. No course credit or production merge without full qualification.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

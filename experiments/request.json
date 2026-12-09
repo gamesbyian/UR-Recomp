@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does title-specific restored APU frame clock reproduce native pre-ring DSP output during cold/live/rewind replay, independent of saturated host audio ring?",
+  "expected": "Canonical USA ROM, fresh main; 60 exact clock tuples per route plus nonempty nonsilent raw native stereo PCM captured at DSP generation before drop; omissions must differ in clock; validate 450-650 samples/frame, four malformed controls. Do not retain ROM or savestates. No course credit.",
+  "owner": "fidelity",
+  "attempt": 2
 }

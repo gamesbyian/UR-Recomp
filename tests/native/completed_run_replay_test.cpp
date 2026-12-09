@@ -153,6 +153,52 @@ int main(int argc, char** argv) {
     assert(encode_completed_run_input_file(*reloaded) ==
            encode_completed_run_input_file(run));
 
+    // A selected file or its direct archive can be replaced after the
+    // browser scan. Matching record bytes alone cannot grant authority to
+    // a redirected artifact. The source and foreign copy stay untouched.
+    {
+        namespace fs = std::filesystem;
+        const auto scope = path.parent_path() / "replay-selection-scope";
+        const auto archive = scope / "profile";
+        const auto external = scope / "other-profile";
+        fs::create_directories(archive);
+        fs::create_directories(external);
+        const auto selected = archive / "selected.urrun";
+        const auto foreign = external / "selected.urrun";
+        assert(save_completed_run_record_file(selected.u8string(), run));
+        assert(save_completed_run_record_file(foreign.u8string(), run));
+        assert(reload_matching_completed_run_replay_record(
+            selected.u8string(), run, target));
+        assert(fs::remove(selected));
+        std::error_code ec;
+        fs::create_symlink(foreign, selected, ec);
+#if !defined(_WIN32)
+        assert(!ec);
+#endif
+        if (!ec) {
+            NativeCompletedRunReplay redirected;
+            assert(!redirected.arm(selected.u8string(), run, target));
+            assert(redirected.phase() == NativeReplayPhase::Idle);
+            assert(fs::remove(selected));
+        }
+        ec.clear();
+        const auto alias = scope / "redirected-profile";
+        fs::create_directory_symlink(external, alias, ec);
+#if !defined(_WIN32)
+        assert(!ec);
+#endif
+        if (!ec) {
+            assert(!reload_matching_completed_run_replay_record(
+                (alias / "selected.urrun").u8string(), run, target));
+            assert(fs::remove(alias));
+        }
+        assert(load_completed_run_record_file(foreign.u8string()).loaded());
+        assert(save_completed_run_record_file(selected.u8string(), run));
+        assert(reload_matching_completed_run_replay_record(
+            selected.u8string(), run, target));
+        fs::remove_all(scope);
+    }
+
     auto modified = run;
     ++modified.elapsed_ticks60;
     assert(save_completed_run_record_file(saved_path, modified, &detail));

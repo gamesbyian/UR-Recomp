@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 60,
+  "revision": 61,
   "status": "running",
   "updated_utc": "2026-12-09",
   "last_confirmed": {
-    "kind": "qa11_native_ghost_capture_windows_positive_ancillary_failures",
+    "kind": "qa11_native_ghost_capture_qualified_merged",
     "result": "diagnostic_pass",
-    "source_sha": "ee18066482dc816391c552f73254e01afdbb93c0",
+    "source_sha": "fe36c1bdaa265356bb333f26c73c3de71b5ae592",
     "source_branch": "qa11/native-ghost-trace-20261209",
-    "run_id": 48314332506,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48314332506",
-    "observed": "Exact Windows job 148339562424 succeeded; native 1P probe requires source-record checksum binding, sidecar checksum, strictly increasing frame indices, >=100 samples and >=10 distinct world positions, private replay unchanged source ghost and career bytes. Retained 16248-byte source-ghost artifact ID 16292676722; job log confirms upload, raw artifact not independently decoded in this run. Execution, router, boot green. Unit 148339562349 had one failure of 7664 tests, standalone native 2P publication fixture omits newly required ghost codec translation units; hygiene 148339562086 failed SC2034 unused loop variable. One atomic head-leased commit fe36c1bdaa265356bb333f26c73c3de71b5ae592 on #3408 adds completed_run_ghost.cpp and completed_run_ghost_trace.cpp to fixture and renames unused loop variable to _. No acceptance assertion relaxed. Exact-head PR runs Windows 48324390278, unit 48324390320, execution 48324390488, boot 48324390272, router 48324390267, hygiene 48324390253; no push runs in latest 100. #3397 confirmed merged. Reviewed all 12 ledger statuses; all witnesses empty. Native raster path identified: tools/baldosa_native_racer_presentation.cpp owns HD draw, density fallback and ARGB stock buffer (RGBA ghost compositor needs explicit channel/layout handling); existing ordinary Modern renderer is separate. No visible ghost claimed. No new merge."
+    "run_id": 48324390278,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48324390278",
+    "observed": "All six exact-head workflows passed; Windows job 148375400012 completed, parallel pilot all 13 journeys including native source-earned replay; source-world ghost artifact 16297755840 (16248 bytes) retained, raw artifact not separately decoded. Unit job 148375399228 and hygiene 148375399350 green; main was exact base and head-leased squash #3408 merged e49b3205859b1c7b24c6778cb53e9570d3334056. All 12 ledger statuses reviewed, no independent witnesses. Continued source repair: #3409 ef804aa18c88845eee7f3c147bf1e5ecd2724d20 adds explicit ARGB native destination and corrects RGBA source channel swap, supports unaligned row pitch via memcpy, adds asymmetric authored-pixel and row-padding regression. Exact PR runs 48338515380 router, 48338515333 presentation, 48338515309 hygiene queued; no exact push runs in latest 100. Found native OPTIONS intentionally omits Ghost until supported, so visible ghost wiring must also expose actual profile-local choice; no visible ghost or physical signoff claimed."
   },
   "completed_run_ids": [
     46126245094,
@@ -179,15 +179,21 @@
     48314332568,
     48314332651,
     48314332584,
-    48314332531
+    48314332531,
+    48324390278,
+    48324390320,
+    48324390253,
+    48324390267,
+    48324390488,
+    48324390272
   ],
   "next": {
-    "work_id": "WINDOWS-QA11-GHOST-CAPTURE-QUALIFY",
-    "source_sha": "fe36c1bdaa265356bb333f26c73c3de71b5ae592",
-    "source_branch": "qa11/native-ghost-trace-20261209",
-    "action": "Qualify and merge repaired ghost capture #3408, then wire visible native ghost presentation without changing guest simulation.",
-    "first_move": "Inspect exact-head runs 48324390320, 48324390253 and 48324390278; verify ancillary failure fixes, six applicable green workflows and compatible base/head, then squash merge with head lease. For native presentation trace the actual ARGB HD draw and active 1P lifecycle, reuse checksum-bound ghost target and current camera projection; verify actual moving drawn pixels in a second earned race, Off/Authentic inert and no gameplay or career divergence.",
-    "pass_condition": "All applicable #3408 exact-head checks green, actual source ghost artifact verified by existing native probe and private replay immutable. Then a visible native 1P ghost with correct live camera projection and pixel-format conversion, independent no-ghost control and no additional career mutation. Physical signoff remains unverified."
+    "work_id": "WINDOWS-QA11-GHOST-NATIVE-PRESENTATION",
+    "source_sha": "ef804aa18c88845eee7f3c147bf1e5ecd2724d20",
+    "source_branch": "qa11/ghost-raster-native-format-20261209",
+    "action": "Qualify #3409 channel layout repair, then connect existing checksum-bound ghost state to the actual native 1P guest frame and render path.",
+    "first_move": "Inspect exact-head 48338515333, 48338515380, 48338515309; merge #3409 with head lease only if qualified. Wire source-confirmed 1P attempt lifecycle in tools/baldosa_native_modern_root.cpp and/or tools/baldosa_native_pause_lifecycle.cpp: match BaldosaGuestResultObserver first-active-frame skip and subsequent input index, bind active profile compatible records with native_replay_target, select profile ghost target, resolve trace with live WRAM camera; clear on ownership loss/exit/restart/private replay. In tools/baldosa_native_racer_presentation.cpp blend only admitted frame into actual ARGB host raster, not stock source; handle 1x stock and density fallback without affecting Off/Authentic. Stage real dependencies and prove in existing native 1P journey with ghost enabled then Off control. Native options deliberately omits Ghost today; add functional profile-local control once rendering actually works, not a decorative toggle.",
+    "pass_condition": "Exact #3409 green; real second earned ordinary 1P race draws moving source-bound ghost pixels across live camera changes, same gameplay records/input and no presentation-induced save changes; Off/Authentic/2P/private replay inert; reject invalid or missing trace. No gate credit before independent L4 review."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",

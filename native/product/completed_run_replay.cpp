@@ -130,4 +130,67 @@ CompletedRunReplayTransition CompletedRunReplayFlow::observe(
     return CompletedRunReplayTransition::None;
 }
 
+bool NativeCompletedRunReplay::arm(
+    const std::string& path, const CompletedRunRecord& selected,
+    const RunPlaybackTarget& target) {
+    if (phase_ != NativeReplayPhase::Idle || target.game_id != "uniracers-usa" ||
+        target.mode != "race-1p")
+        return false;
+    auto loaded = reload_matching_completed_run_replay_record(
+        path, selected, target);
+    if (!loaded || !loaded->frame_count) return false;
+    for (const auto& run : loaded->inputs)
+        if (run.p2_mask != 0u) return false;
+    record_ = std::move(loaded);
+    cursor_ = 0;
+    phase_ = NativeReplayPhase::Armed;
+    return true;
+}
+
+bool NativeCompletedRunReplay::admit_first_active_frame(
+    const RunPlaybackTarget& observed) {
+    if (phase_ != NativeReplayPhase::Armed) return false;
+    if (!compatible_for_playback(*record_, observed)) {
+        phase_ = NativeReplayPhase::Diverged;
+        return false;
+    }
+    phase_ = NativeReplayPhase::Playing;
+    return true;
+}
+
+std::optional<std::uint32_t> NativeCompletedRunReplay::next_guest_word(
+    std::uint32_t mapped_word) {
+    // Idle and pre-admission menu navigation remain host-owned. Once playback
+    // starts, no physical P1/P2 button may leak into the guest until teardown.
+    if (phase_ == NativeReplayPhase::Idle || phase_ == NativeReplayPhase::Armed)
+        return std::nullopt;
+    const std::uint32_t presence = mapped_word & 0xff000000u;
+    if (phase_ != NativeReplayPhase::Playing) {
+        if (phase_ == NativeReplayPhase::AwaitingResult)
+            phase_ = NativeReplayPhase::Diverged;
+        return presence;
+    }
+    const auto masks = run_record_input_at(*record_, cursor_++);
+    if (cursor_ == record_->frame_count)
+        phase_ = NativeReplayPhase::AwaitingResult;
+    return presence | static_cast<std::uint32_t>(masks.first);
+}
+
+bool NativeCompletedRunReplay::settle(const CompletedRunRecord& observed) {
+    if (phase_ != NativeReplayPhase::Playing &&
+        phase_ != NativeReplayPhase::AwaitingResult)
+        return false;
+    const bool matched = phase_ == NativeReplayPhase::AwaitingResult &&
+        encode_completed_run_record(observed) ==
+        encode_completed_run_record(*record_);
+    phase_ = matched ? NativeReplayPhase::Completed : NativeReplayPhase::Diverged;
+    return matched;
+}
+
+void NativeCompletedRunReplay::cancel() noexcept {
+    record_.reset();
+    cursor_ = 0;
+    phase_ = NativeReplayPhase::Idle;
+}
+
 }  // namespace ur::product

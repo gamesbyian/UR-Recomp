@@ -61,4 +61,30 @@ private:
     bool saw_active_race_ = false;
 };
 
+// Native guest playback owns the recorded controller words only after the
+// stock route reports the first active frame of the exact selected course.
+// The host must sandbox saves and suppress career/Records publication before
+// arming, and call next_guest_word only for real guest frames (never pause
+// pumps). No environment, script, guest memory write or host clock authority.
+enum class NativeReplayPhase : std::uint8_t {
+    Idle, Armed, Playing, AwaitingResult, Completed, Diverged
+};
+
+class NativeCompletedRunReplay {
+public:
+    bool arm(const std::string& path, const CompletedRunRecord& selected,
+             const RunPlaybackTarget& target);
+    bool admit_first_active_frame(const RunPlaybackTarget& observed);
+    std::optional<std::uint32_t> next_guest_word(std::uint32_t mapped_word);
+    bool settle(const CompletedRunRecord& observed);
+    void cancel() noexcept;
+    NativeReplayPhase phase() const noexcept { return phase_; }
+    std::uint64_t consumed_frames() const noexcept { return cursor_; }
+
+private:
+    NativeReplayPhase phase_ = NativeReplayPhase::Idle;
+    std::optional<CompletedRunRecord> record_;
+    std::uint64_t cursor_ = 0;
+};
+
 }  // namespace ur::product

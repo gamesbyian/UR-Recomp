@@ -166,6 +166,67 @@ int main(int argc, char** argv) {
     assert(!reload_matching_completed_run_replay_record(
         saved_path, run, target));
 
+    // Native playback is explicitly armed from the immutable browser snapshot,
+    // not an environment path. Admission is source-qualified and sample zero
+    // comes AFTER the first active frame, matching the native result observer.
+    NativeCompletedRunReplay native;
+    assert(!native.arm(saved_path, run, target)); // removed artifact
+    assert(save_completed_run_record_file(saved_path, run, &detail));
+    assert(native.arm(saved_path, run, target));
+    assert(!native.arm(saved_path, run, target));
+    assert(!native.next_guest_word(0xa5000081u)); // stock menu not intercepted
+    assert(!native.admit_first_active_frame(wrong_course));
+    assert(native.phase() == NativeReplayPhase::Diverged);
+    assert(native.next_guest_word(0xa5ffffffu) == 0xa5000000u);
+    assert(!native.settle(run));
+    native.cancel();
+    assert(native.phase() == NativeReplayPhase::Idle);
+    assert(native.arm(saved_path, run, target));
+    assert(native.admit_first_active_frame(target));
+    assert(!native.admit_first_active_frame(target));
+    // Even held physical P1 and P2 inputs cannot contaminate the replay.
+    for (std::uint64_t frame = 0; frame < run.frame_count; ++frame) {
+        const auto mask = run_record_input_at(run, frame).first;
+        assert(native.next_guest_word(0xa5ffffffu) == (0xa5000000u | mask));
+        assert(native.consumed_frames() == frame + 1);
+    }
+    assert(native.phase() == NativeReplayPhase::AwaitingResult);
+    assert(native.settle(run));
+    assert(native.phase() == NativeReplayPhase::Completed);
+    assert(native.next_guest_word(0xa5ffffffu) == 0xa5000000u);
+    assert(!native.settle(run));
+    assert(load_completed_run_record_file(saved_path).loaded());
+    native.cancel();
+
+    assert(native.arm(saved_path, run, target));
+    assert(native.admit_first_active_frame(target));
+    assert(!native.settle(run)); // premature guest finish
+    assert(native.phase() == NativeReplayPhase::Diverged);
+    native.cancel();
+
+    assert(native.arm(saved_path, run, target));
+    assert(native.admit_first_active_frame(target));
+    for (std::uint64_t frame = 0; frame < run.frame_count; ++frame)
+        assert(native.next_guest_word(0u));
+    assert(native.next_guest_word(0xffffffffu) == 0xff000000u);
+    assert(native.phase() == NativeReplayPhase::Diverged);
+    assert(!native.settle(run));
+    native.cancel();
+
+    assert(native.arm(saved_path, run, target));
+    assert(native.admit_first_active_frame(target));
+    for (std::uint64_t frame = 0; frame < run.frame_count; ++frame)
+        assert(native.next_guest_word(0u));
+    assert(!native.settle(modified)); // exact bytes, not merely same course
+    native.cancel();
+    assert(!native.next_guest_word(0xffffffffu));
+    auto p2_run = run;
+    p2_run.inputs[0].p2_mask = 1;
+    assert(save_completed_run_record_file(saved_path, p2_run, &detail));
+    assert(!native.arm(saved_path, p2_run, target));
+    assert(native.phase() == NativeReplayPhase::Idle);
+    assert(std::filesystem::remove(saved_path));
+
     CompletedRunReplayFlow flow;
     assert(flow.begin());
     assert(!flow.begin());

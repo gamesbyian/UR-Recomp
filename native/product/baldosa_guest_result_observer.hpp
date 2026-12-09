@@ -10,6 +10,7 @@
 #include "uniracers_course_identity.h"
 #include "uniracers_two_player_result.hpp"
 #include "completed_run_record.hpp"
+#include "completed_run_ghost_world_sample.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -37,10 +38,16 @@ struct BaldosaSettledResult {
     // CompletedRunRecorder. Not a saved .urrun or replay certificate.
     std::uint64_t captured_input_frames = 0;
     std::vector<RunRecordInputRun> mapped_inputs;
+    // Optional read-only samples from the same guest-frame timeline. Never
+    // part of the result or input-replay authority.
+    std::vector<CompletedRunGhostWorldSample> ghost_samples{};
 };
 
 class BaldosaGuestResultObserver {
 public:
+    using GhostSampleReader = decltype(&read_completed_run_ghost_world_sample);
+    explicit BaldosaGuestResultObserver(GhostSampleReader reader = nullptr)
+        : ghost_reader_(reader) {}
     void reset() noexcept;
 
     // Zero players revokes all state. 1/2 must come from a source-observed
@@ -63,6 +70,9 @@ private:
     std::optional<std::uint64_t> p1_finish_ticks60_;
     CompletedRunRecorder resolved_inputs_;
     std::uint64_t captured_input_frames_ = 0;
+    GhostSampleReader ghost_reader_ = nullptr;
+    bool ghost_capture_valid_ = false;
+    std::vector<CompletedRunGhostWorldSample> ghost_samples_;
 };
 
 } // namespace ur::product

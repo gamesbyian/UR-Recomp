@@ -158,6 +158,8 @@ def patch_cmake(source: str, root: Path) -> str:
         product / "baldosa_native_records_summary.cpp",
         product / "completed_run_store.cpp",
         product / "completed_run_record.cpp",
+        product / "completed_run_ghost.cpp",
+        product / "completed_run_ghost_trace.cpp",
         product / "baldosa_native_run_record_admission.cpp",
         # One established checksum/course-bound 2P catalog and W/L/D
         # aggregator, consumed read-only by the same native Records modal.

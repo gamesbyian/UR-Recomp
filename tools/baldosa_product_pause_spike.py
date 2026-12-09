@@ -26,6 +26,7 @@ MODERN_SESSION_SOURCES = (
     "modern_pause_menu.cpp",
     "modern_pause_input.cpp",
     "completed_run_replay.cpp",
+    "completed_run_ghost_world_sample.cpp",
 )
 # Original source-owned readers; never duplicate their result rules.
 NATIVE_TITLE_RESULT_SOURCES = (

@@ -139,6 +139,9 @@ on:
       - "native/product/completed_run_record.*"
       - "native/product/completed_run_store.*"
       - "native/product/completed_run_replay.*"
+      - "native/product/completed_run_ghost.*"
+      - "native/product/completed_run_ghost_trace.*"
+      - "native/product/completed_run_ghost_world_sample.*"
       - "native/product/host_product_state.*"
       - "native/product/host_product_store.*"
       - "native/product/host_profile_catalog.*"
@@ -2087,6 +2090,16 @@ jobs:
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/with_named_profile/log.txt
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/corrupt_named_profile/log.txt
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/different_named_profile/log.txt
+
+      # Native ghost evidence is presentation-only and is not a QA12 member.
+      - name: Retain actual native 1P source-world ghost sidecar
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baldosa-win32-native-source-ghost
+          if-no-files-found: error
+          retention-days: 14
+          path: ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_real_1p_records/source-ghost/
 
       # Separate from strict fixed-member QA12 ZIP; no ROM, executable or SRAM.
       - name: Retain original source-earned 1P run for independent byte audit

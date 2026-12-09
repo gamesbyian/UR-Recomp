@@ -98,6 +98,8 @@ jobs:
             native/product/modern_racer_identity.cpp \
             native/product/completed_run_record.cpp \
             native/product/completed_run_store.cpp \
+            native/product/completed_run_ghost.cpp \
+            native/product/completed_run_ghost_trace.cpp \
             native/product/baldosa_native_run_record_admission.cpp \
             native/product/local_multiplayer_match_binding.cpp \
             native/product/multiplayer_match_record.cpp \

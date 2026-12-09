@@ -1,4 +1,7 @@
 #include "baldosa_guest_result_observer.hpp"
+#include "completed_run_ghost_trace.hpp"
+
+#include <utility>
 
 namespace ur::product {
 
@@ -12,6 +15,8 @@ void BaldosaGuestResultObserver::reset() noexcept {
     p1_finish_ticks60_.reset();
     resolved_inputs_.reset();
     captured_input_frames_ = 0;
+    ghost_capture_valid_ = false;
+    ghost_samples_.clear();
 }
 
 std::optional<BaldosaSettledResult> BaldosaGuestResultObserver::observe(
@@ -47,6 +52,9 @@ std::optional<BaldosaSettledResult> BaldosaGuestResultObserver::observe(
             p1_finish_ticks60_.reset();
             resolved_inputs_.reset();
             captured_input_frames_ = 0;
+            ghost_samples_.clear();
+            ghost_capture_valid_ = ghost_reader_ && players == 1u &&
+                race_course_index_ != 0;
             previous_line_ = ur_uniracers_read_line_snapshot(
                 wram, wram_size, 0);
             return std::nullopt;
@@ -54,6 +62,19 @@ std::optional<BaldosaSettledResult> BaldosaGuestResultObserver::observe(
         // Circuit, Stunt and unidentified guest courses cannot publish an
         // ordinary Race record; do not retain their unbounded input trace.
         if (race_course_index_ == 0) return std::nullopt;
+        // Sample after the actual guest frame, with the same index used by
+        // the recorded input that produced it. Never sample result menus or
+        // host-only pause pumps. Oversize/incomplete capture is optional.
+        if (ghost_capture_valid_) {
+            const auto sample = ghost_reader_(wram, wram_size, captured_input_frames_);
+            if (!sample || sample->race_frame != captured_input_frames_ ||
+                ghost_samples_.size() >= kCompletedRunGhostTraceMaxSamples) {
+                ghost_capture_valid_ = false;
+                ghost_samples_.clear();
+            } else {
+                ghost_samples_.push_back(*sample);
+            }
+        }
         resolved_inputs_.observe_input_frame(
             captured_input_frames_++,
             static_cast<std::uint16_t>(mapped_controller_word & 0x0fffu),
@@ -90,6 +111,7 @@ std::optional<BaldosaSettledResult> BaldosaGuestResultObserver::observe(
             first_race_frame_, host_frame, *p1_finish_ticks60_,
             race_course_index_, std::nullopt,
             captured_input_frames_, resolved_inputs_.inputs(),
+            std::move(ghost_samples_),
         };
     }
     if (players == 2u &&

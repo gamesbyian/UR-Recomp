@@ -145,6 +145,34 @@ def run(exe: Path, rom: Path, fixture: Path, seed: Path, output: Path,
     record_sha256 = hashlib.sha256(existing).hexdigest()
     if len(existing) == 0:
         raise ValueError("Guest published an empty Records artifact")
+    ghost_path = Path(str(runs[0]) + ".urghost")
+    if not ghost_path.is_file() or ghost_path.is_symlink():
+        raise ValueError("Real native race did not publish its optional source ghost")
+    ghost_bytes = ghost_path.read_bytes()
+    ghost_lines = ghost_bytes.decode("ascii").splitlines()
+    record_lines = existing.decode("ascii").splitlines()
+    record_checksum = record_lines[-1].removeprefix("checksum ")
+    frame_count = int(next(line.split()[1] for line in record_lines
+                           if line.startswith("frame_count ")))
+    if (ghost_lines[0] != "URRUN_GHOST_TRACE 1" or
+            ghost_lines[1] != "run_checksum " + record_checksum or
+            ghost_lines[-2] != "END"):
+        raise ValueError("Ghost is not bound to the genuine source record")
+    checksum = 1469598103934665603
+    for byte in ("\n".join(ghost_lines[:-1]) + "\n").encode("ascii"):
+        checksum = ((checksum ^ byte) * 1099511628211) & 0xffffffffffffffff
+    if ghost_lines[-1] != f"checksum {checksum:016x}":
+        raise ValueError("Ghost sidecar checksum failed")
+    rows = [line.split() for line in ghost_lines[2:-2]]
+    if not rows or any(len(row) != 15 or row[0] != "sample" for row in rows):
+        raise ValueError("Missing or invalid source-world samples")
+    samples = [tuple(map(int, row[1:])) for row in rows]
+    frames = [row[0] for row in samples]
+    if (frames != sorted(set(frames)) or frames[0] != 0 or
+            frames[-1] >= frame_count or len(samples) < 100 or
+            len({row[1:3] for row in samples}) < 10 or
+            first.count("UR_BALDOSA_NATIVE_GHOST saved=1") != 1):
+        raise ValueError("No genuine moving, frame-aligned native ghost evidence")
     verify_native_profile_checkpoint(fixture, user, PROFILE, first, timeout)
     selected_sram = user / "saves" / f"profile-{PROFILE}" / "save.srm"
     saved_sram = selected_sram.read_bytes()
@@ -192,6 +220,14 @@ def run(exe: Path, rom: Path, fixture: Path, seed: Path, output: Path,
                            f"{hashlib.sha256(actual).hexdigest()}")
     if changed:
         raise ValueError("Private replay changed career authority bytes: " + "; ".join(changed))
+    if (ghost_path.read_bytes() != ghost_bytes or
+            len(list(archive.glob("*.urghost"))) != 1 or
+            "UR_BALDOSA_NATIVE_GHOST saved=1" in replay):
+        raise ValueError("Private playback mutated native ghost evidence")
+    evidence = output / "source-ghost"
+    evidence.mkdir()
+    (evidence / "source.urrun").write_bytes(existing)
+    (evidence / "source.urrun.urghost").write_bytes(ghost_bytes)
     return {
         "scope": "native-windows-modern-real-guest-1p-product-integration",
         "source": "pinned Baldosa AOT stock 1P result, existing Modern codecs",
@@ -199,6 +235,8 @@ def run(exe: Path, rom: Path, fixture: Path, seed: Path, output: Path,
         "first_process_source_result_published": True,
         "newly_persisted_urrun_count": 1,
         "new_run_sha256": record_sha256,
+        "native_ghost_trace_sha256": hashlib.sha256(ghost_bytes).hexdigest(),
+        "native_ghost_sample_count": len(samples),
         "second_native_game_process_reopened_exact_new_record": True,
         "second_process_reloaded_previous_native_sram": True,
         "private_records_replay_exact_bytes_and_career_isolation": True,

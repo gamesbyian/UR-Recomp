@@ -29,7 +29,7 @@ def transform(source):
   uint64_t magic;
   RtlApuFrameClock clock;
 } RtlRollbackClockTail;
-    #define RTL_RB_CLOCK_MAGIC 0x5552415055434c4bull
+#define RTL_RB_CLOCK_MAGIC 0x5552415055434c4bull
 size_t RtlRollbackSnapshotBound(void) {""")
     once("exec + sizeof(RtlRollbackResidue);","exec + sizeof(RtlRollbackResidue) + sizeof(RtlRollbackClockTail);")
     once("  RtlRollbackResidue residue;\n\n  if (!data || !g_snes)","  RtlRollbackResidue residue;\n  RtlRollbackClockTail tail = {0};\n\n  if (!data || !g_snes)")
@@ -47,7 +47,8 @@ size_t RtlRollbackSnapshotBound(void) {""")
     return s
 
 def apply(path):
-    data = path.read_bytes()
+    # Git for Windows can check out CRLF; pin the canonical Git blob.
+    data = path.read_bytes().replace(b"\r\n", b"\n")
     if git_blob_sha(data) != PIN:
         raise ValueError("unexpected common_rtl.c blob; requalify the rollback patch")
     fixed = transform(data.decode("utf-8"))

@@ -14,6 +14,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 
 from baldosa_windows_native_pause_route import (
@@ -133,6 +134,10 @@ def run(exe: Path, rom: Path, fixture: Path, seed: Path, output: Path,
         raise RuntimeError("Existing canonical Modern profile fixture failed: " +
                            fixture_result.stderr[-2000:])
 
+    # Retain identical pre-race CI-created profile state for a separate OS
+    # process. This is fixture data, not an owner save or a fabricated result.
+    replay_user = output / "Fresh Replay User"
+    shutil.copytree(user, replay_user)
     first = run_game(exe, rom, output / "played_native_event", user,
                      script=source_finish_script(), video=video,
                      timeout=timeout)
@@ -145,6 +150,45 @@ def run(exe: Path, rom: Path, fixture: Path, seed: Path, output: Path,
     record_sha256 = hashlib.sha256(existing).hexdigest()
     if len(existing) == 0:
         raise ValueError("Guest published an empty Records artifact")
+    # Actual persisted source result is the ONLY playback input authority.
+    # The fresh process enters the same stock course using the old stock
+    # menu route, but receives no scripted race controls. The branch-only
+    # native input diagnostic supplies the recorded frames at race admission.
+    source = runs[0]
+    replay_env = "UR_QA11_DIAGNOSTIC_RECORD"
+    if replay_env in os.environ:
+        raise ValueError("Unexpected inherited replay diagnostic")
+    route = native_modern_race_entry_script(1)
+    if not route.endswith("dump go\nquit\n"):
+        raise ValueError("Unexpected stock entry script")
+    route = route[:-len("quit\n")] + "wait 7200\nquit\n"
+    os.environ[replay_env] = str(source.resolve())
+    try:
+        replay_log = run_game(exe, rom, output / "replayed_native_event",
+                              replay_user, script=route, video=video,
+                              timeout=max(timeout, 180))
+    finally:
+        os.environ.pop(replay_env, None)
+    source_result_published(replay_log)
+    if (replay_log.count("UR_QA11_REPLAY BOUND frames=") != 1 or
+            replay_log.count("UR_QA11_REPLAY INPUT_EXHAUSTED frames=") != 1):
+        raise ValueError("Saved input was not consumed exactly once")
+    replayed = list((replay_user / "runs" / PROFILE).glob("*.urrun"))
+    if len(replayed) != 1 or replayed[0].is_symlink():
+        raise ValueError("Fresh replay did not earn exactly one independent run")
+    replay_bytes = replayed[0].read_bytes()
+    if source.read_bytes() != existing:
+        raise ValueError("Original source-earned replay was modified")
+    # Canonical record bytes contain provenance, finish, input timeline and
+    # checksum, but no timestamps. Strict byte equality is the pass criterion.
+    evidence = output / "replayed_native_event"
+    (evidence / "source.urrun").write_bytes(existing)
+    (evidence / "replayed.urrun").write_bytes(replay_bytes)
+    print("QA11_NATIVE_REDRIVE source_sha256=" + record_sha256 +
+          " replayed_sha256=" + hashlib.sha256(replay_bytes).hexdigest())
+    if replay_bytes != existing:
+        raise ValueError("Native replay differs from the original canonical result")
+    print("QA11_NATIVE_REDRIVE PASS exact_record_bytes=1 original_unchanged=1 gate_credit=0")
     verify_native_profile_checkpoint(fixture, user, PROFILE, first, timeout)
     selected_sram = user / "saves" / f"profile-{PROFILE}" / "save.srm"
     saved_sram = selected_sram.read_bytes()
@@ -168,6 +212,7 @@ def run(exe: Path, rom: Path, fixture: Path, seed: Path, output: Path,
         "first_process_source_result_published": True,
         "newly_persisted_urrun_count": 1,
         "new_run_sha256": record_sha256,
+        "diagnostic_fresh_guest_replay_exact_record_bytes": True,
         "second_native_game_process_reopened_exact_new_record": True,
         "second_process_reloaded_previous_native_sram": True,
         "original_native_strict_event_pass": False,

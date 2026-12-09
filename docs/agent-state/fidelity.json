@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 50,
+  "revision": 51,
   "status": "running",
   "updated_utc": "2026-12-09",
   "last_confirmed": {
     "kind": "hosted_experiment",
-    "result": "diagnostic_pass",
-    "source_sha": "945c0e796cc3274e6e03add275b4c08d252ce833",
-    "run_id": 48233110250,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48233110250",
-    "source_branch": "experiments/fidelity-zoo-joy-consumption-20261209",
-    "observed": "Exact push both jobs success; artifact 16251742471 SHA256 e362371dee4966bb41e75e6f6c61f8bb4bec154b43fe41bd3ba51654df582a67 independently rehashed, canonical ROM and receipt. 51 unit tests (4+3+3+2+39). All 480 raw WRAM/SRAM files rehashed; 120/120 SRAM and 79/120 WRAM pairs identical, 164 differences exclusively 01ED..01F0 (41 frames), first +125. All 397 source-normalized supplied intervals and hashes match. Independently parsed 20120 consecutive actual register returns per guest (5030 quartets 4218..421B); zero address/value ordinal mismatches, native clock labels uniformly original+1 (1020..6049 vs 1021..6050). Reversing 16-bit supplied mask gives exactly all 5030 P1 register words in both traces at original label+1/native label+0; same observed input consumption by ordinal and empirical input-frame mapping, not proof of same CPU/beam phase or arbitrary controller reads. Strict 5163 result and next Bowl anchor preserved. No course credit."
+    "result": "causal_difference",
+    "source_sha": "1601d8d83520a132def04fa3319761fa1caeb5f9",
+    "run_id": 48241049179,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48241049179",
+    "source_branch": "experiments/fidelity-zoo-full-race-delta-20261209",
+    "observed": "Exact push both jobs success. Artifact 16253894716 independently SHA256 verified 9ad5b8ba907e9c4786b12c78f5952f43cf0c653620829615d31aca79bf05bc45; exact receipt, canonical ROM and input/script. Independently reconstructed every one of 20656 raw images from four gzip XOR streams with per-member SHA256, exact host frame 1017+relative, EOF, 10328 actual register snapshots. 5164/5164 SRAM and 3208/5164 WRAM pairs byte-exact; 7792 differing WRAM byte occurrences. Only 16 frames +5040..5055 have non-stack changes (34 total bytes at 0x63,0x64,0x65,0x69), +5040 original 115/190 native 142/217 at 0x63/69 (native ahead by 27 unlike old pre-shipping APU experiment), none afterward through result. Stack pointer differs in 1938 frames, 1933 have differing stack-page bytes above at least one guest S: cannot call all stack differences dead. All 20120 actual controller-register returns match ordinal with uniform +1 native labels; input interval lists equal. Strict result +5163 and text 1:16.46/1:20.07; reported next Bowl entry +267 both; no course credit. Unit log 51 passed, one discovery invocation ran 0 tests. No new runtime repair."
   },
   "completed_run_ids": [
     45293798231,
@@ -94,13 +94,15 @@
     48200999640,
     48211008936,
     48225247342,
-    48233110250
+    48233110250,
+    48241049179,
+    48248925177
   ],
   "next": {
-    "work_id": "FIDELITY-ZOO-CONTINUOUS-ACCEPTANCE",
-    "action": "Locate first non-stack or SRAM difference across entire source-authentic Zoo race, retaining lossless raw evidence; repair causal divergence if present.",
-    "first_move": "Inspect exact push run 48241049179 head 1601d8d83520a132def04fa3319761fa1caeb5f9 branch experiments/fidelity-zoo-full-race-delta-20261209 (fresh main 7cbc1b774d0d5855cc584096b6ece51a03f30198). Request validation passed. All 5164 contiguous frames 0..5163 requested in original/native; existing unmasked audit retained all raw pairs, new tools/qa01_lossless_frame_archive.py packs reversible XOR/gzip streams and reopens them for individual original SHA256 and difference counts. Two negative/positive unit tests; all stack registers separately archived. Avoid duplicate dispatch. If capture script capacity, timeout or artifact size fails, narrow at first failing milestone or use chunked windows, never discard raw differences.",
-    "pass_condition": "Independently reconstruct all 20656 raw frames (four streams, 5164 per stream) from retained lossless archive; rehash against per-frame original fingerprint manifest; inspect registers and first non-stack/SRAM divergence if any. Confirm source/ROM/input hashes, controller ordinal mapping, strict Zoo result and Bowl entry. Lossless encoding is not masking or an acceptance exemption; Windows gate and stack phase remain independent."
+    "work_id": "FIDELITY-ZOO-SHIPPING-APU-CAUSE",
+    "action": "Resolve the isolated 16-frame non-stack sound/DP discrepancy on the shipped clock configuration, rather than recapture the entire race.",
+    "first_move": "From fresh main construct a bounded shipping-clock experiment for Zoo +5039..5056, using the existing exact original/native writer witness from 472187d866ba as a starting point but regenerate with RF015/RF017 and merged DecodeSymbol (as 48241049179). Include actual interpreter-path $2140 poll reads, with existing guest bus read only, and seek-to-upload timestamps; cover $63/$64/$65/$69 (extend old target set). Retain raw captures and positive/negative instrumentation tests. First establish whether the +27 native DP63/69 lead at +5040 comes from APU handshake, pre-poll clock accounting or observation phase; repair only proven mechanism. Do not rerun old non-shipping experiment or whole-race capture. Independently inspect PR3405 exact-head checks and merge if qualified while CI runs.",
+    "pass_condition": "Show actual per-guest instruction/clock landmarks and all poll routes for shipping build, independently correlate first non-stack divergence and recovery to source writes; where proven, qualify a narrow runtime change against unmodified shipping control, source-authentic Zoo strict result and cross-course checks. Do not waive the active stack phase or Windows gate."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
@@ -189,5 +191,13 @@
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48201128355",
     "source_branch": "experiments/fidelity-zoo-shipping-clock-ab-20261208",
     "observed": "Exact push and both jobs success. Artifact 16236992475 independently SHA256 verified 1bef39b1b4f942849747190d15ae702a76092783c4b1ecc6de0986baa1338a24, receipt canonical USA ROM, RF017 89 files/15484 charges, 46 tests. Rehashed all 64 raw 128KiB captures, 16 reference pairs unchanged. Both strict producer exits 0, 354 identical relative input intervals per arm, original script/input unchanged. Raw logs original entry/onset/stable 1017/6180/6186; baseline native 1019/6182/6188, repaired native 1017/6180/6186. Both relative result 5163 and result score 1:16.46/1:20.07 match. Entry mismatch count 4→0; onset 4→4; stable 4→9, all stable differences confined 0x1DF..0x1EE; active stack semantics not established. Production patch identical blob 37e1fb158a95ff0dfe96a1bcbdba11b0936c9a0e. Strict shipping Zoo event candidate, not independently admitted full course. Exact PR3398 head Windows 48200999730, hygiene 48200999727, unit 48200999640 completed success; no merge due raw terminal residual."
+  },
+  "last_archive_qualification": {
+    "kind": "hosted_experiment",
+    "result": "diagnostic_pass",
+    "source_sha": "f5de2449071612a3cf344decb5b3937fe21c59e7",
+    "run_id": 48248925177,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48248925177",
+    "observed": "Exact push completed success. Artifact 16257816686 independently SHA256 verified e534ee7b726148efb8ef1169571a7154a0b3d6a7fd0e76e3d5668ea75b5ebea9, receipt exact. All three real tests passed incl host-frame and mask binding, corrupt/truncated/trailing data and false difference count; no duplicate gameplay. PR3405 head a8b8beb605cd57dc0ff7672a6f3c63fea4aa2d72 has identical tool/test blobs 8d62b155dd0acaf2c361e3671ade15c73e41407a / 2a9ebf3759a5f2e5a2cacb24dc2f499a84430507; no experiment script/request changes. PR checks not yet visible; merge only after qualification."
   }
 }

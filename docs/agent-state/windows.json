@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 51,
+  "revision": 52,
   "status": "running",
   "updated_utc": "2026-12-09",
   "last_confirmed": {
-    "kind": "qa11_practice_scratch_alias_guard_qualified",
+    "kind": "qa11_practice_abort_isolation_qualified",
     "result": "runtime_fix",
-    "source_sha": "1951e276d87fe53b2c9e44d7be779d76df33987f",
-    "source_branch": "qa11/practice-scratch-alias-guard-20261209",
-    "run_id": 48236871866,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48236871866",
-    "observed": "PR #3403 squash merged b722789ddaac27072797b1ae13fb0e98c83bdebf. Five applicable workflows passed; native Windows job 148074023913 built and exercised packaged candidate and controller journeys; dedicated Practice course journey skipped. Full Linux unit job 148074023888 ran 7659 tests including actual scratch alias/path-guard cases. Preflight guard is not race-proof filesystem isolation. Subsequent source inspection proved Practice abort restores career ownership before releasing a wrong live stock race; #3404 retains scratch across rejected/cancelled race and transitional menu. Exact-head qualification is running. Reviewed all 12 ledger statuses; historical candidate 1484525f remains not_assessed, no new gate acceptance. QA11 native determinism run 48205929305 is useful but private playback and ghost consumer evidence remain absent."
+    "source_sha": "183baf345bf704183aace7e6a0a747a1264ac0c5",
+    "source_branch": "qa11/practice-abort-isolation-20261209",
+    "run_id": 48245431541,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48245431541",
+    "observed": "PR #3404 squash merged 655a7aab9c92db4e8b76eefbe9fa7e2c0c824522. Four applicable exact-head workflows passed, visual skipped. Native Windows job 148102621065 packaged and exercised controller/persistence journeys; dedicated Practice journey skipped. Linux unit job 148102620518 passed 7660 tests including source-compiled abort harness. Source retains scratch on live/transition abort and restores at MAIN. No physical acceptance or production replay guest playback yet."
   },
   "completed_run_ids": [
     46126245094,
@@ -123,18 +123,20 @@
     48236871804,
     48236871830,
     48236871876,
-    48236871894
+    48236871894,
+    48245431541,
+    48245431493,
+    48245431544,
+    48245432122,
+    48245431497
   ],
   "next": {
-    "work_id": "WINDOWS-QA11-ABORT-ISOLATION",
-    "source_sha": "183baf345bf704183aace7e6a0a747a1264ac0c5",
-    "source_branch": "qa11/practice-abort-isolation-20261209",
-    "pr_number": 3404,
-    "run_id": 48245431541,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48245431541",
-    "action": "Qualify and integrate real Practice cancellation/wrong-course isolation, then wire production replay on the private observer and exact mapped input latch.",
-    "first_move": "Inspect exact-head #3404 runs 48245431541, 48245431493, 48245431544, 48245432122 and skipped 48245431497. Review source-compiled abort regression and native behavior; merge only if qualified. Then reuse #3399 verified first-active-frame alignment, existing scoped NativeCompletedRunReplay and post-merge controller word before RtlRunFrame, and a separate nonpublishing BaldosaGuestResultObserver for Practice playback. No environment record injector.",
-    "pass_condition": "Rejected or cancelled stock course never restores career while an active or transitional guest still executes; stock MAIN reentry or shutdown restores exact snapshot. Actual private replay consumes canonical frame-zero after first active frame, settles matching record bytes without career/Records mutation, and restores ownership on abort."
+    "work_id": "WINDOWS-QA11-PRIVATE-PLAYBACK",
+    "source_sha": "655a7aab9c92db4e8b76eefbe9fa7e2c0c824522",
+    "source_branch": "main",
+    "action": "Wire production private replay to exact guest input and observed settled record, then expose verified Records selection.",
+    "first_move": "Implement a post-merge actual guest-word playback callback in tools/baldosa_product_execution_spike.py and a private BaldosaGuestResultObserver with NativeCompletedRunReplay. Reuse the #3399 first-active-frame alignment; the existing root guest_players() deliberately returns zero during Practice, so do not use that for replay admission or reopen career publication. Preserve existing stock route, scratch save ownership and ordinary observer. No environment record injector.",
+    "pass_condition": "Actual private replay consumes canonical frame-zero after first active frame, settles matching record bytes without career/Records mutation, and restores ownership on abort. Exact-source native run required; no gate credit from unit tests."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",

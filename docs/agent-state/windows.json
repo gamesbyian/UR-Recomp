@@ -10,18 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 42,
+  "revision": 43,
   "status": "running",
-  "updated_utc": "2026-12-08",
+  "updated_utc": "2026-12-09",
   "last_confirmed": {
-    "kind": "qa05_reverse_seat_independent_merge",
-    "result": "diagnostic_pass",
-    "source_sha": "cf5dbac10b967be16001d3b6c9e5e93a41fd935e",
-    "source_branch": "qa05/reverse-seat-return-20261208",
-    "run_id": 48176790285,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48176790285",
-    "pr_number": 3397,
-    "observed": "All four exact PR-head workflows passed, native job 147868845979 tested synthetic merge 62dae37f31011665eadce734baba33b0c448df2e on base d0174780; all ten controller modes including reverse-seat marker passed, virtual only. No review threads. Squash merged cf45c1208fba09b9f7445b011ac858fa94056d94. Gate audit of RELEASE-QUALITY-LEDGER found all 12 without accepted witnesses; QA03 remains missing actual second fixture, QA11 source-earned replay staged/retired but not guest playback (same Windows job). QA04/06/09/10 need physical evidence; QA01/07/08 fidelity stream. No further QA05 permutations."
+    "kind": "qa03_cold_restore_wrong_stock_course",
+    "result": "causal_difference",
+    "source_sha": "7b954dfca86f4d418117e0bf7edb595639ef2256",
+    "source_branch": "experiments/qa03-guest-second-leg-20261121",
+    "run_id": 48187483363,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48187483363",
+    "observed": "Exact script_linux job 147906866412 failed after genuine fixture-0 guest finish, first receipt hashes, cold session restoration and fixture-1 arm course:04. The unchanged stock input reentered course:01 and actually captured a second ordinary run; tournament correctly rejected it (CAPTURE_NOT_ADMITTED), so fixture 1 remains unscored. Distinct new causal fact: cold rejoin bypasses prior stuck Results, but stock track choice must match armed course. Attempt 30 SHA 1458789b7e2bb02f300fb62864100924469879b3/run 48197525842 is superseded because input generator escaped newline separators; corrected before execution results in attempt 31. QA11 exact Win32 job 147868845979 explicitly says source-earned staged/retired replay only, not guest replay playback; existing completed-run-replay-acceptance.yml has Linux actual fresh guest replay, comparison and ordinary Previous ghost rendering routes to reuse."
   },
   "completed_run_ids": [
     46126245094,
@@ -102,21 +101,22 @@
     48176790285,
     48176790306,
     48176790305,
-    48176790515
+    48176790515,
+    48187483363
   ],
   "next": {
-    "work_id": "WINDOWS-QA03-COLD-SECOND-FIXTURE",
-    "source_sha": "7b954dfca86f4d418117e0bf7edb595639ef2256",
+    "work_id": "WINDOWS-QA03-COLD-STOCK-COURSE",
+    "source_sha": "fe132f162b959313c97ea1f81fff6d0c3f1307b5",
     "source_branch": "experiments/qa03-guest-second-leg-20261121",
-    "run_id": 48187483363,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48187483363",
-    "action": "Inspect one changed-source two-process QA03 experiment; bypass stuck post-results guest menu via cold rejoin and existing production tournament panel, never fabricate a result.",
-    "first_move": "Fetch exact run 48187483363 script_linux job logs. Verify first fresh process earned fixture 0 and exited, second restored same event and armed fixture 1 via ordinary stock 2P join. If result is genuine inspect same-event receipt and distinct run/match SHA manifests. If first proven runner or product fault repair it; if no new causal evidence or second scored fixture pivot to QA11 guest replay playback gap, not QA05 permutations.",
-    "pass_condition": "Two actual guest results in two fresh processes, immutable fixture-0 and fixture-1 receipts in same tournament, two distinct run/match pairs, first bytes unchanged; next Windows packaged proof and third leg/standings/history remain unaccepted."
+    "run_id": 48197697877,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48197697877",
+    "action": "Inspect corrected cold second-course driver, which introduces three distinct stock P1 Down edges and a read-only menu/row/option trace before Confirm. No changes to capture or scoring authority.",
+    "first_move": "Inspect exact push run 48197697877 script_linux logs and menu trace QA03_COLD_STOCK_MENU; reconcile superseded run 48197525842 only once it completes. Require actual course:04 CAPTURE_TAGGED, fixture-1 commit and SHA manifests, not course:01. If second fixture fails without an actionable causal difference, move to QA11 real packaged guest replay using existing completed-run-replay-acceptance.yml routes, not QA05. If course selection succeeds but race does not score, distinguish real Switcher driving from menu selection.",
+    "pass_condition": "Actual course:04 stock 2P race, second genuine result and same-event immutable receipts 0/1, distinct run/match pairs, first-phase SHA256 unchanged; do not award gate credit or physical evidence."
   },
   "fallback": {
-    "trigger": "One bounded QA03 cold continuation fails to produce a genuine second fixture or a demonstrably new causal fact.",
-    "action": "Pivot to QA11 actual source-earned replay playback/visible ghost continuity: inspect exact Win32 run 48176790285 replay staging witness and existing actual completed-run replay acceptance, add missing real guest playback or renderer witness rather than another QA05 controller permutation; keep physical gates unverified."
+    "trigger": "One corrected course-selection experiment fails without a genuine second result or new causal fact.",
+    "action": "Use QA11 exact Windows source-earned replay record and existing completed-run-replay-acceptance.yml fresh guest re-drive/ordinary Previous ghost route to close real Windows playback witness; preserve original record hashes and require visible guest ghost/render and actual result comparison, no new QA05 permutations."
   },
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/windows branch with exact source SHA, run/PR result and next first_move; do not overwrite newer results with stale prompt text or claim physical QA."

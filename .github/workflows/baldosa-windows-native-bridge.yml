@@ -403,7 +403,40 @@ jobs:
         run: |
           set -euo pipefail
           # Source-bound player candidates must never silently follow mutable latest.
-          bash baldosa/snesrecomp/tools/ci/fetch_toolchain.sh --artifact windows-x64 --tag v1.0.14
+          # Upstream moved repositories; use the immutable v1.0.14 release asset.
+          # Git Bash tar on Windows is not a reliable ZIP extractor. Verify
+          # the published asset digest before Python's ZIP extraction.
+          python - <<'PY'
+          import hashlib, json, os, subprocess, tempfile, zipfile
+          from pathlib import Path
+          work = Path(tempfile.mkdtemp(prefix="baldosa-toolchain-", dir=os.environ["RUNNER_TEMP"]))
+          archive = work / "toolchain.zip"
+          url = "https://github.com/RetroPortingToolKit/RetroPorting-Toolchains/releases/download/v1.0.14/cmake-clang-v1-windows-x64.zip"
+          expected = "28da9742385e7ff875b3d9311e8ed89dbdc84f27b6ecba2bc0d0acc11f6d2b4d"
+          subprocess.run(["curl", "-fsSL", "--http1.1", "--retry", "5",
+                          "--retry-all-errors", "--retry-delay", "3",
+                          "-o", str(archive), url], check=True)
+          assert archive.stat().st_size == 209497009, "pinned toolchain asset size mismatch"
+          digest = hashlib.sha256()
+          with archive.open("rb") as stream:
+              for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                  digest.update(chunk)
+          assert digest.hexdigest() == expected, "pinned toolchain asset SHA256 mismatch"
+          unpacked = work / "unpacked"
+          with zipfile.ZipFile(archive) as package:
+              package.extractall(unpacked)
+          roots = [p.parent for p in unpacked.rglob("retcomm-toolchain.json")
+                   if (p.parent / "env.sh").is_file()]
+          assert len(roots) == 1, "expected one toolchain root"
+          root = roots[0]
+          assert json.loads((root / "retcomm-toolchain.json").read_text())["version"] == "1.0.14"
+          assert (root / "bin" / "cmake.exe").is_file(), "missing toolchain CMake"
+          archive.unlink()
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              for key in ("TOOLCHAIN_DIR", "RETCOMM_TOOLCHAIN_DIR"):
+                  env.write(f"{key}={root.as_posix()}\n")
+          print(f"Verified pinned Windows toolchain SHA256 {expected}")
+          PY
 
       - name: Build real native AOT Windows x64 title plus UR host bridges
         run: |

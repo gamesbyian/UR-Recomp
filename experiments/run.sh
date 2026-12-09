@@ -88,14 +88,6 @@ s=s.replace(anchor,anchor+'''    const char* cold = std::getenv("UR_QA03_COLD_PH
 ''',1)
 p.write_text(s)
 PY
-cmake -S "$ROOT" -B "$ROOT/build" -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_ROOT="$FRAMEWORK" -DSNESRECOMP_SDL_BACKEND=SDL3 -DSNESRECOMP_SDL3_FETCH=ON -DSNESRECOMP_SDL3_SOURCE_DIR="$GITHUB_WORKSPACE/.tools/src/sdl3/SDL3-3.4.10"
-cmake --build "$ROOT/build" -j"$(nproc)"
-WORK="$HOME/qa03"
-PREF="$WORK/prefs/gamesbyian/UR-Recomp"
-mkdir -p "$PREF" "$WORK/multiplayer-runs"
-printf 'UR-PROFILE-CATALOG/1\njoin.alpha|0|MIKE\njoin.bravo|1|ANDREW\n' >"$PREF/profiles-v1.txt"
-printf 'seen-v1\n' >"$PREF/onboarding-v1.seen"
-printf 'UR-HOST-STATE/6\nprofile=\npause_on_focus_loss=0\nvibration_enabled=1\n' >"$WORK/host-state.txt"
 INPUT="$GITHUB_WORKSPACE/tests/input/two-player-joined-records-acceptance.input"
 # First process keeps the proven Dragster input. Second process explicitly
 # navigates three rows down on the stock track menu to Switcher (course:04).
@@ -116,8 +108,17 @@ for line in src.read_text().splitlines():
     if frame>=1120:
         frame+=180
     lines.append(f'{frame}:{duration}:{p1}:{p2}')
-dst.write_text('\\n'.join(lines)+'\\n')
+dst.write_text(chr(10).join(lines)+chr(10))
+assert len(dst.read_text().splitlines())==len(lines)
 PY
+cmake -S "$ROOT" -B "$ROOT/build" -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_ROOT="$FRAMEWORK" -DSNESRECOMP_SDL_BACKEND=SDL3 -DSNESRECOMP_SDL3_FETCH=ON -DSNESRECOMP_SDL3_SOURCE_DIR="$GITHUB_WORKSPACE/.tools/src/sdl3/SDL3-3.4.10"
+cmake --build "$ROOT/build" -j"$(nproc)"
+WORK="$HOME/qa03"
+PREF="$WORK/prefs/gamesbyian/UR-Recomp"
+mkdir -p "$PREF" "$WORK/multiplayer-runs"
+printf 'UR-PROFILE-CATALOG/1\njoin.alpha|0|MIKE\njoin.bravo|1|ANDREW\n' >"$PREF/profiles-v1.txt"
+printf 'seen-v1\n' >"$PREF/onboarding-v1.seen"
+printf 'UR-HOST-STATE/6\nprofile=\npause_on_focus_loss=0\nvibration_enabled=1\n' >"$WORK/host-state.txt"
 printf 'turbo on\nwait 48000\nquit\n' >"$OUT/qa03-cold.script"
 run_phase() {
     local phase="$1" phase_input="$INPUT"

@@ -43,6 +43,14 @@ struct BaldosaSettledResult {
     std::vector<CompletedRunGhostWorldSample> ghost_samples{};
 };
 
+// The active frame on the exact completed-run input timeline. The first
+// active frame is deliberately skipped, just as in the durable recording.
+struct BaldosaGhostFrameCursor {
+    int course_index;
+    std::uint64_t first_race_host_frame;
+    std::uint64_t race_frame;
+};
+
 class BaldosaGuestResultObserver {
 public:
     using GhostSampleReader = decltype(&read_completed_run_ghost_world_sample);
@@ -60,6 +68,12 @@ public:
 
     bool race_seen() const noexcept { return saw_race_; }
 
+    // Read only after observe(); absent on inactive frames, unsupported
+    // courses, unowned frames, or 2P. No host-pump/frame-clock inference.
+    std::optional<BaldosaGhostFrameCursor> ghost_frame_cursor() const noexcept {
+        return ghost_frame_cursor_;
+    }
+
 private:
     unsigned players_ = 0;
     bool saw_race_ = false;
@@ -70,6 +84,7 @@ private:
     std::optional<std::uint64_t> p1_finish_ticks60_;
     CompletedRunRecorder resolved_inputs_;
     std::uint64_t captured_input_frames_ = 0;
+    std::optional<BaldosaGhostFrameCursor> ghost_frame_cursor_;
     GhostSampleReader ghost_reader_ = nullptr;
     bool ghost_capture_valid_ = false;
     std::vector<CompletedRunGhostWorldSample> ghost_samples_;

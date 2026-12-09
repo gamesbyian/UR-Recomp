@@ -50,16 +50,21 @@ int main() {
     write16(ram, 0x0EF1, 3);
     assert(!poll(1, 10));
     assert(observer.race_seen());
+    assert(!observer.ghost_frame_cursor()); // entry frame is not recorded
     // No finish line was written, even if the menu claims RESULTS.
     ram[0x0313] = 0;
     ram[0x009f] = 0x99;
     assert(!poll(1, 11));
+    assert(!observer.ghost_frame_cursor()); // inactive frame counts, never draws
     // Back to the race. This must NOT replace the original entry stamp.
     ram[0x0313] = 1;
     ram[0x009f] = 0x16;
     write16(ram, 0x0411, 71);
     write16(ram, 0x0415, 52);
     assert(!poll(1, 12, 0x0015u));
+    const auto cursor = observer.ghost_frame_cursor();
+    assert(cursor && cursor->course_index == 1);
+    assert(cursor->first_race_host_frame == 10 && cursor->race_frame == 1);
 
     // Authoritative per-racer line snapshot on the frame laps reach zero,
     // with the *same-frame* shared sub-tick. Guest time 0:12.3 + 2/60.
@@ -74,10 +79,12 @@ int main() {
     write16(ram, 0x0EF1, 0);
     write16(ram, 0x0411, 83);
     assert(!poll(1, 13, 0x0015u));
+    assert(observer.ghost_frame_cursor()->race_frame == 2);
     // No settled result merely because a finish line was crossed.
     ram[0x0313] = 0;
     ram[0x009f] = 0x84;
     assert(!poll(1, 14));
+    assert(!observer.ghost_frame_cursor());
     ram[0x009f] = 0x99;
     const auto p1 = poll(1, 15);
     assert(p1 && p1->kind == BaldosaSettledResultKind::TimedOnePlayerRace);
@@ -110,6 +117,12 @@ int main() {
     // source-observed 2P stock handoff and active race are both present.
     ram[0x0313] = 1;
     assert(!poll(2, 30));
+    assert(!observer.ghost_frame_cursor());
+    // A separate observer verifies continuous 2P cannot admit presentation.
+    BaldosaGuestResultObserver two_cursor;
+    assert(!two_cursor.observe(2, ram.data(), ram.size(), sram.data(), sram.size(), 30));
+    assert(!two_cursor.observe(2, ram.data(), ram.size(), sram.data(), sram.size(), 31));
+    assert(!two_cursor.ghost_frame_cursor());
     ram[0x0313] = 0;
     ram[0x009f] = 0xf9;
     ram[0x017d] = 0; // Mike
@@ -182,5 +195,27 @@ int main() {
     assert(!poll(2, 48));
     ram[0x0313] = 0;
     assert(!poll(2, 49));
+    // Fresh 1P attempt, including ownership loss and reset, cannot reuse
+    // the previous attempt's cursor. Host frame gaps do not alter indices.
+    write16(ram, 0x10000u + 0x03u, 68);
+    write16(ram, 0x10000u + 0x05u, 50);
+    write16(ram, 0x10000u + 0x07u, 68);
+    write16(ram, 0x10000u + 0x09u, 50);
+    ram[0x10000u + 0x0Du] = 0;
+    ram[0x10000u + 0x0Eu] = 4;
+    ram[0x0313] = 1;
+    observer.reset();
+    assert(!poll(1, 50));
+    assert(!observer.ghost_frame_cursor());
+    assert(!poll(1, 90));
+    assert(observer.ghost_frame_cursor()->race_frame == 0);
+    assert(observer.ghost_frame_cursor()->first_race_host_frame == 50);
+    assert(!poll(0, 91));
+    assert(!observer.ghost_frame_cursor());
+    assert(!poll(1, 92));
+    assert(!poll(1, 93));
+    assert(observer.ghost_frame_cursor()->race_frame == 0);
+    observer.reset();
+    assert(!observer.ghost_frame_cursor());
     std::puts("PASS: source-backed Baldosa native result bridge rejects stale/partial outcomes");
 }

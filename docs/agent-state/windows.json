@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 56,
+  "revision": 57,
   "status": "running",
   "updated_utc": "2026-12-09",
   "last_confirmed": {
-    "kind": "qa11_native_exact_replay_career_checkpoint_leak",
-    "result": "causal_difference",
-    "source_sha": "94adf37fb48fa5c2e7324573fbe1b7b72bfd37bd",
+    "kind": "qa11_native_private_replay_exact_career_isolation",
+    "result": "diagnostic_pass",
+    "source_sha": "afd18ac6ff456c3a645c5486a7ce589dc70d6298",
     "source_branch": "qa11/private-records-replay-20261209",
-    "run_id": 48282683110,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48282683110",
-    "observed": "Exact-head artifact 16272609514 private_records_replay/log.txt proves genuine course 1 admission at frame 1029, 2254 consumed frames, settled=1 exact_record_bytes=1 publication=disabled and scratch restored. Original archive unchanged, but final career authority comparison failed; log shows named profile CHECKPOINT status=committed after restoration, proving restored live menu snapshot differed from verified launch baseline. Unit 48282683047 failed extracted abort harness after replay cancel function added; practice and native execution checks passed. Leased commit afd18ac6ff456c3a645c5486a7ce589dc70d6298 on #3406 tracks actual career stock handoff separately from private replay; only replay-only sessions restore verified launch SRAM under existing locked raw baseline preflight before normal native save; preserves live career bytes if career handoff happened. Harness now checks cancellation on every abort; native probe retains strict all-file byte comparisons and reports changed paths/hashes. No merge yet. Main one commit ahead; inspect overlap before integration. All twelve ledger statuses reviewed; no gate credit."
+    "run_id": 48292652024,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48292652024",
+    "observed": "Exact-head PR native job 148263862440 checked out synthetic merge 50506215603847a6b92b562b1d967fd90e266518 with main e3d65834452ae99c94873a7737f58ed269b6fb98. All 13 parallel Windows journeys passed including real native 1P Records three-process probe; reviewed its strict source assertions for armed/admitted/exact settled, scratch restoration, career_baseline_preserved, no publication, unchanged original archive and all four raw/typed/selector/catalog files. Raw artifact 16280920159 retained; did not directly extract individual replay log this session. Practice 48292651939, router 48292652067, boot 48292651984 and hygiene 48292652184 passed. Unit 48292651930 and execution 48292652098 failed the standalone profile fixture link (undefined ur_baldosa_modern_root_replay_only_session). Committed 850f483175e2a32c63277898c499483cbdd84b1f on #3406, adding fixture-owned root signal and actual locked save preflight test proving replay-only live mutation discarded, raw/typed baseline preserved; existing real advanced career CAS still required. No production code changed. New exact-head PR runs identified; main-only changes are two nonoverlapping QA01 lossless archive files. #3397 already merged cf45c1208fba. All twelve ledger statuses reviewed, none accepted. Ghost trace native attachment and actual audio fidelity remain open."
   },
   "completed_run_ids": [
     46126245094,
@@ -157,15 +157,23 @@
     48282683149,
     48282683081,
     48282683058,
-    48282683057
+    48282683057,
+    48292652024,
+    48292651930,
+    48292651939,
+    48292652098,
+    48292652067,
+    48292651984,
+    48292652184,
+    48292651866
   ],
   "next": {
-    "work_id": "WINDOWS-QA11-PRIVATE-RECORDS-ISOLATION-QUALIFY",
-    "source_sha": "afd18ac6ff456c3a645c5486a7ce589dc70d6298",
+    "work_id": "WINDOWS-QA11-PRIVATE-REPLAY-FIXTURE-QUALIFY",
+    "source_sha": "850f483175e2a32c63277898c499483cbdd84b1f",
     "source_branch": "qa11/private-records-replay-20261209",
-    "action": "Qualify the Records-only career isolation correction in PR #3406, no redundant build.",
-    "first_move": "Inspect exact head native Windows run 48292652024, tooling 48292651930, Practice contracts 48292651939 and native execution 48292652098. Verify real replay admission/2254 frames/exact settlement, scratch restoration, career_baseline_preserved and CHECKPOINT status=unchanged, original archive and all four authority byte identities; inspect actual differing paths if failure. Review main overlap and all applicable checks, qualify merge only if safe. If exact replay isolation is proven, proceed to ghost presentation or independent QA01 audio gap.",
-    "pass_condition": "Native archived run genuinely replays and exact result settles, original raw/typed career, selector/catalog and archive remain byte-identical; legitimate career-then-replay progress still preserved; all applicable checks pass; no inferred ghost or physical signoff."
+    "action": "Qualify the standalone profile fixture fix and integrate native replay PR #3406 without relaxing production isolation checks.",
+    "first_move": "Inspect 48302936721 unit, 48302936920 execution, 48302937116 Windows and remaining exact-head PR checks. If failures inspect precise job logs. If green, verify head lease and merge #3406; confirm durable trigger for private playback rather than branch-only QA. Then inspect native Baldosa ghost world-sample capture against existing completed_run_ghost_trace interfaces; implement smallest genuine 1P sidecar capture or pivot to QA06 source-aligned audio.",
+    "pass_condition": "All applicable exact-head checks pass; Windows three-process replay exact result and all four career authority files plus source archive unchanged; replay-only baseline and normal advanced career CAS both tested. Merge without claiming ghost or physical acceptance."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",

@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 53,
+  "revision": 54,
   "status": "running",
   "updated_utc": "2026-12-09",
   "last_confirmed": {
-    "kind": "qa11_practice_abort_isolation_qualified",
-    "result": "runtime_fix",
-    "source_sha": "183baf345bf704183aace7e6a0a747a1264ac0c5",
-    "source_branch": "qa11/practice-abort-isolation-20261209",
-    "run_id": 48245431541,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48245431541",
-    "observed": "PR #3404 squash merged 655a7aab9c92db4e8b76eefbe9fa7e2c0c824522. Four applicable exact-head workflows passed, visual skipped. Native Windows job 148102621065 packaged and exercised controller/persistence journeys; dedicated Practice journey skipped. Linux unit job 148102620518 passed 7660 tests including source-compiled abort harness. Source retains scratch on live/transition abort and restores at MAIN. No physical acceptance or production replay guest playback yet."
+    "kind": "qa11_private_replay_ci_admission_failure",
+    "result": "causal_difference",
+    "source_sha": "fe64a5027c6b325dba1db617d5b2d2750465d4dd",
+    "source_branch": "qa11/private-records-replay-20261209",
+    "run_id": 48263183720,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48263183720",
+    "observed": "Windows job 148161916238 stopped before compilation on stale smoke mode >37 assertion; tooling job 148161918040 reported six failures: three stale mode guards, two missing replay source/header path triggers, and parallel journey stable-name contract. Native execution 48263183980 passed. Fixed in one leased commit 97f9e4830b754d1daf9fa089e35860e8c076efa0: explicitly bounded mode 38 and UI-only assertions, restored existing parallel journey name and serial condition (PR already runs replay in existing 1P case; redundant serial rerun would collide), added replay implementation/header trigger. No native playback evidence yet. Main advanced only unrelated fidelity archive files. Reviewed all 12 ledger gates; no complete acceptance."
   },
   "completed_run_ids": [
     46126245094,
@@ -134,15 +134,23 @@
     48263012664,
     48263012646,
     48263012873,
-    48263012811
+    48263012811,
+    48263183720,
+    48263183980,
+    48263184044,
+    48263183744,
+    48263184129,
+    48263183938,
+    48263184197,
+    48263012685
   ],
   "next": {
     "work_id": "WINDOWS-QA11-PRIVATE-RECORDS-QUALIFY",
-    "source_sha": "fe64a5027c6b325dba1db617d5b2d2750465d4dd",
+    "source_sha": "97f9e4830b754d1daf9fa089e35860e8c076efa0",
     "source_branch": "qa11/private-records-replay-20261209",
-    "action": "Qualify PR #3406: production Records Right-to-replay, final guest input filter and private source observer with Practice isolation. No gate credit from pending builds.",
-    "first_move": "Inspect exact-head ready PR Windows run 48263183720 (https://github.com/gamesbyian/UR-Recomp/actions/runs/48263183720), native execution run 48263183980 and full tooling run 48263184044. Inspect jobs and first failed log, including private_records_replay/log.txt. Draft runs skipped native jobs and are not runtime qualification. Fix first proven fault only. Confirm stock first-active-frame admission and canonical replay result bytes, original archive and typed/raw career unchanged. Compare current main before merge; remove temporary branch-specific CI selector only once durable targeted trigger replaces it. No environment input injector.",
-    "pass_condition": "Exact-source native 1P archive-selected private replay settles byte-identical result with source frame alignment and no career/Records write; all applicable checks pass. Review isolation and cancellation, then qualified merge. Physical and ghost presentation acceptance remain unverified."
+    "action": "Qualify PR #3406 with existing parallel Windows 1P journey (now includes real private replay), no extra serial run. Fix first actual causal fault and qualify merge.",
+    "first_move": "Inspect exact-head Windows run 48272537462, unit 48272537532 and execution 48272537552; inspect native parallel journey step-01 output and private_records_replay/log.txt or uploaded logs if failure. Require real archive-selected first-frame admission, canonical result equality, scratch restoration and unchanged career bytes. Compare current main for conflicts and merge only after all applicable checks and source review. No guest injector; no redundant rebuild.",
+    "pass_condition": "Exact-source native private 1P replay settles byte-identical result, source frames align, archive and raw/typed career unchanged, scratch restored, applicable checks pass and qualified PR merges. Ghost and physical remain unverified."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",

@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 48,
+  "revision": 49,
   "status": "running",
   "updated_utc": "2026-12-09",
   "last_confirmed": {
-    "kind": "qa11_replay_redirect_rejection_qualified",
+    "kind": "qa11_profile_scoped_replay_qualified",
     "result": "runtime_fix",
-    "source_sha": "e93679ea38701b71e4057620e81e9b635cacec41",
-    "source_branch": "qa11/replay-selection-revalidation-20261208",
-    "run_id": 48222256800,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48222256800",
-    "observed": "PR #3401 merged squash 2855141d0d23b78bfc8dd024e34378c0222c6604 after all three applicable workflows succeeded. Focused job 148026555890 passed replay unit contracts, Linux guest re-drive and Local Runs browser; Windows job skipped. Exact native replay integration remains open. Existing native profile API resolves user-root/runs/<verified-profile-id>, and existing baldosa_native_profile_path_guard.hpp rejects directory ancestors and Windows reparse points; use that instead of direct-only preflight for profile-scoped replay."
+    "source_sha": "41ffde44d9be530e249f66be043f593fe78c03b1",
+    "source_branch": "qa11/profile-scoped-replay-20261208",
+    "run_id": 48228874904,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48228874904",
+    "observed": "PR #3402 squash merged as 7cbc1b774d0d5855cc584096b6ece51a03f30198; all three workflows passed. Job 148048525052 verified Linux guest re-drive and Records authority; native Windows job skipped. Root audit found existing mutable Practice scratch admits career hardlink and does not guard directory reparse ancestors, unsafe for upcoming replay isolation. PR #3403 uses existing path guard and tests real filesystem aliases before save-root switch."
   },
   "completed_run_ids": [
     46126245094,
@@ -115,18 +115,21 @@
     48214223836,
     48222256800,
     48222256857,
-    48222257131
+    48222257131,
+    48228874904,
+    48228874854,
+    48228874993
   ],
   "next": {
-    "work_id": "WINDOWS-QA11-SCOPED-REPLAY",
-    "source_sha": "41ffde44d9be530e249f66be043f593fe78c03b1",
-    "source_branch": "qa11/profile-scoped-replay-20261208",
-    "pr_number": 3402,
-    "run_id": 48228874904,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48228874904",
-    "action": "Qualify and merge scoped native replay arming, then implement private stock-route practice sandbox lifecycle and actual read-only guest replay observation.",
-    "first_move": "Inspect exact-head PR #3402 workflows 48228874904, 48228874854, 48228874993 and focused completed-run-replay job; fix any proven fault, merge qualified. Then connect scoped arming to root's existing verified profile, canonical build/ROM provenance and begin_practice_session; consume only real guest frames using a separate result observer and nonpublishing assembly.",
-    "pass_condition": "Scoped tests reject foreign profile, stale owner/build, traversal and redirected ancestor, preserve legitimate records. Native actual guest replay must match selected record bytes while leaving career and Records unchanged and restoring ownership on completion/abort."
+    "work_id": "WINDOWS-QA11-SCRATCH-ISOLATION",
+    "source_sha": "1951e276d87fe53b2c9e44d7be779d76df33987f",
+    "source_branch": "qa11/practice-scratch-alias-guard-20261209",
+    "pr_number": 3403,
+    "run_id": 48236871866,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48236871866",
+    "action": "Qualify native Practice scratch alias guard and integrate, then wire scoped replay to existing stock Practice route and private result observer.",
+    "first_move": "Inspect exact-head PR #3403 workflows 48236871866, 48236871804, 48236871830, 48236871876, 48236871894 and skipped 48236871882. Verify actual native Practice and filesystem guard tests, repair first causal fault if needed, merge qualified. Then connect NativeCompletedRunReplay to verified profile, build/ROM provenance, Practice route and nonpublishing guest frame observer.",
+    "pass_condition": "Fresh and existing private scratch works; hardlink to career, redirected save or directory and ancestor reparse paths fail before save-root switch. Native genuine replay eventually matches selected record bytes without career or Records publication and restores ownership on completion/abort."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",

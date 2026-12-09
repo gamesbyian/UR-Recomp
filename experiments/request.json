@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does guarded persistent execution reject malformed APU scheduler residue and preserve runahead with the merged rollback clock repair?",
+  "expected": "Canonical USA native boot: positive cold/live/rewind and runahead WRAM comparisons, 15 recomputed guard and malformed queue rejection cases without mutation, paired interrupt witness. No course credit. No ROM or savestate artifacts.",
+  "owner": "fidelity",
+  "attempt": 1
 }

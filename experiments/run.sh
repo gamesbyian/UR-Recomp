@@ -100,9 +100,9 @@ s=s.replace('    g_audio_producer_active = paced_realtime && g_audio_device != 0
     const char *witness_mode=getenv("UR_TIMELINE_MODE");
     const char *witness_dir=getenv("UR_TIMELINE_DIR");
     bool witness_pcm_window=witness_mode && witness_dir &&
-        ((!strcmp(witness_mode,"ordinary") && frameCtr>600 && frameCtr<=660) ||
-         ((!strcmp(witness_mode,"rewind") || !strcmp(witness_mode,"load")) && frameCtr>660 && frameCtr<=720) ||
-         (!strcmp(witness_mode,"cold") && frameCtr<=60));
+        ((!strcmp(witness_mode,"ordinary") && frameCtr>=600 && frameCtr<660) ||
+         ((!strcmp(witness_mode,"rewind") || !strcmp(witness_mode,"load")) && frameCtr>=660 && frameCtr<720) ||
+         (!strcmp(witness_mode,"cold") && frameCtr<60));
     if (witness_pcm_window) FidelityPcmBegin(witness_dir);
     g_audio_producer_active = paced_realtime && g_audio_device != 0;''')
 p.write_text(s.replace(a,b))
@@ -203,6 +203,12 @@ bool RtlExecutionStatePreflightNoCx4(const void *data, size_t size) {
       r.version!=RTL_RB_RESIDUE_VERSION || r.cpu.ram!=NULL ||
       r.apu_frame_time_valid>1 || r.memsel>1 || r.interp_apu_driving>1)
     return false;
+  const CpuState *cpu=&r.cpu;
+  if (cpu->m_flag>1 || cpu->x_flag>1 || cpu->emulation>1 ||
+      cpu->_flag_N>1 || cpu->_flag_V>1 || cpu->_flag_Z>1 ||
+      cpu->_flag_C>1 || cpu->_flag_I>1 || cpu->_flag_D>1 ||
+      (cpu->host_return_valid!=0 && cpu->host_return_valid!=2 &&
+       cpu->host_return_valid!=3)) return false;
   const ApuPortSched *q=&r.apu_port;
   const unsigned char *repr=(const unsigned char *)&q->timeValid;
   _Static_assert(sizeof(bool)==1, "guard requires one-byte bool");
@@ -229,16 +235,18 @@ p=once(p,'  r.cpu.ram = NULL; /* Never persist a process address. */',r'''  r.cp
   static bool reported=false;
   if (!reported) {
     reported=true;
-    fprintf(stderr,"GUARD_LAYOUT head=%zu tail=%zu valid=%zu last=%zu queue=%zu stride=%zu target=%zu port=%zu\\n",
+    fprintf(stderr,"GUARD_LAYOUT head=%zu tail=%zu valid=%zu last=%zu queue=%zu stride=%zu target=%zu port=%zu cpu_m=%zu cpu_hrv=%zu\\n",
       offsetof(RtlRollbackResidue,apu_port)+offsetof(ApuPortSched,qHead),
       offsetof(RtlRollbackResidue,apu_port)+offsetof(ApuPortSched,qTail),
       offsetof(RtlRollbackResidue,apu_port)+offsetof(ApuPortSched,timeValid),
       offsetof(RtlRollbackResidue,apu_port)+offsetof(ApuPortSched,lastTarget),
       offsetof(RtlRollbackResidue,apu_port)+offsetof(ApuPortSched,queue),
-      sizeof(ApuPortWrite),offsetof(ApuPortWrite,target_cycle),offsetof(ApuPortWrite,port));
+      sizeof(ApuPortWrite),offsetof(ApuPortWrite,target_cycle),offsetof(ApuPortWrite,port),
+      offsetof(RtlRollbackResidue,cpu)+offsetof(CpuState,m_flag),
+      offsetof(RtlRollbackResidue,cpu)+offsetof(CpuState,host_return_valid));
   }''')
 q=once(h.read_text(),'bool RtlLoadExecutionState(struct SaveLoadInfo *sli);','bool RtlLoadExecutionState(struct SaveLoadInfo *sli);\nbool RtlExecutionStatePreflightNoCx4(const void *data, size_t size);\nvoid RtlSaveTitleClock(struct SaveLoadInfo *sli);\nvoid RtlLoadTitleClock(struct SaveLoadInfo *sli);\nvoid RtlApplyTitleClock(void);\nvoid RtlWitnessTitleClock(unsigned frame);')
-g=once(game.read_text(),'#include "beam_frame_driver.h"','#include "beam_frame_driver.h"\n#include "common_rtl.h"\n#include "snes/saveload.h"\n#include <string.h>')
+g=once(game.read_text(),'#include "beam_frame_driver.h"','#include "beam_frame_driver.h"\n#include "common_rtl.h"\n#include "snes/saveload.h"\n#include "cpu_state.h"\n#include <string.h>')
 g=once(g,'const RtlGameInfo kGameInfo = {',r'''/* Guard identity distinguishes this exact native execution ABI from legacy
  * RTLS, which lacks the information required to resume safely. */
 static const char *GameSnapshotIdentity(void) { return "ur-usa-native-exec-v2"; }
@@ -250,7 +258,9 @@ static bool GameSnapshotPreflight(const void *data, size_t size) {
     memcpy(&stored_version,p+4,sizeof stored_version);
     if (stored_version!=version) return false;
     const uint8_t *b=p+guest;
-    if (b[0]!=1 || b[4]>1 || (!(b[1]|b[2]|b[3]) && b[4])) return false;
+    uint32_t pc=(uint32_t)b[1] | ((uint32_t)b[2]<<8) | ((uint32_t)b[3]<<16);
+    if (b[0]!=1 || b[4]>1 || (!pc && b[4]) ||
+        (pc && !cpu_pc24_resumable(pc))) return false;
     return RtlExecutionStatePreflightNoCx4(b+5,size-guest-5);
 }
 static void GameSavePosition(SaveLoadInfo *sli) {
@@ -351,11 +361,15 @@ b=bytearray(payload);field(b,'head','<I',0);field(b,'tail','<I',2);field(b,'vali
 b=bytearray(data); b[100]^=1; (p/'crc.rtls').write_bytes(b)
 b=bytearray(payload);struct.pack_into('<Q',b,len(b)-24,2**63);write('clock-order',b)
 b=bytearray(payload);struct.pack_into('<Q',b,len(b)-8,2**63);write('clock-duration',b)
+for name,pc,wai in [('pc-mmio',0x002100,0),('pc-vector',0x80ffe0,0),('pc-zero-wai',0,1)]:
+    b=bytearray(payload);b[guest+1:guest+4]=pc.to_bytes(3,'little');b[guest+4]=wai;write(name,b)
+b=bytearray(payload);field(b,'cpu_m','<B',2);write('cpu-mirror',b)
+b=bytearray(payload);field(b,'cpu_hrv','<B',1);write('cpu-return',b)
 PY
 for bad in clock-order clock-duration; do
   UR_BAD_FILE="$TMP/$bad.rtls" run "reject-$bad" reject "$TMP/long.script"
 done
-for bad in queue-bool queue-overfull; do
+for bad in queue-bool queue-overfull pc-mmio pc-vector pc-zero-wai cpu-mirror cpu-return legacy; do
   UR_BAD_FILE="$TMP/$bad.rtls" run "reject-$bad" reject "$TMP/long.script"
 done
 python3 - "$OUT" <<'PY'
@@ -383,7 +397,7 @@ for d in sorted(p.iterdir()):
 assert all(x['exit']==x['brk']==x['late_exit']==x['pc_sp_mismatch']==0 and x['entries']==x['exits'] for x in r.values())
 assert all(r[n]['commit'] and r[n]['restored']['differing']==r[n]['replay']['differing']==0 for n in ('rewind','load'))
 assert r['cold']['resume'] and r['cold']['replay']['differing']==0
-assert len([n for n in r if n.startswith('reject-')])==4
+assert len([n for n in r if n.startswith('reject-')])==10
 assert all(x['differing']==0 for x in r['runahead']['frames'])
 assert all(x['reject_unchanged'] and x['continued']['differing']==0 for n,x in r.items() if n.startswith('reject-'))
 PY
@@ -394,9 +408,13 @@ p=Path(sys.argv[1])
 def witness(name,lo,hi):
     d=p/name;log=(d/'host.log').read_text()
     clocks=[tuple(map(int,m.groups()[1:])) for m in re.finditer(r'^CLOCKW (\d+) (\d+) (\d+) (\d+) (\d+)$',log,re.M) if lo<=int(m[1])<=hi]
-    counts=[int(m[2]) for m in re.finditer(r'^PCMW (\d+) (\d+)$',log,re.M)]
+    frames=[(int(m[1]),int(m[2])) for m in re.finditer(r'^PCMW (\d+) (\d+)$',log,re.M)]
+    assert [f for f,n in frames]==list(range(lo,hi+1)), (name,frames)
+    counts=[n for f,n in frames]
     pcm=(d/'produced.pcm').read_bytes()
-    assert len(clocks)==len(counts)==60 and len(pcm)==4*sum(counts)>0 and all(450<=n<=650 for n in counts), (name,len(clocks),len(counts),len(pcm),counts)
+    assert len(clocks)==len(counts)==60 and len(pcm)==4*sum(counts), (name,len(clocks),len(counts),len(pcm),counts)
+    if not name.endswith('-negative'):
+        assert all(450<=n<=650 for n in counts) and any(pcm), (name,counts)
     return clocks,counts,pcm
 ref=witness('ordinary',601,660)
 report={}
@@ -406,7 +424,7 @@ for name,lo,hi in [('load',661,720),('rewind',661,720),('cold',1,60),('load-nega
 (p/'clock-pcm-comparison.json').write_text(json.dumps(report,indent=2))
 assert any(ref[2]), 'silent reference cannot establish audible continuity'
 assert all(report[n]['clock_equal'] and report[n]['count_equal'] and report[n]['pcm_equal'] for n in ('load','rewind','cold'))
-assert all(not report[n]['clock_equal'] for n in ('load-negative','cold-negative'))
+assert all(not report[n]['clock_equal'] and not report[n]['pcm_equal'] for n in ('load-negative','cold-negative'))
 PY
 sha256sum "$NATIVE" > "$OUT/binaries.sha256"
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

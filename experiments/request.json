@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does the isolated production APU rollback clock fix preserve ordinary/reset and cross-course gameplay, native PCM, old RTLS loads, and actual host run-ahead?",
-  "expected": "Run pinned native baseline and PR patch; retain raw ordinary/reset/run-ahead comparisons, raw PCM, bidirectional persistent RTLS load proof, Bowl and Dragster original/native result evidence. No acceptance credit.",
+  "question": "Does isolated APU rollback patch change cross-course results versus same-build baseline, and where does existing real run-ahead first diverge?",
+  "expected": "Retain both raw original/native Bowl and Dragster arms without optional same-host observer, 22 early real host frame samples in ordinary and both run-ahead arms, first BRK and hashes; no course credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

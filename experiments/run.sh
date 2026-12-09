@@ -80,19 +80,80 @@ assert s.count(a)==1
 p.write_text(s.replace(a,b))
 PY
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
+python3 tools/baldosa_beam_execution_state_patch.py --game "$TMP/baldosa"
+python3 - "$TMP/baldosa/snesrecomp/runner/src/beam_frame_driver.c" <<'PY'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1]); s=p.read_text()
+a='  cpu_push_interrupt_frame_at(&g_cpu, s_resume_pc);'
+b='''  fprintf(stderr,"IRQW enter nmi=%d irq=%d pc=%06x vector=%06x sp=%04x cpu=%llu deadline=%llu\\n",
+          g_snes->inNmi,g_snes->inIrq,(unsigned)s_resume_pc,(unsigned)vector,(unsigned)g_cpu.S,
+          (unsigned long long)g_cpu.master_cycles,(unsigned long long)deadline);
+  cpu_push_interrupt_frame_at(&g_cpu, s_resume_pc);'''
+assert s.count(a)==1
+s=s.replace('#include <stddef.h>', '#include <stddef.h>\n#include <stdio.h>').replace(a,b)
+a='  update_resume_pc();\n}'
+b='''  update_resume_pc();
+  fprintf(stderr,"IRQW exit pc=%06x sp=%04x cpu=%llu\\n",(unsigned)s_resume_pc,
+          (unsigned)g_cpu.S,(unsigned long long)g_cpu.master_cycles);
+}'''
+assert s.count(a)==1
+p.write_text(s.replace(a,b))
+PY
 cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
 cp "$TMP/baldosa/build/UniracersSNESRecomp" "$TMP/baldosa/build/UniracersSNESRecomp-control"
-python3 tools/baldosa_beam_execution_state_patch.py --game "$TMP/baldosa"
-cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
-cp "$TMP/baldosa/build/UniracersSNESRecomp" "$TMP/baldosa/build/UniracersSNESRecomp-beam"
-python3 tools/baldosa_apu_rollback_clock_patch.py "$SRC"
-diff -u "$TMP/common_rtl.pristine" "$SRC" > "$OUT/production.patch" || test "$?" -eq 1
-sha256sum "$SRC" > "$OUT/production-source.sha256"
-cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
+GAME="$TMP/baldosa/src/game_rtl.c"
+cp "$GAME" "$TMP/game.beam"
+for extension in pc full; do
+  python3 - "$TMP/game.beam" "$GAME" "$extension" <<'PY'
+from pathlib import Path
+import sys
+base,out,mode=sys.argv[1:]
+s=Path(base).read_text()
+s=s.replace('#include "beam_frame_driver.h"', '#include "beam_frame_driver.h"\n#include "common_rtl.h"\n#include "snes/saveload.h"')
+# Experimental game extension, not a production format commitment.
+extra=r'''
+static void GameSavePosition(SaveLoadInfo *sli) {
+    uint8_t bytes[5];
+    if (snes_beam_frame_driver_exec_save(bytes,sizeof bytes)!=sizeof bytes) {
+        RtlStateStreamFail(sli); return;
+    }
+    sli->func(sli,bytes,sizeof bytes);
+    FULL_SAVE
+}
+static void GameLoadPosition(SaveLoadInfo *sli,uint32_t version) {
+    (void)version;
+    uint8_t bytes[5]={0};
+    sli->func(sli,bytes,sizeof bytes);
+    if (!snes_beam_frame_driver_exec_load(bytes,sizeof bytes)) {
+        RtlStateStreamFail(sli); return;
+    }
+    FULL_LOAD
+}
+static void GamePositionLoaded(uint32_t version) {
+    (void)version;
+    FULL_APPLY
+}
+'''
+extra=extra.replace('FULL_SAVE','RtlSaveExecutionState(sli);' if mode=='full' else '')
+extra=extra.replace('FULL_LOAD','if (!RtlLoadExecutionState(sli)) RtlStateStreamFail(sli);' if mode=='full' else '')
+extra=extra.replace('FULL_APPLY','RtlApplyExecutionState();' if mode=='full' else '')
+a='const RtlGameInfo kGameInfo = {'
+assert s.count(a)==1
+s=s.replace(a,extra+'\n'+a)
+a='    .session_reset = &GameSessionReset,'
+assert s.count(a)==1
+s=s.replace(a,a+'\n    .state_save_extra = &GameSavePosition,\n    .state_load_extra = &GameLoadPosition,\n    .on_state_loaded = &GamePositionLoaded,')
+Path(out).write_text(s)
+PY
+  diff -u "$TMP/game.beam" "$GAME" > "$OUT/persistent-$extension.patch" || test "$?" -eq 1
+  cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
+  cp "$TMP/baldosa/build/UniracersSNESRecomp" "$TMP/baldosa/build/UniracersSNESRecomp-$extension"
+done
 ) > "$OUT/build.log" 2>&1
 NATIVE="$TMP/baldosa/build/UniracersSNESRecomp"
 CONTROL="$TMP/baldosa/build/UniracersSNESRecomp-control"
-BEAM="$TMP/baldosa/build/UniracersSNESRecomp-beam"
+BEAM="$TMP/baldosa/build/UniracersSNESRecomp-pc"
 printf '[Sound]\nEnableAudio = 0\n' > "$TMP/config.ini"
 printf 'wait 720\nquit\n' > "$TMP/long.script"
 printf 'wait 60\nquit\n' > "$TMP/short.script"
@@ -115,8 +176,10 @@ for side in control beam combined; do
   run "$side-load" "$bin" load "$TMP/long.script"
   cp "$TMP/$side.rtls" "$TMP/$side.resume"
   run "$side-cold" "$bin" cold "$TMP/short.script" --resume-state "$TMP/$side.resume"
-  run "$side-reset" "$bin" reset "$TMP/reset.script"
-  run "$side-fresh" "$bin" fresh "$TMP/fresh.script"
+  if [ "$side" = control ]; then
+    run "$side-reset" "$bin" reset "$TMP/reset.script"
+    run "$side-fresh" "$bin" fresh "$TMP/fresh.script"
+  fi
 done
 python3 - "$OUT" <<'PY'
 from pathlib import Path
@@ -130,15 +193,26 @@ def cmp(a,b):
 for side in ('control','beam','combined'):
     base=p/(side+'-ordinary')
     row={}
-    for mode in ('rewind','load','cold','reset','fresh','ordinary'):
+    for mode in ('rewind','load','cold','ordinary')+ (('reset','fresh') if side=='control' else ()):
         d=p/(side+'-'+mode); log=(d/'host.log').read_text()
         row[mode]={'exit':int((d/'exit.txt').read_text()),'brk_count':log.count('[brk]'),'commit':'TIMELINE_COMMIT_OK' in log,'resume':'resume state loaded' in log}
         if mode in ('rewind','load'):
             row[mode]['restored']=cmp(base/'f600.wram.bin',d/'restored.wram.bin')
             row[mode]['replay']=cmp(base/'f660.wram.bin',d/'f720.wram.bin')
         if mode=='cold': row[mode]['replay']=cmp(base/'f660.wram.bin',d/'f060.wram.bin')
-    row['reset_vs_fresh']=cmp(p/(side+'-reset')/'reset180.wram.bin',p/(side+'-fresh')/'reset180.wram.bin')
+    if side=='control':
+        row['reset_vs_fresh']=cmp(p/(side+'-reset')/'reset180.wram.bin',p/(side+'-fresh')/'reset180.wram.bin')
     report[side]=row
+for side in report:
+    for mode in ('ordinary','rewind','load','cold'):
+        log=(p/(side+'-'+mode)/'host.log').read_text().splitlines()
+        entries=[x for x in log if x.startswith('IRQW enter ')]
+        exits=[x for x in log if x.startswith('IRQW exit ')]
+        def fields(x): return dict(y.split('=') for y in x.split()[2:])
+        es=[fields(x) for x in entries]
+        report[side][mode]['interrupts']={'entries':len(entries),'exits':len(exits),
+           'nmi':sum(x['nmi']=='1' for x in es),'irq':sum(x['nmi']=='0' for x in es),
+           'after_deadline':sum(int(x['cpu'])>=int(x['deadline']) for x in es)}
 (p/'timeline-comparison.json').write_text(json.dumps(report,indent=2))
 # This is a causal experiment, not a claim of qualification. Retain negatives.
 assert all(report[s]['ordinary']['exit']==0 for s in report)

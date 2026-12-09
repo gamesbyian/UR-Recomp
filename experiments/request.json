@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does actual rewind commit or persistent RTLS load reconstruct the beam execution position and resume the uninterrupted guest trajectory, independently of APU rollback repair?",
-  "expected": "Three pinned binaries, actual desktop rewind open/step/commit and live file load at frame 660, cold --resume-state, reset/fresh arms. Retain raw WRAM before and after restoration/replay, BRK and commit logs, exact binary hashes; distinguish negative controls from passing qualification. No course credit.",
+  "question": "Does a persistent five-byte beam cursor/WAI extension, alone or with the framework execution residue, close the independent cold resume and live rewind/load replay gap?",
+  "expected": "Control is repaired beam with original persistent format; beam arm is PC-only; combined arm includes framework execution residue, not APU rollback change. Retain raw WRAM, exact source pins, binary hashes, actual interrupt entry/exit and deadlines, reset scheduling control; compare cold and live continuation. Experimental format only; no acceptance credit.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

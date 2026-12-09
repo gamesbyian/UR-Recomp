@@ -12,6 +12,64 @@
 #include <cstring>
 
 
+// Branch-only QA11 diagnostic. Never merge this environment-driven injector
+// into the shipping input path. A cold guest receives only validated saved
+// input from its first real 1P race frame onward, with no WRAM writes.
+#include "completed_run_record.hpp"
+extern "C" {
+extern std::uint8_t g_ram[0x20000];
+unsigned ur_baldosa_modern_root_guest_players(void);
+}
+
+namespace {
+std::uint32_t qa11_saved_input(std::uint32_t accepted, bool host_owned) {
+    const char* path = std::getenv("UR_QA11_DIAGNOSTIC_RECORD");
+    if (!path || !*path) return accepted;
+    static const auto saved = ur::product::load_completed_run_record_file(path);
+    static bool validated = false;
+    static bool started = false;
+    static bool exhausted = false;
+    static std::uint64_t index = 0;
+    if (!validated) {
+        const ur::product::RunPlaybackTarget target{
+            "uniracers-usa",
+            "859ec99fdc25dd9b239d9085bf656e4f49c93a32faa5bb248da83efd68ebd478",
+            "baldosa-10b864b9d14a7b7416dd909eb7b054c88faef101"
+            "-snes-075fbe4c8e0d97b0013be541795c39cb644a9709-v1",
+            "course:01", "race-1p"};
+        if (!saved.loaded() ||
+            !ur::product::compatible_for_playback(*saved.record, target) ||
+            !saved.record->frame_count || saved.record->frame_count > 10000u)
+            std::abort();
+        for (const auto& run : saved.record->inputs)
+            if (run.p2_mask) std::abort();
+        validated = true;
+    }
+    if (exhausted) return accepted;
+    if (!started) {
+        if (host_owned || ur_baldosa_modern_root_guest_players() != 1u ||
+            g_ram[0x0313u] != 1u)
+            return accepted;
+        // Observer omits the first active frame itself. The next input
+        // filter invocation supplies sample zero to the actual guest.
+        started = true;
+        std::fprintf(stderr, "UR_QA11_REPLAY BOUND frames=%llu\n",
+            static_cast<unsigned long long>(saved.record->frame_count));
+    }
+    if (index == saved.record->frame_count) {
+        exhausted = true;
+        std::fprintf(stderr, "UR_QA11_REPLAY INPUT_EXHAUSTED frames=%llu\n",
+            static_cast<unsigned long long>(index));
+        return accepted;
+    }
+    if (host_owned || ur_baldosa_modern_root_guest_players() != 1u ||
+        (accepted & 0x00ffffffu))
+        std::abort();
+    const auto masks = ur::product::run_record_input_at(*saved.record, index++);
+    return (accepted & 0xff000000u) | masks.first;
+}
+}
+
 namespace {
 ur::product::BaldosaGuestInputAuthority g_input;
 std::uint16_t g_pending_stock_menu_mask;
@@ -130,7 +188,7 @@ extern "C" std::uint32_t ur_baldosa_product_filter_human_frame_inputs(
             "host_owns=%d\n", frame, static_cast<unsigned>(word),
             static_cast<unsigned>(accepted), g_input.host_owns_input() ? 1 : 0);
     }
-    return accepted;
+    return qa11_saved_input(accepted, host_owned);
 }
 
 // Called only by a future Modern host's modal/focus owner. This function

@@ -15,6 +15,7 @@ void BaldosaGuestResultObserver::reset() noexcept {
     p1_finish_ticks60_.reset();
     resolved_inputs_.reset();
     captured_input_frames_ = 0;
+    ghost_frame_cursor_.reset();
     ghost_capture_valid_ = false;
     ghost_samples_.clear();
 }
@@ -24,6 +25,9 @@ std::optional<BaldosaSettledResult> BaldosaGuestResultObserver::observe(
     const std::uint8_t* sram, std::size_t sram_size,
     std::uint64_t host_frame,
     std::uint32_t mapped_controller_word) {
+    // Revoke presentation authority on every observation, before checking
+    // ownership or any phase. Only a real eligible active frame renews it.
+    ghost_frame_cursor_.reset();
     // A real stock-menu handoff and full guest memory are mandatory. A
     // preloaded result screen or scripted bare guest startup cannot mint one.
     if ((players != 1u && players != 2u) || !wram ||
@@ -62,6 +66,10 @@ std::optional<BaldosaSettledResult> BaldosaGuestResultObserver::observe(
         // Circuit, Stunt and unidentified guest courses cannot publish an
         // ordinary Race record; do not retain their unbounded input trace.
         if (race_course_index_ == 0) return std::nullopt;
+        if (players == 1u) {
+            ghost_frame_cursor_ = BaldosaGhostFrameCursor{
+                race_course_index_, first_race_frame_, captured_input_frames_};
+        }
         // Sample after the actual guest frame, with the same index used by
         // the recorded input that produced it. Never sample result menus or
         // host-only pause pumps. Oversize/incomplete capture is optional.

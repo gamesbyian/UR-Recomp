@@ -64,6 +64,26 @@ inline bool baldosa_native_real_directory_chain(
     return true;
 }
 
+// A scratch save is mutable. Reject aliases to career files as well as
+// redirected directories; a regular hard-linked file is not private storage.
+// This is the same preflight boundary as named-profile admission.
+inline bool baldosa_native_practice_scratch_is_private(
+    const std::filesystem::path& user_root) {
+    namespace fs = std::filesystem;
+    const auto scratch = user_root / "practice-session";
+    if (!user_root.is_absolute() ||
+        !baldosa_native_real_directory_chain(scratch))
+        return false;
+    const auto save = scratch / "save.srm";
+    std::error_code ec;
+    const auto status = fs::symlink_status(save, ec);
+    if (status.type() == fs::file_type::not_found)
+        return !ec || ec == std::errc::no_such_file_or_directory;
+    if (ec || !baldosa_native_real_file(save)) return false;
+    const auto links = fs::hard_link_count(save, ec);
+    return !ec && links == 1;
+}
+
 inline bool baldosa_native_selected_profile_paths_are_real(
     const std::filesystem::path& user_root,
     const std::filesystem::path& selected_save_root) {

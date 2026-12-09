@@ -37,6 +37,40 @@ int main() {
     } else {
         std::cout << "SKIP: symlink creation unsupported: " << ec.message() << '\n';
     }
+    const auto scratch = real_root / "practice-session";
+    const auto scratch_save = scratch / "save.srm";
+    using ur::product::baldosa_native_practice_scratch_is_private;
+    assert(!baldosa_native_practice_scratch_is_private(real_root));
+    assert(fs::create_directory(scratch));
+    assert(baldosa_native_practice_scratch_is_private(real_root));
+    { std::ofstream(scratch_save) << "private"; }
+    assert(baldosa_native_practice_scratch_is_private(real_root));
+    assert(fs::remove(scratch_save));
+    // A linked career save looks like a normal file to symlink_status.
+    fs::create_hard_link(profile / "save.srm", scratch_save);
+    assert(!baldosa_native_practice_scratch_is_private(real_root));
+    assert(fs::remove(scratch_save));
+    assert(baldosa_native_practice_scratch_is_private(real_root));
+    assert(fs::remove(scratch));
+    ec.clear();
+    fs::create_directory_symlink(profile, scratch, ec);
+    if (!ec) {
+        assert(!baldosa_native_practice_scratch_is_private(real_root));
+        assert(fs::remove(scratch));
+    }
+    assert(fs::create_directory(scratch));
+    ec.clear();
+    fs::create_symlink(profile / "save.srm", scratch_save, ec);
+    if (!ec) {
+        assert(!baldosa_native_practice_scratch_is_private(real_root));
+        assert(fs::remove(scratch_save));
+    }
+    assert(baldosa_native_practice_scratch_is_private(real_root));
+    if (fs::is_symlink(redirected_root))
+        assert(!baldosa_native_practice_scratch_is_private(redirected_root));
+    std::string career;
+    { std::ifstream saved(profile / "save.srm"); saved >> career; }
+    assert(career == "sram");
     fs::remove_all(workspace);
     std::cout << "PASS: direct named-profile root and redirected-root guard\n";
 }

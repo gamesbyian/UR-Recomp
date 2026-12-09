@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 66,
+  "revision": 67,
   "status": "running",
   "updated_utc": "2026-12-09",
   "last_confirmed": {
-    "kind": "qa11_windows_cursor_pass_exact_producer_parity_repair",
-    "result": "diagnostic_fail",
-    "source_sha": "9a51b99d9195d45b6ef7a57fa8cc7e54b18cddcc",
+    "kind": "qa11_native_cursor_and_pinned_toolchain_merged",
+    "result": "runtime_fix",
+    "source_sha": "bcd781e17fa6bb84e4f0c3bd11cc68790173adbc",
     "source_branch": "qa11/native-ghost-frame-cursor-20261209",
-    "run_id": 48398280167,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48398280167",
-    "observed": "Exact-head Windows 48398280185 job 148640647856 succeeded including actual native PE build, parallel authentic journeys, cold Unicode replay, ROM-free packaging and source-world ghost sidecar; native smoke 48398280227 and hygiene 48398280188 succeeded. Tooling 48398280167 failed two WindowsBuildParityTests because exact-build-only producer still used obsolete upstream fetch command. Copied the proven digest-bound ZIP transport verbatim into .github/workflows/windows-exact-build-only.yml; commit bcd781e17fa6bb84e4f0c3bd11cc68790173adbc on #3412. Direct immutable source comparison verifies all five build bodies identical and one candidate export. New runs 48409845000 Windows, 48409845329 tooling, 48409845217 native smoke, 48409845010 hygiene in progress. #3397 merged; all 12 ledger statuses reviewed, none accepted. No new merge or visible player-facing improvement."
+    "run_id": 48409845000,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48409845000",
+    "observed": "PR #3412 exact head qualified all four PR workflows; Windows job 148682118838 passed native PE build, parallel real gameplay, cold Records replay, native ghost sidecar, ROM-free package and recovery. Tooling 48409845329, native smoke 48409845217, hygiene 48409845010 passed. Squash merged main 3d36b432bcf49260ed2a02e0f0fa861c8c863862. Source observer now exposes race-relative ghost cursor; no visible ghost yet. Existing HostProfileState already persists ghost_target (Off default); native profile activation owns verified launch snapshot and can_begin_race preflight, root draw_frame early returns when invisible and no save feedback. Private replay and practice already excluded by guest_players. Existing projection/raster must be staged, with no generic/owner-vetoed art. Prior checkpoint had invalid no_progress_attempts=3; corrected to zero after qualified merge. No gate credit."
   },
   "completed_run_ids": [
     46126245094,
@@ -200,20 +200,24 @@
     48398280188,
     48398280185,
     48398280167,
-    48398280227
+    48398280227,
+    48409845000,
+    48409845329,
+    48409845217,
+    48409845010
   ],
   "next": {
     "work_id": "WINDOWS-QA11-GHOST-NATIVE-PRESENTATION",
-    "source_sha": "bcd781e17fa6bb84e4f0c3bd11cc68790173adbc",
-    "source_branch": "qa11/native-ghost-frame-cursor-20261209",
-    "action": "Qualify native observer cursor #3412 and connect source-bound ghost selection and presentation to native rendering.",
-    "first_move": "Inspect #3412 exact-head runs 48409845000 Windows, 48409845329 tooling, 48409845217 native smoke and 48409845010 hygiene; verify parity guard and actual native gameplay; merge only qualified exact head. If pass, immediately attach profile-local validated Previous/PB selection to observer cursor after observe in tools/baldosa_native_pause_lifecycle.cpp and tools/baldosa_native_modern_root.cpp draw_frame using existing current-camera projection and native ARGB, no invented art. Exercise second ordinary race versus Off, not private replay.",
-    "pass_condition": "Observer regression and actual second ordinary guest race draw moving source-bound ghost pixels with live camera changes; Off, Authentic, 2P, private replay and stale authority inert; input/result/save bytes unchanged apart from explicit profile preference. No gate credit without independent review."
+    "source_sha": "3d36b432bcf49260ed2a02e0f0fa861c8c863862",
+    "source_branch": "main",
+    "action": "Attach profile-local compatible ghost trace and current-camera presentation to real Modern race, without invented art or guest mutation.",
+    "first_move": "Implement one attempt-keyed trace binding via verified profile activation snapshot ghost_target and guarded runs/<id>, load only requested Previous/PB on first eligible cursor, revoke on ownership/reset, resolve live projection from WRAM; stage frame/projection and approved source-art raster in existing native bridge. Modify draw_frame early-return and composite native ARGB only for eligible 1P. Exercise genuine second ordinary race vs Off; do not use private replay as ghost evidence. If no approved source-art path is available choose independent release blocker.",
+    "pass_condition": "Actual second ordinary guest race draws source-bound moving ghost pixels with live camera; Off, Authentic, 2P, private replay and stale authority inert; input/result/save bytes unchanged apart from explicit preference. No gate credit without independent review."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",
     "action": "Audit and execute a different unresolved release blocker such as QA01 real audio or native presentation using existing exact-source evidence, avoiding repeated QA05 permutations and redundant candidate builds."
   },
-  "no_progress_attempts": 3,
+  "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/windows branch with exact source SHA, run/PR result and next first_move; do not overwrite newer results with stale prompt text or claim physical QA."
 }

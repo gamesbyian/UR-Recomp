@@ -162,6 +162,14 @@ bool g_original_attract_woken = false;
 bool g_post_wake_keyboard_start_held = false;
 bool g_original_attract_main_recovered = false;
 std::uint16_t g_original_attract_main_stable = 0;
+// Records may remain open while the guest starts an idle demo. Require
+// independent, consecutive real MAIN observations before replay owns saves.
+std::uint16_t g_replay_source_main_stable = 0;
+bool replay_source_main_ready() noexcept {
+    return g_replay_source_main_stable >=
+        ur::product::kQuickPracticeMenuSettleObservations &&
+        g_ram[0x009fu] == 0xd7u && g_ram[0x0313u] != 1u;
+}
 int g_original_attract_p2_release_button = -1;
 // Unknown wake buttons are host-owned through their matching release.
 // Do not consume unrelated keys/buttons once the settled title is restored.
@@ -430,6 +438,7 @@ void practice_route_abort(const char* reason) {
                 ? "RACER CHANGED - RESTART GAME"
                 : "PRACTICE STOPPED - TRY AGAIN";
     g_practice_launch = {};
+    cancel_private_replay(reason);
     // A rejected/cancelled stock route can already be in a different race,
     // or in a transition that will enter one. Releasing that guest after
     // restoring career SRAM would give it career write ownership. Retain
@@ -1091,6 +1100,10 @@ void adjust(int delta) {
         if (course < 1 || !profile || !*profile || !named_profile_still_playable() ||
             !original_stock_attract_source_ready() ||
             g_private_replay.phase() != NativeReplayPhase::Idle) return;
+        if (!replay_source_main_ready()) {
+            g_records_status = "SOURCE MENU NOT READY - RETRY";
+            return;
+        }
         const auto target = quick_practice_target_for_track(
             static_cast<std::uint8_t>(course - 1));
         if (!target.valid || !g_private_replay.arm_profile_record(
@@ -1263,6 +1276,7 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
     g_post_wake_keyboard_start_held = false;
     g_original_attract_main_recovered = false;
     g_original_attract_main_stable = 0;
+    g_replay_source_main_stable = 0;
     g_original_attract_p2_release_button = -1;
     g_original_attract_unknown_key_releases.clear();
     g_original_attract_unknown_pad_releases.clear();
@@ -2216,6 +2230,13 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
     // Report each observed frame and fail closed on any non-demo phase.
     ur_baldosa_product_attract_source_demo_observed(g_ram[0x0313u] == 1u);
     ur_baldosa_modern_root_stock_observe_guest();
+    if (g_visible && g_stock_target == -1 && g_ram[0x009fu] == 0xd7u &&
+        g_ram[0x0313u] != 1u) {
+        if (g_replay_source_main_stable < ur::product::kQuickPracticeMenuSettleObservations)
+            ++g_replay_source_main_stable;
+    } else {
+        g_replay_source_main_stable = 0;
+    }
     // The stock menu ID is also used as scratch during scene loads.
     // Require the SAME 60 consecutive MAIN observations as the already
     // shipping source-menu route before the demo can unlock Play.
@@ -2354,7 +2375,12 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
         int key = 0;
         if (frame == 60 || frame == 62 || frame == 64) key = SDLK_DOWN;
         else if (frame == 66) key = SDLK_RETURN;
-        else if (frame == 900) key = SDLK_RIGHT;
+        else if (frame >= 68 && g_records_open && replay_source_main_ready()) {
+            static bool requested = false;
+            if (requested) return;
+            requested = true;
+            key = SDLK_RIGHT;
+        }
         if (!key) return;
         SDL_Event event{};
         event.type = SDL_KEYDOWN;

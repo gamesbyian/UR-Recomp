@@ -22,6 +22,7 @@ class BaldosaGuestResultObserverTests(unittest.TestCase):
                 ROOT / "tests/native/baldosa_guest_result_observer_test.cpp",
                 PRODUCT / "baldosa_guest_result_observer.cpp",
                 PRODUCT / "completed_run_record.cpp",
+                PRODUCT / "completed_run_ghost_world_sample.cpp",
                 TITLE / "uniracers_run_data.cpp",
                 TITLE / "uniracers_two_player_result.cpp",
                 TITLE / "uniracers_course_identity.cpp",

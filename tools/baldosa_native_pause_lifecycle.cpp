@@ -79,7 +79,8 @@ void ur_baldosa_guest_snapshot_after_run_frame(
 
 namespace {
 bool g_smoke_initialized;
-ur::product::BaldosaGuestResultObserver g_native_result_observer;
+ur::product::BaldosaGuestResultObserver g_native_result_observer{
+    &ur::product::read_completed_run_ghost_world_sample};
 ur::product::BaldosaPendingOnePlayerRun g_pending_one_player_run;
 ur::product::BaldosaPendingTwoPlayerMatch g_pending_two_player_match;
 bool g_smoke_enabled;

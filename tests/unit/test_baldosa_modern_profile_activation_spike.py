@@ -69,6 +69,8 @@ class BaldosaModernProfileActivationStage(unittest.TestCase):
                          "baldosa_native_records_summary.cpp",
                          "completed_run_store.cpp",
                          "completed_run_record.cpp",
+                         "completed_run_ghost.cpp",
+                         "completed_run_ghost_trace.cpp",
                          "baldosa_native_run_record_admission.cpp",
                          "baldosa_native_multiplayer_records_summary.cpp",
                          "multiplayer_match_catalog.cpp",

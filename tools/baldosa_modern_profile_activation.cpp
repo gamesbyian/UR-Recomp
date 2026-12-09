@@ -23,6 +23,7 @@
 #include "baldosa_native_existing_profile_next_boot.hpp"
 #include "baldosa_native_run_record_admission.hpp"
 #include "completed_run_store.hpp"
+#include "completed_run_ghost_trace.hpp"
 #include "local_multiplayer_match_binding.hpp"
 #include "multiplayer_match_record.hpp"
 #include "local_tournament_utf8_path.hpp"
@@ -569,6 +570,21 @@ extern "C" int ur_baldosa_modern_publish_settled_one_player_run(
         return 0;
     }
     g_last_published_one_player_event = event;
+    // The archive is already committed under the named-profile leases.
+    // Optional presentation failure must not change its result authority.
+    if (!result->ghost_samples.empty()) {
+        ur::product::CompletedRunGhostTrace trace;
+        trace.run_artifact_checksum = ur::product::completed_run_record_artifact_checksum(*run);
+        trace.samples = result->ghost_samples;
+        std::string ghost_detail;
+        const bool saved = ur::product::validate_completed_run_ghost_trace(
+            trace, &*run, &ghost_detail) &&
+            ur::product::save_completed_run_ghost_trace_file(
+                path + ".urghost", trace, &ghost_detail);
+        std::fprintf(stderr,
+            "UR_BALDOSA_NATIVE_GHOST saved=%d samples=%zu reason=%s\n",
+            saved ? 1 : 0, trace.samples.size(), ghost_detail.c_str());
+    }
     std::fprintf(stderr,
         "UR_BALDOSA_NATIVE_RUN CAPTURED=1 mode=race-1p "
         "profile=%s course=%s input_frames=%llu inputs=%zu path=%s\n",

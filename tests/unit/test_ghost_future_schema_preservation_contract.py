@@ -13,7 +13,7 @@ class GhostFutureSchemaPreservation(unittest.TestCase):
         body = text.split("bool save_completed_run_ghost_trace_file(", 1)[1].split(
             "\nCompletedRunGhostTraceLoadResult load_completed_run_ghost_trace_file(", 1
         )[0]
-        lock = body.index("TournamentLaunchPathLock lock(path)")
+        lock = body.index("TournamentLaunchPathLock lock(final_path)")
         reread = body.index("load_completed_run_ghost_trace_file(path)")
         version = body.index("CompletedRunGhostTraceLoadStatus::UnsupportedVersion")
         stage = body.index("fs::create_directory(staging, ec)")

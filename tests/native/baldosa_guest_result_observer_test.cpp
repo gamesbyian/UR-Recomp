@@ -24,7 +24,8 @@ void write_sram16(std::array<std::uint8_t, 8192>& mem,
 int main() {
     std::array<std::uint8_t, 0x20000> ram{};
     std::array<std::uint8_t, 8192> sram{};
-    BaldosaGuestResultObserver observer{};
+    BaldosaGuestResultObserver observer{
+        &ur::product::read_completed_run_ghost_world_sample};
     const auto poll = [&](unsigned players, std::uint64_t frame,
                           std::uint32_t word = 0) {
         return observer.observe(players, ram.data(), ram.size(),
@@ -56,6 +57,8 @@ int main() {
     // Back to the race. This must NOT replace the original entry stamp.
     ram[0x0313] = 1;
     ram[0x009f] = 0x16;
+    write16(ram, 0x0411, 71);
+    write16(ram, 0x0415, 52);
     assert(!poll(1, 12, 0x0015u));
 
     // Authoritative per-racer line snapshot on the frame laps reach zero,
@@ -69,6 +72,7 @@ int main() {
     write16(ram, 0x0E45, 3);
     write16(ram, 0x0E35, 5);
     write16(ram, 0x0EF1, 0);
+    write16(ram, 0x0411, 83);
     assert(!poll(1, 13, 0x0015u));
     // No settled result merely because a finish line was crossed.
     ram[0x0313] = 0;
@@ -88,6 +92,12 @@ int main() {
     assert(p1->mapped_inputs[0].duration == 2);
     assert(p1->mapped_inputs[0].p1_mask == 0x0015u);
     assert(p1->mapped_inputs[0].p2_mask == 0);
+    assert(p1->ghost_samples.size() == 2);
+    assert(p1->ghost_samples[0].race_frame == 1);
+    assert(p1->ghost_samples[0].world_x == 71);
+    assert(p1->ghost_samples[0].world_y == 52);
+    assert(p1->ghost_samples[1].race_frame == 2);
+    assert(p1->ghost_samples[1].world_x == 83);
     assert(!poll(1, 16)); // same result must never emit twice
 
     // A guest that stopped without a new start can't emit another result.
@@ -120,6 +130,7 @@ int main() {
     assert(two->two_player->outcome ==
         ur::title::OrdinaryTwoPlayerRaceOutcome::Player1Win);
     assert(two->captured_input_frames == 2);
+    assert(two->ghost_samples.empty());
     assert(two->mapped_inputs.size() == 1);
     assert(two->mapped_inputs[0].duration == 2);
     assert(two->mapped_inputs[0].p1_mask == 2);

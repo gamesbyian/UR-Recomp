@@ -384,7 +384,7 @@ bool save_completed_run_ghost_trace_file(
     }
 
     namespace fs = std::filesystem;
-    const fs::path final_path(path);
+    const fs::path final_path = fs::u8path(path);
     const fs::path parent = final_path.parent_path().empty()
         ? fs::path(".") : final_path.parent_path();
     std::error_code ec;
@@ -406,7 +406,7 @@ bool save_completed_run_ghost_trace_file(
     // because it cannot decode its schema. Hold the same persistent OS
     // pathname mutex across inspection and publication to fence cooperating
     // clients against a check/replace race.
-    TournamentLaunchPathLock lock(path);
+    TournamentLaunchPathLock lock(final_path);
     if (!lock.acquired()) {
         set_detail(detail, "cannot lock ghost trace destination");
         return false;
@@ -517,7 +517,7 @@ bool save_completed_run_ghost_trace_file(
 CompletedRunGhostTraceLoadResult load_completed_run_ghost_trace_file(
     const std::string& path,
     const CompletedRunRecord* bound_record) {
-    std::ifstream in(path, std::ios::binary);
+    std::ifstream in(std::filesystem::u8path(path), std::ios::binary);
     if (!in) {
         return {
             CompletedRunGhostTraceLoadStatus::IoError,

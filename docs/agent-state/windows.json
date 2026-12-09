@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 58,
+  "revision": 59,
   "status": "running",
   "updated_utc": "2026-12-09",
   "last_confirmed": {
@@ -20,7 +20,7 @@
     "source_branch": "qa11/private-records-replay-20261209",
     "run_id": 48302937116,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48302937116",
-    "observed": "PR #3406 squash merged with expected head lease to main 2305b4cd9d4f7fe4c4c8f3127d0e9f01e2d61d34; base unchanged e3d65834452ae99c94873a7737f58ed269b6fb98. Seven applicable exact-head workflows success; visual baseline skipped. Native job 148299745213 parallel gameplay pilot passed, unit 148299743793 full tests and native execution jobs 148299743946/148299744493 passed. Three-process exact replay and career isolation previously verified at afd18ac6; current head changes only test fixture. Ghost and physical acceptance not verified."
+    "observed": "PR #3406 squash merged with expected head lease to main 2305b4cd9d4f7fe4c4c8f3127d0e9f01e2d61d34; base unchanged e3d65834452ae99c94873a7737f58ed269b6fb98. Seven applicable exact-head workflows success; visual baseline skipped. Native job 148299745213 parallel gameplay pilot passed, unit 148299743793 full tests and native execution jobs 148299743946/148299744493 passed. Three-process exact replay and career isolation previously verified at afd18ac6; current head changes only test fixture. Ghost and physical acceptance not verified. Started #3408 from exact merged source; changed native guest result observer, actual post-frame career hook and profile-scoped optional checksum-bound ghost writer; no capture on private replay or 2P. Native sidecar path decoded UTF-8. Existing source reader supplies world X/Y, pitch, semantic pose/composition. Existing 13-journey pilot now requires genuine moving sample sequence and source record binding, preserved across fresh Records and private replay. Independent bounded .urrun/.urghost artifact separate from fixed QA12 members. Unit fixture tests assert frame-aligned source coordinates and no 2P samples. No new runtime evidence yet. All 12 ledger statuses inspected at 2305b4cd: five in_progress (QA01/02/03/07/08), seven unverified. #3408 head ee18066482dc816391c552f73254e01afdbb93c0, exact PR runs queued Windows 48314332506, execution 48314332651, unit 48314332584, router 48314332568, boot 48314332531, hygiene 48314332485. No push event returned for head."
   },
   "completed_run_ids": [
     46126245094,
@@ -176,12 +176,12 @@
     48302936777
   ],
   "next": {
-    "work_id": "WINDOWS-QA11-GHOST-CAPTURE",
-    "source_sha": "2305b4cd9d4f7fe4c4c8f3127d0e9f01e2d61d34",
-    "source_branch": "main",
-    "action": "Implement source-qualified native ghost trace capture or pivot to real audio blocker.",
-    "first_move": "Inspect existing completed_run_ghost_trace and native guest observation sources. Identify a proven world-coordinate sample seam, wire into completed 1P capture and verify actual sidecar; also replace branch-only replay pilot selection with durable exact-source trigger if still present.",
-    "pass_condition": "Actual scored 1P source-bound trace is persisted and checked, no fake or synthetic native position evidence; all applicable checks green."
+    "work_id": "WINDOWS-QA11-GHOST-CAPTURE-QUALIFY",
+    "source_sha": "ee18066482dc816391c552f73254e01afdbb93c0",
+    "source_branch": "qa11/native-ghost-trace-20261209",
+    "action": "Qualify actual native ghost sidecar #3408 and then implement native presentation from existing source-bound ghost sample/projection.",
+    "first_move": "Inspect exact-head #3408 Windows run 48314332506 and unit 48314332584/execution 48314332651. Inspect failed job logs or retained source-ghost artifact; verify real movement, checksum/frame alignment, private replay/Records immutability and no career regression. If all applicable checks green and head/base compatible, merge with head lease; then select minimum render integration using existing projection. If guest world position unavailable, pivot to QA06 actual audio rather than another generic build.",
+    "pass_condition": "Native scored 1P source artifact has a checksum-bound moving world trace with valid increasing sample indices, original run and four career files remain unchanged across private playback, all applicable tests green. No ghost rendering or physical acceptance claim until independently verified."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",

@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 45,
+  "revision": 46,
   "status": "running",
-  "updated_utc": "2026-12-08",
+  "updated_utc": "2026-12-09",
   "last_confirmed": {
     "kind": "hosted_experiment",
     "result": "diagnostic_pass",
-    "source_sha": "472187d866ba8140528870b9708793bb2d8b3ab7",
-    "run_id": 48173285620,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48173285620",
-    "source_branch": "experiments/fidelity-zoo-apu-poll-20261208",
-    "observed": "Exact push success; artifact 16222854233 SHA256 verified 007f9cbd747a20289c9382da300e6e5cff66677780992188debb45194b5ca789. Source receipt, canonical ROM, strict exit 1; 94 raw 128KiB WRAM captures sized/rehashed, five control hashes, 354 identical controller intervals per replay, 8210 consecutive original mutations and 7962 exact native writer keys. Entry f1017 and relative5039 byte-identical; results 5163/5162. 53 unit tests passed. 4940 original branch observations span 295100 nominal clocks; 3987 native AOT observations span 237988 clocks (3984 FFFF, 2 FFAA, 1 BBAA). Native observed span is 57112 SHORTER, not excess polling duration. Last native seek write 2164084182, first observed compare 2164170230 = 86048 clocks; original last seek to first branch 232 nominal clocks. Native first poll f6056 after f6055 slice_return resume 828097/master2164170178/beam2164074614. Observer covers AOT clones, not LLE; cannot prove complete episode or attribute gap to parking. No speculative APU rate change."
+    "source_sha": "1f237a551a2b547c31c1a995e269f999746c1be2",
+    "run_id": 48192430057,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48192430057",
+    "source_branch": "experiments/fidelity-bowl-shipping-clock-ab-20261208",
+    "observed": "Exact push success verified via Actions listing and jobs; rehashed artifact 16233560555 SHA256 20e3f70189dea27304e43f3b7d4ef9345339a936d0c7192522baadcdadedbeae, exact execution receipt and canonical ROM, RF017 89 generated files/15484 charge statements, 45 tests. Both strict producers exit 1 at absolute tally-anchor mismatch. Independently derived original entry/tally/onset/stable 984/4279/4349/4355, native 985/4280/4350/4356 in BOTH regenerated RF015+RF017 arms; equal relative 3295/3365/3371. 547 intervals original/native equal after relative rebase, nonoverlapping, inputs/script unchanged across arms. All 16 raw captures size/hash verified. Repair retains entry and tally WRAM, changes 14 onset and 8 stable bytes; original/native mismatch counts 6/10/17/3 -> 6/10/11/9. No shipping Bowl launch improvement, no timing regression in relative event anchors; stable raw differences require independent qualification. Not a course pass."
   },
   "completed_run_ids": [
     45293798231,
@@ -86,19 +86,20 @@
     48182897236,
     48182897441,
     48182897314,
-    48182897188
+    48182897188,
+    48192430057
   ],
   "next": {
-    "work_id": "FIDELITY-BOWL-SHIPPING-CLOCK-AB",
-    "action": "Inspect controlled production-clock combination Bowl A/B and resolve independent runtime promotion without weakening historical witnesses.",
-    "first_move": "Inspect exact push run 48192430057 head 1f237a551a2b547c31c1a995e269f999746c1be2; rehash artifacts and derive raw entry/tally/result clocks and relative input intervals, even if final absolute-input cmp failed. If pending, prepare independent late NMI reset/nesting qualification: pinned snes.c serializes rdnmiPending explicitly in RTLS v10; late pending needs compatible persistence; interp_bridge_run_interrupt passes auto_quiescent=0 so experimental pending-edge check cannot preempt nested handler. Do not promote it yet.",
-    "pass_condition": "Establish whether RF015+RF017 shipping combination with DecodeSymbol changes relative Bowl result or only launch phase; verify source pins, executed binaries and negative strict comparisons. Repair SC2129 and historical audit scope without allowlist dilution; reconcile fresh main, merge only qualified production delta. No course credit without full strict evidence."
+    "work_id": "FIDELITY-ZOO-SHIPPING-CLOCK-AB",
+    "action": "Qualify narrowed production runtime PR against actual regenerated Zoo replay; do not accept historical-green-only evidence.",
+    "first_move": "Inspect exact push run 48201128355 head a059f2c1f1beefd6df916555b3a896358a7c9b97; verify artifact digest, source pins, original/native relative inputs, raw entry WRAM and actual relative result anchors, then inspect exact PR3398 head 956127eeea1829e5a45abc0e2c7867ffd4c2c500 runs 48200999730/48200999727/48200999640. If queued, use independent late NMI reset/nesting qualification: pinned snes.c RTLS v10 serializes rdnmiPending, late pending needs compatible persistence; interp_bridge_run_interrupt passes auto_quiescent=0 so experimental pending edge cannot preempt nested handler. Do not promote unqualified edge.",
+    "pass_condition": "Determine whether Zoo proven entry/WRAM benefit survives actual shipping RF015+RF017, preserve original controls, verify non-regression of relevant event state and exact Windows/hygiene/tooling runs. If no production benefit or raw-state regression, hold PR and pivot to independently qualified fix; do not weaken strict absolute anchors or historical hashes. Course credit requires complete independent evidence."
   },
   "fallback": {
     "trigger": "Two substantive launch-clock or causal repair attempts without progress, or source route cannot be qualified.",
     "action": "Pivot to another source-authentic course/event or independent proven runtime mismatch; do not repeat already-proven score, cold guest, host disk, controller latch or menu witnesses."
   },
-  "no_progress_attempts": 0,
+  "no_progress_attempts": 1,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "previous_failed_attempt": {
     "run_id": 48160834737,
@@ -166,9 +167,9 @@
   "pending_runtime_pr": {
     "pr_number": 3398,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3398",
-    "head_sha": "454d9dba005e434d3c5641a99fa85ce9afcc1b17",
-    "base_sha": "d0174780f81388780e060fafb81c244b9b40d632",
-    "observed": "Exact head 454d9dba005e: Windows 48182897473 passed actual RF017 verification (89 files/15484 charges), seven/five stage, native PE build and listed journeys; tooling 48182897441 and Zoo 48182897188 success. Hygiene 48182897314 failed SC2129 adjacent Zoo redirects. Dragster 48182897236 failed frozen historical hash allowlist; actual manifest/report agree on 04935354bcf864a6e094ec94ed2d3546b3ac6f5a6a188910de54329b934b4573. Bowl 48182897248 failed strict absolute tally anchor. PR not mergeable, still open. Comment 7535386899. Do not weaken historical provenance."
+    "head_sha": "956127eeea1829e5a45abc0e2c7867ffd4c2c500",
+    "base_sha": "cf45c1208fba09b9f7445b011ac858fa94056d94",
+    "observed": "Atomic fresh-main merge tree, four changed files only: two regenerated Windows producers and pinned patch/test. Restore the three historical workflows byte-identically to current main; no frozen audit allowlist dilution or pretend candidate validation from historical builds. Changed Zoo workflow (SC2129 exposure) removed from PR scope. Previous cross-course source experiments retained. Comment 7536538534 documents neutral Bowl shipping clocks and raw residuals. Exact PR head Windows 48200999730, hygiene 48200999727 queued, tooling 48200999640 in progress. Do NOT merge before independent shipping Zoo treatment and relevant raw state review."
   },
   "last_cross_course_qualification": {
     "kind": "pr_qualification",
@@ -178,10 +179,19 @@
     "observed": "Independently SHA256 verified Bowl baseline/candidate artifacts 16171555230/16228174696 and Dragster 16171235502/16228681329. Bowl original entry/tally/result/stable 984/4279/4349/4355, old native 985/4279/4349/4355, repaired native 984/4278/4348/4354; relative result remains 3365/3364. Original inputs/script, all 24 original replay and 16 source images unchanged; 593 native control intervals shift uniformly -1, durations/masks identical; 16/24 native images unchanged. Dragster both controls/script, all 89 original captures unchanged, 72/89 native unchanged. Strict relative result2081/2079 unchanged; next Zoo actual onset3341/3342 ->3341/3341 (relative315/318 ->315/317). New binary manifest agrees with producer but historical allowlist correctly refuses. Cross-course entry improvement, not terminal repair. Exact hashes and evidence retained in CI and PR comment."
   },
   "pending_experiment": {
+    "source_sha": "a059f2c1f1beefd6df916555b3a896358a7c9b97",
+    "source_branch": "experiments/fidelity-zoo-shipping-clock-ab-20261208",
+    "run_id": 48201128355,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48201128355",
+    "observed": "Fresh main cf45c1208fba09b9f7445b011ac858fa94056d94. Same RF015+RF017 source regeneration and exact DecodeSymbol stage as production. Zoo baseline/repaired complete source-derived event, canonical source ROM, 32 WRAM captures per arm, distinct native binaries plus generated bank hashes. New overlap/reversed interval negative controls and original/native relative input comparison. Exact API push match; validation completed success, script_linux queued. No duplicate Bowl run."
+  },
+  "last_shipping_bowl_ab": {
+    "kind": "hosted_experiment",
+    "result": "diagnostic_pass",
     "source_sha": "1f237a551a2b547c31c1a995e269f999746c1be2",
-    "source_branch": "experiments/fidelity-bowl-shipping-clock-ab-20261208",
     "run_id": 48192430057,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48192430057",
-    "observed": "Fresh main cf45c1208fba09b9f7445b011ac858fa94056d94; original build plus RF015+RF017 regenerated baseline and exact DecodeSymbol repair incremental build. New independent actual-clock/WRAM summary, missing/duplicate/reversed/size negative tests. Exact API matched push; request validation green, script_linux running. Final absolute native-input cmp may fail if entry changes: normalize by observed entry, compare every duration/mask; never rerun solely for that."
+    "source_branch": "experiments/fidelity-bowl-shipping-clock-ab-20261208",
+    "observed": "Exact push success verified via Actions listing and jobs; rehashed artifact 16233560555 SHA256 20e3f70189dea27304e43f3b7d4ef9345339a936d0c7192522baadcdadedbeae, exact execution receipt and canonical ROM, RF017 89 generated files/15484 charge statements, 45 tests. Both strict producers exit 1 at absolute tally-anchor mismatch. Independently derived original entry/tally/onset/stable 984/4279/4349/4355, native 985/4280/4350/4356 in BOTH regenerated RF015+RF017 arms; equal relative 3295/3365/3371. 547 intervals original/native equal after relative rebase, nonoverlapping, inputs/script unchanged across arms. All 16 raw captures size/hash verified. Repair retains entry and tally WRAM, changes 14 onset and 8 stable bytes; original/native mismatch counts 6/10/17/3 -> 6/10/11/9. No shipping Bowl launch improvement, no timing regression in relative event anchors; stable raw differences require independent qualification. Not a course pass."
   }
 }

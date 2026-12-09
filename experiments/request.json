@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does guarded persistent execution reject malformed APU scheduler residue and preserve runahead with the merged rollback clock repair?",
-  "expected": "Canonical USA native boot: positive cold/live/rewind and runahead WRAM comparisons, 15 recomputed guard and malformed queue rejection cases without mutation, paired interrupt witness. No course credit. No ROM or savestate artifacts.",
+  "question": "Does title-specific persistent APU frame clock restoration reproduce actual newly produced native PCM on cold/live/rewind replay, with omission controls?",
+  "expected": "Canonical USA ROM, exact source, compare 60 frame clock tuples and raw newly produced native stereo PCM per positive route with uninterrupted execution; omission controls must diverge in clock; reject two malformed clock tails and two queue controls without mutation. No course credit, ROM or savestate artifacts.",
   "owner": "fidelity",
   "attempt": 1
 }

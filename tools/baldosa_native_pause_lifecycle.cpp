@@ -58,6 +58,8 @@ unsigned snesrecomp_desktop_product_pause_presentations(void);
 int ur_baldosa_modern_root_key(int key, int pressed);
 int ur_baldosa_modern_root_gamepad(int player, int button, int pressed);
 void ur_baldosa_modern_root_after_run_frame(unsigned frame);
+void ur_baldosa_modern_root_replay_observe(unsigned frame, std::uint32_t word);
+void ur_baldosa_modern_root_replay_cancel(void);
 unsigned ur_baldosa_modern_root_guest_players(void);
 int ur_baldosa_modern_root_source_bound_2p_profiles(
     ur::product::HostProfileCatalogEntry* p1,
@@ -147,6 +149,7 @@ void reconcile_after_native_restart() {
     // official line-write, result and mapped input timeline are revoked.
     // Pause/resume without Restart does not reset this observer.
     g_native_result_observer.reset();
+    ur_baldosa_modern_root_replay_cancel();
     g_pending_one_player_run.reset();
     g_pending_two_player_match.reset();
     ur_baldosa_modern_root_set_run_save_feedback(0);
@@ -1440,6 +1443,7 @@ extern "C" void ur_baldosa_product_after_run_frame(
     ur_baldosa_guest_snapshot_after_run_frame(stats);
     if (stats) {
         ur_baldosa_modern_root_after_run_frame(stats->frame);
+        ur_baldosa_modern_root_replay_observe(stats->frame, stats->resolved_controller_word);
         // Only the native root's source-confirmed stock handoff can arm
         // outcomes. This observes the already executed guest frame and
         // exact cartridge SRAM: no alternate timer, game-rule write or

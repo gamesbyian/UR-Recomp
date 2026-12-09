@@ -59,6 +59,10 @@ extern "C" void ur_baldosa_modern_root_set_racer_name(const char* name) {
 // Practice/renderer/SDL root. Its inert stubs represent an ordinary guest
 // and exercise the actual activation/save/record authority unchanged.
 extern "C" int ur_baldosa_modern_root_practice_active(void) { return 0; }
+static bool replay_only_session = false;
+extern "C" int ur_baldosa_modern_root_replay_only_session(void) {
+    return replay_only_session ? 1 : 0;
+}
 extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void) {
     return 1;
 }
@@ -662,6 +666,32 @@ int main(int argc, char** argv) {
         assert(released_catalog.acquired());
         assert(released_profile.acquired());
     }
+
+    // A replay-only session may have changed live SRAM in the stock menu.
+    // Exercise the real locked shutdown preflight with that root signal;
+    // both the raw writer's input and the typed checkpoint must stay at
+    // the verified career baseline, despite the incidental live mutation.
+    auto background = initialized;
+    background[0x0748] ^= 0xC3u;
+    g_sram = background.data();
+    replay_only_session = true;
+    assert(ur_baldosa_modern_profile_before_native_save() == 1);
+    assert(background == initialized);
+    {
+        std::ofstream raw(selected_raw, std::ios::binary | std::ios::trunc);
+        assert(raw);
+        raw.write(reinterpret_cast<const char*>(background.data()),
+                  background.size());
+        assert(raw.good());
+    }
+    assert(ur_baldosa_modern_profile_finish_native_save(1) == 1);
+    assert_raw_unchanged();
+    const auto replay_checkpoint = load_host_profile_state_file(
+        ExecutionMode::Modern, typed_profile_path, "rider-1");
+    assert(replay_checkpoint.loaded());
+    assert(replay_checkpoint.state->stock_sram &&
+           *replay_checkpoint.state->stock_sram == initialized);
+    replay_only_session = false;
 
     // The successful path still delegates the actual guest bytes to the
     // framework save, then publishes only the validated typed Modern CAS.

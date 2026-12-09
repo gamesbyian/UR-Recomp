@@ -138,6 +138,7 @@ on:
       - "native/product/clean_stock_sram.*"
       - "native/product/completed_run_record.*"
       - "native/product/completed_run_store.*"
+      - "native/product/completed_run_replay.*"
       - "native/product/host_product_state.*"
       - "native/product/host_product_store.*"
       - "native/product/host_profile_catalog.*"
@@ -1225,7 +1226,7 @@ jobs:
             --seed "$RUNNER_TEMP/UR Baldosa Win32 Pause Route/baseline/Modern Player Data With Spaces/saves/save.srm" \
             --out "$RUNNER_TEMP/UR Baldosa Win32 Pause Route/native_real_1p_records" \
             --video windows --timeout 150
-          echo "PASS: same source-bound Win32 guest entered stock 1P from Modern root, committed an actual result to a named .urrun, and a genuinely fresh game process opened that exact Records artifact. Original/native parity and physical controller remain unverified." >> "$GITHUB_STEP_SUMMARY"
+          echo "PASS: same source-bound Win32 guest entered stock 1P from Modern root, committed an actual result to a named .urrun, and a genuinely fresh game process opened that exact Records artifact; a third game privately replayed it with identical result bytes and unchanged career storage. Original/native parity and physical controller remain unverified." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Real named P1/P2 ordinary race through paired Records and fresh native process
         if: ${{ github.event_name != 'pull_request' && inputs.parallel_journeys != true }}
@@ -2047,6 +2048,7 @@ jobs:
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_real_1p_records/report.json
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_real_1p_records/played_native_event/log.txt
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_real_1p_records/fresh_game_records/log.txt
+            ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_real_1p_records/private_records_replay/log.txt
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_real_2p_records/report.json
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_real_2p_records/played_native_2p/log.txt
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_real_2p_records/fresh_game_2p_records/log.txt

@@ -28,7 +28,9 @@ FRAME_STATS_ANCHOR = (
 NATIVE_RUNAHEAD_ANCHOR = "    bool runahead_captured = false;\n"
 GUEST_FRAME_STATS_ANCHOR = "        .guest_seconds = now - guest_start,\n"
 NATIVE_FILTER_ANCHOR = (
-    "        word = game->filter_frame_inputs(word, filtered_frames++);\n")
+    "        word = game->filter_frame_inputs(word, filtered_frames++);\n"
+    "        RtlRunFrame(word);\n"
+    "      } else if (g_turbo || !snes_runahead_run_frame(word))\n")
 
 
 def patch_main(source: str) -> str:
@@ -56,7 +58,9 @@ def patch_framework_header(source: str) -> str:
     addition = (HEADER_ANCHOR +
         "  /* " + MARK + ": mapped HUMAN input only, before scripts/debug;\n"
         "   * optional; absence retains the exact upstream input behavior. */\n"
-        "  uint32_t (*filter_human_frame_inputs)(uint32_t word, unsigned frame);\n")
+        "  uint32_t (*filter_human_frame_inputs)(uint32_t word, unsigned frame);\n"
+        "  /* Optional native replay: final guest word, after all merge/filter sources. */\n"
+        "  uint32_t (*filter_guest_frame_inputs)(uint32_t word);\n")
     stats = (FRAME_STATS_ANCHOR +
         "  /* " + MARK + ": actual mapped guest word for completed frame;\n"
         "   * not a second execution loop or replay input generator. */\n"
@@ -96,7 +100,12 @@ def patch_framework_source(source: str) -> str:
         1)
     source = source.replace(
         NATIVE_FILTER_ANCHOR,
-        NATIVE_FILTER_ANCHOR + "        resolved_guest_word = word;\n",
+        "        word = game->filter_frame_inputs(word, filtered_frames++);\n"
+        "      }\n"
+        "      if (game->filter_guest_frame_inputs)\n"
+        "        word = game->filter_guest_frame_inputs(word);\n"
+        "      resolved_guest_word = word;\n"
+        "      if (game->filter_frame_inputs || g_turbo || !snes_runahead_run_frame(word))\n",
         1)
     return source.replace(
         GUEST_FRAME_STATS_ANCHOR,

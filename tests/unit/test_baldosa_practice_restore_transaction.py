@@ -101,6 +101,8 @@ unsigned g_handed_off_players = 1;
 bool g_handed_off_saw_race = true;
 bool host_focus = true;
 unsigned cancel_calls = 0;
+unsigned replay_cancel_calls = 0;
+void cancel_private_replay(const char*) { ++replay_cancel_calls; }
 std::string g_root_notice;
 void ur_baldosa_product_cancel_stock_menu_input() { ++cancel_calls; }
 void ur_baldosa_product_set_host_focus(int owned) { host_focus = owned != 0; }
@@ -117,18 +119,20 @@ int main() {
     assert(!g_visible && g_stock_handed_off && g_ever_entered_stock);
     assert(g_handed_off_players == 0 && !g_handed_off_saw_race && !host_focus);
     assert(g_practice_launch == 0 && g_practice_target_track == -1);
-    assert(cancel_calls == 1);
+    assert(cancel_calls == 1 && replay_cancel_calls == 1);
     // A menu-to-race transition is also unsafe even before race=1.
     g_ram[0x0313] = 0;
     g_ram[0x009f] = 0x3c;
     practice_route_abort("cancelled");
     assert(g_practice_session_active && set_root_calls == 0);
+    assert(replay_cancel_calls == 2);
     assert(memory[0] == 0x22);
     // Observed MAIN permits the same existing transactional restoration.
     g_ram[0x009f] = 0xd7;
     practice_route_abort("cancelled");
     assert(!g_practice_session_active && live_root == "saves/profile-one");
     assert(set_root_calls == 1 && memory[0] == 0x11);
+    assert(replay_cancel_calls == 3);
     return 0;
 }
 '''

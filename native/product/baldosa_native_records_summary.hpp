@@ -3,6 +3,8 @@
 // Read-only, profile-scoped native Records summary. The canonical run-store
 // inspector decides artifact validity; no new format, playback compatibility,
 // Personal Best, course ranking, ghost or guest-result authority is introduced.
+#include "completed_run_store.hpp"
+
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -16,6 +18,8 @@ struct BaldosaNativeRecordsSummary {
     std::size_t unavailable_artifacts = 0;
     std::string recent_course;
     std::uint64_t recent_ticks60 = 0;
+    // Same displayed selection, cached for revalidation at explicit launch.
+    std::optional<StoredRunRecord> recent_record;
 };
 
 // Convert integer 60Hz ticks to honest MM:SS.hh without ever multiplying

@@ -29,6 +29,7 @@
 extern "C" void ur_baldosa_modern_root_set_racer_name(const char* name);
 extern "C" int ur_baldosa_modern_root_practice_active(void);
 extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void);
+extern "C" int ur_baldosa_modern_root_replay_only_session(void);
 
 #include <cstdio>
 #include <cstdint>
@@ -841,6 +842,20 @@ extern "C" int ur_baldosa_modern_profile_before_native_save(void) {
             sram_path, g_launch_profile->stock_sram->data(),
             ur::product::kStockSramBytes))
         return reject("save_baseline_mismatch");
+    // The stock guest can mutate live SRAM while the host owns the title/menu
+    // before a replay begins. The sandbox restores that live snapshot, not the
+    // persisted career baseline. In a replay-only session, no career handoff
+    // has occurred, so do not publish those incidental mutations. Use the
+    // already-verified launch baseline under the existing save leases, and
+    // leave normal career-then-replay sessions on their live restored bytes.
+    if (ur_baldosa_modern_root_replay_only_session()) {
+        const bool changed = std::memcmp(g_sram, g_launch_profile->stock_sram->data(),
+            ur::product::kStockSramBytes) != 0;
+        std::memcpy(g_sram, g_launch_profile->stock_sram->data(),
+            ur::product::kStockSramBytes);
+        std::fprintf(stderr, "UR_BALDOSA_PRIVATE_REPLAY career_baseline_preserved=1 discarded_background_delta=%d\\n",
+            changed ? 1 : 0);
+    }
     // Sync the authorized old/new typed snapshots before any native raw
     // write. A preexisting intent is *never* replaced by a new attempt.
     // Preserve the historical _Exit(86) *unjournaled* Windows fault witness.

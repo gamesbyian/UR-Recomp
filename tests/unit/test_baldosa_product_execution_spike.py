@@ -48,7 +48,6 @@ class ProductSeamTests(unittest.TestCase):
             + spike.NATIVE_RUNAHEAD_ANCHOR +
             spike.WORD_ANCHOR +
             spike.NATIVE_FILTER_ANCHOR +
-            "        RtlRunFrame(word);\n" +
             spike.GUEST_FRAME_STATS_ANCHOR)
         staged = spike.patch_framework_source(source)
         self.assertEqual(spike.patch_framework_source(staged), staged)
@@ -61,6 +60,11 @@ class ProductSeamTests(unittest.TestCase):
         self.assertLess(staged.index("inputs |= TickScript()"),
                         staged.index("resolved_guest_word = word;"))
         self.assertIn("word = game->filter_frame_inputs", staged)
+        self.assertLess(staged.index("word = game->filter_frame_inputs"),
+                        staged.index("word = game->filter_guest_frame_inputs"))
+        self.assertLess(staged.index("word = game->filter_guest_frame_inputs"),
+                        staged.rindex("resolved_guest_word = word;"))
+        self.assertIn("if (game->filter_frame_inputs || g_turbo || !snes_runahead_run_frame(word))", staged)
         with self.assertRaisesRegex(ValueError, "input merge"):
             spike.patch_framework_source("unrecognized host.c")
 

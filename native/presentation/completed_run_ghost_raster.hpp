@@ -8,11 +8,17 @@
 
 namespace ur::presentation {
 
-struct CompletedRunGhostRenderStyle {
-    std::uint8_t opacity = 128;
+enum class CompletedRunGhostPixelFormat {
+    Rgba8888Bytes, // logical word 0xAABBGGRR on little-endian hosts
+    Argb32Word,    // native Baldosa PPU logical word 0xAARRGGBB
 };
 
-/* Blend one already-resolved ghost racer into a host-owned RGBA8888 surface.
+struct CompletedRunGhostRenderStyle {
+    std::uint8_t opacity = 128;
+    CompletedRunGhostPixelFormat pixel_format = CompletedRunGhostPixelFormat::Rgba8888Bytes;
+};
+
+/* Blend one already-resolved ghost racer into a host-owned RGBA8888 or native ARGB32 surface.
  *
  * The frame coordinates are logical 256x224 presentation coordinates and are
  * scaled by `scale`. This helper only writes `dst`; it never touches guest

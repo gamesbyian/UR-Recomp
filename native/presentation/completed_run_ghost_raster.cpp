@@ -1,5 +1,8 @@
 #include "completed_run_ghost_raster.hpp"
 
+#include <cstring>
+#include <limits>
+
 namespace ur::presentation {
 namespace {
 
@@ -64,7 +67,11 @@ bool draw_completed_run_ghost_racer(
         frame_h <= 0 ||
         style.opacity == 0 ||
         !valid_racer_hd_internal_render_scale(scale) ||
-        pitch < static_cast<std::size_t>(frame_w * scale) * 4u ||
+        frame_w > std::numeric_limits<int>::max() / scale ||
+        frame_h > std::numeric_limits<int>::max() / scale ||
+        pitch < static_cast<std::size_t>(frame_w) * scale * 4u ||
+        (style.pixel_format != CompletedRunGhostPixelFormat::Rgba8888Bytes &&
+         style.pixel_format != CompletedRunGhostPixelFormat::Argb32Word) ||
         registration.semantic_frame_id != frame.semantic_frame_id) {
         return false;
     }
@@ -79,14 +86,12 @@ bool draw_completed_run_ghost_racer(
     for (int oy = 0; oy < asset_size; ++oy) {
         const int dy = origin_y + oy;
         if (dy < 0 || dy >= output_h) continue;
-        auto* row = reinterpret_cast<std::uint32_t*>(
-            dst + static_cast<std::size_t>(dy) * pitch
-        );
+        auto* row = dst + static_cast<std::size_t>(dy) * pitch;
         for (int ox = 0; ox < asset_size; ++ox) {
             const int dx = origin_x + ox;
             if (dx < 0 || dx >= output_w) continue;
 
-            const std::uint32_t src = sample_racer_hd_scaled_asset(
+            std::uint32_t src = sample_racer_hd_scaled_asset(
                 registration,
                 ox,
                 oy,
@@ -95,7 +100,16 @@ bool draw_completed_run_ghost_racer(
                 frame.vflip
             );
             if ((src >> 24) == 0) continue;
-            row[dx] = blend_pixel(row[dx], src, style.opacity);
+            // Authored HD assets are logical ARGB, as used directly by the
+            // native PPU compositor. Swap red/blue only for RGBA byte surfaces.
+            if (style.pixel_format == CompletedRunGhostPixelFormat::Rgba8888Bytes)
+                src = (src & 0xff00ff00u) | ((src & 0x00ff0000u) >> 16) |
+                      ((src & 0x000000ffu) << 16);
+            auto* pixel = row + static_cast<std::size_t>(dx) * 4u;
+            std::uint32_t old = 0;
+            std::memcpy(&old, pixel, sizeof(old));
+            const auto blended = blend_pixel(old, src, style.opacity);
+            std::memcpy(pixel, &blended, sizeof(blended));
             drew = true;
         }
     }

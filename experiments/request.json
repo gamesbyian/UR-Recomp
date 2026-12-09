@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "On shipping RF015/RF017 and merged DecodeSymbol, what actual APU port access routes and DP writes account for the isolated Zoo +5040..5055 discrepancy?",
+  "expected": "Bounded +5039..5056 raw memory pairs, original opcode mutations/branch clocks and native generated plus interpreter actual bus returns, with no timing change, source-authentic strict result and negative instrumentation tests. No course credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

@@ -395,8 +395,24 @@ void practice_route_abort(const char* reason) {
             : std::strcmp(reason, "active_profile_stale") == 0
                 ? "RACER CHANGED - RESTART GAME"
                 : "PRACTICE STOPPED - TRY AGAIN";
-    if (!restore_practice_session()) g_named_profile_stale = true;
     g_practice_launch = {};
+    // A rejected/cancelled stock route can already be in a different race,
+    // or in a transition that will enter one. Releasing that guest after
+    // restoring career SRAM would give it career write ownership. Retain
+    // the scratch transaction until observed stock MAIN reentry or shutdown.
+    if (g_practice_session_active &&
+        (g_ram[0x0313u] == 1u || g_ram[0x009fu] != 0xd7u)) {
+        g_visible = false;
+        g_stock_handed_off = true; // permits source MAIN reentry, not Records
+        g_ever_entered_stock = true;
+        g_handed_off_players = 0;
+        g_handed_off_saw_race = false;
+        ur_baldosa_product_set_host_focus(0);
+        std::fprintf(stderr,
+            "UR_BALDOSA_MODERN_ROOT practice_abort_scratch_retained=1\n");
+    } else if (!restore_practice_session()) {
+        g_named_profile_stale = true;
+    }
     std::fprintf(stderr,
         "UR_BALDOSA_MODERN_ROOT practice_rejected=%s source_course_admitted=0\n",
         reason);
@@ -1978,14 +1994,6 @@ void observe_practice_guest() {
     if (step.route_violation || step.course_mismatch || step.timed_out) {
         practice_route_abort(step.course_mismatch ? "wrong_source_course" :
                              step.timed_out ? "timeout" : "source_route_violation");
-        // A wrong source race is playable but cannot gain this root's
-        // profile/result authority. Do not leave its human controls frozen.
-        if (in_race) {
-            g_visible = false;
-            g_stock_handed_off = false;
-            g_handed_off_players = 0;
-            ur_baldosa_product_set_host_focus(0);
-        }
         return;
     }
     if (step.input != QuickPracticeLaunchInput::None) {

@@ -164,7 +164,7 @@ def run(exe: Path, rom: Path, fixture: Path, seed: Path, output: Path,
     if ghost_lines[-1] != f"checksum {checksum:016x}":
         raise ValueError("Ghost sidecar checksum failed")
     rows = [line.split() for line in ghost_lines[2:-2]]
-    if not rows or any(len(row) != 15 or row[0] != "sample" for row in rows):
+    if not rows or any(len(row) != 16 or row[0] != "sample" for row in rows):
         raise ValueError("Missing or invalid source-world samples")
     samples = [tuple(map(int, row[1:])) for row in rows]
     frames = [row[0] for row in samples]

@@ -67,6 +67,20 @@ std::optional<CompletedRunRecord> reload_matching_completed_run_replay_record(
     const RunPlaybackTarget& target) {
     const std::string expected = encode_completed_run_record(selected);
     if (expected.empty()) return std::nullopt;
+    // A browser scan already excludes redirected archives. Recheck the
+    // direct parent and selected entry before reopening: a byte-identical
+    // external file substituted by a symlink is not the selected artifact.
+    // Reject special files as well (opening a FIFO could block the host).
+    namespace fs = std::filesystem;
+    const auto entry = host_native_path_from_utf8(path);
+    const auto parent = entry.has_parent_path() ? entry.parent_path() : fs::path(".");
+    std::error_code ec;
+    const auto parent_status = fs::symlink_status(parent, ec);
+    if (ec || !fs::is_directory(parent_status) || fs::is_symlink(parent_status))
+        return std::nullopt;
+    const auto entry_status = fs::symlink_status(entry, ec);
+    if (ec || !fs::is_regular_file(entry_status) || fs::is_symlink(entry_status))
+        return std::nullopt;
     auto loaded = load_completed_run_record_file(path, &target);
     if (!loaded.loaded() ||
         encode_completed_run_record(*loaded.record) != expected)

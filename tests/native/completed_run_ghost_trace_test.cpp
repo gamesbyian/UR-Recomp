@@ -9,6 +9,9 @@
 #include <iterator>
 #include <iomanip>
 #include <sstream>
+#if defined(__linux__)
+#include <sys/stat.h>
+#endif
 
 using namespace ur::product;
 
@@ -238,7 +241,34 @@ int main(int argc, char** argv) {
         blocked_trace_path.string(), trace, &detail));
     assert(detail == "ghost trace destination is not a regular file");
     assert(std::filesystem::is_directory(blocked_trace_path));
+    assert(!load_completed_run_ghost_trace_file(blocked_trace_path.string()).loaded());
     assert(std::filesystem::remove(blocked_trace_path));
+
+    // Windows may require privileges for file symlinks; Linux must exercise them.
+    const auto alias = run_path.parent_path() / "alias.urghost";
+    std::error_code alias_error;
+    std::filesystem::create_symlink(std::filesystem::absolute(trace_path), alias, alias_error);
+    if (!alias_error) {
+        assert(!load_completed_run_ghost_trace_file(alias.string(), &record).loaded());
+        assert(!save_completed_run_ghost_trace_file(alias.string(), trace, &detail));
+        assert(std::filesystem::is_symlink(alias));
+        assert(load_completed_run_ghost_trace_file(trace_path.string(), &record).loaded());
+        assert(std::filesystem::remove(alias));
+        const auto absent = run_path.parent_path() / "absent.urghost";
+        std::filesystem::create_symlink(std::filesystem::absolute(absent), alias, alias_error);
+        assert(!alias_error);
+        assert(!save_completed_run_ghost_trace_file(alias.string(), trace, &detail));
+        assert(std::filesystem::is_symlink(alias));
+        assert(std::filesystem::remove(alias));
+    }
+#if defined(__linux__)
+    else { assert(false && "Linux must exercise ghost symlink refusal"); }
+    const auto fifo = run_path.parent_path() / "fifo.urghost";
+    assert(::mkfifo(fifo.c_str(), 0600) == 0);
+    assert(!load_completed_run_ghost_trace_file(fifo.string(), &record).loaded());
+    assert(!save_completed_run_ghost_trace_file(fifo.string(), trace, &detail));
+    assert(std::filesystem::remove(fifo));
+#endif
 
     // No successful or failed save may leak staging directories. An
     // interrupted writer leaves only an ignored hidden path, never a

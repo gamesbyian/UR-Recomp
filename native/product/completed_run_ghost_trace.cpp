@@ -391,8 +391,10 @@ bool save_completed_run_ghost_trace_file(
     // Never replace a device, directory, or other special destination.
     // Tests historically exercised /dev/full; the atomic writer must refuse
     // that path instead of renaming over a device on privileged machines.
-    if (fs::exists(final_path, ec) &&
-        !fs::is_regular_file(final_path, ec)) {
+    const auto initial_status = fs::symlink_status(final_path, ec);
+    if (ec == std::errc::no_such_file_or_directory) ec.clear();
+    if (!ec && initial_status.type() != fs::file_type::not_found &&
+        !fs::is_regular_file(initial_status)) {
         set_detail(detail, "ghost trace destination is not a regular file");
         return false;
     }
@@ -412,13 +414,15 @@ bool save_completed_run_ghost_trace_file(
         return false;
     }
     ec.clear();
-    const bool exists_after_lock = fs::exists(final_path, ec);
+    const auto locked_status = fs::symlink_status(final_path, ec);
+    if (ec == std::errc::no_such_file_or_directory) ec.clear();
+    const bool exists_after_lock = locked_status.type() != fs::file_type::not_found;
     if (ec) {
         set_detail(detail, "cannot recheck ghost trace destination");
         return false;
     }
     if (exists_after_lock) {
-        if (!fs::is_regular_file(final_path, ec) || ec) {
+        if (!fs::is_regular_file(locked_status)) {
             set_detail(detail, "ghost trace destination is not a regular file");
             return false;
         }
@@ -517,7 +521,15 @@ bool save_completed_run_ghost_trace_file(
 CompletedRunGhostTraceLoadResult load_completed_run_ghost_trace_file(
     const std::string& path,
     const CompletedRunRecord* bound_record) {
-    std::ifstream in(std::filesystem::u8path(path), std::ios::binary);
+    // Reject aliases and special entries before an optional load can block.
+    const auto native_path = std::filesystem::u8path(path);
+    std::error_code ec;
+    const auto status = std::filesystem::symlink_status(native_path, ec);
+    if (ec || !std::filesystem::is_regular_file(status)) {
+        return {CompletedRunGhostTraceLoadStatus::IoError, std::nullopt,
+                "ghost trace is not a direct regular file"};
+    }
+    std::ifstream in(native_path, std::ios::binary);
     if (!in) {
         return {
             CompletedRunGhostTraceLoadStatus::IoError,
@@ -569,6 +581,13 @@ CompletedRunGhostTraceLoadResult load_selected_completed_run_ghost_trace(
     // removed or replaced after binding (for example by another process),
     // an old sibling trace must not acquire presentation authority simply
     // because it still matches the stale in-memory checksum.
+    std::error_code ec;
+    const auto selected_path = std::filesystem::u8path(selected->path);
+    if (!std::filesystem::is_regular_file(
+            std::filesystem::symlink_status(selected_path, ec)) || ec) {
+        return {CompletedRunGhostTraceLoadStatus::IoError, std::nullopt,
+                "selected completed-run artifact is not a direct regular file"};
+    }
     const auto fresh = load_completed_run_record_file(selected->path);
     if (!fresh.loaded()) {
         return {

@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 86,
+  "revision": 87,
   "status": "running",
   "updated_utc": "2026-12-10",
   "last_confirmed": {
-    "kind": "j20_archive_adversary_qualified_merged",
+    "kind": "j20_seeded_native_qualified_merged",
     "result": "diagnostic_pass",
-    "source_sha": "3b276e37f2ac1166eaafaa0561024c2094e2f2f6",
-    "source_branch": "qa12/seeded-packaged-j20-archive-adversary-20261210",
-    "run_id": 48497023100,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48497023100",
-    "observed": "PR #3418 e943b368 qualified three workflows, J20 80/81 ran, squash b4cb4f45ddf4; both changed blobs match tested synthetic merge. Independent ZIP CRC and nine log SHA checks; Mike 1 valid/1 unavailable before and after Andrew 0/0, all four archive hashes stable across six processes; five 64-tick freezes. Test-owned truncated run with copied ghost, not full J14 or physical. Independent actual package audit 16380501337: ZIP 9296ff8869f5fb7992f9e0447016bfc1c853707ed5e91baa8809f9d6007998f6; PE 32e684fef7a46249479bb098523e2fd265862e4a8bf4fddbac4e1665e209afb6. AMD64, all 3 immutable member lengths/SHA, manifest revision, exact J20 report match; no ROM/profile members. Synthetic merge not nominated."
+    "source_sha": "1a55e8374797705447a019a808fb71eac8b3d407",
+    "source_branch": "qa12/seeded-packaged-j20-legal-planner-20261210",
+    "run_id": 48505136626,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136626",
+    "observed": "PR #3419 05201feb merged 2265c927; all three workflows green; both changed blobs identical on tested synthetic merge and main. Independently verified ZIP CRC and all 13 log digests, 4 switches, 7 freezes of 64 ticks/paints with stable frame/WRAM, all 4 archive receipt hashes and inactive-profile receipt hashes stable after earned race; invalid join after first switch-back. Package independently rehashed inner ZIP 40a115f63ccfe02150239b2d8576249ecced09a919cc53851b9ed076f6ae2bd3, AMD64 PE e29f93ba670fba324e8b9dc1de3e4746f67c548c0159991cdaff5fb2bc0433c4, 3 immutable members match manifest and binding/J20. No physical or full gate."
   },
   "completed_run_ids": [
     46126245094,
@@ -235,15 +235,18 @@
     48488393713,
     48497022881,
     48497022967,
-    48497023100
+    48497023100,
+    48505136642,
+    48505136663,
+    48505136626
   ],
   "next": {
-    "work_id": "WINDOWS-QA12-J20-SEEDED-LEGAL",
-    "source_sha": "05201feb142bccf254e2d523c0b49311cecea920",
-    "source_branch": "qa12/seeded-packaged-j20-legal-planner-20261210",
-    "action": "Qualify PR #3419 against actual packaged native J20 thirteen-process seeded execution and review the first failed invariant if any.",
-    "first_move": "Find exact #3419 head 05201feb Actions runs and inspect J20 steps 80/81; verify thirteen logs, four profile switches, repeated Mike/Andrew authority, invalid join after first cold switch-back, and all four archive hashes.",
-    "pass_condition": "All 13 actual native actions and planner unit tests pass; no profile or archive authority violation, repeated 64-tick freeze verified, no physical or full-gate credit."
+    "work_id": "WINDOWS-QA12-EXACT-CANDIDATE",
+    "source_sha": "2265c9271e1294469095e9fc8c65e0ec1dc62e7d",
+    "source_branch": "main",
+    "action": "Nominate independently verified current source-equivalent hosted candidate for outstanding release qualification without granting gate credit.",
+    "first_move": "Read release ledger integrity checker and prior nomination conventions, confirm source equivalence and record the current immutable candidate artifact and exact tested synthetic SHA with merged product base explicitly distinguished.",
+    "pass_condition": "Ledger integrity passes, nomination identifies exact retained ROM-free ZIP/PE hashes and source; all gate statuses and physical unknowns remain unchanged."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",
@@ -267,7 +270,7 @@
       "QA-09": "blocked: J01/J19 independently observed uncoached player and physical UI",
       "QA-10": "blocked: J10/J18 2h physical mixed session",
       "QA-11": "pending: actual source-earned Dragster private replay admitted and settled 2254 frames with exact record bytes/career isolation, independently reviewed logs; diverse replay and visible approved ghost presentation still unverified. J14 truncated sibling with copied healthy ghost correctly unavailable on both cold Mike visits; Andrew 0/0.",
-      "QA-12": "pending: J20 nine-process freeze and corrupt run/copied ghost isolation independently verified, #3418 merged; actual seeded legal action variation, broader invalid transitions and nominated exact candidate full review remain."
+      "QA-12": "pending: 13 actual seeded processes and 4 profile switches, invalid join after return, 7 freezes, archive and inactive profile receipt stability independently reviewed and #3419 merged; exact candidate nomination, broader ghost/replay and physical observations remain."
     },
     "verified_subrequirements": [
       {
@@ -352,38 +355,18 @@
         "evidence": [
           "https://github.com/gamesbyian/UR-Recomp/actions/runs/48497023100/artifacts/16380761324"
         ]
+      },
+      {
+        "id": "QA-12",
+        "status": "verified",
+        "scope": "Seed 20261209, 13 native process logs independently SHA checked, four switches, seven stable 64-tick freezes and unchanged inactive profile/archive receipt hashes; package independently rehashed and source-bound. No full J20 or physical credit.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136626/artifacts/16385408860",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136626/artifacts/16384773040",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136626/artifacts/16385484233"
+        ]
       }
     ],
-    "human_minimum": "Once nominated, one uncoached fresh-user physical session using two actual pads with audible audio; additional dissimilar machine and 2h soak are separate mandatory requirements.",
-    "pending_candidate": {
-      "pr": 3419,
-      "head_sha": "05201feb142bccf254e2d523c0b49311cecea920",
-      "branch": "qa12/seeded-packaged-j20-legal-planner-20261210",
-      "runs": [
-        {
-          "id": 48505136642,
-          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136642",
-          "status": "completed",
-          "name": "Repository hygiene",
-          "conclusion": "success"
-        },
-        {
-          "id": 48505136626,
-          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136626",
-          "status": "in_progress",
-          "name": "Baldosa native Windows x64 bridge feasibility",
-          "conclusion": null
-        },
-        {
-          "id": 48505136663,
-          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136663",
-          "status": "in_progress",
-          "name": "Project tooling unit tests",
-          "conclusion": null
-        }
-      ],
-      "status": "pending",
-      "scope": "Actual state-dependent seeded planner with one or two profile round trips; local extracted pure planner tested 1000 seeds and 8 distinct sequences, CI seed 13 actions. Runtime unchanged; native evidence pending."
-    }
+    "human_minimum": "Once nominated, one uncoached fresh-user physical session using two actual pads with audible audio; additional dissimilar machine and 2h soak are separate mandatory requirements."
   }
 }

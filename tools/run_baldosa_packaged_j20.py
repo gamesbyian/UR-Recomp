@@ -24,8 +24,9 @@ from baldosa_windows_native_pause_route import USA_SHA256
 from run_baldosa_keyboard_pad_join_acceptance import (
     QUIET, JOIN, POSITIVE_JOIN, PAD_RACE_RETURN,
     verify_five_destination_pad_post_result, verify_five_destination_pad_journey,
-    verify_owner_disconnect,
+    verify_owner_disconnect, verify_controller_only_two_pad_race, TWO_PAD_RACE,
 )
+from baldosa_native_2p_records_probe import source_paired_records_reopened
 
 
 def digest(data: bytes) -> str:
@@ -108,6 +109,17 @@ def private_replay(log: str, expected: bool) -> None:
         raise ValueError("No completed native private guest frames")
 
 
+def paired_archive_delta(before: dict[str, str], after: dict[str, str]) -> str:
+    added = set(after) - set(before)
+    runs = [k for k in added if k.startswith("multiplayer-runs/") and k.endswith(".urrun")]
+    if len(runs) != 1 or added != {runs[0], runs[0] + ".urmatch"}:
+        raise ValueError("Expected exactly one newly source-earned canonical pair")
+    if any(after.get(k) != v for k, v in before.items()
+           if not k.startswith("saves/profile-mike/")):
+        raise ValueError("Paired race mutated prior archive, selector or inactive authority")
+    return runs[0]
+
+
 def inject_invalid_archive(user: Path, earned_run: str) -> dict:
     # A deliberately truncated COPY of the source-earned record, accompanied
     # by a byte-identical ghost from its healthy sibling. The ghost may not
@@ -177,7 +189,10 @@ def plan_actions(seed: int) -> tuple[list[str], list[str]]:
         if visit != visits - 1:
             mike_slots.append(len(plan))
     plan.insert(rng.choice(mike_slots), "invalid-join")
-    plan.append("replay-mike")
+    # Keep private replay on the same root before an actual scored 2P archive.
+    # Cold reopen that pair under both participants; never install a fixture.
+    plan.extend(["replay-mike", "earn-pair", "read-pair-mike",
+                 "switch-andrew", "read-pair-andrew", "switch-mike"])
     modes = [rng.choice(["6", "7"]) for action in plan if action.startswith("switch-")]
     return plan, modes
 
@@ -263,6 +278,20 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                 stage["switch_mode"] = mode
                 log = run_game(exe, rom, user, work, mode, QUIET, "windows", 180)
                 require_switch(log, active, target)
+            elif action == "earn-pair":
+                if active != "mike":
+                    raise ValueError("paired race requires Mike ownership")
+                log = run_game(exe, rom, user, work, "34", TWO_PAD_RACE, "windows", 360)
+                stage["source_pair_result"] = verify_controller_only_two_pad_race(log)
+            elif action in ("read-pair-mike", "read-pair-andrew"):
+                if action.split("-")[-1] != active:
+                    raise ValueError("paired Records targets wrong participant")
+                log = run_game(exe, rom, user, work, "1", POSITIVE_JOIN, "windows", 180)
+                source_paired_records_reopened(log, selected_profile=active)
+                if len(re.findall(r"(?m)^UR_BALDOSA_MODERN_ROOT records_last_2p="
+                                  r".+ source=historical_paired_archive\r?$", log)) != 1:
+                    raise ValueError("Missing unique native historical paired record")
+                stage["paired_records_verified"] = True
             elif action in ("refuse-andrew-replay", "replay-mike"):
                 expected = action == "replay-mike"
                 if active != ("mike" if expected else "andrew"):
@@ -304,6 +333,17 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                     raise ValueError("race mutated unrelated existing authority")
                 if set(immutable(after, active)) - set(immutable(before, active)) != {runs[0], runs[0] + ".urghost"}:
                     raise ValueError("race minted unrelated archives")
+            elif action == "earn-pair":
+                pair = paired_archive_delta(before, after)
+                # Retain only bounded CI-earned pair bytes, not ROM or SRAM.
+                stage["pair_sha256"] = {}
+                for rel, name in ((pair, "source.urrun"),
+                                  (pair + ".urmatch", "source.urrun.urmatch")):
+                    raw = (user / rel).read_bytes()
+                    if not 0 < len(raw) <= 1024 * 1024 or digest(raw) != after[rel]:
+                        raise ValueError("Invalid retained CI pair bytes")
+                    (evidence / name).write_bytes(raw)
+                    stage["pair_sha256"][rel] = after[rel]
             elif i >= 2 and immutable(before, active) != immutable(after, active):
                 raise ValueError("cross-profile, roster, or immutable record/ghost mutation")
             if i >= 2:
@@ -342,6 +382,13 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
             for a in report["actions"]) == 2)
     if not report["private_replay_authority_verified"]:
         raise ValueError("Missing both private replay authority witnesses")
+    pair_actions = [a for a in report["actions"] if a["action"] == "earn-pair"]
+    pair_reads = [a for a in report["actions"] if a.get("paired_records_verified")]
+    if (len(pair_actions) != 1 or
+            [a["active_before"] for a in pair_reads] != ["mike", "andrew"] or
+            any(final.get(k) != v for k, v in pair_actions[0]["pair_sha256"].items())):
+        raise ValueError("Missing two-participant cold paired Records isolation")
+    report["paired_records_authority_verified"] = True
     report["invalid_archive_isolation_verified"] = True
     report["guest_frame_freeze_verified"] = all(
         a.get("records_freeze_verified", False) for a in report["actions"]

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from run_baldosa_packaged_j20 import plan_actions, private_replay
+from run_baldosa_packaged_j20 import plan_actions, private_replay, paired_archive_delta
 
 
 class J20PlanTests(unittest.TestCase):
@@ -15,8 +15,10 @@ class J20PlanTests(unittest.TestCase):
             plan, modes = plan_actions(seed)
             self.assertEqual((plan, modes), plan_actions(seed))
             self.assertEqual(plan[:3], ["create-mike", "create-andrew", "earn-and-return"])
-            self.assertEqual(plan[-2:], ["read-mike-final", "replay-mike"])
-            self.assertIn(len(plan), (11, 15))
+            self.assertEqual(plan[-7:], ["read-mike-final", "replay-mike", "earn-pair",
+                                         "read-pair-mike", "switch-andrew",
+                                         "read-pair-andrew", "switch-mike"])
+            self.assertIn(len(plan), (16, 20))
             self.assertEqual(plan.count("refuse-andrew-replay"), 1)
             self.assertEqual(plan.count("replay-mike"), 1)
             self.assertEqual(plan.count("invalid-join"), 1)
@@ -31,6 +33,10 @@ class J20PlanTests(unittest.TestCase):
                     self.assertIn(target, ("mike", "andrew"))
                     active = target
                     switches += 1
+                elif action.startswith("read-pair-"):
+                    self.assertEqual(action.split("-")[-1], active)
+                elif action == "earn-pair":
+                    self.assertEqual(active, "mike")
                 elif action.startswith("read-"):
                     self.assertEqual(action.split("-")[1], active)
                     observed.add(active)
@@ -90,11 +96,26 @@ class J20PlanTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 private_replay(invalid, True)
 
+    def test_pair_delta_requires_new_pair_and_preserves_old_authority(self):
+        before = {"runs/mike/old.urrun": "a", "saves/profile-andrew/save.srm": "b",
+                  "saves/profile-mike/save.srm": "c", "host-state-v1.txt": "d"}
+        pair = "multiplayer-runs/source.urrun"
+        after = {**before, pair: "e", pair + ".urmatch": "f",
+                 "saves/profile-mike/save.srm": "g"}
+        self.assertEqual(paired_archive_delta(before, after), pair)
+        for invalid in ({k: v for k, v in after.items() if k != pair + ".urmatch"},
+                        {**after, "runs/mike/old.urrun": "changed"},
+                        {**after, "saves/profile-andrew/save.srm": "changed"},
+                        {**after, "host-state-v1.txt": "changed"},
+                        {**after, "multiplayer-runs/extra.urrun": "extra"}):
+            with self.assertRaises(ValueError):
+                paired_archive_delta(before, invalid)
+
     def test_ci_seed_exercises_two_round_trips(self):
         plan, modes = plan_actions(20261209)
-        self.assertEqual(plan.count("switch-andrew"), 2)
-        self.assertEqual(plan.count("switch-mike"), 2)
-        self.assertEqual(len(modes), 4)
+        self.assertEqual(plan.count("switch-andrew"), 3)
+        self.assertEqual(plan.count("switch-mike"), 3)
+        self.assertEqual(len(modes), 6)
         self.assertGreater(plan.index("invalid-join"), plan.index("switch-mike"))
 
 

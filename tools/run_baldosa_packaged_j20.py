@@ -18,7 +18,7 @@ import re
 import zipfile
 
 from assemble_baldosa_windows_candidate import EXE, PREFIX
-from baldosa_native_first_racer_probe import run_game, verify_creation, verify_boot_sram
+from baldosa_native_first_racer_probe import run_game, verify_creation, verify_boot_sram, verify_native_save_codec
 from baldosa_native_second_racer_probe import require_p2_creation
 from baldosa_native_existing_p1_ui_probe import require_switch, profile_bytes
 from baldosa_windows_native_pause_route import USA_SHA256
@@ -65,8 +65,25 @@ def records(log: str, count: int) -> None:
         raise ValueError("read-only route minted a result")
 
 
-def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int) -> None:
-    archive, binding, rom, out = (p.resolve() for p in (archive, binding, rom, out))
+def read_checkpoint(user: Path, profile: str) -> bytes:
+    # The original game's mutable last-selected rider is not the Modern
+    # profile identity. PROJECT-PLAN.md separates these authorities.
+    # The first-racer seed probe's preset assertion is creation-only.
+    path = user / "saves" / ("profile-" + profile) / "save.srm"
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("Missing exact private SRAM")
+    data = path.read_bytes()
+    if len(data) != 8192:
+        raise ValueError("Wrong native SRAM size")
+    return data
+
+
+def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
+        fixture: Path) -> None:
+    archive, binding, rom, out, fixture = (
+        p.resolve() for p in (archive, binding, rom, out, fixture))
+    if not fixture.is_file():
+        raise ValueError("Missing same-source canonical profile codec verifier")
     receipt = json.loads(binding.read_text(encoding="utf-8"))
     if (receipt["source_revision"] != os.environ["GITHUB_SHA"] or
             receipt["zip_sha256"] != digest(archive.read_bytes()) or
@@ -110,13 +127,18 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int) -> None:
         save()
         work = out / f"{i:02d}-{action}"
         try:
-            boot = profile_bytes(user, active) if i else None
+            boot = read_checkpoint(user, active) if i else None
+            if boot is not None:
+                verify_native_save_codec(fixture, user, 180, profile=active)
+                stage["boot_stock_rider_byte"] = boot[0x0748]
             if action == "create-mike":
                 log = run_game(exe, rom, user, work, "4", QUIET, "windows", 180)
                 verify_creation(log)
+                profile_bytes(user, "mike")
             elif action == "create-andrew":
                 log = run_game(exe, rom, user, work, "5", QUIET, "windows", 180)
                 require_p2_creation(log)
+                profile_bytes(user, "andrew")
             elif action == "earn-and-return":
                 os.environ["UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS"] = "1"
                 try:
@@ -140,6 +162,12 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int) -> None:
                 verify_boot_sram(log, boot, profile=active)
             after = snapshot(user)
             stage["after"] = after
+            for profile in ("mike",) if i == 0 else ("mike", "andrew"):
+                raw = read_checkpoint(user, profile)
+                verify_native_save_codec(fixture, user, 180, profile=profile)
+                stage.setdefault("stock_rider_bytes_after", {})[profile] = raw[0x0748]
+            if snapshot(user) != after:
+                raise ValueError("Read-only codec verifier modified canonical authority")
             if action == "earn-and-return":
                 earned = set(after) - set(before)
                 runs = [k for k in earned if k.startswith("runs/mike/") and k.endswith(".urrun")]
@@ -178,11 +206,11 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int) -> None:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    for name in ("zip", "binding", "rom", "out"):
+    for name in ("zip", "binding", "rom", "out", "fixture"):
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--seed", type=int, required=True)
     a = p.parse_args()
-    run(a.zip, a.binding, a.rom, a.out, a.seed)
+    run(a.zip, a.binding, a.rom, a.out, a.seed, a.fixture)
 
 
 if __name__ == "__main__":

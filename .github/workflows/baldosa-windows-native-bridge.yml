@@ -1567,6 +1567,7 @@ jobs:
         run: |
           set -euo pipefail
           python tools/run_baldosa_packaged_j20.py \
+            --fixture "baldosa/build-ur-win/ur-baldosa-modern-profile-fixture.exe" \
             --zip "$RUNNER_TEMP/baldosa-native-romless/UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip" \
             --binding "$RUNNER_TEMP/baldosa-candidate-binding/candidate-binding.json" \
             --rom "reference/roms/retail/Uniracers_USA.sfc" \

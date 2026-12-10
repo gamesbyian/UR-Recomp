@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Bounded J-20 stateful diagnostic: actual packaged PE, one persistent root.
 
-No launcher, physical hardware, guest replay or visible ghost acceptance is
-claimed. Existing native input modes drive the production UI/guest; a seed
+No launcher, physical hardware or visible ghost acceptance is claimed. Existing native input modes drive the production UI/guest; a seed
 selects bounded profile visits, invalid join timing and next-boot switch input. Retain only
 test-owned hashes, action prefix and logs, never ROM or raw SRAM.
 """
@@ -65,6 +64,50 @@ def records(log: str, count: int, unavailable: int = 0) -> None:
         raise ValueError("read-only route minted a result")
 
 
+def private_replay(log: str, expected: bool) -> None:
+    """Require actual guest replay completion or absence of replay authority."""
+    records(log, 1 if expected else 0, 1 if expected else 0)
+    if "UR_BALDOSA_NATIVE_GHOST saved=1" in log:
+        raise ValueError("Private replay published a ghost")
+    if not expected:
+        # The shutdown guard emits a preservation receipt even on refusal.
+        # Its current native formatter uses a literal backslash-n before the
+        # checkpoint line. Normalize only that known receipt boundary.
+        evidence = log.replace("\\nUR_BALDOSA_NATIVE_PROFILE CHECKPOINT ",
+                               "\nUR_BALDOSA_NATIVE_PROFILE CHECKPOINT ")
+        events = re.findall(r"(?m)^UR_BALDOSA_PRIVATE_REPLAY ([^\r\n]*)\r?$", evidence)
+        if (len(events) != 1 or log.count("UR_BALDOSA_PRIVATE_REPLAY ") != 1 or
+                not re.fullmatch(r"career_baseline_preserved=1 discarded_background_delta=[01]",
+                                 events[0]) or "practice_sram_restored=1" in log):
+            raise ValueError("Empty profile lacks isolated preservation or acquired private replay authority")
+        refused = "UR_BALDOSA_MODERN_ROOT replay_refused=no_compatible_record"
+        closed = "UR_BALDOSA_MODERN_ROOT records_closed=1"
+        if log.count(refused) != 1 or log.count(closed) != 1 or log.index(refused) >= log.index(closed):
+            raise ValueError("Missing explicit empty replay refusal followed by Back")
+        if log.index(closed) >= log.index("UR_BALDOSA_PRIVATE_REPLAY career_baseline_preserved=1"):
+            raise ValueError("Career preservation preceded Records dismissal")
+        records_freeze(log, 1, min_pages=0)
+        return
+    markers = (
+        "UR_BALDOSA_PRIVATE_REPLAY armed=1 course=1",
+        "UR_BALDOSA_PRIVATE_REPLAY admitted=1",
+        "UR_BALDOSA_PRIVATE_REPLAY settled=1 exact_record_bytes=1",
+        "practice_sram_restored=1",
+        "UR_BALDOSA_PRIVATE_REPLAY career_baseline_preserved=1",
+    )
+    if any(log.count(marker) != 1 for marker in markers):
+        raise ValueError("Missing unique private replay lifecycle: " +
+                         repr([m for m in markers if log.count(m) != 1]))
+    phases = [log.index(m) for m in markers[:3]]
+    if phases != sorted(phases) or "UR_BALDOSA_PRIVATE_REPLAY cancelled=" in log:
+        raise ValueError("Private replay lifecycle was not cleanly ordered")
+    settled = re.findall(
+        r"(?m)^UR_BALDOSA_PRIVATE_REPLAY settled=1 exact_record_bytes=1 "
+        r"frames=(\d+) publication=disabled\r?$", log)
+    if len(settled) != 1 or int(settled[0]) <= 0:
+        raise ValueError("No completed native private guest frames")
+
+
 def inject_invalid_archive(user: Path, earned_run: str) -> dict:
     # A deliberately truncated COPY of the source-earned record, accompanied
     # by a byte-identical ghost from its healthy sibling. The ghost may not
@@ -91,7 +134,7 @@ def inject_invalid_archive(user: Path, earned_run: str) -> dict:
             "original": {k: before[k] for k in (earned_run, earned_run + ".urghost")}}
 
 
-def records_freeze(log: str, count: int) -> None:
+def records_freeze(log: str, count: int, min_pages: int = 1) -> None:
     opened = re.findall(r"(?m)^UR_BALDOSA_RECORDS_FREEZE opened=1 frame=(\d+)\r?$", log)
     closed = re.findall(
         r"(?m)^UR_BALDOSA_RECORDS_FREEZE closed=1 frame=(\d+) ticks=(\d+) "
@@ -99,7 +142,7 @@ def records_freeze(log: str, count: int) -> None:
     if "UR_BALDOSA_RECORDS_FREEZE fault=" in log or len(opened) != count or len(closed) != count:
         raise ValueError("missing acknowledged Records freeze/close")
     for frame, (end, ticks, paints, pages) in zip(opened, closed):
-        if frame != end or int(ticks) < 32 or int(paints) < 2 or int(pages) < 1:
+        if frame != end or int(ticks) < 32 or int(paints) < 2 or int(pages) < min_pages:
             raise ValueError("Records freeze did not retain guest frame and navigable paint")
 
 
@@ -125,12 +168,16 @@ def plan_actions(seed: int) -> tuple[list[str], list[str]]:
     # seed-selected boundary relative to the profile transitions.
     mike_slots = [3, 4]
     for visit in range(visits):
-        plan.extend(["switch-andrew", "read-andrew", "switch-mike"])
+        plan.extend(["switch-andrew", "read-andrew"])
+        if visit == 0:
+            plan.append("refuse-andrew-replay")
+        plan.append("switch-mike")
         mike_slots.append(len(plan))
         plan.append("read-mike-final" if visit == visits - 1 else "read-mike")
         if visit != visits - 1:
             mike_slots.append(len(plan))
     plan.insert(rng.choice(mike_slots), "invalid-join")
+    plan.append("replay-mike")
     modes = [rng.choice(["6", "7"]) for action in plan if action.startswith("switch-")]
     return plan, modes
 
@@ -164,7 +211,8 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
               "source_sha": receipt["source_revision"], "zip_sha256": receipt["zip_sha256"],
               "exe_sha256": digest(image), "actions": [], "release_gate_credit": 0,
               "physical": False, "guest_frame_freeze_verified": False,
-              "visible_ghost_or_replay_verified": False}
+              "visible_ghost_or_replay_verified": False,
+              "private_replay_authority_verified": False}
     report_path = evidence / "report.json"
     def save():
         report_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n",
@@ -215,6 +263,14 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                 stage["switch_mode"] = mode
                 log = run_game(exe, rom, user, work, mode, QUIET, "windows", 180)
                 require_switch(log, active, target)
+            elif action in ("refuse-andrew-replay", "replay-mike"):
+                expected = action == "replay-mike"
+                if active != ("mike" if expected else "andrew"):
+                    raise ValueError("Replay action targets wrong profile")
+                script = "turbo on\nwait 10000\nquit\n" if expected else POSITIVE_JOIN
+                log = run_game(exe, rom, user, work, "38", script, "windows", 360)
+                private_replay(log, expected)
+                stage["private_replay_authority_verified"] = True
             elif action in ("read-mike", "read-andrew", "read-mike-final"):
                 if action.split("-")[1] != active:
                     raise ValueError("generated Records action targets wrong active profile")
@@ -230,6 +286,8 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                 verify_boot_sram(log, boot, profile=active)
             after = snapshot(user)
             stage["after"] = after
+            if action in ("refuse-andrew-replay", "replay-mike") and before != after:
+                raise ValueError("Private replay changed canonical career or archive bytes")
             for profile in ("mike",) if i == 0 else ("mike", "andrew"):
                 raw = read_checkpoint(user, profile)
                 verify_native_save_codec(fixture, user, 180, profile=profile)
@@ -279,6 +337,11 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
     if any(final.get(k) != v for k, v in
            {**adversary["added"], **adversary["original"]}.items()):
         raise ValueError("archive adversary or healthy sibling mutated")
+    report["private_replay_authority_verified"] = (
+        sum(a.get("private_replay_authority_verified", False)
+            for a in report["actions"]) == 2)
+    if not report["private_replay_authority_verified"]:
+        raise ValueError("Missing both private replay authority witnesses")
     report["invalid_archive_isolation_verified"] = True
     report["guest_frame_freeze_verified"] = all(
         a.get("records_freeze_verified", False) for a in report["actions"]

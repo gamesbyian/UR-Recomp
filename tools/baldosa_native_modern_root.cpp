@@ -1119,8 +1119,15 @@ void navigate(int delta) {
 void adjust(int delta) {
     using namespace ur::product;
     if (g_records_open && !g_records_two_player && delta > 0) {
-        if (replay_selection_course() < 1 ||
-            g_private_replay.phase() != NativeReplayPhase::Idle) return;
+        // Explicit replay intent is read-only even if admission is refused.
+        // Keep the boot career baseline on exit unless real career input
+        // ownership was granted; autonomous title ticks are not career play.
+        g_private_replay_requested = true;
+        if (replay_selection_course() < 1) {
+            std::fprintf(stderr, "UR_BALDOSA_MODERN_ROOT replay_refused=no_compatible_record\n");
+            return;
+        }
+        if (g_private_replay.phase() != NativeReplayPhase::Idle) return;
         // Never arm a save-owning replay while the source is frozen.
         // Close Records, then wait for real completed MAIN observations.
         g_records_replay_pending = true;
@@ -1178,7 +1185,6 @@ void start_pending_records_replay() {
             g_root_notice = "REPLAY SANDBOX UNAVAILABLE";
             return;
         }
-        g_private_replay_requested = true;
         g_private_replay_observer.reset();
         g_records_open = false;
         g_practice_target_track = course - 1;
@@ -2461,10 +2467,19 @@ static void drive_root_smoke(unsigned frame) {
         if (frame == 60 || frame == 62 || frame == 64) key = SDLK_DOWN;
         else if (frame == 66) key = SDLK_RETURN;
         else if (frame >= 68 && g_records_open) {
-            static bool requested = false;
-            if (requested) return;
-            requested = true;
-            key = SDLK_RIGHT;
+            static unsigned requested_at = 0;
+            static bool dismissed = false;
+            if (!requested_at) {
+                requested_at = frame;
+                key = SDLK_RIGHT;
+            } else if (!dismissed && g_records_modal_paused &&
+                       frame - requested_at >= 40u) {
+                // An unavailable replay leaves the modal open by design.
+                // Exercise ordinary Back before the guest-frame quit script.
+                // A valid replay must already have closed the modal itself.
+                dismissed = true;
+                key = SDLK_ESCAPE;
+            }
         }
         if (!key) return;
         SDL_Event event{};

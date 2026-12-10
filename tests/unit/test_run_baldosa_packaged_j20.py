@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from run_baldosa_packaged_j20 import plan_actions
+from run_baldosa_packaged_j20 import plan_actions, private_replay
 
 
 class J20PlanTests(unittest.TestCase):
@@ -15,8 +15,10 @@ class J20PlanTests(unittest.TestCase):
             plan, modes = plan_actions(seed)
             self.assertEqual((plan, modes), plan_actions(seed))
             self.assertEqual(plan[:3], ["create-mike", "create-andrew", "earn-and-return"])
-            self.assertEqual(plan[-1], "read-mike-final")
-            self.assertIn(len(plan), (9, 13))
+            self.assertEqual(plan[-2:], ["read-mike-final", "replay-mike"])
+            self.assertIn(len(plan), (11, 15))
+            self.assertEqual(plan.count("refuse-andrew-replay"), 1)
+            self.assertEqual(plan.count("replay-mike"), 1)
             self.assertEqual(plan.count("invalid-join"), 1)
             self.assertIn(plan.count("read-andrew"), (1, 2))
             active = "mike"
@@ -32,6 +34,10 @@ class J20PlanTests(unittest.TestCase):
                 elif action.startswith("read-"):
                     self.assertEqual(action.split("-")[1], active)
                     observed.add(active)
+                elif action == "refuse-andrew-replay":
+                    self.assertEqual(active, "andrew")
+                elif action == "replay-mike":
+                    self.assertEqual(active, "mike")
                 else:
                     self.assertEqual(action, "invalid-join")
                     self.assertEqual(active, "mike")
@@ -41,6 +47,48 @@ class J20PlanTests(unittest.TestCase):
             self.assertTrue(all(mode in ("6", "7") for mode in modes))
             distinct.add(tuple(plan))
         self.assertGreaterEqual(len(distinct), 6)
+
+    def test_private_replay_requires_real_ordered_settlement(self):
+        empty = "UR_BALDOSA_MODERN_ROOT records_opened=1 profile=selected validated=0 unavailable=0\n"
+        freeze = "UR_BALDOSA_RECORDS_FREEZE opened=1 frame=66\n"
+        refused = "UR_BALDOSA_MODERN_ROOT replay_refused=no_compatible_record\n"
+        back = "UR_BALDOSA_MODERN_ROOT records_closed=1\n"
+        resumed = ("UR_BALDOSA_RECORDS_FREEZE closed=1 frame=66 ticks=42 "
+                   "paints=42 pages=0 wram_equal=1\n")
+        preserved = ("UR_BALDOSA_PRIVATE_REPLAY career_baseline_preserved=1 "
+                     "discarded_background_delta=1")
+        negative = empty + freeze + refused + back + resumed + preserved + "\n"
+        private_replay(negative, False)
+        private_replay(negative.replace(preserved + "\n", preserved + "\\n"
+                       "UR_BALDOSA_NATIVE_PROFILE CHECKPOINT profile=andrew status=unchanged\n"), False)
+        private_replay(negative.replace("discarded_background_delta=1",
+                                        "discarded_background_delta=0"), False)
+        for invalid in (empty, negative.replace(refused, ""), negative.replace(back, ""),
+                        negative.replace(preserved, ""), negative + preserved + "\n",
+                        negative.replace("career_baseline_preserved=1", "career_baseline_preserved=0"),
+                        negative.replace("ticks=42", "ticks=1"),
+                        negative.replace("closed=1 frame=66", "closed=1 frame=67"),
+                        preserved + "\n" + empty + freeze + refused + back + resumed,
+                        negative + "practice_sram_restored=1\n",
+                        negative + "UR_BALDOSA_PRIVATE_REPLAY armed=1 course=1\n",
+                        negative + "UR_BALDOSA_PRIVATE_REPLAY admitted=1\n",
+                        negative + "UR_BALDOSA_PRIVATE_REPLAY settled=1\n",
+                        negative + "UR_BALDOSA_PRIVATE_REPLAY cancelled=shutdown\n"):
+            with self.assertRaises(ValueError):
+                private_replay(invalid, False)
+        opened = "UR_BALDOSA_MODERN_ROOT records_opened=1 profile=selected validated=1 unavailable=1\n"
+        armed = "UR_BALDOSA_PRIVATE_REPLAY armed=1 course=1\n"
+        admitted = "UR_BALDOSA_PRIVATE_REPLAY admitted=1 frame=1029 course=1\n"
+        settled = "UR_BALDOSA_PRIVATE_REPLAY settled=1 exact_record_bytes=1 frames=2254 publication=disabled\n"
+        tail = "practice_sram_restored=1\nUR_BALDOSA_PRIVATE_REPLAY career_baseline_preserved=1\n"
+        private_replay(opened + armed + admitted + settled + tail, True)
+        for invalid in (opened + armed + tail,
+                        opened + admitted + armed + settled + tail,
+                        opened + armed + admitted + settled.replace("2254", "0") + tail,
+                        opened + armed + admitted + settled + tail +
+                        "UR_BALDOSA_NATIVE_GHOST saved=1\n"):
+            with self.assertRaises(ValueError):
+                private_replay(invalid, True)
 
     def test_ci_seed_exercises_two_round_trips(self):
         plan, modes = plan_actions(20261209)

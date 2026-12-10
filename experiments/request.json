@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Do real Zoo controller returns share semantic epoch and byte-level master intervals on current shipping runtime, including result and next Bowl handoff?",
+  "expected": "Source-pinned current main, actual reference V/H and native CPU master, beam anchor, PB, ordered byte returns; retain raw unmasked +5039..5056 and entry/result/handoff. No timing normalization or gate credit. Negative controls reject payload mismatch and missing clocks.",
+  "owner": "fidelity",
+  "attempt": 1
 }

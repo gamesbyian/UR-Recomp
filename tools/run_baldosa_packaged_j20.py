@@ -70,12 +70,22 @@ def private_replay(log: str, expected: bool) -> None:
     if "UR_BALDOSA_NATIVE_GHOST saved=1" in log:
         raise ValueError("Private replay published a ghost")
     if not expected:
-        if "UR_BALDOSA_PRIVATE_REPLAY " in log or "practice_sram_restored=1" in log:
-            raise ValueError("Empty profile acquired private replay authority")
+        # The shutdown guard emits a preservation receipt even on refusal.
+        # Its current native formatter uses a literal backslash-n before the
+        # checkpoint line. Normalize only that known receipt boundary.
+        evidence = log.replace("\\nUR_BALDOSA_NATIVE_PROFILE CHECKPOINT ",
+                               "\nUR_BALDOSA_NATIVE_PROFILE CHECKPOINT ")
+        events = re.findall(r"(?m)^UR_BALDOSA_PRIVATE_REPLAY ([^\r\n]*)\r?$", evidence)
+        if (len(events) != 1 or log.count("UR_BALDOSA_PRIVATE_REPLAY ") != 1 or
+                not re.fullmatch(r"career_baseline_preserved=1 discarded_background_delta=[01]",
+                                 events[0]) or "practice_sram_restored=1" in log):
+            raise ValueError("Empty profile lacks isolated preservation or acquired private replay authority")
         refused = "UR_BALDOSA_MODERN_ROOT replay_refused=no_compatible_record"
         closed = "UR_BALDOSA_MODERN_ROOT records_closed=1"
         if log.count(refused) != 1 or log.count(closed) != 1 or log.index(refused) >= log.index(closed):
             raise ValueError("Missing explicit empty replay refusal followed by Back")
+        if log.index(closed) >= log.index("UR_BALDOSA_PRIVATE_REPLAY career_baseline_preserved=1"):
+            raise ValueError("Career preservation preceded Records dismissal")
         records_freeze(log, 1, min_pages=0)
         return
     markers = (

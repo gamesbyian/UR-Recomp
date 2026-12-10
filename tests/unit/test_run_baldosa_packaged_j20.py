@@ -55,12 +55,25 @@ class J20PlanTests(unittest.TestCase):
         back = "UR_BALDOSA_MODERN_ROOT records_closed=1\n"
         resumed = ("UR_BALDOSA_RECORDS_FREEZE closed=1 frame=66 ticks=42 "
                    "paints=42 pages=0 wram_equal=1\n")
-        negative = empty + freeze + refused + back + resumed
+        preserved = ("UR_BALDOSA_PRIVATE_REPLAY career_baseline_preserved=1 "
+                     "discarded_background_delta=1")
+        negative = empty + freeze + refused + back + resumed + preserved + "\n"
         private_replay(negative, False)
+        private_replay(negative.replace(preserved + "\n", preserved + "\\n"
+                       "UR_BALDOSA_NATIVE_PROFILE CHECKPOINT profile=andrew status=unchanged\n"), False)
+        private_replay(negative.replace("discarded_background_delta=1",
+                                        "discarded_background_delta=0"), False)
         for invalid in (empty, negative.replace(refused, ""), negative.replace(back, ""),
+                        negative.replace(preserved, ""), negative + preserved + "\n",
+                        negative.replace("career_baseline_preserved=1", "career_baseline_preserved=0"),
                         negative.replace("ticks=42", "ticks=1"),
                         negative.replace("closed=1 frame=66", "closed=1 frame=67"),
-                        negative + "UR_BALDOSA_PRIVATE_REPLAY armed=1 course=1\n"):
+                        preserved + "\n" + empty + freeze + refused + back + resumed,
+                        negative + "practice_sram_restored=1\n",
+                        negative + "UR_BALDOSA_PRIVATE_REPLAY armed=1 course=1\n",
+                        negative + "UR_BALDOSA_PRIVATE_REPLAY admitted=1\n",
+                        negative + "UR_BALDOSA_PRIVATE_REPLAY settled=1\n",
+                        negative + "UR_BALDOSA_PRIVATE_REPLAY cancelled=shutdown\n"):
             with self.assertRaises(ValueError):
                 private_replay(invalid, False)
         opened = "UR_BALDOSA_MODERN_ROOT records_opened=1 profile=selected validated=1 unavailable=1\n"

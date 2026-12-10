@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 79,
+  "revision": 80,
   "status": "running",
   "updated_utc": "2026-12-10",
   "last_confirmed": {
@@ -20,7 +20,7 @@
     "source_branch": "fix/windows-records-modal-freeze-20261210",
     "run_id": 48480705336,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48480705336",
-    "observed": "Native Windows job 148927298395 passed; 13/13 pilot journeys and source-earned cold Unicode Records/replay staging passed. Crucial J20 steps 80/81 were skipped due to branch prefix filter; no freeze receipt proof. Fixed both execution and artifact predicates on owning PR #3417, new head f5b9746c13c9dfabc196dc3ae82a3705f5bbaa7c."
+    "observed": "Native Windows job 148927298395 passed; 13/13 pilot journeys and source-earned cold Unicode Records/replay staging passed. Crucial J20 steps 80/81 were skipped due to branch prefix filter; no freeze receipt proof. Fixed both execution and artifact predicates on owning PR #3417, new head f5b9746c13c9dfabc196dc3ae82a3705f5bbaa7c. Independent download of native pause evidence artifact 16371530735: CRC valid, 33 logs, 12 paired freeze receipts with unchanged frame/full WRAM; eleven visits 3 ticks/3 paints/2 pages, one replay visit 2 ticks/2 paints. Private replay armed after modal close, admitted at frame 1029, settled at 2254 with exact record bytes and publication disabled, career baseline preserved. Long J20 holds still pending."
   },
   "completed_run_ids": [
     46126245094,
@@ -251,13 +251,13 @@
       "QA-02": "pending: same-PE extracted CMD and actual postraw typed-publication sharing denial now independently byte-audited on J20 source 4dbe0fd8, plus prior same-PE overlap/crash evidence (different source). Native OS error 5, exit 8 and warning; raw 74 bytes changed, typed/selector/catalog unchanged until recovery, two cold boots byte-stable, all 35 receipt entries verified (22 unique binary members). Candidate not nominated; broader combined-source faults and physical power cut remain open.",
       "QA-03": "pending: J03 2P hosted evidence; J04/J05 second/third leg and 3+ entrant actual tournament not demonstrated; J06 tournament modal unverified",
       "QA-04": "blocked: J01/J10 actual physical Windows fresh user, two pads and dissimilar machine",
-      "QA-05": "pending: native build and pilot passed at 1c70628e, J20 skipped by branch gate; both workflow predicates fixed at f5b9746c, actual freeze evidence pending.",
+      "QA-05": "pending: twelve short native modal freeze receipts independently audited at 1c70628e; actual guest frame/WRAM stable and pages navigate; extended J20 and tournament route remain open.",
       "QA-06": "blocked: J17 physical audio and original-native phase parity",
       "QA-07": "pending: J09/J15 expert original-native event parity",
       "QA-08": "pending: J13/J16 moving graphics/camera source comparison; no rejected art",
       "QA-09": "blocked: J01/J19 independently observed uncoached player and physical UI",
       "QA-10": "blocked: J10/J18 2h physical mixed session",
-      "QA-11": "pending: J13 source-earned bound moving ghost archive independently verified (2252/2254 frames); visible original-source ghost presentation and diverse replay; J14 corrupt artifact boundaries partially repaired",
+      "QA-11": "pending: actual source-earned Dragster private replay admitted and settled 2254 frames with exact record bytes/career isolation, independently reviewed logs; diverse replay and visible approved ghost presentation still unverified.",
       "QA-12": "pending: combined-source J20 must execute on #3417; old successful run skipped it; exact changed workflow head pending."
     },
     "verified_subrequirements": [
@@ -310,6 +310,22 @@
           "https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872324/artifacts/16359674609",
           "https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872324/artifacts/16361850127",
           "https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872324/artifacts/16361670797"
+        ]
+      },
+      {
+        "id": "QA-05",
+        "status": "verified",
+        "scope": "Short native modal freeze only: 12 paired open/close receipts, 11 visits 3 ticks/3 paints/2 page changes, one 2-tick replay visit, no fault receipt. ZIP CRC valid, SHA256 0f07104ec87598f42097cb4860dc09a6c2eb3596c8392b6caf5168653c787112. Exact head 1c70628e; not full J20.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48480705336/artifacts/16371530735"
+        ]
+      },
+      {
+        "id": "QA-11",
+        "status": "verified",
+        "scope": "One real source-earned 1P private replay after modal close: admitted at guest frame 1029; settled 2254 frames exact record bytes, publication disabled, career baseline preserved. Independent log/report review, not diversity or visible ghost.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48480705336/artifacts/16371530735"
         ]
       }
     ],

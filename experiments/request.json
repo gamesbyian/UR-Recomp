@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does sampling AOT APU words as two ordered byte reads at their true individual bus timestamps (as pinned Snes9x MAP_PPU), retaining the production ratio and total bus charge, reduce Zoo +5040 sound-state divergence without shifting entry or progression?",
+  "expected": "Fresh main including #3415; source-pinned original and native control/candidate raw WRAM/SRAM +5039..5056, original actual read/write byte observations, native word/byte/queue timestamps, result and next-course progression, compiled 100000 ordering cases plus negative guards. No course credit or retiming.",
+  "owner": "fidelity",
+  "attempt": 1
 }

@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 85,
+  "revision": 86,
   "status": "running",
   "updated_utc": "2026-12-10",
   "last_confirmed": {
@@ -20,7 +20,7 @@
     "source_branch": "qa12/seeded-packaged-j20-archive-adversary-20261210",
     "run_id": 48497023100,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48497023100",
-    "observed": "PR #3418 e943b368 qualified three workflows, J20 80/81 ran, squash b4cb4f45ddf4; both changed blobs match tested synthetic merge. Independent ZIP CRC and nine log SHA checks; Mike 1 valid/1 unavailable before and after Andrew 0/0, all four archive hashes stable across six processes; five 64-tick freezes. Test-owned truncated run with copied ghost, not full J14 or physical."
+    "observed": "PR #3418 e943b368 qualified three workflows, J20 80/81 ran, squash b4cb4f45ddf4; both changed blobs match tested synthetic merge. Independent ZIP CRC and nine log SHA checks; Mike 1 valid/1 unavailable before and after Andrew 0/0, all four archive hashes stable across six processes; five 64-tick freezes. Test-owned truncated run with copied ghost, not full J14 or physical. Independent actual package audit 16380501337: ZIP 9296ff8869f5fb7992f9e0447016bfc1c853707ed5e91baa8809f9d6007998f6; PE 32e684fef7a46249479bb098523e2fd265862e4a8bf4fddbac4e1665e209afb6. AMD64, all 3 immutable member lengths/SHA, manifest revision, exact J20 report match; no ROM/profile members. Synthetic merge not nominated."
   },
   "completed_run_ids": [
     46126245094,
@@ -363,20 +363,23 @@
         {
           "id": 48505136642,
           "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136642",
-          "status": "in_progress",
-          "name": "Repository hygiene"
-        },
-        {
-          "id": 48505136663,
-          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136663",
-          "status": "in_progress",
-          "name": "Project tooling unit tests"
+          "status": "completed",
+          "name": "Repository hygiene",
+          "conclusion": "success"
         },
         {
           "id": 48505136626,
           "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136626",
           "status": "in_progress",
-          "name": "Baldosa native Windows x64 bridge feasibility"
+          "name": "Baldosa native Windows x64 bridge feasibility",
+          "conclusion": null
+        },
+        {
+          "id": 48505136663,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136663",
+          "status": "in_progress",
+          "name": "Project tooling unit tests",
+          "conclusion": null
         }
       ],
       "status": "pending",

@@ -10,12 +10,12 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 77,
+  "revision": 78,
   "status": "running",
   "updated_utc": "2026-12-10",
   "last_confirmed": {
     "kind": "records_modal_qualification_prebuild_guard_failure_repaired",
-    "result": "failed",
+    "result": "diagnostic_fail",
     "source_sha": "ad71c05f57e303391fe428c8659bafc6826e77aa",
     "source_branch": "fix/windows-records-modal-freeze-20261210",
     "run_id": 48472474259,

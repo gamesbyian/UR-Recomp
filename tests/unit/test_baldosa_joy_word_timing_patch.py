@@ -55,7 +55,7 @@ static uint16 cpu_read16(CpuState *cpu,uint8 bank,uint16 a) { (void)cpu;(void)ba
 MAIN=r'''
 int main(void) {
   unsigned pos=0,neg=0;
-  snes.cart=&snes;
+  g_snes->cart=&snes;
   for(unsigned b=0;b<256;b++) for(unsigned a=0x2140;a<=0x4220;a++) {
     state.master_cycles=100; state.open_bus=0xd7;
     cart_calls=touches=logs=reads=words=0;

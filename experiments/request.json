@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "question": "Does the early native nonzero impulse precede the original actual DAC before resampling, and is it due to dry voice output or echo?",
-  "expected": "Retain actual original post-mute pre-resampler DAC samples and completed-frame maps for 1017..1033; native first nonzero dry/echo and voice metadata plus full raw state and PCM controls. Compile positive and negative boundary fixtures. No clock or waveform parity inferred.",
+  "expected": "Retain actual original post-mute pre-resampler DAC samples and completed-frame maps for 1017..1033; native first nonzero dry/echo and voice metadata plus full raw state and PCM controls. Compile positive and negative boundary fixtures. No clock or waveform parity inferred. Correct pinned SNES namespace linkage.",
   "owner": "fidelity",
-  "attempt": 37
+  "attempt": 38
 }

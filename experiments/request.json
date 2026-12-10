@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "At which same-source Zoo race-entry, scored result, followthrough or Bowl handoff anchor does unmasked original/native PPU state first differ?",
+  "expected": "Retain paired VRAM, CGRAM and OAM raw bytes and existing WRAM/SRAM, registers and route receipts. Compare every byte per anchor and reject missing, truncated or unpaired data. Distinguish PPU memory from actual rendered pixels; no event or release credit.",
+  "owner": "fidelity",
+  "attempt": 40
 }

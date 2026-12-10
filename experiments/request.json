@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Where does original NMI service diverge from native interrupt dispatch during Zoo and next-course handoff?",
+  "expected": "Retain bounded actual original NMI service PC and native dispatch vector/resume/beam clock, strict sequence and truncation checks, raw paired gameplay samples, no phase or acceptance credit from dispatch alone.",
+  "owner": "fidelity",
+  "attempt": 34
 }

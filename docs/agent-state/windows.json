@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 71,
+  "revision": 72,
   "status": "running",
   "updated_utc": "2026-12-10",
   "last_confirmed": {
-    "kind": "independent_source_ghost_archive_audit_and_main_smoke",
-    "result": "diagnostic_pass",
-    "source_sha": "c3cf092f92681862174ffea209ab77c845f0fafe",
-    "source_branch": "main",
-    "run_id": 48440040744,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48440040744",
-    "observed": "Exact main native smoke and HP smoke 48440040786 both completed with real SDL window/default renderer initialization (960x720), no human signoff. Independently downloaded source ghost artifact 16348106568 from already-qualified 48430673385 (#3414, tested source 3fe15b242272cae333fab08d4d56ea1d7af3810b, same tree as main); outer SHA256 71ce5231795f20d3ae64ca70ca025271275c91ae1ccf0b8956ce173b540ed906 and CRCs verified. Actual .urrun SHA256 877d8dafd6b466f3716b19215242b7c3b60d416a678e968e2aee973905150d8c, .urghost SHA256 45c27360c122c6818e39da0e9e3d2602a97074cd15f11939e54e68b0355cf495. Recomputed both source-specific FNV offsets and binding bc69a7b14b96c728; 2252 unique consecutive samples 0..2251 of 2254 frames, 1709 distinct xy positions, two trailing frames not sampled. Recording only, no visible playback, acceptance or original parity. #3416 launched on exact head 506c4a70a3043ac933043da561e5c0edb1950542, hygiene green; Windows job 148819870345 queued, tooling running."
+    "kind": "j20_packaged_earned_result_then_checkpoint_driver_failure",
+    "result": "causal_difference",
+    "source_sha": "4e99715a687436c77bd8ac56c98aa416aa4cdb87",
+    "source_branch": "qa12/seeded-packaged-j20-20261209",
+    "run_id": 48448949502,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48448949502",
+    "observed": "Exact PR head 506c4a70a3043ac933043da561e5c0edb1950542, tested synthetic merge 4e99715a687436c77bd8ac56c98aa416aa4cdb87. Independently downloaded artifact 16357870288 SHA256 d7b7dd0118a87bf7c192f030d049f361533eb7230f335269012e418ecfc9adfd. First three actions verified: Mike created, Andrew created without changing selector, genuine 1P course:01 result 1679 ticks and ghost 2252 samples, return to Modern Records validated=1; inactive Andrew pair unchanged. Fourth action failed before launch because creation-only profile_bytes checks mutable guest SRAM[0x0748] against profile ID. PROJECT-PLAN separates Modern profile identity and stock rider selection; production codec independently checks catalog identity and full typed/raw equality. Changed #3416 to keep creation preset checks and verify full canonical codec and exact boot witness at every stage, record rider byte and ensure verifier does not mutate canonical authority. Actual changed postrace rider value not captured by prior diagnostic; no assumption of source corruption or physical credit. Guest menu changed behind visible root during idle, not modal-freeze acceptance."
   },
   "completed_run_ids": [
     46126245094,
@@ -211,15 +211,16 @@
     48430673369,
     48440040744,
     48440040786,
-    48448949457
+    48448949457,
+    48448949502
   ],
   "next": {
     "work_id": "WINDOWS-QA12-J20-STATEFUL-JOURNEY",
-    "source_sha": "506c4a70a3043ac933043da561e5c0edb1950542",
+    "source_sha": "826b8d3b3efab9d580a8aaddd6bdcaf998cd8d78",
     "source_branch": "qa12/seeded-packaged-j20-20261209",
-    "action": "Qualify PR #3416 seeded J20 stateful packaged PE diagnostic; inspect first failing prefix and repair proven causal failure.",
-    "first_move": "Inspect PR #3416 exact-head Windows bridge run 48448949502 and artifact baldosa-packaged-j20-stateful. Verify actual ordered actions, immutable source-earned run/ghost and inactive profile hashes, exact package binding and first failed prefix. If green, independently review logs and source before integrating; if red, correct first proven failure.",
-    "pass_condition": "Same extracted packaged PE and one persisted root across seed 20261209 ordered legal and invalid transitions with actual earned result, inactive profile hashes, archive invariance and correct cold Records authority. Guest modal frame freeze, visible ghost/replay, full J20 minimization and nomination remain separate requirements."
+    "action": "Qualify PR #3416 corrected stateful J20 driver and inspect next genuine guest behavior.",
+    "first_move": "Inspect exact head 826b8d3b3efab9d580a8aaddd6bdcaf998cd8d78 run 48457872324 and artifact baldosa-packaged-j20-stateful. Require creation presets, raw/typed catalog authority, boot witness, earned record/ghost and inactive hashes. Correct first demonstrated failure; inspect recorded actual rider byte and preserve source semantics.",
+    "pass_condition": "Nine actual same-package processes complete with correct canonical catalog/typed/raw authority, full boot SRAM witnesses, profile-local cold Records counts, immutable inactive profile and archive hashes, invalid join refusal and correct next-boot selector. No release credit from this partial J20 route alone."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",
@@ -243,7 +244,7 @@
       "QA-09": "blocked: J01/J19 independently observed uncoached player and physical UI",
       "QA-10": "blocked: J10/J18 2h physical mixed session",
       "QA-11": "pending: J13 source-earned bound moving ghost archive independently verified (2252/2254 frames); visible original-source ghost presentation and diverse replay; J14 corrupt artifact boundaries partially repaired",
-      "QA-12": "pending: independently verified package/receipt hashes and tree equivalence; PR #3416 seeded J20 cross-profile/Records/invalid transition diagnostic dispatched; modal frame freeze, visible ghost/replay, broader generator/minimization and candidate nomination pending"
+      "QA-12": "pending: independent package byte identity; J20 first three actions verified on synthetic merge 4e99715a (actual earned result and bound ghost, inactive Andrew unchanged, same-session Records reopened); fourth action failed prelaunch on creation-only stock rider assertion. Corrected driver queued; cold cross-profile Records, modal freeze, broader generator/minimization, visible ghost/replay and nomination pending."
     },
     "verified_subrequirements": [
       {
@@ -262,34 +263,42 @@
         "evidence": [
           "https://github.com/gamesbyian/UR-Recomp/actions/runs/48430673385/artifacts/16348106568"
         ]
+      },
+      {
+        "id": "QA-12",
+        "status": "verified",
+        "scope": "J20 partial: three actual packaged PE actions on one root; earned result and same-session Records; not complete journey",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48448949502/artifacts/16357870288"
+        ]
       }
     ],
     "human_minimum": "Once nominated, one uncoached fresh-user physical session using two actual pads with audible audio; additional dissimilar machine and 2h soak are separate mandatory requirements."
   },
   "in_flight": {
     "pr": 3416,
-    "head_sha": "506c4a70a3043ac933043da561e5c0edb1950542",
+    "head_sha": "826b8d3b3efab9d580a8aaddd6bdcaf998cd8d78",
     "branch": "qa12/seeded-packaged-j20-20261209",
     "runs": [
       {
-        "id": 48448949502,
-        "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48448949502",
+        "id": 48457872324,
         "name": "Baldosa native Windows x64 bridge feasibility",
-        "status": "queued"
+        "status": "queued",
+        "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872324"
       },
       {
-        "id": 48448949457,
-        "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48448949457",
-        "name": "Repository hygiene",
-        "status": "completed"
-      },
-      {
-        "id": 48448949422,
-        "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48448949422",
+        "id": 48457872312,
         "name": "Project tooling unit tests",
-        "status": "in_progress"
+        "status": "queued",
+        "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872312"
+      },
+      {
+        "id": 48457872298,
+        "name": "Repository hygiene",
+        "status": "queued",
+        "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872298"
       }
     ],
-    "scope": "9-process seeded single-root J20 diagnostic, not a gate pass"
+    "scope": "J20 corrected profile-vs-stock-rider authority assertion; no gate pass"
   }
 }

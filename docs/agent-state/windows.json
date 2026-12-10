@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 84,
+  "revision": 85,
   "status": "running",
   "updated_utc": "2026-12-10",
   "last_confirmed": {
@@ -239,11 +239,11 @@
   ],
   "next": {
     "work_id": "WINDOWS-QA12-J20-SEEDED-LEGAL",
-    "source_sha": "b4cb4f45ddf4f4b2ed0145329495818a2bb91ae1",
-    "source_branch": "main",
-    "action": "Implement genuinely seed-dependent legal action ordering and verify persistent cross-feature invariants in the existing J20 driver.",
-    "first_move": "Read tools/run_baldosa_packaged_j20.py and QA12/J20 requirements; inspect current fixed plan and derive a bounded seed-dependent state-machine sequence that preserves actual earned result, corrupt archive, invalid join and cross-profile checks.",
-    "pass_condition": "Different seeds generate demonstrably different valid action sequences, each retains mandatory witnesses, and native exact-source run validates actual ordered actions and immutable archives."
+    "source_sha": "05201feb142bccf254e2d523c0b49311cecea920",
+    "source_branch": "qa12/seeded-packaged-j20-legal-planner-20261210",
+    "action": "Qualify PR #3419 against actual packaged native J20 thirteen-process seeded execution and review the first failed invariant if any.",
+    "first_move": "Find exact #3419 head 05201feb Actions runs and inspect J20 steps 80/81; verify thirteen logs, four profile switches, repeated Mike/Andrew authority, invalid join after first cold switch-back, and all four archive hashes.",
+    "pass_condition": "All 13 actual native actions and planner unit tests pass; no profile or archive authority violation, repeated 64-tick freeze verified, no physical or full-gate credit."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",
@@ -354,6 +354,33 @@
         ]
       }
     ],
-    "human_minimum": "Once nominated, one uncoached fresh-user physical session using two actual pads with audible audio; additional dissimilar machine and 2h soak are separate mandatory requirements."
+    "human_minimum": "Once nominated, one uncoached fresh-user physical session using two actual pads with audible audio; additional dissimilar machine and 2h soak are separate mandatory requirements.",
+    "pending_candidate": {
+      "pr": 3419,
+      "head_sha": "05201feb142bccf254e2d523c0b49311cecea920",
+      "branch": "qa12/seeded-packaged-j20-legal-planner-20261210",
+      "runs": [
+        {
+          "id": 48505136642,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136642",
+          "status": "in_progress",
+          "name": "Repository hygiene"
+        },
+        {
+          "id": 48505136663,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136663",
+          "status": "in_progress",
+          "name": "Project tooling unit tests"
+        },
+        {
+          "id": 48505136626,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136626",
+          "status": "in_progress",
+          "name": "Baldosa native Windows x64 bridge feasibility"
+        }
+      ],
+      "status": "pending",
+      "scope": "Actual state-dependent seeded planner with one or two profile round trips; local extracted pure planner tested 1000 seeds and 8 distinct sequences, CI seed 13 actions. Runtime unchanged; native evidence pending."
+    }
   }
 }

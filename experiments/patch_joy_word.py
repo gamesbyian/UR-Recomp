@@ -48,6 +48,7 @@ typedef uint16_t uint16;
 typedef uint32_t uint32;
 typedef struct { uint64_t master_cycles; uint8 open_bus; } CpuState;
 static CpuState state;
+int snes_frame_counter;
 static struct { void *cart; } snes;
 static typeof(snes) *g_snes = &snes;
 static unsigned cart_calls,touches,logs,reads,words;
@@ -76,7 +77,7 @@ int main(void) {
       assert(reads==2 && words==0 && touches==1 && logs==1 && cart_calls==1);
       assert(ticks[0]==100+speed && ticks[1]==100+2*speed);
       assert(buses[0]==0xd7 && buses[1]==(uint8)a);
-      assert(v==((uint8)(a+1)<<8 | (uint8)a) && state.open_bus==(uint8)(a+1));
+      assert(v==((unsigned)(uint8)(a+1)<<8 | (unsigned)(uint8)a) && state.open_bus==(uint8)(a+1));
       pos++;
     } else { assert(words==1 && reads==0 && touches==0 && logs==0 && cart_calls==0 && v==0xcafe);neg++; }
   }

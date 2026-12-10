@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does moving the existing DRAM refresh accumulator settlement to each AOT auto-joy byte boundary explain the 598 original 90-clock versus native 50-clock intervals without disturbing Zoo progression?",
+  "expected": "Canonical USA ROM, shipping main after #3421, identical instrumented binary for control and treatment, actual ordered register returns and refresh phase/watermark before each AOT byte read. Compare raw unmasked bounded and named samples and next Bowl handoff. No guessed phase shift or QA credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

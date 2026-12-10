@@ -5,7 +5,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from run_baldosa_packaged_j20 import plan_actions, private_replay, paired_archive_delta
+from run_baldosa_packaged_j20 import (
+    plan_actions, private_replay, paired_archive_delta, paired_records_freeze,
+)
 
 
 class J20PlanTests(unittest.TestCase):
@@ -15,10 +17,11 @@ class J20PlanTests(unittest.TestCase):
             plan, modes = plan_actions(seed)
             self.assertEqual((plan, modes), plan_actions(seed))
             self.assertEqual(plan[:3], ["create-mike", "create-andrew", "earn-and-return"])
-            self.assertEqual(plan[-7:], ["read-mike-final", "replay-mike", "earn-pair",
+            self.assertEqual(plan[-9:], ["read-mike-final", "replay-mike", "earn-pair",
                                          "read-pair-mike", "switch-andrew",
-                                         "read-pair-andrew", "switch-mike"])
-            self.assertIn(len(plan), (16, 20))
+                                         "read-pair-andrew", "refuse-paired-andrew-replay",
+                                         "switch-mike", "replay-mike-after-pair"])
+            self.assertIn(len(plan), (18, 22))
             self.assertEqual(plan.count("refuse-andrew-replay"), 1)
             self.assertEqual(plan.count("replay-mike"), 1)
             self.assertEqual(plan.count("invalid-join"), 1)
@@ -40,9 +43,9 @@ class J20PlanTests(unittest.TestCase):
                 elif action.startswith("read-"):
                     self.assertEqual(action.split("-")[1], active)
                     observed.add(active)
-                elif action == "refuse-andrew-replay":
+                elif action in ("refuse-andrew-replay", "refuse-paired-andrew-replay"):
                     self.assertEqual(active, "andrew")
-                elif action == "replay-mike":
+                elif action in ("replay-mike", "replay-mike-after-pair"):
                     self.assertEqual(active, "mike")
                 else:
                     self.assertEqual(action, "invalid-join")
@@ -110,6 +113,30 @@ class J20PlanTests(unittest.TestCase):
                         {**after, "multiplayer-runs/extra.urrun": "extra"}):
             with self.assertRaises(ValueError):
                 paired_archive_delta(before, invalid)
+
+    def test_short_paired_freeze_requires_ordered_navigation_and_stable_guest(self):
+        # Native 48616419638, logs 16/18, modal receipt projection.
+        opened = "UR_BALDOSA_RECORDS_FREEZE opened=1 frame=63\n"
+        page = "UR_BALDOSA_MODERN_ROOT records_page=2p\n"
+        first = "UR_BALDOSA_MODERN_ROOT records_page=1p\n"
+        back = "UR_BALDOSA_MODERN_ROOT records_closed=1\n"
+        closed = ("UR_BALDOSA_RECORDS_FREEZE closed=1 frame=63 ticks=3 "
+                  "paints=3 pages=2 wram_equal=1\n")
+        log = first + opened + page + first + back + closed
+        paired_records_freeze(log)
+        for bad in (log.replace(opened, ""), log.replace(closed, ""),
+                    log.replace("closed=1 frame=63", "closed=1 frame=64"),
+                    log.replace("wram_equal=1", "wram_equal=0"),
+                    log.replace("ticks=3", "ticks=2"),
+                    log.replace("paints=3", "paints=2"),
+                    log.replace("pages=2", "pages=1"),
+                    log.replace(page, ""), opened + opened + page + first + back + closed,
+                    closed + opened + page + first + back,
+                    page + opened + first + back + closed,
+                    opened + page + back + first + closed,
+                    log + "UR_BALDOSA_RECORDS_FREEZE fault=changed\n"):
+            with self.assertRaises(ValueError):
+                paired_records_freeze(bad)
 
     def test_ci_seed_exercises_two_round_trips(self):
         plan, modes = plan_actions(20261209)

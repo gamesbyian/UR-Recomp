@@ -146,16 +146,36 @@ def inject_invalid_archive(user: Path, earned_run: str) -> dict:
             "original": {k: before[k] for k in (earned_run, earned_run + ".urghost")}}
 
 
-def records_freeze(log: str, count: int, min_pages: int = 1) -> None:
+def records_freeze(log: str, count: int, min_pages: int = 1, *, min_ticks: int = 32, min_paints: int = 2) -> None:
     opened = re.findall(r"(?m)^UR_BALDOSA_RECORDS_FREEZE opened=1 frame=(\d+)\r?$", log)
     closed = re.findall(
         r"(?m)^UR_BALDOSA_RECORDS_FREEZE closed=1 frame=(\d+) ticks=(\d+) "
         r"paints=(\d+) pages=(\d+) wram_equal=1\r?$", log)
     if "UR_BALDOSA_RECORDS_FREEZE fault=" in log or len(opened) != count or len(closed) != count:
         raise ValueError("missing acknowledged Records freeze/close")
+    events = re.findall(r"(?m)^UR_BALDOSA_RECORDS_FREEZE ([^\r\n]*)\r?$", log)
+    if len(events) != count * 2 or any(
+            not event.startswith("opened=1 " if i % 2 == 0 else "closed=1 ")
+            for i, event in enumerate(events)):
+        raise ValueError("Records freeze receipts not uniquely ordered")
     for frame, (end, ticks, paints, pages) in zip(opened, closed):
-        if frame != end or int(ticks) < 32 or int(paints) < 2 or int(pages) < min_pages:
+        if frame != end or int(ticks) < min_ticks or int(paints) < min_paints or int(pages) < min_pages:
             raise ValueError("Records freeze did not retain guest frame and navigable paint")
+
+
+def paired_records_freeze(log: str) -> None:
+    """Short native 1P -> 2P -> 1P navigation, with the guest frozen."""
+    records_freeze(log, 1, min_pages=2, min_ticks=3, min_paints=3)
+    markers = ("UR_BALDOSA_RECORDS_FREEZE opened=1 ",
+               "UR_BALDOSA_MODERN_ROOT records_page=2p",
+               "UR_BALDOSA_MODERN_ROOT records_closed=1",
+               "UR_BALDOSA_RECORDS_FREEZE closed=1 ")
+    if any(log.count(m) != 1 for m in markers):
+        raise ValueError("Missing unique paired modal navigation")
+    start, page, back, end = (log.index(m) for m in markers)
+    if not start < page < back < end or log[page:back].count(
+            "UR_BALDOSA_MODERN_ROOT records_page=1p") != 1:
+        raise ValueError("Paired page navigation outside frozen guest interval")
 
 
 def read_checkpoint(user: Path, profile: str) -> bytes:
@@ -192,7 +212,8 @@ def plan_actions(seed: int) -> tuple[list[str], list[str]]:
     # Keep private replay on the same root before an actual scored 2P archive.
     # Cold reopen that pair under both participants; never install a fixture.
     plan.extend(["replay-mike", "earn-pair", "read-pair-mike",
-                 "switch-andrew", "read-pair-andrew", "switch-mike"])
+                 "switch-andrew", "read-pair-andrew", "refuse-paired-andrew-replay",
+                 "switch-mike", "replay-mike-after-pair"])
     modes = [rng.choice(["6", "7"]) for action in plan if action.startswith("switch-")]
     return plan, modes
 
@@ -291,9 +312,14 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                 if len(re.findall(r"(?m)^UR_BALDOSA_MODERN_ROOT records_last_2p="
                                   r".+ source=historical_paired_archive\r?$", log)) != 1:
                     raise ValueError("Missing unique native historical paired record")
+                records(log, 0 if active == "andrew" else 1,
+                        0 if active == "andrew" else 1)
+                paired_records_freeze(log)
+                stage["records_freeze_verified"] = True
                 stage["paired_records_verified"] = True
-            elif action in ("refuse-andrew-replay", "replay-mike"):
-                expected = action == "replay-mike"
+            elif action in ("refuse-andrew-replay", "replay-mike",
+                            "refuse-paired-andrew-replay", "replay-mike-after-pair"):
+                expected = action in ("replay-mike", "replay-mike-after-pair")
                 if active != ("mike" if expected else "andrew"):
                     raise ValueError("Replay action targets wrong profile")
                 script = "turbo on\nwait 10000\nquit\n" if expected else POSITIVE_JOIN
@@ -315,7 +341,7 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                 verify_boot_sram(log, boot, profile=active)
             after = snapshot(user)
             stage["after"] = after
-            if action in ("refuse-andrew-replay", "replay-mike") and before != after:
+            if stage.get("private_replay_authority_verified") and before != after:
                 raise ValueError("Private replay changed canonical career or archive bytes")
             for profile in ("mike",) if i == 0 else ("mike", "andrew"):
                 raw = read_checkpoint(user, profile)
@@ -379,7 +405,7 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
         raise ValueError("archive adversary or healthy sibling mutated")
     report["private_replay_authority_verified"] = (
         sum(a.get("private_replay_authority_verified", False)
-            for a in report["actions"]) == 2)
+            for a in report["actions"]) == 4)
     if not report["private_replay_authority_verified"]:
         raise ValueError("Missing both private replay authority witnesses")
     pair_actions = [a for a in report["actions"] if a["action"] == "earn-pair"]
@@ -393,6 +419,8 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
     report["guest_frame_freeze_verified"] = all(
         a.get("records_freeze_verified", False) for a in report["actions"]
         if a["action"] == "earn-and-return" or a["action"].startswith("read-"))
+    if not report["guest_frame_freeze_verified"]:
+        raise ValueError("Missing verified Records freeze witness")
     save()
     print("J20 bounded stateful packaged PE diagnostic passed; no release credit")
 

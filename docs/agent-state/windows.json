@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 75,
+  "revision": 76,
   "status": "running",
   "updated_utc": "2026-12-10",
   "last_confirmed": {
@@ -219,11 +219,11 @@
   ],
   "next": {
     "work_id": "WINDOWS-QA05-J20-MODAL-FREEZE",
-    "source_sha": "257dd426e3f546edb4b6eeed877fd236906b5a6a",
-    "source_branch": "main",
-    "action": "Repair proven guest frame advancement behind Modern modal; preserve nonmodal attract and real pause ownership.",
-    "first_move": "Implement independent root-modal freeze (Records first) through existing host pause acknowledgement, retaining host focus and painting root on frozen raster. Separate modal test input clock from guest callbacks (native root mode 29/32), preserve source MAIN readiness for replay by deferring stock handoff until modal exits. Qualify one actual Records frozen-WRAM/navigation/close witness and existing J20 on combined #3415/#3416 main.",
-    "pass_condition": "Records modal visibly opens, guest frame and WRAM stable over host ticks, modal remains navigable, close resumes original guest without leaking input; exact Windows candidate nine-process J20 still passes, no physical or full gate credit."
+    "source_sha": "ad71c05f57e303391fe428c8659bafc6826e77aa",
+    "source_branch": "fix/windows-records-modal-freeze-20261210",
+    "action": "Qualify #3417 root-owned Records freeze and combined main J20; repair first real failure.",
+    "first_move": "Inspect exact head ad71c05f57e303391fe428c8659bafc6826e77aa PR #3417 via /actions/runs?per_page=100; 48472474385 Modern visual QA native SDL baseline completed; 48472474270 Baldosa Modern native execution seam in_progress; 48472474259 Baldosa native Windows x64 bridge feasibility in_progress; 48472474216 Repository hygiene completed; 48472474206 Project tooling unit tests in_progress. Inspect native job and J20 evidence logs; require actual host pause, stable full guest WRAM, navigable painted 1P/2P Records, close then genuine guest resume. Review deferred replay selection and frozen-render geometry. Repair first causal failure before qualified merge.",
+    "pass_condition": "Exact-head CI passes; all nine J20 processes, including 5 Records visits, produce verified frozen frame/WRAM, multiple paints and page navigation; genuine source race and exit remain intact; no physical or full release credit."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",
@@ -240,14 +240,14 @@
       "QA-02": "pending: same-PE extracted CMD and actual postraw typed-publication sharing denial now independently byte-audited on J20 source 4dbe0fd8, plus prior same-PE overlap/crash evidence (different source). Native OS error 5, exit 8 and warning; raw 74 bytes changed, typed/selector/catalog unchanged until recovery, two cold boots byte-stable, all 35 receipt entries verified (22 unique binary members). Candidate not nominated; broader combined-source faults and physical power cut remain open.",
       "QA-03": "pending: J03 2P hosted evidence; J04/J05 second/third leg and 3+ entrant actual tournament not demonstrated; J06 tournament modal unverified",
       "QA-04": "blocked: J01/J10 actual physical Windows fresh user, two pads and dissimilar machine",
-      "QA-05": "pending: actual J20 02.log confirms Records opened while guest continues through frame 7054 to 7097, menu scratch changes, closes before 7098. Source native root after_run_frame schedules test actions on guest frame (mode 29/32 open 232, close 296); frozen compositor currently draws only Modern session pause. Need independent modal ownership and host-tick navigation, including deferred replay source readiness after closing Records; do not reuse race pause focus-clearing authority or freeze original root attract. Physical pad signoff remains unverified.",
+      "QA-05": "pending: #3417 implements independent Records host pause acknowledgement and cached clean source raster, separate smoke clock and deferred replay source admission; J20 freeze verifier added. Runtime qualification pending; no physical signoff.",
       "QA-06": "blocked: J17 physical audio and original-native phase parity",
       "QA-07": "pending: J09/J15 expert original-native event parity",
       "QA-08": "pending: J13/J16 moving graphics/camera source comparison; no rejected art",
       "QA-09": "blocked: J01/J19 independently observed uncoached player and physical UI",
       "QA-10": "blocked: J10/J18 2h physical mixed session",
       "QA-11": "pending: J13 source-earned bound moving ghost archive independently verified (2252/2254 frames); visible original-source ghost presentation and diverse replay; J14 corrupt artifact boundaries partially repaired",
-      "QA-12": "pending: nine-process bounded stateful packaged PE journey passed and artifact independently verified; source 4dbe0fd8, #3416 merged after independent #3415. Actual cold cross-profile Records, invalid join, selector authority and immutable archive verified. Source checkout verified; combined candidate requalification outstanding; full J20 generator/minimization, modal freeze, replay/ghost and nomination pending."
+      "QA-12": "pending: #3417 exact-source combined-main nine-process J20 and Records freeze qualification dispatched; prior #3416 nine-process evidence on 4dbe0fd8 remains partial. Full generator/minimization, replay/ghost, independent nomination pending."
     },
     "verified_subrequirements": [
       {
@@ -302,6 +302,40 @@
         ]
       }
     ],
-    "human_minimum": "Once nominated, one uncoached fresh-user physical session using two actual pads with audible audio; additional dissimilar machine and 2h soak are separate mandatory requirements."
+    "human_minimum": "Once nominated, one uncoached fresh-user physical session using two actual pads with audible audio; additional dissimilar machine and 2h soak are separate mandatory requirements.",
+    "pending_candidate": {
+      "pr": 3417,
+      "head_sha": "ad71c05f57e303391fe428c8659bafc6826e77aa",
+      "branch": "fix/windows-records-modal-freeze-20261210",
+      "runs": [
+        {
+          "id": 48472474385,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48472474385",
+          "status": "completed"
+        },
+        {
+          "id": 48472474270,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48472474270",
+          "status": "in_progress"
+        },
+        {
+          "id": 48472474259,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48472474259",
+          "status": "in_progress"
+        },
+        {
+          "id": 48472474216,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48472474216",
+          "status": "completed"
+        },
+        {
+          "id": 48472474206,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48472474206",
+          "status": "in_progress"
+        }
+      ],
+      "status": "pending",
+      "scope": "Records freeze runtime and J20 evidence; not accepted"
+    }
   }
 }

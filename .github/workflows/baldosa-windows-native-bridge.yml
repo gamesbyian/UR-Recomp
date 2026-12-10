@@ -1562,6 +1562,25 @@ jobs:
             --revision "$GITHUB_SHA" \
             --out "$RUNNER_TEMP/baldosa-candidate-binding/candidate-binding.json" | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Exercise J20 stateful profile and immutable Records authority on packaged PE
+        if: ${{ github.event_name == 'pull_request' && startsWith(github.head_ref, 'qa12/seeded-packaged-j20-') }}
+        run: |
+          set -euo pipefail
+          python tools/run_baldosa_packaged_j20.py \
+            --zip "$RUNNER_TEMP/baldosa-native-romless/UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip" \
+            --binding "$RUNNER_TEMP/baldosa-candidate-binding/candidate-binding.json" \
+            --rom "reference/roms/retail/Uniracers_USA.sfc" \
+            --out "$RUNNER_TEMP/baldosa-j20" --seed 20261209
+
+      - name: Retain J20 first failing prefix and state hashes
+        if: ${{ always() && github.event_name == 'pull_request' && startsWith(github.head_ref, 'qa12/seeded-packaged-j20-') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: baldosa-packaged-j20-stateful
+          path: ${{ runner.temp }}/baldosa-j20/evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
       # Source-bound packaged-PE regression on every opt-in candidate export.
       # Retain the exact package BEFORE the expected raw/typed crash; a
       # red test must not hide the executable or its independent binding.

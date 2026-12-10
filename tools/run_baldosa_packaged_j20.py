@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Bounded J-20 stateful diagnostic: actual packaged PE, one persistent root.
+
+No launcher, physical hardware, guest replay or visible ghost acceptance is
+claimed. Existing native input modes drive the production UI/guest; a seed
+selects legal read/invalid join order and next-boot switch input. Retain only
+test-owned hashes, action prefix and logs, never ROM or raw SRAM.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import random
+import re
+import zipfile
+
+from assemble_baldosa_windows_candidate import EXE, PREFIX
+from baldosa_native_first_racer_probe import run_game, verify_creation, verify_boot_sram
+from baldosa_native_second_racer_probe import require_p2_creation
+from baldosa_native_existing_p1_ui_probe import require_switch, profile_bytes
+from baldosa_windows_native_pause_route import USA_SHA256
+from run_baldosa_keyboard_pad_join_acceptance import (
+    QUIET, JOIN, POSITIVE_JOIN, PAD_RACE_RETURN,
+    verify_five_destination_pad_post_result, verify_five_destination_pad_journey,
+    verify_owner_disconnect,
+)
+
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def snapshot(root: Path) -> dict[str, str]:
+    result = {}
+    for rel in ("saves", "runs", "multiplayer-runs"):
+        for p in sorted((root / rel).rglob("*")):
+            if p.is_symlink():
+                raise ValueError("redirected test-owned state")
+            if p.is_file() and (p.suffix in (".srm", ".urrun", ".urghost", ".urmatch")
+                                or p.name == "host-profile.txt"):
+                result[p.relative_to(root).as_posix()] = digest(p.read_bytes())
+    for name in ("profiles-v1.txt", "host-state-v1.txt"):
+        p = root / name
+        if p.is_symlink():
+            raise ValueError("redirected authority")
+        if p.is_file():
+            result[name] = digest(p.read_bytes())
+    return result
+
+
+def immutable(state: dict[str, str], active: str) -> dict[str, str]:
+    return {k: v for k, v in state.items()
+            if k != "host-state-v1.txt" and not k.startswith("saves/profile-" + active + "/")}
+
+
+def records(log: str, count: int) -> None:
+    found = re.findall(r"(?m)^UR_BALDOSA_MODERN_ROOT records_opened=1 "
+                       r"profile=selected validated=(\d+) unavailable=(\d+)\r?$", log)
+    if found != [(str(count), "0")]:
+        raise ValueError("wrong profile-local Records authority: " + repr(found))
+    if "UR_BALDOSA_NATIVE_RESULT observed=1" in log or "UR_BALDOSA_NATIVE_RUN CAPTURED=1" in log:
+        raise ValueError("read-only route minted a result")
+
+
+def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int) -> None:
+    archive, binding, rom, out = (p.resolve() for p in (archive, binding, rom, out))
+    receipt = json.loads(binding.read_text(encoding="utf-8"))
+    if (receipt["source_revision"] != os.environ["GITHUB_SHA"] or
+            receipt["zip_sha256"] != digest(archive.read_bytes()) or
+            digest(rom.read_bytes()) != USA_SHA256):
+        raise ValueError("package/source/ROM binding mismatch")
+    out.mkdir(parents=True, exist_ok=False)
+    evidence = out / "evidence"
+    evidence.mkdir()
+    exe = out / EXE
+    with zipfile.ZipFile(archive) as z:
+        image = z.read(PREFIX + EXE)
+    if digest(image) != receipt["journey_and_packaged_executable_sha256"]:
+        raise ValueError("packaged PE binding mismatch")
+    exe.write_bytes(image)
+    user = out / "Single J20 Player State"
+    user.mkdir()
+    rng = random.Random(seed)
+    middle = ["read-mike", "invalid-join"]
+    rng.shuffle(middle)
+    switch_modes = [rng.choice(["6", "7"]) for _ in range(2)]
+    plan = ["create-mike", "create-andrew", "earn-and-return", *middle,
+            "switch-andrew", "read-andrew", "switch-mike", "read-mike-final"]
+    report = {"journey": "J-20", "scope": "bounded packaged PE diagnostic",
+              "seed": seed, "plan": plan, "switch_modes": switch_modes,
+              "source_sha": receipt["source_revision"], "zip_sha256": receipt["zip_sha256"],
+              "exe_sha256": digest(image), "actions": [], "release_gate_credit": 0,
+              "physical": False, "guest_frame_freeze_verified": False,
+              "visible_ghost_or_replay_verified": False}
+    report_path = evidence / "report.json"
+    def save():
+        report_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n",
+                               encoding="utf-8")
+    save()
+    os.environ["SNESRECOMP_UR_BACKGROUND_PAD_INPUT"] = "1"
+    active = "mike"
+    for i, action in enumerate(plan):
+        before = snapshot(user)
+        stage = {"action": action, "active_before": active, "before": before,
+                 "status": "started"}
+        report["actions"].append(stage)
+        save()
+        work = out / f"{i:02d}-{action}"
+        try:
+            boot = profile_bytes(user, active) if i else None
+            if action == "create-mike":
+                log = run_game(exe, rom, user, work, "4", QUIET, "windows", 180)
+                verify_creation(log)
+            elif action == "create-andrew":
+                log = run_game(exe, rom, user, work, "5", QUIET, "windows", 180)
+                require_p2_creation(log)
+            elif action == "earn-and-return":
+                os.environ["UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS"] = "1"
+                try:
+                    log = run_game(exe, rom, user, work, "32", PAD_RACE_RETURN, "windows", 360)
+                finally:
+                    os.environ.pop("UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS", None)
+                verify_five_destination_pad_post_result(log)
+            elif action == "invalid-join":
+                log = run_game(exe, rom, user, work, "16", JOIN, "windows", 180)
+                verify_owner_disconnect(log)
+            elif action.startswith("switch-"):
+                target = action.split("-", 1)[1]
+                mode = switch_modes[0 if target == "andrew" else 1]
+                log = run_game(exe, rom, user, work, mode, QUIET, "windows", 180)
+                require_switch(log, active, target)
+            else:
+                log = run_game(exe, rom, user, work, "29", POSITIVE_JOIN, "windows", 180)
+                verify_five_destination_pad_journey(log)
+                records(log, 0 if active == "andrew" else 1)
+            if boot is not None:
+                verify_boot_sram(log, boot, profile=active)
+            after = snapshot(user)
+            stage["after"] = after
+            if action == "earn-and-return":
+                earned = set(after) - set(before)
+                runs = [k for k in earned if k.startswith("runs/mike/") and k.endswith(".urrun")]
+                if len(runs) != 1 or runs[0] + ".urghost" not in earned:
+                    raise ValueError("source race lacks exactly one earned run and bound ghost")
+                if immutable(before, active) != {k: v for k, v in immutable(after, active).items()
+                                                   if k not in earned}:
+                    raise ValueError("race mutated unrelated existing authority")
+                if set(immutable(after, active)) - set(immutable(before, active)) != {runs[0], runs[0] + ".urghost"}:
+                    raise ValueError("race minted unrelated archives")
+            elif i >= 2 and immutable(before, active) != immutable(after, active):
+                raise ValueError("cross-profile, roster, or immutable record/ghost mutation")
+            if i >= 2:
+                changed = before["host-state-v1.txt"] != after["host-state-v1.txt"]
+                if changed != action.startswith("switch-"):
+                    raise ValueError("selector changed outside explicit next-boot switch")
+            if action.startswith("switch-"):
+                active = target
+            stage["status"] = "verified"
+        except Exception as exc:
+            stage["status"] = "failed"
+            stage["error"] = str(exc)[:2000]
+            stage["after"] = snapshot(user)
+            # Stop at first failed action: retain the shortest executed prefix,
+            # not a claim of globally delta-minimized reproduction.
+            raise
+        finally:
+            if (work / "log.txt").is_file():
+                raw = (work / "log.txt").read_bytes()
+                stage["log_sha256"] = digest(raw)
+                # Logs only; never copy the player directory or ROM.
+                (evidence / f"{i:02d}.log").write_bytes(raw)
+            save()
+    print("J20 bounded stateful packaged PE diagnostic passed; no release credit")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    for name in ("zip", "binding", "rom", "out"):
+        p.add_argument("--" + name, type=Path, required=True)
+    p.add_argument("--seed", type=int, required=True)
+    a = p.parse_args()
+    run(a.zip, a.binding, a.rom, a.out, a.seed)
+
+
+if __name__ == "__main__":
+    main()

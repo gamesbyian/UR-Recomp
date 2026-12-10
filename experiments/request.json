@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Do original and native guest raster buffers differ at the twenty matched Zoo and Bowl event anchors despite identical PPU memories?",
+  "expected": "Retain exact tagged BGRX buffers and metadata; reject missing, stale, truncated, mismatched dimensions or disabled layers. Compare RGB channels independently of padding; report high-five-bit differences as diagnostic only. No event or release credit.",
+  "owner": "fidelity",
+  "attempt": 41
 }

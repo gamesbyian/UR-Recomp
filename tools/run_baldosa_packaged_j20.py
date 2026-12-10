@@ -56,13 +56,39 @@ def immutable(state: dict[str, str], active: str) -> dict[str, str]:
             if k != "host-state-v1.txt" and not k.startswith("saves/profile-" + active + "/")}
 
 
-def records(log: str, count: int) -> None:
+def records(log: str, count: int, unavailable: int = 0) -> None:
     found = re.findall(r"(?m)^UR_BALDOSA_MODERN_ROOT records_opened=1 "
                        r"profile=selected validated=(\d+) unavailable=(\d+)\r?$", log)
-    if found != [(str(count), "0")]:
+    if found != [(str(count), str(unavailable))]:
         raise ValueError("wrong profile-local Records authority: " + repr(found))
     if "UR_BALDOSA_NATIVE_RESULT observed=1" in log or "UR_BALDOSA_NATIVE_RUN CAPTURED=1" in log:
         raise ValueError("read-only route minted a result")
+
+
+def inject_invalid_archive(user: Path, earned_run: str) -> dict:
+    # A deliberately truncated COPY of the source-earned record, accompanied
+    # by a byte-identical ghost from its healthy sibling. The ghost may not
+    # lend authority to an invalid record. Never change the genuine pair.
+    original = user / earned_run
+    ghost = Path(str(original) + ".urghost")
+    invalid = original.with_name("zz-j20-invalid.urrun")
+    invalid_ghost = Path(str(invalid) + ".urghost")
+    before = snapshot(user)
+    raw = original.read_bytes()
+    if len(raw) < 2:
+        raise ValueError("missing source-earned record payload")
+    with invalid.open("xb") as stream:
+        stream.write(raw[:len(raw) // 2])
+    with invalid_ghost.open("xb") as stream:
+        stream.write(ghost.read_bytes())
+    after = snapshot(user)
+    added = {invalid.relative_to(user).as_posix(),
+             invalid_ghost.relative_to(user).as_posix()}
+    if set(after) - set(before) != added or any(after.get(k) != v for k, v in before.items()):
+        raise ValueError("adversarial fixture altered existing authority")
+    return {"scope": "test-owned truncated run with copied healthy ghost",
+            "source_run": earned_run, "added": {k: after[k] for k in sorted(added)},
+            "original": {k: before[k] for k in (earned_run, earned_run + ".urghost")}}
 
 
 def records_freeze(log: str, count: int) -> None:
@@ -171,7 +197,8 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
             else:
                 log = run_game(exe, rom, user, work, "29", POSITIVE_JOIN, "windows", 180)
                 verify_five_destination_pad_journey(log)
-                records(log, 0 if active == "andrew" else 1)
+                records(log, 0 if active == "andrew" else 1,
+                        0 if active == "andrew" else 1)
                 records_freeze(log, 1)
                 stage["records_freeze_verified"] = True
             if boot is not None:
@@ -217,6 +244,15 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                 # Logs only; never copy the player directory or ROM.
                 (evidence / f"{i:02d}.log").write_bytes(raw)
             save()
+        if action == "earn-and-return":
+            report["archive_adversary"] = inject_invalid_archive(user, runs[0])
+            save()
+    adversary = report["archive_adversary"]
+    final = snapshot(user)
+    if any(final.get(k) != v for k, v in
+           {**adversary["added"], **adversary["original"]}.items()):
+        raise ValueError("archive adversary or healthy sibling mutated")
+    report["invalid_archive_isolation_verified"] = True
     report["guest_frame_freeze_verified"] = all(
         a.get("records_freeze_verified", False) for a in report["actions"]
         if a["action"] == "earn-and-return" or a["action"].startswith("read-"))

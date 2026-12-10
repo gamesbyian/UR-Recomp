@@ -91,6 +91,7 @@ jobs:
           python tools/baldosa_decode_symbol_cycle_patch.py baldosa/src/gen/bank01_part07_v2.c
           python tools/baldosa_beam_execution_state_patch.py --game baldosa
           python tools/baldosa_apu_rollback_clock_patch.py baldosa/snesrecomp/runner/src/common_rtl.c
+          python tools/baldosa_persistent_execution_patch.py --game baldosa
           python tools/baldosa_guest_adapter_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
           python tools/baldosa_product_execution_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
           python tools/baldosa_product_pause_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"

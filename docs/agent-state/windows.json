@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 87,
+  "revision": 88,
   "status": "running",
   "updated_utc": "2026-12-10",
   "last_confirmed": {
@@ -241,12 +241,12 @@
     48505136626
   ],
   "next": {
-    "work_id": "WINDOWS-QA12-EXACT-CANDIDATE",
-    "source_sha": "2265c9271e1294469095e9fc8c65e0ec1dc62e7d",
-    "source_branch": "main",
-    "action": "Nominate independently verified current source-equivalent hosted candidate for outstanding release qualification without granting gate credit.",
-    "first_move": "Read release ledger integrity checker and prior nomination conventions, confirm source equivalence and record the current immutable candidate artifact and exact tested synthetic SHA with merged product base explicitly distinguished.",
-    "pass_condition": "Ledger integrity passes, nomination identifies exact retained ROM-free ZIP/PE hashes and source; all gate statuses and physical unknowns remain unchanged."
+    "work_id": "WINDOWS-QA12-CANDIDATE-NOMINATION",
+    "source_sha": "a3bbdc2bc00c44f72cd83e160f444f4044b292f4",
+    "source_branch": "qa12/nominate-dec10-reviewed-candidate",
+    "action": "Review and qualify candidate nomination PR #3420, then extend J20 with private replay and invalid replay authority on the shared persistent player root.",
+    "first_move": "Inspect exact #3420 head CI and structural ledger checker; confirm current main differs from tested source only in known equivalent squash and nomination documentation before merging. Then use existing native private replay driver within J20.",
+    "pass_condition": "Candidate identity pinned to actual tested SHA/ZIP; no gate promotion; next native J20 replay verifies exact archive and inactive career preservation."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",
@@ -257,7 +257,7 @@
   "requirement_review": {
     "source": "docs/RELEASE-QUALITY-LEDGER.json; docs/QA-PLAYER-JOURNEYS.md",
     "evidence": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48430673385",
-    "candidate_source": "3fe15b242272cae333fab08d4d56ea1d7af3810b",
+    "candidate_source": "1a55e8374797705447a019a808fb71eac8b3d407",
     "gates": {
       "QA-01": "pending: J09/J15 original-native complete events 0/45",
       "QA-02": "pending: same-PE extracted CMD and actual postraw typed-publication sharing denial now independently byte-audited on J20 source 4dbe0fd8, plus prior same-PE overlap/crash evidence (different source). Native OS error 5, exit 8 and warning; raw 74 bytes changed, typed/selector/catalog unchanged until recovery, two cold boots byte-stable, all 35 receipt entries verified (22 unique binary members). Candidate not nominated; broader combined-source faults and physical power cut remain open.",
@@ -367,6 +367,29 @@
         ]
       }
     ],
-    "human_minimum": "Once nominated, one uncoached fresh-user physical session using two actual pads with audible audio; additional dissimilar machine and 2h soak are separate mandatory requirements."
+    "human_minimum": "After nomination, uncoached fresh-user physical session with two real pads and audible audio; QA04 requires three dissimilar candidate-bound L5 witnesses; 2h mixed soak separately required.",
+    "pending_candidate": {
+      "pr": 3420,
+      "head_sha": "a3bbdc2bc00c44f72cd83e160f444f4044b292f4",
+      "branch": "qa12/nominate-dec10-reviewed-candidate",
+      "runs": [
+        {
+          "id": 48516223100,
+          "name": "Repository hygiene",
+          "status": "in_progress",
+          "conclusion": null,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48516223100"
+        },
+        {
+          "id": 48516223044,
+          "name": "Project tooling unit tests",
+          "status": "in_progress",
+          "conclusion": null,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48516223044"
+        }
+      ],
+      "status": "pending",
+      "scope": "Nomination only; exact 1a55e837 synthetic source equivalent to main 2265c927; independent artifact checks complete. Structural qualification pending, no new build requested."
+    }
   }
 }

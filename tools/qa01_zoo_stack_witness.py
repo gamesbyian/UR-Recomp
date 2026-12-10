@@ -37,6 +37,10 @@ def classify(a, b, sp_a, sp_b):
 
 def report(root):
     result = {}
+    refs = {f.name for f in (root/"ref").glob("*.wram.bin")}
+    natives = {f.name for f in (root/"native").glob("*.wram.bin")}
+    if refs != natives:
+        raise ValueError("unpaired WRAM samples")
     for f in sorted((root/"ref").glob("*.wram.bin")):
         tag=f.name.removesuffix(".wram.bin")
         p=root/"native"/f.name

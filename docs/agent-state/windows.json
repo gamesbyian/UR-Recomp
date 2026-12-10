@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 74,
+  "revision": 75,
   "status": "running",
   "updated_utc": "2026-12-10",
   "last_confirmed": {
@@ -20,7 +20,7 @@
     "source_branch": "qa12/seeded-packaged-j20-20261209",
     "run_id": 48457872324,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872324",
-    "observed": "PR #3416 head 826b8d3b3efab9d580a8aaddd6bdcaf998cd8d78 passed all three workflows; report and package binding identify source 4dbe0fd86b921d4b4fd815040eb222a7283868a9. Independently downloaded artifact 16360304427, SHA256 881989f6e8216ce44148103dc1598937a0efcbd0a2d30c262cf408f327a854e6, 10 CRC-clean entries and all nine log SHA256 matched. Nine verified actions across one persistent root; Mike stock rider changes 0 to 5 on scored race, Andrew remains 1; immutable earned run and ghost and inactive profile bytes stable; selector changed only on explicit switches. PE 339a869ef83c7cfbe67656439c5384725a6347aa4902efe850c8017820030359 ZIP c18c63a08c66fdce945c33763b4f6d48955507f7dd24928f3bd1ec1a4818082c. Test-only PR merged 257dd426e3f546edb4b6eeed877fd236906b5a6a after independent #3415 guarded savestate restoration merge e9773b00000e79d3a10e8bfaf062da7412cc49bf; combined source not nominated or tested by this artifact. Log checkout line SHA differs from report source (10b864b9d14a7b7416dd909eb7b054c88faef101 unresolved via compare); do not promote to release evidence. No modal freeze, ghost visibility, replay or physical claim."
+    "observed": "PR #3416 head 826b8d3b3efab9d580a8aaddd6bdcaf998cd8d78 passed all three workflows; report and package binding identify source 4dbe0fd86b921d4b4fd815040eb222a7283868a9. Independently downloaded artifact 16360304427, SHA256 881989f6e8216ce44148103dc1598937a0efcbd0a2d30c262cf408f327a854e6, 10 CRC-clean entries and all nine log SHA256 matched. Nine verified actions across one persistent root; Mike stock rider changes 0 to 5 on scored race, Andrew remains 1; immutable earned run and ghost and inactive profile bytes stable; selector changed only on explicit switches. PE 339a869ef83c7cfbe67656439c5384725a6347aa4902efe850c8017820030359 ZIP c18c63a08c66fdce945c33763b4f6d48955507f7dd24928f3bd1ec1a4818082c. Test-only PR merged 257dd426e3f546edb4b6eeed877fd236906b5a6a after independent #3415 guarded savestate restoration merge e9773b00000e79d3a10e8bfaf062da7412cc49bf; combined source not nominated or tested by this artifact. Full checkout log confirms UR source 4dbe0fd8; 10b864b9 is the separately pinned Baldosa checkout, NOT an owning-source discrepancy. Exact framework pin 075fbe4c8e0d97b0013be541795c39cb644a9709 verified in job. No release nomination. No modal freeze, ghost visibility, replay or physical claim."
   },
   "completed_run_ids": [
     46126245094,
@@ -222,7 +222,7 @@
     "source_sha": "257dd426e3f546edb4b6eeed877fd236906b5a6a",
     "source_branch": "main",
     "action": "Repair proven guest frame advancement behind Modern modal; preserve nonmodal attract and real pause ownership.",
-    "first_move": "Inspect native Modern root modal ownership and framework paused host tick route, isolate a single Records modal freeze with a bounded actual native driver that advances on host ticks while guest is frozen; preserve input release, original attract and normal pause. Batch compatible J20 regressions.",
+    "first_move": "Implement independent root-modal freeze (Records first) through existing host pause acknowledgement, retaining host focus and painting root on frozen raster. Separate modal test input clock from guest callbacks (native root mode 29/32), preserve source MAIN readiness for replay by deferring stock handoff until modal exits. Qualify one actual Records frozen-WRAM/navigation/close witness and existing J20 on combined #3415/#3416 main.",
     "pass_condition": "Records modal visibly opens, guest frame and WRAM stable over host ticks, modal remains navigable, close resumes original guest without leaking input; exact Windows candidate nine-process J20 still passes, no physical or full gate credit."
   },
   "fallback": {
@@ -237,17 +237,17 @@
     "candidate_source": "3fe15b242272cae333fab08d4d56ea1d7af3810b",
     "gates": {
       "QA-01": "pending: J09/J15 original-native complete events 0/45",
-      "QA-02": "pending: independently audited current synthetic-merge 4e99715a same-PE native fault/recovery artifact (235 SHA/length receipt checks, all 315 ZIP CRCs, 19-member nested journal; 28-byte source raw change and two cold boots, real Win32 denial and overlapping games with stale write refusal); exact nominated package/launcher and remaining combined fault/physical requirements still open.",
+      "QA-02": "pending: same-PE extracted CMD and actual postraw typed-publication sharing denial now independently byte-audited on J20 source 4dbe0fd8, plus prior same-PE overlap/crash evidence (different source). Native OS error 5, exit 8 and warning; raw 74 bytes changed, typed/selector/catalog unchanged until recovery, two cold boots byte-stable, all 35 receipt entries verified (22 unique binary members). Candidate not nominated; broader combined-source faults and physical power cut remain open.",
       "QA-03": "pending: J03 2P hosted evidence; J04/J05 second/third leg and 3+ entrant actual tournament not demonstrated; J06 tournament modal unverified",
       "QA-04": "blocked: J01/J10 actual physical Windows fresh user, two pads and dissimilar machine",
-      "QA-05": "pending: J06/J11/J12/J20 modal freeze, integrated ownership, physical pad signoff; J20 actual post-return Records open shows advancing guest frames/menu scratch, input filtering alone does not freeze. Source tools/baldosa_native_product_execution.cpp explicitly separates host focus from pause; tools/baldosa_native_pause_lifecycle.cpp host_tick provides actual paused-loop route. Separate focused modal lifecycle repair needed, preserve original attract behind nonmodal root and move diagnostic SDL event scheduling off frozen guest clock where necessary; no additional controller permutations.",
+      "QA-05": "pending: actual J20 02.log confirms Records opened while guest continues through frame 7054 to 7097, menu scratch changes, closes before 7098. Source native root after_run_frame schedules test actions on guest frame (mode 29/32 open 232, close 296); frozen compositor currently draws only Modern session pause. Need independent modal ownership and host-tick navigation, including deferred replay source readiness after closing Records; do not reuse race pause focus-clearing authority or freeze original root attract. Physical pad signoff remains unverified.",
       "QA-06": "blocked: J17 physical audio and original-native phase parity",
       "QA-07": "pending: J09/J15 expert original-native event parity",
       "QA-08": "pending: J13/J16 moving graphics/camera source comparison; no rejected art",
       "QA-09": "blocked: J01/J19 independently observed uncoached player and physical UI",
       "QA-10": "blocked: J10/J18 2h physical mixed session",
       "QA-11": "pending: J13 source-earned bound moving ghost archive independently verified (2252/2254 frames); visible original-source ghost presentation and diverse replay; J14 corrupt artifact boundaries partially repaired",
-      "QA-12": "pending: nine-process bounded stateful packaged PE journey passed and artifact independently verified; source 4dbe0fd8, #3416 merged after independent #3415. Actual cold cross-profile Records, invalid join, selector authority and immutable archive verified. Source checkout log discrepancy and combined candidate requalification outstanding; full J20 generator/minimization, modal freeze, replay/ghost and nomination pending."
+      "QA-12": "pending: nine-process bounded stateful packaged PE journey passed and artifact independently verified; source 4dbe0fd8, #3416 merged after independent #3415. Actual cold cross-profile Records, invalid join, selector authority and immutable archive verified. Source checkout verified; combined candidate requalification outstanding; full J20 generator/minimization, modal freeze, replay/ghost and nomination pending."
     },
     "verified_subrequirements": [
       {
@@ -289,6 +289,16 @@
         "scope": "Bounded J20 nine-process persistent-root diagnostic; independently rehashed all nine logs and ZIP, verified reported state transitions; not whole J20 or nominated combined-source candidate.",
         "evidence": [
           "https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872324/artifacts/16360304427"
+        ]
+      },
+      {
+        "id": "QA-02",
+        "status": "verified",
+        "scope": "Extracted real CMD launcher live typed-save denial and cold recovery only, on same exact PE as nine-process J20. Independently verified 10+1+29 ZIP entries (CRC and outer SHA), 22 binary hashes/lengths plus 13 prevalidation entries, 74/8192 raw delta, FNV 63568e07 -> 255e468b, native warning and two exact cold FNVs. Typed recovered and all four canonical files stable on second boot; no physical or whole gate.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872324/artifacts/16359674609",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872324/artifacts/16361850127",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872324/artifacts/16361670797"
         ]
       }
     ],

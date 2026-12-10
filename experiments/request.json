@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does splitting only paced AOT auto-joy word reads reproduce observed original byte intervals without changing total clocks, consumed input, or Zoo raw memory/progression?",
+  "expected": "Source-pinned current main; compiled exact patched accessor positive and unchanged-route negative cases, actual controller read intervals, native logger includes frame 6451 to cover original frame 6450; raw +5039..5056 and named handoff. Compare against exact prior witness 48492948951; no APU change or acceptance credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

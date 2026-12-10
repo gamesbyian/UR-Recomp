@@ -102,7 +102,7 @@ class JoyWordTiming(unittest.TestCase):
                 source = Path(d) / "test.c"
                 binary = Path(d) / "test"
                 source.write_text(TEST+body+MAIN)
-                subprocess.run([cc,"-std=gnu11","-Wall","-Wextra","-Werror","-fsanitize=undefined",str(source),"-o",str(binary)],check=True)
+                subprocess.run([cc,"-std=gnu11","-Wall","-Wextra","-Werror","-Wno-unused-function","-fsanitize=undefined",str(source),"-o",str(binary)],check=True)
                 run = subprocess.run([str(binary)],capture_output=True,text=True,cwd=d)
                 if fixed:
                     self.assertEqual(run.returncode,0,run.stderr)

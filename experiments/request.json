@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does extracted production persistent-state repair preserve real Bowl and Dragster behavior and reject PPU, interpreter and clock malformed fields before mutation?",
+  "expected": "Exact PR runtime transform, compile and real native cold/live/rewind/run-ahead, 13 rejection cases including legacy and newly guarded fields, and original/native paired Bowl and Dragster control/candidate raw guest comparisons. No ROM or state export. No course credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

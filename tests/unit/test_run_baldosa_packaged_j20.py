@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """ROM-free state-machine coverage for bounded J20 plan generation."""
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from run_baldosa_packaged_j20 import (
     plan_actions, private_replay, paired_archive_delta, paired_records_freeze,
+    inject_invalid_pair, paired_records_detail, snapshot,
 )
 
 
@@ -137,6 +139,42 @@ class J20PlanTests(unittest.TestCase):
                     log + "UR_BALDOSA_RECORDS_FREEZE fault=changed\n"):
             with self.assertRaises(ValueError):
                 paired_records_freeze(bad)
+
+    def test_invalid_pair_is_only_a_copy_with_truncated_sidecar(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            user = root / "user"
+            archive = user / "multiplayer-runs"
+            archive.mkdir(parents=True)
+            evidence = root / "evidence"
+            evidence.mkdir()
+            pair = "multiplayer-runs/001-source.urrun"
+            (user / pair).write_bytes(b"genuine-run")
+            (user / (pair + ".urmatch")).write_bytes(b"genuine-sidecar")
+            before = snapshot(user)
+            receipt = inject_invalid_pair(user, pair, evidence)
+            self.assertEqual(receipt["original"], before)
+            self.assertEqual((evidence / "invalid.urrun").read_bytes(), b"genuine-run")
+            self.assertEqual((evidence / "invalid.urrun.urmatch").read_bytes(), b"genuine")
+            self.assertEqual(snapshot(user), {**before, **receipt["added"]})
+            with self.assertRaises(FileExistsError):
+                inject_invalid_pair(user, pair, evidence)
+            self.assertEqual(snapshot(user), {**before, **receipt["added"]})
+
+    def test_paired_detail_requires_source_outcome_for_each_participant(self):
+        result = {"winner": 1, "p1_hundredths": 2876, "p2_hundredths": 60000}
+        mike = "UR_BALDOSA_MODERN_ROOT records_last_2p=LAST 01 WIN 00:28.76 source=historical_paired_archive\n"
+        andrew = mike.replace("WIN 00:28.76", "LOSS DNF")
+        paired_records_detail(mike, result, "mike")
+        paired_records_detail(andrew, result, "andrew")
+        for bad in (andrew, mike + mike, mike.replace("28.76", "28.75"),
+                    mike.replace("LAST 01", "LAST 02"), ""):
+            with self.assertRaises(ValueError):
+                paired_records_detail(bad, result, "mike")
+        draw = {"winner": 0, "p1_hundredths": 2798, "p2_hundredths": 2798}
+        tied = mike.replace("WIN 00:28.76", "DRAW 00:27.98")
+        paired_records_detail(tied, draw, "mike")
+        paired_records_detail(tied, draw, "andrew")
 
     def test_ci_seed_exercises_two_round_trips(self):
         plan, modes = plan_actions(20261209)

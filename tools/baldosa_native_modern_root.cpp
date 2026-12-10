@@ -51,6 +51,9 @@ void RtlEnsureSaveDir(void);
 extern unsigned char* g_sram;
 extern int g_sram_size;
 void ur_baldosa_product_set_host_focus(int);
+int snesrecomp_desktop_product_set_paused(int);
+int snesrecomp_desktop_product_is_paused(void);
+unsigned snesrecomp_desktop_product_pause_presentations(void);
 int ur_baldosa_product_queue_stock_menu_input(std::uint16_t mask);
 void ur_baldosa_product_attract_p1_start_event(int pressed);
 void ur_baldosa_product_attract_source_demo_observed(int active);
@@ -258,6 +261,22 @@ std::string g_racer_name = "STOCK RACER - NO PROFILE";
 bool g_visible = false;
 bool g_confirm_quit = false;
 bool g_records_open = false;
+// Root Records owns its own acknowledged guest freeze, not race-session
+// pause: releasing it must retain Modern's host input focus.
+bool g_records_modal_paused = false;
+bool g_records_replay_pending = false;
+unsigned g_records_replay_requested_frame = 0;
+unsigned g_records_script_ticks = 0;
+unsigned g_records_frozen_frame = 0;
+unsigned g_records_frozen_ticks = 0;
+unsigned g_records_frozen_paints = 0;
+unsigned g_records_frozen_pages = 0;
+bool g_records_frozen_page = false;
+std::array<std::uint8_t, 0x20000> g_records_frozen_ram{};
+std::array<std::uint32_t, 342 * 224> g_records_backdrop{};
+std::array<std::uint32_t, 342 * 224> g_records_raster{};
+int g_records_backdrop_width = 0;
+
 bool g_unbound_two_player_warning_open = false;
 bool g_named_profile_stale = false;
 bool g_first_racer_open = false;
@@ -1100,36 +1119,14 @@ void navigate(int delta) {
 void adjust(int delta) {
     using namespace ur::product;
     if (g_records_open && !g_records_two_player && delta > 0) {
-        const int course = replay_selection_course();
-        const char* profile = ur_baldosa_modern_profile_selected_id();
-        if (course < 1 || !profile || !*profile || !named_profile_still_playable() ||
-            !original_stock_attract_source_ready() ||
+        if (replay_selection_course() < 1 ||
             g_private_replay.phase() != NativeReplayPhase::Idle) return;
-        if (!replay_source_main_ready()) {
-            g_records_status = "SOURCE MENU NOT READY - RETRY";
-            return;
-        }
-        const auto target = quick_practice_target_for_track(
-            static_cast<std::uint8_t>(course - 1));
-        if (!target.valid || !g_private_replay.arm_profile_record(
-            modern_user_data_root().u8string(), profile, g_replay_selection_owner,
-            g_replay_selection->path, g_replay_selection->record,
-            native_replay_target(course))) {
-            g_records_status = "REPLAY SELECTION CHANGED";
-            return;
-        }
-        if (!begin_practice_session()) {
-            cancel_private_replay("sandbox_rejected");
-            g_records_status = "REPLAY SANDBOX UNAVAILABLE";
-            return;
-        }
-        g_private_replay_requested = true;
-        g_private_replay_observer.reset();
+        // Never arm a save-owning replay while the source is frozen.
+        // Close Records, then wait for real completed MAIN observations.
+        g_records_replay_pending = true;
+        g_records_replay_requested_frame = g_title_guest_frame;
         g_records_open = false;
-        g_practice_target_track = course - 1;
-        g_practice_input_gap = 0;
-        g_practice_launch = begin_quick_practice_launch(target);
-        std::fprintf(stderr, "UR_BALDOSA_PRIVATE_REPLAY armed=1 course=%d\n", course);
+        g_root_notice = "PREPARING SOURCE REPLAY - B TO CANCEL";
         return;
     }
     if (g_practice_picker.visible && g_stock_target == -1 &&
@@ -1150,6 +1147,48 @@ void adjust(int delta) {
     ur::product::baldosa_options_adjust(g_options, delta);
     log_options("options_adjusted");
 }
+void start_pending_records_replay() {
+    using namespace ur::product;
+    if (!g_records_replay_pending || g_records_modal_paused) return;
+    if (g_title_guest_frame - g_records_replay_requested_frame > 1800u) {
+        g_records_replay_pending = false;
+        g_root_notice = "SOURCE MENU NOT READY - RETRY RECORDS";
+        return;
+    }
+    if (!replay_source_main_ready() || !original_stock_attract_source_ready())
+        return;
+    g_records_replay_pending = false;
+    g_root_notice.clear();
+        const int course = replay_selection_course();
+        const char* profile = ur_baldosa_modern_profile_selected_id();
+        if (course < 1 || !profile || !*profile || !named_profile_still_playable() ||
+            !original_stock_attract_source_ready() ||
+            g_private_replay.phase() != NativeReplayPhase::Idle) return;
+        const auto target = quick_practice_target_for_track(
+            static_cast<std::uint8_t>(course - 1));
+        if (!target.valid || !g_private_replay.arm_profile_record(
+            modern_user_data_root().u8string(), profile, g_replay_selection_owner,
+            g_replay_selection->path, g_replay_selection->record,
+            native_replay_target(course))) {
+            g_root_notice = "REPLAY SELECTION CHANGED - RETRY RECORDS";
+            return;
+        }
+        if (!begin_practice_session()) {
+            cancel_private_replay("sandbox_rejected");
+            g_root_notice = "REPLAY SANDBOX UNAVAILABLE";
+            return;
+        }
+        g_private_replay_requested = true;
+        g_private_replay_observer.reset();
+        g_records_open = false;
+        g_practice_target_track = course - 1;
+        g_practice_input_gap = 0;
+        g_practice_launch = begin_quick_practice_launch(target);
+        std::fprintf(stderr, "UR_BALDOSA_PRIVATE_REPLAY armed=1 course=%d\n", course);
+        return;
+
+}
+
 void back() {
     if (g_options.open) {
         ur::product::baldosa_options_close(g_options);
@@ -1283,6 +1322,10 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
     g_original_attract_main_recovered = false;
     g_original_attract_main_stable = 0;
     g_replay_source_main_stable = 0;
+    g_records_modal_paused = false;
+    g_records_replay_pending = false;
+    g_records_script_ticks = 0;
+    g_records_backdrop_width = 0;
     g_original_attract_p2_release_button = -1;
     g_original_attract_unknown_key_releases.clear();
     g_original_attract_unknown_pad_releases.clear();
@@ -1468,6 +1511,13 @@ extern "C" int ur_baldosa_modern_root_key(int key, int pressed) {
         if (action == 2) confirm_modern_native_title();
         return 1;
     }
+    if (g_records_replay_pending) {
+        if (action == 3) {
+            g_records_replay_pending = false;
+            g_root_notice.clear();
+        }
+        return 1;
+    }
     g_root_notice.clear();
     const bool p1_was_confirmed =
         g_two_seat_join.open() && g_two_seat_join.confirmed(0);
@@ -1639,6 +1689,13 @@ extern "C" int ur_baldosa_modern_root_gamepad(
             confirm_modern_native_title();
         return 1;
     }
+    if (g_records_replay_pending) {
+        if (action == 3) {
+            g_records_replay_pending = false;
+            g_root_notice.clear();
+        }
+        return 1;
+    }
     g_root_notice.clear();
     if (action == 2) choose();
     else if (action == 3) back();
@@ -1758,6 +1815,12 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
     if (!dst || !field || (width != 256 && width != 342) || height != 224 ||
         pitch < static_cast<std::size_t>(width) * 4 ||
         pitch % 4 != 0) return 0;
+    // Preserve the clean source raster, never a previous Records overlay.
+    if (g_visible && !g_records_modal_paused) {
+        std::memcpy(g_records_backdrop.data(), field,
+                    static_cast<std::size_t>(width) * height * 4);
+        g_records_backdrop_width = width;
+    }
     for (int y = 0; y < height; ++y)
         std::memcpy(dst + static_cast<std::size_t>(y) * pitch,
                     field + static_cast<std::size_t>(y) * width * 4,
@@ -2204,8 +2267,14 @@ extern "C" void ur_baldosa_modern_root_stock_observe_guest(void) {
     }
 }
 
+static void drive_root_smoke(unsigned frame);
+
 extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
     g_title_guest_frame = frame;
+    if (g_records_modal_paused) {
+        std::fprintf(stderr, "UR_BALDOSA_RECORDS_FREEZE fault=guest_callback\n");
+    }
+
     // CI-only read-only preflight of the *real* original idle attract.
     // A host-owned title may overlay a still-running guest. Do not
     // assume that 503 nominal frames authorizes a real visible demo:
@@ -2360,6 +2429,13 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
         event.type = SDL_KEYUP;
         if (SDL_PushEvent(&event) != 1) std::abort();
     }
+    start_pending_records_replay();
+    drive_root_smoke(frame + g_records_script_ticks);
+}
+
+// Only the test input schedule uses this clock. All source observations,
+// result timing and playback authority remain on completed guest frames.
+static void drive_root_smoke(unsigned frame) {
     const char* opt = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE");
     // Existing controller smoke 1..19, title/attract 20..28 and 35, native SDL journeys 29..34.
     {
@@ -2384,7 +2460,7 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
         int key = 0;
         if (frame == 60 || frame == 62 || frame == 64) key = SDLK_DOWN;
         else if (frame == 66) key = SDLK_RETURN;
-        else if (frame >= 68 && g_records_open && replay_source_main_ready()) {
+        else if (frame >= 68 && g_records_open) {
             static bool requested = false;
             if (requested) return;
             requested = true;
@@ -3221,6 +3297,7 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
             {224u, SDL_GAMEPAD_BUTTON_EAST},       // Back
             {228u, SDL_GAMEPAD_BUTTON_DPAD_DOWN},  // Records
             {232u, SDL_GAMEPAD_BUTTON_SOUTH},      // Open archive
+            {264u, SDL_GAMEPAD_BUTTON_DPAD_DOWN},  // Navigate frozen archive
             {296u, SDL_GAMEPAD_BUTTON_EAST},       // Back
             {300u, SDL_GAMEPAD_BUTTON_DPAD_DOWN},  // Options
             {304u, SDL_GAMEPAD_BUTTON_SOUTH},      // Open settings
@@ -3462,6 +3539,7 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
                         {920u, SDL_GAMEPAD_BUTTON_DPAD_DOWN},
                         {924u, SDL_GAMEPAD_BUTTON_DPAD_DOWN},
                         {928u, SDL_GAMEPAD_BUTTON_SOUTH},
+                        {960u, SDL_GAMEPAD_BUTTON_DPAD_DOWN}, // Navigate frozen archive
                         {992u, SDL_GAMEPAD_BUTTON_EAST}, // Close earned Records.
                         {1050u, SDL_GAMEPAD_BUTTON_EAST}, // Open Quit prompt.
                         {1070u, SDL_GAMEPAD_BUTTON_SOUTH}, // Confirm Quit.
@@ -3854,6 +3932,80 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
     }
     event.type = SDL_KEYUP;
     if (SDL_PushEvent(&event) != 1) std::abort();
+}
+
+// Host loop after SDL dispatch and before the framework's pause gate.
+// This uses the same offline acknowledgement as race pause without changing
+// host focus or acquiring the race menu's separate session authority.
+extern "C" void ur_baldosa_modern_root_host_tick(void) {
+    const bool wanted = configured() && g_visible && g_records_open;
+    if (g_records_modal_paused) {
+        if (!snesrecomp_desktop_product_is_paused() ||
+            g_title_guest_frame != g_records_frozen_frame ||
+            std::memcmp(g_ram, g_records_frozen_ram.data(), g_records_frozen_ram.size()) != 0) {
+            std::fprintf(stderr, "UR_BALDOSA_RECORDS_FREEZE fault=guest_changed\n");
+            if (snesrecomp_desktop_product_is_paused())
+                snesrecomp_desktop_product_set_paused(0);
+            g_records_modal_paused = false;
+            g_records_open = false;
+            g_root_notice = "RECORDS PAUSE LOST - RETRY";
+            return;
+        }
+        if (!wanted) {
+            if (!snesrecomp_desktop_product_set_paused(0)) {
+                std::fprintf(stderr, "UR_BALDOSA_RECORDS_FREEZE fault=resume_refused\n");
+                return;
+            }
+            g_records_modal_paused = false;
+            std::fprintf(stderr,
+                "UR_BALDOSA_RECORDS_FREEZE closed=1 frame=%u ticks=%u paints=%u pages=%u wram_equal=1\n",
+                g_records_frozen_frame, g_records_frozen_ticks,
+                g_records_frozen_paints, g_records_frozen_pages);
+            return;
+        }
+    } else {
+        if (!wanted || !g_records_backdrop_width ||
+            snesrecomp_desktop_product_is_paused()) return;
+        if (!snesrecomp_desktop_product_set_paused(1)) return;
+        g_records_modal_paused = true;
+        g_records_frozen_frame = g_title_guest_frame;
+        g_records_frozen_ticks = g_records_frozen_paints = g_records_frozen_pages = 0;
+        g_records_frozen_page = g_records_two_player;
+        std::memcpy(g_records_frozen_ram.data(), g_ram, g_records_frozen_ram.size());
+        std::fprintf(stderr, "UR_BALDOSA_RECORDS_FREEZE opened=1 frame=%u\n",
+                     g_records_frozen_frame);
+    }
+    if (g_records_frozen_page != g_records_two_player) {
+        g_records_frozen_page = g_records_two_player;
+        ++g_records_frozen_pages;
+    }
+    ++g_records_frozen_ticks;
+    ++g_records_script_ticks;
+    drive_root_smoke(g_title_guest_frame + g_records_script_ticks);
+}
+
+// Redraw the actual Modern view over a clean cached guest field. The
+// framework's frozen output may already contain the last root overlay,
+// or use a different presentation density; never stack overlays.
+extern "C" int ur_baldosa_modern_root_frozen_draw(
+    std::uint8_t* pixels, std::size_t pitch, int width, int height) {
+    if (!g_records_modal_paused || !g_records_open || !pixels ||
+        width <= 0 || height <= 0 || pitch < static_cast<std::size_t>(width) * 4 ||
+        pitch % 4 != 0 || !g_records_backdrop_width) return 0;
+    const int w = g_records_backdrop_width;
+    if (!ur_baldosa_modern_root_draw_frame(
+            reinterpret_cast<std::uint8_t*>(g_records_raster.data()),
+            static_cast<std::size_t>(w) * 4,
+            reinterpret_cast<const std::uint8_t*>(g_records_backdrop.data()),
+            w, 224, 0.0)) return 0;
+    for (int y = 0; y < height; ++y) {
+        auto* row = reinterpret_cast<std::uint32_t*>(
+            pixels + static_cast<std::size_t>(y) * pitch);
+        const auto* src = g_records_raster.data() + (y * 224 / height) * w;
+        for (int x = 0; x < width; ++x) row[x] = src[x * w / width];
+    }
+    ++g_records_frozen_paints;
+    return 1;
 }
 
 // Read-only handoff witnessed by the root after its exact expected stock

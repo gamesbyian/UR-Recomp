@@ -24,10 +24,15 @@ class QuickPracticeLaunchCppTests(unittest.TestCase):
             encoding="utf-8")
         action = root.split("void adjust(int delta) {", 1)[1].split(
             "if (g_practice_picker.visible", 1)[0]
-        self.assertLess(action.index("if (!replay_source_main_ready())"),
-                        action.index("g_private_replay.arm_profile_record("))
-        self.assertLess(action.index("g_private_replay.arm_profile_record("),
-                        action.index("begin_practice_session()"))
+        self.assertIn("g_records_replay_pending = true;", action)
+        self.assertIn("g_records_open = false;", action)
+        self.assertNotIn("g_private_replay.arm_profile_record(", action)
+        self.assertNotIn("begin_practice_session()", action)
+        pending = root.split("void start_pending_records_replay() {", 1)[1].split("\nvoid back()", 1)[0]
+        arm = pending.index("g_private_replay.arm_profile_record(")
+        self.assertLess(pending.index("if (!g_records_replay_pending || g_records_modal_paused) return;"), arm)
+        self.assertLess(pending.index("if (!replay_source_main_ready() || !original_stock_attract_source_ready())"), arm)
+        self.assertLess(arm, pending.index("begin_practice_session()"))
         guard = root.split("bool replay_source_main_ready() noexcept {", 1)[1].split("}", 1)[0]
         self.assertIn("kQuickPracticeMenuSettleObservations", guard)
         self.assertIn("g_ram[0x009fu] == 0xd7u", guard)

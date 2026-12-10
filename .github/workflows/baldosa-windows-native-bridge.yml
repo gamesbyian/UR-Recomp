@@ -1565,7 +1565,7 @@ jobs:
             --out "$RUNNER_TEMP/baldosa-candidate-binding/candidate-binding.json" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Exercise J20 stateful profile and immutable Records authority on packaged PE
-        if: ${{ github.event_name == 'pull_request' && startsWith(github.head_ref, 'qa12/seeded-packaged-j20-') }}
+        if: ${{ github.event_name == 'pull_request' && (startsWith(github.head_ref, 'qa12/seeded-packaged-j20-') || github.head_ref == 'fix/windows-records-modal-freeze-20261210') }}
         run: |
           set -euo pipefail
           python tools/run_baldosa_packaged_j20.py \
@@ -1576,7 +1576,7 @@ jobs:
             --out "$RUNNER_TEMP/baldosa-j20" --seed 20261209
 
       - name: Retain J20 first failing prefix and state hashes
-        if: ${{ always() && github.event_name == 'pull_request' && startsWith(github.head_ref, 'qa12/seeded-packaged-j20-') }}
+        if: ${{ always() && github.event_name == 'pull_request' && (startsWith(github.head_ref, 'qa12/seeded-packaged-j20-') || github.head_ref == 'fix/windows-records-modal-freeze-20261210') }}
         uses: actions/upload-artifact@v4
         with:
           name: baldosa-packaged-j20-stateful

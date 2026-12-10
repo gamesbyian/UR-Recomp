@@ -140,16 +140,25 @@ class BaldosaHostLifecyclePauseTests(unittest.TestCase):
         tick = body(source, 'extern "C" void ur_baldosa_product_host_tick(void) {', "\n}\n")
         # Production lifecycle observations must refresh before the smoke
         # samples notices, even when no guest frame completes. The only
-        # permitted pre-smoke work is the session-guarded policy call.
+        # permitted pre-smoke work is the root modal tick and the session-guarded policy call.
         prefix = tick.split("    lifecycle_pause_smoke_tick();", 1)[0]
         self.assertEqual(
             [line.strip() for line in prefix.splitlines()[1:]
              if line.strip() and not line.lstrip().startswith("//")],
             [
+                "ur_baldosa_modern_root_host_tick();",
                 "if (g_modern_session && ur_modern_session_is_paused(g_modern_session))",
                 "apply_host_lifecycle_pause();",
             ],
         )
+        self.assertEqual(tick.count("ur_baldosa_modern_root_host_tick();"), 1)
+        root = (ROOT / "tools" / "baldosa_native_modern_root.cpp").read_text(encoding="utf-8")
+        modal = body(root, 'extern "C" void ur_baldosa_modern_root_host_tick(void) {', "\n}\n")
+        self.assertIn("configured() && g_visible && g_records_open", modal)
+        self.assertIn("if (!wanted || !g_records_backdrop_width ||", modal)
+        self.assertLess(modal.index("snesrecomp_desktop_product_set_paused(1)"),
+                        modal.index("g_records_modal_paused = true;"))
+        self.assertIn("std::memcmp(g_ram, g_records_frozen_ram.data()", modal)
         self.assertEqual(tick.count("apply_host_lifecycle_pause();"), 1)
         self.assertEqual(tick.count("lifecycle_pause_smoke_tick();"), 1)
         self.assertLess(tick.index("lifecycle_pause_smoke_tick();"),

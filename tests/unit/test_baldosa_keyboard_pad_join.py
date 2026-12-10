@@ -235,7 +235,9 @@ class KeyboardPadJoinTests(unittest.TestCase):
                     runner.verify_two_virtual_pads(invalid)
 
     def test_two_virtual_pad_mode_uses_host_event_pump(self):
-        source = body('extern "C" void ur_baldosa_modern_root_after_run_frame(')
+        frame = body('extern "C" void ur_baldosa_modern_root_after_run_frame(')
+        self.assertIn("drive_root_smoke(frame + g_records_script_ticks);", frame)
+        source = body("static void drive_root_smoke(unsigned frame) {")
         mode = source[source.index('if (std::strcmp(opt, "19") == 0)'):]
         mode = mode[:mode.index('    // TEST ONLY modes 15/16')]
         for token in ("SDL_AttachVirtualJoystick", "SDL_OpenJoystick",

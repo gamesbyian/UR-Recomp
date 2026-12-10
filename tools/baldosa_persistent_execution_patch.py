@@ -11,8 +11,7 @@ require independent exact-source qualification before integration.
 """
 import argparse
 from pathlib import Path
-from baldosa_beam_execution_state_patch import git_blob, patch as beam_patch
-from baldosa_apu_rollback_clock_patch import transform as apu_transform
+from baldosa_beam_execution_state_patch import git_blob
 
 def read(path):
     return path.read_bytes().replace(b"\r\n",b"\n").decode("utf-8")
@@ -87,7 +86,9 @@ def patch(root):
       memcpy(&clock,(const uint8 *)data+sizeof(n)+sizeof(r),sizeof(clock));
       return clock.start_guest<=clock.next_guest &&
           clock.last_duration==clock.next_guest-clock.start_guest &&
-          clock.next_guest<=UINT64_MAX/2 &&\n      clock.start_master<=UINT64_MAX/RTL_APU_CYCLES_PER_FRAME &&\n      cpu->master_cycles<=UINT64_MAX/RTL_APU_CYCLES_PER_FRAME;
+          clock.next_guest<=UINT64_MAX/2 &&
+          clock.start_master<=UINT64_MAX/RTL_APU_CYCLES_PER_FRAME &&
+          cpu->master_cycles<=UINT64_MAX/RTL_APU_CYCLES_PER_FRAME;
     }
     static RtlRollbackResidue s_loaded_execution;''')
     q=once(read(h),'bool RtlLoadExecutionState(struct SaveLoadInfo *sli);','bool RtlLoadExecutionState(struct SaveLoadInfo *sli);\nbool RtlExecutionStatePreflightNoCx4(const void *data, size_t size);\nvoid RtlSaveTitleClock(struct SaveLoadInfo *sli);\nvoid RtlLoadTitleClock(struct SaveLoadInfo *sli);\nvoid RtlApplyTitleClock(void);')
@@ -142,7 +143,7 @@ def patch(root):
     b=read(bridge)
     bh=read(bridge_h)
     b=once(b,'size_t interp_bridge_rb_state_size(void) { return sizeof(InterpBridgeRbState); }',r'''size_t interp_bridge_rb_state_size(void) { return sizeof(InterpBridgeRbState); }
-    
+
     /* Persistent callers must validate the opaque payload before guest mutation.
      * Internal rollback retains its existing process-local contract. */
     bool interp_bridge_rb_state_preflight(const void *in, size_t size) {

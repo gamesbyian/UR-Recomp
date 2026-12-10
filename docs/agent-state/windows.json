@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 83,
+  "revision": 84,
   "status": "running",
   "updated_utc": "2026-12-10",
   "last_confirmed": {
-    "kind": "records_modal_freeze_j20_qualified_merged",
-    "result": "runtime_fix",
-    "source_sha": "f6b90f74758b1a27f1f66aef6b944aed301f5cd5",
-    "source_branch": "fix/windows-records-modal-freeze-20261210",
-    "run_id": 48488393728,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48488393728",
-    "observed": "PR #3417 head f5b9746c13c9 qualified, squash merged d9a6d9324d0d7c3f1e99232d975d2ec6a4883699; all seven changed blobs match tested merge. Five applicable workflows green, visual baseline skipped. Native job 148952917145 J20 steps 80/81 executed successfully. Independently downloaded 16374951455, CRC and nine log SHA verified, all nine actions verified; five freeze pairs each 64 host ticks/64 paints/1 page, same guest frames 232 or 7033 and WRAM, no fault. Earned race adds only one run+ghost; later immutable archives unchanged. Actual packaged source f6b90f74 PE b907cba2, ZIP e70f73ed. No full release or physical credit."
+    "kind": "j20_archive_adversary_qualified_merged",
+    "result": "diagnostic_pass",
+    "source_sha": "3b276e37f2ac1166eaafaa0561024c2094e2f2f6",
+    "source_branch": "qa12/seeded-packaged-j20-archive-adversary-20261210",
+    "run_id": 48497023100,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48497023100",
+    "observed": "PR #3418 e943b368 qualified three workflows, J20 80/81 ran, squash b4cb4f45ddf4; both changed blobs match tested synthetic merge. Independent ZIP CRC and nine log SHA checks; Mike 1 valid/1 unavailable before and after Andrew 0/0, all four archive hashes stable across six processes; five 64-tick freezes. Test-owned truncated run with copied ghost, not full J14 or physical."
   },
   "completed_run_ids": [
     46126245094,
@@ -232,15 +232,18 @@
     48488393728,
     48488393722,
     48488393716,
-    48488393713
+    48488393713,
+    48497022881,
+    48497022967,
+    48497023100
   ],
   "next": {
-    "work_id": "WINDOWS-QA12-J20-ARCHIVE-ADVERSARY",
-    "source_sha": "e943b368b33629270803f24b7a5ebe6b931de01c",
-    "source_branch": "qa12/seeded-packaged-j20-archive-adversary-20261210",
-    "action": "Qualify #3418 native J20 invalid archive discriminator and repair any first causal failure.",
-    "first_move": "Inspect exact-head e943b368 PR #3418 native Windows qualification, J20 steps 80/81 and downloaded report/logs; verify original pair and adversary hashes, Mike 1 valid/1 unavailable, Andrew 0/0, cold Mike return. The prior head lacked the necessary workflow path trigger.",
-    "pass_condition": "All nine native actions pass, corrupt sibling stays unavailable despite copied healthy ghost, healthy archives and other profile remain intact; no physical or full-gate credit."
+    "work_id": "WINDOWS-QA12-J20-SEEDED-LEGAL",
+    "source_sha": "b4cb4f45ddf4f4b2ed0145329495818a2bb91ae1",
+    "source_branch": "main",
+    "action": "Implement genuinely seed-dependent legal action ordering and verify persistent cross-feature invariants in the existing J20 driver.",
+    "first_move": "Read tools/run_baldosa_packaged_j20.py and QA12/J20 requirements; inspect current fixed plan and derive a bounded seed-dependent state-machine sequence that preserves actual earned result, corrupt archive, invalid join and cross-profile checks.",
+    "pass_condition": "Different seeds generate demonstrably different valid action sequences, each retains mandatory witnesses, and native exact-source run validates actual ordered actions and immutable archives."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",
@@ -263,8 +266,8 @@
       "QA-08": "pending: J13/J16 moving graphics/camera source comparison; no rejected art",
       "QA-09": "blocked: J01/J19 independently observed uncoached player and physical UI",
       "QA-10": "blocked: J10/J18 2h physical mixed session",
-      "QA-11": "pending: actual source-earned Dragster private replay admitted and settled 2254 frames with exact record bytes/career isolation, independently reviewed logs; diverse replay and visible approved ghost presentation still unverified.",
-      "QA-12": "pending: combined #3417 source nine-process J20 and five long modal freeze visits verified; broader invalid archive authority, candidate nomination and independent full review remain."
+      "QA-11": "pending: actual source-earned Dragster private replay admitted and settled 2254 frames with exact record bytes/career isolation, independently reviewed logs; diverse replay and visible approved ghost presentation still unverified. J14 truncated sibling with copied healthy ghost correctly unavailable on both cold Mike visits; Andrew 0/0.",
+      "QA-12": "pending: J20 nine-process freeze and corrupt run/copied ghost isolation independently verified, #3418 merged; actual seeded legal action variation, broader invalid transitions and nominated exact candidate full review remain."
     },
     "verified_subrequirements": [
       {
@@ -341,35 +344,16 @@
         "evidence": [
           "https://github.com/gamesbyian/UR-Recomp/actions/runs/48488393728/artifacts/16374951455"
         ]
+      },
+      {
+        "id": "QA-12",
+        "status": "verified",
+        "scope": "J20/J14 truncated earned run with copied ghost, native Records counts 1/1, 0/0, 1/1 across profiles and cold processes; independently checked nine logs and stable four archive receipt hashes. ZIP SHA256 d3e7042c400e55070d3fd5ad6bb9d9767e7f2e082244170bee32c7c8d4e69a5d. Not raw file rehash or full gate.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48497023100/artifacts/16380761324"
+        ]
       }
     ],
-    "human_minimum": "Once nominated, one uncoached fresh-user physical session using two actual pads with audible audio; additional dissimilar machine and 2h soak are separate mandatory requirements.",
-    "pending_candidate": {
-      "pr": 3418,
-      "head_sha": "e943b368b33629270803f24b7a5ebe6b931de01c",
-      "branch": "qa12/seeded-packaged-j20-archive-adversary-20261210",
-      "runs": [
-        {
-          "id": 48497022881,
-          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48497022881",
-          "status": "queued",
-          "name": "Repository hygiene"
-        },
-        {
-          "id": 48497023100,
-          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48497023100",
-          "status": "queued",
-          "name": "Baldosa native Windows x64 bridge feasibility"
-        },
-        {
-          "id": 48497022967,
-          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48497022967",
-          "status": "pending",
-          "name": "Project tooling unit tests"
-        }
-      ],
-      "status": "pending",
-      "scope": "Changed J20 driver tests truncated earned-run copy with copied ghost against native Records admission; not a product repair or gate acceptance. Fixed missing J20 driver path in native Windows PR trigger; previous head only ran tooling/hygiene."
-    }
+    "human_minimum": "Once nominated, one uncoached fresh-user physical session using two actual pads with audible audio; additional dissimilar machine and 2h soak are separate mandatory requirements."
   }
 }

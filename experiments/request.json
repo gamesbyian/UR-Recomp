@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "At the first distinct Zoo port2/3 write order mismatch, which values does the original and native SPC actually consume, and is the difference observable at the consumer rather than merely CPU write ordering?",
+  "expected": "Genuine USA ROM verification; exact main after #3421 with observational hooks only, actual original SMP MMIO and native apu_cpuRead plus applied writes around 6064–6069, raw bounded/named memory and handoff; no timing correction or QA credit until consumer comparison.",
+  "owner": "fidelity",
+  "attempt": 1
 }

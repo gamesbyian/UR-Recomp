@@ -18,6 +18,7 @@ static unsigned ur_dac_frame, ur_dac_count;
 static unsigned ur_dac_map[17];
 static int16_t ur_dac_pcm[12000][2];
 static bool ur_dac_enabled, ur_dac_failed;
+namespace SNES {
 void ur_dac_tap(int l, int r) {
     if (!ur_dac_enabled || ur_dac_frame < 1017 || ur_dac_frame >= 1033 || ur_dac_failed)
         return;
@@ -25,6 +26,7 @@ void ur_dac_tap(int l, int r) {
     ur_dac_pcm[ur_dac_count][0]=(int16_t)l;
     ur_dac_pcm[ur_dac_count][1]=(int16_t)r;
     ++ur_dac_count;
+}
 }
 static void ur_dac_boundary() {
     ++ur_dac_frame;
@@ -114,7 +116,7 @@ def selftest():
         fixture="#include <stdio.h>\n"+DECL+r'''
 int main() {
     for(unsigned f=0;f<1035;f++) {
-        for(unsigned i=0;i<534;i++) ur_dac_tap(f==1018 && i==1 ? -7 : 0,0);
+        for(unsigned i=0;i<534;i++) SNES::ur_dac_tap(f==1018 && i==1 ? -7 : 0,0);
         ur_dac_boundary();
     }
 }

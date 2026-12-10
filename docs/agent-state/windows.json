@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 72,
+  "revision": 73,
   "status": "running",
   "updated_utc": "2026-12-10",
   "last_confirmed": {
@@ -234,10 +234,10 @@
     "candidate_source": "3fe15b242272cae333fab08d4d56ea1d7af3810b",
     "gates": {
       "QA-01": "pending: J09/J15 original-native complete events 0/45",
-      "QA-02": "pending: J02/J07/J08 hosted recovery successful; exact candidate complete simultaneous writer/fault journey independently reviewed remains missing",
+      "QA-02": "pending: independently audited current synthetic-merge 4e99715a same-PE native fault/recovery artifact (235 SHA/length receipt checks, all 315 ZIP CRCs, 19-member nested journal; 28-byte source raw change and two cold boots, real Win32 denial and overlapping games with stale write refusal); exact nominated package/launcher and remaining combined fault/physical requirements still open.",
       "QA-03": "pending: J03 2P hosted evidence; J04/J05 second/third leg and 3+ entrant actual tournament not demonstrated; J06 tournament modal unverified",
       "QA-04": "blocked: J01/J10 actual physical Windows fresh user, two pads and dissimilar machine",
-      "QA-05": "pending: J06/J11/J12/J20 integrated ownership; physical pad signoff blocked; no more permutations without explicit missing requirement",
+      "QA-05": "pending: J06/J11/J12/J20 modal freeze, integrated ownership, physical pad signoff; J20 actual post-return Records open shows advancing guest frames/menu scratch, input filtering alone does not freeze. Source tools/baldosa_native_product_execution.cpp explicitly separates host focus from pause; tools/baldosa_native_pause_lifecycle.cpp host_tick provides actual paused-loop route. Separate focused modal lifecycle repair needed, preserve original attract behind nonmodal root and move diagnostic SDL event scheduling off frozen guest clock where necessary; no additional controller permutations.",
       "QA-06": "blocked: J17 physical audio and original-native phase parity",
       "QA-07": "pending: J09/J15 expert original-native event parity",
       "QA-08": "pending: J13/J16 moving graphics/camera source comparison; no rejected art",
@@ -270,6 +270,14 @@
         "scope": "J20 partial: three actual packaged PE actions on one root; earned result and same-session Records; not complete journey",
         "evidence": [
           "https://github.com/gamesbyian/UR-Recomp/actions/runs/48448949502/artifacts/16357870288"
+        ]
+      },
+      {
+        "id": "QA-02",
+        "status": "verified",
+        "scope": "Native same-PE J02/J07/J08 recovery subevidence only, not whole gate: actual 315-member ZIP e2e2f05df58f0ce38217286bf76b7cf52b5dc2dbdd29ea54bd71612a566a0055; all CRCs, 235 mapped receipt SHA/length assertions, 19-member nested journal dc9563f7bf66e83cd6692474b37d19994bd1e5d116c574d8204d9859b42fb37d, independently recomputed FNV 63568e07->b4b37efd on both cold boots. A stale overlapping process refuses write, B commits, C reloads, all four canonical bytes stable after B/C. Live OS denial receipt exact PE SHA 806057b5fef7b95552325044cb6b465cf61b19da1701b7e5e9b1cb5587c38915 matches J20 candidate executable. No extracted launcher acceptance or physical power cut.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48448949502/artifacts/16356487671"
         ]
       }
     ],

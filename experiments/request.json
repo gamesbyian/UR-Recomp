@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "At the first Zoo NMI resume mismatch does native actually fetch the handler or complete its compiled RTI, and is a dispatch absent or shifted at the five mismatched frames?",
+  "expected": "Retain actual LLE opcode reads or separately classified compiled RTI outcomes and stack/clock evidence, reject unpaired or malformed rows, preserve raw progression checks; no acceptance credit.",
+  "owner": "fidelity",
+  "attempt": 35
 }

@@ -108,6 +108,7 @@ on:
       - "tests/unit/test_check_windows_pe_timestamp.py"
       - "tools/assemble_baldosa_windows_candidate.py"
       - "tools/bind_baldosa_candidate_receipt.py"
+      - "tools/run_baldosa_packaged_j20.py"
       - "tests/unit/test_bind_baldosa_candidate_receipt.py"
       - "tools/audit_baldosa_romless_candidate.py"
       - "tools/verify_baldosa_windows_extracted_launcher.py"

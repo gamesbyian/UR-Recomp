@@ -33,7 +33,7 @@ BODY=r"""
 """
 def reference(p):
     s=p.read_text()
-    s=once(s,'#include "snes9x.h"','#include "snes9x.h"\n#include "cpuexec.h"\n#include <cstdio>')
+    s=once(s,'#include "snes9x.h"','#include "snes9x.h"\n#include <cstdio>')
     s=once(s,'return (S9xAPUReadPort(Address & 3));',r'''{
         uint8 value = S9xAPUReadPort(Address & 3);
         static unsigned rows = 0;

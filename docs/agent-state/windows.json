@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 76,
+  "revision": 77,
   "status": "running",
   "updated_utc": "2026-12-10",
   "last_confirmed": {
-    "kind": "j20_nine_process_persistent_journey_pass_merged",
-    "result": "causal_difference",
-    "source_sha": "4dbe0fd86b921d4b4fd815040eb222a7283868a9",
-    "source_branch": "qa12/seeded-packaged-j20-20261209",
-    "run_id": 48457872324,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872324",
-    "observed": "PR #3416 head 826b8d3b3efab9d580a8aaddd6bdcaf998cd8d78 passed all three workflows; report and package binding identify source 4dbe0fd86b921d4b4fd815040eb222a7283868a9. Independently downloaded artifact 16360304427, SHA256 881989f6e8216ce44148103dc1598937a0efcbd0a2d30c262cf408f327a854e6, 10 CRC-clean entries and all nine log SHA256 matched. Nine verified actions across one persistent root; Mike stock rider changes 0 to 5 on scored race, Andrew remains 1; immutable earned run and ghost and inactive profile bytes stable; selector changed only on explicit switches. PE 339a869ef83c7cfbe67656439c5384725a6347aa4902efe850c8017820030359 ZIP c18c63a08c66fdce945c33763b4f6d48955507f7dd24928f3bd1ec1a4818082c. Test-only PR merged 257dd426e3f546edb4b6eeed877fd236906b5a6a after independent #3415 guarded savestate restoration merge e9773b00000e79d3a10e8bfaf062da7412cc49bf; combined source not nominated or tested by this artifact. Full checkout log confirms UR source 4dbe0fd8; 10b864b9 is the separately pinned Baldosa checkout, NOT an owning-source discrepancy. Exact framework pin 075fbe4c8e0d97b0013be541795c39cb644a9709 verified in job. No release nomination. No modal freeze, ghost visibility, replay or physical claim."
+    "kind": "records_modal_qualification_prebuild_guard_failure_repaired",
+    "result": "failed",
+    "source_sha": "ad71c05f57e303391fe428c8659bafc6826e77aa",
+    "source_branch": "fix/windows-records-modal-freeze-20261210",
+    "run_id": 48472474259,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48472474259",
+    "observed": "Windows job 148899860750 failed before compilation at test_smoke_is_inert_unless_requested. Native seam failed same guard, tooling also found stale smoke body and replay readiness guards. Atomic repair 1c70628e1fbd835f4e029d97535d6bd7e427e8f9 retains and strengthens guards for root pause acknowledgement, full WRAM, host-only smoke schedule and deferred replay admission. No native execution of freeze yet."
   },
   "completed_run_ids": [
     46126245094,
@@ -215,14 +215,19 @@
     48448949502,
     48457872324,
     48457872312,
-    48457872298
+    48457872298,
+    48472474270,
+    48472474259,
+    48472474206,
+    48472474385,
+    48472474216
   ],
   "next": {
     "work_id": "WINDOWS-QA05-J20-MODAL-FREEZE",
-    "source_sha": "ad71c05f57e303391fe428c8659bafc6826e77aa",
+    "source_sha": "1c70628e1fbd835f4e029d97535d6bd7e427e8f9",
     "source_branch": "fix/windows-records-modal-freeze-20261210",
     "action": "Qualify #3417 root-owned Records freeze and combined main J20; repair first real failure.",
-    "first_move": "Inspect exact head ad71c05f57e303391fe428c8659bafc6826e77aa PR #3417 via /actions/runs?per_page=100; 48472474385 Modern visual QA native SDL baseline completed; 48472474270 Baldosa Modern native execution seam in_progress; 48472474259 Baldosa native Windows x64 bridge feasibility in_progress; 48472474216 Repository hygiene completed; 48472474206 Project tooling unit tests in_progress. Inspect native job and J20 evidence logs; require actual host pause, stable full guest WRAM, navigable painted 1P/2P Records, close then genuine guest resume. Review deferred replay selection and frozen-render geometry. Repair first causal failure before qualified merge.",
+    "first_move": "Inspect exact PR #3417 head 1c70628e1fbd835f4e029d97535d6bd7e427e8f9 replacement native Windows and tooling checks; inspect J20 and private replay evidence, repair first causal failure. Prior head failed three stale static contracts before native build; no redundant rerun of old head.",
     "pass_condition": "Exact-head CI passes; all nine J20 processes, including 5 Records visits, produce verified frozen frame/WRAM, multiple paints and page navigation; genuine source race and exit remain intact; no physical or full release credit."
   },
   "fallback": {
@@ -240,14 +245,14 @@
       "QA-02": "pending: same-PE extracted CMD and actual postraw typed-publication sharing denial now independently byte-audited on J20 source 4dbe0fd8, plus prior same-PE overlap/crash evidence (different source). Native OS error 5, exit 8 and warning; raw 74 bytes changed, typed/selector/catalog unchanged until recovery, two cold boots byte-stable, all 35 receipt entries verified (22 unique binary members). Candidate not nominated; broader combined-source faults and physical power cut remain open.",
       "QA-03": "pending: J03 2P hosted evidence; J04/J05 second/third leg and 3+ entrant actual tournament not demonstrated; J06 tournament modal unverified",
       "QA-04": "blocked: J01/J10 actual physical Windows fresh user, two pads and dissimilar machine",
-      "QA-05": "pending: #3417 implements independent Records host pause acknowledgement and cached clean source raster, separate smoke clock and deferred replay source admission; J20 freeze verifier added. Runtime qualification pending; no physical signoff.",
+      "QA-05": "pending: #3417 prebuild guards repaired at 1c70628e; actual native Records freeze and navigation unverified.",
       "QA-06": "blocked: J17 physical audio and original-native phase parity",
       "QA-07": "pending: J09/J15 expert original-native event parity",
       "QA-08": "pending: J13/J16 moving graphics/camera source comparison; no rejected art",
       "QA-09": "blocked: J01/J19 independently observed uncoached player and physical UI",
       "QA-10": "blocked: J10/J18 2h physical mixed session",
       "QA-11": "pending: J13 source-earned bound moving ghost archive independently verified (2252/2254 frames); visible original-source ghost presentation and diverse replay; J14 corrupt artifact boundaries partially repaired",
-      "QA-12": "pending: #3417 exact-source combined-main nine-process J20 and Records freeze qualification dispatched; prior #3416 nine-process evidence on 4dbe0fd8 remains partial. Full generator/minimization, replay/ghost, independent nomination pending."
+      "QA-12": "pending: #3417 prebuild failure; nine-process combined-source freeze qualification pending; prior #3416 evidence remains partial."
     },
     "verified_subrequirements": [
       {
@@ -305,37 +310,42 @@
     "human_minimum": "Once nominated, one uncoached fresh-user physical session using two actual pads with audible audio; additional dissimilar machine and 2h soak are separate mandatory requirements.",
     "pending_candidate": {
       "pr": 3417,
-      "head_sha": "ad71c05f57e303391fe428c8659bafc6826e77aa",
+      "head_sha": "1c70628e1fbd835f4e029d97535d6bd7e427e8f9",
       "branch": "fix/windows-records-modal-freeze-20261210",
       "runs": [
         {
-          "id": 48472474385,
-          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48472474385",
-          "status": "completed"
-        },
-        {
-          "id": 48472474270,
-          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48472474270",
+          "id": 48480705341,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48480705341",
           "status": "in_progress"
         },
         {
-          "id": 48472474259,
-          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48472474259",
+          "id": 48480705314,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48480705314",
           "status": "in_progress"
         },
         {
-          "id": 48472474216,
-          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48472474216",
+          "id": 48480705303,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48480705303",
+          "status": "in_progress"
+        },
+        {
+          "id": 48480705310,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48480705310",
           "status": "completed"
         },
         {
-          "id": 48472474206,
-          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48472474206",
+          "id": 48480705336,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48480705336",
+          "status": "in_progress"
+        },
+        {
+          "id": 48480705306,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48480705306",
           "status": "in_progress"
         }
       ],
       "status": "pending",
-      "scope": "Records freeze runtime and J20 evidence; not accepted"
+      "scope": "Native freeze and J20, three stale test contracts repaired; no native proof"
     }
   }
 }

@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 81,
+  "revision": 82,
   "status": "running",
   "updated_utc": "2026-12-10",
   "last_confirmed": {
@@ -236,11 +236,11 @@
   ],
   "next": {
     "work_id": "WINDOWS-QA12-J20-ARCHIVE-ADVERSARY",
-    "source_sha": "d9a6d9324d0d7c3f1e99232d975d2ec6a4883699",
-    "source_branch": "main",
-    "action": "Extend the existing J20 integrated session to test corrupt/incompatible archive authority and recovery, not additional controller permutations.",
-    "first_move": "Inspect existing J14 archive admission rules and J20 persistent-root driver; introduce a bounded test-owned corrupt ghost/record case and verify healthy records, profile isolation and unavailable explanation through actual native UI, without modifying valid earned bytes.",
-    "pass_condition": "Exact-source native session rejects invalid authority, preserves healthy run/ghost/profile bytes, retains reproducible evidence and does not imply physical or complete gate acceptance."
+    "source_sha": "9394a64df2fdaf4f50d01ca773783fcada746591",
+    "source_branch": "qa12/seeded-packaged-j20-archive-adversary-20261210",
+    "action": "Qualify #3418 native J20 invalid archive discriminator and repair any first causal failure.",
+    "first_move": "Inspect exact-head PR #3418 Windows qualification, J20 steps 80/81 and downloaded report/logs; verify the original pair, truncated copy and copied sidecar hashes, Mike's 1 valid/1 unavailable, Andrew's 0/0 and cold Mike return.",
+    "pass_condition": "All nine native actions pass, corrupt sibling stays unavailable despite copied healthy ghost, healthy archives and other profile remain intact; no physical or full-gate credit."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",
@@ -345,18 +345,25 @@
     ],
     "human_minimum": "Once nominated, one uncoached fresh-user physical session using two actual pads with audible audio; additional dissimilar machine and 2h soak are separate mandatory requirements.",
     "pending_candidate": {
-      "pr": 3417,
-      "head_sha": "f5b9746c13c9dfabc196dc3ae82a3705f5bbaa7c",
-      "merge_sha": "d9a6d9324d0d7c3f1e99232d975d2ec6a4883699",
-      "status": "merged",
-      "scope": "Qualified modal repair, J20 bounded diagnostic; not nominated",
+      "pr": 3418,
+      "head_sha": "9394a64df2fdaf4f50d01ca773783fcada746591",
+      "branch": "qa12/seeded-packaged-j20-archive-adversary-20261210",
       "runs": [
         {
-          "id": 48488393728,
-          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48488393728",
-          "status": "completed"
+          "id": 48496907485,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48496907485",
+          "status": "in_progress",
+          "name": "Project tooling unit tests"
+        },
+        {
+          "id": 48496907564,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48496907564",
+          "status": "in_progress",
+          "name": "Repository hygiene"
         }
-      ]
+      ],
+      "status": "pending",
+      "scope": "Changed J20 driver tests truncated earned-run copy with copied ghost against native Records admission; not a product repair or gate acceptance."
     }
   }
 }

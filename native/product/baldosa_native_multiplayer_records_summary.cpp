@@ -1,6 +1,7 @@
 #include "baldosa_native_multiplayer_records_summary.hpp"
 
 #include "multiplayer_match_catalog.hpp"
+#include "baldosa_native_profile_path_guard.hpp"
 #include "local_tournament_utf8_path.hpp"
 #include "multiplayer_match_summary.hpp"
 
@@ -18,16 +19,13 @@ inspect_baldosa_native_two_player_records_archive(
     const std::string& directory, const std::string& selected_profile_id) {
     BaldosaNativeTwoPlayerRecordsSummary out{};
     if (directory.empty() || selected_profile_id.empty()) return out;
-    namespace fs = std::filesystem;
-    std::error_code ec;
-    const auto status = fs::symlink_status(host_native_path_from_utf8(directory), ec);
-    if (status.type() == fs::file_type::not_found) {
-        if (!ec || ec == std::errc::no_such_file_or_directory)
-            out.directory_available = true;
+    const auto status = baldosa_native_archive_directory(
+        host_native_path_from_utf8(directory));
+    if (status == BaldosaNativeArchiveDirectory::Missing) {
+        out.directory_available = true;
         return out;
     }
-    if (ec || fs::is_symlink(status) || !fs::is_directory(status))
-        return out;
+    if (status != BaldosaNativeArchiveDirectory::Present) return out;
     bool scan_succeeded = false;
     auto inspected = inspect_multiplayer_match_artifacts(
         directory, &scan_succeeded);

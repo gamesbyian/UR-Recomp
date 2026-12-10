@@ -172,6 +172,18 @@ int main() {
     const auto unsafe = inspect_baldosa_native_records_archive(linked.string());
     assert(!unsafe.directory_available);
     assert(!unsafe.validated_archives);
+    // A real leaf under a redirected parent previously appeared to belong
+    // to the selected profile. A missing leaf under that parent was also
+    // incorrectly reported as an ordinary empty archive.
+    const auto redirected_parent = root / "redirected-parent";
+    fs::create_directory_symlink(runs.parent_path(), redirected_parent);
+    for (const auto& leaf : {"native-ci-rider", "absent-rider"}) {
+        const auto redirected = inspect_baldosa_native_records_archive(
+            (redirected_parent / leaf).string());
+        assert(!redirected.directory_available);
+        assert(!redirected.recent_record);
+        assert(redirected.validated_archives == 0);
+    }
     // A broken directory symlink must not masquerade as a valid empty
     // first-run archive. This is distinct from an actually absent path.
     const auto dangling = root / "dangling-runs";
@@ -180,6 +192,8 @@ int main() {
     assert(!broken.directory_available);
     assert(broken.total_artifacts == 0);
     assert(broken.validated_archives == 0);
+    assert(!inspect_baldosa_native_records_archive(
+        (dangling / "rider").string()).directory_available);
     // An ordinary file is likewise an invalid profile archive root.
     const auto regular = root / "regular-file";
     { std::ofstream file(regular); file << "not a directory"; }

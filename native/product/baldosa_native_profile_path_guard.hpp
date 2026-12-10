@@ -64,6 +64,36 @@ inline bool baldosa_native_real_directory_chain(
     return true;
 }
 
+// Records may not exist yet. Distinguish a genuinely absent archive from
+// an ancestor redirect (even a dangling one) before enumerating any files.
+// Walk root-to-leaf so symlink_status never traverses an unchecked ancestor.
+enum class BaldosaNativeArchiveDirectory { Unavailable, Missing, Present };
+
+inline BaldosaNativeArchiveDirectory baldosa_native_archive_directory(
+    const std::filesystem::path& directory) {
+    namespace fs = std::filesystem;
+    using Status = BaldosaNativeArchiveDirectory;
+    if (directory.empty()) return Status::Unavailable;
+    std::error_code ec;
+    const auto absolute = fs::absolute(directory, ec);
+    if (ec || !absolute.is_absolute()) return Status::Unavailable;
+    auto current = absolute.root_path();
+    if (!baldosa_native_real_directory(current)) return Status::Unavailable;
+    for (const auto& component : absolute.relative_path()) {
+        if (component.empty() || component == ".") continue;
+        if (component == "..") return Status::Unavailable;
+        current /= component;
+        const auto status = fs::symlink_status(current, ec);
+        if (status.type() == fs::file_type::not_found &&
+            (!ec || ec == std::errc::no_such_file_or_directory))
+            return Status::Missing;
+        if (ec || !fs::is_directory(status) || fs::is_symlink(status) ||
+            !baldosa_native_not_reparse_point(current))
+            return Status::Unavailable;
+    }
+    return Status::Present;
+}
+
 // A scratch save is mutable. Reject aliases to career files as well as
 // redirected directories; a regular hard-linked file is not private storage.
 // This is the same preflight boundary as named-profile admission.

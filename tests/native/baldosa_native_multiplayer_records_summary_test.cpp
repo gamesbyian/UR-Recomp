@@ -153,10 +153,22 @@ int main() {
     fs::create_directory_symlink(directory, redirected);
     assert(!inspect_baldosa_native_two_player_records_archive(
         redirected.string(), "alpha").directory_available);
+    const auto redirected_parent = root / "redirected-parent";
+    fs::create_directory_symlink(root, redirected_parent);
+    for (const auto& leaf : {"multiplayer-runs", "absent-runs"}) {
+        const auto foreign = inspect_baldosa_native_two_player_records_archive(
+            (redirected_parent / leaf).string(), "alpha");
+        assert(!foreign.directory_available);
+        assert(foreign.validated_pairs == 0);
+        assert(foreign.selected_profile_matches == 0);
+        assert(foreign.latest_match_line.empty());
+    }
     const auto broken = root / "broken";
     fs::create_directory_symlink(root / "missing", broken);
     assert(!inspect_baldosa_native_two_player_records_archive(
         broken.string(), "alpha").directory_available);
+    assert(!inspect_baldosa_native_two_player_records_archive(
+        (broken / "child").string(), "alpha").directory_available);
 #if !defined(_WIN32)
     // Existing 2P archive directories can refuse enumeration after a
     // successful symlink_status check. Never show zero matches as truth.

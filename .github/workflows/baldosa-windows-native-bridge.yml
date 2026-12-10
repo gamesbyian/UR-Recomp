@@ -12,6 +12,8 @@ on:
       - "tests/unit/test_baldosa_beam_execution_state_patch.py"
       - "tools/baldosa_apu_rollback_clock_patch.py"
       - "tools/baldosa_persistent_execution_patch.py"
+      - "tools/baldosa_joy_word_timing_patch.py"
+      - "tests/unit/test_baldosa_joy_word_timing_patch.py"
       - "tests/unit/test_baldosa_apu_rollback_clock_patch.py"
       - "tests/unit/test_baldosa_decode_symbol_cycle_patch.py"
       - ".github/workflows/baldosa-windows-native-bridge.yml"
@@ -324,6 +326,7 @@ jobs:
           python tests/unit/test_baldosa_decode_symbol_cycle_patch.py
           python tests/unit/test_baldosa_beam_execution_state_patch.py
           python tests/unit/test_baldosa_apu_rollback_clock_patch.py
+          python tests/unit/test_baldosa_joy_word_timing_patch.py
           python tests/unit/test_bind_baldosa_candidate_receipt.py
           python tests/unit/test_audit_baldosa_romless_candidate.py
           python tests/unit/test_check_windows_pe_timestamp.py
@@ -385,6 +388,7 @@ jobs:
           python tools/baldosa_beam_execution_state_patch.py --game baldosa
           python tools/baldosa_apu_rollback_clock_patch.py baldosa/snesrecomp/runner/src/common_rtl.c
           python tools/baldosa_persistent_execution_patch.py --game baldosa
+          python tools/baldosa_joy_word_timing_patch.py baldosa/snesrecomp/runner/src/cpu_state.c
           python tools/baldosa_guest_adapter_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
           python tools/baldosa_product_execution_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
           python tools/baldosa_product_pause_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"

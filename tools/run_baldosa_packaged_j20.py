@@ -3,7 +3,7 @@
 
 No launcher, physical hardware, guest replay or visible ghost acceptance is
 claimed. Existing native input modes drive the production UI/guest; a seed
-selects legal read/invalid join order and next-boot switch input. Retain only
+selects bounded profile visits, invalid join timing and next-boot switch input. Retain only
 test-owned hashes, action prefix and logs, never ROM or raw SRAM.
 """
 from __future__ import annotations
@@ -116,6 +116,25 @@ def read_checkpoint(user: Path, profile: str) -> bytes:
     return data
 
 
+def plan_actions(seed: int) -> tuple[list[str], list[str]]:
+    """Generate bounded legal profile visits; each seed retains the core oracle."""
+    rng = random.Random(seed)
+    visits = rng.randint(1, 2)
+    plan = ["create-mike", "create-andrew", "earn-and-return", "read-mike"]
+    # Insert the invalid join only while Mike owns the root, but at a
+    # seed-selected boundary relative to the profile transitions.
+    mike_slots = [3, 4]
+    for visit in range(visits):
+        plan.extend(["switch-andrew", "read-andrew", "switch-mike"])
+        mike_slots.append(len(plan))
+        plan.append("read-mike-final" if visit == visits - 1 else "read-mike")
+        if visit != visits - 1:
+            mike_slots.append(len(plan))
+    plan.insert(rng.choice(mike_slots), "invalid-join")
+    modes = [rng.choice(["6", "7"]) for action in plan if action.startswith("switch-")]
+    return plan, modes
+
+
 def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
         fixture: Path) -> None:
     archive, binding, rom, out, fixture = (
@@ -138,12 +157,8 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
     exe.write_bytes(image)
     user = out / "Single J20 Player State"
     user.mkdir()
-    rng = random.Random(seed)
-    middle = ["read-mike", "invalid-join"]
-    rng.shuffle(middle)
-    switch_modes = [rng.choice(["6", "7"]) for _ in range(2)]
-    plan = ["create-mike", "create-andrew", "earn-and-return", *middle,
-            "switch-andrew", "read-andrew", "switch-mike", "read-mike-final"]
+    plan, switch_modes = plan_actions(seed)
+    switch_index = 0
     report = {"journey": "J-20", "scope": "bounded packaged PE diagnostic",
               "seed": seed, "plan": plan, "switch_modes": switch_modes,
               "source_sha": receipt["source_revision"], "zip_sha256": receipt["zip_sha256"],
@@ -187,20 +202,30 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                 records_freeze(log, 2)
                 stage["records_freeze_verified"] = True
             elif action == "invalid-join":
+                if active != "mike":
+                    raise ValueError("invalid join fixture requires Mike ownership")
                 log = run_game(exe, rom, user, work, "16", JOIN, "windows", 180)
                 verify_owner_disconnect(log)
             elif action.startswith("switch-"):
                 target = action.split("-", 1)[1]
-                mode = switch_modes[0 if target == "andrew" else 1]
+                if target == active or target not in ("mike", "andrew"):
+                    raise ValueError("illegal profile switch in generated plan")
+                mode = switch_modes[switch_index]
+                switch_index += 1
+                stage["switch_mode"] = mode
                 log = run_game(exe, rom, user, work, mode, QUIET, "windows", 180)
                 require_switch(log, active, target)
-            else:
+            elif action in ("read-mike", "read-andrew", "read-mike-final"):
+                if action.split("-")[1] != active:
+                    raise ValueError("generated Records action targets wrong active profile")
                 log = run_game(exe, rom, user, work, "29", POSITIVE_JOIN, "windows", 180)
                 verify_five_destination_pad_journey(log)
                 records(log, 0 if active == "andrew" else 1,
                         0 if active == "andrew" else 1)
                 records_freeze(log, 1)
                 stage["records_freeze_verified"] = True
+            else:
+                raise ValueError("unknown generated action")
             if boot is not None:
                 verify_boot_sram(log, boot, profile=active)
             after = snapshot(user)
@@ -247,6 +272,8 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
         if action == "earn-and-return":
             report["archive_adversary"] = inject_invalid_archive(user, runs[0])
             save()
+    if active != "mike" or switch_index != len(switch_modes):
+        raise ValueError("generated plan did not settle every profile transition")
     adversary = report["archive_adversary"]
     final = snapshot(user)
     if any(final.get(k) != v for k, v in

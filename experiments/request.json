@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does the exact pinned Snes9x NTSC master/SPC ratio 15664/328125, with remainder retention and existing minimum-frame policy, reduce the Zoo +5040 consumed sound and WRAM mismatch on current production source?",
+  "expected": "Compiled arithmetic/negative regression; same-source production clock versus NTSC ratio, original-USA replay, unmasked sound-port trace and raw +5039..5056 WRAM/SRAM, result and next-course progression. Report no acceptance credit; no retiming inputs.",
+  "owner": "fidelity",
+  "attempt": 1
 }

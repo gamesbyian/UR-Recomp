@@ -146,6 +146,49 @@ def inject_invalid_archive(user: Path, earned_run: str) -> dict:
             "original": {k: before[k] for k in (earned_run, earned_run + ".urghost")}}
 
 
+def inject_invalid_pair(user: Path, pair: str, evidence: Path) -> dict:
+    """Copy a genuine source run but truncate its sibling match sidecar."""
+    before = snapshot(user)
+    original = user / pair
+    invalid = original.with_name("zz-j20-invalid.urrun")
+    raw = original.read_bytes()
+    sidecar = Path(str(original) + ".urmatch").read_bytes()
+    if not 0 < len(raw) <= 1024 * 1024 or not 1 < len(sidecar) <= 1024 * 1024:
+        raise ValueError("Missing bounded source pair payload")
+    damaged = sidecar[:len(sidecar) // 2]
+    paths = ((invalid, raw, "invalid.urrun"),
+             (Path(str(invalid) + ".urmatch"), damaged, "invalid.urrun.urmatch"))
+    for path, data, name in paths:
+        with path.open("xb") as stream:
+            stream.write(data)
+        with (evidence / name).open("xb") as stream:
+            stream.write(data)
+    after = snapshot(user)
+    added = {p.relative_to(user).as_posix() for p, _, _ in paths}
+    if set(after) - set(before) != added or any(after.get(k) != v for k, v in before.items()):
+        raise ValueError("Malformed paired fixture altered existing authority")
+    return {"scope": "test-owned source run copy with truncated match sidecar",
+            "added": {k: after[k] for k in sorted(added)},
+            "original": {k: before[k] for k in (pair, pair + ".urmatch")}}
+
+
+def paired_records_detail(log: str, result: dict, profile: str) -> None:
+    """Bind displayed historical outcome to the genuine guest result."""
+    if profile not in ("mike", "andrew"):
+        raise ValueError("Unknown pair participant")
+    seat = 1 if profile == "mike" else 2
+    winner = result["winner"]
+    if winner not in (0, 1, 2):
+        raise ValueError("Unknown source outcome")
+    outcome = "DRAW" if winner == 0 else "WIN" if winner == seat else "LOSS"
+    time = result[f"p{seat}_hundredths"]
+    elapsed = "DNF" if time >= 60000 else f"{time // 6000:02d}:{time // 100 % 60:02d}.{time % 100:02d}"
+    found = re.findall(r"(?m)^UR_BALDOSA_MODERN_ROOT records_last_2p="
+                       r"([^\r\n]+) source=historical_paired_archive\r?$", log)
+    if found != [f"LAST 01 {outcome} {elapsed}"]:
+        raise ValueError("Paired Records changed source outcome or time: " + repr(found))
+
+
 def records_freeze(log: str, count: int, min_pages: int = 1, *, min_ticks: int = 32, min_paints: int = 2) -> None:
     opened = re.findall(r"(?m)^UR_BALDOSA_RECORDS_FREEZE opened=1 frame=(\d+)\r?$", log)
     closed = re.findall(
@@ -304,14 +347,13 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                     raise ValueError("paired race requires Mike ownership")
                 log = run_game(exe, rom, user, work, "34", TWO_PAD_RACE, "windows", 360)
                 stage["source_pair_result"] = verify_controller_only_two_pad_race(log)
+                report["pair_source_result"] = stage["source_pair_result"]
             elif action in ("read-pair-mike", "read-pair-andrew"):
                 if action.split("-")[-1] != active:
                     raise ValueError("paired Records targets wrong participant")
                 log = run_game(exe, rom, user, work, "1", POSITIVE_JOIN, "windows", 180)
-                source_paired_records_reopened(log, selected_profile=active)
-                if len(re.findall(r"(?m)^UR_BALDOSA_MODERN_ROOT records_last_2p="
-                                  r".+ source=historical_paired_archive\r?$", log)) != 1:
-                    raise ValueError("Missing unique native historical paired record")
+                source_paired_records_reopened(log, selected_profile=active, unavailable=1)
+                paired_records_detail(log, report["pair_source_result"], active)
                 records(log, 0 if active == "andrew" else 1,
                         0 if active == "andrew" else 1)
                 paired_records_freeze(log)
@@ -396,6 +438,9 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
         if action == "earn-and-return":
             report["archive_adversary"] = inject_invalid_archive(user, runs[0])
             save()
+        elif action == "earn-pair":
+            report["pair_adversary"] = inject_invalid_pair(user, pair, evidence)
+            save()
     if active != "mike" or switch_index != len(switch_modes):
         raise ValueError("generated plan did not settle every profile transition")
     adversary = report["archive_adversary"]
@@ -414,6 +459,11 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
             [a["active_before"] for a in pair_reads] != ["mike", "andrew"] or
             any(final.get(k) != v for k, v in pair_actions[0]["pair_sha256"].items())):
         raise ValueError("Missing two-participant cold paired Records isolation")
+    pair_adversary = report["pair_adversary"]
+    if any(final.get(k) != v for k, v in
+           {**pair_adversary["added"], **pair_adversary["original"]}.items()):
+        raise ValueError("Malformed pair or healthy sibling mutated")
+    report["invalid_pair_isolation_verified"] = True
     report["paired_records_authority_verified"] = True
     report["invalid_archive_isolation_verified"] = True
     report["guest_frame_freeze_verified"] = all(

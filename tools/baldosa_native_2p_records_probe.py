@@ -100,14 +100,14 @@ def source_match_published(
 
 
 def source_paired_records_reopened(
-    log: str, *, selected_profile: str = P1,
+    log: str, *, selected_profile: str = P1, unavailable: int = 0,
 ) -> None:
     ordered = (
         f"UR_BALDOSA_NATIVE_PROFILE APPLIED profile={selected_profile} ",
         "UR_BALDOSA_MODERN_ROOT records_page=1p",
         "UR_BALDOSA_MODERN_ROOT records_opened=1 profile=selected",
         "UR_BALDOSA_MODERN_ROOT matches_readonly=1 paired=1 "
-        "unavailable=0 selected=1",
+        f"unavailable={unavailable} selected=1",
         "UR_BALDOSA_MODERN_ROOT records_page=2p",
         "UR_BALDOSA_MODERN_ROOT records_page=1p",
         "UR_BALDOSA_MODERN_ROOT records_closed=1",
@@ -122,7 +122,7 @@ def source_paired_records_reopened(
         after = pos + len(token)
     if ("UR_BALDOSA_NATIVE_MATCH CAPTURED=1" in log or
             "UR_BALDOSA_NATIVE_RESULT observed=1" in log or
-            log.count("UR_BALDOSA_MODERN_ROOT matches_readonly=1 paired=1 ") != 1 or
+            log.count("UR_BALDOSA_MODERN_ROOT matches_readonly=1 ") != 1 or
             log.count("UR_BALDOSA_MODERN_ROOT records_last_2p=") != 1):
         raise ValueError("Read-only Records invented or duplicated guest match")
 

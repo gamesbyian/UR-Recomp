@@ -37,7 +37,7 @@ cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
 CORE="$GITHUB_WORKSPACE/.tools/src/snes9x-libretro/libretro/snes9x_libretro.so"
 NATIVE="$TMP/baldosa/build/UniracersSNESRecomp"
 REF="$TMP/snesref/snesref"
-# Compare the exact baseline and only the source-pinned pointer/internal-cycle treatment.
+# Compare current production clock against the exact reference ratio only.
 run_case() {
   local arm="$1" rc=0
   mkdir -p "$OUT/$arm"
@@ -64,12 +64,13 @@ run_case() {
   local witness=0
   python3 tools/qa01_zoo_shipping_apu.py verify "$OUT/$arm" > "$OUT/$arm/apu-witness.json" 2>"$OUT/$arm/apu-witness-error.txt" || witness=$?
   printf "%s\n" "$witness" > "$OUT/$arm/apu-witness-exit.txt"
-  test "$witness" -eq 0
+  # A moved/missing poll is a failed witness, not a reason to lose the second arm.
+  return 0
 }
 run_case control
 SRC="$TMP/baldosa/snesrecomp/runner/src"
 python3 experiments/patch_ntsc_spc_ratio.py "$SRC/apu_frame_clock.h" .tools/src/snes9x-libretro/apu/apu.cpp
-cc -std=c11 -Wall -Wextra -Werror -I"$SRC" experiments/test_ntsc_spc_ratio.c -o "$TMP/ntsc-clock-test"
+cc -std=c11 -Wall -Wextra -Werror -fsanitize=undefined -I"$SRC" experiments/test_ntsc_spc_ratio.c -o "$TMP/ntsc-clock-test"
 "$TMP/ntsc-clock-test" | tee "$OUT/ntsc-clock-test.txt"
 cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3 >> "$OUT/build.log" 2>&1
 run_case exact-ntsc

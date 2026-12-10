@@ -10,17 +10,17 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 70,
+  "revision": 71,
   "status": "running",
   "updated_utc": "2026-12-10",
   "last_confirmed": {
-    "kind": "native_records_ancestor_guard_merged",
-    "result": "runtime_fix",
-    "source_sha": "6e323f8962d2f8797da1844f8b8d3ccbcd0c6515",
-    "source_branch": "qa11/native-records-ancestor-guard-20261209",
-    "run_id": 48430673385,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48430673385",
-    "observed": "Reviewed #3414 patch and exact-head four successful workflows; job 148756119431 native build, parallel journeys, source ghost recording, ROM-free packaging and packaged recovery all succeeded. Squash merged c3cf092f92681862174ffea209ab77c845f0fafe. Native 1P/2P Records reject redirected ancestor paths; preflight is not race-free handle admission. #3397 already merged. No gate credit. Independently downloaded three actual artifacts: 16347902374 package, 16348997541 binding, 16346699901 timing. Rehashed outer ZIPs against API digests, tested CRCs, inner ZIP c0591505b918c50fdd33882f311ec5026a2a7dcb35477fcfed8af50db6382e74, PE c018fffd9acd32ae06f3ed5415dd6991af02d4418413069f85f0d96b6b72be6f (AMD64 PE32+, 20606464 bytes), exact four-member ROM-free package and all three immutable member lengths/hashes. Receipt and timing report source 3fe15b242272cae333fab08d4d56ea1d7af3810b, not squash SHA; both commits share tree 13b21bf52bbd48e986b94d7a0f8584bd15e419a1. Timing artifact has 13 exit-zero cases, not independent gameplay acceptance. QA12 package identity and source drift gap reduced; no nomination or gate credit."
+    "kind": "independent_source_ghost_archive_audit_and_main_smoke",
+    "result": "diagnostic_pass",
+    "source_sha": "c3cf092f92681862174ffea209ab77c845f0fafe",
+    "source_branch": "main",
+    "run_id": 48440040744,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48440040744",
+    "observed": "Exact main native smoke and HP smoke 48440040786 both completed with real SDL window/default renderer initialization (960x720), no human signoff. Independently downloaded source ghost artifact 16348106568 from already-qualified 48430673385 (#3414, tested source 3fe15b242272cae333fab08d4d56ea1d7af3810b, same tree as main); outer SHA256 71ce5231795f20d3ae64ca70ca025271275c91ae1ccf0b8956ce173b540ed906 and CRCs verified. Actual .urrun SHA256 877d8dafd6b466f3716b19215242b7c3b60d416a678e968e2aee973905150d8c, .urghost SHA256 45c27360c122c6818e39da0e9e3d2602a97074cd15f11939e54e68b0355cf495. Recomputed both source-specific FNV offsets and binding bc69a7b14b96c728; 2252 unique consecutive samples 0..2251 of 2254 frames, 1709 distinct xy positions, two trailing frames not sampled. Recording only, no visible playback, acceptance or original parity. #3416 launched on exact head 506c4a70a3043ac933043da561e5c0edb1950542, hygiene green; Windows job 148819870345 queued, tooling running."
   },
   "completed_run_ids": [
     46126245094,
@@ -208,7 +208,10 @@
     48430673385,
     48430673501,
     48430673275,
-    48430673369
+    48430673369,
+    48440040744,
+    48440040786,
+    48448949457
   ],
   "next": {
     "work_id": "WINDOWS-QA12-J20-STATEFUL-JOURNEY",
@@ -239,7 +242,7 @@
       "QA-08": "pending: J13/J16 moving graphics/camera source comparison; no rejected art",
       "QA-09": "blocked: J01/J19 independently observed uncoached player and physical UI",
       "QA-10": "blocked: J10/J18 2h physical mixed session",
-      "QA-11": "pending: J13 live original-source ghost presentation and diverse replay; J14 corrupt artifact boundaries partially repaired",
+      "QA-11": "pending: J13 source-earned bound moving ghost archive independently verified (2252/2254 frames); visible original-source ghost presentation and diverse replay; J14 corrupt artifact boundaries partially repaired",
       "QA-12": "pending: independently verified package/receipt hashes and tree equivalence; PR #3416 seeded J20 cross-profile/Records/invalid transition diagnostic dispatched; modal frame freeze, visible ghost/replay, broader generator/minimization and candidate nomination pending"
     },
     "verified_subrequirements": [
@@ -250,6 +253,14 @@
         "evidence": [
           "https://github.com/gamesbyian/UR-Recomp/actions/runs/48430673385/artifacts/16347902374",
           "https://github.com/gamesbyian/UR-Recomp/actions/runs/48430673385/artifacts/16348997541"
+        ]
+      },
+      {
+        "id": "QA-11",
+        "status": "verified",
+        "scope": "Existing source-earned moving ghost archive byte identity and frame coverage only; not presentation/replay",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48430673385/artifacts/16348106568"
         ]
       }
     ],
@@ -270,13 +281,13 @@
         "id": 48448949457,
         "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48448949457",
         "name": "Repository hygiene",
-        "status": "queued"
+        "status": "completed"
       },
       {
         "id": 48448949422,
         "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48448949422",
         "name": "Project tooling unit tests",
-        "status": "queued"
+        "status": "in_progress"
       }
     ],
     "scope": "9-process seeded single-root J20 diagnostic, not a gate pass"

@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 68,
+  "revision": 69,
   "status": "running",
   "updated_utc": "2026-12-09",
   "last_confirmed": {
@@ -20,7 +20,7 @@
     "source_branch": "qa11/native-records-ancestor-guard-20261209",
     "run_id": 48430673385,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48430673385",
-    "observed": "Reviewed #3414 patch and exact-head four successful workflows; job 148756119431 native build, parallel journeys, source ghost recording, ROM-free packaging and packaged recovery all succeeded. Squash merged c3cf092f92681862174ffea209ab77c845f0fafe. Native 1P/2P Records reject redirected ancestor paths; preflight is not race-free handle admission. #3397 already merged. No gate credit."
+    "observed": "Reviewed #3414 patch and exact-head four successful workflows; job 148756119431 native build, parallel journeys, source ghost recording, ROM-free packaging and packaged recovery all succeeded. Squash merged c3cf092f92681862174ffea209ab77c845f0fafe. Native 1P/2P Records reject redirected ancestor paths; preflight is not race-free handle admission. #3397 already merged. No gate credit. Independently downloaded three actual artifacts: 16347902374 package, 16348997541 binding, 16346699901 timing. Rehashed outer ZIPs against API digests, tested CRCs, inner ZIP c0591505b918c50fdd33882f311ec5026a2a7dcb35477fcfed8af50db6382e74, PE c018fffd9acd32ae06f3ed5415dd6991af02d4418413069f85f0d96b6b72be6f (AMD64 PE32+, 20606464 bytes), exact four-member ROM-free package and all three immutable member lengths/hashes. Receipt and timing report source 3fe15b242272cae333fab08d4d56ea1d7af3810b, not squash SHA; both commits share tree 13b21bf52bbd48e986b94d7a0f8584bd15e419a1. Timing artifact has 13 exit-zero cases, not independent gameplay acceptance. QA12 package identity and source drift gap reduced; no nomination or gate credit."
   },
   "completed_run_ids": [
     46126245094,
@@ -211,17 +211,48 @@
     48430673369
   ],
   "next": {
-    "work_id": "WINDOWS-RELEASE-GAP-REVIEW",
+    "work_id": "WINDOWS-QA12-J20-STATEFUL-JOURNEY",
     "source_sha": "c3cf092f92681862174ffea209ab77c845f0fafe",
     "source_branch": "main",
-    "action": "Review release requirements and execute closest actionable gate rather than expanding already qualified regressions.",
-    "first_move": "Inspect current QA03, QA09 and QA12 mandatory journey requirements and actual retained source evidence; choose smallest closure gap, preserving rejection of proposed ghost artwork. Prioritize genuine second scored fixture if actionable.",
-    "pass_condition": "New exact-source product or independent gate evidence addressing an explicit unmet mandatory requirement, with all remaining blockers named and no premature acceptance."
+    "action": "Close remaining actionable QA12 J20 exact shipping executable stateful legal and invalid transition evidence; preserve independent source and package binding.",
+    "first_move": "Inspect existing native Win32 journey driver for reusable single-root profile switching, Records and modal input paths; extend a bounded seeded action sequence on one packaged game with persisted seed and ordered actions, verify cross-profile bytes and no guest action during modal, retain minimized first failure. Do not rerun 13 isolated journeys as J20. If no feasible same-root driver, use original source ghost art seam or QA03 only on a new causal fact.",
+    "pass_condition": "One exact packaged source and ZIP with reproducible seeded J20 legal/invalid transitions, independent observation of profile bytes and ghost/record authority, modal guest freeze, and concrete remaining gate dependencies. No physical or release acceptance from hosted scripts alone."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",
     "action": "Audit and execute a different unresolved release blocker such as QA01 real audio or native presentation using existing exact-source evidence, avoiding repeated QA05 permutations and redundant candidate builds."
   },
   "no_progress_attempts": 0,
-  "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/windows branch with exact source SHA, run/PR result and next first_move; do not overwrite newer results with stale prompt text or claim physical QA."
+  "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/windows branch with exact source SHA, run/PR result and next first_move; do not overwrite newer results with stale prompt text or claim physical QA.",
+  "requirement_review": {
+    "source": "docs/RELEASE-QUALITY-LEDGER.json; docs/QA-PLAYER-JOURNEYS.md",
+    "evidence": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48430673385",
+    "candidate_source": "3fe15b242272cae333fab08d4d56ea1d7af3810b",
+    "gates": {
+      "QA-01": "pending: J09/J15 original-native complete events 0/45",
+      "QA-02": "pending: J02/J07/J08 hosted recovery successful; exact candidate complete simultaneous writer/fault journey independently reviewed remains missing",
+      "QA-03": "pending: J03 2P hosted evidence; J04/J05 second/third leg and 3+ entrant actual tournament not demonstrated; J06 tournament modal unverified",
+      "QA-04": "blocked: J01/J10 actual physical Windows fresh user, two pads and dissimilar machine",
+      "QA-05": "pending: J06/J11/J12/J20 integrated ownership; physical pad signoff blocked; no more permutations without explicit missing requirement",
+      "QA-06": "blocked: J17 physical audio and original-native phase parity",
+      "QA-07": "pending: J09/J15 expert original-native event parity",
+      "QA-08": "pending: J13/J16 moving graphics/camera source comparison; no rejected art",
+      "QA-09": "blocked: J01/J19 independently observed uncoached player and physical UI",
+      "QA-10": "blocked: J10/J18 2h physical mixed session",
+      "QA-11": "pending: J13 live original-source ghost presentation and diverse replay; J14 corrupt artifact boundaries partially repaired",
+      "QA-12": "pending: candidate package/receipt hashes verified; exact source tree equivalence verified; J20 stateful legal+invalid transition journey and release nomination pending"
+    },
+    "verified_subrequirements": [
+      {
+        "id": "QA-12",
+        "status": "verified",
+        "scope": "Independent package byte identity only; not nomination",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48430673385/artifacts/16347902374",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48430673385/artifacts/16348997541"
+        ]
+      }
+    ],
+    "human_minimum": "Once nominated, one uncoached fresh-user physical session using two actual pads with audible audio; additional dissimilar machine and 2h soak are separate mandatory requirements."
+  }
 }

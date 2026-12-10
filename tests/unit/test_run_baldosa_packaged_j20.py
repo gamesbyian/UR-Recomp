@@ -50,9 +50,19 @@ class J20PlanTests(unittest.TestCase):
 
     def test_private_replay_requires_real_ordered_settlement(self):
         empty = "UR_BALDOSA_MODERN_ROOT records_opened=1 profile=selected validated=0 unavailable=0\n"
-        private_replay(empty, False)
-        with self.assertRaises(ValueError):
-            private_replay(empty + "UR_BALDOSA_PRIVATE_REPLAY armed=1 course=1\n", False)
+        freeze = "UR_BALDOSA_RECORDS_FREEZE opened=1 frame=66\n"
+        refused = "UR_BALDOSA_MODERN_ROOT replay_refused=no_compatible_record\n"
+        back = "UR_BALDOSA_MODERN_ROOT records_closed=1\n"
+        resumed = ("UR_BALDOSA_RECORDS_FREEZE closed=1 frame=66 ticks=42 "
+                   "paints=42 pages=0 wram_equal=1\n")
+        negative = empty + freeze + refused + back + resumed
+        private_replay(negative, False)
+        for invalid in (empty, negative.replace(refused, ""), negative.replace(back, ""),
+                        negative.replace("ticks=42", "ticks=1"),
+                        negative.replace("closed=1 frame=66", "closed=1 frame=67"),
+                        negative + "UR_BALDOSA_PRIVATE_REPLAY armed=1 course=1\n"):
+            with self.assertRaises(ValueError):
+                private_replay(invalid, False)
         opened = "UR_BALDOSA_MODERN_ROOT records_opened=1 profile=selected validated=1 unavailable=1\n"
         armed = "UR_BALDOSA_PRIVATE_REPLAY armed=1 course=1\n"
         admitted = "UR_BALDOSA_PRIVATE_REPLAY admitted=1 frame=1029 course=1\n"

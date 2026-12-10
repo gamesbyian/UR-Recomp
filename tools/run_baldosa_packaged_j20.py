@@ -72,6 +72,11 @@ def private_replay(log: str, expected: bool) -> None:
     if not expected:
         if "UR_BALDOSA_PRIVATE_REPLAY " in log or "practice_sram_restored=1" in log:
             raise ValueError("Empty profile acquired private replay authority")
+        refused = "UR_BALDOSA_MODERN_ROOT replay_refused=no_compatible_record"
+        closed = "UR_BALDOSA_MODERN_ROOT records_closed=1"
+        if log.count(refused) != 1 or log.count(closed) != 1 or log.index(refused) >= log.index(closed):
+            raise ValueError("Missing explicit empty replay refusal followed by Back")
+        records_freeze(log, 1, min_pages=0)
         return
     markers = (
         "UR_BALDOSA_PRIVATE_REPLAY armed=1 course=1",
@@ -119,7 +124,7 @@ def inject_invalid_archive(user: Path, earned_run: str) -> dict:
             "original": {k: before[k] for k in (earned_run, earned_run + ".urghost")}}
 
 
-def records_freeze(log: str, count: int) -> None:
+def records_freeze(log: str, count: int, min_pages: int = 1) -> None:
     opened = re.findall(r"(?m)^UR_BALDOSA_RECORDS_FREEZE opened=1 frame=(\d+)\r?$", log)
     closed = re.findall(
         r"(?m)^UR_BALDOSA_RECORDS_FREEZE closed=1 frame=(\d+) ticks=(\d+) "
@@ -127,7 +132,7 @@ def records_freeze(log: str, count: int) -> None:
     if "UR_BALDOSA_RECORDS_FREEZE fault=" in log or len(opened) != count or len(closed) != count:
         raise ValueError("missing acknowledged Records freeze/close")
     for frame, (end, ticks, paints, pages) in zip(opened, closed):
-        if frame != end or int(ticks) < 32 or int(paints) < 2 or int(pages) < 1:
+        if frame != end or int(ticks) < 32 or int(paints) < 2 or int(pages) < min_pages:
             raise ValueError("Records freeze did not retain guest frame and navigable paint")
 
 

@@ -58,6 +58,9 @@ unsigned snesrecomp_desktop_product_pause_presentations(void);
 int ur_baldosa_modern_root_key(int key, int pressed);
 int ur_baldosa_modern_root_gamepad(int player, int button, int pressed);
 void ur_baldosa_modern_root_after_run_frame(unsigned frame);
+void ur_baldosa_modern_root_host_tick(void);
+int ur_baldosa_modern_root_frozen_draw(
+    std::uint8_t* pixels, std::size_t pitch, int width, int height);
 void ur_baldosa_modern_root_replay_observe(unsigned frame, std::uint32_t word);
 void ur_baldosa_modern_root_replay_cancel(void);
 unsigned ur_baldosa_modern_root_guest_players(void);
@@ -1280,6 +1283,8 @@ extern "C" int ur_baldosa_product_system_gamepad(
 // the last raster. This operates on host pixels; no guest draw/step or SRAM.
 extern "C" int ur_baldosa_product_pause_draw(
     std::uint8_t* pixels, std::size_t pitch, int width, int height) {
+    if (ur_baldosa_modern_root_frozen_draw(pixels, pitch, width, height))
+        return 1;
     if (!physical_modern_enabled() || !g_modern_session ||
         !ur_modern_session_is_paused(g_modern_session) ||
         !pixels || width <= 0 || height <= 0 ||
@@ -1762,6 +1767,7 @@ extern "C" void ur_baldosa_product_after_run_frame(
 }
 
 extern "C" void ur_baldosa_product_host_tick(void) {
+    ur_baldosa_modern_root_host_tick();
     // A frozen guest has no completed-frame callbacks. Keep the hotplug
     // notice model current from the real host event loop while paused.
     // The policy consumes disconnects without issuing another pause.

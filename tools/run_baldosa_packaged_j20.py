@@ -65,6 +65,18 @@ def records(log: str, count: int) -> None:
         raise ValueError("read-only route minted a result")
 
 
+def records_freeze(log: str, count: int) -> None:
+    opened = re.findall(r"(?m)^UR_BALDOSA_RECORDS_FREEZE opened=1 frame=(\d+)\r?$", log)
+    closed = re.findall(
+        r"(?m)^UR_BALDOSA_RECORDS_FREEZE closed=1 frame=(\d+) ticks=(\d+) "
+        r"paints=(\d+) pages=(\d+) wram_equal=1\r?$", log)
+    if "UR_BALDOSA_RECORDS_FREEZE fault=" in log or len(opened) != count or len(closed) != count:
+        raise ValueError("missing acknowledged Records freeze/close")
+    for frame, (end, ticks, paints, pages) in zip(opened, closed):
+        if frame != end or int(ticks) < 32 or int(paints) < 2 or int(pages) < 1:
+            raise ValueError("Records freeze did not retain guest frame and navigable paint")
+
+
 def read_checkpoint(user: Path, profile: str) -> bytes:
     # The original game's mutable last-selected rider is not the Modern
     # profile identity. PROJECT-PLAN.md separates these authorities.
@@ -146,6 +158,8 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                 finally:
                     os.environ.pop("UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS", None)
                 verify_five_destination_pad_post_result(log)
+                records_freeze(log, 2)
+                stage["records_freeze_verified"] = True
             elif action == "invalid-join":
                 log = run_game(exe, rom, user, work, "16", JOIN, "windows", 180)
                 verify_owner_disconnect(log)
@@ -158,6 +172,8 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                 log = run_game(exe, rom, user, work, "29", POSITIVE_JOIN, "windows", 180)
                 verify_five_destination_pad_journey(log)
                 records(log, 0 if active == "andrew" else 1)
+                records_freeze(log, 1)
+                stage["records_freeze_verified"] = True
             if boot is not None:
                 verify_boot_sram(log, boot, profile=active)
             after = snapshot(user)
@@ -201,6 +217,10 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                 # Logs only; never copy the player directory or ROM.
                 (evidence / f"{i:02d}.log").write_bytes(raw)
             save()
+    report["guest_frame_freeze_verified"] = all(
+        a.get("records_freeze_verified", False) for a in report["actions"]
+        if a["action"] == "earn-and-return" or a["action"].startswith("read-"))
+    save()
     print("J20 bounded stateful packaged PE diagnostic passed; no release credit")
 
 

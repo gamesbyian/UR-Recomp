@@ -4,5 +4,5 @@
   "question": "Does the source-pinned production auto-joy word timing repair preserve Bowl and Dragster native guest memory and progression compared with an otherwise identical control?",
   "expected": "Compile before/after accessor regression; build both exact production native arms and compare all retained reference/native WRAM and SRAM across Bowl and Dragster including terminal/next-course handoff. No acceptance credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

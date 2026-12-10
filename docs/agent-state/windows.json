@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 88,
+  "revision": 89,
   "status": "running",
   "updated_utc": "2026-12-10",
   "last_confirmed": {
@@ -238,15 +238,17 @@
     48497023100,
     48505136642,
     48505136663,
-    48505136626
+    48505136626,
+    48516223044,
+    48516223100
   ],
   "next": {
-    "work_id": "WINDOWS-QA12-CANDIDATE-NOMINATION",
-    "source_sha": "a3bbdc2bc00c44f72cd83e160f444f4044b292f4",
-    "source_branch": "qa12/nominate-dec10-reviewed-candidate",
-    "action": "Review and qualify candidate nomination PR #3420, then extend J20 with private replay and invalid replay authority on the shared persistent player root.",
-    "first_move": "Inspect exact #3420 head CI and structural ledger checker; confirm current main differs from tested source only in known equivalent squash and nomination documentation before merging. Then use existing native private replay driver within J20.",
-    "pass_condition": "Candidate identity pinned to actual tested SHA/ZIP; no gate promotion; next native J20 replay verifies exact archive and inactive career preservation."
+    "work_id": "WINDOWS-QA12-J20-PRIVATE-REPLAY",
+    "source_sha": "1e296d0ea365d00408d5c5be9d9259e8a2df0b0f",
+    "source_branch": "main",
+    "action": "Extend the seeded J20 persistent root with actual private replay and archive authority assertions using the existing native replay input driver.",
+    "first_move": "Find the existing native replay verifier and input mode in the Windows packaged journey workflow; reuse its genuine replay admission and settlement checks within J20 after the final switch to Mike.",
+    "pass_condition": "Native replay settles on the earned archive after profile switches, without modifying either career or immutable archive or selector bytes; no physical or full gate credit."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",
@@ -270,7 +272,7 @@
       "QA-09": "blocked: J01/J19 independently observed uncoached player and physical UI",
       "QA-10": "blocked: J10/J18 2h physical mixed session",
       "QA-11": "pending: actual source-earned Dragster private replay admitted and settled 2254 frames with exact record bytes/career isolation, independently reviewed logs; diverse replay and visible approved ghost presentation still unverified. J14 truncated sibling with copied healthy ghost correctly unavailable on both cold Mike visits; Andrew 0/0.",
-      "QA-12": "pending: 13 actual seeded processes and 4 profile switches, invalid join after return, 7 freezes, archive and inactive profile receipt stability independently reviewed and #3419 merged; exact candidate nomination, broader ghost/replay and physical observations remain."
+      "QA-12": "pending: nominated exact 1a55e837 / ZIP 40a115f6 by merged #3420, 13 native processes, four switches and seven freezes audited; integrated private replay, broader J20 and independent physical observations remain."
     },
     "verified_subrequirements": [
       {
@@ -376,20 +378,21 @@
         {
           "id": 48516223100,
           "name": "Repository hygiene",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48516223100"
         },
         {
           "id": 48516223044,
           "name": "Project tooling unit tests",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48516223044"
         }
       ],
-      "status": "pending",
-      "scope": "Nomination only; exact 1a55e837 synthetic source equivalent to main 2265c927; independent artifact checks complete. Structural qualification pending, no new build requested."
+      "status": "merged",
+      "scope": "Nomination only; exact 1a55e837 synthetic source equivalent to main 2265c927; independent artifact checks complete. Structural qualification pending, no new build requested.",
+      "merge_sha": "1e296d0ea365d00408d5c5be9d9259e8a2df0b0f"
     }
   }
 }

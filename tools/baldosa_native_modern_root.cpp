@@ -1119,6 +1119,10 @@ void navigate(int delta) {
 void adjust(int delta) {
     using namespace ur::product;
     if (g_records_open && !g_records_two_player && delta > 0) {
+        // Explicit replay intent is read-only even if admission is refused.
+        // Keep the boot career baseline on exit unless real career input
+        // ownership was granted; autonomous title ticks are not career play.
+        g_private_replay_requested = true;
         if (replay_selection_course() < 1) {
             std::fprintf(stderr, "UR_BALDOSA_MODERN_ROOT replay_refused=no_compatible_record\n");
             return;
@@ -1181,7 +1185,6 @@ void start_pending_records_replay() {
             g_root_notice = "REPLAY SANDBOX UNAVAILABLE";
             return;
         }
-        g_private_replay_requested = true;
         g_private_replay_observer.reset();
         g_records_open = false;
         g_practice_target_track = course - 1;

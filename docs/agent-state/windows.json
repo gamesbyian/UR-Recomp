@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "windows",
-  "revision": 82,
+  "revision": 83,
   "status": "running",
   "updated_utc": "2026-12-10",
   "last_confirmed": {
@@ -236,10 +236,10 @@
   ],
   "next": {
     "work_id": "WINDOWS-QA12-J20-ARCHIVE-ADVERSARY",
-    "source_sha": "9394a64df2fdaf4f50d01ca773783fcada746591",
+    "source_sha": "e943b368b33629270803f24b7a5ebe6b931de01c",
     "source_branch": "qa12/seeded-packaged-j20-archive-adversary-20261210",
     "action": "Qualify #3418 native J20 invalid archive discriminator and repair any first causal failure.",
-    "first_move": "Inspect exact-head PR #3418 Windows qualification, J20 steps 80/81 and downloaded report/logs; verify the original pair, truncated copy and copied sidecar hashes, Mike's 1 valid/1 unavailable, Andrew's 0/0 and cold Mike return.",
+    "first_move": "Inspect exact-head e943b368 PR #3418 native Windows qualification, J20 steps 80/81 and downloaded report/logs; verify original pair and adversary hashes, Mike 1 valid/1 unavailable, Andrew 0/0, cold Mike return. The prior head lacked the necessary workflow path trigger.",
     "pass_condition": "All nine native actions pass, corrupt sibling stays unavailable despite copied healthy ghost, healthy archives and other profile remain intact; no physical or full-gate credit."
   },
   "fallback": {
@@ -346,24 +346,30 @@
     "human_minimum": "Once nominated, one uncoached fresh-user physical session using two actual pads with audible audio; additional dissimilar machine and 2h soak are separate mandatory requirements.",
     "pending_candidate": {
       "pr": 3418,
-      "head_sha": "9394a64df2fdaf4f50d01ca773783fcada746591",
+      "head_sha": "e943b368b33629270803f24b7a5ebe6b931de01c",
       "branch": "qa12/seeded-packaged-j20-archive-adversary-20261210",
       "runs": [
         {
-          "id": 48496907485,
-          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48496907485",
-          "status": "in_progress",
-          "name": "Project tooling unit tests"
+          "id": 48497022881,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48497022881",
+          "status": "queued",
+          "name": "Repository hygiene"
         },
         {
-          "id": 48496907564,
-          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48496907564",
-          "status": "in_progress",
-          "name": "Repository hygiene"
+          "id": 48497023100,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48497023100",
+          "status": "queued",
+          "name": "Baldosa native Windows x64 bridge feasibility"
+        },
+        {
+          "id": 48497022967,
+          "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48497022967",
+          "status": "pending",
+          "name": "Project tooling unit tests"
         }
       ],
       "status": "pending",
-      "scope": "Changed J20 driver tests truncated earned-run copy with copied ghost against native Records admission; not a product repair or gate acceptance."
+      "scope": "Changed J20 driver tests truncated earned-run copy with copied ghost against native Records admission; not a product repair or gate acceptance. Fixed missing J20 driver path in native Windows PR trigger; previous head only ran tooling/hygiene."
     }
   }
 }

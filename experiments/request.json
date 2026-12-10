@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Do same-source Zoo original and native earned and unearned cold reloads and native process-written disk preserve actual three-rank records with valid checksums, backed by retained raw bytes?",
+  "expected": "Retain original movie seed, actual guest earned and unearned SRAM/WRAM, cold guest loads, native clean-exit disk and cold disk reload, logs and same-case progression controls. Independently compare all raw hashes, records and checksums; reject wrong ranks, sizes, digests and checksums. Linux disk witness only; zero course or Windows credit.",
+  "owner": "fidelity",
+  "attempt": 39
 }

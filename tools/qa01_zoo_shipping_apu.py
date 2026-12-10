@@ -118,6 +118,7 @@ def direct_word(s):
     return trace.once(s, anchor, "    uint64_t guest_cycle = rtl_apu_guest_cycle();\n" + note + "    while (!apu_schedulePortWrite")
 
 def direct_byte(s):
+    s = trace.once(s, '#include "../common_rtl.h"', '#include "../common_rtl.h"\n#include "../cpu_state.h"')
     anchor = "    v = rtl_apu_port_observers_read(0x2100 + adr, v);"
     note = r"""
     { extern int snes_frame_counter;

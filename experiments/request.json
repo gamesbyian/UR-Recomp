@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "question": "Does splitting only paced AOT auto-joy word reads reproduce observed original byte intervals without changing total clocks, consumed input, or Zoo raw memory/progression?",
-  "expected": "Source-pinned current main; compiled exact patched accessor positive and unchanged-route negative cases, actual controller read intervals, native logger includes frame 6451 to cover original frame 6450; raw +5039..5056 and named handoff. Compare against exact prior witness 48492948951; no APU change or acceptance credit. Repair compiled assertion unsigned promotion (no runtime treatment change).",
+  "expected": "Source-pinned current main; compiled exact patched accessor positive and unchanged-route negative cases, actual controller read intervals, native logger includes frame 6451 to cover original frame 6450; raw +5039..5056 and named handoff. Compare against exact prior witness 48492948951; no APU change or acceptance credit. Repair compiled assertion unsigned promotion (no runtime treatment change). Standalone linker fixture defines frame counter; use pinned per-region speed and both MEMSEL modes; locally compiled exact accessor passed UBSan 1792 positive and 4307712 unchanged-route checks.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

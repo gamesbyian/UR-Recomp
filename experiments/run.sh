@@ -88,6 +88,43 @@ s=s.replace(anchor,anchor+'''    const char* cold = std::getenv("UR_QA03_COLD_PH
 ''',1)
 p.write_text(s)
 PY
+# Causal experiment: the old log cancelled on a transient D7 between unrelated
+# menu bytes after course selection. Keep input and score authority identical.
+# Test whether both session-clearing and fixture cancellation misread loading
+# scratch RAM as a settled frontend. Eight successive observations are a
+# diagnostic discriminator, not a shipping definition of MAIN_MENU.
+python3 - <<'PY'
+from pathlib import Path
+p=Path("native/product/uniracers_modern_host.cpp")
+s=p.read_text()
+def once(old,new):
+    global s
+    assert s.count(old)==1, old
+    s=s.replace(old,new,1)
+once("bool g_local_tournament_route_seen_two_player_select;",
+     "bool g_local_tournament_route_seen_two_player_select;\nunsigned qa03_frontend_streak = 0;")
+once("    const bool settled_frontend =\n        g_ram[0x0313] != 0x01 && g_ram[0x009F] == 0xD7;",
+     "    const bool settled_frontend = qa03_frontend_streak >= 8u;")
+once("    // The stock join-overlay flag is reset at race entry, so own an",
+     '''    if (g_ram && g_ram[0x0313] != 0x01 && g_ram[0x009F] == 0xD7) {
+        if (qa03_frontend_streak < 8u) ++qa03_frontend_streak;
+        if (qa03_frontend_streak == 1u && g_local_tournament_session &&
+            g_local_tournament_session->launch.pending) {
+            product_diagnostic("QA03_FRONTEND_CANDIDATE_PENDING");
+        }
+    } else {
+        if (qa03_frontend_streak > 0u && qa03_frontend_streak < 8u &&
+            g_local_tournament_session && g_local_tournament_session->launch.pending) {
+            std::fprintf(stderr, "QA03_TRANSIENT_FRONTEND streak=%u ready=%d\\n",
+                         qa03_frontend_streak, multiplayer_participant_session_ready()?1:0);
+        }
+        qa03_frontend_streak = 0;
+    }
+    // The stock join-overlay flag is reset at race entry, so own an''')
+once("            !g_multiplayer_run_capture.capturing() &&\n            g_ram[0x0313] != 0x01 && g_ram[0x009F] == 0xD7) {",
+     "            !g_multiplayer_run_capture.capturing() &&\n            qa03_frontend_streak >= 8u) {")
+p.write_text(s)
+PY
 INPUT="$GITHUB_WORKSPACE/tests/input/two-player-joined-records-acceptance.input"
 # First process keeps the proven Dragster input. Second process explicitly
 # navigates three rows down on the stock track menu to Switcher (course:04).

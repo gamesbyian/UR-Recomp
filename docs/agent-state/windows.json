@@ -10,9 +10,9 @@
     "guardrails": "No gate credit from script success; prefer real gameplay and runtime repair; no duplicate successful experiments."
   },
   "owner": "windows",
-  "revision": 156,
+  "revision": 157,
   "status": "running",
-  "updated_utc": "2026-12-11T23:34:00Z",
+  "updated_utc": "2026-12-11T23:37:00Z",
   "last_confirmed": {
     "kind": "qa11_switcher_private_replay",
     "result": "verified_partial_experimental",
@@ -95,7 +95,7 @@
   "next": {
     "work_id": "WINDOWS-QA11-PRODUCT-PROMOTION",
     "action": "Promote 1P settled invalidation guard with lifecycle and negative authority regression; keep 2P behavior unchanged.",
-    "first_move": "Promote tested Switcher guard from 4c7f64a5 to clean main product branch; inspect exact audio push 726504f89c3db19820e38881c185373875c8b3f6 and qualify #3432.",
+    "first_move": "Inspect exact audio run 48898915498 head 726504f8; independently qualify and merge #3432 if strict checks pass. Inspect #3433 exact head 6a41e2cf, add targeted positive dense Switcher and genuine settled setup/opposite-mode negative authority qualification, reuse compiled package if possible.",
     "pass_condition": "Genuine Switcher capture and exact fresh private replay; true setup/opposite mode revokes stale authority; no 2P regressions; Modern-only audio no loss and Authentic nonregression."
   },
   "fallback": {
@@ -347,6 +347,13 @@
       "status": "verified_experimental_genuine_capture_and_private_replay",
       "scope": "1P only: 8 consecutive identical invalid inactive menu samples; log raw invalid menu and active; original assertions unchanged.",
       "artifact_id": 16576946087
+    },
+    "product_pr": {
+      "pr": 3433,
+      "head_sha": "6a41e2cf0538f3350537652fda9f1b1b6096d25a",
+      "branch": "windows/qa11-settled-1p-handoff-20261211",
+      "status": "opened_native_and_negative_qualification_required",
+      "scope": "Same tested eight-frame 1P settle guard, no trace logging, explicit lifecycle reset, 2P unchanged."
     }
   },
   "pending_return_menu_audio": {
@@ -408,7 +415,8 @@
       "audio_qualification": {
         "head_sha": "726504f89c3db19820e38881c185373875c8b3f6",
         "branch": "qa06/isolated-return-menu-audio-20261211",
-        "status": "pushed_exact_package_reuse_find_run"
+        "status": "running",
+        "run_id": 48898915498
       }
     }
   }

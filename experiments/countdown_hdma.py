@@ -71,7 +71,12 @@ def capture(args, course):
     event=p.scan_source(args,work,args.sram,source_input,decoded)
     original_bytes,_=p.movie.read_movie(args.movie)
     window=p.movie.window(original_bytes,json.loads(args.movie_meta.read_text()),
-                          event["original_entry_frame"],300)
+                          event["original_entry_frame"],event["source_active_frames_to_result"]+40)
+    duration=event["source_active_frames_to_result"]
+    expected={"zoom-zoo":5163,"dragster":2080}[course]
+    if duration!=expected:
+        raise ValueError("unverified source duration")
+    frames=sorted(set(FRAMES[course]+(360,600,1200,duration//2,duration-300,duration-5,duration,duration+5,duration+30)))
     cal=work/"calibration"
     cal.mkdir()
     script=cal/"entry.script"
@@ -86,7 +91,7 @@ def capture(args, course):
     # Exact source controller segments; the script ends after the last requested dump.
     lines=p.stock_crawler_script(slot).rstrip().splitlines()
     previous=0
-    for frame in FRAMES[course]:
+    for frame in frames:
         lines.extend([f"wait {frame-previous}",f"dump scene-{frame:05d}"])
         previous=frame
     lines.append("quit")
@@ -102,6 +107,7 @@ def capture(args, course):
     summary={}
     memory_changes={}
     reference_rasters={}
+    register_changes={}
     for mask, label in MASKS:
         control = label == '1f'
         arm=work/label
@@ -134,7 +140,7 @@ def capture(args, course):
             elif baseline[key]!=digest:
                 raise ValueError("layer changed input transport")
         summary[label]={}
-        for frame in FRAMES[course]:
+        for frame in frames:
             tag=f"scene-{frame:05d}"
             pair={}
             for side,log in (("ref",rl),("native",nl)):
@@ -173,6 +179,14 @@ def capture(args, course):
                         if side=="ref":
                             raise ValueError("reference guest state changed")
                         memory_changes[f"{tag}/{ext}"] = [baseline[key],digest]
+                key=(side,tag,"regs.json")
+                registers=json.loads(read("regs.json"))
+                if control:
+                    baseline[key]=registers
+                elif baseline[key]!=registers:
+                    if side=="ref":
+                        raise ValueError("reference registers changed")
+                    register_changes[tag]=[baseline[key],registers]
                 pair[side]=read("fb.bgrx")
             if control:
                 reference_rasters[tag]=pair["ref"]
@@ -181,7 +195,7 @@ def capture(args, course):
             summary[label][tag]=raster_stats(pair["ref"],pair["native"],256,224)
     os.environ.pop("SNESREF_LAYERS",None)
     os.environ.pop("SNESRECOMP_LAYER_MASK",None)
-    (out/"review.json").write_text(json.dumps({"rasters":summary,"native_memory_changes":memory_changes},indent=2))
+    (out/"review.json").write_text(json.dumps({"rasters":summary,"native_memory_changes":memory_changes,"native_register_changes":register_changes,"source_duration":duration,"frames":frames},indent=2))
 
 def main():
     selftest()

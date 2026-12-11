@@ -12,6 +12,19 @@ def replace_once(text, old, new):
         raise ValueError("expected one pinned anchor: " + old[:80])
     return text.replace(old, new, 1)
 
+OLD = """  /* Hardware's V=0 init also performs each channel's first transfer before
+   * any visible pixel. */
+  dma_primeHdmaFirstLine(g_snes->dma);"""
+NEW = """  /* V=0 HBlank performs the first consuming transfer before visible line 1.
+   * Keep the HBlank after line 224: the pinned reference transfers at V<=224. */
+  dma_doHdma(g_snes->dma);"""
+
+def patch_hdma_first_slot(src):
+    if src.count(OLD) != 1 or src.count("    dma_doHdma(g_snes->dma);") != 1:
+        raise ValueError("unexpected beam source")
+    return src.replace(OLD, NEW, 1)
+
+
 def patch(game):
     paths = [game / "snesrecomp/runner/src/beam_frame_driver.c",
              game / "snesrecomp/runner/src/beam_frame_driver.h", game / "src/game_rtl.c"]
@@ -23,6 +36,7 @@ def patch(game):
         if git_blob(raw) != pin:
             raise ValueError("source pin mismatch: " + str(p))
     c, h, g = [raw.decode() for raw in data]
+    c = patch_hdma_first_slot(c)
     c = replace_once(c, '#include <stdint.h>', '#include <stdint.h>\n#include <stddef.h>')
     c += r'''
 /* Explicit private snapshot bytes. No ABI padding, pointer, or persistent RTLS

@@ -1,0 +1,34 @@
+name: Pinned HDMA first-slot source oracle
+on:
+  pull_request:
+    paths:
+      - 'tools/baldosa_beam_execution_state_patch.py'
+      - 'tests/unit/test_baldosa_hdma_first_slot_source.py'
+      - '.github/workflows/hdma-first-slot-source-oracle.yml'
+  workflow_dispatch:
+concurrency:
+  group: hdma-first-slot-source-oracle-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+jobs:
+  source-oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: gamesbyian/uniracers-recomp
+          ref: 10b864b9d14a7b7416dd909eb7b054c88faef101
+          path: baldosa
+          submodules: recursive
+          persist-credentials: false
+      - name: Compile exact pinned-source positive and negative cases
+        run: |
+          set -euo pipefail
+          test "$(git -C baldosa rev-parse HEAD)" = 10b864b9d14a7b7416dd909eb7b054c88faef101
+          test "$(git -C baldosa/snesrecomp rev-parse HEAD)" = 075fbe4c8e0d97b0013be541795c39cb644a9709
+          python3 tests/unit/test_baldosa_hdma_first_slot_source.py baldosa third_party/src/snes9x-libretro

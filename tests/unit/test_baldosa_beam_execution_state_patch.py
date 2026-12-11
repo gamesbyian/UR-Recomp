@@ -13,7 +13,7 @@ class BeamExecutionStatePatch(unittest.TestCase):
         paths = [root / "snesrecomp/runner/src/beam_frame_driver.c",
                  root / "snesrecomp/runner/src/beam_frame_driver.h",
                  root / "src/game_rtl.c"]
-        texts = ["#include <stdint.h>\nstatic uint32_t s_resume_pc;\nstatic bool s_wai_halted;\n",
+        texts = ["#include <stdint.h>\nstatic uint32_t s_resume_pc;\nstatic bool s_wai_halted;\n" + repair.OLD + "\n    dma_doHdma(g_snes->dma);\n",
                  "#define SNESRECOMP_BEAM_FRAME_DRIVER_H\nvoid snes_beam_frame_driver_reset(void);\n",
                  "    .session_reset = &GameSessionReset,\n"]
         for p, s in zip(paths, texts):
@@ -31,6 +31,8 @@ class BeamExecutionStatePatch(unittest.TestCase):
                 with patch.object(repair, "git_blob", side_effect=pins):
                     repair.patch(Path(tmp))
                 c, h, g = [p.read_text() for p in paths]
+                self.assertIn(repair.NEW, c)
+                self.assertNotIn(repair.OLD, c)
                 self.assertIn("s_resume_pc = pc;", c)
                 self.assertIn("s_wai_halted = b[4] != 0;", c)
                 self.assertIn("if (!pc && b[4]) return 0;", c)

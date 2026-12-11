@@ -96,6 +96,26 @@ int main(void) {
  for(int i=0;i<127;i++)mem[0x101+i]=i+1;
  for(int i=0;i<98;i++)mem[0x181+i]=128+i;
  candidate();assert(writes==225&&pixels[224]==224&&port[0x26]==225&&unit.channel[0].terminated);
+ /* Each subsequent frame must reload descriptors, not inherit termination or
+    the prior frame's consumed indirect pointer. */
+ setup();mem[0x100]=0x82;mem[0x101]=71;mem[0x102]=72;
+ candidate();assert(writes==2&&unit.channel[0].terminated);
+ mem[0x101]=73;mem[0x102]=74;
+ candidate();assert(writes==4&&pixels[1]==73&&pixels[2]==74&&unit.channel[0].tableAdr==0x104);
+ unit.channel[0].hdmaActive=false;candidate();assert(writes==4);
+ unit.channel[0].hdmaActive=true;candidate();assert(writes==6&&pixels[1]==73&&pixels[2]==74);
+ setup();unit.channel[0].indirect=true;mem[0x100]=0x82;mem[0x101]=0;mem[0x102]=2;
+ mem[0x200]=75;mem[0x201]=76;candidate();candidate();
+ assert(writes==4&&logv[0]==75&&logv[1]==76&&logv[2]==75&&logv[3]==76&&unit.channel[0].size==0x202);
+ /* Independent colour-math channel: initial slot advances both channels in
+    hardware channel order, including the nonrepeat descriptor transition. */
+ setup();unit.channel[1].hdmaActive=true;unit.channel[1].bAdr=0x31;unit.channel[1].mode=1;unit.channel[1].aAdr=0x300;
+ mem[0x100]=0x82;mem[0x101]=81;mem[0x102]=82;
+ mem[0x300]=1;mem[0x301]=0x44;mem[0x302]=0x20;
+ mem[0x303]=1;mem[0x304]=0x84;mem[0x305]=0x40;
+ candidate();assert(writes==6&&pixels[1]==81&&pixels[2]==82);
+ assert(logb[0]==0x26&&logb[1]==0x31&&logb[2]==0x32&&logb[3]==0x26&&logb[4]==0x31&&logb[5]==0x32);
+ assert(logv[1]==0x44&&logv[2]==0x20&&logv[4]==0x84&&logv[5]==0x40);
  /* Zero descriptor and disabled channel never transfer. */
  setup();candidate();assert(writes==0);
  setup();unit.channel[0].hdmaActive=false;mem[0x100]=1;mem[0x101]=99;candidate();assert(writes==0);

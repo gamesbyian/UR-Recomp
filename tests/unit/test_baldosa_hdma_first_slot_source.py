@@ -11,9 +11,10 @@ def extract(src,start,end):
     a=src.index(start)
     return src[a:src.index(end,a)]
 
-def qualify(beam,dma,ref):
+def qualify(beam,dma,ref,dma_header):
     for source, pin in ((beam, "769bd864cf08ed1d1b652b6d5d548b87b256a236"),
                         (dma, "ac35a3045186a814bbab13ffe9cd16fdee325687"),
+                        (dma_header, "f55baf89191fac1ef5e59eec02e3f193ce32457a"),
                         (ref, "ae00a5f3ad1e3c0edc97f5a65356b86459e8c4e0")):
         if git_blob(source.encode()) != pin:
             raise ValueError("pinned HDMA source drift")
@@ -36,9 +37,9 @@ def qualify(beam,dma,ref):
 #include <assert.h>
 #include <stdio.h>
 typedef struct { unsigned oamAdr; bool oamInHigh,oamSecondWrite; } Ppu;
-typedef struct { bool hdmaActive,terminated,doTransfer,indirect,dmaActive,fixed,decrement,unusedBit; uint8_t mode,aBank,indBank,bAdr,repCount,offIndex,unusedByte; uint16_t aAdr,tableAdr,size; } DmaChannel;
 typedef struct Snes Snes;
-typedef struct { Snes *snes; DmaChannel channel[8]; uint8_t hdmaPendingInit; unsigned dmaTimer; bool dmaBusy; } Dma;
+typedef struct Dma Dma;
+"""+extract(dma_header,"typedef struct DmaChannel {","Dma* dma_init(")+r"""
 struct Snes { Dma *dma; Ppu *ppu; };
 static uint32_t s_resume_pc;
 static bool s_wai_halted;
@@ -127,7 +128,7 @@ int main(void) {
  s_resume_pc=0x123456;s_wai_halted=true;
  dma_reset(&unit);snes_beam_frame_driver_reset();
  assert(!s_resume_pc&&!s_wai_halted&&!unit.hdmaPendingInit&&!unit.dmaTimer&&!unit.dmaBusy);
- for(int i=0;i<8;i++)assert(!unit.channel[i].hdmaActive&&!unit.channel[i].terminated&&!unit.channel[i].doTransfer);
+ for(int i=0;i<8;i++)assert(!unit.channel[i].hdmaActive&&!unit.channel[i].terminated&&!unit.channel[i].doTransfer&&unit.channel[i].fromB);
  candidate();assert(writes==2);
  unit.channel[0].hdmaActive=true;unit.channel[0].mode=0;unit.channel[0].indirect=false;
  unit.channel[0].fromB=false;unit.channel[0].aBank=0;unit.channel[0].aAdr=0x100;unit.channel[0].bAdr=0x26;
@@ -152,6 +153,6 @@ def main():
     args=a.parse_args()
     root=args.game/"snesrecomp/runner/src"
     read=lambda p: p.read_bytes().replace(b"\r\n", b"\n").decode()
-    qualify(read(root/"beam_frame_driver.c"),read(root/"snes/dma.c"),read(args.reference/"cpuexec.cpp"))
+    qualify(read(root/"beam_frame_driver.c"),read(root/"snes/dma.c"),read(args.reference/"cpuexec.cpp"),read(root/"snes/dma.h"))
 if __name__=="__main__":
     main()

@@ -48,7 +48,9 @@ jobs:
           package = temp / "qa06-candidate" / "UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
           rom = Path("reference/roms/retail/Uniracers_USA.sfc").resolve()
           reference_path = Path("analysis/generated/menu-sfx-ids.json")
-          ref_bytes = reference_path.read_bytes()
+          # Git on Windows may checkout CRLF. Verify the immutable indexed
+          # source blob, not newline-transformed working tree bytes.
+          ref_bytes = subprocess.check_output(["git", "cat-file", "blob", "e1fe7362a042fd3320703d41e5ca010a2d5e6206"])
           ref_blob = hashlib.sha1(b"blob " + str(len(ref_bytes)).encode() + b"\0" + ref_bytes).hexdigest()
           if ref_blob != "e1fe7362a042fd3320703d41e5ca010a2d5e6206":
               raise ValueError("Pinned source reference inventory changed")

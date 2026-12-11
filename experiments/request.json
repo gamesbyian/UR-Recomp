@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does the proven active legacy RGB565 treatment also improve illuminated Zoo race and independently sourced Dragster raster anchors without changing guest state?",
+  "expected": "Build control and treatment from same source, retain sparse preselected actual race and result raster/state pairs, report invalid captures explicitly and verify original stability. No hardware or release claim.",
+  "owner": "fidelity",
+  "attempt": 44
 }

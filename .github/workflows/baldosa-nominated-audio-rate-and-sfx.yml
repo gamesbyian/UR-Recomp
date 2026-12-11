@@ -1,5 +1,5 @@
-# Paired bounded host-clock source experiment; no PCM or ROM output.
-name: Baldosa Authentic bounded host deadline experiment
+# Paired initial audio readiness source experiment; no PCM or ROM output.
+name: Baldosa Authentic initial audio readiness experiment
 on:
   push:
     branches: [qa06/baldosa-nominated-audio-20261211]
@@ -88,22 +88,47 @@ jobs:
           test -s baldosa/src/main.c
           test -s baldosa/snesrecomp/runner/src/desktop/host_main.c
 
-      - name: Bound host pacing debt to one overdue guest period (experiment only)
+      - name: Defer first audio device resume until native PCM is ready (experiment only)
         run: |
           python - <<'PY'
           import hashlib
           from pathlib import Path
-          p = Path("baldosa/snesrecomp/runner/src/desktop/host_clock.c")
+          p = Path("baldosa/snesrecomp/runner/src/desktop/host_main.c")
           old = p.read_text(encoding="utf-8")
-          needle = "preserve_debt || now <= deadline"
-          assert old.count(needle) == 1
-          # Keep phase after a short missed deadline; discard stale work
-          # after a longer stall. No guest cycle or audio rate change.
-          new = old.replace(needle, "preserve_debt || now <= deadline + 1.0 / c->simulation_hz")
+          new = old
+          def replace(before, after):
+              global new
+              assert new.count(before) == 1, before
+              new = new.replace(before, after)
+          replace("  uint8 audiopaused = true;", """  uint8 audiopaused = true;
+            bool initial_audio_pending = g_audio_device != 0;""")
+          replace("""    if (g_paused != audiopaused) {
+                audiopaused = g_paused;
+                SetAudioPaused(audiopaused);
+              }""", """    /* The SDL device is opened paused. Do not request PCM before the guest
+                 * has generated a real prefill. Preserve normal pause ownership and
+                 * never wait forever if a title supplies no samples at boot. */
+                if (initial_audio_pending && !g_paused) {
+                  SDL_LockMutex(g_audio_mutex);
+                  uint32_t ready = dsp_available(g_snes->apu->dsp);
+                  SDL_UnlockMutex(g_audio_mutex);
+                  if (ready >= HOST_AUDIO_PREFILL || frameCtr >= 120) {
+                    initial_audio_pending = false;
+                    host_report_breadcrumb("QA06 initial audio resume: frame=%u available=%u timeout=%d",
+                                           frameCtr, ready, ready < HOST_AUDIO_PREFILL);
+                  }
+                }
+                bool want_audio_paused = g_paused || initial_audio_pending;
+                if (want_audio_paused != audiopaused) {
+                  audiopaused = want_audio_paused;
+                  SetAudioPaused(audiopaused);
+                }""")
+          replace("    g_audio_producer_active = paced_realtime && g_audio_device != 0;",
+                  "    g_audio_producer_active = paced_realtime && g_audio_device != 0 && !initial_audio_pending;")
           p.write_text(new, encoding="utf-8")
-          print("QA06_CLOCK_PATCH", hashlib.sha256(old.encode()).hexdigest(), hashlib.sha256(new.encode()).hexdigest())
+          print("QA06_PREFILL_PATCH", hashlib.sha256(old.encode()).hexdigest(), hashlib.sha256(new.encode()).hexdigest())
           PY
-          git -C baldosa/snesrecomp diff -- runner/src/desktop/host_clock.c
+          git -C baldosa/snesrecomp diff -- runner/src/desktop/host_main.c
       - name: Use Baldosa's already-proven Windows clang toolchain path
         run: |
           set -euo pipefail
@@ -174,7 +199,7 @@ jobs:
             --source-epoch "$SOURCE_DATE_EPOCH"
           echo "PASS: original linked AMD64 PE COFF/debug timestamps are exact source epoch; no post-link mutation, no release QA credit." >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Compare preserved and bounded-debt Authentic audio on the same runner
+      - name: Compare preserved and initial-prefill Authentic audio on the same runner
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -222,15 +247,15 @@ jobs:
           patched = Path("baldosa/build-ur-win/UniracersSNESRecomp.exe").read_bytes()
           assert digest(patched) != digest(image)
           report["patched_exe_sha256"] = digest(patched)
-          report["patched_host_clock_sha256"] = digest(Path("baldosa/snesrecomp/runner/src/desktop/host_clock.c").read_bytes())
+          report["patched_host_main_sha256"] = digest(Path("baldosa/snesrecomp/runner/src/desktop/host_main.c").read_bytes())
           errors = []
-          for arm in ("authentic-control", "authentic-bounded-debt"):
+          for arm in ("authentic-control", "authentic-initial-prefill"):
               work = temp / ("qa06-private-" + arm)
               work.mkdir()
               (work / "user").mkdir()
               (work / "dumps").mkdir()
               exe = work / EXE
-              exe.write_bytes(patched if arm == "authentic-bounded-debt" else image)
+              exe.write_bytes(patched if arm == "authentic-initial-prefill" else image)
               script = work / "route.script"
               modern = arm == "modern-48k"
               rate = 48000 if modern else 44100
@@ -260,7 +285,7 @@ jobs:
                   "SDL_AUDIO_CHANNELS": "2", "SDL_AUDIO_FREQUENCY": str(rate),
                   "SDL_AUDIO_DISK_TIMESCALE": "1.0",
                   "HOST_PROFILE": "1", "SNESRECOMP_HOST_PROFILE": "1",
-                  "FRAME_TIMING": str(evidence / (arm + "-frame-timing.csv")),
+                  "SNESRECOMP_FRAME_TIMING": str(evidence / (arm + "-frame-timing.csv")),
                   "SNESRECOMP_AUDIO_STATS": str(stats),
                   "SNESRECOMP_DUMP_DIR": str(work / "dumps")}
               rec = report["arms"][arm] = {"script_sha256": digest(script.read_bytes()), "requested_rate": rate}
@@ -307,6 +332,11 @@ jobs:
                       rec["output"] = analyze(log, pcm, min_duration_seconds=10,
                           min_channel_rms=50, tail_seconds=1)
                       rec["queue"] = summarize_audio_stats(stats, min_records=3)
+                  rec["initial_resume"] = re.findall(r"QA06 initial audio resume: frame=(\d+) available=(\d+) timeout=(\d+)", text)
+                  rec["first_callback"] = [line for line in text.splitlines() if "first audio callback" in line]
+                  from array import array
+                  samples = array("h", pcm.read_bytes())
+                  rec["first_nonzero_pcm_frame"] = next((i // 2 for i,v in enumerate(samples) if v), None)
                       rec["host_profile"] = [line for line in text.splitlines() if "video profile:" in line]
                       rec["vsync_receipts"] = [line for line in text.splitlines() if "UR_DISPLAY vsync" in line]
                       rec["baseline"] = {"run_id":48726483876,"post_startup_underflows":16,"post_startup_missing_frames":9150}
@@ -325,24 +355,29 @@ jobs:
                   pcm.unlink(missing_ok=True)
           if errors:
               raise ValueError("; ".join(errors))
-          control, changed = (report["arms"][a] for a in ("authentic-control","authentic-bounded-debt"))
+          control, changed = (report["arms"][a] for a in ("authentic-control","authentic-initial-prefill"))
           report["same_event_frames"] = [e["frame"] for e in control["events"]] == [e["frame"] for e in changed["events"]]
           report["same_event_wram"] = control["wram_sha256"] == changed["wram_sha256"]
           q0, q1 = control["queue"], changed["queue"]
+          ready = changed["initial_resume"]
           report["repair_pass"] = (report["same_event_frames"] and report["same_event_wram"]
-              and q1["post_startup_deltas"]["underflows"] == 0
-              and q1["post_startup_deltas"]["missing_frames"] == 0
+              and len(ready) == 1 and int(ready[0][0]) < 120 and int(ready[0][1]) >= 2136 and ready[0][2] == "0"
+              and len(changed["first_callback"]) == 1 and len(control["first_callback"]) == 1
+              and changed["first_nonzero_pcm_frame"] is not None
+              and q1["deltas"]["underflows"] == 0
+              and q1["deltas"]["missing_frames"] == 0
+              and q1["deltas"]["dropped"] == 0
               and q1["deltas"]["dropped_audible"] == 0
-              and q0["post_startup_deltas"]["underflows"] > 0)
+              and q0["startup_interval_deltas"]["underflows"] > 0)
           report["diagnostic_pass"] = True
           save()
           if not report["repair_pass"]:
-              raise ValueError("Bounded debt repair not qualified; inspect paired evidence")
+              raise ValueError("Initial audio readiness repair not qualified; inspect paired evidence")
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: baldosa-authentic-bounded-debt-evidence
+          name: baldosa-authentic-initial-prefill-evidence
           path: |
             ${{ runner.temp }}/qa06-rate-sfx-evidence/report.json
             ${{ runner.temp }}/qa06-rate-sfx-evidence/*-native.log

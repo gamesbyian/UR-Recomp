@@ -1,0 +1,284 @@
+name: QA06 nominated menu command sample-clock witness
+on:
+  push:
+    branches: [qa06/nominated-menu-sample-clock-20261211]
+    paths: [".github/workflows/qa06-nominated-menu-sample-clock.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: nominated-223a25cb-windows-romless-preserved
+          run-id: 48714443464
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidate
+      - name: Observe one stock cursor command and real DSP sample interval on exact nominee
+        run: |
+          python - <<'PY'
+          import hashlib, json, math, os, re, socket, struct, subprocess, sys, time, wave, zipfile
+          from pathlib import Path
+          sys.path.insert(0,str(Path.cwd()/"tools"))
+          from assemble_baldosa_windows_candidate import EXE, PREFIX
+          from verify_baldosa_romless_candidate_qa import audit
+          from baldosa_windows_native_pause_route import USA_SHA256
+          from probe_menu_sfx_ids import FRONTEND, SETTLE, new_commands
+          from capture_audio_events import connect, command
+          sha=lambda b: hashlib.sha256(b).hexdigest()
+          temp=Path(os.environ["RUNNER_TEMP"])
+          out=temp/"menu-clock-native"
+          out.mkdir()
+          work=temp/"menu-clock-private"
+          work.mkdir()
+          (work/"user").mkdir()
+          (work/"dumps").mkdir()
+          package=temp/"candidate"/"UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
+          source="223a25cbbb65ce9949fd406f3e660546591ec955"
+          zsha="8866e3bb04a923df25bb46c62522a8ffb2e4621d4624db305368c591068bb952"
+          report={"source":source,"test_sha":os.environ["GITHUB_SHA"],"zip_sha256":zsha,
+              "release_gate_credit":0,"physical":False,"stage":"verify","clock_equivalence":False}
+          def save():
+              (out/"report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+          save()
+          audit(package,source,zsha)
+          rom=Path("reference/roms/retail/Uniracers_USA.sfc").resolve()
+          assert sha(rom.read_bytes())==USA_SHA256
+          with zipfile.ZipFile(package) as z:
+              image=z.read(PREFIX+EXE)
+          assert sha(image)=="72245fe33870b2a88e435ac573d83d1c1376622135423f69458ae9cf947d012b"
+          exe=work/EXE
+          exe.write_bytes(image)
+          assert FRONTEND[0]==("main_cursor_down",["press down 2","wait 20"])
+          route="\n".join(["turbo off",*SETTLE,"dump e00-start","wait 30","dump pre",*FRONTEND[0][1],"dump e01","wait 180","quit"])+"\n"
+          script=work/"route.script"
+          script.write_bytes(route.encode("ascii"))
+          config=work/"config.ini"
+          config.write_text("[Sound]\nEnableAudio = 1\nAudioFreq = 44100\nAudioChannels = 2\n",encoding="ascii")
+          with socket.socket() as probe:
+              probe.bind(("127.0.0.1",0))
+              port=probe.getsockname()[1]
+          pcm=work/"device.raw"
+          stats=out/"queue.txt"
+          env={**os.environ,"SNESRECOMP_USER_DATA_DIR":str(work/"user"),
+              "SNESRECOMP_DUMP_DIR":str(work/"dumps"),"SNESRECOMP_DEBUG_PORT":str(port),
+              "UR_EXECUTION_MODE":"authentic","UR_BALDOSA_MODERN_ROOT":"0",
+              "UR_BALDOSA_MODERN_INPUT":"0","SDL_VIDEO_DRIVER":"windows","SDL_VIDEODRIVER":"windows",
+              "SDL_AUDIO_DRIVER":"disk","SDL_AUDIODRIVER":"disk","SDL_AUDIO_DISK_OUTPUT_FILE":str(pcm),
+              "SDL_AUDIO_FORMAT":"S16LE","SDL_AUDIO_CHANNELS":"2","SDL_AUDIO_FREQUENCY":"44100",
+              "SDL_AUDIO_DISK_TIMESCALE":"1.0","SNESRECOMP_AUDIO_STATS":str(stats)}
+          report.update(stage="live",exe_sha256=sha(image),route_sha256=sha(route.encode("ascii")))
+          save()
+          log=out/"native.log"
+          def wait_dump(proc,name):
+              p=work/"dumps"/(name+".wram.bin")
+              until=time.monotonic()+80
+              while time.monotonic()<until:
+                  if proc.poll() is not None:
+                      raise RuntimeError("native exited before live "+name)
+                  if p.is_file() and p.stat().st_size==0x20000:
+                      return p.read_bytes()
+                  time.sleep(.005)
+              raise RuntimeError("no live "+name)
+          proc=None
+          try:
+              with log.open("wb") as f:
+                  proc=subprocess.Popen([str(exe),"--no-launcher","--config",str(config),
+                      "--script",str(script),str(rom)],cwd=work,env=env,stdout=f,stderr=subprocess.STDOUT)
+                  sock,reader=connect("127.0.0.1",port,20)
+                  sock.settimeout(4)
+                  try:
+                      q=lambda line:command(sock,reader,line)
+                      def anchor():
+                          before=q("ping")["frame"]
+                          st=q("audio_stats 0")
+                          after=q("ping")["frame"]
+                          assert before<=after and after-before<=8,(before,after)
+                          return {"frame_before":before,"frame_after":after,"stats":st}
+                      wait_dump(proc,"e00-start")
+                      first=anchor()
+                      report["before"]=first
+                      save()
+                      pre=wait_dump(proc,"pre")
+                      post=wait_dump(proc,"e01")
+                      last=anchor()
+                      report["after"]=last
+                      report["command_words"]=new_commands(pre,post)
+                      report["wram_sha256"]={"pre":sha(pre),"post":sha(post)}
+                      save()
+                      assert pre[0x9f]==post[0x9f]==0xd7
+                      assert report["command_words"]==["087F","0203"],report["command_words"]
+                      lo=first["stats"]["produced"]
+                      hi=last["stats"]["produced"]
+                      assert 0<hi-lo<=60000,(lo,hi)
+                      count=hi-lo
+                      rec=q(f"audio_wav event.wav {lo} {count}")
+                      report["wav_response"]=rec
+                      save()
+                      assert rec["start"]==lo and rec["count"]==count,rec
+                      wav=work/"event.wav"
+                      with wave.open(str(wav),"rb") as w:
+                          assert (w.getnchannels(),w.getsampwidth(),w.getframerate(),w.getnframes())==(2,2,32040,count)
+                          raw=w.readframes(count)
+                      assert len(raw)==count*4
+                      rms=[math.sqrt(sum(v[c]**2 for v in struct.iter_unpack("<hh",raw))/count) for c in (0,1)]
+                      assert min(rms)>0,rms
+                      report["native_pcm"]={"rate":32040,"first_sample":lo,"end_sample":hi,
+                          "frames":count,"sha256":sha(raw),"rms":rms,"stage":"DSP post-echo ring before SDL"}
+                      wav.unlink()
+                      save()
+                      cursor=first["stats"]["event_count"]
+                      end=last["stats"]["event_count"]
+                      assert end>cursor
+                      rows=[]
+                      for _ in range(12):
+                          if cursor>=end: break
+                          p=q(f"audio_events {cursor} {min(500,end-cursor)} 0")
+                          assert p["first"]==cursor and 0<p["scanned"]<=min(500,end-cursor),p
+                          rows.extend(p["events"])
+                          cursor+=p["scanned"]
+                      assert cursor==end,(cursor,end)
+                      ports=[x for x in rows if x["t"] in ("cpu_wr","cpu_ap","spc_rd","spc_wr")]
+                      kon=[x for x in rows if x["t"]=="reg" and x["adr"]=="0x4c" and int(x["val"],16)!=0]
+                      report["port_events"]=ports
+                      report["kon_events"]=kon
+                      save()
+                      assert ports and kon,"No executed port/KON events retained in the bracket"
+                      assert all(lo<=x["s"]<=hi for x in ports+kon)
+                  finally:
+                      reader.close()
+                      sock.close()
+                  assert proc.wait(timeout=20)==0
+              text=log.read_text(encoding="utf-8",errors="replace")
+              marks={name:int(frame) for frame,name in re.findall(r"script f=(\d+) dump (e00-start|pre|e01) ok",text)}
+              assert len(marks)==3 and marks["pre"]-marks["e00-start"]==30 and marks["e01"]-marks["pre"]==23,marks
+              assert first["frame_after"]<marks["pre"] and last["frame_before"]>=marks["e01"],(first,last,marks)
+              report.update(stage="native_bracket_complete",guest_frames=marks,log_sha256=sha(log.read_bytes()),
+                  queue_sha256=sha(stats.read_bytes()),device_pcm_sha256=sha(pcm.read_bytes()))
+              save()
+          finally:
+              if proc is not None and proc.poll() is None:
+                  proc.kill()
+                  proc.wait(timeout=10)
+              pcm.unlink(missing_ok=True)
+              (work/"event.wav").unlink(missing_ok=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nominated-native-menu-sample-clock
+          path: ${{ runner.temp }}/menu-clock-native/
+          if-no-files-found: error
+          retention-days: 14
+  original:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: gamesbyian/uniracers-recomp
+          ref: 10b864b9d14a7b7416dd909eb7b054c88faef101
+          path: baldosa
+          submodules: recursive
+          persist-credentials: false
+      - name: Build only original reference with existing RF095 sample-map observer
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/verify_rom.py reference/roms/retail/Uniracers_USA.sfc
+          test "$(git -C baldosa rev-parse HEAD)" = 10b864b9d14a7b7416dd909eb7b054c88faef101
+          test "$(git -C baldosa/snesrecomp rev-parse HEAD)" = 075fbe4c8e0d97b0013be541795c39cb644a9709
+          python3 - <<'PY'
+          from pathlib import Path
+          from tools.qa01_rf095_event_pcm import patch_reference
+          p=Path("baldosa/snesrecomp/tools/snesref/frontend.cpp")
+          p.write_text(patch_reference(p.read_text()),encoding="utf-8")
+          PY
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get install -y --no-install-recommends build-essential cmake pkg-config libsdl2-dev
+          python3 tools/bootstrap_toolchain.py --offline --tool snes9x-libretro --jobs 2
+          make -C .tools/src/snes9x-libretro/libretro -j2
+          cmake -S baldosa/snesrecomp/tools/snesref -B "$RUNNER_TEMP/menu-snesref" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/menu-snesref" -j2
+      - name: Execute original stock cursor route and exact callback sample map
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/menu-clock-original" "$RUNNER_TEMP/menu-original-private"
+          python3 - <<'PY'
+          import hashlib,json,math,os,re,struct,subprocess,sys,wave
+          from pathlib import Path
+          sys.path.insert(0,str(Path.cwd()/"tools"))
+          from probe_menu_sfx_ids import FRONTEND, SETTLE, new_commands
+          from qa01_rf095_pcm_pair_compare import parse_map
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          t=Path(os.environ["RUNNER_TEMP"])
+          out=t/"menu-clock-original"
+          work=t/"menu-original-private"
+          assert FRONTEND[0]==("main_cursor_down",["press down 2","wait 20"])
+          route="\n".join([*SETTLE,"dump e00-start","wait 30","dump pre",*FRONTEND[0][1],"dump e01","wait 180","quit"])+"\n"
+          script=work/"route.script"
+          script.write_bytes(route.encode("ascii"))
+          wav=work/"source.wav"
+          sample_map=out/"original-map.csv"
+          log=out/"original.log"
+          rom=Path("reference/roms/retail/Uniracers_USA.sfc").resolve()
+          core=Path(".tools/src/snes9x-libretro/libretro/snes9x_libretro.so").resolve()
+          frontend=t/"menu-snesref/snesref"
+          env={**os.environ,"SNESREF_HEADLESS":"1","SNESREF_FAST":"1","SNESREF_WRAM_FILL":"0",
+               "SNESREF_SCRIPT":str(script),"SNESREF_DUMP_DIR":str(work),"SNESREF_WAV":str(wav),
+               "SNESREF_PCM_FRAME_MAP":str(sample_map)}
+          with log.open("wb") as f:
+              subprocess.run([str(frontend),str(core),str(rom)],cwd=work,env=env,
+                  stdout=f,stderr=subprocess.STDOUT,check=True,timeout=90)
+          marks={name:int(frame) for frame,name in re.findall(r"script f=(\d+) dump (e00-start|pre|e01) ok",log.read_text())}
+          assert len(marks)==3 and marks["pre"]-marks["e00-start"]==30 and marks["e01"]-marks["pre"]==23,marks
+          pre=(work/"pre.wram.bin").read_bytes()
+          post=(work/"e01.wram.bin").read_bytes()
+          assert len(pre)==len(post)==0x20000 and pre[0x9f]==post[0x9f]==0xd7
+          words=new_commands(pre,post)
+          assert words==["087F","0203"],words
+          rows=parse_map(sample_map.read_bytes(),marks["e00-start"],marks["e01"])
+          lo,hi=rows[marks["pre"]],rows[marks["e01"]]
+          with wave.open(str(wav),"rb") as w:
+              assert (w.getnchannels(),w.getsampwidth(),w.getnframes())==(2,2,rows[max(rows)])
+              rate=w.getframerate()
+              w.setpos(lo)
+              raw=w.readframes(hi-lo)
+          assert len(raw)==4*(hi-lo)
+          rms=[math.sqrt(sum(v[c]**2 for v in struct.iter_unpack("<hh",raw))/(hi-lo)) for c in (0,1)]
+          assert min(rms)>0
+          report={"test_sha":os.environ["GITHUB_SHA"],"rom_sha256":sha(rom.read_bytes()),
+              "core_sha256":sha(core.read_bytes()),"frontend_sha256":sha(frontend.read_bytes()),
+              "route_sha256":sha(route.encode("ascii")),"command_words":words,"guest_frames":marks,
+              "map_sha256":sha(sample_map.read_bytes()),"log_sha256":sha(log.read_bytes()),
+              "wram_sha256":{"pre":sha(pre),"post":sha(post)},
+              "original_pcm":{"rate":rate,"first_sample":lo,"end_sample":hi,"frames":hi-lo,
+                 "sha256":sha(raw),"rms":rms,"stage":"libretro callback"},
+              "clock_equivalence":False,"release_gate_credit":0}
+          (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
+          wav.unlink()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-menu-sample-clock
+          path: ${{ runner.temp }}/menu-clock-original/
+          if-no-files-found: error
+          retention-days: 14

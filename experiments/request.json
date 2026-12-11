@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Which individual BG1/BG2 layer owns the countdown displacement, and do native and original sample different scanline scroll values at phase-matched anchors?",
-  "expected": "Full mask and individual BG1/BG2, source-paired Zoo and Dragster; all guest memory and input controls, raw rasters, per-line raw scroll and mode/brightness from pinned sources with adjacent frame candidates; no production correction or course credit until causal proof.",
+  "question": "Does a one-row delay in native HDMA window edges cause the remaining countdown overlay displacement? Compare actual per-row native/reference window operands and replay native-only next-row operands for rendering without changing guest state.",
+  "expected": "Control full/BG2 and native window-only advance candidate on Zoo and Dragster; exact raw captures, phase-resolved scroll/window trace, input and all five memory controls. A causal claim requires window-mask correspondence and reduced RGB mismatch without regressions; no reference injection, no production or course credit.",
   "owner": "fidelity",
-  "attempt": 51
+  "attempt": 52
 }

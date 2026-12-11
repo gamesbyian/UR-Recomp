@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 import tempfile
+import subprocess
 
 PCS = (0x8282F0, 0x02809A, 0x82809A)
 PINS = {
@@ -94,18 +95,66 @@ GEN = '''        lines = [ln for ln in h(op) if ln]
             if fn not in ("cpu_read8", "cpu_read16") or len(lines) != 1:
                 raise ValueError("unexpected selected Read emission")
             line = lines[0]
-            prefix = " = " + fn + "(cpu, "
-            if line.count(prefix) != 1 or not line.endswith(");"):
+            if line.count(" = " + fn + "(cpu, ") != 1 or not line.endswith(");"):
                 raise ValueError("selected Read expression drift")
-            wrapper = "ur_sound_read" + fn.removeprefix("cpu_read")
-            typ = widths.ctype(op.width)
-            decl = "extern " + typ + " " + wrapper + "(CpuState *, uint8, uint16, unsigned);"
-            # Only the outer actual operand helper is replaced; address
-            # expression, width, argument order and returned value stay intact.
-            line = line.replace(prefix, " = " + wrapper + "(cpu, ", 1)
-            line = line[:-2] + f", 0x{_CURRENT_SOURCE_PC24:06X}u);"
-            return [decl, line]
+            # Leave actual helper spelling intact until after bus pacing and
+            # static clock accounting. A comment cannot consume a guest cycle.
+            return [line + f" /* UR_SOUND_SITE:{_CURRENT_SOURCE_PC24:06X} */"]
         return lines'''
+SITE = re.compile(r" /\* UR_SOUND_SITE:([0-9A-F]{6}) \*/$")
+READ = re.compile(r" = (cpu_read(8|16)(_paced)?)\(cpu, ")
+
+def transform_generated(source):
+    counts={f"{pc:06X}":0 for pc in PCS}
+    clean=[]; wrapped=[]
+    for line in source.splitlines(keepends=True):
+        plain=line.rstrip("\n")
+        m=SITE.search(plain)
+        if not m:
+            if "UR_SOUND_SITE:" in line:
+                raise ValueError("malformed source marker")
+            clean.append(line); wrapped.append(line); continue
+        pc=m.group(1)
+        if pc not in counts:
+            raise ValueError("unexpected source PC "+pc)
+        bare=plain[:m.start()]
+        matches=list(READ.finditer(bare))
+        if len(matches)!=1 or not bare.endswith(");"):
+            raise ValueError("selected emitted read drift")
+        helper=matches[0].group(1)
+        width=matches[0].group(2)
+        wrapper=helper.replace("cpu_read","ur_sound_read")
+        typ="uint"+width
+        indent=bare[:len(bare)-len(bare.lstrip())]
+        decl=f"{indent}extern {typ} {wrapper}(CpuState *, uint8, uint16, unsigned);\n"
+        actual=bare.replace(" = "+helper+"(cpu, ", " = "+wrapper+"(cpu, ",1)
+        actual=actual[:-2]+f", 0x{pc}u);"
+        clean.append(bare+"\n")
+        wrapped.extend([decl,actual+"\n"])
+        counts[pc]+=1
+    return "".join(clean),"".join(wrapped),counts
+
+def verify_and_wrap(root):
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
+    from baldosa_io_access_clock_order_patch import verify_generated
+    files=sorted((root/"src/gen").glob("bank*_v2.c"))
+    counts={f"{pc:06X}":0 for pc in PCS}
+    total=0; staged=[]
+    for f in files:
+        original=subprocess.run(["git","-C",str(root),"show","HEAD:"+f.relative_to(root).as_posix()],
+                                check=True,capture_output=True,text=True).stdout
+        clean,wrapped,sites=transform_generated(f.read_text())
+        total+=verify_generated(original,clean)
+        for pc,n in sites.items():counts[pc]+=n
+        staged.append((f,wrapped))
+    if len(files)!=89 or total!=15484:
+        raise ValueError(f"RF017 generated source drift: {len(files)} files, {total} charges")
+    print(f"verified {len(files)} generated files: {total} in-order charge statements, every block total unchanged",flush=True)
+    print(json.dumps({"generated_read_sites":counts,"executed":False}),flush=True)
+    if not counts["8282F0"] or not (counts["02809A"]+counts["82809A"]):
+        raise ValueError("missing generated decoded target read: "+str(counts))
+    for f,wrapped in staged:f.write_text(wrapped)
+
 def once(src, old, new):
     if src.count(old) != 1:
         raise ValueError("pinned anchor drift: " + old[:80])
@@ -161,12 +210,13 @@ def stage_native(root):
     counts={f"{pc:06X}":0 for pc in PCS}
     for f in sorted((root/"src/gen").glob("bank*_part*_v2.c")):
         for line in f.read_text().splitlines():
-            match=re.search(r" = ur_sound_read(?:8|16)\(cpu, .*0x([0-9A-F]{6})u\);$",line.strip())
+            match=re.search(r" = ur_sound_read(?:8|16)(?:_paced)?\(cpu, .*0x([0-9A-F]{6})u\);$",line.strip())
             if match:
                 counts[match[1]]+=1
     if not counts["8282F0"] or not (counts["02809A"]+counts["82809A"]):
         raise ValueError("missing generated decoded target read: "+str(counts))
-    c.write_text(s+"\n"+NATIVE)
+    paced=NATIVE[NATIVE.index("uint8 ur_sound_read8("):].replace("ur_sound_read8(","ur_sound_read8_paced(").replace("ur_sound_read16(","ur_sound_read16_paced(").replace("value=cpu_read8(","value=cpu_read8_paced(").replace("value=cpu_read16(","value=cpu_read16_paced(")
+    c.write_text(s+"\n"+NATIVE+"\n"+paced)
     print(json.dumps({"generated_read_sites":counts,"executed":False}))
 
 def review(root):
@@ -200,7 +250,16 @@ def selftest():
     assert out.count("ADDR(READ)")==4 and out.count("ur_sound_operand(ur_addr,val,")==4
     assert out.count("S9xGetByte(ur_addr)")==2 and out.count("S9xGetWord(ur_addr, WRAP)")==2
     g="        return [ln for ln in h(op) if ln]"
-    assert "line.replace(prefix" in patch_gen(g)
+    assert "UR_SOUND_SITE:" in patch_gen(g)
+    row="    val = cpu_read8_paced(cpu, bank, addr); /* UR_SOUND_SITE:8282F0 */\n"
+    clean,wrapped,sites=transform_generated(row)
+    assert clean=="    val = cpu_read8_paced(cpu, bank, addr);\n"
+    assert "val = ur_sound_read8_paced(cpu, bank, addr, 0x8282F0u);" in wrapped
+    assert sites["8282F0"]==1 and sum(sites.values())==1
+    for bad in (row.replace("8282F0","FFFFFF"),row.replace("cpu_read8_paced","cpu_write8_paced"),row.replace(" */","")):
+        try:transform_generated(bad)
+        except ValueError:pass
+        else:raise AssertionError("marker drift accepted")
     for fn,val in ((patch_exec,s.replace(FETCH,"")), (patch_macro,m+m), (patch_gen,g+g)):
         try:fn(val)
         except ValueError:pass
@@ -214,6 +273,7 @@ if __name__=="__main__":
     if op=="selftest":selftest()
     elif op=="original":stage_original(Path(sys.argv[2]))
     elif op=="generator":stage_generator(Path(sys.argv[2]))
+    elif op=="verify-wrap":verify_and_wrap(Path(sys.argv[2]))
     elif op=="native":stage_native(Path(sys.argv[2]))
     elif op=="review":review(Path(sys.argv[2]))
     else:raise ValueError("unknown operation")

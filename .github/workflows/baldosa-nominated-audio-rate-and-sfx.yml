@@ -1,0 +1,178 @@
+# Bounded evidence on the preserved nominee; no build, no PCM or ROM output.
+name: Baldosa nominated Windows 48k and stock SFX evidence
+on:
+  push:
+    branches: [qa06/baldosa-nominated-audio-20261211]
+    paths: [".github/workflows/baldosa-nominated-audio-rate-and-sfx.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audio:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: nominated-223a25cb-windows-romless-preserved
+          repository: gamesbyian/UR-Recomp
+          run-id: 48714443464
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/qa06-candidate
+      - name: Verify real 48k negotiated race audio and original stock sound-command identity
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, re, subprocess, sys, zipfile
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd() / "tools"))
+          from assemble_baldosa_windows_candidate import EXE, PREFIX
+          from verify_baldosa_romless_candidate_qa import audit
+          from baldosa_windows_native_pause_route import native_modern_race_entry_script, verify_native_modern_root_log, USA_SHA256
+          from analyze_sdl_disk_audio import analyze
+          from analyze_snesrecomp_audio_stats import summarize_audio_stats
+          from check_native_audio_device_rate import check_rate
+          from probe_menu_sfx_ids import FRONTEND, SETTLE, script as reference_script, new_commands, classify
+          source = "223a25cbbb65ce9949fd406f3e660546591ec955"
+          expected = "8866e3bb04a923df25bb46c62522a8ffb2e4621d4624db305368c591068bb952"
+          temp = Path(os.environ["RUNNER_${{ runner.temp }}"])
+          package = temp / "qa06-candidate" / "UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
+          rom = Path("reference/roms/retail/Uniracers_USA.sfc").resolve()
+          reference_path = Path("analysis/generated/menu-sfx-ids.json")
+          ref_bytes = reference_path.read_bytes()
+          ref_blob = hashlib.sha1(b"blob " + str(len(ref_bytes)).encode() + b"\0" + ref_bytes).hexdigest()
+          if ref_blob != "e1fe7362a042fd3320703d41e5ca010a2d5e6206":
+              raise ValueError("Pinned source reference inventory changed")
+          reference = json.loads(ref_bytes)
+          if reference["schema_version"] != 1 or not reference["all_checks_pass"]:
+              raise ValueError("Invalid original reference corpus")
+          evidence = temp / "qa06-rate-sfx-evidence"
+          evidence.mkdir()
+          digest = lambda data: hashlib.sha256(data).hexdigest()
+          report = {"source_revision": source, "source_run": 48581994077,
+              "retained_artifact": 16487895174, "test_revision": os.environ["GITHUB_SHA"],
+              "zip_sha256": expected, "reference_blob": ref_blob,
+              "reference_sha256": digest(ref_bytes), "release_gate_credit": 0, "arms": {}}
+          def save():
+              (evidence / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True)+"\n",encoding="utf-8")
+          save()
+          audit(package, source, expected)
+          if digest(rom.read_bytes()) != USA_SHA256:
+              raise ValueError("Exact locally available source ROM required")
+          with zipfile.ZipFile(package) as z:
+              image = z.read(PREFIX + EXE)
+          report["exe_sha256"] = digest(image)
+          errors = []
+          for arm in ("modern-48k", "authentic-menu-sfx"):
+              work = temp / ("qa06-private-" + arm)
+              work.mkdir()
+              (work / "user").mkdir()
+              (work / "dumps").mkdir()
+              exe = work / EXE
+              exe.write_bytes(image)
+              script = work / "route.script"
+              modern = arm == "modern-48k"
+              rate = 48000 if modern else 44100
+              if modern:
+                  route = native_modern_race_entry_script(1)
+                  assert route.startswith("turbo on\n") and route.endswith("dump go\nquit\n")
+                  route = "turbo off\n" + route[len("turbo on\n"):-len("quit\n")] + "wait 180\ndump audio-post\nquit\n"
+              else:
+                  route = "turbo off\n" + reference_script(FRONTEND, SETTLE)
+              script.write_text(route, encoding="ascii")
+              config = work / "config.ini"
+              ini = f"[Sound]\nEnableAudio = 1\nAudioFreq = {rate}\nAudioChannels = 2\n"
+              config.write_text(ini, encoding="ascii")
+              (work / "user" / "config.ini").write_text(ini, encoding="ascii")
+              log = evidence / (arm + "-native.log")
+              stats = evidence / (arm + "-queue-stats.txt")
+              pcm = work / "device.raw"
+              env = {**os.environ, "SNESRECOMP_USER_DATA_DIR": str(work / "user"),
+                  "UR_EXECUTION_MODE": "modern" if modern else "authentic",
+                  "UR_BALDOSA_MODERN_ROOT": "1" if modern else "0",
+                  "UR_BALDOSA_MODERN_ROOT_KEY_SMOKE": "1" if modern else "0",
+                  "UR_BALDOSA_MODERN_PROFILE_SELECT": "0",
+                  "UR_BALDOSA_MODERN_INPUT": "1" if modern else "0",
+                  "SDL_VIDEO_DRIVER": "windows", "SDL_VIDEODRIVER": "windows",
+                  "SDL_AUDIO_DRIVER": "disk", "SDL_AUDIODRIVER": "disk",
+                  "SDL_AUDIO_DISK_OUTPUT_FILE": str(pcm), "SDL_AUDIO_FORMAT": "S16LE",
+                  "SDL_AUDIO_CHANNELS": "2", "SDL_AUDIO_FREQUENCY": str(rate),
+                  "SDL_AUDIO_DISK_TIMESCALE": "1.0",
+                  "SNESRECOMP_AUDIO_STATS": str(stats),
+                  "SNESRECOMP_DUMP_DIR": str(work / "dumps")}
+              rec = report["arms"][arm] = {"script_sha256": digest(script.read_bytes()), "requested_rate": rate}
+              try:
+                  with log.open("wb") as output:
+                      proc = subprocess.run([str(exe), "--no-launcher", "--config", str(config),
+                          "--script", str(script), str(rom)], cwd=work, env=env,
+                          stdout=output, stderr=subprocess.STDOUT, timeout=180)
+                  rec["exit_code"] = proc.returncode
+                  if proc.returncode:
+                      raise ValueError("Native process failed")
+                  text = log.read_text(encoding="utf-8", errors="replace")
+                  if modern:
+                      verify_native_modern_root_log(text,1)
+                      marks = re.findall(r"script f=(\d+) dump (go|audio-post) ok", text)
+                      if len(marks)!=2 or [m[1] for m in marks]!=["go","audio-post"] or int(marks[1][0])-int(marks[0][0])!=180:
+                          raise ValueError("No independent 180-frame racing window")
+                      rec["guest_marks"] = marks
+                      rec["output"] = analyze(log, pcm, min_duration_seconds=10,
+                          min_channel_rms=50, tail_seconds=1, min_tail_rms=50, min_tail_channel_rms=50)
+                      rec["queue"] = summarize_audio_stats(stats, min_records=3,
+                          max_new_audible_drops=0, max_post_startup_underflows=0,
+                          max_post_startup_missing_frames=0)
+                      rec["rate_proof"] = check_rate(rec["output"],rec["queue"],requested_rate=48000)
+                  else:
+                      names = ["e00-start"] + [f"e{i:02d}" for i in range(1,len(FRONTEND)+1)]
+                      marks = re.findall(r"script f=(\d+) dump (e[0-9][0-9](?:-start)?) ok",text)
+                      if [m[1] for m in marks]!=names or any(int(b[0])<=int(a[0]) for a,b in zip(marks,marks[1:])):
+                          raise ValueError("Incomplete or unordered source stock events")
+                      dumps = [(work / "dumps" / (n+".wram.bin")).read_bytes() for n in names]
+                      if any(len(d)!=0x20000 for d in dumps) or dumps[0][0x9f]!=0xd7:
+                          raise ValueError("Invalid source guest snapshots")
+                      rec["wram_sha256"] = dict(zip(names,map(digest,dumps)))
+                      rec["events"] = []
+                      for i,(name,_) in enumerate(FRONTEND,1):
+                          cmds = new_commands(dumps[i-1],dumps[i])
+                          actual = {"commands":cmds,"sfx":classify(cmds),"menu_after":f"0x{dumps[i][0x9f]:02X}"}
+                          expected_event = reference["events"][name]
+                          rec["events"].append({"name":name,"frame":int(marks[i][0]),"actual":actual,
+                              "expected":expected_event,"match":actual==expected_event})
+                      if not all(e["match"] for e in rec["events"]):
+                          raise ValueError("Original/native sound-command mismatch; inspect first divergent event")
+                      rec["exact_command_events"] = len(FRONTEND)
+                      rec["limitations"] = "Original command queue identity, not SPC timing or waveform parity"
+                  rec["diagnostic_pass"] = True
+              except Exception as exc:
+                  rec["failure"] = f"{type(exc).__name__}: {exc}"
+                  errors.append(arm + ": " + rec["failure"])
+              finally:
+                  for file,label in ((log,"native_log"),(stats,"queue_stats"),(pcm,"pcm")):
+                      if file.is_file():
+                          rec[label+"_sha256"] = digest(file.read_bytes())
+                  save()
+                  pcm.unlink(missing_ok=True)
+          if errors:
+              raise ValueError("; ".join(errors))
+          report["diagnostic_pass"] = True
+          save()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: baldosa-nominated-rate-sfx-evidence
+          path: |
+            ${{ runner.temp }}/qa06-rate-sfx-evidence/report.json
+            ${{ runner.temp }}/qa06-rate-sfx-evidence/*-native.log
+            ${{ runner.temp }}/qa06-rate-sfx-evidence/*-queue-stats.txt
+          if-no-files-found: error
+          retention-days: 14

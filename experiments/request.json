@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does settling the existing DRAM refresh accumulator at actual AOT auto-joy byte reads improve Zoo input timing or bounded guest state without changing input, and are any changes attributable to executed refresh charges?",
+  "expected": "Single exact native binary, disabled control and enabled treatment; genuine original USA, identical scripts and input, strict RF017, executed scoped refresh charges paired with actual register returns and decoded PCs, 18 full raw frames per arm, preserve negative source controls. No absolute beam phase claim or course credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

@@ -47,7 +47,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: baldosa-modern-windows-x64-romless-candidate
-          run-id: 48859695716
+          run-id: 48890493874
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/pr3432
       - name: Verify paired Modern prefill and exact guest state at both rates
@@ -103,13 +103,13 @@ jobs:
               "wait 120\nuntil16 0053 == 8610\nuntil 0E1F != 00\n"
               "dump go-after-boundary\nwait 180\ndump audio-post\nquit\n")
           candidate = temp / "pr3432" / "UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
-          audit(candidate, "7b986363f3ece7650ce020992b4b6aac089f6583", "c51990c3ca5055daaa7ee19cab841c5c8c6feebc20a828f0d161ad910a7765c9")
+          audit(candidate, "45315787c165a04a0810fcc151abd99cd3df4986", "4644ba3c318ff072665acf50fe6408127c5a0c39380c7c05e7b6ca60559e4029")
           with zipfile.ZipFile(candidate) as z:
               patched_image = z.read(PREFIX + EXE)
           assert digest(patched_image) == "cf8c900d157242932c2cea409c8486a4aedc2a91d71e89055ffa62cb198e2346"
-          report["pr_candidate_source"] = "7b986363f3ece7650ce020992b4b6aac089f6583"
-          report["pr_candidate_run"] = 48859695716
-          report["pr_candidate_zip_sha256"] = "c51990c3ca5055daaa7ee19cab841c5c8c6feebc20a828f0d161ad910a7765c9"
+          report["pr_candidate_source"] = "45315787c165a04a0810fcc151abd99cd3df4986"
+          report["pr_candidate_run"] = 48890493874
+          report["pr_candidate_zip_sha256"] = "4644ba3c318ff072665acf50fe6408127c5a0c39380c7c05e7b6ca60559e4029"
           report["experimental_exe_sha256"] = digest(patched_image)
           assert report["experimental_exe_sha256"] != report["exe_sha256"]
           report["arms"] = {}
@@ -279,13 +279,13 @@ jobs:
               image = z.read(PREFIX + EXE)
           report["exe_sha256"] = digest(image)
           candidate = temp / "pr3432" / "UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
-          audit(candidate, "7b986363f3ece7650ce020992b4b6aac089f6583", "c51990c3ca5055daaa7ee19cab841c5c8c6feebc20a828f0d161ad910a7765c9")
+          audit(candidate, "45315787c165a04a0810fcc151abd99cd3df4986", "4644ba3c318ff072665acf50fe6408127c5a0c39380c7c05e7b6ca60559e4029")
           with zipfile.ZipFile(candidate) as z:
               patched_image = z.read(PREFIX + EXE)
           assert digest(patched_image) == "cf8c900d157242932c2cea409c8486a4aedc2a91d71e89055ffa62cb198e2346"
-          report["pr_candidate_source"] = "7b986363f3ece7650ce020992b4b6aac089f6583"
-          report["pr_candidate_run"] = 48859695716
-          report["pr_candidate_zip_sha256"] = "c51990c3ca5055daaa7ee19cab841c5c8c6feebc20a828f0d161ad910a7765c9"
+          report["pr_candidate_source"] = "45315787c165a04a0810fcc151abd99cd3df4986"
+          report["pr_candidate_run"] = 48890493874
+          report["pr_candidate_zip_sha256"] = "4644ba3c318ff072665acf50fe6408127c5a0c39380c7c05e7b6ca60559e4029"
           patched = patched_image
           assert digest(patched) != digest(image)
           report["patched_exe_sha256"] = digest(patched)

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does the trace-free, narrower legacy RGB565 candidate match actual pinned reference arithmetic and retain the demonstrated lit racing improvement without changing excluded renderer paths?",
+  "question": "Does the corrected generated C++ source oracle qualify the unchanged trace-free legacy RGB565 candidate and same-source lit Zoo/Dragster replays?",
   "expected": "Compile exact original/patched pixel functions against vendored reference code; unchanged half/subtractive/direct/hires/blank negatives; two-course same-source race comparison with no trace, no credit.",
   "owner": "fidelity",
-  "attempt": 45
+  "attempt": 46
 }

@@ -109,7 +109,7 @@ PARK_TREAT = r"""static void advance_parked(uint64_t until) {
 def patch_park(s):
     if "UR_PARK_REFRESH_PHASE" in s or s.count(PARK)!=1:
         raise ValueError("parked source drift or duplicate")
-    return s.replace(PARK,PARK_TREAT,1)
+    return "#include <stdio.h>\n#include <stdlib.h>\n"+s.replace(PARK,PARK_TREAT,1)
 
 def park_selftest():
     result=patch_park(PARK)

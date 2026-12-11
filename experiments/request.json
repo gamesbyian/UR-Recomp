@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Corrected newline-delimited driver: after cold restore arms Switcher, select it via three ordinary stock down edges before Confirm; capture actual course and result.",
-  "expected": "Stock menu cursor trace, actual course:04 capture tagged to fixture 1, two genuine receipts and unchanged fixture 0 bytes; if no result, report precise menu/course boundary; no gate credit.",
+  "question": "Does transient D7 during Switcher course load falsely retire confirmed seats and fixture 1? Require eight consecutive frontend observations for both retirements; unchanged prior stock input.",
+  "expected": "Log transient D7 streak and retained seats or genuine settled frontend, actual course:04 capture and scored fixture 1; original first receipt and pair hashes unchanged. No synthetic scores or gate credit.",
   "owner": "windows",
-  "attempt": 31
+  "attempt": 32
 }

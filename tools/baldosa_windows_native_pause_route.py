@@ -477,7 +477,7 @@ def check_pause_log(log: str) -> dict[str, str]:
 
 DELAYED_RESTART = re.compile(
     r"^UR_BALDOSA_NATIVE_RESTART DELAYED anchor_guest=(\d+) "
-    r"request_guest=(\d+) paused=1 sram_equal=1 wram_rewound=1$",
+    r"request_guest=(\d+) paused=1 sram_equal=1 wram_rewound=1\r?$",
     re.MULTILINE,
 )
 

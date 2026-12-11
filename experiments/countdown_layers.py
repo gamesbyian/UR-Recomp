@@ -15,6 +15,11 @@ MASKS = ((31, '1f'), (2, '02'), (31, 'shift'))
 FRAMES = {"zoom-zoo": (16, 120, 217, 240), "dragster": (16, 64, 120, 240)}
 EXTS = ("fb.bgrx", "info.json", "wram.bin", "sram.bin", "vram.bin",
         "cgram.bin", "oam.bin", "regs.json")
+def layer_env(mask):
+    if not 0 <= mask <= 31:
+        raise ValueError("invalid layer mask")
+    return {"SNESREF_LAYERS": f"{mask:02x}", "SNESRECOMP_LAYER_MASK": f"0x{mask:02x}"}
+
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -32,6 +37,11 @@ def raster_stats(a, b, width, height):
                 native_matches_ref_below=below)
 
 def selftest():
+    for mask, label in MASKS:
+        env = layer_env(mask)
+        assert int(env['SNESREF_LAYERS'], 16) == mask
+        assert int(env['SNESRECOMP_LAYER_MASK'], 16) == mask
+        assert label != 'shift' or env['SNESREF_LAYERS'] == '1f'
     a=bytes([1,0,0,0,2,0,0,0,3,0,0,0])
     b=bytes([0,0,0,0,1,0,0,0,2,0,0,0])
     assert raster_stats(a,b,1,3)==dict(different=3,native_matches_ref_above=2,native_matches_ref_below=0)
@@ -98,8 +108,7 @@ def capture(args, course):
         dest.mkdir()
         script=arm/"complete.script"
         script.write_text(script_text)
-        os.environ["SNESREF_LAYERS"]=label
-        os.environ["SNESRECOMP_LAYER_MASK"]=f"0x{label}"
+        os.environ.update(layer_env(mask))
         # Trace only the full-mask arm; isolated arms are uninstrumented at runtime.
         if control:
             os.environ["UR_BG_LINE_TRACE"]=str(arm/"ref-lines.csv")
@@ -183,7 +192,7 @@ def capture(args, course):
 def main():
     selftest()
     if sys.argv[1:]==["selftest"]:
-        print("4 raster fixtures passed")
+        print("4 raster fixtures and 3 layer-arm transport controls passed")
         return
     a=argparse.ArgumentParser()
     for name in ("work","out","rom","native","core","snesref"):

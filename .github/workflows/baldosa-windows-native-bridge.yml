@@ -111,6 +111,7 @@ on:
       - "tools/assemble_baldosa_windows_candidate.py"
       - "tools/bind_baldosa_candidate_receipt.py"
       - "tools/run_baldosa_packaged_j20.py"
+      - "tools/run_baldosa_cross_version_pair.py"
       - "tests/unit/test_bind_baldosa_candidate_receipt.py"
       - "tools/audit_baldosa_romless_candidate.py"
       - "tools/verify_baldosa_windows_extracted_launcher.py"
@@ -1586,6 +1587,34 @@ jobs:
         with:
           name: baldosa-packaged-j20-stateful
           path: ${{ runner.temp }}/baldosa-j20/evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Fetch retained older source-earned non-draw pair
+        if: ${{ github.event_name == 'pull_request' && startsWith(github.head_ref, 'qa12/cross-version-paired-records-') }}
+        uses: actions/download-artifact@v4
+        with:
+          name: baldosa-win32-pre-records-pair-evidence
+          run-id: 48581994077
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/baldosa-old-pair
+      - name: Verify cross-source paired Records on the packaged PE
+        if: ${{ github.event_name == 'pull_request' && startsWith(github.head_ref, 'qa12/cross-version-paired-records-') }}
+        run: |
+          set -euo pipefail
+          python tools/run_baldosa_cross_version_pair.py \
+            --fixture "baldosa/build-ur-win/ur-baldosa-modern-profile-fixture.exe" \
+            --zip "$RUNNER_TEMP/baldosa-native-romless/UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip" \
+            --binding "$RUNNER_TEMP/baldosa-candidate-binding/candidate-binding.json" \
+            --rom "reference/roms/retail/Uniracers_USA.sfc" \
+            --old-pair "$RUNNER_TEMP/baldosa-old-pair" \
+            --out "$RUNNER_TEMP/baldosa-cross-version"
+      - name: Retain cross-source archive compatibility receipts
+        if: ${{ always() && github.event_name == 'pull_request' && startsWith(github.head_ref, 'qa12/cross-version-paired-records-') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: baldosa-cross-version-paired-records
+          path: ${{ runner.temp }}/baldosa-cross-version/evidence/
           if-no-files-found: warn
           retention-days: 14
 

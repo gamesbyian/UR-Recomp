@@ -47,7 +47,7 @@ jobs:
           package = root / "candidate" / name
           audit(package, source, expected)
           checksum = root / "candidate" / (name + ".sha256")
-          assert checksum.read_text(encoding="ascii").split() == [expected, name]
+          assert checksum.read_text(encoding="ascii").split() == [expected, "*" + name]
           receipts = list((root / "binding").rglob("*.json"))
           assert len(receipts) == 1
           receipt = json.loads(receipts[0].read_text(encoding="utf-8"))

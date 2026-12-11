@@ -1,0 +1,345 @@
+name: QA06 isolated SDL Return menu Restart audio
+on:
+  push:
+    branches: [qa06/isolated-return-menu-audio-20261211]
+    paths: [".github/workflows/qa11-nominated-switcher-replay.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 223a25cbbb65ce9949fd406f3e660546591ec955
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: nominated-223a25cb-windows-romless-preserved
+          run-id: 48714443464
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidate
+      - name: Check out exact pinned native AOT and framework
+        uses: actions/checkout@v4
+        with:
+          repository: gamesbyian/uniracers-recomp
+          ref: 10b864b9d14a7b7416dd909eb7b054c88faef101
+          path: baldosa
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Verify immutable native source pins
+        run: |
+          set -euo pipefail
+          test "$(git -C baldosa rev-parse HEAD)" = 10b864b9d14a7b7416dd909eb7b054c88faef101
+          test "$(git -C baldosa/snesrecomp rev-parse HEAD)" = 075fbe4c8e0d97b0013be541795c39cb644a9709
+          test -s baldosa/src/gen/dispatch_v2.c
+          git -C baldosa submodule status --recursive
+
+      - name: Stage only the verified UR native boundary
+        run: |
+          set -euo pipefail
+          # RF-015: source-qualified DRAM-refresh beam correction.
+          python tools/baldosa_dram_refresh_beam_rate_patch.py --game baldosa
+          # RF-017: source-qualified in-order CPU I/O clocks.
+          # The existing Windows bridge must regenerate exact USA game source,
+          # not link RF-015-only code.
+          python tools/baldosa_io_access_clock_order_patch.py --game baldosa
+          (cd baldosa && bash tools/regen.sh --cfg-roots \
+            --rom "$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc")
+          python tools/baldosa_io_access_clock_order_patch.py \
+            --game baldosa --verify-gen | tee "$RUNNER_TEMP/rf017-generated-source.txt"
+          grep -Fx 'verified 89 generated files: 15484 in-order charge statements, every block total unchanged' \
+            "$RUNNER_TEMP/rf017-generated-source.txt"
+          echo "RF-015 + RF-017 generated game/CPU clock-order source verified; independent Windows event acceptance remains outstanding." >> "$GITHUB_STEP_SUMMARY"
+          python tools/baldosa_decode_symbol_cycle_patch.py baldosa/src/gen/bank01_part07_v2.c
+          python tools/baldosa_beam_execution_state_patch.py --game baldosa
+          python tools/baldosa_apu_rollback_clock_patch.py baldosa/snesrecomp/runner/src/common_rtl.c
+          python tools/baldosa_persistent_execution_patch.py --game baldosa
+          python tools/baldosa_joy_word_timing_patch.py baldosa/snesrecomp/runner/src/cpu_state.c
+          python tools/baldosa_guest_adapter_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_product_execution_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_product_pause_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_modern_user_data_spike.py --game baldosa
+          python tools/baldosa_modern_user_data_spike.py --game baldosa
+          python tools/baldosa_modern_profile_activation_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_modern_profile_activation_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_modern_options_spike.py --game baldosa
+          python tools/baldosa_modern_options_spike.py --game baldosa
+          python tools/baldosa_sdl_controller_lifecycle_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_sdl_controller_lifecycle_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          # After the Options seam: SDL3 exclusive/borderless and display events.
+          python tools/baldosa_sdl_display_lifecycle_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_sdl_display_lifecycle_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          # After the display seam: exit-time saves also on session end / console close.
+          python tools/baldosa_session_end_spike.py --game baldosa
+          python tools/baldosa_session_end_spike.py --game baldosa
+          # No second native core, ROM or alternate product frontend.
+          test -s baldosa/src/main.c
+          test -s baldosa/snesrecomp/runner/src/desktop/host_main.c
+
+      - name: Install isolated Return menu smoke only
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('tools/baldosa_native_pause_lifecycle.cpp')
+          s=p.read_text(encoding='utf-8')
+          pairs=[["require(g_keyboard_restart.last_result() == UR_MODERN_SESSION_APPLIED &&\n                    !g_keyboard_restart.holding() &&","require(g_native_pause_menu.selected == UR_MODERN_PAUSE_RESTART &&\n                    !g_pause_navigation_keys[2] &&"],["    if (g_delayed_restart_enabled && g_frozen_ticks == 8)\n        queue_restart_edge(); // SDL processes this BEFORE the next host tick","    if (g_delayed_restart_enabled && g_frozen_ticks == 6)\n        queue_key_edge(SDLK_DOWN);\n    if (g_delayed_restart_enabled && g_frozen_ticks == 8) {\n        require(g_native_pause_menu.selected == UR_MODERN_PAUSE_RESTART, \"qa_return_restart_not_selected\");\n        queue_key_edge(SDLK_RETURN); // normal SDL dispatcher, no direct restart call\n    }"]]
+          for a,b in pairs:
+              assert s.count(a)==1, a
+              s=s.replace(a,b,1)
+          p.write_text(s,encoding='utf-8')
+          print('QA-only Return smoke source SHA256:',hashlib.sha256(p.read_bytes()).hexdigest())
+          PY
+      - name: Use Baldosa's already-proven Windows clang toolchain path
+        run: |
+          set -euo pipefail
+          # Source-bound player candidates must never silently follow mutable latest.
+          # Upstream moved repositories; use the immutable v1.0.14 release asset.
+          # Git Bash tar on Windows is not a reliable ZIP extractor. Verify
+          # the published asset digest before Python's ZIP extraction.
+          python - <<'PY'
+          import hashlib, json, os, subprocess, tempfile, zipfile
+          from pathlib import Path
+          work = Path(tempfile.mkdtemp(prefix="baldosa-toolchain-", dir=os.environ["RUNNER_TEMP"]))
+          archive = work / "toolchain.zip"
+          url = "https://github.com/RetroPortingToolKit/RetroPorting-Toolchains/releases/download/v1.0.14/cmake-clang-v1-windows-x64.zip"
+          expected = "28da9742385e7ff875b3d9311e8ed89dbdc84f27b6ecba2bc0d0acc11f6d2b4d"
+          subprocess.run(["curl", "-fsSL", "--http1.1", "--retry", "5",
+                          "--retry-all-errors", "--retry-delay", "3",
+                          "-o", str(archive), url], check=True)
+          assert archive.stat().st_size == 209497009, "pinned toolchain asset size mismatch"
+          digest = hashlib.sha256()
+          with archive.open("rb") as stream:
+              for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                  digest.update(chunk)
+          assert digest.hexdigest() == expected, "pinned toolchain asset SHA256 mismatch"
+          unpacked = work / "unpacked"
+          with zipfile.ZipFile(archive) as package:
+              package.extractall(unpacked)
+          roots = [p.parent for p in unpacked.rglob("retcomm-toolchain.json")
+                   if (p.parent / "env.sh").is_file()]
+          assert len(roots) == 1, "expected one toolchain root"
+          root = roots[0]
+          assert json.loads((root / "retcomm-toolchain.json").read_text())["version"] == "1.0.14"
+          assert (root / "bin" / "cmake.exe").is_file(), "missing toolchain CMake"
+          archive.unlink()
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              for key in ("TOOLCHAIN_DIR", "RETCOMM_TOOLCHAIN_DIR"):
+                  env.write(f"{key}={root.as_posix()}\n")
+          print(f"Verified pinned Windows toolchain SHA256 {expected}")
+          PY
+
+      - name: Build real native AOT Windows x64 title plus UR host bridges
+        run: |
+          set -euo pipefail
+          # Same toolchain as pinned Baldosa upstream Windows workflow.
+          source "${TOOLCHAIN_DIR}/env.sh"
+          # Proven original Windows packages differ only in two linked
+          # COFF/debug timestamp fields. LLD 22 honors SOURCE_DATE_EPOCH;
+          # bind both fields to THIS exact GitHub checkout commit, not wall
+          # clock, and do not post-link patch/rewrite tested PE bytes.
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ["TOOLCHAIN_DIR"])
+          v = json.loads((root / "retcomm-toolchain.json").read_text())
+          assert v["version"] == "1.0.14", ("toolchain version drift", v.get("version"))
+          PY
+          clang --version | head -n1 | grep -F "22.1.8"
+          SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          export SOURCE_DATE_EPOCH
+          [[ "$SOURCE_DATE_EPOCH" =~ ^[0-9]{10}$ ]] || {
+            echo "::error::source commit timestamp invalid"; exit 1;
+          }
+          cmake -S baldosa -B baldosa/build-ur-win -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_ENABLE_TRACE=OFF
+          cmake --build baldosa/build-ur-win --target UniracersSNESRecomp -j 3
+          test -s baldosa/build-ur-win/UniracersSNESRecomp.exe
+          python tools/check_windows_pe_timestamp.py \
+            --exe "baldosa/build-ur-win/UniracersSNESRecomp.exe" \
+            --source-epoch "$SOURCE_DATE_EPOCH"
+          echo "PASS: original linked AMD64 PE COFF/debug timestamps are exact source epoch; no post-link mutation, no release QA credit." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify package and compare paced source GO across acknowledged native Restart
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, re, subprocess, sys, zipfile
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd() / "tools"))
+          from assemble_baldosa_windows_candidate import EXE, PREFIX
+          from verify_baldosa_romless_candidate_qa import audit
+          from baldosa_windows_native_pause_route import (
+              native_modern_race_entry_script, verify_native_modern_root_log, USA_SHA256,
+              check_delayed_restart_log,
+          )
+          from analyze_sdl_disk_audio import analyze
+          from analyze_snesrecomp_audio_stats import summarize_audio_stats
+
+          source = "223a25cbbb65ce9949fd406f3e660546591ec955"
+          expected = "8866e3bb04a923df25bb46c62522a8ffb2e4621d4624db305368c591068bb952"
+          temp = Path(os.environ["RUNNER_TEMP"])
+          package = temp / "candidate" / "UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
+          rom = Path("reference/roms/retail/Uniracers_USA.sfc").resolve()
+          evidence = temp / "qa06-audio-evidence"
+          evidence.mkdir()
+          def digest(data):
+              return hashlib.sha256(data).hexdigest()
+          report = {
+              "source_run": 48581994077, "source_artifact": 16426015371,
+              "source_revision": source, "expected_zip_sha256": expected,
+              "test_revision": os.environ["GITHUB_SHA"],
+              "scope": "paced native stock GO; exact nominee control and experimental SDL Down/Return Restart; no physical or default mapped-key state claim",
+              "physical_audio_verified": False, "source_pcm_phase_parity": False,
+              "release_gate_credit": 0,
+          }
+          def save():
+              (evidence / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          save()
+          audit(package, source, expected)
+          if digest(rom.read_bytes()) != USA_SHA256:
+              raise ValueError("Exact locally available USA source ROM required")
+          with zipfile.ZipFile(package) as z:
+              image = z.read(PREFIX + EXE)
+          report["actual_zip_sha256"] = digest(package.read_bytes())
+          report["exe_sha256"] = digest(image)
+          route = native_modern_race_entry_script(1)
+          if not route.startswith("turbo on\n") or not route.endswith("dump go\nquit\n"):
+              raise ValueError("Canonical Modern stock route changed")
+          # Previous same-PE GO was at 2117; request Restart 60 host frames later.
+          # Reacquire the actual source race NMI and GO ticker after the request.
+          request = 2177
+          route = "turbo off\n" + route[len("turbo on\n"):-len("quit\n")] + (
+              "wait 120\nuntil16 0053 == 8610\nuntil 0E1F != 00\n"
+              "dump go-after-boundary\nwait 180\ndump audio-post\nquit\n")
+          report["experimental_exe_sha256"] = digest(Path("baldosa/build-ur-win/UniracersSNESRecomp.exe").read_bytes())
+          report["arms"] = {}
+          failures = []
+          for arm in ("control", "restart"):
+              work = temp / ("qa06-audio-private-" + arm)
+              work.mkdir()
+              exe = work / EXE
+              exe.write_bytes(Path("baldosa/build-ur-win/UniracersSNESRecomp.exe").read_bytes() if arm == "restart" else image)
+              script = work / "route.script"
+              script.write_text(route, encoding="ascii")
+              config = work / "config.ini"
+              config.write_text("[Sound]\nEnableAudio = 1\n", encoding="ascii")
+              pcm = work / "device.raw"
+              stats = evidence / (arm + "-queue-stats.txt")
+              log = evidence / (arm + "-native.log")
+              (work / "dumps").mkdir()
+              (work / "user").mkdir()
+              restarted = arm == "restart"
+              flag = "1" if restarted else "0"
+              env = {**os.environ,
+                  "SNESRECOMP_USER_DATA_DIR": str(work / "user"),
+                  "UR_EXECUTION_MODE": "modern",
+                  "UR_BALDOSA_MODERN_ROOT": "1",
+                  "UR_BALDOSA_MODERN_ROOT_KEY_SMOKE": "1",
+                  "UR_BALDOSA_MODERN_PROFILE_SELECT": "0",
+                  "UR_BALDOSA_MODERN_INPUT": "1",
+                  "UR_BALDOSA_PAUSE_SMOKE": flag,
+                  "UR_BALDOSA_PHYSICAL_PAUSE_SMOKE": flag,
+                  "UR_BALDOSA_PAUSE_PANEL_NAV_SMOKE": "0",
+                  "UR_BALDOSA_RESTART_SAME_FRAME_SMOKE": flag,
+                  "UR_BALDOSA_DELAYED_RESTART_SMOKE": flag,
+                  "UR_BALDOSA_PAUSE_SMOKE_AT_FRAME": str(request),
+                  "UR_BALDOSA_PAUSE_REQUIRE_RACE": "1",
+                  "SDL_VIDEO_DRIVER": "windows", "SDL_VIDEODRIVER": "windows",
+                  "SDL_AUDIO_DRIVER": "disk", "SDL_AUDIODRIVER": "disk",
+                  "SDL_AUDIO_DISK_OUTPUT_FILE": str(pcm),
+                  "SDL_AUDIO_FORMAT": "S16LE", "SDL_AUDIO_CHANNELS": "2",
+                  "SDL_AUDIO_FREQUENCY": "44100", "SDL_AUDIO_DISK_TIMESCALE": "1.0",
+                  "SNESRECOMP_AUDIO_STATS": str(stats),
+                  "SNESRECOMP_DUMP_DIR": str(work / "dumps"),
+              }
+              receipt = report["arms"][arm] = {"script_sha256": digest(script.read_bytes()),
+                  "request_host_frame": request, "restart_key": "SDL Down then Return smoke" if restarted else None,
+                  "default_return_start_verified": False}
+              try:
+                  with log.open("wb") as output:
+                      result = subprocess.run(
+                          [str(exe), "--no-launcher", "--config", str(config),
+                           "--script", str(script), str(rom)], cwd=work, env=env,
+                          stdout=output, stderr=subprocess.STDOUT, timeout=180)
+                  receipt["exit_code"] = result.returncode
+                  raw = log.read_bytes()
+                  receipt["native_log_sha256"] = digest(raw)
+                  text = raw.decode("utf-8", errors="replace")
+                  if stats.is_file():
+                      receipt["queue_stats_sha256"] = digest(stats.read_bytes())
+                      receipt["queue"] = summarize_audio_stats(stats, min_records=3)
+                  if pcm.is_file():
+                      receipt["pcm_sha256"] = digest(pcm.read_bytes())
+                      receipt["pcm_bytes"] = pcm.stat().st_size
+                      receipt["output"] = analyze(log, pcm, min_duration_seconds=5,
+                          min_channel_rms=50, tail_seconds=1.0,
+                          min_tail_rms=50, min_tail_channel_rms=50)
+                  if result.returncode:
+                      raise ValueError(f"Native game returned {result.returncode}: {text[-1200:]}")
+                  verify_native_modern_root_log(text, 1)
+                  markers = []
+                  offsets = []
+                  for name in ("go", "go-after-boundary", "audio-post"):
+                      found = list(re.finditer(r"\bscript f=(\d+) dump " + re.escape(name) + r" ok(?:\r?\n|$)", text))
+                      if len(found) != 1:
+                          raise ValueError("Missing unique source dump: " + name)
+                      markers.append(int(found[0][1]))
+                      offsets.append(found[0].start())
+                  receipt["guest_script_frames"] = markers
+                  if markers[2] - markers[1] != 180:
+                      raise ValueError("Final racing window was not 180 script frames")
+                  if restarted:
+                      receipt["restart"] = check_delayed_restart_log(text, expected_request_frame=request)
+                      for marker in ("UR_BALDOSA_NATIVE_PAUSE_MENU action=2 selected=1 result=0 paused=1", "UR_BALDOSA_NATIVE_PAUSE_MENU action=3 selected=1 result=0 paused=1"):
+                          if text.count(marker) != 1:
+                              raise ValueError("Missing unique actual Return menu action: " + marker)
+                      order = [offsets[0], text.index("UR_BALDOSA_NATIVE_PAUSE ARMED "),
+                          text.index("UR_BALDOSA_NATIVE_RESTART DELAYED "),
+                          text.index("UR_BALDOSA_NATIVE_PAUSE RESUMED "), offsets[1], offsets[2]]
+                      if order != sorted(set(order)):
+                          raise ValueError("GO, pause, delayed rollback, Resume and subsequent GO not ordered")
+                  elif "UR_BALDOSA_NATIVE_RESTART DELAYED " in text:
+                      raise ValueError("Uninterrupted control unexpectedly restarted")
+                  if receipt["output"]["sample_rate"] != 44100:
+                      raise ValueError("Unexpected negotiated device rate")
+                  # Keep all anomalies. Do not erase restart-induced queue gaps.
+                  # With no phase-aligned stats, demand zero after-startup deficits
+                  # for continuity, separately from successful stereo recovery.
+                  receipt["stereo_recovery_verified"] = True
+                  receipt["continuity"] = summarize_audio_stats(stats, min_records=3,
+                      max_new_audible_drops=0, max_post_startup_underflows=0,
+                      max_post_startup_missing_frames=0)
+                  receipt["diagnostic_pass"] = True
+              except Exception as e:
+                  receipt["failure"] = f"{type(e).__name__}: {e}"
+                  failures.append(arm + ": " + receipt["failure"])
+              finally:
+                  save()
+                  pcm.unlink(missing_ok=True)
+          if failures:
+              raise ValueError("; ".join(failures))
+          report["diagnostic_pass"] = True
+          save()
+          PY
+      - name: Retain bounded audio measurements and native logs only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa06-isolated-return-menu-audio
+          path: |
+            ${{ runner.temp }}/qa06-audio-evidence/report.json
+            ${{ runner.temp }}/qa06-audio-evidence/*-native.log
+            ${{ runner.temp }}/qa06-audio-evidence/*-queue-stats.txt
+          if-no-files-found: error
+          retention-days: 14

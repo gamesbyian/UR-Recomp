@@ -18,6 +18,7 @@ git -C "$TMP/baldosa" submodule update --init --recursive
 test "$(git -C "$TMP/baldosa" rev-parse HEAD)" = 10b864b9d14a7b7416dd909eb7b054c88faef101
 test "$(git -C "$TMP/baldosa/snesrecomp" rev-parse HEAD)" = 075fbe4c8e0d97b0013be541795c39cb644a9709
 python3 tools/bootstrap_toolchain.py --offline --tool snes9x-libretro --jobs 2
+python3 tests/unit/test_baldosa_legacy_rgb565_source.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c" "$GITHUB_WORKSPACE/third_party/src/snes9x-libretro" > "$OUT/source-oracle.log" 2>&1
 cmake -S "$TMP/baldosa/snesrecomp/tools/snesref" -B "$TMP/snesref" -DCMAKE_BUILD_TYPE=Release
 cmake --build "$TMP/snesref" -j2
 python3 tools/baldosa_dram_refresh_beam_rate_patch.py --game "$TMP/baldosa"
@@ -56,7 +57,6 @@ run_case() {
 for course in zoom-zoo dragster; do
   run_case control "$course"
 done
-python3 tests/unit/test_baldosa_legacy_rgb565_source.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c" "$GITHUB_WORKSPACE/third_party/src/snes9x-libretro" > "$OUT/source-oracle.log" 2>&1
 python3 tools/baldosa_legacy_rgb565_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"
 cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3 > "$OUT/treatment-build.log" 2>&1
 for course in zoom-zoo dragster; do

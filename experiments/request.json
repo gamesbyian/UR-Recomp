@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Which PPU layer carries the residual countdown vertical displacement in source-matched Zoo and Dragster, with all production RGB565 repairs and unchanged guest state?",
+  "expected": "Fresh main, actual original/native bounded source-input replay, full raster and OBJ/BG layer masks, strict equal host frames and guest state across arms, retained raw rasters and available PPU memory; no event credit.",
+  "owner": "fidelity",
+  "attempt": 50
 }

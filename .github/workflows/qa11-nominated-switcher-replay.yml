@@ -112,7 +112,7 @@ jobs:
                 return std::nullopt;
               }
 
-    if (players_ != players) {""")
+              if (players_ != players) {""")
           add("    if (players_ != players) {", """    if (players_ != players) {
                   std::fprintf(stderr, "QA11_OBSERVER owner frame=%llu old=%u new=%u active=%u menu=%02x\\n",
                       static_cast<unsigned long long>(host_frame), players_, players,

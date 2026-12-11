@@ -1,4 +1,4 @@
-name: QA11 dense Switcher result observer causal diagnostic
+name: QA11 Switcher settled handoff causal repair
 on:
   push:
     branches: [qa11/nominated-switcher-replay-20261211]
@@ -142,6 +142,41 @@ jobs:
                     static_cast<unsigned long long>(captured_input_frames_));
               if (!saw_race_ || emitted_ || race_course_index_ == 0)""")
           p.write_text(source, encoding="utf-8")
+          # Experimental 1P-only source handoff guard: inactive, settled setup
+          # must still revoke authority. Do not alter guest/input/result bytes.
+          root = Path("tools/baldosa_native_modern_root.cpp")
+          source = root.read_text(encoding="utf-8")
+          anchor = "    if (!g_visible && g_handed_off_players) {"
+          assert source.count(anchor) == 1
+          source = source.replace(anchor, """    static unsigned qa11_invalid_menu = 0x100u;
+              static unsigned qa11_invalid_streak = 0u;
+              if (g_visible || g_handed_off_players != 1u) {
+                  qa11_invalid_menu = 0x100u;
+                  qa11_invalid_streak = 0u;
+              }
+              if (!g_visible && g_handed_off_players) {""", 1)
+          anchor = "        if (menu == 0xd7u || opposite_mode || setup_after_race) {"
+          assert source.count(anchor) == 1
+          source = source.replace(anchor, """        const bool invalid = menu == 0xd7u || opposite_mode || setup_after_race;
+                  const bool active = g_ram[0x0313u] == 1u;
+                  if (g_handed_off_players == 1u) {
+                      if (invalid && !active) {
+                          if (qa11_invalid_menu != menu) {
+                              qa11_invalid_menu = menu;
+                              qa11_invalid_streak = 0u;
+                          }
+                          ++qa11_invalid_streak;
+                      } else {
+                          qa11_invalid_menu = 0x100u;
+                          qa11_invalid_streak = 0u;
+                      }
+                      if (invalid && (active || qa11_invalid_streak <= 8u))
+                          std::fprintf(stderr, "QA11_HANDOFF frame=%u menu=%02x active=%d saw=%d streak=%u\\n",
+                              frame, unsigned(menu), int(active), int(g_handed_off_saw_race),
+                              qa11_invalid_streak);
+                  }
+                  if (invalid && (g_handed_off_players != 1u || qa11_invalid_streak >= 8u)) {""", 1)
+          root.write_text(source, encoding="utf-8")
           PY
           git diff --check
           git diff -- native/product/baldosa_guest_result_observer.cpp

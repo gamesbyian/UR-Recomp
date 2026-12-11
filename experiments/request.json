@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does a one-row delay in native HDMA window edges cause the remaining countdown overlay displacement? Compare actual per-row native/reference window operands and replay native-only next-row operands for rendering without changing guest state.",
+  "question": "Does a one-row delay in native HDMA window edges cause the remaining countdown overlay displacement? Compare actual per-row native/reference window operands and replay native-only next-row operands for rendering without changing guest state. Correct the rejected replay-arm mask transport (numeric 0x1f, not label shift).",
   "expected": "Control full/BG2 and native window-only advance candidate on Zoo and Dragster; exact raw captures, phase-resolved scroll/window trace, input and all five memory controls. A causal claim requires window-mask correspondence and reduced RGB mismatch without regressions; no reference injection, no production or course credit.",
   "owner": "fidelity",
-  "attempt": 52
+  "attempt": 53
 }

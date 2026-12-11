@@ -1974,6 +1974,32 @@ def run_pinned_baldosa(work: Path, args, script: Path,
             (output / "host-save-exit.txt").write_text(str(proc.returncode))
             if disk.is_file() and disk.stat().st_size == 8192:
                 shutil.copyfile(disk, output / "host-exit.sram.bin")
+                if (os.environ.get("UR_QA_ZOO_SAME_ROOT_RESTART") == "1"
+                        and getattr(args, "case", None) == "zoom-zoo"
+                        and proc.returncode == 0):
+                    # Retain the actual original save root; no reseed or copy
+                    # into it between the two independent OS processes.
+                    before = disk.read_bytes()
+                    restart = work / "same-root-restart.script"
+                    restart.write_text(stock_crawler_script(2) + "quit\n")
+                    restart_output = output / "same-root-restart"
+                    restart_output.mkdir()
+                    restart_env = dict(env, SNESRECOMP_DUMP_DIR=str(restart_output))
+                    restart_env.pop("UR_QA_SCENE_INPUT_FILE", None)
+                    second = subprocess.run(
+                        ["xvfb-run", "-a", str(args.native),
+                         "--no-launcher", "--config", str(config),
+                         "--script", str(restart), str(args.rom)],
+                        cwd=work, env=restart_env, capture_output=True,
+                        text=True, timeout=900,
+                    )
+                    (restart_output / "restart.log").write_text(second.stdout + second.stderr)
+                    (restart_output / "restart.script").write_text(restart.read_text())
+                    (restart_output / "before.srm").write_bytes(before)
+                    (restart_output / "after.srm").write_bytes(disk.read_bytes())
+                    (restart_output / "exit.txt").write_text(str(second.returncode))
+                    if second.returncode != 0:
+                        raise CompleteEventError("same-root native restart failed")
         return proc.stdout + proc.stderr
     finally:
         shutil.rmtree(save_root, ignore_errors=True)

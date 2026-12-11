@@ -2,7 +2,7 @@ name: QA06 isolated SDL Return menu Restart audio
 on:
   push:
     branches: [qa06/isolated-return-menu-audio-20261211]
-    paths: [".github/workflows/qa11-nominated-switcher-replay.yml"]
+    paths: [".github/workflows/qa06-isolated-return-menu-audio.yml"]
 permissions:
   contents: read
   actions: read
@@ -223,6 +223,7 @@ jobs:
               "wait 120\nuntil16 0053 == 8610\nuntil 0E1F != 00\n"
               "dump go-after-boundary\nwait 180\ndump audio-post\nquit\n")
           report["experimental_exe_sha256"] = digest(Path("baldosa/build-ur-win/UniracersSNESRecomp.exe").read_bytes())
+          assert report["experimental_exe_sha256"] != report["exe_sha256"]
           report["arms"] = {}
           failures = []
           for arm in ("control", "restart"):
@@ -250,7 +251,7 @@ jobs:
                   "UR_BALDOSA_MODERN_INPUT": "1",
                   "UR_BALDOSA_PAUSE_SMOKE": flag,
                   "UR_BALDOSA_PHYSICAL_PAUSE_SMOKE": flag,
-                  "UR_BALDOSA_PAUSE_PANEL_NAV_SMOKE": "0",
+                  "UR_BALDOSA_PAUSE_PANEL_NAV_SMOKE": flag,
                   "UR_BALDOSA_RESTART_SAME_FRAME_SMOKE": flag,
                   "UR_BALDOSA_DELAYED_RESTART_SMOKE": flag,
                   "UR_BALDOSA_PAUSE_SMOKE_AT_FRAME": str(request),
@@ -275,7 +276,7 @@ jobs:
                   receipt["exit_code"] = result.returncode
                   raw = log.read_bytes()
                   receipt["native_log_sha256"] = digest(raw)
-                  text = raw.decode("utf-8", errors="replace")
+                  text = raw.decode("utf-8", errors="replace").replace("\r\n", "\n")
                   if stats.is_file():
                       receipt["queue_stats_sha256"] = digest(stats.read_bytes())
                       receipt["queue"] = summarize_audio_stats(stats, min_records=3)
@@ -301,9 +302,11 @@ jobs:
                       raise ValueError("Final racing window was not 180 script frames")
                   if restarted:
                       receipt["restart"] = check_delayed_restart_log(text, expected_request_frame=request)
-                      for marker in ("UR_BALDOSA_NATIVE_PAUSE_MENU action=2 selected=1 result=0 paused=1", "UR_BALDOSA_NATIVE_PAUSE_MENU action=3 selected=1 result=0 paused=1"):
-                          if text.count(marker) != 1:
-                              raise ValueError("Missing unique actual Return menu action: " + marker)
+                      down = "UR_BALDOSA_NATIVE_PAUSE_MENU action=2 selected=1 result=0 paused=1"
+                      activate = "UR_BALDOSA_NATIVE_PAUSE_MENU action=3 selected=1 result=0 paused=1"
+                      nav = "UR_BALDOSA_NATIVE_PAUSE_MENU NAV=1 down_up=1 selected=0 guest_steps=0"
+                      if text.count(down) != 2 or text.count(activate) != 1 or not text.index(nav) < text.rindex(down) < text.index(activate) < text.index("UR_BALDOSA_NATIVE_RESTART DELAYED "):
+                          raise ValueError("Missing ordered actual Return menu Restart action")
                       order = [offsets[0], text.index("UR_BALDOSA_NATIVE_PAUSE ARMED "),
                           text.index("UR_BALDOSA_NATIVE_RESTART DELAYED "),
                           text.index("UR_BALDOSA_NATIVE_PAUSE RESUMED "), offsets[1], offsets[2]]

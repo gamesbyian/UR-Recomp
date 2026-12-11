@@ -88,7 +88,7 @@ int main(void) {
  for(int mode=0;mode<8;mode++){
  setup();unit.channel[0].mode=mode;mem[0x100]=0x82;
  for(int i=0;i<2*transferLength[mode];i++)mem[0x101+i]=i+1;
- candidate();assert(writes==2*transferLength[mode]);
+ candidate();assert(writes==2u*(unsigned)transferLength[mode]);
  for(unsigned i=0;i<writes;i++){assert(logv[i]==i+1);assert(logb[i]==0x26+bAdrOffsets[mode][i%transferLength[mode]]);}
  }
  /* 225 transfer slots: V=0 and HBlank after each visible row, including 224. */

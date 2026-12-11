@@ -1,4 +1,4 @@
-name: QA11 isolated dense Switcher private replay
+name: QA11 dense Switcher result observer causal diagnostic
 on:
   push:
     branches: [qa11/nominated-switcher-replay-20261211]
@@ -91,6 +91,60 @@ jobs:
           set -euo pipefail
           python tools/baldosa_qa_dense_scene_input_patch.py --host baldosa/snesrecomp/runner/src/desktop/host_main.c
           grep -F 'UrQaSceneInputAt((uint32)snes_frame_counter)' baldosa/snesrecomp/runner/src/desktop/host_main.c
+      - name: Trace only the real result observer's course, ownership and line transitions
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("native/product/baldosa_guest_result_observer.cpp")
+          source = p.read_text(encoding="utf-8")
+          def add(anchor, replacement):
+              global source
+              assert source.count(anchor) == 1, anchor
+              source = source.replace(anchor, replacement, 1)
+          add("#include <utility>", "#include <utility>\n#include <cstdio>")
+          add("        reset();\n        return std::nullopt;\n    }\n\n    if (players_ != players) {",
+              """        if (saw_race_ || players_ != 0u ||
+                      (wram && wram_size >= 0x20000u &&
+                       wram[0x0313u] == 1u && host_frame % 600u == 0u))
+                  std::fprintf(stderr, "QA11_OBSERVER revoked frame=%llu players=%u prior=%u saw=%d course=%d\\n",
+                      static_cast<unsigned long long>(host_frame), players, players_, int(saw_race_), race_course_index_);
+                reset();
+                return std::nullopt;
+              }
+
+              if (players_ != players) {""")
+          add("    if (players_ != players) {", """    if (players_ != players) {
+                  std::fprintf(stderr, "QA11_OBSERVER owner frame=%llu old=%u new=%u active=%u menu=%02x\\n",
+                      static_cast<unsigned long long>(host_frame), players_, players,
+                      unsigned(wram[0x0313u]), unsigned(wram[0x009fu]));""")
+          add("            p1_finish_ticks60_.reset();",
+              """            std::fprintf(stderr, "QA11_OBSERVER entry frame=%llu players=%u menu=%02x decoded_valid=%d decoded_course=%d eligible=%d laps=%d\\n",
+                      static_cast<unsigned long long>(host_frame), players, unsigned(menu),
+                      course.valid, course.course_index, race_course_index_,
+                      ur_uniracers_read_laps_remaining(wram, wram_size, 0));
+                  p1_finish_ticks60_.reset();""")
+          add("            previous_line_ = line;\n            if (newly_written",
+              """            if (newly_written)
+                    std::fprintf(stderr, "QA11_OBSERVER line frame=%llu valid=%d laps=%d ticks=%lld\\n",
+                        static_cast<unsigned long long>(host_frame), line.valid,
+                        ur_uniracers_read_laps_remaining(wram, wram_size, 0),
+                        static_cast<long long>(ur_uniracers_line_snapshot_ticks60(
+                            ur_uniracers_read_run_data(wram, wram_size), line)));
+                  previous_line_ = line;
+                  if (newly_written""")
+          add("    if (!saw_race_ || emitted_ || race_course_index_ == 0)",
+              """    if (menu == 0x99u)
+                std::fprintf(stderr, "QA11_OBSERVER result frame=%llu players=%u saw=%d emitted=%d course=%d finish=%llu laps=%d captured=%llu\\n",
+                    static_cast<unsigned long long>(host_frame), players, int(saw_race_),
+                    int(emitted_), race_course_index_,
+                    static_cast<unsigned long long>(p1_finish_ticks60_.value_or(0)),
+                    ur_uniracers_read_laps_remaining(wram, wram_size, 0),
+                    static_cast<unsigned long long>(captured_input_frames_));
+              if (!saw_race_ || emitted_ || race_course_index_ == 0)""")
+          p.write_text(source, encoding="utf-8")
+          PY
+          git diff --check
+          git diff -- native/product/baldosa_guest_result_observer.cpp
       - name: Use Baldosa's already-proven Windows clang toolchain path
         run: |
           set -euo pipefail
@@ -249,6 +303,9 @@ jobs:
           assert log.count("UR QA dense input:")==1, "Dense transport did not activate"
           verify_reboot(log,profile="mike")
           verify_boot_sram(log,boot,profile="mike")
+          report["observer_transitions"] = [line for line in log.splitlines() if line.startswith("QA11_OBSERVER ")]
+          assert report["observer_transitions"], "No native observer diagnostics"
+          save()
           marker="UR_BALDOSA_NATIVE_RUN CAPTURED=1 mode=race-1p profile=mike course=course:04 "
           assert log.count(marker)==1, "No unique actual Switcher capture"
           m=re.findall(r"(?m)^UR_BALDOSA_NATIVE_RESULT observed=1 mode=race-1p race_host=(\d+) result_host=(\d+) finish_ticks60=(\d+) input_frames=(\d+) input_runs=(\d+) published=(\d+)\r?$",log)
@@ -287,7 +344,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dense-switcher-replay-evidence
+          name: dense-switcher-observer-causal-evidence
           path: ${{ runner.temp }}/switcher-evidence/
           if-no-files-found: error
           retention-days: 14

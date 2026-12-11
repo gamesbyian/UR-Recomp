@@ -6,6 +6,9 @@ on:
       - 'tests/unit/test_baldosa_legacy_rgb565_source.py'
       - '.github/workflows/legacy-rgb565-source-oracle.yml'
   workflow_dispatch:
+concurrency:
+  group: legacy-rgb565-source-oracle-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:

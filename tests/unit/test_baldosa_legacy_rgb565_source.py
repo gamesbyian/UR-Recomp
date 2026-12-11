@@ -62,7 +62,7 @@ uint8 brightness_cap[64];
 struct { const uint8 *XB; } IPPU;
 struct { unsigned Brightness; } PPU;
 """
-TEST = """
+TEST = r"""
 static unsigned ref_pack(unsigned c, unsigned br) {
   return BUILD_PIXEL(mul_brightness[br][c&31],mul_brightness[br][(c>>5)&31],
                      mul_brightness[br][(c>>10)&31]);

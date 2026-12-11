@@ -1,0 +1,166 @@
+# One source-bound audio diagnostic, using the nominated ROM-free PE.
+# No native rebuild, no PCM, ROM, or mutable state uploaded.
+name: Baldosa nominated Windows audio diagnostic
+on:
+  push:
+    branches: [qa06/baldosa-nominated-audio-20261211]
+    paths:
+      - ".github/workflows/baldosa-nominated-audio-diagnostic.yml"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audio:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download exact nominated first-party ROM-free package
+        uses: actions/download-artifact@v4
+        with:
+          name: baldosa-modern-windows-x64-romless-candidate
+          repository: gamesbyian/UR-Recomp
+          run-id: 48581994077
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/qa06-candidate
+      - name: Verify package and exercise paced source GO with stereo enabled
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, re, subprocess, sys, zipfile
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd() / "tools"))
+          from assemble_baldosa_windows_candidate import EXE, PREFIX
+          from verify_baldosa_romless_candidate_qa import audit
+          from baldosa_windows_native_pause_route import (
+              native_modern_race_entry_script, verify_native_modern_root_log, USA_SHA256,
+          )
+          from analyze_sdl_disk_audio import analyze
+          from analyze_snesrecomp_audio_stats import summarize_audio_stats
+
+          source = "223a25cbbb65ce9949fd406f3e660546591ec955"
+          expected = "8866e3bb04a923df25bb46c62522a8ffb2e4621d4624db305368c591068bb952"
+          temp = Path(os.environ["RUNNER_TEMP"])
+          package = temp / "qa06-candidate" / "UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
+          rom = Path("reference/roms/retail/Uniracers_USA.sfc").resolve()
+          evidence = temp / "qa06-audio-evidence"
+          evidence.mkdir()
+          def digest(data):
+              return hashlib.sha256(data).hexdigest()
+          report = {
+              "source_run": 48581994077, "source_artifact": 16426015371,
+              "source_revision": source, "expected_zip_sha256": expected,
+              "test_revision": os.environ["GITHUB_SHA"],
+              "scope": "paced native Modern stock GO and post-GO SDL disk output",
+              "physical_audio_verified": False, "source_pcm_phase_parity": False,
+              "release_gate_credit": 0,
+          }
+          def save():
+              (evidence / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          save()
+          audit(package, source, expected)
+          if digest(rom.read_bytes()) != USA_SHA256:
+              raise ValueError("Exact locally available USA source ROM required")
+          work = temp / "qa06-audio-private"
+          work.mkdir()
+          with zipfile.ZipFile(package) as z:
+              image = z.read(PREFIX + EXE)
+          exe = work / EXE
+          exe.write_bytes(image)
+          report["actual_zip_sha256"] = digest(package.read_bytes())
+          report["exe_sha256"] = digest(image)
+          route = native_modern_race_entry_script(1)
+          if not route.startswith("turbo on\n") or not route.endswith("dump go\nquit\n"):
+              raise ValueError("Canonical Modern stock route changed")
+          route = "turbo off\n" + route[len("turbo on\n"):-len("quit\n")] + "wait 120\ndump go-audio-post\nquit\n"
+          script = work / "route.script"
+          script.write_text(route, encoding="ascii")
+          report["script_sha256"] = digest(script.read_bytes())
+          config = work / "config.ini"
+          config.write_text("[Sound]\nEnableAudio = 1\n", encoding="ascii")
+          pcm = work / "device.raw"
+          stats = evidence / "queue-stats.txt"
+          log = evidence / "native.log"
+          dumps = work / "dumps"
+          dumps.mkdir()
+          env = {**os.environ,
+              "SNESRECOMP_USER_DATA_DIR": str(work / "user"),
+              "UR_EXECUTION_MODE": "modern",
+              "UR_BALDOSA_MODERN_ROOT": "1",
+              "UR_BALDOSA_MODERN_ROOT_KEY_SMOKE": "1",
+              "UR_BALDOSA_MODERN_PROFILE_SELECT": "0",
+              "UR_BALDOSA_MODERN_INPUT": "1",
+              "SDL_VIDEO_DRIVER": "windows", "SDL_VIDEODRIVER": "windows",
+              "SDL_AUDIO_DRIVER": "disk", "SDL_AUDIODRIVER": "disk",
+              "SDL_AUDIO_DISK_OUTPUT_FILE": str(pcm),
+              "SDL_AUDIO_FORMAT": "S16LE", "SDL_AUDIO_CHANNELS": "2",
+              "SDL_AUDIO_FREQUENCY": "44100", "SDL_AUDIO_DISK_TIMESCALE": "1.0",
+              "SNESRECOMP_AUDIO_STATS": str(stats), "SNESRECOMP_DUMP_DIR": str(dumps),
+          }
+          try:
+              with log.open("wb") as output:
+                  result = subprocess.run(
+                      [str(exe), "--no-launcher", "--config", str(config),
+                       "--script", str(script), str(rom)], cwd=work, env=env,
+                      stdout=output, stderr=subprocess.STDOUT, timeout=180)
+              report["exit_code"] = result.returncode
+              raw = log.read_bytes()
+              report["native_log_sha256"] = digest(raw)
+              text = raw.decode("utf-8", errors="replace")
+              if stats.is_file():
+                  report["queue_stats_sha256"] = digest(stats.read_bytes())
+                  report["queue"] = summarize_audio_stats(stats, min_records=3)
+              if pcm.is_file():
+                  report["pcm_sha256"] = digest(pcm.read_bytes())
+                  report["pcm_bytes"] = pcm.stat().st_size
+                  report["output"] = analyze(log, pcm, min_duration_seconds=5,
+                      min_channel_rms=50, tail_seconds=1.0,
+                      min_tail_rms=50, min_tail_channel_rms=50)
+              else:
+                  raise ValueError("No SDL disk playback output on the nominated Baldosa PE")
+              if result.returncode:
+                  raise ValueError(f"Native game returned {result.returncode}")
+              verify_native_modern_root_log(text, 1)
+              markers = []
+              for name in ("go", "go-audio-post"):
+                  found = re.findall(r"\bscript f=(\d+) dump " + re.escape(name) + r" ok(?:\r?\n|$)", text)
+                  if len(found) != 1:
+                      raise ValueError("Missing unique source dump: " + name)
+                  markers.append(int(found[0]))
+              if markers[1] - markers[0] != 120:
+                  raise ValueError("Post-GO window was not 120 guest frames")
+              report["go_and_post_frames"] = markers
+              report["source_go_observed"] = True
+              if report["output"]["format"]["sample_rate"] != 44100:
+                  raise ValueError("Unexpected negotiated device rate")
+              # Queue evidence is mandatory, not a device-open surrogate.
+              report["continuity"] = summarize_audio_stats(stats, min_records=3,
+                  max_new_audible_drops=0, max_post_startup_underflows=0,
+                  max_post_startup_missing_frames=0)
+              report["diagnostic_pass"] = True
+          except Exception as e:
+              report["failure"] = f"{type(e).__name__}: {e}"
+              raise
+          finally:
+              save()
+              pcm.unlink(missing_ok=True)
+          PY
+      - name: Retain bounded audio measurements and native logs only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baldosa-nominated-audio-diagnostic
+          path: |
+            ${{ runner.temp }}/qa06-audio-evidence/report.json
+            ${{ runner.temp }}/qa06-audio-evidence/native.log
+            ${{ runner.temp }}/qa06-audio-evidence/queue-stats.txt
+          if-no-files-found: error
+          retention-days: 14

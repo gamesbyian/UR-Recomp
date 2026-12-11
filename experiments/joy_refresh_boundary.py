@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Falsifiable scoped refresh-settlement treatment. Same binary for both arms.
 
-Use the already-existing refresh accountant at actual AOT auto-joy byte
-boundaries; this is not a model of the hardware's absolute H=538 phase.
+Advance the existing refresh accountant's remainder through actual parked
+beam time without charging the CPU. This is not an absolute H=538 model.
 Neither arm changes input, source ROM, or reference execution.
 """
 from collections import Counter
@@ -29,7 +29,7 @@ static void ur_joy_refresh(CpuState *cpu, uint8_t bank, uint16_t addr) {
     }
     uint64_t before = cpu->master_cycles, phase, watermark, after_phase, after_watermark;
     snes_refresh_state_get(&phase, &watermark);
-    if (mode) snes_refresh_charge();
+    /* Observe only; parked-phase treatment is applied in the beam driver. */
     snes_refresh_state_get(&after_phase, &after_watermark);
     extern int snes_frame_counter;
     if (snes_frame_counter >= 1017 && snes_frame_counter <= 6451)
@@ -62,7 +62,7 @@ def selftest():
         uint8 hi = ReadRegOpenBus((uint16)(addr + 1), cpu->open_bus);
 }\n"""+END+"void)"
     result=patch(fixture)
-    assert result.count("if (mode) snes_refresh_charge();")==1
+    assert "if (mode) snes_refresh_charge();" not in result
     assert result.count("    ur_joy_refresh(cpu, bank, addr);")==2
     assert result.count("    ur_joy_refresh(cpu, bank, (uint16)(addr + 1));")==1
     assert result.count("ReadRegOpenBus(")==fixture.count("ReadRegOpenBus(")
@@ -72,6 +72,56 @@ def selftest():
         except ValueError: pass
         else: raise AssertionError("drift accepted")
     print("scoped treatment source and negative controls PASS")
+
+
+PARK = """static void advance_parked(uint64_t until) {
+  g_cpu.master_cycles = until;
+  snes_refresh_exempt();
+"""
+PARK_TREAT = r"""static void advance_parked(uint64_t until) {
+  uint64_t ur_park_start = g_cpu.master_cycles;
+  g_cpu.master_cycles = until;
+  snes_refresh_exempt();
+  /* UR_PARK_REFRESH_PHASE: do not charge CPU for parked time.
+   * Advance only the remainder through the actual forward parked interval. */
+  extern void snes_refresh_state_get(uint64_t *, uint64_t *);
+  extern void snes_refresh_state_set(uint64_t, uint64_t);
+  static int mode = -1;
+  static unsigned logged;
+  if (mode < 0) {
+    const char *v = getenv("UR_JOY_REFRESH_TREATMENT");
+    mode = v && v[0] == '1' && v[1] == 0;
+  }
+  uint64_t phase, watermark, after_phase, after_watermark;
+  snes_refresh_state_get(&phase, &watermark);
+  uint64_t delta = until >= ur_park_start ? until - ur_park_start : 0;
+  if (mode && delta) snes_refresh_state_set((phase + delta % 1364u) % 1364u, watermark);
+  snes_refresh_state_get(&after_phase, &after_watermark);
+  if (delta && logged < 512u) {
+    ++logged;
+    fprintf(stderr, "QA01PARK mode=%d start=%llu until=%llu phase=%llu after_phase=%llu watermark=%llu after_watermark=%llu master=%llu\\n",
+      mode, (unsigned long long)ur_park_start, (unsigned long long)until,
+      (unsigned long long)phase, (unsigned long long)after_phase,
+      (unsigned long long)watermark, (unsigned long long)after_watermark,
+      (unsigned long long)g_cpu.master_cycles);
+  }
+"""
+def patch_park(s):
+    if "UR_PARK_REFRESH_PHASE" in s or s.count(PARK)!=1:
+        raise ValueError("parked source drift or duplicate")
+    return s.replace(PARK,PARK_TREAT,1)
+
+def park_selftest():
+    result=patch_park(PARK)
+    assert result.count("snes_refresh_exempt();")==1
+    assert result.count("g_cpu.master_cycles = until;")==1
+    assert "until >= ur_park_start" in result
+    assert "(phase + delta % 1364u) % 1364u, watermark" in result
+    for bad in (result,PARK.replace("snes_refresh_exempt();","")):
+        try: patch_park(bad)
+        except ValueError: pass
+        else: raise AssertionError("park drift accepted")
+
 
 def review(root):
     report={}
@@ -92,7 +142,7 @@ def review(root):
             if (c["f"],c["reg"],c["after"])!=(r["f"],r["reg"],r["master"]):
                 raise ValueError("refresh/return context not paired")
             delta=int(c["after"])-int(c["before"])
-            if delta<0 or delta%40 or (not mode and (delta or c["phase"]!=c["after_phase"] or c["watermark"]!=c["after_watermark"])):
+            if delta or c["phase"]!=c["after_phase"] or c["watermark"]!=c["after_watermark"]:
                 raise ValueError("invalid charge or mutated control")
             amounts[delta]+=1
         key=lambda x:(x["reg"],x["value"])
@@ -102,7 +152,18 @@ def review(root):
                 ref=(int(b["v"])-int(a["v"]))*1364+int(b["h"])-int(a["h"])
                 native=int(d["master"])-int(c["master"])
                 clocks[(ref,native)]+=1
-        data={"actual_charge_counts":dict(amounts),"original_rows":len(orig),"native_rows":len(rows),
+        parks=[dict(x.split("=",1) for x in line.split()[1:]) for line in log.splitlines() if line.startswith("QA01PARK ")]
+        changed=0
+        for row in parks:
+            vals={k:int(v) for k,v in row.items()}
+            delta=vals["until"]-vals["start"]
+            expect=(vals["phase"]+delta)%1364 if mode else vals["phase"]
+            if vals["mode"]!=mode or delta<=0 or vals["after_phase"]!=expect or vals["master"]!=vals["until"] or vals["watermark"]!=vals["after_watermark"] or vals["watermark"]!=vals["until"]:
+                raise ValueError("park treatment charged time or misaccounted phase")
+            changed+=vals["phase"]!=vals["after_phase"]
+        if not parks or (mode and not changed) or (not mode and changed):
+            raise ValueError("missing positive parked-phase treatment/control")
+        data={"park_samples":len(parks),"park_phase_changes":changed,"actual_charge_counts":dict(amounts),"original_rows":len(orig),"native_rows":len(rows),
               "ordered_payload_equal":list(map(key,orig))==list(map(key,rows)),
               "local_interval_counts":{str(k):v for k,v in clocks.items()}}
         raw={}
@@ -110,7 +171,7 @@ def review(root):
         if len(raw)!=72: raise ValueError("missing raw frame controls")
         if previous is not None:
             data["same_side_changed_files"]=[n for n in raw if raw[n]!=previous[n]]
-            if not any(int(k)>0 for k in amounts): raise ValueError("treatment never actually settled a charge")
+            # Both arms are read-only at joy boundaries; only park changes phase.
         previous=raw
         report[arm]=data
     for name in ("ref.input","pinned-baldosa.input","complete.script"):
@@ -120,7 +181,9 @@ def review(root):
     print(json.dumps(report,indent=2))
 
 if __name__=="__main__":
-    if sys.argv[1]=="selftest": selftest()
+    if sys.argv[1]=="selftest": selftest(); park_selftest()
+    elif sys.argv[1]=="stage-park":
+        p=Path(sys.argv[2]); p.write_text(patch_park(p.read_text()))
     elif sys.argv[1]=="stage":
         p=Path(sys.argv[2]); p.write_text(patch(p.read_text()))
     elif sys.argv[1]=="review": review(Path(sys.argv[2]))

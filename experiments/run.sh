@@ -1,5 +1,83 @@
 #!/usr/bin/env bash
 set -euo pipefail
-python3 tests/unit/test_qa02_candidate_identity.py
-python3 -m py_compile tools/qa02_candidate_identity.py tools/qa02_exact_owner_win32_seam.py tools/qa02_exact_owner_two_games.py
-printf 'QA02_IDENTITY_UNIT_PASS source=%s\n' "$UR_EXPERIMENT_SOURCE_SHA" | tee "$UR_EXPERIMENT_OUTPUT_DIR/identity-unit.txt"
+OUT="$UR_EXPERIMENT_OUTPUT_DIR"
+TMP="$(mktemp -d)"
+trap 'rm -rf -- "$TMP"' EXIT
+ROM="$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc"
+python3 tools/verify_rom.py "$ROM" > "$OUT/rom-identity.txt"
+python3 experiments/zoo_pixels.py selftest > "$OUT/pixel-unit.log"
+python3 experiments/zoo_rgb565_patch.py --selftest >> "$OUT/pixel-unit.log"
+python3 tests/unit/test_baldosa_decode_symbol_cycle_patch.py > "$OUT/unit.log" 2>&1
+python3 -m unittest discover -s tests/unit -p test_probe_original_event_complete.py >> "$OUT/unit.log" 2>&1
+python3 -m unittest discover -s tests/unit -p test_qa01_rf095_event_pcm.py >> "$OUT/unit.log" 2>&1
+(
+sudo apt-get -o Acquire::Retries=3 update
+sudo apt-get install -y --no-install-recommends ninja-build pkg-config build-essential cmake libsdl2-dev libgl-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libwayland-dev libxkbcommon-dev libegl-dev libgles-dev libdrm-dev libgbm-dev libasound2-dev libpulse-dev libudev-dev libdbus-1-dev xvfb
+git clone --no-checkout https://github.com/gamesbyian/uniracers-recomp.git "$TMP/baldosa"
+git -C "$TMP/baldosa" checkout --detach 10b864b9d14a7b7416dd909eb7b054c88faef101
+git -C "$TMP/baldosa" submodule update --init --recursive
+test "$(git -C "$TMP/baldosa" rev-parse HEAD)" = 10b864b9d14a7b7416dd909eb7b054c88faef101
+test "$(git -C "$TMP/baldosa/snesrecomp" rev-parse HEAD)" = 075fbe4c8e0d97b0013be541795c39cb644a9709
+python3 tools/bootstrap_toolchain.py --offline --tool snes9x-libretro --jobs 2
+cmake -S "$TMP/baldosa/snesrecomp/tools/snesref" -B "$TMP/snesref" -DCMAKE_BUILD_TYPE=Release
+cmake --build "$TMP/snesref" -j2
+python3 tools/baldosa_dram_refresh_beam_rate_patch.py --game "$TMP/baldosa"
+python3 tools/baldosa_io_access_clock_order_patch.py --game "$TMP/baldosa"
+(cd "$TMP/baldosa" && bash tools/regen.sh --cfg-roots --rom "$ROM")
+python3 tools/baldosa_io_access_clock_order_patch.py --game "$TMP/baldosa" --verify-gen | tee "$OUT/rf017-generated-source.txt"
+grep -Fx 'verified 89 generated files: 15484 in-order charge statements, every block total unchanged' "$OUT/rf017-generated-source.txt"
+python3 tools/baldosa_qa_dense_scene_input_patch.py --host "$TMP/baldosa/snesrecomp/runner/src/desktop/host_main.c"
+python3 tools/baldosa_decode_symbol_cycle_patch.py "$TMP/baldosa/src/gen/bank01_part07_v2.c" > "$OUT/pointer-candidate.txt"
+python3 tools/baldosa_beam_execution_state_patch.py --game "$TMP/baldosa"
+python3 tools/baldosa_apu_rollback_clock_patch.py "$TMP/baldosa/snesrecomp/runner/src/common_rtl.c"
+python3 tools/baldosa_persistent_execution_patch.py --game "$TMP/baldosa"
+python3 tools/baldosa_joy_word_timing_patch.py "$TMP/baldosa/snesrecomp/runner/src/cpu_state.c"
+python3 experiments/zoo_rgb565_patch.py --legacy "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"
+make -C .tools/src/snes9x-libretro/libretro -j2
+cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
+cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
+) > "$OUT/build.log" 2>&1
+CORE="$GITHUB_WORKSPACE/.tools/src/snes9x-libretro/libretro/snes9x_libretro.so"
+NATIVE="$TMP/baldosa/build/UniracersSNESRecomp"
+REF="$TMP/snesref/snesref"
+# RGB565 presentation model treatment; control is exact-source run 48668525239.
+run_case() {
+  local arm="$1" rc=0
+  mkdir -p "$OUT/$arm"
+  python3 tools/probe_original_event_complete.py --case zoom-zoo --native-backend pinned-baldosa --source-followthrough --zoo-next-bowl --qa01-frame-start 5039 --qa01-frame-end 5056 --qa01-frame-max-retained 18 --work-dir "$TMP/$arm" --json-out "$OUT/$arm/report.json" --rom "$ROM" --native "$NATIVE" --snesref "$REF" --core "$CORE" > "$OUT/$arm/paired.log" 2>&1 || rc=$?
+  test "$rc" -eq 0 || test "$rc" -eq 1
+  test -s "$OUT/$arm/report.json"
+  printf '%s\n' "$rc" > "$OUT/$arm/producer-exit.txt"
+  sha256sum "$CORE" "$NATIVE" "$REF" "$TMP/baldosa/src/gen/bank01_part07_v2.c" > "$OUT/$arm/binaries.sha256"
+  local replay="$TMP/$arm/zoom-zoo/replay"
+  cp "$replay"/{ref.input,pinned-baldosa.input,complete.script,reference.log,native.log} "$OUT/$arm/"
+  for side in ref native; do
+    mkdir -p "$OUT/$arm/$side"
+    for raw in "$replay/$side"/{race-entered,result-onset,result-stable,original-follow-*,zoo-next-bowl-*}.wram.bin; do
+      tag="$(basename "$raw" .wram.bin)"
+      cp "$raw" "$replay/$side/$tag.regs.json" "$OUT/$arm/$side/"
+      if test -f "$replay/$side/$tag.sram.bin"; then cp "$replay/$side/$tag.sram.bin" "$OUT/$arm/$side/"; fi
+    done
+  done
+  cp -r "$replay/qa01-frame-evidence" "$OUT/$arm/bounded-raw"
+  (cd "$replay" && find ref native -maxdepth 1 -name "qa01-frame-*.regs.json" -print0 | tar --null -T - -czf "$OUT/$arm/frame-registers.tar.gz")
+}
+run_case witness
+replay="$TMP/witness/zoom-zoo/replay"
+# State dumps contain raster buffers, dimensions, frame epoch, and debug flags.
+# Missing or stale captures are retained as invalid, not silently substituted.
+for side in ref native; do
+  for raw in "$OUT/witness/$side/"*.wram.bin; do
+    tag="$(basename "$raw" .wram.bin)"
+    for suffix in fb.bgrx info.json; do
+      if test -f "$replay/$side/$tag.$suffix"; then
+        cp "$replay/$side/$tag.$suffix" "$OUT/witness/$side/"
+      fi
+    done
+  done
+done
+python3 experiments/zoo_pixels.py "$OUT/witness" > "$OUT/pixel-review.json"
+grep -F "new_renderer=0" "$OUT/witness/native.log"
+grep -F "UR_LEGACY_RGB565" "$OUT/witness/native.log" > "$OUT/legacy-pixel-operands.log"
+test -s "$OUT/legacy-pixel-operands.log"
+test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

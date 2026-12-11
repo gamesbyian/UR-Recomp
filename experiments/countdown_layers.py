@@ -11,7 +11,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import probe_original_event_complete as p
 
-MASKS = (31, 1, 2)
+MASKS = ((31, '1f'), (2, '02'), (31, 'shift'))
 FRAMES = {"zoom-zoo": (16, 120, 217, 240), "dragster": (16, 64, 120, 240)}
 EXTS = ("fb.bgrx", "info.json", "wram.bin", "sram.bin", "vram.bin",
         "cgram.bin", "oam.bin", "regs.json")
@@ -90,8 +90,8 @@ def capture(args, course):
     (out/"complete.script").write_text(script_text)
     baseline={}
     summary={}
-    for mask in MASKS:
-        label=f"{mask:02x}"
+    for mask, label in MASKS:
+        control = label == '1f'
         arm=work/label
         arm.mkdir()
         dest=out/label
@@ -101,14 +101,17 @@ def capture(args, course):
         os.environ["SNESREF_LAYERS"]=label
         os.environ["SNESRECOMP_LAYER_MASK"]=f"0x{label}"
         # Trace only the full-mask arm; isolated arms are uninstrumented at runtime.
-        if mask==31:
+        if control:
             os.environ["UR_BG_LINE_TRACE"]=str(arm/"ref-lines.csv")
         rl=p.engine.run_reference(arm,args,script,events)
-        if mask==31:
+        if control:
             os.environ["UR_BG_LINE_TRACE"]=str(arm/"native-lines.csv")
+        if label == 'shift':
+            os.environ['UR_WINDOW_ADVANCE']=str(work/'1f'/'native-lines.csv')
         nl=p.replay_native(arm,args,script,events,nf-rf)
+        os.environ.pop('UR_WINDOW_ADVANCE',None)
         os.environ.pop("UR_BG_LINE_TRACE",None)
-        if mask==31:
+        if control:
             # Both render counters can name the in-progress frame differently.
             # Retain the target and immediate neighbors, no phase claim here.
             wanted={rf+f+d for f in FRAMES[course] for d in (-1,0,1)}
@@ -129,7 +132,7 @@ def capture(args, course):
             shutil.copyfile(arm/name,dest/name)
             key=("input",name)
             digest=sha(dest/name)
-            if mask==31:
+            if control:
                 baseline[key]=digest
             elif baseline[key]!=digest:
                 raise ValueError("layer changed input transport")
@@ -161,13 +164,13 @@ def capture(args, course):
                 fmt=info["fb_dump_format"] if side=="ref" else info["pixel_format"]
                 if fmt!="BGRX8888":
                     raise ValueError("unexpected pixel format")
-                for ext,length in (("wram.bin",131072),("sram.bin",8192)):
+                for ext,length in (("wram.bin",131072),("sram.bin",8192),("vram.bin",65536),("cgram.bin",512),("oam.bin",544)):
                     data=read(ext)
                     if len(data)!=length:
                         raise ValueError("truncated guest data")
                     key=(side,tag,ext)
                     digest=hashlib.sha256(data).hexdigest()
-                    if mask==31:
+                    if control:
                         baseline[key]=digest
                     elif baseline[key]!=digest:
                         raise ValueError("debug mask changed guest state")
@@ -193,7 +196,7 @@ def main():
     for name in ("bowl_source_movie_memory","source_followthrough","zoo_next_bowl",
                  "bowl_next_switcher","dragster_next_zoo"):
         setattr(args,name,False)
-    for name in ("SNESREF_LAYERS","SNESRECOMP_LAYER_MASK","SNESREF_NO_CLIP","SNESREF_NO_COLORMATH"):
+    for name in ("SNESREF_LAYERS","SNESRECOMP_LAYER_MASK","SNESREF_NO_CLIP","SNESREF_NO_COLORMATH","UR_WINDOW_ADVANCE"):
         os.environ.pop(name,None)
     if sha(args.rom)!=p.entry.USA_ROM_SHA256:
         raise ValueError("wrong ROM")

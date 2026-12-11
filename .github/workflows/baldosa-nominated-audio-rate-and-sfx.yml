@@ -18,10 +18,28 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: 223a25cbbb65ce9949fd406f3e660546591ec955
+          sparse-checkout: .github/workflows/baldosa-nominated-audio-rate-and-sfx.yml
+          sparse-checkout-cone-mode: false
+          path: experiment-preflight
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Compile every embedded Python driver before native build
+        run: |
+          python - <<'PY'
+          import re, textwrap
+          from pathlib import Path
+          path = Path("experiment-preflight/.github/workflows/baldosa-nominated-audio-rate-and-sfx.yml")
+          blocks = re.findall(r"(?m)^          python - <<'PY'\n(.*?)^          PY$", path.read_text(encoding="utf-8"), re.S | re.M)
+          assert len(blocks) == 5, len(blocks)
+          for i, block in enumerate(blocks):
+              compile(textwrap.dedent(block), f"workflow-driver-{i}", "exec")
+          print("Embedded Python syntax preflight passed")
+          PY
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 223a25cbbb65ce9949fd406f3e660546591ec955
       - uses: actions/download-artifact@v4
         with:
           name: nominated-223a25cb-windows-romless-preserved
@@ -332,17 +350,17 @@ jobs:
                       rec["output"] = analyze(log, pcm, min_duration_seconds=10,
                           min_channel_rms=50, tail_seconds=1)
                       rec["queue"] = summarize_audio_stats(stats, min_records=3)
-                  rec["initial_resume"] = re.findall(r"QA06 initial audio resume: frame=(\d+) available=(\d+) timeout=(\d+)", text)
-                  rec["first_callback"] = [line for line in text.splitlines() if "first audio callback" in line]
-                  from array import array
-                  samples = array("h", pcm.read_bytes())
-                  rec["first_nonzero_pcm_frame"] = next((i // 2 for i,v in enumerate(samples) if v), None)
                       rec["host_profile"] = [line for line in text.splitlines() if "video profile:" in line]
                       rec["vsync_receipts"] = [line for line in text.splitlines() if "UR_DISPLAY vsync" in line]
                       rec["baseline"] = {"run_id":48726483876,"post_startup_underflows":16,"post_startup_missing_frames":9150}
                       if not rec["host_profile"] or not rec["vsync_receipts"]:
                           raise ValueError("Missing host timing or VSync witness")
                       rec["limitations"] = "Original command queue identity, not SPC timing or waveform parity"
+                  rec["initial_resume"] = re.findall(r"QA06 initial audio resume: frame=(\d+) available=(\d+) timeout=(\d+)", text)
+                  rec["first_callback"] = [line for line in text.splitlines() if "first audio callback" in line]
+                  from array import array
+                  samples = array("h", pcm.read_bytes())
+                  rec["first_nonzero_pcm_frame"] = next((i // 2 for i,v in enumerate(samples) if v), None)
                   rec["diagnostic_pass"] = True
               except Exception as exc:
                   rec["failure"] = f"{type(exc).__name__}: {exc}"
@@ -364,11 +382,12 @@ jobs:
               and len(ready) == 1 and int(ready[0][0]) < 120 and int(ready[0][1]) >= 2136 and ready[0][2] == "0"
               and len(changed["first_callback"]) == 1 and len(control["first_callback"]) == 1
               and changed["first_nonzero_pcm_frame"] is not None
-              and q1["deltas"]["underflows"] == 0
-              and q1["deltas"]["missing_frames"] == 0
-              and q1["deltas"]["dropped"] == 0
-              and q1["deltas"]["dropped_audible"] == 0
-              and q0["startup_interval_deltas"]["underflows"] > 0)
+              and q1["last"]["underflows"] == 0
+              and q1["last"]["missing_frames"] == 0
+              and q1["last"]["dropped"] == 0
+              and q1["last"]["dropped_audible"] == 0
+              and q0["last"]["underflows"] > 0
+              and (q0["first"]["underflows"] > 0 or q0["startup_interval_deltas"]["underflows"] > 0))
           report["diagnostic_pass"] = True
           save()
           if not report["repair_pass"]:

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Which actual fetched original CPU instructions and native decoded AOT read sites consume Zoo controller register bytes, including the remaining refresh crossings?",
+  "expected": "Retain exact ROM, source and binary hashes, ordered actual register returns with original fetched PC/opcode and native decoded AOT PC/width, separate local clocks, full input and 18 raw frame controls. Preserve strict RF017 generated verification; unknown context is not a match. No runtime correction or course credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

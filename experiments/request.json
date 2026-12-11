@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does settling the existing DRAM refresh accumulator at actual AOT auto-joy byte reads improve Zoo input timing or bounded guest state without changing input, and are any changes attributable to executed refresh charges?",
-  "expected": "Single exact native binary, disabled control and enabled treatment; genuine original USA, identical scripts and input, strict RF017, executed scoped refresh charges paired with actual register returns and decoded PCs, 18 full raw frames per arm, preserve negative source controls. No absolute beam phase claim or course credit.",
+  "question": "Does advancing the refresh remainder during actual beam-driver parked time, without charging parked CPU cycles, improve Zoo actual controller-return timing and residual guest state?",
+  "expected": "Fresh main ancestor; one exact binary with read-only joy diagnostics in both arms, actual parked-phase before/after controls verify no added parked master clocks and no control mutation. Genuine USA reference, identical input, strict RF017 and 18 raw frame pairs per arm. Compare prior control, report regressions and no absolute-phase or course credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

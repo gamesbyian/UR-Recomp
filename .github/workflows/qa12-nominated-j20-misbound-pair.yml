@@ -1,0 +1,165 @@
+name: QA12 nominated J20 valid but misbound match sidecar
+on:
+  push:
+    branches: [qa12/nominated-j20-misbound-pair-20261211]
+    paths: [".github/workflows/qa12-nominated-j20-misbound-pair.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: nominated-223a25cb-windows-romless-preserved
+          run-id: 48714443464
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidate
+      - uses: actions/download-artifact@v4
+        with:
+          name: baldosa-win32-pre-records-pair-evidence
+          run-id: 48581994077
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/old-pair
+      - uses: actions/download-artifact@v4
+        with:
+          name: baldosa-packaged-j20-stateful
+          run-id: 48663803891
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/draw-pair
+      - name: Native cold Records with well-formed wrong-run sidecar
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, sys, zipfile, re
+          from pathlib import Path
+          sys.path.insert(0,str(Path.cwd()/"tools"))
+          from assemble_baldosa_windows_candidate import EXE, PREFIX
+          from verify_baldosa_romless_candidate_qa import audit
+          from baldosa_native_first_racer_probe import run_game, verify_creation, verify_boot_sram
+          from baldosa_native_second_racer_probe import require_p2_creation
+          from baldosa_native_existing_p1_ui_probe import require_switch
+          from baldosa_native_2p_records_probe import source_paired_records_reopened
+          from baldosa_windows_native_pause_route import USA_SHA256
+          from run_baldosa_packaged_j20 import snapshot, immutable, records, paired_records_freeze, read_checkpoint
+          from run_baldosa_cross_version_pair import load_pair, import_pair, RUN
+          sha=lambda b: hashlib.sha256(b).hexdigest()
+          t=Path(os.environ["RUNNER_TEMP"])
+          package=t/"candidate"/"UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
+          source="223a25cbbb65ce9949fd406f3e660546591ec955"
+          zsha="8866e3bb04a923df25bb46c62522a8ffb2e4621d4624db305368c591068bb952"
+          audit(package,source,zsha)
+          rom=(Path.cwd()/"reference/roms/retail/Uniracers_USA.sfc").resolve()
+          assert sha(rom.read_bytes())==USA_SHA256
+          with zipfile.ZipFile(package) as z:
+              image=z.read(PREFIX+EXE)
+          assert sha(image)=="72245fe33870b2a88e435ac573d83d1c1376622135423f69458ae9cf947d012b"
+          root=t/"j20-misbound-private"
+          out=t/"j20-misbound-evidence"
+          root.mkdir()
+          out.mkdir()
+          exe=root/EXE
+          exe.write_bytes(image)
+          pair=load_pair(t/"old-pair")
+          draw=(t/"draw-pair"/"source.urrun").read_bytes()
+          side=(t/"draw-pair"/"source.urrun.urmatch").read_bytes()
+          assert sha(draw)=="47ca7cb1df6231cdb4d5ccfc37b8f5333f4134beaf7c0d6e87ad6372a5e09fee"
+          assert sha(side)=="178712e26a9a872f2a8f9868d8b25f8c37c1f8ed43053aa9c61fb5b8a0e65444"
+          assert re.search(rb"run_checksum ([0-9a-f]+)",side)[1]!=re.search(rb"run_checksum ([0-9a-f]+)",pair[RUN+".urmatch"])[1]
+          report={"source":source,"test_sha":os.environ["GITHUB_SHA"],"zip_sha256":zsha,
+              "exe_sha256":sha(image),"source_pair":{k:sha(v) for k,v in pair.items()},
+              "foreign_sidecar_sha256":sha(side),"foreign_run_sha256":sha(draw),
+              "actions":[],"physical":False,"new_race_scored":False,"release_gate_credit":0}
+          def save():
+              (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
+          save()
+          quiet="turbo on\nwait 900\nquit\n"
+          view_route="turbo on\nwait 1800\nquit\n"
+          def play(user,name,mode,route=quiet,preset=0):
+              work=root/name
+              try:
+                  return run_game(exe,rom,user,work,mode,route,"windows",150,preset=preset)
+              finally:
+                  p=work/"log.txt"
+                  if p.is_file():
+                      b=p.read_bytes()
+                      (out/(name+".log")).write_bytes(b)
+                      report["actions"].append({"action":name,"log_sha256":sha(b)})
+                      save()
+          invalid="multiplayer-runs/zz-j20-misbound.urrun"
+          def inject(user):
+              import_pair(user,pair)
+              before=snapshot(user)
+              for rel,data in ((invalid,pair[RUN]),(invalid+".urmatch",side)):
+                  with (user/rel).open("xb") as f:
+                      f.write(data)
+              assert snapshot(user)=={**before,invalid:sha(pair[RUN]),invalid+".urmatch":sha(side)}
+          def view(user,profile,name,unavailable):
+              before=snapshot(user)
+              boot=read_checkpoint(user,profile)
+              log=play(user,name,"1",view_route)
+              verify_boot_sram(log,boot,profile=profile)
+              records(log,0)
+              paired_records_freeze(log)
+              if profile in ("mike","martin"):
+                  source_paired_records_reopened(log,selected_profile=profile,unavailable=unavailable)
+                  expected={"mike":"LAST 01 LOSS 00:27.61","martin":"LAST 01 WIN 00:27.57"}[profile]
+                  details=re.findall(r"(?m)^UR_BALDOSA_MODERN_ROOT records_last_2p=([^\r\n]+) source=historical_paired_archive\r?$",log)
+                  assert details==[expected],details
+              else:
+                  assert log.count(f"UR_BALDOSA_MODERN_ROOT matches_readonly=1 paired=1 unavailable={unavailable} selected=0")==1
+                  assert "records_last_2p=" not in log and "UR_BALDOSA_NATIVE_MATCH CAPTURED=1" not in log
+              after=snapshot(user)
+              assert immutable(before,profile)==immutable(after,profile)
+              assert set(before)==set(after) and before["host-state-v1.txt"]==after["host-state-v1.txt"]
+              report["actions"][-1].update(before=before,after=after,verified=True)
+              save()
+          user=root/"Mike Martin state"
+          user.mkdir()
+          verify_creation(play(user,"create-mike","4"))
+          require_p2_creation(play(user,"create-martin","5",preset=2),preset=2)
+          inject(user)
+          view(user,"mike","misbound-mike",1)
+          before=snapshot(user)
+          boot=read_checkpoint(user,"mike")
+          log=play(user,"switch-martin","7")
+          verify_boot_sram(log,boot,profile="mike")
+          require_switch(log,"mike","martin")
+          after=snapshot(user)
+          assert immutable(before,"mike")==immutable(after,"mike") and before["host-state-v1.txt"]!=after["host-state-v1.txt"]
+          report["actions"][-1].update(before=before,after=after,verified=True)
+          save()
+          view(user,"martin","misbound-martin",1)
+          foreign=root/"Unrelated Andrew state"
+          foreign.mkdir()
+          verify_creation(play(foreign,"create-andrew","4",preset=1),preset=1)
+          inject(foreign)
+          view(foreign,"andrew","misbound-andrew",1)
+          # Only the disposable harness removes its own adversary, not the game.
+          for u in (user,foreign):
+              before=snapshot(u)
+              for k in (invalid,invalid+".urmatch"):
+                  (u/k).unlink()
+              assert snapshot(u)=={k:v for k,v in before.items() if k not in (invalid,invalid+".urmatch")}
+          view(user,"martin","restored-martin",0)
+          view(foreign,"andrew","restored-andrew",0)
+          report["passed"]=True
+          save()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nominated-j20-misbound-pair-evidence
+          path: ${{ runner.temp }}/j20-misbound-evidence/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,6 +1,6 @@
 # One source-bound audio diagnostic, using the nominated ROM-free PE.
 # No native rebuild, no PCM, ROM, or mutable state uploaded.
-name: Baldosa nominated Windows audio restart diagnostic
+name: Baldosa nominated Windows default Return Restart audio
 on:
   push:
     branches: [qa06/baldosa-nominated-audio-20261211]
@@ -12,7 +12,7 @@ permissions:
 jobs:
   audio:
     runs-on: windows-2022
-    timeout-minutes: 12
+    timeout-minutes: 18
     defaults:
       run:
         shell: bash
@@ -26,24 +26,24 @@ jobs:
       - name: Download exact nominated first-party ROM-free package
         uses: actions/download-artifact@v4
         with:
-          name: baldosa-modern-windows-x64-romless-candidate
+          name: nominated-223a25cb-windows-romless-preserved
           repository: gamesbyian/UR-Recomp
-          run-id: 48581994077
+          run-id: 48714443464
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/qa06-candidate
-      - name: Verify package and compare paced source GO across acknowledged native Restart
+      - name: Verify exact retained PE and exercise five independent default Return Restart attempts
         run: |
           set -euo pipefail
           python - <<'PY'
-          import hashlib, json, os, re, subprocess, sys, zipfile
+          import ctypes, hashlib, json, os, re, subprocess, sys, time, zipfile
+          from ctypes import wintypes
           from pathlib import Path
           sys.path.insert(0, str(Path.cwd() / "tools"))
           from assemble_baldosa_windows_candidate import EXE, PREFIX
           from verify_baldosa_romless_candidate_qa import audit
-          from baldosa_windows_native_pause_route import (
-              native_modern_race_entry_script, verify_native_modern_root_log, USA_SHA256,
-              check_delayed_restart_log,
-          )
+          from baldosa_windows_native_pause_route import native_modern_race_entry_script, verify_native_modern_root_log, USA_SHA256
+          from tools.capture_modern_restart_audio import _press_key
+          from tools.capture_modern_resume_audio import _find_game_window
           from analyze_sdl_disk_audio import analyze
           from analyze_snesrecomp_audio_stats import summarize_audio_stats
 
@@ -54,138 +54,172 @@ jobs:
           rom = Path("reference/roms/retail/Uniracers_USA.sfc").resolve()
           evidence = temp / "qa06-audio-evidence"
           evidence.mkdir()
-          def digest(data):
-              return hashlib.sha256(data).hexdigest()
-          report = {
-              "source_run": 48581994077, "source_artifact": 16426015371,
-              "source_revision": source, "expected_zip_sha256": expected,
-              "test_revision": os.environ["GITHUB_SHA"],
-              "scope": "paced native stock GO; paired control and acknowledged SDL R Restart, not default Return or hardware",
-              "physical_audio_verified": False, "source_pcm_phase_parity": False,
-              "release_gate_credit": 0,
-          }
+          digest = lambda b: hashlib.sha256(b).hexdigest()
+          report = {"source_run": 48581994077, "retained_run": 48714443464,
+              "retained_artifact": 16487895174, "source_revision": source,
+              "test_revision": os.environ["GITHUB_SHA"], "expected_zip_sha256": expected,
+              "scope": "Win32 Escape, Down, Return, Escape; explicit shipping Return mapping for both seats; no physical controller or acoustic fidelity claim",
+              "release_gate_credit": 0, "physical_audio_verified": False, "arms": {}}
           def save():
-              (evidence / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+              (evidence / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True)+"\n", encoding="utf-8")
           save()
           audit(package, source, expected)
           if digest(rom.read_bytes()) != USA_SHA256:
-              raise ValueError("Exact locally available USA source ROM required")
+              raise ValueError("Exact locally available source ROM required")
           with zipfile.ZipFile(package) as z:
               image = z.read(PREFIX + EXE)
           report["actual_zip_sha256"] = digest(package.read_bytes())
           report["exe_sha256"] = digest(image)
           route = native_modern_race_entry_script(1)
-          if not route.startswith("turbo on\n") or not route.endswith("dump go\nquit\n"):
-              raise ValueError("Canonical Modern stock route changed")
-          # Previous same-PE GO was at 2117; request Restart 60 host frames later.
-          # Reacquire the actual source race NMI and GO ticker after the request.
-          request = 2177
+          assert route.startswith("turbo on\n") and route.endswith("dump go\nquit\n")
+          # After initial GO, leave ample time for actual window input,
+          # rollback countdown, then require the original GO predicate again.
           route = "turbo off\n" + route[len("turbo on\n"):-len("quit\n")] + (
-              "wait 120\nuntil16 0053 == 8610\nuntil 0E1F != 00\n"
+              "wait 360\nuntil16 0053 == 8610\nuntil 0E1F != 00\n"
               "dump go-after-boundary\nwait 180\ndump audio-post\nquit\n")
-          report["arms"] = {}
-          failures = []
-          for arm in ("control", "restart"):
+          keymap = b"[player1]\nstart = Return\n[player2]\nstart = Return\n"
+          user32 = ctypes.WinDLL("user32", use_last_error=True)
+          user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+          user32.PostMessageW.restype = wintypes.BOOL
+          def return_edge(hwnd, pressed):
+              base = 1 | (0x1c << 16)
+              if not user32.PostMessageW(hwnd, 0x0100 if pressed else 0x0101, 0x0d,
+                  base if pressed else base | (1<<30) | (1<<31)):
+                  raise RuntimeError("Win32 Return edge failed")
+          def wait_log(proc, log, marker, timeout):
+              deadline = time.monotonic() + timeout
+              while time.monotonic() < deadline:
+                  text = log.read_text(encoding="utf-8", errors="replace")
+                  if marker in text:
+                      return text
+                  if proc.poll() is not None:
+                      raise RuntimeError("Game exited before " + marker)
+                  time.sleep(.04)
+              raise RuntimeError("Timed out before " + marker)
+          errors = []
+          for index in range(1,6):
+              arm = "default-return-" + str(index)
               work = temp / ("qa06-audio-private-" + arm)
               work.mkdir()
+              (work / "user").mkdir()
+              (work / "dumps").mkdir()
               exe = work / EXE
               exe.write_bytes(image)
               script = work / "route.script"
               script.write_text(route, encoding="ascii")
               config = work / "config.ini"
               config.write_text("[Sound]\nEnableAudio = 1\n", encoding="ascii")
+              # Both locations are isolated to this process; whichever root
+              # the existing loader uses has the same explicit default mapping.
+              for root in (work, work / "user"):
+                  (root / "keybinds.ini").write_bytes(keymap)
               pcm = work / "device.raw"
               stats = evidence / (arm + "-queue-stats.txt")
               log = evidence / (arm + "-native.log")
-              (work / "dumps").mkdir()
-              (work / "user").mkdir()
-              restarted = arm == "restart"
-              flag = "1" if restarted else "0"
+              held = index in (4,5)
+              rec = report["arms"][arm] = {"return_held_across_resume": held,
+                  "script_sha256": digest(script.read_bytes()), "keymap_sha256": digest(keymap)}
               env = {**os.environ,
                   "SNESRECOMP_USER_DATA_DIR": str(work / "user"),
-                  "UR_EXECUTION_MODE": "modern",
-                  "UR_BALDOSA_MODERN_ROOT": "1",
+                  "UR_EXECUTION_MODE": "modern", "UR_BALDOSA_MODERN_ROOT": "1",
                   "UR_BALDOSA_MODERN_ROOT_KEY_SMOKE": "1",
-                  "UR_BALDOSA_MODERN_PROFILE_SELECT": "0",
-                  "UR_BALDOSA_MODERN_INPUT": "1",
-                  "UR_BALDOSA_PAUSE_SMOKE": flag,
-                  "UR_BALDOSA_PHYSICAL_PAUSE_SMOKE": flag,
-                  "UR_BALDOSA_PAUSE_PANEL_NAV_SMOKE": flag,
-                  "UR_BALDOSA_RESTART_SAME_FRAME_SMOKE": flag,
-                  "UR_BALDOSA_DELAYED_RESTART_SMOKE": flag,
-                  "UR_BALDOSA_PAUSE_SMOKE_AT_FRAME": str(request),
-                  "UR_BALDOSA_PAUSE_REQUIRE_RACE": "1",
+                  "UR_BALDOSA_MODERN_PROFILE_SELECT": "0", "UR_BALDOSA_MODERN_INPUT": "1",
+                  "UR_BALDOSA_MODERN_INPUT_DIAGNOSTICS": "1",
+                  "UR_BALDOSA_PAUSE_SMOKE": "0",
+                  # Existing source-bound mapped input trace after actual
+                  # Restart. With pause smoke off this does NOT create pads.
+                  "UR_BALDOSA_QA05_P2_RESTART_SMOKE": "1",
                   "SDL_VIDEO_DRIVER": "windows", "SDL_VIDEODRIVER": "windows",
                   "SDL_AUDIO_DRIVER": "disk", "SDL_AUDIODRIVER": "disk",
                   "SDL_AUDIO_DISK_OUTPUT_FILE": str(pcm),
                   "SDL_AUDIO_FORMAT": "S16LE", "SDL_AUDIO_CHANNELS": "2",
                   "SDL_AUDIO_FREQUENCY": "44100", "SDL_AUDIO_DISK_TIMESCALE": "1.0",
                   "SNESRECOMP_AUDIO_STATS": str(stats),
-                  "SNESRECOMP_DUMP_DIR": str(work / "dumps"),
-              }
-              receipt = report["arms"][arm] = {"script_sha256": digest(script.read_bytes()),
-                  "request_host_frame": request, "restart_key": "SDL R smoke" if restarted else None,
-                  "default_return_start_verified": False}
+                  "SNESRECOMP_DUMP_DIR": str(work / "dumps")}
+              proc = None
               try:
                   with log.open("wb") as output:
-                      result = subprocess.run(
-                          [str(exe), "--no-launcher", "--config", str(config),
-                           "--script", str(script), str(rom)], cwd=work, env=env,
-                          stdout=output, stderr=subprocess.STDOUT, timeout=180)
-                  receipt["exit_code"] = result.returncode
+                      proc = subprocess.Popen([str(exe), "--no-launcher", "--config", str(config),
+                          "--script", str(script), str(rom)], cwd=work, env=env,
+                          stdout=output, stderr=subprocess.STDOUT)
+                      # Resolve only our process's HWND before reaching GO.
+                      wait_log(proc, log, "UR_BALDOSA", 60)
+                      hwnd = _find_game_window(proc.pid)
+                      wait_log(proc, log, "dump go ok", 90)
+                      _press_key(hwnd, 0x1b, 0x01)
+                      wait_log(proc, log, "UR_BALDOSA_NATIVE_PAUSE PANEL_RENDERED=1", 8)
+                      _press_key(hwnd, 0x28, 0x50, extended=True)
+                      wait_log(proc, log, "UR_BALDOSA_NATIVE_PAUSE_MENU action=2 selected=1 result=0 paused=1", 5)
+                      if held:
+                          return_edge(hwnd, True)
+                      else:
+                          _press_key(hwnd, 0x0d, 0x1c)
+                      # Baldosa's native Restart acknowledges while still
+                      # paused. Resume explicitly via the stock Escape owner.
+                      wait_log(proc, log, "UR_BALDOSA_NATIVE_PAUSE_MENU action=3 selected=1 result=0 paused=1", 5)
+                      _press_key(hwnd, 0x1b, 0x01)
+                      if held:
+                          time.sleep(.3)
+                          return_edge(hwnd, False)
+                      rec["exit_code"] = proc.wait(timeout=90)
+                  if rec["exit_code"] != 0:
+                      raise ValueError("Native process failed")
                   raw = log.read_bytes()
-                  receipt["native_log_sha256"] = digest(raw)
                   text = raw.decode("utf-8", errors="replace")
-                  if stats.is_file():
-                      receipt["queue_stats_sha256"] = digest(stats.read_bytes())
-                      receipt["queue"] = summarize_audio_stats(stats, min_records=3)
-                  if pcm.is_file():
-                      receipt["pcm_sha256"] = digest(pcm.read_bytes())
-                      receipt["pcm_bytes"] = pcm.stat().st_size
-                      receipt["output"] = analyze(log, pcm, min_duration_seconds=5,
-                          min_channel_rms=50, tail_seconds=1.0,
-                          min_tail_rms=50, min_tail_channel_rms=50)
-                  if result.returncode:
-                      raise ValueError(f"Native game returned {result.returncode}: {text[-1200:]}")
                   verify_native_modern_root_log(text, 1)
-                  markers = []
-                  offsets = []
-                  for name in ("go", "go-after-boundary", "audio-post"):
-                      found = list(re.finditer(r"\bscript f=(\d+) dump " + re.escape(name) + r" ok(?:\r?\n|$)", text))
-                      if len(found) != 1:
-                          raise ValueError("Missing unique source dump: " + name)
-                      markers.append(int(found[0][1]))
-                      offsets.append(found[0].start())
-                  receipt["guest_script_frames"] = markers
-                  if markers[2] - markers[1] != 180:
-                      raise ValueError("Final racing window was not 180 script frames")
-                  if restarted:
-                      receipt["restart"] = check_delayed_restart_log(text, expected_request_frame=request)
-                      order = [offsets[0], text.index("UR_BALDOSA_NATIVE_PAUSE ARMED "),
-                          text.index("UR_BALDOSA_NATIVE_RESTART DELAYED "),
-                          text.index("UR_BALDOSA_NATIVE_PAUSE RESUMED "), offsets[1], offsets[2]]
-                      if order != sorted(set(order)):
-                          raise ValueError("GO, pause, delayed rollback, Resume and subsequent GO not ordered")
-                  elif "UR_BALDOSA_NATIVE_RESTART DELAYED " in text:
-                      raise ValueError("Uninterrupted control unexpectedly restarted")
-                  if receipt["output"]["sample_rate"] != 44100:
-                      raise ValueError("Unexpected negotiated device rate")
-                  # Keep all anomalies. Do not erase restart-induced queue gaps.
-                  # With no phase-aligned stats, demand zero after-startup deficits
-                  # for continuity, separately from successful stereo recovery.
-                  receipt["stereo_recovery_verified"] = True
-                  receipt["continuity"] = summarize_audio_stats(stats, min_records=3,
+                  if "[Keybinds] Loaded keybinds.ini" not in text:
+                      raise ValueError("Explicit default keymap load not witnessed")
+                  markers = ["dump go ok", "UR_BALDOSA_NATIVE_PAUSE PANEL_RENDERED=1",
+                      "UR_BALDOSA_NATIVE_PAUSE_MENU action=2 selected=1 result=0 paused=1",
+                      "UR_QA05_P2_RESTART host_owns=1",
+                      "UR_BALDOSA_NATIVE_PAUSE_MENU action=3 selected=1 result=0 paused=1",
+                      "UR_BALDOSA_MODERN_INPUT key=escape action=0 paused=0",
+                      "dump go-after-boundary ok", "dump audio-post ok"]
+                  positions = [text.index(m) for m in markers]
+                  if positions != sorted(set(positions)) or any(text.count(m)!=1 for m in markers):
+                      raise ValueError("Missing/duplicate/out-of-order native lifecycle")
+                  if "UR_QA05_P2_SEATED" in text:
+                      raise ValueError("Unexpected synthetic pad route")
+                  frames = [int(x) for x in re.findall(r"script f=(\d+) dump (?:go-after-boundary|audio-post) ok", text)]
+                  if len(frames)!=2 or frames[1]-frames[0]!=180:
+                      raise ValueError("Missing actual resumed 180-frame source window")
+                  rec["resumed_frames"] = frames
+                  samples = []
+                  for line in text.splitlines():
+                      if line.startswith("UR_QA05_P2_FILTER"):
+                          m = re.fullmatch(r"UR_QA05_P2_FILTER sample=(\d+) frame=(\d+) incoming=([0-9a-f]{8}) filtered=([0-9a-f]{8}) guest=([0-9a-f]{8}) host_owns=0", line)
+                          if not m:
+                              raise ValueError("Malformed actual mapped-input receipt")
+                          samples.append((int(m[1]),int(m[2]),*(int(m[i],16) for i in (3,4,5))))
+                  rec["input_samples"] = len(samples)
+                  rec["raw_start_samples"] = sum(bool(x[2]&0x8008) for x in samples)
+                  if len(samples)<32 or [x[0] for x in samples]!=list(range(1,len(samples)+1)):
+                      raise ValueError("Incomplete immediate post-Restart mapped-input trace")
+                  if any(x[4]&0x8008 for x in samples):
+                      raise ValueError("P1 or P2 Start leaked into actual guest word")
+                  rec["both_seat_no_leak"] = True
+                  rec["output"] = analyze(log, pcm, min_duration_seconds=5, min_channel_rms=50,
+                      tail_seconds=1.0, min_tail_rms=50, min_tail_channel_rms=50)
+                  rec["continuity"] = summarize_audio_stats(stats, min_records=3,
                       max_new_audible_drops=0, max_post_startup_underflows=0,
                       max_post_startup_missing_frames=0)
-                  receipt["diagnostic_pass"] = True
-              except Exception as e:
-                  receipt["failure"] = f"{type(e).__name__}: {e}"
-                  failures.append(arm + ": " + receipt["failure"])
+                  rec["diagnostic_pass"] = True
+              except Exception as exc:
+                  rec["failure"] = f"{type(exc).__name__}: {exc}"
+                  errors.append(arm + ": " + rec["failure"])
               finally:
+                  if proc is not None and proc.poll() is None:
+                      proc.kill()
+                      proc.wait(timeout=15)
+                  for file, label in ((log,"native_log"),(stats,"queue_stats"),(pcm,"pcm")):
+                      if file.is_file():
+                          rec[label+"_sha256"] = digest(file.read_bytes())
+                  if pcm.is_file():
+                      rec["pcm_bytes"] = pcm.stat().st_size
                   save()
                   pcm.unlink(missing_ok=True)
-          if failures:
-              raise ValueError("; ".join(failures))
+          if errors:
+              raise ValueError("; ".join(errors))
           report["diagnostic_pass"] = True
           save()
           PY
@@ -193,7 +227,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: baldosa-nominated-audio-diagnostic
+          name: baldosa-nominated-default-return-audio
           path: |
             ${{ runner.temp }}/qa06-audio-evidence/report.json
             ${{ runner.temp }}/qa06-audio-evidence/*-native.log

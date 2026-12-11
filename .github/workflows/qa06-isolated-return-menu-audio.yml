@@ -1,4 +1,4 @@
-name: QA06 isolated SDL Return menu Restart audio
+name: QA06 Modern initial PCM prefill
 on:
   push:
     branches: [qa06/isolated-return-menu-audio-20261211]
@@ -17,10 +17,28 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: 223a25cbbb65ce9949fd406f3e660546591ec955
+          sparse-checkout: .github/workflows/qa06-isolated-return-menu-audio.yml
+          sparse-checkout-cone-mode: false
+          path: experiment-preflight
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Compile every embedded Python driver before native build
+        run: |
+          python - <<'PY'
+          import re, textwrap
+          from pathlib import Path
+          path = Path("experiment-preflight/.github/workflows/qa06-isolated-return-menu-audio.yml")
+          blocks = re.findall(r"(?m)^          python - <<'PY'\n(.*?)^          PY$", path.read_text(encoding="utf-8"), re.S | re.M)
+          assert len(blocks) == 4, len(blocks)
+          for i, block in enumerate(blocks):
+              compile(textwrap.dedent(block), f"workflow-driver-{i}", "exec")
+          print("Embedded Python syntax preflight passed")
+          PY
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 223a25cbbb65ce9949fd406f3e660546591ec955
       - uses: actions/download-artifact@v4
         with:
           name: nominated-223a25cb-windows-romless-preserved
@@ -86,20 +104,47 @@ jobs:
           test -s baldosa/src/main.c
           test -s baldosa/snesrecomp/runner/src/desktop/host_main.c
 
-      - name: Install isolated Return menu smoke only
+      - name: Defer first audio device resume until native PCM is ready (experiment only)
         run: |
           python - <<'PY'
-          from pathlib import Path
           import hashlib
-          p=Path('tools/baldosa_native_pause_lifecycle.cpp')
-          s=p.read_text(encoding='utf-8')
-          pairs=[["require(g_keyboard_restart.last_result() == UR_MODERN_SESSION_APPLIED &&\n                    !g_keyboard_restart.holding() &&","require(g_native_pause_menu.selected == UR_MODERN_PAUSE_RESTART &&\n                    !g_pause_navigation_keys[2] &&"],["    if (g_delayed_restart_enabled && g_frozen_ticks == 8)\n        queue_restart_edge(); // SDL processes this BEFORE the next host tick","    if (g_delayed_restart_enabled && g_frozen_ticks == 6)\n        queue_key_edge(SDLK_DOWN);\n    if (g_delayed_restart_enabled && g_frozen_ticks == 8) {\n        require(g_native_pause_menu.selected == UR_MODERN_PAUSE_RESTART, \"qa_return_restart_not_selected\");\n        queue_key_edge(SDLK_RETURN); // normal SDL dispatcher, no direct restart call\n    }"]]
-          for a,b in pairs:
-              assert s.count(a)==1, a
-              s=s.replace(a,b,1)
-          p.write_text(s,encoding='utf-8')
-          print('QA-only Return smoke source SHA256:',hashlib.sha256(p.read_bytes()).hexdigest())
+          from pathlib import Path
+          p = Path("baldosa/snesrecomp/runner/src/desktop/host_main.c")
+          old = p.read_text(encoding="utf-8")
+          new = old
+          def replace(before, after):
+              global new
+              assert new.count(before) == 1, before
+              new = new.replace(before, after)
+          replace("  uint8 audiopaused = true;", """  uint8 audiopaused = true;
+            bool initial_audio_pending = g_audio_device != 0;""")
+          replace("""    if (g_paused != audiopaused) {
+                audiopaused = g_paused;
+                SetAudioPaused(audiopaused);
+              }""", """    /* The SDL device is opened paused. Do not request PCM before the guest
+                 * has generated a real prefill. Preserve normal pause ownership and
+                 * never wait forever if a title supplies no samples at boot. */
+                if (initial_audio_pending && !g_paused) {
+                  SDL_LockMutex(g_audio_mutex);
+                  uint32_t ready = dsp_available(g_snes->apu->dsp);
+                  SDL_UnlockMutex(g_audio_mutex);
+                  if (ready >= HOST_AUDIO_PREFILL || frameCtr >= 120) {
+                    initial_audio_pending = false;
+                    host_report_breadcrumb("QA06 initial audio resume: frame=%u available=%u timeout=%d",
+                                           frameCtr, ready, ready < HOST_AUDIO_PREFILL);
+                  }
+                }
+                bool want_audio_paused = g_paused || initial_audio_pending;
+                if (want_audio_paused != audiopaused) {
+                  audiopaused = want_audio_paused;
+                  SetAudioPaused(audiopaused);
+                }""")
+          replace("    g_audio_producer_active = paced_realtime && g_audio_device != 0;",
+                  "    g_audio_producer_active = paced_realtime && g_audio_device != 0 && !initial_audio_pending;")
+          p.write_text(new, encoding="utf-8")
+          print("QA06_PREFILL_PATCH", hashlib.sha256(old.encode()).hexdigest(), hashlib.sha256(new.encode()).hexdigest())
           PY
+          git -C baldosa/snesrecomp diff -- runner/src/desktop/host_main.c
       - name: Use Baldosa's already-proven Windows clang toolchain path
         run: |
           set -euo pipefail
@@ -170,7 +215,7 @@ jobs:
             --source-epoch "$SOURCE_DATE_EPOCH"
           echo "PASS: original linked AMD64 PE COFF/debug timestamps are exact source epoch; no post-link mutation, no release QA credit." >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Verify package and compare paced source GO across acknowledged native Restart
+      - name: Verify paired Modern prefill and exact guest state at both rates
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -199,7 +244,7 @@ jobs:
               "source_run": 48581994077, "source_artifact": 16426015371,
               "source_revision": source, "expected_zip_sha256": expected,
               "test_revision": os.environ["GITHUB_SHA"],
-              "scope": "paced native stock GO; exact nominee control and experimental SDL Down/Return Restart; no physical or default mapped-key state claim",
+              "scope": "paired Modern stock GO and initial prefill only; no physical or source waveform parity claim",
               "physical_audio_verified": False, "source_pcm_phase_parity": False,
               "release_gate_credit": 0,
           }
@@ -226,21 +271,24 @@ jobs:
           assert report["experimental_exe_sha256"] != report["exe_sha256"]
           report["arms"] = {}
           failures = []
-          for arm in ("control", "restart"):
+          for arm in ("control-44100", "prefill-44100", "control-48000", "prefill-48000"):
               work = temp / ("qa06-audio-private-" + arm)
               work.mkdir()
               exe = work / EXE
-              exe.write_bytes(Path("baldosa/build-ur-win/UniracersSNESRecomp.exe").read_bytes() if arm == "restart" else image)
+              patched = arm.startswith("prefill")
+              rate = int(arm.split("-")[1])
+              exe.write_bytes(Path("baldosa/build-ur-win/UniracersSNESRecomp.exe").read_bytes() if patched else image)
               script = work / "route.script"
               script.write_text(route, encoding="ascii")
               config = work / "config.ini"
-              config.write_text("[Sound]\nEnableAudio = 1\n", encoding="ascii")
+              ini = f"[Sound]\nEnableAudio = 1\nAudioFreq = {rate}\nAudioChannels = 2\n"
+              config.write_text(ini, encoding="ascii")
               pcm = work / "device.raw"
               stats = evidence / (arm + "-queue-stats.txt")
               log = evidence / (arm + "-native.log")
               (work / "dumps").mkdir()
               (work / "user").mkdir()
-              restarted = arm == "restart"
+              restarted = False
               flag = "1" if restarted else "0"
               env = {**os.environ,
                   "SNESRECOMP_USER_DATA_DIR": str(work / "user"),
@@ -260,7 +308,7 @@ jobs:
                   "SDL_AUDIO_DRIVER": "disk", "SDL_AUDIODRIVER": "disk",
                   "SDL_AUDIO_DISK_OUTPUT_FILE": str(pcm),
                   "SDL_AUDIO_FORMAT": "S16LE", "SDL_AUDIO_CHANNELS": "2",
-                  "SDL_AUDIO_FREQUENCY": "44100", "SDL_AUDIO_DISK_TIMESCALE": "1.0",
+                  "SDL_AUDIO_FREQUENCY": str(rate), "SDL_AUDIO_DISK_TIMESCALE": "1.0",
                   "SNESRECOMP_AUDIO_STATS": str(stats),
                   "SNESRECOMP_DUMP_DIR": str(work / "dumps"),
               }
@@ -298,23 +346,16 @@ jobs:
                       markers.append(int(found[0][1]))
                       offsets.append(found[0].start())
                   receipt["guest_script_frames"] = markers
+                  names = ("go", "go-after-boundary", "audio-post")
+                  dumps = [(work / "dumps" / (name + ".wram.bin")).read_bytes() for name in names]
+                  assert all(len(d) == 0x20000 for d in dumps)
+                  receipt["wram_sha256"] = dict(zip(names, map(digest, dumps)))
+                  receipt["initial_resume"] = re.findall(r"QA06 initial audio resume: frame=(\d+) available=(\d+) timeout=(\d+)", text)
                   if markers[2] - markers[1] != 180:
                       raise ValueError("Final racing window was not 180 script frames")
-                  if restarted:
-                      receipt["restart"] = check_delayed_restart_log(text, expected_request_frame=request)
-                      down = "UR_BALDOSA_NATIVE_PAUSE_MENU action=2 selected=1 result=0 paused=1"
-                      activate = "UR_BALDOSA_NATIVE_PAUSE_MENU action=3 selected=1 result=0 paused=1"
-                      nav = "UR_BALDOSA_NATIVE_PAUSE_MENU NAV=1 down_up=1 selected=0 guest_steps=0"
-                      if text.count(down) != 2 or text.count(activate) != 1 or not text.index(nav) < text.rindex(down) < text.index(activate) < text.index("UR_BALDOSA_NATIVE_RESTART DELAYED "):
-                          raise ValueError("Missing ordered actual Return menu Restart action")
-                      order = [offsets[0], text.index("UR_BALDOSA_NATIVE_PAUSE ARMED "),
-                          text.index("UR_BALDOSA_NATIVE_RESTART DELAYED "),
-                          text.index("UR_BALDOSA_NATIVE_PAUSE RESUMED "), offsets[1], offsets[2]]
-                      if order != sorted(set(order)):
-                          raise ValueError("GO, pause, delayed rollback, Resume and subsequent GO not ordered")
-                  elif "UR_BALDOSA_NATIVE_RESTART DELAYED " in text:
-                      raise ValueError("Uninterrupted control unexpectedly restarted")
-                  if receipt["output"]["sample_rate"] != 44100:
+                  if "UR_BALDOSA_NATIVE_RESTART DELAYED " in text:
+                      raise ValueError("Unexpected restart")
+                  if receipt["output"]["sample_rate"] != rate:
                       raise ValueError("Unexpected negotiated device rate")
                   # Keep all anomalies. Do not erase restart-induced queue gaps.
                   # With no phase-aligned stats, demand zero after-startup deficits
@@ -333,13 +374,26 @@ jobs:
           if failures:
               raise ValueError("; ".join(failures))
           report["diagnostic_pass"] = True
+          report["repair_by_rate"] = {}
+          for rate in (44100, 48000):
+              c = report["arms"][f"control-{rate}"]
+              p = report["arms"][f"prefill-{rate}"]
+              ready = p["initial_resume"]
+              q0, q1 = c["queue"], p["queue"]
+              report["repair_by_rate"][str(rate)] = (c["guest_script_frames"] == p["guest_script_frames"]
+                  and c["wram_sha256"] == p["wram_sha256"]
+                  and len(ready) == 1 and int(ready[0][0]) < 120 and int(ready[0][1]) >= 2136 and ready[0][2] == "0"
+                  and q0["last"]["underflows"] > 0
+                  and all(q1["last"][key] == 0 for key in ("underflows", "missing_frames", "dropped", "dropped_audible")))
           save()
+          if not all(report["repair_by_rate"].values()):
+              raise ValueError("Modern prefill not qualified at both device rates")
           PY
       - name: Retain bounded audio measurements and native logs only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: qa06-isolated-return-menu-audio
+          name: qa06-modern-initial-prefill
           path: |
             ${{ runner.temp }}/qa06-audio-evidence/report.json
             ${{ runner.temp }}/qa06-audio-evidence/*-native.log

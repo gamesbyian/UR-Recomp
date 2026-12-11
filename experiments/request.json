@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Which residual Zoo terminal raster differences are caused by the scoped RGB565 direct-colour exclusion alone, with half-math and all other exclusions unchanged?",
+  "expected": "Compare scoped control and direct-only treatment with genuine Zoo inputs; exact paired RGB and unchanged guest memory, source-pinned oracle, no event credit.",
+  "owner": "fidelity",
+  "attempt": 47
 }

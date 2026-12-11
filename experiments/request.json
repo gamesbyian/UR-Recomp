@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Can the current Zoo execution associate the actual consumed 11:C774 operand and 02:809A poll with executed source instruction identity and local clocks on both sides?",
+  "question": "Can Zoo actual consumed read instrumentation preserve all RF017 static and paced bus charges before capturing source PC, physical operand and local clocks?",
   "expected": "Exact post-read operand value and physical address, original fetched opcode PC and native executed decoded AOT source PC, separate local clock fields, full 78 bounded raw-frame controls. Fail closed on missing targets, source drift or truncation. No clock alignment or course credit inferred.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

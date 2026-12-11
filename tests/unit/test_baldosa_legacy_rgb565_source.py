@@ -61,6 +61,7 @@ static int ppu_resolve_pixel(Ppu *p, int, int, bool sub, int *r, int *g, int *b)
 uint8 brightness_cap[64];
 struct { const uint8 *XB; } IPPU;
 struct { unsigned Brightness; } PPU;
+struct { bool ClipColors; uint16 FixedColour; } GFX;
 """
 TEST = r"""
 static unsigned ref_pack(unsigned c, unsigned br) {
@@ -85,7 +86,7 @@ static void unchanged(Ppu p) {
   assert(!memcmp(p.renderBuffer,q.renderBuffer,4));
 }
 int main() {
-  unsigned positives=0, negatives=0, divergences=0;
+  unsigned positives=0, negatives=0, divergences=0, half_divergences=0;
   for (unsigned br=0;br<16;br++) {
     PPU.Brightness=br; reference_cap();
     for (unsigned x=0;x<32;x++) for (unsigned y=0;y<32;y++) {
@@ -109,22 +110,50 @@ int main() {
       p.prevent=3;
       check(p,0); positives++;
       p.clip=0; p.prevent=0; p.second=0;
-      for (int k=0;k<7;k++) {
+      p.half=true;
+      GFX.FixedColour=b; GFX.ClipColors=false;
+      p.sub=false;
+      unsigned fixed_half=MATHF1_2<COLOR_ADD>::Calc(a,c,0);
+      check(p,decode(fixed_half)); positives++;
+      Ppu prior=p; original(&prior,0,1);
+      half_divergences += output(prior)!=decode(fixed_half);
+      p.sub=true;
+      check(p,decode(MATHS1_2<COLOR_ADD_BRIGHTNESS>::Calc(a,c,0x20))); positives++;
+      p.second=5;
+      check(p,decode(MATHS1_2<COLOR_ADD_BRIGHTNESS>::Calc(a,c,0))); positives++;
+      p.second=0; p.clip=3; GFX.ClipColors=true;
+      check(p,decode(MATHS1_2<COLOR_ADD_BRIGHTNESS>::Calc(0,c,0x20))); positives++;
+      p.sub=false;
+      check(p,decode(MATHF1_2<COLOR_ADD>::Calc(0,c,0))); positives++;
+      p.clip=1; p.window=false;
+      check(p,decode(MATHF1_2<COLOR_ADD>::Calc(0,c,0))); positives++;
+      p.window=true;
+      GFX.ClipColors=false;
+      check(p,decode(fixed_half)); positives++;
+      p.clip=2;
+      GFX.ClipColors=true;
+      check(p,decode(MATHF1_2<COLOR_ADD>::Calc(0,c,0))); positives++;
+      p.clip=0; p.prevent=3;
+      check(p,decode(a)); positives++;
+      p.prevent=0; p.enable=0;
+      check(p,decode(a)); positives++;
+      p.enable=1; p.sub=true; p.window=false;
+      for (int k=0;k<6;k++) {
         Ppu q=p;
         switch(k) {
           case 0: q.forced=true; break;
           case 1: q.subtract=true; break;
-          case 2: q.half=true; break;
-          case 3: q.pseudo=true; break;
-          case 4: q.mode=5; break;
-          case 5: q.mode=6; break;
-          case 6: q.direct=true; break;
+          case 2: q.pseudo=true; break;
+          case 3: q.mode=5; break;
+          case 4: q.mode=6; break;
+          case 5: q.direct=true; break;
         }
         unchanged(q); negatives++;
       }
     }
   }
-  assert(divergences>0);
+  assert(divergences>0 && half_divergences>0);
+  printf("%u old half-path negative controls\n",half_divergences);
   printf("%u source-oracle cases; %u unchanged exclusion cases; %u old-path negatives\n",
          positives,negatives,divergences);
 }
@@ -147,6 +176,9 @@ def main():
     gfx=checked(args.reference/"gfx.h","af9ea81639c18b0831244bec12a50daa4669b899")
     ppu=checked(args.reference/"ppu.cpp","52eb63469a41d9f71068eb9535166c9494ceb74f")
     checked(args.reference/"pixform.h","bfb05fa34f310497d4d0bac8d1a71c3bb88a7bd4")
+    tile=checked(args.reference/"tileimpl.h","8b06235456065eb69122327c56bf51c413442b34")
+    blend=tile[tile.index("template<class Op>\n\tstruct REGMATH"):tile.index("typedef MATHS1_2<COLOR_ADD_BRIGHTNESS>")]
+    blend="\n".join(line for line in blend.splitlines() if "typedef " not in line)+"\n"
     i=globals_.index("uint8 mul_brightness[16][32] =")
     table=globals_[i:globals_.index("};",i)+2]
     math=gfx[gfx.index("struct COLOR_ADD\n"):gfx.index("struct COLOR_SUB\n")]
@@ -154,7 +186,7 @@ def main():
     cap=ppu[i:ppu.index("for (int i = 0; i < 256; i++)",i)].replace("S9xFixColourBrightness (void)","reference_cap()")+"}\n"
     with tempfile.TemporaryDirectory() as td:
         src=Path(td)/"test.cpp"; exe=Path(td)/"test"
-        src.write_text(STUB+table+math+cap+HELPER+fn(raw,"original")+fn(modified,"candidate")+TEST)
+        src.write_text(STUB+table+math+cap+blend+HELPER+fn(raw,"original")+fn(modified,"candidate")+TEST)
         subprocess.run(["c++","-std=c++17","-O2","-fsanitize=undefined","-fno-sanitize-recover=all","-I",str(args.reference.resolve()),str(src),"-o",str(exe)],check=True)
         subprocess.run([str(exe)],check=True)
 if __name__=="__main__":

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does the production half-add RGB565 repair, including pinned-reference clip and backdrop fallback rules, eliminate the Zoo terminal mismatch without cross-course regression?",
+  "expected": "Actual production renderer patch with pinned source oracle and raw Zoo/Dragster control versus candidate framebuffers and guest state; no event credit.",
+  "owner": "fidelity",
+  "attempt": 49
 }

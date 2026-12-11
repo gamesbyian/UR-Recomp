@@ -1,7 +1,7 @@
 """Scoped legacy low-resolution RGB565 presentation, pinned native source.
 
 Match the selected Snes9x reference's host presentation arithmetic only.
-Keep forced blank, subtractive, half-math, direct colour and hires untouched.
+Keep forced blank, subtractive, direct colour and hires untouched.
 No hardware-accuracy or event-acceptance claim.
 """
 import argparse
@@ -22,6 +22,17 @@ static unsigned ur_rgb565_channel(unsigned a, unsigned b, unsigned brightness,
   }
   return v;
 }
+static unsigned ur_rgb565_half(unsigned a, unsigned b, unsigned brightness,
+                               bool green) {
+  a = (a * brightness + 7u) / 15u;
+  b = (b * brightness + 7u) / 15u;
+  if (green) {
+    a = (a << 1) | (a >> 4);
+    b = (b << 1) | (b >> 4);
+  }
+  unsigned v = (a + b) >> 1;
+  return green ? ((v << 2) | (v >> 4)) : ((v << 3) | (v >> 2));
+}
 static unsigned ur_rgb565_expand5(unsigned v) { return (v << 3) | (v >> 2); }
 static unsigned ur_rgb565_expand_green(unsigned v) {
   unsigned g = (v << 1) | (v >> 4);
@@ -30,12 +41,25 @@ static unsigned ur_rgb565_expand_green(unsigned v) {
 """
 TREAT = """
     /* Native low-resolution presentation: match the pinned RGB565 oracle
-     * for independently qualified non-half, non-subtractive colour math. */
+     * for scoped additive colour math, including packed half-add. */
     if (!PPU_subtractColor(ppu) && !PPU_pseudoHires(ppu) &&
-        !PPU_directColor(ppu) && PPU_mode(ppu) != 5 && PPU_mode(ppu) != 6 &&
-        !(mathEnabled && PPU_halfColor(ppu))) {
+        !PPU_directColor(ppu) && PPU_mode(ppu) != 5 && PPU_mode(ppu) != 6) {
       bool sub = PPU_addSubscreen(ppu) && secondLayer != 5;
       unsigned br = PPU_brightness(ppu);
+      /* The pinned reference disables half-add when main colour is clipped
+       * or a selected subscreen resolves to backdrop (fixed-colour fallback). */
+      bool clipped = PPU_clipMode(ppu) == 3 ||
+          (PPU_clipMode(ppu) == 2 && colorWindowState) ||
+          (PPU_clipMode(ppu) == 1 && !colorWindowState);
+      if (mathEnabled && PPU_halfColor(ppu) && !clipped &&
+          (sub || !PPU_addSubscreen(ppu))) {
+        uint8 *out = &ppu->renderBuffer[(y - 1) * ppu->renderPitch + (x + ppu->extraLeftRight) * 4];
+        out[0] = ur_rgb565_half(b, sub ? b2 : PPU_fixedColorB(ppu), br, false);
+        out[1] = ur_rgb565_half(g, sub ? g2 : PPU_fixedColorG(ppu), br, true);
+        out[2] = ur_rgb565_half(r, sub ? r2 : PPU_fixedColorR(ppu), br, false);
+        out[3] = 0;
+        return;
+      }
       unsigned red = ur_rgb565_channel(r, sub ? r2 : PPU_fixedColorR(ppu), br, mathEnabled);
       unsigned green = ur_rgb565_channel(g, sub ? g2 : PPU_fixedColorG(ppu), br, mathEnabled);
       unsigned blue = ur_rgb565_channel(b, sub ? b2 : PPU_fixedColorB(ppu), br, mathEnabled);

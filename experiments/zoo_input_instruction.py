@@ -17,7 +17,7 @@ FETCH = "\t\t\tRegisters.PCw++;\n\t\t\t(*Opcodes[Op].S9xOpcode)();"
 HEADER = "static inline void S9xReschedule (void);\n"
 GEN_OLD = "        return [ln for ln in h(op) if ln]"
 GEN_NEW = '''        lines = [ln for ln in h(op) if ln]
-        if (_CURRENT_SOURCE_PC24 >> 16) in (0x00, 0x80) and isinstance(op, Read):
+        if isinstance(_CURRENT_SOURCE_PC24, int) and (_CURRENT_SOURCE_PC24 >> 16) in (0x00, 0x80) and isinstance(op, Read):
             if len(lines) == 1 and any(" = " + f + "(cpu, " in lines[0] for f in ("cpu_read8", "cpu_read16")) and lines[0].endswith(");"):
                 return [lines[0] + f" /* UR_INPUT_SITE:{_CURRENT_SOURCE_PC24:06X} */"]
         return lines'''

@@ -27,7 +27,7 @@ python3 tools/baldosa_dram_refresh_beam_rate_patch.py --game "$TMP/baldosa"
 python3 tools/baldosa_io_access_clock_order_patch.py --game "$TMP/baldosa"
 python3 experiments/zoo_consumed_operand.py generator "$TMP/baldosa"
 (cd "$TMP/baldosa" && bash tools/regen.sh --cfg-roots --rom "$ROM")
-python3 tools/baldosa_io_access_clock_order_patch.py --game "$TMP/baldosa" --verify-gen | tee "$OUT/rf017-generated-source.txt"
+python3 experiments/zoo_consumed_operand.py verify-wrap "$TMP/baldosa" | tee "$OUT/rf017-generated-source.txt"
 grep -Fx 'verified 89 generated files: 15484 in-order charge statements, every block total unchanged' "$OUT/rf017-generated-source.txt"
 python3 tools/baldosa_qa_dense_scene_input_patch.py --host "$TMP/baldosa/snesrecomp/runner/src/desktop/host_main.c"
 python3 tools/baldosa_decode_symbol_cycle_patch.py "$TMP/baldosa/src/gen/bank01_part07_v2.c" > "$OUT/pointer-candidate.txt"

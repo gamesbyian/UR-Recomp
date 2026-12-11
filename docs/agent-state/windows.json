@@ -1,1 +1,415 @@
-{"schema":"ur-agent-resume/1","acceptance":{"usa_courses":0,"windows_release_gates":0},"policy":{"default_runner":"GitHub-hosted Actions","pc":"Owner PC/Remote Desktop Commander is opt-in for a specific bounded native-Windows diagnostic; no persistent runner or private ROM upload","guardrails":"No gate credit from script success; prefer real gameplay and runtime repair; no duplicate successful experiments."},"owner":"windows","revision":155,"status":"running","updated_utc":"2026-12-11T22:36:39.629Z","last_confirmed":{"kind":"qa11_native_observer_ownership","result":"causal_difference","source_sha":"db222ef87a618f80f7b99f3ee41b3679894908c2","source_branch":"qa11/nominated-switcher-replay-20261211","run_id":48880069195,"url":"https://github.com/gamesbyian/UR-Recomp/actions/runs/48880069195","observed":"Native observer acquired 1P frame499, revoked frame1604 before race entry1797, stayed zero through result6501. No capture; ZIP CRC/SHA matched. New isolated 1P settled-invalid-menu guard experiment. Both log hashes, dense input and LF-normalized route hashes, all observer transitions matched."},"completed_run_ids":[48558277992,48569195279,48569195220,48569195185,48569195295,48569195164,48581994289,48581994077,48581994061,48581994396,48581994111,48593426126,48593426202,48605974394,48605974432,48605974215,48616419638,48616419598,48616419665,48640169215,48640169214,48640169226,48663803715,48663803891,48663803787,48682518203,48682518306,48682518269,48699413747,48699554086,48706132391,48706430274,48706646404,48706646406,48706646467,48714443464,48725658122,48726116774,48726153309,48726400304,48726483876,48728595509,48737859497,48745008172,48755415557,48764426209,48773514241,48784245803,48793025839,48803885954,48814631717,48825368512,48837186688,48848615427,48848646704,48859695716,48859695593,48859695566,48859695766,48869928254,48870349372,48879857123,48880069195],"next":{"work_id":"WINDOWS-QA11-SETTLED-HANDOFF","action":"Inspect isolated 1P authority guard, qualify genuine Switcher capture and private replay or use exact raw invalid menu causal evidence.","first_move":"Inspect 48890190387 head 4c7f64a517ba0c833f5b792c3494cbb5873233e1; then #3432 head 84d2ab10 native 48890493874 and paired exact PE audio qualification.","pass_condition":"Genuine Switcher capture/private replay with identical archive or new causal menu fact; #3432 Modern zero loss both rates, Authentic no later loss regression and unchanged guest receipts."},"fallback":{"trigger":"Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.","action":"Audit and execute a different unresolved release blocker such as QA01 real audio or native presentation using existing exact-source evidence, avoiding repeated QA05 permutations and redundant candidate builds."},"no_progress_attempts":0,"update_rule":"After actual work update own state branch with exact SHA/run/PR and next first_move; reconcile conflicts; no fake physical QA.","requirement_review":{"source":"docs/RELEASE-QUALITY-LEDGER.json; docs/QA-PLAYER-JOURNEYS.md","evidence":"https://github.com/gamesbyian/UR-Recomp/actions/runs/48430673385","candidate_source":"223a25cbbb65ce9949fd406f3e660546591ec955","gates":{"QA-01":"pending: J09/J15 original-native complete events 0/45","QA-02":"pending: nominee 48581994077 NTFS typed denial before intent/after raw; 38 binary members, 2 cold boots stable, 74 raw bytes changed, old typed/selector/catalog stable, recovered intent equal. 315 ZIP members/166 receipts verified. Full tournament/physical power cut open.","QA-03":"pending: J03 hosted 2P; J04/J05 second/third leg and 3+ entrants unverified. Guard 48784245803 retains confirmed seats after transient D7 but no second score. J06 open.","QA-04":"blocked: J01/J10 actual physical Windows fresh user, two pads and dissimilar machine","QA-05":"pending: five extended native J20 freezes 64 ticks/64 paints/1 page each with stable frame and WRAM, independently audited and merged #3417; tournament J06 still open.","QA-06":"pending: Modern zero loss both rates; shared prefill Authentic later +604. #3432 scoped to Modern 84d2ab10, native qualification pending. DSP phase/physical open.","QA-07":"pending: J09/J15 expert original-native event parity","QA-08":"pending: nominee 971 countdown/512 race stock mismatches, 54 original frames and 2 BMP/WRAM rehashed. Fidelity agent investigating HDMA/window phase; no HD/physical credit.","QA-09":"blocked: J01/J19 independently observed uncoached player and physical UI","QA-10":"blocked: J10/J18 2h physical mixed session","QA-11":"pending: Switcher observer authority revoked frame1604 before entry1797; no capture. 1P guard 48890190387 pending. Dragster replay partial; no ghost approval.","QA-12":"pending: #3427 non-draw cross-source compatibility; exact nominee wrong-run sidecar rejected; healthy/foreign views and removal verified 48793025839. Wider J20 remains."},"verified_subrequirements":[{"id":"QA-02","status":"verified","scope":"J02/J07/J08 stale writer denied; four canonical files stable; 315 ZIP members. No physical/extracted launcher.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48448949502/artifacts/16356487671"]},{"id":"QA-02","status":"verified","scope":"Extracted CMD typed denial: 22 hashes, 74-byte delta, two cold FNVs/four canonical files stable. No physical.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872324/artifacts/16359674609","https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872324/artifacts/16361850127","https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872324/artifacts/16361670797"]},{"id":"QA-05","status":"verified","scope":"12 native modal open/close pairs, 11 visits 3 ticks/paints and 2 page changes; one replay 2 ticks; no fault, CRC/SHA checked. Partial J20.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48480705336/artifacts/16371530735"]},{"id":"QA-05","status":"verified","scope":"Five J20 64-tick/64-paint/1-page freezes; stable guest frame/WRAM, nine log hashes/ZIP CRC; f6b90f74 seven changed blobs match merged d9a6d932. Partial.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48488393728/artifacts/16374951455"]},{"id":"QA-12","status":"verified","scope":"J20/J14 truncated earned run with copied ghost, native Records counts 1/1, 0/0, 1/1 across profiles and cold processes; checked nine logs and stable four archive receipt hashes. ZIP SHA d3e7042c400e55070d3fd5ad6bb9d9767e7f2e082244170bee32c7c8d4e69a5d. Not raw file rehash or full gate.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48497023100/artifacts/16380761324"]},{"id":"QA-12","status":"verified","scope":"Seed 20261209: 13 log hashes, four switches, seven stable 64-tick freezes; inactive profile/archive receipts and package verified. Partial.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136626/artifacts/16385408860","https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136626/artifacts/16384773040","https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136626/artifacts/16385484233"]},{"id":"QA-12","status":"verified","scope":"Negative J20 replay: seven log hashes, explicit refusal and Back, frame 66, 42 ticks/paints, equal WRAM and canonical hashes; shutdown discarded background delta. Partial.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48569195279/artifacts/16417338645"]},{"id":"QA-12","status":"verified","scope":"J20 15-process diagnostic on synthetic merge 223a25cbbb65ce9949fd406f3e660546591ec955; two private replay actions both preserve 11 canonical hash receipts, positive replay 2254 frames exact record bytes. All 15 logs rehashed; not complete gate.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16424276560"]},{"id":"QA-02","status":"verified","scope":"Exact nominee NTFS pre-intent/postraw: 38 binary hashes/lengths, 74-byte delta, exit8, Win32 112, intent identical and two cold images stable; 315 ZIP CRCs, 166 local hash references. No gate credit.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16422964757","https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16425256126","https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16423199475"]},{"id":"QA-12","status":"verified","scope":"20-process J20 seed 20261209: all logs rehashed, retained pair bytes match final report, 2231 input-frame draw 27.98 each, both cold historical Records; old archive/inactive hash receipts stable. ZIP CRC/digest verified; paired freeze actual receipts stable, aggregate false due to missing per-action flag. Partial.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48616419638/artifacts/16442740306"]},{"id":"QA-12","status":"verified","scope":"22-process J20 seed 20261209; all logs SHA, ZIP CRC, exact package and PE SHA, pair archive bytes verified; 13 canonical hash receipts unchanged in each post-pair replay, Andrew refusal and Mike 2254-frame settlement; freeze aggregate true. Partial.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48640169215/artifacts/16454164536","https://github.com/gamesbyian/UR-Recomp/actions/runs/48640169215/artifacts/16455025869","https://github.com/gamesbyian/UR-Recomp/actions/runs/48640169215/artifacts/16455081140"]},{"id":"QA-12","status":"verified","scope":"J20/J14 malformed pair: 22 log hashes, source/truncated copied sidecar hashes, 27.98 draws; four pair receipts stable six actions, 15 stable both replays. ZIP/PE/source checked. Partial.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48663803891/artifacts/16466130426","https://github.com/gamesbyian/UR-Recomp/actions/runs/48663803891/artifacts/16464274710","https://github.com/gamesbyian/UR-Recomp/actions/runs/48663803891/artifacts/16464314672"]},{"id":"QA-12","status":"verified","scope":"Offline source drift: five test/docs/workflow blobs changed; no .text change; PE 74 differing bytes (timestamp/GUID/64-hex data). Archive source build_compat equal, not migration.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16426015371","https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16423009846","https://github.com/gamesbyian/UR-Recomp/actions/runs/48663803891/artifacts/16464274710"]},{"id":"QA-12","status":"verified","scope":"Old 223a25cb: actual 2232-frame race, riders 0,2 winner 2; cold MIKE LOSS 27.61, MARTIN WIN 27.57; pair bytes unchanged, nine hashes, frame63 stable. Not migration.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16423009846","https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16425046418"]},{"id":"QA-12","status":"verified","scope":"Cross-source genuine non-draw archive 223a25cb -> a40936c0; seven log hashes, source pair bytes and new PE/ZIP verified; both exact results, unrelated profile denied, three freezes, stable inactive/archive receipts. Partial.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48682518203/artifacts/16473753478","https://github.com/gamesbyian/UR-Recomp/actions/runs/48682518203/artifacts/16474285886","https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16423009846"]},{"id":"QA-06","status":"verified","scope":"Nominee 223a25cb SDL disk S16LE 44.1k stereo; GO2117->2237; 37.152s PCM metrics tail RMS6576.94, 99.9875% nonzero; artifact CRC/SHA, logs/stats, 38 counters verified; 36s after startup zero loss. PCM deleted, no physical/phase.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48699554086/artifacts/16479594068"]},{"id":"QA-06","status":"verified","scope":"Nominee SDL R Restart control/repair: CRLF anchor1911/request2177, pause/rollback/resume, GO+180. Both logs/counters verified, 41+44 snapshots, zero later loss, tail channels nonzero (no raw PCM). No default Return/physical.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48706132391/artifacts/16483671331","https://github.com/gamesbyian/UR-Recomp/pull/3428"]},{"id":"QA-06","status":"verified","scope":"Nominee 48k SDL disk 38.165s GO2117->2297, tail RMS5561.94/6517.68; 39 counters no later loss. 13 stock command/menu receipts match source. Authentic +16 later underflows/+9150 missing; VSync=0 +10/+6266. 21 counters/logs/hash/CRC verified, no raw WRAM/PCM, phase/physical.","evidence":["https://github.com/gamesbyian/UR-Recomp/actions/runs/48726483876/artifacts/16492740748","https://github.com/gamesbyian/UR-Recomp/actions/runs/48728595509/artifacts/16493987253"]}],"human_minimum":"After nomination, uncoached fresh-user physical session with two real pads and audible audio; QA04 requires three dissimilar candidate-bound L5 witnesses; 2h mixed soak separately required."},"pending_rate_sfx":{"head_sha":"3e6cf45701c7f93f465f90333a1db550f6df2e91","run_id":48726483876,"status":"verified_partial_with_authentic_audio_loss","artifact_id":16492740748},"pending_stock_raster":{"head_sha":"820a32a9f4a831e8c1aa7194de6d76b10a1db336","run_id":48773514241,"status":"verified_negative_known_stock_seam","artifact_ids":[16515469856,16517098688,16511519863]},"pending_qa03_frontend":{"head_sha":"7564122a7fa6b355741e5146181f6551d4d721c6","branch":"experiments/qa03-guest-second-leg-20261121","status":"causal_guard_preserves_seats_no_second_score","run_id":48784245803,"artifact_id":16523283195},"pending_j20_misbound":{"head_sha":"77b09945a54835fa1ac1bf976692a98d13d3cc88","branch":"qa12/nominated-j20-misbound-pair-20261211","run_id":48793025839,"status":"verified_partial","artifact_id":16525857892},"pending_dense_switcher":{"head_sha":"9fcebb1c74baef0bf29edf987f75997b6930e7f9","branch":"qa11/nominated-switcher-replay-20261211","run_id":48825368512,"status":"failed_no_unique_actual_capture","artifact_id":16546040292,"scope":"99 predicate alone insufficient; prior WRAM unavailable. No score.","causal_diagnostic":{"head_sha":"ae24919c80a52c12476316028ee2f0504399ed80","run_id":48870349372,"status":"verified_premature_1p_authority_revocation","scope":"48879857123 YAML failed before jobs; corrected block indentation. Read-only trace.","superseding_head":"db222ef87a618f80f7b99f3ee41b3679894908c2","superseding_run":48880069195,"artifact_id":16571767191},"handoff_repair":{"head_sha":"4c7f64a517ba0c833f5b792c3494cbb5873233e1","run_id":48890190387,"status":"running","scope":"1P only: 8 consecutive identical invalid inactive menu samples; log raw invalid menu and active; original assertions unchanged."}},"pending_return_menu_audio":{"head_sha":"0d20cecdb29e8da5e84b5c7059bee056ae16a1df","branch":"qa06/isolated-return-menu-audio-20261211","status":"verified_partial_experimental","run_id":48837186688,"scope":"Partial experimental SDL menu route.","artifact_id":16551579097},"pending_modern_prefill":{"head_sha":"ae8eb5cd2ba5e810389a39d15254ad77115f55d8","branch":"qa06/isolated-return-menu-audio-20261211","status":"modern_pass_authentic_later_loss","run_id":48848646704,"superseded_head":"319dff81c45494dc4cbc2db0a918279dec65c35c","superseded_run":48848615427,"scope":"Paired experiment verified; #3432 CI green; audio pending.","superseded_status":"failed_preflight_before_native_compile","artifact_id":16558285078,"product_pr":3432,"product_head":"552565fa4251ef0cf0309f7ee6417cc60e61d11a","product_runs":[48859695716,48859695593,48859695566,48859695766],"exact_package":{"source_sha":"7b986363f3ece7650ce020992b4b6aac089f6583","artifact_id":16563801471,"run_id":48859695716},"audio_regression":{"head_sha":"78e722cf304cacaa2396792092c74108803c4a1e","run_id":48869928254,"branch":"qa06/isolated-return-menu-audio-20261211","status":"failed_authentic_nonregression","artifact_id":16567617538},"scoped_pr":{"head_sha":"84d2ab10ed7216921d29650f0ecbfec51912bf18","pr":3432,"runs":[48890493874,48890493897,48890493845,48890493846],"status":"running","scope":"Only configured Modern root; Authentic keeps original startup behavior. Unit source guards added; strict paired runtime qualification required."}}}
+{
+  "schema": "ur-agent-resume/1",
+  "acceptance": {
+    "usa_courses": 0,
+    "windows_release_gates": 0
+  },
+  "policy": {
+    "default_runner": "GitHub-hosted Actions",
+    "pc": "Owner PC/Remote Desktop Commander is opt-in for a specific bounded native-Windows diagnostic; no persistent runner or private ROM upload",
+    "guardrails": "No gate credit from script success; prefer real gameplay and runtime repair; no duplicate successful experiments."
+  },
+  "owner": "windows",
+  "revision": 156,
+  "status": "running",
+  "updated_utc": "2026-12-11T23:34:00Z",
+  "last_confirmed": {
+    "kind": "qa11_switcher_private_replay",
+    "result": "verified_partial_experimental",
+    "source_sha": "4c7f64a517ba0c833f5b792c3494cbb5873233e1",
+    "source_branch": "qa11/nominated-switcher-replay-20261211",
+    "run_id": 48890190387,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48890190387",
+    "observed": "Genuine course:04 race-1p capture at frame6500; entry1797 finish4129, 4703 frames/566 inputs; fresh private replay settled exact_record_bytes=1 publication=disabled; seven before/after receipts identical. Independent ZIP CRC, three log and dense-input hashes, source run and ghost hashes checked. Single-frame D7 at1604 and 3D at1649 retained. Experimental only."
+  },
+  "completed_run_ids": [
+    48558277992,
+    48569195279,
+    48569195220,
+    48569195185,
+    48569195295,
+    48569195164,
+    48581994289,
+    48581994077,
+    48581994061,
+    48581994396,
+    48581994111,
+    48593426126,
+    48593426202,
+    48605974394,
+    48605974432,
+    48605974215,
+    48616419638,
+    48616419598,
+    48616419665,
+    48640169215,
+    48640169214,
+    48640169226,
+    48663803715,
+    48663803891,
+    48663803787,
+    48682518203,
+    48682518306,
+    48682518269,
+    48699413747,
+    48699554086,
+    48706132391,
+    48706430274,
+    48706646404,
+    48706646406,
+    48706646467,
+    48714443464,
+    48725658122,
+    48726116774,
+    48726153309,
+    48726400304,
+    48726483876,
+    48728595509,
+    48737859497,
+    48745008172,
+    48755415557,
+    48764426209,
+    48773514241,
+    48784245803,
+    48793025839,
+    48803885954,
+    48814631717,
+    48825368512,
+    48837186688,
+    48848615427,
+    48848646704,
+    48859695716,
+    48859695593,
+    48859695566,
+    48859695766,
+    48869928254,
+    48870349372,
+    48879857123,
+    48880069195,
+    48890190387,
+    48890493874,
+    48890493897,
+    48890493845,
+    48890493846
+  ],
+  "next": {
+    "work_id": "WINDOWS-QA11-PRODUCT-PROMOTION",
+    "action": "Promote 1P settled invalidation guard with lifecycle and negative authority regression; keep 2P behavior unchanged.",
+    "first_move": "Promote tested Switcher guard from 4c7f64a5 to clean main product branch; inspect exact audio push 726504f89c3db19820e38881c185373875c8b3f6 and qualify #3432.",
+    "pass_condition": "Genuine Switcher capture and exact fresh private replay; true setup/opposite mode revokes stale authority; no 2P regressions; Modern-only audio no loss and Authentic nonregression."
+  },
+  "fallback": {
+    "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",
+    "action": "Audit and execute a different unresolved release blocker such as QA01 real audio or native presentation using existing exact-source evidence, avoiding repeated QA05 permutations and redundant candidate builds."
+  },
+  "no_progress_attempts": 0,
+  "update_rule": "After actual work update own state branch with exact SHA/run/PR and next first_move; reconcile conflicts; no fake physical QA.",
+  "requirement_review": {
+    "source": "docs/RELEASE-QUALITY-LEDGER.json; docs/QA-PLAYER-JOURNEYS.md",
+    "evidence": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48430673385",
+    "candidate_source": "223a25cbbb65ce9949fd406f3e660546591ec955",
+    "gates": {
+      "QA-01": "pending: J09/J15 original-native complete events 0/45",
+      "QA-02": "pending: nominee 48581994077 NTFS typed denial before intent/after raw; 38 binary members, 2 cold boots stable, 74 raw bytes changed, old typed/selector/catalog stable, recovered intent equal. 315 ZIP members/166 receipts verified. Full tournament/physical power cut open.",
+      "QA-03": "pending: J03 hosted 2P; J04/J05 second/third leg and 3+ entrants unverified. Guard 48784245803 retains confirmed seats after transient D7 but no second score. J06 open.",
+      "QA-04": "blocked: J01/J10 actual physical Windows fresh user, two pads and dissimilar machine",
+      "QA-05": "pending: five extended native J20 freezes 64 ticks/64 paints/1 page each with stable frame and WRAM, independently audited and merged #3417; tournament J06 still open.",
+      "QA-06": "pending: Modern-only #3432 head 84d2ab10 all four CI workflows green; exact paired audio rerun pushed 726504f8. DSP phase/physical open.",
+      "QA-07": "pending: J09/J15 expert original-native event parity",
+      "QA-08": "pending: nominee 971 countdown/512 race stock mismatches, 54 original frames and 2 BMP/WRAM rehashed. Fidelity agent investigating HDMA/window phase; no HD/physical credit.",
+      "QA-09": "blocked: J01/J19 independently observed uncoached player and physical UI",
+      "QA-10": "blocked: J10/J18 2h physical mixed session",
+      "QA-11": "pending: experimental 48890190387 genuine Switcher capture/4703-frame exact private replay with seven unchanged receipts. Product promotion and settled invalidation safety, wider courses, physical/presentation open.",
+      "QA-12": "pending: #3427 non-draw cross-source compatibility; exact nominee wrong-run sidecar rejected; healthy/foreign views and removal verified 48793025839. Wider J20 remains."
+    },
+    "verified_subrequirements": [
+      {
+        "id": "QA-02",
+        "status": "verified",
+        "scope": "J02/J07/J08 stale writer denied; four canonical files stable; 315 ZIP members. No physical/extracted launcher.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48448949502/artifacts/16356487671"
+        ]
+      },
+      {
+        "id": "QA-02",
+        "status": "verified",
+        "scope": "Extracted CMD typed denial: 22 hashes, 74-byte delta, two cold FNVs/four canonical files stable. No physical.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872324/artifacts/16359674609",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872324/artifacts/16361850127",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48457872324/artifacts/16361670797"
+        ]
+      },
+      {
+        "id": "QA-05",
+        "status": "verified",
+        "scope": "12 native modal open/close pairs, 11 visits 3 ticks/paints and 2 page changes; one replay 2 ticks; no fault, CRC/SHA checked. Partial J20.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48480705336/artifacts/16371530735"
+        ]
+      },
+      {
+        "id": "QA-05",
+        "status": "verified",
+        "scope": "Five J20 64-tick/64-paint/1-page freezes; stable guest frame/WRAM, nine log hashes/ZIP CRC; f6b90f74 seven changed blobs match merged d9a6d932. Partial.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48488393728/artifacts/16374951455"
+        ]
+      },
+      {
+        "id": "QA-12",
+        "status": "verified",
+        "scope": "J20/J14 truncated earned run with copied ghost, native Records counts 1/1, 0/0, 1/1 across profiles and cold processes; checked nine logs and stable four archive receipt hashes. ZIP SHA d3e7042c400e55070d3fd5ad6bb9d9767e7f2e082244170bee32c7c8d4e69a5d. Not raw file rehash or full gate.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48497023100/artifacts/16380761324"
+        ]
+      },
+      {
+        "id": "QA-12",
+        "status": "verified",
+        "scope": "Seed 20261209: 13 log hashes, four switches, seven stable 64-tick freezes; inactive profile/archive receipts and package verified. Partial.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136626/artifacts/16385408860",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136626/artifacts/16384773040",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48505136626/artifacts/16385484233"
+        ]
+      },
+      {
+        "id": "QA-12",
+        "status": "verified",
+        "scope": "Negative J20 replay: seven log hashes, explicit refusal and Back, frame 66, 42 ticks/paints, equal WRAM and canonical hashes; shutdown discarded background delta. Partial.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48569195279/artifacts/16417338645"
+        ]
+      },
+      {
+        "id": "QA-12",
+        "status": "verified",
+        "scope": "J20 15-process diagnostic on synthetic merge 223a25cbbb65ce9949fd406f3e660546591ec955; two private replay actions both preserve 11 canonical hash receipts, positive replay 2254 frames exact record bytes. All 15 logs rehashed; not complete gate.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16424276560"
+        ]
+      },
+      {
+        "id": "QA-02",
+        "status": "verified",
+        "scope": "Exact nominee NTFS pre-intent/postraw: 38 binary hashes/lengths, 74-byte delta, exit8, Win32 112, intent identical and two cold images stable; 315 ZIP CRCs, 166 local hash references. No gate credit.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16422964757",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16425256126",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16423199475"
+        ]
+      },
+      {
+        "id": "QA-12",
+        "status": "verified",
+        "scope": "20-process J20 seed 20261209: all logs rehashed, retained pair bytes match final report, 2231 input-frame draw 27.98 each, both cold historical Records; old archive/inactive hash receipts stable. ZIP CRC/digest verified; paired freeze actual receipts stable, aggregate false due to missing per-action flag. Partial.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48616419638/artifacts/16442740306"
+        ]
+      },
+      {
+        "id": "QA-12",
+        "status": "verified",
+        "scope": "22-process J20 seed 20261209; all logs SHA, ZIP CRC, exact package and PE SHA, pair archive bytes verified; 13 canonical hash receipts unchanged in each post-pair replay, Andrew refusal and Mike 2254-frame settlement; freeze aggregate true. Partial.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48640169215/artifacts/16454164536",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48640169215/artifacts/16455025869",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48640169215/artifacts/16455081140"
+        ]
+      },
+      {
+        "id": "QA-12",
+        "status": "verified",
+        "scope": "J20/J14 malformed pair: 22 log hashes, source/truncated copied sidecar hashes, 27.98 draws; four pair receipts stable six actions, 15 stable both replays. ZIP/PE/source checked. Partial.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48663803891/artifacts/16466130426",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48663803891/artifacts/16464274710",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48663803891/artifacts/16464314672"
+        ]
+      },
+      {
+        "id": "QA-12",
+        "status": "verified",
+        "scope": "Offline source drift: five test/docs/workflow blobs changed; no .text change; PE 74 differing bytes (timestamp/GUID/64-hex data). Archive source build_compat equal, not migration.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16426015371",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16423009846",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48663803891/artifacts/16464274710"
+        ]
+      },
+      {
+        "id": "QA-12",
+        "status": "verified",
+        "scope": "Old 223a25cb: actual 2232-frame race, riders 0,2 winner 2; cold MIKE LOSS 27.61, MARTIN WIN 27.57; pair bytes unchanged, nine hashes, frame63 stable. Not migration.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16423009846",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16425046418"
+        ]
+      },
+      {
+        "id": "QA-12",
+        "status": "verified",
+        "scope": "Cross-source genuine non-draw archive 223a25cb -> a40936c0; seven log hashes, source pair bytes and new PE/ZIP verified; both exact results, unrelated profile denied, three freezes, stable inactive/archive receipts. Partial.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48682518203/artifacts/16473753478",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48682518203/artifacts/16474285886",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48581994077/artifacts/16423009846"
+        ]
+      },
+      {
+        "id": "QA-06",
+        "status": "verified",
+        "scope": "Nominee 223a25cb SDL disk S16LE 44.1k stereo; GO2117->2237; 37.152s PCM metrics tail RMS6576.94, 99.9875% nonzero; artifact CRC/SHA, logs/stats, 38 counters verified; 36s after startup zero loss. PCM deleted, no physical/phase.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48699554086/artifacts/16479594068"
+        ]
+      },
+      {
+        "id": "QA-06",
+        "status": "verified",
+        "scope": "Nominee SDL R Restart control/repair: CRLF anchor1911/request2177, pause/rollback/resume, GO+180. Both logs/counters verified, 41+44 snapshots, zero later loss, tail channels nonzero (no raw PCM). No default Return/physical.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48706132391/artifacts/16483671331",
+          "https://github.com/gamesbyian/UR-Recomp/pull/3428"
+        ]
+      },
+      {
+        "id": "QA-06",
+        "status": "verified",
+        "scope": "Nominee 48k SDL disk 38.165s GO2117->2297, tail RMS5561.94/6517.68; 39 counters no later loss. 13 stock command/menu receipts match source. Authentic +16 later underflows/+9150 missing; VSync=0 +10/+6266. 21 counters/logs/hash/CRC verified, no raw WRAM/PCM, phase/physical.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48726483876/artifacts/16492740748",
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48728595509/artifacts/16493987253"
+        ]
+      },
+      {
+        "id": "QA-11",
+        "status": "verified",
+        "scope": "Experimental native Windows source course:04 Switcher earned two-lap result, 4703-frame private replay settled exact record bytes; seven unchanged archive/career receipts, three logs and two archive member hashes independently rechecked. Not nominated product or gate.",
+        "evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/48890190387/artifacts/16576946087"
+        ]
+      }
+    ],
+    "human_minimum": "After nomination, uncoached fresh-user physical session with two real pads and audible audio; QA04 requires three dissimilar candidate-bound L5 witnesses; 2h mixed soak separately required."
+  },
+  "pending_rate_sfx": {
+    "head_sha": "3e6cf45701c7f93f465f90333a1db550f6df2e91",
+    "run_id": 48726483876,
+    "status": "verified_partial_with_authentic_audio_loss",
+    "artifact_id": 16492740748
+  },
+  "pending_stock_raster": {
+    "head_sha": "820a32a9f4a831e8c1aa7194de6d76b10a1db336",
+    "run_id": 48773514241,
+    "status": "verified_negative_known_stock_seam",
+    "artifact_ids": [
+      16515469856,
+      16517098688,
+      16511519863
+    ]
+  },
+  "pending_qa03_frontend": {
+    "head_sha": "7564122a7fa6b355741e5146181f6551d4d721c6",
+    "branch": "experiments/qa03-guest-second-leg-20261121",
+    "status": "causal_guard_preserves_seats_no_second_score",
+    "run_id": 48784245803,
+    "artifact_id": 16523283195
+  },
+  "pending_j20_misbound": {
+    "head_sha": "77b09945a54835fa1ac1bf976692a98d13d3cc88",
+    "branch": "qa12/nominated-j20-misbound-pair-20261211",
+    "run_id": 48793025839,
+    "status": "verified_partial",
+    "artifact_id": 16525857892
+  },
+  "pending_dense_switcher": {
+    "head_sha": "9fcebb1c74baef0bf29edf987f75997b6930e7f9",
+    "branch": "qa11/nominated-switcher-replay-20261211",
+    "run_id": 48825368512,
+    "status": "failed_no_unique_actual_capture",
+    "artifact_id": 16546040292,
+    "scope": "99 predicate alone insufficient; prior WRAM unavailable. No score.",
+    "causal_diagnostic": {
+      "head_sha": "ae24919c80a52c12476316028ee2f0504399ed80",
+      "run_id": 48870349372,
+      "status": "verified_premature_1p_authority_revocation",
+      "scope": "48879857123 YAML failed before jobs; corrected block indentation. Read-only trace.",
+      "superseding_head": "db222ef87a618f80f7b99f3ee41b3679894908c2",
+      "superseding_run": 48880069195,
+      "artifact_id": 16571767191
+    },
+    "handoff_repair": {
+      "head_sha": "4c7f64a517ba0c833f5b792c3494cbb5873233e1",
+      "run_id": 48890190387,
+      "status": "verified_experimental_genuine_capture_and_private_replay",
+      "scope": "1P only: 8 consecutive identical invalid inactive menu samples; log raw invalid menu and active; original assertions unchanged.",
+      "artifact_id": 16576946087
+    }
+  },
+  "pending_return_menu_audio": {
+    "head_sha": "0d20cecdb29e8da5e84b5c7059bee056ae16a1df",
+    "branch": "qa06/isolated-return-menu-audio-20261211",
+    "status": "verified_partial_experimental",
+    "run_id": 48837186688,
+    "scope": "Partial experimental SDL menu route.",
+    "artifact_id": 16551579097
+  },
+  "pending_modern_prefill": {
+    "head_sha": "ae8eb5cd2ba5e810389a39d15254ad77115f55d8",
+    "branch": "qa06/isolated-return-menu-audio-20261211",
+    "status": "modern_pass_authentic_later_loss",
+    "run_id": 48848646704,
+    "superseded_head": "319dff81c45494dc4cbc2db0a918279dec65c35c",
+    "superseded_run": 48848615427,
+    "scope": "Paired experiment verified; #3432 CI green; audio pending.",
+    "superseded_status": "failed_preflight_before_native_compile",
+    "artifact_id": 16558285078,
+    "product_pr": 3432,
+    "product_head": "552565fa4251ef0cf0309f7ee6417cc60e61d11a",
+    "product_runs": [
+      48859695716,
+      48859695593,
+      48859695566,
+      48859695766
+    ],
+    "exact_package": {
+      "source_sha": "7b986363f3ece7650ce020992b4b6aac089f6583",
+      "artifact_id": 16563801471,
+      "run_id": 48859695716
+    },
+    "audio_regression": {
+      "head_sha": "78e722cf304cacaa2396792092c74108803c4a1e",
+      "run_id": 48869928254,
+      "branch": "qa06/isolated-return-menu-audio-20261211",
+      "status": "failed_authentic_nonregression",
+      "artifact_id": 16567617538
+    },
+    "scoped_pr": {
+      "head_sha": "84d2ab10ed7216921d29650f0ecbfec51912bf18",
+      "pr": 3432,
+      "runs": [
+        48890493874,
+        48890493897,
+        48890493845,
+        48890493846
+      ],
+      "status": "four_CI_workflows_green_paired_audio_pending",
+      "scope": "Only configured Modern root; Authentic keeps original startup behavior. Unit source guards added; strict paired runtime qualification required.",
+      "exact_package": {
+        "source_sha": "45315787c165a04a0810fcc151abd99cd3df4986",
+        "run_id": 48890493874,
+        "artifact_id": 16577901860,
+        "zip_sha256": "4644ba3c318ff072665acf50fe6408127c5a0c39380c7c05e7b6ca60559e4029",
+        "exe_sha256": "3ed074d440bb92f4a5e5feaf9f95eb522ad0d927fa4f77c5749af0ad02b44b2d"
+      },
+      "audio_qualification": {
+        "head_sha": "726504f89c3db19820e38881c185373875c8b3f6",
+        "branch": "qa06/isolated-return-menu-audio-20261211",
+        "status": "pushed_exact_package_reuse_find_run"
+      }
+    }
+  }
+}

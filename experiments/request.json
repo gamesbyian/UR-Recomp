@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does consuming the first V=0 HBlank slot in the actual beam driver (instead of restoring the descriptor) eliminate the now independently causal countdown window lag without harming guest state?",
-  "expected": "Compile actual pinned HDMA/beam source fixture for direct/indirect/repeat/late-enable/modes/final-slot/OAM/disabled/terminated cases and old-path negative control. Build unmodified and corrected native executables, compare authentic Zoo and Dragster raw RGB and five memory regions with identical reference and input controls. No replay injection; no course credit.",
+  "question": "Does the independently demonstrated consuming HDMA first slot preserve full archived Zoo and Dragster gameplay and terminal scenes, including non-window channels and successive-frame descriptor initialization?",
+  "expected": "Retain all eight proven countdown scenes plus source-duration-bound active-race and terminal/post-result captures with identical original input, strict frame anchors, register and all five guest memory comparisons; extracted actual C fixture includes consecutive direct/indirect frames, disable/reenable, ordered concurrent window and colour-math channel and old-path negative control. No course credit.",
   "owner": "fidelity",
-  "attempt": 54
+  "attempt": 55
 }

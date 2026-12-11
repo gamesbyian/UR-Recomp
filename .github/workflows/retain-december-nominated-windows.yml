@@ -1,0 +1,78 @@
+# One-time immutable candidate retention; no rebuild and no release acceptance.
+name: Preserve nominated ROM-free Windows candidate
+on:
+  push:
+    branches: [qa06/baldosa-nominated-audio-20261211]
+    paths: [".github/workflows/retain-december-nominated-windows.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  retain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: baldosa-modern-windows-x64-romless-candidate
+          repository: gamesbyian/UR-Recomp
+          run-id: 48581994077
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidate
+      - uses: actions/download-artifact@v4
+        with:
+          name: baldosa-win32-candidate-binding
+          repository: gamesbyian/UR-Recomp
+          run-id: 48581994077
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/binding
+      - name: Verify exact four-member package, original binding and published digest
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, sys, zipfile
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd() / "tools"))
+          from assemble_baldosa_windows_candidate import PREFIX, EXE
+          from verify_baldosa_romless_candidate_qa import audit
+          root = Path(os.environ["RUNNER_TEMP"])
+          name = "UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
+          source = "223a25cbbb65ce9949fd406f3e660546591ec955"
+          expected = "8866e3bb04a923df25bb46c62522a8ffb2e4621d4624db305368c591068bb952"
+          package = root / "candidate" / name
+          audit(package, source, expected)
+          checksum = root / "candidate" / (name + ".sha256")
+          assert checksum.read_text(encoding="ascii").split() == [expected, name]
+          receipts = list((root / "binding").rglob("*.json"))
+          assert len(receipts) == 1
+          receipt = json.loads(receipts[0].read_text(encoding="utf-8"))
+          with zipfile.ZipFile(package) as z:
+              assert z.testzip() is None
+              pe = z.read(PREFIX + EXE)
+          assert receipt["source_revision"] == source
+          assert receipt["zip_sha256"] == expected
+          assert receipt["zip_bytes"] == package.stat().st_size
+          assert receipt["journey_and_packaged_executable_sha256"] == hashlib.sha256(pe).hexdigest()
+          assert receipt["executable_bytes"] == len(pe)
+          out = root / "retained"
+          out.mkdir()
+          for file in (package, checksum, receipts[0]):
+              (out / file.name).write_bytes(file.read_bytes())
+          (out / "retention-provenance.json").write_text(json.dumps({
+              "source_run": 48581994077, "source_artifact": 16426015371,
+              "source_binding_artifact": 16423304803, "source_revision": source,
+              "zip_sha256": expected, "retention_workflow_revision": os.environ["GITHUB_SHA"],
+              "acceptance_credit": 0}, indent=2) + "\n")
+          print("Exact ROM-free candidate and original binding preserved; no new native build.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nominated-223a25cb-windows-romless-preserved
+          path: ${{ runner.temp }}/retained/
+          if-no-files-found: error
+          retention-days: 90

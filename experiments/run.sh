@@ -50,12 +50,54 @@ insert(native,"void ppu_runLine(Ppu* ppu, int line) {",r"""
     ur_bg_trace_init = 1;
   }
   if (ur_bg_trace && line >= 1 && line <= 224)
-    fprintf(ur_bg_trace, "%llu,%d,%u,%u,%u,%u,%u,%u\n",
+    fprintf(ur_bg_trace, "%llu,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u\n",
       (unsigned long long)snes_frame_counter, line-1,
       (unsigned)ppu->hScroll[0], (unsigned)ppu->vScroll[0],
       (unsigned)ppu->hScroll[1], (unsigned)ppu->vScroll[1],
-      (unsigned)PPU_mode(ppu), (unsigned)PPU_brightness(ppu));
+      (unsigned)PPU_mode(ppu), (unsigned)PPU_brightness(ppu),
+      (unsigned)ppu->window1left, (unsigned)ppu->window1right,
+      (unsigned)ppu->window2left, (unsigned)ppu->window2right);
+  /* Diagnostic: replay only our own next-row window edges. */
+  unsigned ur_saved[4] = {ppu->window1left, ppu->window1right,
+                          ppu->window2left, ppu->window2right};
+  static FILE *ur_window_replay;
+  static int ur_window_init;
+  if (!ur_window_init) {
+    const char *path = getenv("UR_WINDOW_ADVANCE");
+    if (path) {
+      ur_window_replay = fopen(path, "r");
+      if (!ur_window_replay) abort();
+    }
+    ur_window_init = 1;
+  }
+  int ur_shifted = 0;
+  if (ur_window_replay && line >= 1 && line < 224) {
+    unsigned long long f;
+    int row;
+    unsigned h1,v1,h2,v2,m,b,l1,r1,l2,r2;
+    do {
+      if (fscanf(ur_window_replay, "%llu,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u",
+                 &f,&row,&h1,&v1,&h2,&v2,&m,&b,&l1,&r1,&l2,&r2) != 12)
+        abort();
+    } while (f < (unsigned long long)snes_frame_counter ||
+             (f == (unsigned long long)snes_frame_counter && row < line));
+    if (f != (unsigned long long)snes_frame_counter || row != line ||
+        l1 > 255 || r1 > 255 || l2 > 255 || r2 > 255) abort();
+    ppu->window1left = l1; ppu->window1right = r1;
+    ppu->window2left = l2; ppu->window2right = r2;
+    ur_shifted = 1;
+  }
 """)
+# Restore the diagnostic window operands before returning to guest execution.
+src=native.read_text()
+tail="    if (ppu->mode7Hd.pixels)\n      PpuDrawMode7HdLine(ppu, (unsigned)line);\n  }\n}"
+if src.count(tail)!=1:
+    raise ValueError("native render tail not unique")
+native.write_text(src.replace(tail,tail[:-1]+"""  if (ur_shifted) {
+    ppu->window1left = ur_saved[0]; ppu->window1right = ur_saved[1];
+    ppu->window2left = ur_saved[2]; ppu->window2right = ur_saved[3];
+  }
+}"""))
 # RenderLine uses zero-based C, while native draws line-1; compare raw
 # scroll rather than the reference's already-biased VOffset + 1.
 insert(ref,"void RenderLine (uint8 C)\n{",r"""
@@ -67,11 +109,13 @@ insert(ref,"void RenderLine (uint8 C)\n{",r"""
         ur_bg_trace_init = true;
     }
     if (ur_bg_trace && IPPU.RenderThisFrame && C < 224)
-        fprintf(ur_bg_trace, "%llu,%u,%u,%u,%u,%u,%u,%u\n",
+        fprintf(ur_bg_trace, "%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u\n",
             (unsigned long long)IPPU.TotalEmulatedFrames, (unsigned)C,
             (unsigned)PPU.BG[0].HOffset, (unsigned)PPU.BG[0].VOffset,
             (unsigned)PPU.BG[1].HOffset, (unsigned)PPU.BG[1].VOffset,
-            (unsigned)PPU.BGMode, (unsigned)PPU.Brightness);
+            (unsigned)PPU.BGMode, (unsigned)PPU.Brightness,
+            (unsigned)PPU.Window1Left, (unsigned)PPU.Window1Right,
+            (unsigned)PPU.Window2Left, (unsigned)PPU.Window2Right);
 """)
 PYTRACE
 make -C .tools/src/snes9x-libretro/libretro -j2

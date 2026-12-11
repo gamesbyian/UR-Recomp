@@ -103,6 +103,26 @@ class NativePauseIntegrationTest(unittest.TestCase):
         self.assertIn(".product_system_gamepad", game)
         self.assertEqual(spike.patch_game_main(game), game)
 
+    def test_initial_audio_waits_for_real_pcm_and_preserves_pause(self):
+        initial, pause, producer = spike.AUDIO_PREFILL_ANCHORS
+        source = "\n".join((initial, pause, producer))
+        patched = spike.patch_initial_audio_prefill(source)
+        self.assertIn("initial_audio_pending = g_audio_device != 0", patched)
+        self.assertIn("initial_audio_pending && !g_paused", patched)
+        self.assertIn("ready >= HOST_AUDIO_PREFILL || frameCtr >= 120", patched)
+        self.assertIn("g_paused || initial_audio_pending", patched)
+        self.assertIn("paced_realtime && g_audio_device != 0 && !initial_audio_pending", patched)
+        self.assertLess(patched.index("SDL_LockMutex(g_audio_mutex)"),
+                        patched.index("dsp_available(g_snes->apu->dsp)"))
+        self.assertLess(patched.index("SDL_UnlockMutex(g_audio_mutex)"),
+                        patched.index("SetAudioPaused(audiopaused)"))
+        self.assertEqual(spike.patch_initial_audio_prefill(patched), patched)
+        for missing in spike.AUDIO_PREFILL_ANCHORS:
+            with self.assertRaisesRegex(ValueError, "initial audio ownership"):
+                spike.patch_initial_audio_prefill(source.replace(missing, ""))
+        with self.assertRaisesRegex(ValueError, "initial audio ownership"):
+            spike.patch_initial_audio_prefill(source + "\n" + initial)
+
     def test_guard_rejects_unknown_host_without_mutation(self):
         with self.assertRaisesRegex(ValueError, "input host"):
             spike.patch_host_header(self.header.replace(spike.REQUIRED, "UNKNOWN"))

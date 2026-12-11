@@ -91,6 +91,7 @@ jobs:
           log = evidence / "native.log"
           dumps = work / "dumps"
           dumps.mkdir()
+          (work / "user").mkdir()
           env = {**os.environ,
               "SNESRECOMP_USER_DATA_DIR": str(work / "user"),
               "UR_EXECUTION_MODE": "modern",
@@ -115,6 +116,8 @@ jobs:
               raw = log.read_bytes()
               report["native_log_sha256"] = digest(raw)
               text = raw.decode("utf-8", errors="replace")
+              if result.returncode:
+                  raise ValueError(f"Native game returned {result.returncode}: {text[-1200:]}")
               if stats.is_file():
                   report["queue_stats_sha256"] = digest(stats.read_bytes())
                   report["queue"] = summarize_audio_stats(stats, min_records=3)
@@ -126,8 +129,6 @@ jobs:
                       min_tail_rms=50, min_tail_channel_rms=50)
               else:
                   raise ValueError("No SDL disk playback output on the nominated Baldosa PE")
-              if result.returncode:
-                  raise ValueError(f"Native game returned {result.returncode}")
               verify_native_modern_root_log(text, 1)
               markers = []
               for name in ("go", "go-audio-post"):
@@ -139,7 +140,7 @@ jobs:
                   raise ValueError("Post-GO window was not 120 guest frames")
               report["go_and_post_frames"] = markers
               report["source_go_observed"] = True
-              if report["output"]["format"]["sample_rate"] != 44100:
+              if report["output"]["sample_rate"] != 44100:
                   raise ValueError("Unexpected negotiated device rate")
               # Queue evidence is mandatory, not a device-open surrogate.
               report["continuity"] = summarize_audio_stats(stats, min_records=3,

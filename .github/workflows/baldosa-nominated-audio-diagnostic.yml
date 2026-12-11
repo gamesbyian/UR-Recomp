@@ -90,12 +90,30 @@ jobs:
               deadline = time.monotonic() + timeout
               while time.monotonic() < deadline:
                   text = log.read_text(encoding="utf-8", errors="replace")
+                  if proc.poll() is not None:
+                      raise RuntimeError("Game exited before live receipt " + marker)
                   if marker in text:
                       return text
-                  if proc.poll() is not None:
-                      raise RuntimeError("Game exited before " + marker)
                   time.sleep(.04)
               raise RuntimeError("Timed out before " + marker)
+          def wait_live_go_dump(proc, dump, rec):
+              # C stdio script logs can appear only after process exit.
+              # The actual complete WRAM dump is the independent live GO
+              # boundary; never inject input after a stale stdout receipt.
+              deadline = time.monotonic() + 90
+              while time.monotonic() < deadline:
+                  if proc.poll() is not None:
+                      raise RuntimeError("Game exited before live GO dump")
+                  if dump.is_file() and dump.stat().st_size == 0x20000:
+                      state = dump.read_bytes()
+                      if len(state)==0x20000:
+                          if state[0x53:0x55]!=b"\x10\x86" or state[0x0e1f]==0:
+                              raise ValueError("Live GO dump lacks original race predicates")
+                          rec["live_go_wram_sha256"] = digest(state)
+                          rec["live_go_monotonic"] = time.monotonic()
+                          return
+                  time.sleep(.02)
+              raise RuntimeError("Timed out waiting for complete live GO dump")
           errors = []
           for index in range(1,6):
               arm = "default-return-" + str(index)
@@ -143,9 +161,12 @@ jobs:
                           "--script", str(script), str(rom)], cwd=work, env=env,
                           stdout=output, stderr=subprocess.STDOUT)
                       # Resolve only our process's HWND before reaching GO.
-                      wait_log(proc, log, "UR_BALDOSA", 60)
+                      wait_log(proc, log, "UR_BALDOSA_MODERN_ROOT painted=1", 60)
                       hwnd = _find_game_window(proc.pid)
-                      wait_log(proc, log, "dump go ok", 90)
+                      wait_live_go_dump(proc, work / "dumps" / "go.wram.bin", rec)
+                      if proc.poll() is not None:
+                          raise RuntimeError("Game exited between live GO dump and Escape")
+                      rec["escape_dispatch_monotonic"] = time.monotonic()
                       _press_key(hwnd, 0x1b, 0x01)
                       wait_log(proc, log, "UR_BALDOSA_NATIVE_PAUSE PANEL_RENDERED=1", 8)
                       _press_key(hwnd, 0x28, 0x50, extended=True)
@@ -218,6 +239,10 @@ jobs:
                       rec["pcm_bytes"] = pcm.stat().st_size
                   save()
                   pcm.unlink(missing_ok=True)
+              # A first-arm driver or lifecycle failure must be diagnosed,
+              # not blindly multiplied into four identical failed attempts.
+              if errors and index == 1:
+                  break
           if errors:
               raise ValueError("; ".join(errors))
           report["diagnostic_pass"] = True

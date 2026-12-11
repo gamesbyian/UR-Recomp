@@ -44,7 +44,7 @@ jobs:
           from probe_menu_sfx_ids import FRONTEND, SETTLE, script as reference_script, new_commands, classify
           source = "223a25cbbb65ce9949fd406f3e660546591ec955"
           expected = "8866e3bb04a923df25bb46c62522a8ffb2e4621d4624db305368c591068bb952"
-          temp = Path(os.environ["RUNNER_${{ runner.temp }}"])
+          temp = Path(os.environ["RUNNER_TEMP"])
           package = temp / "qa06-candidate" / "UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
           rom = Path("reference/roms/retail/Uniracers_USA.sfc").resolve()
           reference_path = Path("analysis/generated/menu-sfx-ids.json")

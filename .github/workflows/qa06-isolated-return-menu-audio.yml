@@ -30,7 +30,7 @@ jobs:
           from pathlib import Path
           path = Path("experiment-preflight/.github/workflows/qa06-isolated-return-menu-audio.yml")
           blocks = re.findall(r"(?m)^          python - <<'PY'\n(.*?)^          PY$", path.read_text(encoding="utf-8"), re.S | re.M)
-          assert len(blocks) == 4, len(blocks)
+          assert len(blocks) == 5, len(blocks)
           for i, block in enumerate(blocks):
               compile(textwrap.dedent(block), f"workflow-driver-{i}", "exec")
           print("Embedded Python syntax preflight passed")
@@ -288,6 +288,7 @@ jobs:
               log = evidence / (arm + "-native.log")
               (work / "dumps").mkdir()
               (work / "user").mkdir()
+              (work / "user" / "config.ini").write_text(ini, encoding="ascii")
               restarted = False
               flag = "1" if restarted else "0"
               env = {**os.environ,

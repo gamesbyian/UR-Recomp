@@ -1,5 +1,5 @@
 # Bounded evidence on the preserved nominee; no build, no PCM or ROM output.
-name: Baldosa nominated Windows 48k and stock SFX evidence
+name: Baldosa nominated Windows Authentic pacing discriminator
 on:
   push:
     branches: [qa06/baldosa-nominated-audio-20261211]
@@ -28,7 +28,7 @@ jobs:
           run-id: 48714443464
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/qa06-candidate
-      - name: Verify real 48k negotiated race audio and original stock sound-command identity
+      - name: Verify Authentic stock events with driver VSync disabled and host timing
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -74,7 +74,7 @@ jobs:
               image = z.read(PREFIX + EXE)
           report["exe_sha256"] = digest(image)
           errors = []
-          for arm in ("modern-48k", "authentic-menu-sfx"):
+          for arm in ("authentic-menu-sfx",):
               work = temp / ("qa06-private-" + arm)
               work.mkdir()
               (work / "user").mkdir()
@@ -92,7 +92,7 @@ jobs:
                   route = "turbo off\n" + reference_script(FRONTEND, SETTLE)
               script.write_text(route, encoding="ascii")
               config = work / "config.ini"
-              ini = f"[Sound]\nEnableAudio = 1\nAudioFreq = {rate}\nAudioChannels = 2\n"
+              ini = f"[Graphics]\nVSync = 0\n[Sound]\nEnableAudio = 1\nAudioFreq = {rate}\nAudioChannels = 2\n"
               config.write_text(ini, encoding="ascii")
               (work / "user" / "config.ini").write_text(ini, encoding="ascii")
               log = evidence / (arm + "-native.log")
@@ -109,6 +109,7 @@ jobs:
                   "SDL_AUDIO_DISK_OUTPUT_FILE": str(pcm), "SDL_AUDIO_FORMAT": "S16LE",
                   "SDL_AUDIO_CHANNELS": "2", "SDL_AUDIO_FREQUENCY": str(rate),
                   "SDL_AUDIO_DISK_TIMESCALE": "1.0",
+                  "HOST_PROFILE": "1", "SNESRECOMP_HOST_PROFILE": "1",
                   "SNESRECOMP_AUDIO_STATS": str(stats),
                   "SNESRECOMP_DUMP_DIR": str(work / "dumps")}
               rec = report["arms"][arm] = {"script_sha256": digest(script.read_bytes()), "requested_rate": rate}
@@ -152,6 +153,14 @@ jobs:
                       if not all(e["match"] for e in rec["events"]):
                           raise ValueError("Original/native sound-command mismatch; inspect first divergent event")
                       rec["exact_command_events"] = len(FRONTEND)
+                      rec["output"] = analyze(log, pcm, min_duration_seconds=10,
+                          min_channel_rms=50, tail_seconds=1)
+                      rec["queue"] = summarize_audio_stats(stats, min_records=3)
+                      rec["host_profile"] = [line for line in text.splitlines() if "video profile:" in line]
+                      rec["vsync_receipts"] = [line for line in text.splitlines() if "UR_DISPLAY vsync" in line]
+                      rec["baseline"] = {"run_id":48726483876,"post_startup_underflows":16,"post_startup_missing_frames":9150}
+                      if not rec["host_profile"] or not rec["vsync_receipts"]:
+                          raise ValueError("Missing host timing or VSync witness")
                       rec["limitations"] = "Original command queue identity, not SPC timing or waveform parity"
                   rec["diagnostic_pass"] = True
               except Exception as exc:
@@ -171,7 +180,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: baldosa-nominated-rate-sfx-evidence
+          name: baldosa-authentic-pacing-evidence
           path: |
             ${{ runner.temp }}/qa06-rate-sfx-evidence/report.json
             ${{ runner.temp }}/qa06-rate-sfx-evidence/*-native.log

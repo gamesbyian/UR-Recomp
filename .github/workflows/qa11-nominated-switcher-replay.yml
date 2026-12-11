@@ -1,0 +1,156 @@
+name: QA11 nominated source-earned Switcher private replay
+on:
+  push:
+    branches: [qa11/nominated-switcher-replay-20261211]
+    paths: [".github/workflows/qa11-nominated-switcher-replay.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: nominated-223a25cb-windows-romless-preserved
+          run-id: 48714443464
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidate
+      - name: Real stock Switcher result then isolated Records replay
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, sys, zipfile, re
+          from pathlib import Path
+          sys.path.insert(0,str(Path.cwd()/"tools"))
+          from assemble_baldosa_windows_candidate import EXE, PREFIX
+          from verify_baldosa_romless_candidate_qa import audit
+          from baldosa_native_first_racer_probe import run_game, verify_creation, verify_boot_sram, verify_reboot
+          from baldosa_windows_native_pause_route import USA_SHA256
+          from run_baldosa_packaged_j20 import snapshot, records
+          from extract_historical_smv_scene_window import read_movie, window, ARCHIVE, METADATA
+          sha=lambda b: hashlib.sha256(b).hexdigest()
+          t=Path(os.environ["RUNNER_TEMP"])
+          package=t/"candidate"/"UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
+          source="223a25cbbb65ce9949fd406f3e660546591ec955"
+          zsha="8866e3bb04a923df25bb46c62522a8ffb2e4621d4624db305368c591068bb952"
+          audit(package,source,zsha)
+          rom=(Path.cwd()/"reference/roms/retail/Uniracers_USA.sfc").resolve()
+          assert sha(rom.read_bytes())==USA_SHA256
+          with zipfile.ZipFile(package) as z:
+              image=z.read(PREFIX+EXE)
+          assert sha(image)=="72245fe33870b2a88e435ac573d83d1c1376622135423f69458ae9cf947d012b"
+          root=t/"switcher-private"
+          out=t/"switcher-evidence"
+          root.mkdir()
+          out.mkdir()
+          exe=root/EXE
+          exe.write_bytes(image)
+          user=root/"Fresh Mike career"
+          user.mkdir()
+          report={"source":source,"test_sha":os.environ["GITHUB_SHA"],"zip_sha256":zsha,
+              "exe_sha256":sha(image),"actions":[],"physical":False,"release_gate_credit":0,
+              "course":"course:04","mode":"race-1p","passed":False}
+          def save():
+              (out/"report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+          save()
+          def play(name,mode,route):
+              work=root/name
+              try:
+                  return run_game(exe,rom,user,work,mode,route,"windows",180)
+              finally:
+                  p=work/"log.txt"
+                  if p.is_file():
+                      b=p.read_bytes()
+                      (out/(name+".log")).write_bytes(b)
+                      report["actions"].append({"action":name,"log_sha256":sha(b),"route_sha256":sha(route.encode("ascii"))})
+                      save()
+          verify_creation(play("create-mike","4","turbo on\nwait 900\nquit\n"))
+          boot=(user/"saves/profile-mike/save.srm").read_bytes()
+          # Crawler slot 4 is Switcher, the non-Dragster ordinary Race B.
+          # The nominee admits timed Race A/B, NOT Circuit/Stunt records.
+          # Use the source-established row-3 stock menu and the unmodified
+          # 2014 Switcher input masks, sequentially from observed race entry.
+          # Modern profile/host timing differs from the movie SRAM; this is
+          # an earned-product discriminator, not an original parity claim.
+          movie,_=read_movie(ARCHIVE)
+          meta=json.loads(METADATA.read_text(encoding="utf-8"))
+          w=window(movie,meta,12327,4704)
+          report.update(movie_sha256=sha(movie),movie_window=w)
+          buttons=("b","y","select","start","up","down","left","right","a","x","l","r")
+          route=["turbo on","until16 0053 == F60C","wait 900",
+                 "press start 2","wait 200","press start 2","until 009F == F6 1200","wait 60"]
+          for _ in range(3):
+              route.extend(("press down 2","wait 12"))
+          route.extend(("until 009B == 03 600","wait 30","press start 2","until 009F == 16 1200",
+                        "wait 60","press start 2","until 0313 == 01 1800","until 00CE == 03 60",
+                        "dump race-entered"))
+          cursor=0
+          for segment in w["relative_input_segments"]:
+              start=segment["start"]
+              duration=segment["duration"]
+              mask=int(segment["mask"],16)
+              assert start>=cursor and duration>0 and start+duration<=w["frames"] and 0<mask<4096
+              if start>cursor: route.append("wait "+str(start-cursor))
+              route.append("press "+"+".join(b for i,b in enumerate(buttons) if mask&(1<<i))+" "+str(duration))
+              cursor=start+duration
+          if cursor<w["frames"]: route.append("wait "+str(w["frames"]-cursor))
+          route.extend(("until 009F == 99 1200","wait 6","dump switcher-result","quit"))
+          route="\n".join(route)+"\n"
+          (out/"source-route.txt").write_text(route,encoding="ascii")
+          report["stage"]="source-race"
+          save()
+          log=play("earn-switcher","1",route)
+          verify_reboot(log,profile="mike")
+          verify_boot_sram(log,boot,profile="mike")
+          marker="UR_BALDOSA_NATIVE_RUN CAPTURED=1 mode=race-1p profile=mike course=course:04 "
+          assert log.count(marker)==1, "No unique actual Switcher capture"
+          m=re.findall(r"(?m)^UR_BALDOSA_NATIVE_RESULT observed=1 mode=race-1p race_host=(\d+) result_host=(\d+) finish_ticks60=(\d+) input_frames=(\d+) input_runs=(\d+) published=(\d+)\r?$",log)
+          assert len(m)==1 and int(m[0][1])>int(m[0][0]) and int(m[0][2])>0 and int(m[0][3])>0 and m[0][5]=="1",m
+          runs=list((user/"runs/mike").glob("*.urrun"))
+          assert len(runs)==1 and not runs[0].is_symlink()
+          earned=runs[0].read_bytes()
+          assert b"course:04" in earned and b"race-1p" in earned
+          (out/"source.urrun").write_bytes(earned)
+          ghost=Path(str(runs[0])+".urghost")
+          if ghost.is_file():
+              (out/"source.urrun.urghost").write_bytes(ghost.read_bytes())
+          report.update(earned_sha256=sha(earned),earned_result=m[0],stage="private-replay")
+          before=snapshot(user)
+          report["before"]=before
+          save()
+          replay=play("replay-switcher","38","turbo on\nwait 12000\nquit\n")
+          records(replay,1)
+          markers=("UR_BALDOSA_PRIVATE_REPLAY armed=1 course=4",
+                   "UR_BALDOSA_PRIVATE_REPLAY admitted=1",
+                   "UR_BALDOSA_PRIVATE_REPLAY settled=1 exact_record_bytes=1",
+                   "practice_sram_restored=1",
+                   "UR_BALDOSA_PRIVATE_REPLAY career_baseline_preserved=1")
+          assert all(replay.count(x)==1 for x in markers),[x for x in markers if replay.count(x)!=1]
+          assert replay.index(markers[0])<replay.index(markers[1])<replay.index(markers[2])
+          frames=re.findall(r"(?m)^UR_BALDOSA_PRIVATE_REPLAY settled=1 exact_record_bytes=1 frames=(\d+) publication=disabled\r?$",replay)
+          assert len(frames)==1 and int(frames[0])>0
+          assert "UR_BALDOSA_PRIVATE_REPLAY cancelled=" not in replay and "UR_BALDOSA_NATIVE_GHOST saved=1" not in replay
+          after=snapshot(user)
+          report["after"]=after
+          save()
+          assert before==after and runs[0].read_bytes()==earned
+          report.update(passed=True,stage="settled",replay_frames=int(frames[0]))
+          save()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nominated-switcher-replay-evidence
+          path: ${{ runner.temp }}/switcher-evidence/
+          if-no-files-found: error
+          retention-days: 14

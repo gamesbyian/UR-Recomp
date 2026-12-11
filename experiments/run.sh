@@ -39,6 +39,7 @@ python3 tools/baldosa_joy_word_timing_patch.py "$TMP/baldosa/snesrecomp/runner/s
 
 
 python3 experiments/joy_refresh_boundary.py stage "$TMP/baldosa/snesrecomp/runner/src/cpu_state.c"
+python3 experiments/joy_refresh_boundary.py stage-park "$TMP/baldosa/snesrecomp/runner/src/beam_frame_driver.c"
 python3 experiments/zoo_input_instruction.py native "$TMP/baldosa" > "$OUT/generated-read-sites.json"
 python3 experiments/zoo_input_instruction.py reference .tools/src/snes9x-libretro
 make -C .tools/src/snes9x-libretro/libretro -j2

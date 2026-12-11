@@ -311,6 +311,10 @@ class NativeWindowsPauseProbeTests(unittest.TestCase):
             probe.check_delayed_restart_log(valid, expected_request_frame=1952),
             {"anchor_guest": 1800, "request_guest": 1952},
         )
+        self.assertEqual(
+            probe.check_delayed_restart_log(valid.replace("\n", "\r\n"), expected_request_frame=1952),
+            {"anchor_guest": 1800, "request_guest": 1952},
+        )
         for bad in (
             valid.replace("wram_rewound=1", "wram_rewound=0"),
             valid.replace("sram_equal=1 wram_rewound", "sram_equal=0 wram_rewound"),
@@ -323,6 +327,8 @@ class NativeWindowsPauseProbeTests(unittest.TestCase):
             with self.subTest(bad=bad):
                 with self.assertRaises(ValueError):
                     probe.check_delayed_restart_log(bad, expected_request_frame=1952)
+                with self.assertRaises(ValueError):
+                    probe.check_delayed_restart_log(bad.replace("\n", "\r\n"), expected_request_frame=1952)
         with self.assertRaisesRegex(ValueError, "violation"):
             probe.check_delayed_restart_log(
                 valid + "UR_BALDOSA_NATIVE_PAUSE FAIL=bad_guest\n",

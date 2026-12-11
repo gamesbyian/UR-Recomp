@@ -102,7 +102,7 @@ jobs:
               assert source.count(anchor) == 1, anchor
               source = source.replace(anchor, replacement, 1)
           add("#include <utility>", "#include <utility>\n#include <cstdio>")
-          add("        reset();\n        return std::nullopt;\n    }\n\n    if (players_ != players) {",
+          add("        reset();\n        return std::nullopt;\n    }\n    if (players_ != players) {",
               """        if (saw_race_ || players_ != 0u ||
                       (wram && wram_size >= 0x20000u &&
                        wram[0x0313u] == 1u && host_frame % 600u == 0u))
@@ -112,7 +112,7 @@ jobs:
                 return std::nullopt;
               }
 
-              if (players_ != players) {""")
+    if (players_ != players) {""")
           add("    if (players_ != players) {", """    if (players_ != players) {
                   std::fprintf(stderr, "QA11_OBSERVER owner frame=%llu old=%u new=%u active=%u menu=%02x\\n",
                       static_cast<unsigned long long>(host_frame), players_, players,

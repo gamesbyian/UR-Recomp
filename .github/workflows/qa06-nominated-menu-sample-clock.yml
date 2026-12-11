@@ -247,7 +247,7 @@ jobs:
           with log.open("wb") as f:
               subprocess.run([str(frontend),str(core),str(rom)],cwd=work,env=env,
                   stdout=f,stderr=subprocess.STDOUT,check=True,timeout=90)
-          marks={name:int(frame) for frame,name in re.findall(r"script f=(\d+) dump (e00-start|pre|e01) ok",log.read_text())}
+          marks={name:int(frame) for frame,name in re.findall(r"(?m)^script f=(\d+) dump (e00-start|pre|e01) fb=256x224\b",log.read_text())}
           assert len(marks)==3 and marks["pre"]-marks["e00-start"]==30 and marks["e01"]-marks["pre"]==23,marks
           pre=(work/"pre.wram.bin").read_bytes()
           post=(work/"e01.wram.bin").read_bytes()

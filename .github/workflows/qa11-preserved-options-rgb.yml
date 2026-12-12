@@ -1,4 +1,4 @@
-name: QA11 preserved PE normalized Options RGB
+name: QA11 preserved PE redirect and distinct finish
 on:
   push:
     branches: [qa11/original-ghost-production-integration-20261212]
@@ -32,7 +32,7 @@ jobs:
           cmake --build "$RUNNER_TEMP/obj-build" --config Release
           "$RUNNER_TEMP/obj-build/Release/source_obj_ghost_probe.exe"
           python tools/check_qa11_concurrent_rgb.py --self-test
-      - name: Compare actual same-guest-frame Off and Previous captures
+      - name: Exercise native redirected archive refusal and one divergent input
         run: |
           python - <<'PY'
           import csv, hashlib, json, os, re, shutil, subprocess, sys
@@ -141,110 +141,76 @@ jobs:
           assert read_checkpoint(user,"mike")==boot_baseline
           report["normalized_boot_sha256"]=sha(boot_baseline)
           save()
-          first,last=2528,4096
-          frames=list(range(first,last+1,16))
-          route="turbo on\nwait "+str(first)+"\ndump frame-"+str(first)+"\n"
-          route+="".join("wait 16\ndump frame-"+str(f)+"\n" for f in frames[1:])
-          route+="wait "+str(11000-last)+"\nquit\n"
-          def capture(name,choice):
-              root=t/(name+"-user")
-              shutil.copytree(user,root)
-              shots=t/(name+"-shots")
-              dumps=t/(name+"-dumps")
-              shots.mkdir()
-              dumps.mkdir()
-              assert read_checkpoint(root,"mike")==boot_baseline
-              if choice=="off": choose(name+"-choose",root,2,0)
-              if choice=="pb": choose(name+"-choose",root,1,2)
-              choose(name+"-cold",root,0,{"off":0,"previous":1,"pb":2}[choice])
-              boot=read_checkpoint(root,"mike")
-              assert boot==boot_baseline, "Options changed normalized guest SRAM"
-              assert all(snapshot(root).get(k)==v for k,v in immutable(normalized,"mike").items())
-              log=play(name,root,"32",route,{
-                  "SNESRECOMP_SCREENSHOT_DIR":str(shots),"SNESRECOMP_SCREENSHOT_FROM":str(first),
-                  "SNESRECOMP_SCREENSHOT_TO":str(last),"SNESRECOMP_DUMP_DIR":str(dumps)})
-              verify_boot_sram(log,boot,profile="mike")
-              verify_five_destination_pad_post_result(log)
-              records_freeze(log,2)
-              race=re.findall(r"UR_BALDOSA_NATIVE_RESULT observed=1 mode=race-1p race_host=(\d+) result_host=(\d+) finish_ticks60=(\d+) input_frames=(\d+) input_runs=(\d+) published=1",log)
-              assert len(race)==1
-              assert all(snapshot(root).get(k)==earned[k] for k in (runs[0],runs[0]+".urghost"))
-              new=[k for k in set(snapshot(root))-set(earned) if k.startswith("runs/mike/") and k.endswith(".urrun")]
-              assert len(new)==1
-              rows={}
-              with (shots/"presents.csv").open(newline="") as f:
-                  for row in csv.DictReader(f):
-                      frame=int(row["frame"])
-                      if frame in frames:
-                          assert frame not in rows
-                          rows[frame]=shots/f"present_{int(row['present']):06d}.ppm"
-              return {"log":log,"race":race[0],"shots":rows,"dumps":dumps,
-                      "record":sha((root/new[0]).read_bytes()),"trace":sha((root/(new[0]+".urghost")).read_bytes())}
-          off=capture("off","off")
-          on=capture("previous","previous")
-          pb=capture("pb","pb")
-          assert "UR_BALDOSA_SOURCE_GHOST selected=1" in pb["log"] and "kind=pb" in pb["log"]
-          assert pb["race"]==on["race"] and pb["record"]==on["record"] and pb["trace"]==on["trace"]
-          assert set(pb["shots"])==set(on["shots"])
-          for f in sorted(pb["shots"]):
-              assert ppm(pb["shots"][f])==ppm(on["shots"][f])
-          report["pb_single_prior_parity_frames"]=len(pb["shots"])
-          assert "UR_BALDOSA_SOURCE_GHOST selected=" not in off["log"]
-          assert "UR_BALDOSA_SOURCE_GHOST selected=1" in on["log"]
-          assert off["race"]==on["race"] and off["record"]==on["record"] and off["trace"]==on["trace"]
-          assert set(off["shots"])==set(on["shots"]) and len(off["shots"])>=20
-          report["paired_gameplay"]={"race":off["race"],"new_record":off["record"],"new_trace":off["trace"],"matched_present_frames":len(off["shots"])}
-          save()
-          palette=palette_from_hex("0c63044818c618ec2529088f04950442089839ce10fc5294469e631977be")
-          scratch=t/"source-indices.bin"
-          retained_positions=set()
-          for f in sorted(off["shots"]):
-              relative=f-int(off["race"][0])-1
-              if relative not in samples or relative-1 not in samples: continue
-              now,prev=samples[relative],samples[relative-1]
-              if now[6]&15!=6 or prev[11] or prev[13]: continue
-              w=(off["dumps"]/f"frame-{f}.wram.bin").read_bytes()
-              other=(on["dumps"]/f"frame-{f}.wram.bin").read_bytes()
-              assert len(w)==0x20000 and w==other
-              reg=json.loads((off["dumps"]/f"frame-{f}.regs.json").read_text())
-              if reg["inidisp"]!=15: continue
-              project=bytearray(w)
-              project[0x411:0x413]=now[1].to_bytes(2,"little")
-              project[0x415:0x417]=now[2].to_bytes(2,"little")
-              xy=projection(project)
-              if xy is None: continue
-              try:
-                  subprocess.run([str(oracle),"--resolve",str(rom),str(prev[7]),str(prev[9]),"0","0",str(int(bool(now[6]&64))),str(int(bool(now[6]&128))),str(scratch)],check=True)
-                  indices=scratch.read_bytes()
-              finally:
-                  scratch.unlink(missing_ok=True)
-              base,actual=ppm(off["shots"][f]),ppm(on["shots"][f])
-              expected,covered=expected_composition(base,indices,palette,*xy)
-              row={"host_frame":f,"race_frame":relative,"pose_frame":relative-1,"xy":xy,
-                   "expected_rgb_changed":sum(base[i:i+3]!=expected[i:i+3] for i in range(0,len(base),3)),
-                   "actual_rgb_changed":sum(base[i:i+3]!=actual[i:i+3] for i in range(0,len(base),3)),
-                   "wram_sha256":sha(w),"mismatched_pixels":sum(expected[i:i+3]!=actual[i:i+3] for i in range(0,len(base),3))}
-              report["frames"].append(row)
+          # Keep this experiment bounded: one earned prior, two partial native
+          # races (control and redirected ancestry), one actual divergent input.
+          # The archived bytes are never fabricated or used to alter gameplay.
+          def partial(name,root):
+              work=t/name
+              log=run_game(exe,rom,root,work,"32","turbo on\nwait 4200\nquit\n","windows",360)
+              (out/(name+".log")).write_bytes((work/"log.txt").read_bytes())
+              report[name]={"selection":re.findall(r"UR_BALDOSA_SOURCE_GHOST selected=[^\r\n]+",log),
+                            "draws":log.count("UR_BALDOSA_SOURCE_GHOST drawn=1"),
+                            "race_entered":"source_go=1" in log,
+                            "log_sha256":sha((work/"log.txt").read_bytes())}
               save()
-              if row["expected_rgb_changed"] or row["actual_rgb_changed"]:
-                  # Retain actual full RGB witnesses and never source tile bytes.
-                  if tuple(xy) not in retained_positions:
-                      retained_positions.add(tuple(xy))
-                      shutil.copyfile(off["shots"][f],out/f"stock-{f}.ppm")
-                      shutil.copyfile(on["shots"][f],out/f"ghost-{f}.ppm")
-                  row.update(audit(base,actual,indices,palette,*xy))
-                  save()
-          visible=[f for f in report["frames"] if f.get("changed_rgb_pixels",0)>0]
-          assert len(visible)>=2 and len({tuple(f["xy"]) for f in visible})>=2
-          assert len(retained_positions)>=2
-          assert all(f["mismatched_pixels"]==0 for f in report["frames"])
+              assert "source_go=1" in log
+              assert "UR_BALDOSA_NATIVE_RESULT observed=1" not in log
+              return log
+          control=t/"control-user"
+          shutil.copytree(user,control)
+          control_log=partial("control",control)
+          assert "UR_BALDOSA_SOURCE_GHOST selected=1" in control_log
+          redirected=t/"redirect-user"
+          shutil.copytree(user,redirected)
+          archive=redirected/"runs"/"mike"
+          external=t/"external-archive"
+          archive.rename(external)
+          files=lambda root:{p.relative_to(root).as_posix():sha(p.read_bytes()) for p in root.rglob("*") if p.is_file()}
+          external_before=files(external)
+          subprocess.run(["cmd.exe","/d","/c","mklink","/J",str(archive),str(external)],check=True)
+          assert archive.is_junction() and files(archive)==external_before
+          try:
+              redirect_log=partial("redirect",redirected)
+              assert "UR_BALDOSA_SOURCE_GHOST selected=0" in redirect_log
+              assert "UR_BALDOSA_SOURCE_GHOST selected=1" not in redirect_log
+              assert "UR_BALDOSA_SOURCE_GHOST drawn=1" not in redirect_log
+              assert files(external)==external_before
+          finally:
+              # Remove the junction itself, never recursively remove target.
+              archive.rmdir()
+          report["redirect_archive_unchanged"]=files(external)==external_before
+          save()
+          # One changed-input route, no simulated record and no second retry.
+          # The fixture's SDL virtual pad keeps its known source route; the
+          # ordinary script edge requests an extra stunt during the active race.
+          variant=t/"variant-user"
+          shutil.copytree(user,variant)
+          log=play("earn-variant",variant,"32","turbo on\nwait 2720\npress a 90\nwait 8190\nquit\n")
+          verify_five_destination_pad_post_result(log)
+          records_freeze(log,2)
+          now=snapshot(variant)
+          new=[k for k in set(now)-set(normalized) if k.startswith("runs/mike/") and k.endswith(".urrun")]
+          assert len(new)==1 and all(now.get(k)==v for k,v in immutable(normalized,"mike").items())
+          second=(variant/new[0]).read_bytes()
+          second_trace=(variant/(new[0]+".urghost")).read_bytes()
+          checksum(second,14695981039346656037)
+          checksum(second_trace,1469598103934665603)
+          race=lambda log:re.findall(r"UR_BALDOSA_NATIVE_RESULT observed=1 mode=race-1p race_host=(\d+) result_host=(\d+) finish_ticks60=(\d+) input_frames=(\d+) input_runs=(\d+) published=1",log)
+          first_race,second_race=race(seedlog),race(log)
+          assert len(first_race)==len(second_race)==1
+          report["variant"]={"first":first_race,"second":second_race,"trace_sha256":sha(second_trace),
+                             "first_trace_sha256":sha(trace),"record_sha256":sha(second),
+                             "distinct_finish":first_race[0][2]!=second_race[0][2]}
+          save()
+          print(json.dumps({"redirect":report["redirect"],"control":report["control"],"variant":report["variant"]}))
+          assert report["variant"]["distinct_finish"], "Extra ordinary input did not produce a distinct earned finish"
           report["passed"]=True
           save()
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: qa11-preserved-options-rgb-evidence
+          name: qa11-preserved-options-negative-evidence
           path: ${{ runner.temp }}/concurrent-rgb-evidence/
           if-no-files-found: warn
           retention-days: 14

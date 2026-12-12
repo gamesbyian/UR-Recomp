@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "question": "At the same post-echo and mute, pre-host-output DSP stage, where do Zoo original/native actual sample populations and waveforms first diverge?",
-  "expected": "Full bounded stereo PCM and actual frame counters, original DSP phase 27 and native locked post-sync, strict source and map controls, actual paired ACKs; no resampling, inferred alignment or course credit.",
+  "expected": "Full bounded stereo PCM and actual frame counters, original DSP phase 27 and native locked post-sync, strict source and map controls, actual paired ACKs; no resampling, inferred alignment or course credit. Explicit sdsp.cpp translation-unit rebuild and defined probe symbol checks before replay.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

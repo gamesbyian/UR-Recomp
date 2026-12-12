@@ -113,4 +113,5 @@ done
 python3 experiments/zoo_ppu_raw.py compare "$OUT/witness" > "$OUT/ppu-raw-review.json"
 python3 experiments/zoo_cgram_consumed.py compare "$OUT/witness" > "$OUT/cgram-consumed-review.json"
 python3 experiments/zoo_cgram_origin.py compare "$OUT/witness" > "$OUT/cgram-origin-review.json"
+python3 experiments/zoo_cgram_origin.py fetched "$OUT/witness" > "$OUT/fetched-nmi-review.json"
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

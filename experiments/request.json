@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "question": "Which actual consecutive Zoo terminal frame first diverges in CGRAM after the merged HDMA and RGB565 repairs, and does the difference persist through the ranked result?",
-  "expected": "Compare every byte of raw VRAM, CGRAM, OAM and retained WRAM/SRAM across all 14 source-relative frames 5150–5163 and existing named anchors; retain exact source route, binary and controller hashes, registers and available PPU write traces. Identify first unequal palette entries without forcing a match; no course or release credit.",
+  "expected": "Compare every byte of raw VRAM, CGRAM, OAM and retained WRAM/SRAM across all 14 source-relative frames 5150-5163 and existing named anchors; retain exact source route, binary and controller hashes, registers and available PPU write traces. Identify first unequal palette entries without forcing a match; no course or release credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

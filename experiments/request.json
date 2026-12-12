@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Which actual mapped SRAM stores and reads create the 53 transient physical byte differences at host 6345 in Zoo-to-Bowl transition? Do both guests perform the same physical writes and consume the same values, at different local beam phases, or does one omit a store?",
+  "expected": "Real original/native replay using exact USA source and 5444 ACKs; bounded actual LoROM SRAM access rows for offsets 0x700..0x840 (including all 53 differing offsets), old/new values, width, host/guest beam and explicitly contextual PC, raw SRAM frames 6344..6346, full result/progression controls. No inferred writer or course credit; source anchors and malformed/empty trace negative controls.",
+  "owner": "fidelity",
+  "attempt": 1
 }

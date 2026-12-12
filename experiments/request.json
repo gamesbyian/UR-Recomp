@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "question": "Which actually dispatched original CPU instructions produce the four omitted terminal palette words, and what native AOT block path precedes the missing interval?",
-  "expected": "Retain the exact 14 raw paired snapshots, original fetched opcode and CPU port provenance, actual native AOT block and port context, local beam clocks, and marker-bound missing interval. Do not equate block entry with fetched opcode or clocks. Check source anchors, negative controls, and existing raw reconstruction. No acceptance credit.",
+  "expected": "Retain exact 14 paired raw snapshots, actual original dispatch and CPU port provenance and native executed block/port context. Validate the offline vendored manifest and staged dispatch bytes, not the enclosing Git HEAD; retain failing command if any. Preserve existing negative controls and raw reconstruction. No acceptance credit.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

@@ -455,7 +455,10 @@ extern "C" int ur_baldosa_modern_profile_can_join_opponent(
 // the exact committed snapshot for later native result/save CAS.
 extern "C" int ur_baldosa_modern_profile_get_ghost_target(void) {
     if (!activated() || !g_launch_profile ||
-        g_verified_native_profile_id.empty()) return -1;
+        g_verified_native_profile_id.empty() ||
+        g_verified_native_profile_id != g_launch_profile->profile_id ||
+        ur_baldosa_modern_root_practice_active() ||
+        ur_baldosa_modern_root_replay_only_session()) return -1;
     return static_cast<int>(g_launch_profile->ghost_target);
 }
 extern "C" int ur_baldosa_modern_profile_set_ghost_target(int target) {
@@ -464,6 +467,7 @@ extern "C" int ur_baldosa_modern_profile_set_ghost_target(int target) {
         g_verified_native_profile_id.empty() || g_native_user_root.empty() ||
         g_verified_native_profile_id != g_launch_profile->profile_id ||
         ur_baldosa_modern_root_practice_active() ||
+        ur_baldosa_modern_root_replay_only_session() ||
         g_native_shutdown_selector_lock || g_native_shutdown_catalog_lock ||
         g_native_shutdown_profile_lock || g_owned_next_boot_profile_id ||
         !g_sram || g_sram_size != static_cast<int>(kStockSramBytes) ||

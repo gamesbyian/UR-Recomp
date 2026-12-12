@@ -2,7 +2,7 @@ name: QA11 scoped main integration concurrent RGB
 on:
   push:
     branches: [qa11/original-ghost-production-integration-20261212]
-    paths: [".github/workflows/qa11-concurrent-source-rgb.yml", "tools/baldosa_native_pause_lifecycle.cpp", "tools/baldosa_native_modern_root.cpp", "native/presentation/source_obj_ghost_*.hpp", "native/product/baldosa_native_options.hpp"]
+    paths: [".github/workflows/qa11-concurrent-source-rgb.yml", "tools/baldosa_native_pause_lifecycle.cpp", "tools/baldosa_native_modern_root.cpp", "native/presentation/source_obj_ghost_*.hpp", "native/product/baldosa_native_options.hpp", "tools/baldosa_modern_profile_activation.cpp", "tests/unit/test_baldosa_modern_options_spike.py"]
 permissions:
   contents: read
   actions: read

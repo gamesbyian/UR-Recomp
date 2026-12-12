@@ -10,17 +10,17 @@
     "guardrails": "No gate credit from script success; prefer real gameplay and runtime repair; no duplicate successful experiments."
   },
   "owner": "windows",
-  "revision": 158,
+  "revision": 159,
   "status": "running",
-  "updated_utc": "2026-12-12T00:00:00Z",
+  "updated_utc": "2026-12-12T00:27:44.581Z",
   "last_confirmed": {
-    "kind": "qa11_switcher_private_replay",
-    "result": "verified_partial_experimental",
-    "source_sha": "4c7f64a517ba0c833f5b792c3494cbb5873233e1",
-    "source_branch": "qa11/nominated-switcher-replay-20261211",
-    "run_id": 48890190387,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48890190387",
-    "observed": "Genuine course:04 race-1p capture at frame6500; entry1797 finish4129, 4703 frames/566 inputs; fresh private replay settled exact_record_bytes=1 publication=disabled; seven before/after receipts identical. Independent ZIP CRC, three log and dense-input hashes, source run and ghost hashes checked. Single-frame D7 at1604 and 3D at1649 retained. Experimental only."
+    "kind": "qa06_exact_audio_preflight_and_qa11_native_CI",
+    "result": "preflight_failed_no_gameplay; QA11_native_green_unit_error",
+    "source_sha": "726504f89c3db19820e38881c185373875c8b3f6",
+    "source_branch": "qa06/isolated-return-menu-audio-20261211",
+    "run_id": 48898915498,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/48898915498",
+    "observed": "Both audio drivers aborted before native execution at stale PE digest assertion; package source and ZIP pins updated earlier but PE still old. Corrected both pins to checkpointed exact PE; replacement 48905731669 in progress. QA11 original production head native and seam green, tooling unit failed extracted practice abort; real reset extracted and tested, negative source observer harness added. Prior genuine Switcher experiment remains retained."
   },
   "completed_run_ids": [
     48558277992,
@@ -101,7 +101,7 @@
   "next": {
     "work_id": "WINDOWS-QA11-PRODUCT-PROMOTION",
     "action": "Promote 1P settled invalidation guard with lifecycle and negative authority regression; keep 2P behavior unchanged.",
-    "first_move": "Inspect audio replacement 48905731669 exact head aa28efe2; fix #3433 extracted practice-abort harness to include real reset function and verify reset state, add settled invalidation negative tests.",
+    "first_move": "Inspect exact audio run 48905731669 head aa28efe2, qualify both Modern rates and Authentic nonregression; merge #3432 only if strict pass. Inspect #3433 6b1d40cd CI, then reuse successful experimental dense route and current product package where shim availability permits, with genuine stock setup/opposite-mode negative qualification.",
     "pass_condition": "Genuine Switcher capture and exact fresh private replay; true setup/opposite mode revokes stale authority; no 2P regressions; Modern-only audio no loss and Authentic nonregression."
   },
   "fallback": {
@@ -120,12 +120,12 @@
       "QA-03": "pending: J03 hosted 2P; J04/J05 second/third leg and 3+ entrants unverified. Guard 48784245803 retains confirmed seats after transient D7 but no second score. J06 open.",
       "QA-04": "blocked: J01/J10 actual physical Windows fresh user, two pads and dissimilar machine",
       "QA-05": "pending: five extended native J20 freezes 64 ticks/64 paints/1 page each with stable frame and WRAM, independently audited and merged #3417; tournament J06 still open.",
-      "QA-06": "pending: Modern-only #3432 head 84d2ab10 all four CI workflows green; exact paired audio rerun pushed 726504f8. DSP phase/physical open.",
+      "QA-06": "pending: #3432 scoped native green; 48898915498 failed preflight stale executable SHA in both drivers, corrected exact PE pin; 48905731669 running (no rebuild). DSP phase/physical open.",
       "QA-07": "pending: J09/J15 expert original-native event parity",
       "QA-08": "pending: nominee 971 countdown/512 race stock mismatches, 54 original frames and 2 BMP/WRAM rehashed. Fidelity agent investigating HDMA/window phase; no HD/physical credit.",
       "QA-09": "blocked: J01/J19 independently observed uncoached player and physical UI",
       "QA-10": "blocked: J10/J18 2h physical mixed session",
-      "QA-11": "pending: experimental 48890190387 genuine Switcher capture/4703-frame exact private replay with seven unchanged receipts. Product promotion and settled invalidation safety, wider courses, physical/presentation open.",
+      "QA-11": "pending: experimental genuine Switcher replay; #3433 native green at 6a41e2cf but extracted practice abort unit harness failed; test-only repairs and negative observer tests at 6b1d40cd awaiting CI and actual guest transition qualification. Wider courses and physical open.",
       "QA-12": "pending: #3427 non-draw cross-source compatibility; exact nominee wrong-run sidecar rejected; healthy/foreign views and removal verified 48793025839. Wider J20 remains."
     },
     "verified_subrequirements": [
@@ -356,15 +356,23 @@
     },
     "product_pr": {
       "pr": 3433,
-      "head_sha": "6a41e2cf0538f3350537652fda9f1b1b6096d25a",
+      "head_sha": "6b1d40cdf5d63cba14f3861c445e843015406e3c",
       "branch": "windows/qa11-settled-1p-handoff-20261211",
-      "status": "native_green_unit_harness_error",
-      "scope": "Same tested eight-frame 1P settle guard, no trace logging, explicit lifecycle reset, 2P unchanged.",
+      "status": "negative_unit_tests_added_practice_harness_repaired_pending_CI",
+      "scope": "Same tested eight-frame 1P settle guard, no trace logging, explicit lifecycle reset, 2P unchanged.; actual extracted reset and revocation block now exercised against isolated aliases, seven/eight samples, active/root interruption, immediate 2P revocation, practice abort reset.",
       "runs": [
         48899081813,
         48899081766,
         48899081869,
         48899081805
+      ],
+      "previous_head": "6a41e2cf0538f3350537652fda9f1b1b6096d25a",
+      "current_runs": [
+        48905854060,
+        48905854005,
+        48905853997,
+        48905853989,
+        48905853995
       ]
     }
   },

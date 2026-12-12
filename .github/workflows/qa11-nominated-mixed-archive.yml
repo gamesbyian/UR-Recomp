@@ -1,0 +1,161 @@
+name: QA11 nominated J14 mixed checksummed incompatible archives
+on:
+  push:
+    branches: [qa12/nominated-j20-misbound-pair-20261211]
+    paths: [".github/workflows/qa11-nominated-mixed-archive.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 223a25cbbb65ce9949fd406f3e660546591ec955
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: nominated-223a25cb-windows-romless-preserved
+          run-id: 48714443464
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidate
+      - name: Genuine earned run survives incompatible archive and copied-ghost adversaries
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, sys, zipfile, re
+          from pathlib import Path
+          sys.path.insert(0,str(Path.cwd()/"tools"))
+          from assemble_baldosa_windows_candidate import EXE, PREFIX
+          from verify_baldosa_romless_candidate_qa import audit
+          from baldosa_native_first_racer_probe import run_game, verify_creation, verify_boot_sram
+          from baldosa_native_second_racer_probe import require_p2_creation
+          from baldosa_windows_native_pause_route import USA_SHA256
+          from run_baldosa_keyboard_pad_join_acceptance import QUIET, POSITIVE_JOIN, PAD_RACE_RETURN, verify_five_destination_pad_post_result, verify_five_destination_pad_journey
+          from run_baldosa_packaged_j20 import snapshot, immutable, records, records_freeze, read_checkpoint
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          t=Path(os.environ["RUNNER_TEMP"])
+          source="223a25cbbb65ce9949fd406f3e660546591ec955"
+          zsha="8866e3bb04a923df25bb46c62522a8ffb2e4621d4624db305368c591068bb952"
+          package=t/"candidate"/"UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
+          audit(package,source,zsha)
+          rom=(Path.cwd()/"reference/roms/retail/Uniracers_USA.sfc").resolve()
+          assert sha(rom.read_bytes())==USA_SHA256
+          with zipfile.ZipFile(package) as z:
+              image=z.read(PREFIX+EXE)
+          assert sha(image)=="72245fe33870b2a88e435ac573d83d1c1376622135423f69458ae9cf947d012b"
+          root=t/"qa11-mixed-private"
+          out=t/"qa11-mixed-evidence"
+          root.mkdir()
+          out.mkdir()
+          exe=root/EXE
+          exe.write_bytes(image)
+          user=root/"One Persistent Player State"
+          user.mkdir()
+          report={"source":source,"test_sha":os.environ["GITHUB_SHA"],"zip_sha256":zsha,"exe_sha256":sha(image),
+              "actions":[],"physical":False,"visible_ghost_verified":False,"release_gate_credit":0}
+          def save():
+              (out/"report.json").write_text(json.dumps(report,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+          save()
+          os.environ["SNESRECOMP_UR_BACKGROUND_PAD_INPUT"]="1"
+          def play(name,mode,route=QUIET,timeout=180):
+              work=root/name
+              before=snapshot(user)
+              entry={"name":name,"before":before,"status":"started"}
+              report["actions"].append(entry)
+              save()
+              try:
+                  log=run_game(exe,rom,user,work,mode,route,"windows",timeout)
+                  entry["status"]="process_ok"
+                  return log
+              finally:
+                  entry["after"]=snapshot(user)
+                  p=work/"log.txt"
+                  if p.is_file():
+                      b=p.read_bytes()
+                      (out/(name+".log")).write_bytes(b)
+                      entry["log_sha256"]=sha(b)
+                  save()
+          verify_creation(play("create-mike","4"))
+          require_p2_creation(play("create-andrew","5"))
+          before=snapshot(user)
+          boot=read_checkpoint(user,"mike")
+          os.environ["UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS"]="1"
+          try:
+              log=play("earn","32",PAD_RACE_RETURN,360)
+          finally:
+              os.environ.pop("UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS",None)
+          verify_boot_sram(log,boot,profile="mike")
+          verify_five_destination_pad_post_result(log)
+          records_freeze(log,2)
+          earned=snapshot(user)
+          runs=[k for k in set(earned)-set(before) if k.startswith("runs/mike/") and k.endswith(".urrun")]
+          assert len(runs)==1 and set(earned)-set(before)=={runs[0],runs[0]+".urghost"}
+          assert all(earned.get(k)==v for k,v in immutable(before,"mike").items())
+          original=user/runs[0]
+          ghost=Path(str(original)+".urghost").read_bytes()
+          raw=original.read_bytes()
+          def encode(body):
+              h=14695981039346656037
+              for byte in body:
+                  h=((h^byte)*1099511628211)&0xffffffffffffffff
+              return body+f"checksum {h:016x}\n".encode("ascii")
+          body=raw[:raw.rindex(b"checksum ")]
+          assert encode(body)==raw
+          assert body.count(b"game uniracers-usa\n")==1 and body.startswith(b"URRUN 1\n")
+          foreign=encode(body.replace(b"game uniracers-usa\n",b"game foreign-test-title\n",1))
+          future=encode(body.replace(b"URRUN 1\n",b"URRUN 99\n",1))
+          adversaries={}
+          for name,data in (("zz-foreign-game.urrun",foreign),("zz-future-schema.urrun",future)):
+              invalid=original.with_name(name)
+              for p,b in ((invalid,data),(Path(str(invalid)+".urghost"),ghost)):
+                  with p.open("xb") as f:
+                      f.write(b)
+                  adversaries[p.relative_to(user).as_posix()]=sha(b)
+          assert snapshot(user)=={**earned,**adversaries}
+          report["earned_run"]={runs[0]:sha(raw),runs[0]+".urghost":sha(ghost)}
+          report["adversaries"]=adversaries
+          report["adversary_scope"]="Two independently checksummed records: foreign game and unsupported schema. Each has an unmodified copied healthy ghost; neither may confer record authority."
+          save()
+          boot=read_checkpoint(user,"mike")
+          before=snapshot(user)
+          log=play("mixed-records","29",POSITIVE_JOIN)
+          verify_boot_sram(log,boot,profile="mike")
+          verify_five_destination_pad_journey(log)
+          records(log,1,2)
+          records_freeze(log,1)
+          assert immutable(before,"mike")==immutable(snapshot(user),"mike")
+          assert before["host-state-v1.txt"]==snapshot(user)["host-state-v1.txt"]
+          boot=read_checkpoint(user,"mike")
+          before=snapshot(user)
+          log=play("healthy-replay-with-adversaries","38","turbo on\nwait 10000\nquit\n",360)
+          verify_boot_sram(log,boot,profile="mike")
+          records(log,1,2)
+          markers=("UR_BALDOSA_PRIVATE_REPLAY armed=1 course=1","UR_BALDOSA_PRIVATE_REPLAY admitted=1",
+              "UR_BALDOSA_PRIVATE_REPLAY settled=1 exact_record_bytes=1","practice_sram_restored=1",
+              "UR_BALDOSA_PRIVATE_REPLAY career_baseline_preserved=1")
+          assert all(log.count(m)==1 for m in markers)
+          assert [log.index(m) for m in markers[:3]]==sorted(log.index(m) for m in markers[:3])
+          settled=re.findall(r"(?m)^UR_BALDOSA_PRIVATE_REPLAY settled=1 exact_record_bytes=1 frames=(\d+) publication=disabled\r?$",log)
+          assert len(settled)==1 and int(settled[0])>0
+          assert "UR_BALDOSA_NATIVE_GHOST saved=1" not in log and "UR_BALDOSA_PRIVATE_REPLAY cancelled=" not in log
+          assert snapshot(user)==before
+          report["private_replay_frames"]=int(settled[0])
+          report["healthy_and_invalid_archive_bytes_preserved"]=True
+          report["passed"]=True
+          save()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nominated-j14-mixed-archive-evidence
+          path: ${{ runner.temp }}/qa11-mixed-evidence/
+          if-no-files-found: error
+          retention-days: 14

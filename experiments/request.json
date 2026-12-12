@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Why does the original accept NMI after the terminal setup DMA at V229 while native enters at V225 with initialized AD/C8/C9?",
+  "expected": "Retain exact palette and operand witnesses. Trace original actual interrupt acceptance and state changes at fetched dispatches; trace native frame gate, actual NMITIMEN writes and block-observed counter changes. Identify producer and enable transition across edge. No extra guest reads or course credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

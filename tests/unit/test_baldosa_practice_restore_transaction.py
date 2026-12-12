@@ -179,5 +179,90 @@ class PracticeRestoreTransactionTests(unittest.TestCase):
             subprocess.run([str(binary)], check=True, capture_output=True, text=True)
 
 
+    def test_settled_single_player_handoff_and_immediate_two_player_revocation(self):
+        compiler = shutil.which("g++") or shutil.which("clang++")
+        if not compiler:
+            self.skipTest("No C++17 compiler")
+        source = SOURCE.read_text(encoding="utf-8")
+        reset = production_restore_function(source, "void reset_handoff_invalid_menu() {")
+        start = source.index("    if (g_visible || g_handed_off_players != 1u)")
+        end = source.index('    const char* reopen_test =', start)
+        constant = next(line for line in source.splitlines()
+                        if line.startswith("constexpr unsigned kSinglePlayerInvalidMenuSettleFrames"))
+        harness = r'''
+#include <cassert>
+#include <cstdint>
+std::uint8_t g_ram[0x20000]{};
+bool g_visible = false;
+unsigned g_handed_off_players = 1u;
+bool g_handed_off_saw_race = false;
+unsigned g_handed_off_invalid_menu = 0x100u;
+unsigned g_handed_off_invalid_streak = 0u;
+struct Join { unsigned cancels = 0; void cancel() { ++cancels; } } g_two_seat_join;
+'''
+        main = r'''
+void sample(unsigned menu, unsigned race, unsigned frames) {
+    g_ram[0x009f] = menu;
+    g_ram[0x0313] = race;
+    for (unsigned i = 0; i < frames; ++i) observe();
+}
+void seat(unsigned players) {
+    g_handed_off_players = players;
+    g_handed_off_saw_race = false;
+    reset_handoff_invalid_menu();
+}
+int main() {
+    // Real Switcher aliases are isolated observations, not new ownership.
+    sample(0xd7, 0, 1);
+    sample(0x99, 0, 1);
+    sample(0x3d, 0, 1);
+    sample(0x99, 1, 1);
+    assert(g_handed_off_players == 1 && g_handed_off_saw_race);
+    assert(g_two_seat_join.cancels == 0);
+    // A genuinely settled post-race setup must revoke authority.
+    sample(0x3c, 0, 7);
+    assert(g_handed_off_players == 1);
+    sample(0x3c, 0, 1);
+    assert(g_handed_off_players == 0 && g_two_seat_join.cancels == 1);
+    assert(!g_handed_off_saw_race && g_handed_off_invalid_streak == 0);
+    // Changing aliases, active frames and visible root interrupt the streak.
+    seat(1);
+    sample(0xd7, 0, 7);
+    sample(0x3d, 0, 7);
+    sample(0x3d, 1, 1);
+    sample(0x3d, 0, 7);
+    assert(g_handed_off_players == 1 && g_two_seat_join.cancels == 1);
+    g_visible = true;
+    observe();
+    g_visible = false;
+    sample(0x3d, 0, 7);
+    assert(g_handed_off_players == 1);
+    sample(0x3d, 0, 1);
+    assert(g_handed_off_players == 0 && g_two_seat_join.cancels == 2);
+    seat(1);
+    sample(0xd7, 0, 8);
+    assert(g_handed_off_players == 0 && g_two_seat_join.cancels == 3);
+    // The existing two-seat revocation must remain immediate.
+    seat(2);
+    sample(0x3c, 0, 1);
+    assert(g_handed_off_players == 0 && g_two_seat_join.cancels == 4);
+    seat(2);
+    sample(0xd7, 0, 1);
+    assert(g_handed_off_players == 0 && g_two_seat_join.cancels == 5);
+}
+'''
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            cpp = root / "handoff.cpp"
+            binary = root / "handoff"
+            cpp.write_text(harness + constant + "\n" + reset +
+                           "\nvoid observe() {\n" + source[start:end] + "}\n" + main,
+                           encoding="utf-8")
+            subprocess.run([compiler, "-std=c++17", "-Wall", "-Wextra",
+                            "-Werror", "-pedantic", str(cpp), "-o", str(binary)],
+                           check=True, capture_output=True, text=True)
+            subprocess.run([str(binary)], check=True, capture_output=True, text=True)
+
+
 if __name__ == "__main__":
     unittest.main()

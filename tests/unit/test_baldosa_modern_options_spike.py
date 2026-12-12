@@ -92,9 +92,18 @@ class BaldosaModernOptionsSpikeTests(unittest.TestCase):
         model = (ROOT / "native/product/baldosa_native_options.hpp").read_text()
         # Truthfulness: controls the pinned host does not honour are absent.
         for absent in ("vibration", "pause_on_focus", "widescreen",
-                       "render_scale", "output_resolution", "presentation_fps",
-                       "ghost"):
+                       "render_scale", "output_resolution", "presentation_fps"):
             self.assertNotIn("BaldosaOptionsRow::" + absent.title(), model)
+        # Ghost now has a real profile-local bridge; retain the truthfulness
+        # requirement for anonymous/unsupported hosts and require actual CAS.
+        self.assertIn("BaldosaOptionsRow::Ghost", model)
+        self.assertIn("model.host.get_ghost && model.host.set_ghost", model)
+        self.assertIn("if (model.ghost >= 0)", model)
+        self.assertIn("model.host.set_ghost(model.host.ctx, next)", model)
+        self.assertIn("ur_baldosa_modern_profile_get_ghost_target()", root)
+        self.assertIn("ur_baldosa_modern_profile_set_ghost_target(target)", root)
+        profile = (ROOT / "tools/baldosa_modern_profile_activation.cpp").read_text()
+        self.assertIn("set_baldosa_native_profile_ghost_target(", profile)
         self.assertIn("options-v1.txt", model)
         # The active-racer selector file is never touched by a settings write.
         self.assertNotIn("host-state-v1.txt",

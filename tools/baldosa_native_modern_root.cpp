@@ -3513,7 +3513,14 @@ static void drive_root_smoke(unsigned frame) {
             }
             if (race_stage == 3) {
                 const unsigned elapsed = frame - race_step_frame;
-                const bool right = elapsed < 3420u;
+                // Test-only alternate earned finish through the same seated SDL
+                // device, never a direct write to guest input or result state.
+                const char* variant = std::getenv("UR_BALDOSA_QA_GHOST_SLOW_START");
+                const bool slow = variant && std::strcmp(variant, "1") == 0;
+                const bool right = elapsed < 3420u && (!slow || elapsed >= 180u);
+                if (slow && (elapsed == 0u || elapsed == 180u))
+                    std::fprintf(stderr, "UR_QA11_GHOST_INPUT slow_start elapsed=%u right=%u\n",
+                                 elapsed, right ? 1u : 0u);
                 const bool a = elapsed >= 600u && elapsed < 630u;
                 const bool up = elapsed >= 1230u && elapsed < 1290u;
                 const bool b = elapsed >= 2190u && elapsed < 2220u;

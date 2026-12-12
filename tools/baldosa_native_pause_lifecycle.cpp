@@ -198,6 +198,9 @@ void source_ghost_observe(const std::optional<ur::product::BaldosaGhostFrameCurs
         }
         std::fprintf(stderr, "UR_BALDOSA_SOURCE_GHOST selected=%u course=%d samples=%zu kind=%s\n",
             view.trace ? 1u : 0u, c->course_index, view.trace ? view.trace->samples.size() : 0u, choice);
+        if (view.trace)
+            std::fprintf(stderr, "UR_BALDOSA_SOURCE_GHOST binding=%s kind=%s\n",
+                view.trace->run_artifact_checksum.c_str(), choice);
     }
     view.cursor = c;
 }

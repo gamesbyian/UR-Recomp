@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 
-SIZES = {"vram": 65536, "cgram": 512, "oam": 544}
+SIZES = {"vram": 65536, "cgram": 512, "oam": 544, "wram": 131072, "sram": 8192}
 
 def compare_bytes(a, b, size):
     if len(a) != size or len(b) != size:
@@ -14,6 +14,12 @@ def compare_bytes(a, b, size):
     return {"bytes": size, "original_sha256": hashlib.sha256(a).hexdigest(),
             "native_sha256": hashlib.sha256(b).hexdigest(), "different": len(offsets),
             "first_differences": [[i, a[i], b[i]] for i in offsets[:32]]}
+
+def palette_words(a, b):
+    if len(a) != 512 or len(b) != 512:
+        raise ValueError("incorrect CGRAM size")
+    return [[i // 2, int.from_bytes(a[i:i+2], "little"), int.from_bytes(b[i:i+2], "little")]
+            for i in range(0, 512, 2) if a[i:i+2] != b[i:i+2]]
 
 def compare(root):
     ref, native = root / "ref", root / "native"
@@ -30,6 +36,10 @@ def compare(root):
         for k, size in SIZES.items():
             row[k] = compare_bytes((ref / f"{tag}.{k}.bin").read_bytes(),
                                    (native / f"{tag}.{k}.bin").read_bytes(), size)
+        row["palette_words"] = palette_words((ref / f"{tag}.cgram.bin").read_bytes(),
+                                              (native / f"{tag}.cgram.bin").read_bytes())
+        row["ppu_write_trace_present"] = {side.name: (side / f"{tag}.ppuw.tsv").is_file()
+                                          for side in (ref, native)}
         result[tag] = row
     first = next((tag for tag in sorted(dense) if result[tag]["cgram"]["different"]), None)
     return {"first_unequal_in_dense_window": first, "anchors": result, "scope": "raw PPU state only; rendered pixels and full-course equivalence unproven",
@@ -47,7 +57,18 @@ def selftest():
             pass
         else:
             raise AssertionError("accepted truncated image")
-    print("PPU raw compare: six positive and three negative fixtures passed")
+    a = bytes(512)
+    b = bytearray(a)
+    b[510:512] = b"\x34\x12"
+    assert palette_words(a, b) == [[255, 0, 0x1234]]
+    assert palette_words(a, a) == []
+    try:
+        palette_words(a, b[:-1])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted truncated CGRAM")
+    print("Raw compare: 12 positive and six negative fixtures passed")
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["selftest"]:

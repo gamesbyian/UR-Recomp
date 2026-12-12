@@ -78,9 +78,13 @@ def patch(dsp,retro):
 def main(root,pristine):
     paths=[root/DSP,root/RETRO]
     old=[p.read_text() for p in paths]
-    for p,rel in zip(paths,(DSP,RETRO)):
-        if p.read_bytes()!=(pristine/rel).read_bytes():
-            raise ValueError("source drift before instrumentation: "+rel)
+    expected_dsp=(pristine/DSP).read_text()
+    expected_retro=(pristine/RETRO).read_text()
+    expected_retro=once(expected_retro,'#include "crosshairs.h"\n','#include "crosshairs.h"\n#include "snesref_debug.h"\n')
+    expected_retro=once(expected_retro,'bool retro_load_game(const struct retro_game_info *game)\n{\n','bool retro_load_game(const struct retro_game_info *game)\n{\n    snesref_reset_journal();\n')
+    expected_retro=once(expected_retro,RUN,RUN+'    snesref_on_retro_run();\n')
+    if old != [expected_dsp,expected_retro]:
+        raise ValueError("source drift beyond pinned debug-export patch")
     new=patch(*old)
     for bad in (new,(old[0].replace(HOOK,''),old[1]),(old[0],old[1].replace(END,'')),(new[0],old[1])):
         try:patch(*bad)

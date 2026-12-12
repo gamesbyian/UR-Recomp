@@ -95,6 +95,7 @@ jobs:
           python tools/baldosa_persistent_execution_patch.py --game baldosa
           python tools/baldosa_joy_word_timing_patch.py baldosa/snesrecomp/runner/src/cpu_state.c
           python tools/baldosa_legacy_rgb565_patch.py baldosa/snesrecomp/runner/src/snes/ppu_legacy.c
+          python tools/baldosa_dsp_signed_mix_patch.py --game baldosa --reference third_party/src/snes9x-libretro --apply
           python tools/baldosa_guest_adapter_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
           python tools/baldosa_product_execution_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
           python tools/baldosa_product_pause_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"

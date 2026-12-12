@@ -7,6 +7,7 @@ ROM="$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc"
 python3 tools/verify_rom.py "$ROM" > "$OUT/rom-identity.txt"
 python3 experiments/zoo_ppu_raw.py selftest > "$OUT/ppu-raw-unit.log"
 python3 experiments/zoo_cgram_consumed.py selftest >> "$OUT/ppu-raw-unit.log"
+python3 experiments/zoo_cgram_origin.py selftest >> "$OUT/ppu-raw-unit.log"
 python3 tests/unit/test_baldosa_decode_symbol_cycle_patch.py > "$OUT/unit.log" 2>&1
 python3 -m unittest discover -s tests/unit -p test_probe_original_event_complete.py >> "$OUT/unit.log" 2>&1
 python3 -m unittest discover -s tests/unit -p test_qa01_rf095_event_pcm.py >> "$OUT/unit.log" 2>&1
@@ -32,10 +33,13 @@ python3 tools/baldosa_beam_execution_state_patch.py --game "$TMP/baldosa"
 python3 tools/baldosa_apu_rollback_clock_patch.py "$TMP/baldosa/snesrecomp/runner/src/common_rtl.c"
 python3 tools/baldosa_persistent_execution_patch.py --game "$TMP/baldosa"
 python3 tools/baldosa_joy_word_timing_patch.py "$TMP/baldosa/snesrecomp/runner/src/cpu_state.c"
+test "$(git -C .tools/src/snes9x-libretro rev-parse HEAD)" = 1bcc369e89f08243e0a462882fb1f3e42e51de3a
+python3 experiments/zoo_cgram_origin.py original .tools/src/snes9x-libretro
 make -C .tools/src/snes9x-libretro/libretro -j2
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
 python3 tools/baldosa_legacy_rgb565_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"
 python3 experiments/zoo_cgram_consumed.py patch "$TMP/baldosa/snesrecomp/runner/src/snes/ppu.c"
+python3 experiments/zoo_cgram_origin.py native "$TMP/baldosa"
 cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
 ) > "$OUT/build.log" 2>&1
 CORE="$GITHUB_WORKSPACE/.tools/src/snes9x-libretro/libretro/snes9x_libretro.so"
@@ -89,4 +93,5 @@ for side in ref native; do
 done
 python3 experiments/zoo_ppu_raw.py compare "$OUT/witness" > "$OUT/ppu-raw-review.json"
 python3 experiments/zoo_cgram_consumed.py compare "$OUT/witness" > "$OUT/cgram-consumed-review.json"
+python3 experiments/zoo_cgram_origin.py compare "$OUT/witness" > "$OUT/cgram-origin-review.json"
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

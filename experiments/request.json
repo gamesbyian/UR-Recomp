@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Which actually dispatched original CPU instructions produce the four omitted terminal palette words, and what native AOT block path precedes the missing interval?",
-  "expected": "Retain exact 14 paired raw snapshots, actual original dispatch and CPU port provenance and native executed block/port context. Validate the offline vendored manifest and staged dispatch bytes, not the enclosing Git HEAD; retain failing command if any. Preserve existing negative controls and raw reconstruction. No acceptance credit.",
+  "question": "Which NMI branch operand causes original 80FA4A to take 80FA50 at host interval 5158 while native jumps directly to 80FAB3?",
+  "expected": "Reproduce prior raw palette intervals and bind original actual dispatch and direct-page prestate to native actual paced read returns at F616, FA4A and FA50. Distinguish different counter prestate from incorrect decrement or branch semantics, with no additional guest reads. Preserve negative controls; no acceptance credit.",
   "owner": "fidelity",
-  "attempt": 3
+  "attempt": 4
 }

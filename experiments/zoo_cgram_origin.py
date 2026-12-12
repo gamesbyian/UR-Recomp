@@ -128,7 +128,24 @@ def compare(root):
     bound_ports(o, rp)
     target = [p for p in rp if p[0] == "6175"]
     assert len(target) == 12 and all(int(p[3]) == 0 for p in target), target
-    assert not [p for p in np if int(p[0]) == 6174], "check exact native dump interval, not host equivalence"
+    # Recover native events by actual host dump markers rather than matching
+    # the original frame tag to a native internal counter.
+    prior = None
+    pending = []
+    intervals = {}
+    for line in (root / "native.log").read_text().splitlines():
+        if line.startswith("UR_ZOO_NPORT "):
+            pending.append(line.split()[1:])
+        marker = re.fullmatch(r"script f=(\d+) dump qa01-frame-(\d+) ok", line)
+        if marker:
+            host, rel = map(int, marker.groups())
+            assert host == 1017 + rel
+            if prior is not None:
+                assert rel == prior + 1
+                intervals[rel] = pending
+            prior, pending = rel, []
+    assert sorted(intervals) == list(range(5151,5164))
+    assert not intervals[5158], "native missing group changed; inspect raw source"
     # The raw port comparator verifies snapshot reconstruction independently.
     # Native block membership is a source-local clue only, not proof of opcode execution.
     writer_pcs = sorted({p[2] for p in target})

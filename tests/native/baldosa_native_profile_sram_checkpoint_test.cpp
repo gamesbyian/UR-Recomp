@@ -2,6 +2,7 @@
 // guest SRAM *after* a native RtlWriteSram checkpoint. No synthetic file
 // formats or fake CAS; only the native host/guest execution is replaced here.
 #include "baldosa_native_manual_sram_recovery.hpp"
+#include "baldosa_native_profile_ghost_preference.hpp"
 
 #include <array>
 #include <cassert>
@@ -170,6 +171,78 @@ int main() {
         bad.expected_global.active_profile_id = "another-rider";
         assert(checkpoint_baldosa_native_profile_sram(bad) ==
                BaldosaSramCheckpointStatus::InvalidContext);
+        assert(f.read() == f.profile);
+    }
+    // A live career may have unsaved guest progress. Changing the Ghost
+    // preference does not publish it, change its generation or touch raw.
+    {
+        Fixture f(root / "ghost-preference");
+        f.live[22] = 0x73;
+        const auto before = f.read();
+        const auto selected = set_baldosa_native_profile_ghost_target(
+            f.request(), CompletedRunGhostTarget::Previous);
+        assert(selected);
+        auto expected = before;
+        expected.ghost_target = CompletedRunGhostTarget::Previous;
+        assert(*selected == expected && f.read() == expected);
+        assert(baldosa_sram_file_matches_exact(
+            f.native_path, f.initial.data(), f.initial.size()));
+        // A stale process cannot overwrite the newly chosen target.
+        assert(!set_baldosa_native_profile_ghost_target(
+            f.request(), CompletedRunGhostTarget::PersonalBest));
+        assert(f.read() == expected);
+        f.profile = *selected;
+        assert(set_baldosa_native_profile_ghost_target(
+            f.request(), CompletedRunGhostTarget::Previous) == selected);
+        assert(!set_baldosa_native_profile_ghost_target(
+            f.request(), static_cast<CompletedRunGhostTarget>(255)));
+        // Once the legitimate guest save completes, the ordinary typed
+        // checkpoint preserves the new preference rather than losing it.
+        write_raw(f.native_path, f.live);
+        assert(checkpoint_baldosa_native_profile_sram(f.request()) ==
+               BaldosaSramCheckpointStatus::Committed);
+        assert(f.read().ghost_target == CompletedRunGhostTarget::Previous);
+        assert(f.read().stock_sram == f.live);
+    }
+    {
+        Fixture f(root / "ghost-pending-intent");
+        f.live[22] = 0x73;
+        const auto pending = baldosa_sram_intent_path(f.native_path.parent_path());
+        {
+            TournamentLaunchPathLock selector(f.root / "host-state-v1.txt", true);
+            TournamentLaunchPathLock roster(f.root / "profiles-v1.txt", true);
+            TournamentLaunchPathLock profile(f.profile_path, true);
+            assert(selector.acquired() && roster.acquired() && profile.acquired());
+            assert(prepare_baldosa_sram_intent_under_lock(f.request()) ==
+                   BaldosaSramIntentStatus::Prepared);
+        }
+        const auto intent = read_baldosa_sram_intent(pending, f.profile.profile_id);
+        assert(intent);
+        assert(!set_baldosa_native_profile_ghost_target(
+            f.request(), CompletedRunGhostTarget::PersonalBest));
+        assert(f.read() == f.profile);
+        const auto retained = read_baldosa_sram_intent(pending, f.profile.profile_id);
+        assert(retained && retained->exact_bytes == intent->exact_bytes);
+    }
+    {
+        Fixture f(root / "ghost-raw-conflict");
+        f.live[22] = 0x73;
+        write_raw(f.native_path, f.live);
+        assert(!set_baldosa_native_profile_ghost_target(
+            f.request(), CompletedRunGhostTarget::PersonalBest));
+        assert(f.read() == f.profile);
+        assert(baldosa_sram_file_matches_exact(
+            f.native_path, f.live.data(), f.live.size()));
+    }
+    {
+        Fixture f(root / "ghost-selector-conflict");
+        auto newer = f.global;
+        newer.active_profile_id.reset();
+        assert(save_host_product_state_file(
+            (f.root / "host-state-v1.txt").u8string(), newer) ==
+            HostProductSaveStatus::Saved);
+        assert(!set_baldosa_native_profile_ghost_target(
+            f.request(), CompletedRunGhostTarget::PersonalBest));
         assert(f.read() == f.profile);
     }
     // The native crash journal must survive a non-ANSI profile directory on

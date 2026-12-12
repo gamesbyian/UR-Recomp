@@ -3,6 +3,9 @@ on:
   push:
     branches: [qa12/nominated-j20-misbound-pair-20261211]
     paths: [".github/workflows/qa11-nominated-original-replay.yml"]
+concurrency:
+  group: qa11-nominated-original-replay-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
   actions: read
@@ -29,7 +32,7 @@ jobs:
           path: ${{ runner.temp }}/candidate
       - uses: actions/download-artifact@v4
         with:
-          name: nominated-original-replay-evidence
+          name: nominated-j14-mixed-archive-evidence
           run-id: 48937121819
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/prior-j14
@@ -139,7 +142,7 @@ jobs:
                   "UR_MODERN_VISUAL_SDL_CAPTURE_GUEST_FRAME":str(frame),
                   "UR_MODERN_VISUAL_SDL_CAPTURE_FILE":str(pam)})
               try:
-                  log=play(name,"38","wait 10000\\nquit\\n",360)
+                  log=play(name,"38","wait 10000\nquit\n",360)
               finally:
                   for key in ("SNESRECOMP_SCREENSHOT","SNESRECOMP_SCREENSHOT_FRAME",
                               "UR_MODERN_VISUAL_SDL_CAPTURE_GUEST_FRAME","UR_MODERN_VISUAL_SDL_CAPTURE_FILE"):
@@ -181,7 +184,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nominated-j14-mixed-archive-evidence
+          name: nominated-original-replay-evidence
           path: ${{ runner.temp }}/qa11-original-evidence/
           if-no-files-found: error
           retention-days: 14

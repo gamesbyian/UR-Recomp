@@ -51,6 +51,8 @@ class BaldosaModernProfileActivationStage(unittest.TestCase):
             original_shutdown = ("static void shutdown(void) {\n"
                                  + probe.FRAMEWORK_SAVE + "\n}\n")
             framework.write_text(original_shutdown)
+            common = framework.parent.parent / "common_rtl.c"
+            common.write_text(probe.SOURCE_OBJ_ANCHOR + "\n}\n")
             with self.assertRaises(ValueError):
                 probe.plan(game, root)
             self.assertEqual(source.read_text(), body)
@@ -79,7 +81,17 @@ class BaldosaModernProfileActivationStage(unittest.TestCase):
                          "local_multiplayer_match_binding.cpp"):
                 (product / name).write_text("/* synthetic product */\n")
             pending = probe.plan(game, root)
-            self.assertEqual(len(pending), 3)
+            self.assertEqual(len(pending), 4)
+            staged_source = pending[3][2]
+            self.assertIn("ur_baldosa_source_obj_read", staged_source)
+            self.assertIn("g_snes->cart->romSize != 2097152", staged_source)
+            self.assertIn("bank >= 0x40", staged_source)
+            self.assertIn("count > 0x10000u - (unsigned)addr", staged_source)
+            self.assertIn("memcpy(dst, g_rom + off, count)", staged_source)
+            self.assertNotIn("RomPtr(", staged_source)
+            self.assertEqual(probe.patch_source_obj_read(staged_source), staged_source)
+            with self.assertRaisesRegex(ValueError, "read boundary"):
+                probe.patch_source_obj_read("changed upstream")
             self.assertNotIn("baldosa_native_modern_root.cpp", pending[1][2])
             self.assertIn("host_profile_store.cpp", pending[1][2])
             self.assertIn("host_profile_catalog.cpp", pending[1][2])

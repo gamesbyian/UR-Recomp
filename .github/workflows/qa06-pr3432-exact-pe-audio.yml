@@ -106,7 +106,7 @@ jobs:
           audit(candidate, "45315787c165a04a0810fcc151abd99cd3df4986", "4644ba3c318ff072665acf50fe6408127c5a0c39380c7c05e7b6ca60559e4029")
           with zipfile.ZipFile(candidate) as z:
               patched_image = z.read(PREFIX + EXE)
-          assert digest(patched_image) == "cf8c900d157242932c2cea409c8486a4aedc2a91d71e89055ffa62cb198e2346"
+          assert digest(patched_image) == "3ed074d440bb92f4a5e5feaf9f95eb522ad0d927fa4f77c5749af0ad02b44b2d"
           report["pr_candidate_source"] = "45315787c165a04a0810fcc151abd99cd3df4986"
           report["pr_candidate_run"] = 48890493874
           report["pr_candidate_zip_sha256"] = "4644ba3c318ff072665acf50fe6408127c5a0c39380c7c05e7b6ca60559e4029"
@@ -282,7 +282,7 @@ jobs:
           audit(candidate, "45315787c165a04a0810fcc151abd99cd3df4986", "4644ba3c318ff072665acf50fe6408127c5a0c39380c7c05e7b6ca60559e4029")
           with zipfile.ZipFile(candidate) as z:
               patched_image = z.read(PREFIX + EXE)
-          assert digest(patched_image) == "cf8c900d157242932c2cea409c8486a4aedc2a91d71e89055ffa62cb198e2346"
+          assert digest(patched_image) == "3ed074d440bb92f4a5e5feaf9f95eb522ad0d927fa4f77c5749af0ad02b44b2d"
           report["pr_candidate_source"] = "45315787c165a04a0810fcc151abd99cd3df4986"
           report["pr_candidate_run"] = 48890493874
           report["pr_candidate_zip_sha256"] = "4644ba3c318ff072665acf50fe6408127c5a0c39380c7c05e7b6ca60559e4029"

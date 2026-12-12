@@ -1,4 +1,4 @@
-name: QA11 nominated original replay sprite provenance
+name: QA11 original replay DMA phase discriminator
 on:
   push:
     branches: [qa12/nominated-j20-misbound-pair-20261211]
@@ -149,8 +149,9 @@ jobs:
                   "UR_MODERN_VISUAL_SDL_CAPTURE_GUEST_FRAME":str(frame),
                   "UR_MODERN_VISUAL_SDL_CAPTURE_FILE":str(pam)})
               try:
-                  route=(f"wait {frame-1}\ndump source-{frame-1}\nwait 1\ndump source-{frame}\n"
-                         f"wait 1\ndump source-{frame+1}\nwait {4000-frame-1}\nquit\n")
+                  route=(f"wait {frame-3}\ndump source-{frame-3}\n"
+                         + "".join(f"wait 1\ndump source-{f}\n" for f in range(frame-2,frame+4))
+                         + f"wait {4000-frame-3}\nquit\n")
                   log=play(name,"38",route,360)
               finally:
                   for key in ("SNESRECOMP_DUMP_DIR","SNESRECOMP_SCREENSHOT","SNESRECOMP_SCREENSHOT_FRAME",
@@ -187,7 +188,7 @@ jobs:
               cap["staging"]=[]
               report["captures"].append(cap)
               save()
-              for f in (frame-1,frame,frame+1):
+              for f in range(frame-3,frame+4):
                   tag=f"source-{f}"
                   assert log.count(f"script f={f} dump {tag} ok")==1, "Missing actual dump acknowledgment"
                   retained={}
@@ -201,8 +202,9 @@ jobs:
                       retained[suffix]=sha(b)
                   cap["staging"].append({"frame":f,"raw_sha256":retained})
                   save()
-              rows=runtime_staging_checks(rom.read_bytes(),dumps)
-              assert len(rows)==3
+              rom_bytes=rom.read_bytes()
+              rows=runtime_staging_checks(rom_bytes,dumps)
+              assert len(rows)==7
               for row in rows:
                   f=int(row["checkpoint"].split("-")[-1])
                   entry=next(x for x in cap["staging"] if x["frame"]==f)
@@ -218,6 +220,33 @@ jobs:
                                 "composition_state":row["composition_state"]})
                   (out/(row["checkpoint"]+"-analysis.json")).write_text(json.dumps(row,indent=2,sort_keys=True)+"\n",encoding="utf-8")
                   save()
+              # Distinguish descriptor generation from the actual DMA consumer.
+              # Compare exact source bytes at the programmed destination in every
+              # retained frame, not a neighboring frame's newly generated tuple.
+              cap["dma_phase_matrix"]=[]
+              vram_by_frame={f:(dumps/f"source-{f}.vram.bin").read_bytes() for f in range(frame-3,frame+4)}
+              for row in rows:
+                  f=int(row["checkpoint"].split("-")[-1])
+                  by_slot={x["slot"]:x for x in row["entries"]}
+                  cells=[]
+                  for x in row["composition_replay"]["comparisons"]:
+                      if x["player"]!="p1":
+                          continue
+                      assert x["source_exact"] and len(x["matching_slots"])==1
+                      e=by_slot[x["matching_slots"][0]]
+                      addr=int(e["vram_byte_offset"],16)
+                      off=e["source_rom_offset"]
+                      expected=rom_bytes[off:off+32]
+                      assert len(expected)==32
+                      direct=[g for g,v in vram_by_frame.items() if v[addr:addr+32]==expected]
+                      alternate=[g for g,v in vram_by_frame.items() if v[(addr^0x1000):(addr^0x1000)+32]==expected]
+                      assert (f in direct)==e["source_equals_vram"]
+                      cells.append({"row":x["row"],"column":x["column"],"source":x["expected_source"],
+                                    "byte_address":addr,"same_destination_matches":direct,
+                                    "other_page_matches":alternate})
+                  cap["dma_phase_matrix"].append({"descriptor_frame":f,"mode":row["mode_0300"],
+                      "consumer":row["consumer"],"cells":cells})
+              save()
           assert all("source_pixels_sha256" in c for c in report["captures"]), "Pinned stock screenshot path did not deliver both frames"
           assert len({c["source_pixels_sha256"] for c in report["captures"]})==2
           exact_frames=[x for c in report["captures"] for x in c["staging"]
@@ -232,7 +261,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nominated-original-replay-sprite-provenance
+          name: nominated-original-replay-dma-phase
           path: ${{ runner.temp }}/qa11-original-evidence/
           if-no-files-found: error
           retention-days: 14

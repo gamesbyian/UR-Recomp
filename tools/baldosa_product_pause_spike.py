@@ -283,13 +283,40 @@ def patch_initial_audio_prefill(source: str) -> str:
             1))
 
 
+# Preserve the original guest clock phase through short Authentic audio stalls.
+# This is deliberately the exact bounded-debt policy qualified in run 48926054284.
+AUTHENTIC_DEBT_ANCHOR = "      bool keep_debt = game->keep_pacing_debt && game->keep_pacing_debt();"
+AUTHENTIC_DEBT_BLOCK = """
+      /* Keep the original guest clock phase across short host stalls.
+       * Drop stale debt after three nominal periods, as before on long stalls.
+       * No new guest work, rate change, fabricated PCM or counter suppression. */
+      if (g_audio_device && !initial_audio_pending) {
+        const char *mode = getenv("UR_EXECUTION_MODE");
+        double late = MonotonicSeconds() - video_clock.next_simulation;
+        if (mode && strcmp(mode, "authentic") == 0 &&
+            late >= 0 && late < 3.0 / g_simulation_hz)
+          keep_debt = true;
+      }"""
+
+
+def patch_authentic_audio_debt(source: str) -> str:
+    if source.count(AUTHENTIC_DEBT_ANCHOR) != 1 or AUDIO_PREFILL_MARK not in source:
+        raise ValueError("Pinned Baldosa Authentic pacing boundary changed")
+    if AUTHENTIC_DEBT_ANCHOR + AUTHENTIC_DEBT_BLOCK in source:
+        return source
+    if "Keep the original guest clock phase across short host stalls." in source:
+        raise ValueError("Pinned Baldosa Authentic pacing boundary partially patched")
+    return source.replace(AUTHENTIC_DEBT_ANCHOR,
+                          AUTHENTIC_DEBT_ANCHOR + AUTHENTIC_DEBT_BLOCK, 1)
+
+
 def plan(game: Path, root: Path):
     changes = [
         (game / "src/main.c", patch_game_main),
         (game / "CMakeLists.txt", lambda s: patch_game_cmake(s, root)),
         (game / "snesrecomp/runner/src/desktop/host_main.h", patch_host_header),
         (game / "snesrecomp/runner/src/desktop/host_main.c",
-         lambda s: patch_initial_audio_prefill(patch_host_source(s))),
+         lambda s: patch_authentic_audio_debt(patch_initial_audio_prefill(patch_host_source(s)))),
     ]
     pending = []
     for path, transform in changes:

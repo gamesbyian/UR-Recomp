@@ -127,6 +127,25 @@ class NativePauseIntegrationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "initial audio ownership"):
             spike.patch_initial_audio_prefill(source + "\n" + initial)
 
+    def test_authentic_audio_debt_preserves_original_clock_phase(self):
+        source = "\n".join((*spike.AUDIO_PREFILL_ANCHORS, spike.AUTHENTIC_DEBT_ANCHOR))
+        prefill = spike.patch_initial_audio_prefill(source)
+        patched = spike.patch_authentic_audio_debt(prefill)
+        self.assertEqual(patched, prefill.replace(
+            spike.AUTHENTIC_DEBT_ANCHOR,
+            spike.AUTHENTIC_DEBT_ANCHOR + spike.AUTHENTIC_DEBT_BLOCK))
+        self.assertIn("g_audio_device && !initial_audio_pending", patched)
+        self.assertIn('mode && strcmp(mode, "authentic") == 0', patched)
+        self.assertIn("MonotonicSeconds() - video_clock.next_simulation", patched)
+        self.assertIn("late >= 0 && late < 3.0 / g_simulation_hz", patched)
+        self.assertEqual(patched.count("keep_debt = true;"), 1)
+        self.assertEqual(spike.patch_authentic_audio_debt(patched), patched)
+        for invalid in (source, prefill.replace(spike.AUTHENTIC_DEBT_ANCHOR, ""),
+                        prefill + "\n" + spike.AUTHENTIC_DEBT_ANCHOR,
+                        patched.replace("3.0 / g_simulation_hz", "4.0 / g_simulation_hz")):
+            with self.assertRaisesRegex(ValueError, "Authentic pacing boundary"):
+                spike.patch_authentic_audio_debt(invalid)
+
     def test_guard_rejects_unknown_host_without_mutation(self):
         with self.assertRaisesRegex(ValueError, "input host"):
             spike.patch_host_header(self.header.replace(spike.REQUIRED, "UNKNOWN"))

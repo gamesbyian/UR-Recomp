@@ -23,24 +23,27 @@ unsigned ur_sound_pc;
 static unsigned ur_sound_f, ur_sound_v, ur_sound_h, ur_sound_opcode;
 static bool ur_sound_enabled;
 static bool ur_sound_checked;
-static unsigned ur_sound_count;
+static unsigned ur_sound_count, ur_sound_other, ur_sound_dispatches;
 static void ur_sound_begin(unsigned opcode) {
     if (!ur_sound_checked) {
         const char *opt = getenv("UR_QA01_SOUND_CONSUMED");
         ur_sound_enabled = opt && opt[0]=='1' && !opt[1];
         ur_sound_checked = true;
+        if (ur_sound_enabled) fprintf(stderr,"UR_SOUND_ORIGINAL_ACTIVE full_replay=1\n");
     }
     if (!ur_sound_enabled) return;
     const unsigned frame = (unsigned)ICPU.Frame;
-    if (!((frame>=1017 && frame<=1033) || (frame>=6000 && frame<=6150))) return;
     const unsigned pc = ((unsigned)Registers.PB << 16) | Registers.PCw;
-    if (pc!=0x8282f0u) return;
+    /* LoROM fast/slow mirror: preserve actual fetched PB, never relabel it. */
+    if (pc!=0x8282f0u && pc!=0x0282f0u) return;
+    if (++ur_sound_dispatches<=64) fprintf(stderr,"UR_SOUND_ORIGINAL_DISPATCH seq=%u pc=%06X opcode=%02X frame=%u v=%u h=%d\n",ur_sound_dispatches,pc,opcode,frame,(unsigned)CPU.V_Counter,(int)CPU.Cycles);
     ur_sound_pc=pc; ur_sound_opcode=opcode;
     ur_sound_f=frame; ur_sound_v=(unsigned)CPU.V_Counter; ur_sound_h=(unsigned)CPU.Cycles;
 }
 void ur_sound_operand(unsigned addr,unsigned value,unsigned width) {
     if (!ur_sound_pc) return;
-    if (ur_sound_pc==0x8282f0u && addr!=0x11c774u && addr!=0x13c774u && addr!=0x13d0b4u) return;
+    /* Retain every target return; only non-target samples are bounded. */
+    if (addr!=0x11c774u && ++ur_sound_other>128) return;
     if (++ur_sound_count>32768) {
         if (ur_sound_count==32769) fprintf(stderr,"UR_SOUND_ORIGINAL_TRUNCATED\n");
         return;
@@ -61,12 +64,12 @@ static void ur_sound_native(CpuState *cpu,unsigned bank,unsigned addr,unsigned p
                             unsigned width,unsigned value,unsigned long long before) {
     extern int snes_frame_counter;
     static int enabled=-1;
-    static unsigned count;
-    if(enabled<0) { const char *v=getenv("UR_QA01_SOUND_CONSUMED"); enabled=v&&v[0]=='1'&&!v[1]; }
+    static unsigned count, other;
+    if(enabled<0) { const char *v=getenv("UR_QA01_SOUND_CONSUMED"); enabled=v&&v[0]=='1'&&!v[1]; if(enabled) fprintf(stderr,"UR_SOUND_NATIVE_ACTIVE first_decoded_site=%06X full_replay=1\n",pc); }
     const int frame=snes_frame_counter;
-    if(!enabled || !((frame>=1017&&frame<=1033)||(frame>=6000&&frame<=6150))) return;
+    if(!enabled) return;
     const unsigned full=(bank<<16)|addr;
-    if(pc==0x8282f0u && full!=0x11c774u && full!=0x13c774u && full!=0x13d0b4u) return;
+    if(full!=0x11c774u && ++other>128) return;
     if(++count>32768) {
         if(count==32769) fprintf(stderr,"UR_SOUND_NATIVE_TRUNCATED\n");
         return;
@@ -232,9 +235,12 @@ def review(root):
         seq=[int(r["seq"]) for r in rows]
         if seq!=list(range(1,len(rows)+1)):
             raise ValueError("missing or duplicate operand records")
-        targets=[r for r in rows if r["pc"]=="8282F0" and r["addr"]=="11C774"]
+        allowed_pc = {"8282F0", "0282F0"} if side == "ORIGINAL" else {"8282F0"}
+        targets=[r for r in rows if r["pc"] in allowed_pc and r["addr"]=="11C774"]
         if not targets:
-            raise ValueError("missing executed physical 11C774 operand: "+side)
+            observed = [(r.get("pc"),r.get("addr"),r.get("frame")) for r in rows[:16]]
+            dispatches = sum(l.startswith("UR_SOUND_ORIGINAL_DISPATCH ") for l in s.splitlines())
+            raise ValueError(f"missing executed physical 11C774 operand: {side}, records={len(rows)}, activation={'UR_SOUND_'+side+'_ACTIVE' in s}, original_dispatch_samples={dispatches}, observed={observed}")
         for r in targets:
             width=int(r["width"]); value=int(r["value"],16)
             if width not in (8,16) or not 0<=value<(1<<width):
@@ -249,6 +255,10 @@ def selftest():
     s=HEADER+"Op = CPU.PCBase[Registers.PCw];\nOp = S9xGetByte(Registers.PBPC);\n"+FETCH
     a=patch_exec(s)
     assert a.count("(*Opcodes[Op].S9xOpcode)();")==1
+    assert "frame>=1017" not in a and "frame>=1017" not in NATIVE
+    assert "pc!=0x0282f0u" in a
+    assert "addr!=0x11c774u && ++ur_sound_other>128" in a
+    assert "full!=0x11c774u && ++other>128" in NATIVE
     assert "ur_sound_begin(Op);\n"+FETCH+"\n\t\t\tur_sound_pc=0;" in a
     m="#define _CPUMACRO_H_\n"+("uint8\tval = OpenBus = S9xGetByte(ADDR(READ)); \\\n"+"uint16\tval = S9xGetWord(ADDR(READ), WRAP); \\\n")*2
     out=patch_macro(m)
@@ -277,6 +287,8 @@ def selftest():
         (root/"reference.log").write_text("UR_SOUND_ORIGINAL"+common+"\n")
         native="UR_SOUND_NATIVE"+common+" master_before=10 master_after=18\n"
         (root/"native.log").write_text(native)
+        review(root)
+        (root/"reference.log").write_text("UR_SOUND_ORIGINAL"+common.replace("8282F0","0282F0")+"\n")
         review(root)
         for bad in (native.replace("11C774","11C775"), native.replace("0034","0134"), native.replace("master_after=18","master_after=9"),native+native):
             (root/"native.log").write_text(bad)

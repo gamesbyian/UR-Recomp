@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "At decoded source PC 82:82F0, what is the first actually returned physical 11:C774 sound operand on each guest, independent of the ungenerated 02:809A poll?",
+  "expected": "Require the proven decoded AOT read site, all 15484 unchanged RF017 charges, actual original dispatch and post-read byte, native returned operand and local master clocks, bounded raw frame controls. Reject missing consumption, wrong width or order. The separate poll and cross-domain clock equivalence remain HOLD; no course credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

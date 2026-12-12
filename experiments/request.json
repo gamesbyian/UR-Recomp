@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does actual late NMITIMEN edge delivery at the next scheduler continuation restore the missing Zoo palette routine before counter initialization?",
-  "expected": "Run candidate against prior exact-source control 48939504651. Require actual edge arm and acceptance, return PC and stack, counter prestate, original/native palette reconstruction and raw WRAM/SRAM comparisons. Check boot through next Bowl. Block boundary and excluded nesting are limitations; no production or course credit.",
+  "question": "Can real native-mode NMI entry bus-clock accounting and I/D flag transitions preserve the restored palette writes without the two-frame Bowl handoff regression?",
+  "expected": "Compare actual late edge entry and RTI status/stack/continuation with the prior exact candidate 48945349694 and control 48939504651. Require all 180 palette commits and 14 dense snapshots; reject any next-Bowl timing or named/raw state regression. Scope late edge only; no emulation, nesting, release or course credit.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

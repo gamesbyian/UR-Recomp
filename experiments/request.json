@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "What exact physical bytes differ at the unique Zoo-to-Bowl SRAM frame +5328, and which full-course WRAM/VRAM/CGRAM differences precede it? Can the continuous raster claim be independently confirmed on retained active nonuniform frames instead of black transition frames?",
+  "expected": "Full original/native host 0..5443 on unchanged source input, every unequal memory byte with offset and both values in compressed census, raw first mismatch and adjacent frames and every non-WRAM mismatch, active RGB controls; no masks, no timing or course credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

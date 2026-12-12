@@ -583,11 +583,122 @@ def fetched_selftest():
     print("fetched continuation classification controls passed")
 
 
+
+def interpreted_continuation_arm(game):
+    """Bounded counterfactual tier isolation, not a shipping scheduler fix."""
+    def patch(t):
+        a = "static int _interp_run_core(CpuState *cpu, uint32_t entry_pc24,"
+        t = once(t, a, "static int ur_f_cont_pending;\nstatic uint32_t ur_f_consumed_pc;\n" + a)
+        a = "    const int auto_quiescent = yield_pc == 0xFFFFFFFEu;"
+        t = once(t, a, a + r'''
+    extern int snes_frame_counter;
+    const int ur_f_window = snes_frame_counter >= 6172 && snes_frame_counter <= 6179;
+    const int ur_f_force_rti = ur_f_window && stop_on_rti &&
+                               entry_pc24 == 0x008588u;
+    if (!ur_f_window) ur_f_cont_pending = 0;
+    if (ur_f_force_rti)
+        fprintf(stderr, "UR_F_FORCE %d %06X %04X\n",
+                snes_frame_counter, (unsigned)entry_pc24, (unsigned)cpu->S);
+''')
+        a = "        if (s_native_handoff_enabled && s_interp_bridge_depth == 1 &&"
+        t = once(t, a, """        if (!ur_f_force_rti && !(auto_quiescent && ur_f_cont_pending) &&
+            s_native_handoff_enabled && s_interp_bridge_depth == 1 &&""")
+        a = "            const int bounce_ok =\n                (!yield_pc || lle_yield_bounce_enabled()) &&"
+        t = once(t, a, "            const int bounce_ok = !ur_f_force_rti &&\n                (!yield_pc || lle_yield_bounce_enabled()) &&")
+        a = "        int _cyc = interp816_runOpcode(&in);   /* executes the opcode; pushes/pops frames */"
+        t = once(t, a, r'''        if (auto_quiescent && ur_f_cont_pending) {
+            fprintf(stderr, "UR_F_CONT_PHASE %d %06X %06X %04X %u %u\n",
+                    snes_frame_counter, (unsigned)ur_f_consumed_pc, (unsigned)pc_before,
+                    (unsigned)in.sp, (unsigned)g_snes->vPos, (unsigned)g_snes->hPos);
+            ur_f_cont_pending = 0;
+        }
+''' + a)
+        a = "        if (stop_on_rti && op == 0x40) {\n"
+        return once(t, a, a + r'''            if (ur_f_force_rti) {
+                ur_f_consumed_pc = ((uint32_t)in.k << 16) | in.pc;
+                ur_f_cont_pending = 1;
+            }
+''')
+    put(game / "snesrecomp/runner/src/snes/interp_bridge.c", patch)
+
+
+def original_rti_operands(core):
+    # Values produced by actual PullB/PullW calls, before normalization.
+    def patch(t):
+        start = t.index("static void Op40Slow (void)\n{")
+        end = t.index("/* STP/WAI", start)
+        body = t[start:end]
+        a = "\t\tPullB(Registers.PL);\n"
+        body = once(body, a, a + "\t\tconst unsigned ur_p = Registers.PL;\n")
+        a = "\t\tPullB(Registers.PB);\n"
+        body = once(body, a, a + r'''        if (ur_zoo_frame() >= 6172 && ur_zoo_frame() <= 6179)
+            fprintf(stderr, "UR_F_RPULL %u %u %02X %04X %02X %04X\n",
+                ur_zoo_frame(), ur_zoo_seq, ur_p, (unsigned)Registers.PCw,
+                (unsigned)Registers.PB, (unsigned)Registers.S.W);
+''')
+        return "#include <stdio.h>\nextern unsigned ur_zoo_frame(void);\nextern unsigned ur_zoo_seq;\n" + t[:start] + body + t[end:]
+    put(core / "cpuops.cpp", patch)
+
+
+def pull_target(pulls, final_sp):
+    # Native-mode consumed byte order P, PCL, PCH, PB.
+    assert len(pulls) == 4, "expected four actual native-mode RTI pulls"
+    addrs = [int(x[0], 16) for x in pulls]
+    assert addrs == [((final_sp - 3 + i) & 65535) for i in range(4)], "nonconsecutive RTI stack addresses"
+    vals = [int(x[1], 16) for x in pulls]
+    assert all(0 <= v < 256 for v in vals)
+    return (vals[3] << 16) | (vals[2] << 8) | vals[1]
+
+
+def interpreted_review(root):
+    result = fetched_review(root)
+    rp = tagged(root / "reference.log", "UR_F_RPULL")
+    by_seq = {int(x[1]): x for x in rp}
+    assert len(by_seq) == len(rp), "duplicate original RTI ordinal"
+    for row in result["original_returns"]:
+        r = row["rti"]
+        p = by_seq[int(r[1])]
+        assert p[0] == r[0] and p[4] + p[3] == r[3] and p[5] == r[4]
+        assert row["next_dispatch"][2] == r[3]
+        row["actual_pulls"] = p
+    result["first_continuation_phases"] = tagged(root / "native.log", "UR_F_CONT_PHASE")
+    exposed = set()
+    for row in result["native"]:
+        if not row["interpreted_rti"]:
+            continue
+        assert not row["compiled_return"] and len(row["interpreted_rti"]) == 1
+        r, = row["interpreted_rti"]
+        consumed = pull_target(row["consumed_rti_stack"], int(r[3], 16))
+        assert consumed == int(r[2], 16), "actual RTI operands disagree with post-RTI PC"
+        row["consumed_pc"] = f"{consumed:06X}"
+        row["scheduler_matches_consumed"] = row["scheduler_return"][1] == row["consumed_pc"]
+        first = row.get("first_after", {})
+        row["actual_fetch_matches_consumed"] = first.get("tier") == "fetched" and first.get("pc") == row["consumed_pc"]
+        if first.get("tier") == "fetched":
+            exposed.add(row["accept"][1])
+    assert {"ordinary", "late"} <= exposed, "bounded intervention did not expose both requested actual fetch tiers"
+    result["scope"] = "Counterfactual interpreted handler and first resume instruction; cannot certify unchanged AOT execution or shipping fidelity."
+    return result
+
+
+def interpreted_selftest():
+    p = [["01F6","A5"],["01F7","3D"],["01F8","9A"],["01F9","80"]]
+    assert pull_target(p, 0x1f9) == 0x809a3d
+    for bad in (p[:-1], [p[0], p[2], p[1], p[3]]):
+        try:
+            pull_target(bad, 0x1f9)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("incomplete or reordered pulls admitted")
+    print("actual RTI pull validation controls passed")
+
+
 if __name__ == "__main__":
     action=sys.argv[1]
-    if action=="selftest": selftest(); fetched_selftest()
-    elif action=="original": original(Path(sys.argv[2])); fetched_original(Path(sys.argv[2]))
-    elif action=="native": native(Path(sys.argv[2])); late_nmi_candidate(Path(sys.argv[2])); fetched_native(Path(sys.argv[2]))
+    if action=="selftest": selftest(); fetched_selftest(); interpreted_selftest()
+    elif action=="original": original(Path(sys.argv[2])); fetched_original(Path(sys.argv[2])); original_rti_operands(Path(sys.argv[2]))
+    elif action=="native": native(Path(sys.argv[2])); late_nmi_candidate(Path(sys.argv[2])); fetched_native(Path(sys.argv[2])); interpreted_continuation_arm(Path(sys.argv[2]))
     elif action=="compare": print(json.dumps(compare(Path(sys.argv[2])),indent=2))
-    elif action=="fetched": print(json.dumps(fetched_review(Path(sys.argv[2])),indent=2))
+    elif action=="fetched": print(json.dumps(interpreted_review(Path(sys.argv[2])),indent=2))
     else: raise ValueError(action)

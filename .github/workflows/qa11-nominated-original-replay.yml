@@ -1,4 +1,4 @@
-name: QA11 compiled original ghost raster consumer qualification
+name: QA11 original source tuple provider qualification
 on:
   push:
     branches: [qa12/nominated-j20-misbound-pair-20261211]
@@ -150,6 +150,16 @@ jobs:
                   assert len(cpp)==4096 and cpp==b, "compiled source decoder differs from actual native OBJ"
                   raw.unlink()
                   raster.unlink()
+                  # Independently resolve historical source tuple without
+                  # deriving any runtime input from the staging descriptors.
+                  w=(prior/f"source-{f}.wram.bin").read_bytes()
+                  u=lambda q:int.from_bytes(w[q:q+2],"little")
+                  pose=[u(0x0fe9),u(0x0d3f),u(0x0c83),int(u(0x0d1b)!=0)]
+                  subprocess.run([str(exe),"--resolve",str(Path("reference/roms/retail/Uniracers_USA.sfc").resolve()),
+                                  *map(str,pose),str(int(obj["hflip"])),str(int(obj["vflip"])),str(raster)],check=True)
+                  resolved=raster.read_bytes()
+                  assert len(resolved)==4096 and resolved==b, "historical source tuple provider differs from native OBJ"
+                  raster.unlink()
                   # Negative controls: missing occupied tile and reversed H orientation.
                   missing=dict(cells)
                   del missing[next(k for k,tile in cells.items() if any(tile))]
@@ -158,7 +168,7 @@ jobs:
                   same_v,same_obj,same_ob=native(f)
                   same=source_raster(cells,same_obj,same_ob)==native_raster(same_v,same_obj,same_ob)
                   result["frames"].append({"descriptor":f,"consumer":f+1,"occupied_cells":len(cells),
-                      "source_index_sha256":sha(a),"native_index_sha256":sha(b),"compiled_index_sha256":sha(cpp),"nonzero_pixels":sum(p!=0 for p in a),
+                      "source_index_sha256":sha(a),"native_index_sha256":sha(b),"compiled_index_sha256":sha(cpp),"provider_index_sha256":sha(resolved),"source_tuple":pose,"nonzero_pixels":sum(p!=0 for p in a),
                       "same_label_match":same,"flip_negative":source_raster(cells,flipped,ob)!=b,
                       "missing_cell_negative":True,"object_slot":98,"palette_number":obj["palette_number"]})
                   save()
@@ -166,13 +176,13 @@ jobs:
           assert all(x["flip_negative"] for x in result["frames"])
           assert all(not x["same_label_match"] for x in result["frames"] if x["descriptor"] in (1629,2229))
           result["passed"]=True
-          result["scope"]="Compiled C++ source-only OBJ decoder matches isolated native palette indices; synthetic blend, clipping and fail-closed controls passed. No runtime ghost integration or final PPU composition."
+          result["scope"]="Compiled tuple-only C++ source provider and independent source/native decoder match isolated native palette indices. No runtime adapter, ghost integration or final PPU composition."
           save()
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nominated-compiled-source-obj-raster
+          name: nominated-source-obj-tuple-provider
           path: ${{ runner.temp }}/source-raster/
           if-no-files-found: error
           retention-days: 14

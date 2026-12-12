@@ -1,8 +1,24 @@
 #include "source_obj_ghost_raster.hpp"
+#include "source_obj_ghost_provider.hpp"
+#include <vector>
+#include <algorithm>
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <string>
 using namespace ur::presentation;
+
+// Test-only pinned source file. Product code never opens a ROM.
+bool read_fixture(const void* opaque, std::uint8_t bank, std::uint16_t addr,
+                  std::uint8_t* dst, std::size_t count) noexcept {
+    const auto& rom=*static_cast<const std::vector<std::uint8_t>*>(opaque);
+    if (addr<0x8000u || count>0x10000u-static_cast<unsigned>(addr)) return false;
+    const std::size_t off=(static_cast<unsigned>(bank)&0x7fu)*0x8000u+
+                          (static_cast<unsigned>(addr)&0x7fffu);
+    if (off>rom.size() || count>rom.size()-off) return false;
+    std::copy_n(rom.data()+off,count,dst);
+    return true;
+}
 
 int main(int argc, char** argv) {
     // Independent synthetic checks for all planes, palette-index zero,
@@ -34,7 +50,31 @@ int main(int argc, char** argv) {
                                0,0,1,invalid,palette) || surface!=before ||
         blend_source_obj_ghost(surface.data(),11,6,4,2,0,0,1,pixels,palette) ||
         surface!=before) return 4;
+    if (resolve_source_obj_tiles(nullptr,nullptr,{0,0,0,false})) return 10;
+    const std::vector<std::uint8_t> empty;
+    if (resolve_source_obj_tiles(read_fixture,&empty,{0,0,0,false})) return 11;
     if (argc==1) return 0;
+    if (argc==10 && std::string(argv[1])=="--resolve") {
+        std::ifstream f(argv[2],std::ios::binary|std::ios::ate);
+        const auto size=f.tellg();
+        if (size<=0 || size>8*1024*1024) return 12;
+        std::vector<std::uint8_t> rom(static_cast<std::size_t>(size));
+        f.seekg(0);
+        if (!f.read(reinterpret_cast<char*>(rom.data()),
+                    static_cast<std::streamsize>(rom.size()))) return 13;
+        const auto u16=[](const char* s) {
+            return static_cast<std::uint16_t>(std::strtoul(s,nullptr,10));
+        };
+        const auto resolved=resolve_source_obj_tiles(read_fixture,&rom,
+            {u16(argv[3]),u16(argv[4]),u16(argv[5]),u16(argv[6])!=0});
+        if (!resolved || resolve_source_obj_tiles(read_fixture,&rom,
+                                                  {65535,0,0,false})) return 14;
+        const auto raster=decode_source_obj(*resolved,u16(argv[7])!=0,u16(argv[8])!=0);
+        std::ofstream out(argv[9],std::ios::binary|std::ios::trunc);
+        if (!out.write(reinterpret_cast<const char*>(raster.data()),raster.size())) return 15;
+        out.close();
+        return out ? 0 : 16;
+    }
     if (argc!=5) return 5;
     std::ifstream in(argv[1],std::ios::binary);
     for (auto& cell:tiles)

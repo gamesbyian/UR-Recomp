@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Which actual mapped SRAM stores and reads create the 53 transient physical byte differences at host 6345 in Zoo-to-Bowl transition? Do both guests perform the same physical writes and consume the same values, at different local beam phases, or does one omit a store?",
+  "question": "Which actual mapped SRAM stores and reads create the 53 transient physical byte differences at host 6345 in Zoo-to-Bowl transition? Do both guests perform the same physical writes and consume the same values, at different local beam phases, or does one omit a store? Repair the failed duplicate-install preflight with explicit per-probe markers and native frame-clock declarations; require missing-source and second-install rejection.",
   "expected": "Real original/native replay using exact USA source and 5444 ACKs; bounded actual LoROM SRAM access rows for offsets 0x700..0x840 (including all 53 differing offsets), old/new values, width, host/guest beam and explicitly contextual PC, raw SRAM frames 6344..6346, full result/progression controls. No inferred writer or course credit; source anchors and malformed/empty trace negative controls.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

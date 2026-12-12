@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does a fresh production-patched native Zoo result actually persist the source-earned record on disk and reopen it in a clean process, with complete raw SRAM retained?",
-  "expected": "Genuine source-pinned original/native race, earned and unearned cold process controls, actual native host exit save and independent raw full 8KiB diffs and full record table checks, clean process receipts. No Windows or course credit.",
+  "question": "Does the original core reproduce the native host-disk reload's one-frame entry delay and SRAM 0x10b1 difference when both boot the exact same genuinely earned disk seed?",
+  "expected": "New same-seed cross-engine process pair; original and native stock route checkpoints, entry plus two frames, full unmasked SRAM and WRAM, absolute and semantic phase comparisons. Fresh source-earned host disk regenerated without storing ROM or disk in source; retain existing controls. No shipping or course credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

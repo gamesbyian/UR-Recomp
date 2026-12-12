@@ -10,9 +10,9 @@
     "guardrails": "No gate credit from script success; prefer real gameplay and runtime repair; no duplicate successful experiments."
   },
   "owner": "windows",
-  "revision": 203,
+  "revision": 204,
   "status": "running",
-  "updated_utc": "2026-12-12T22:34:26.161Z",
+  "updated_utc": "2026-12-12T22:37:24.255Z",
   "last_confirmed": {
     "kind": "qa11_exact_combined_authentic_isolation",
     "result": "diagnostic_pass",
@@ -111,7 +111,7 @@
   "next": {
     "work_id": "WINDOWS-QA11-CONCURRENT-SOURCE-GHOST",
     "action": "Qualify and integrate reconciled production PR #3434, then advance remaining J13 course/camera/stunt/resize/Remastered gap.",
-    "first_move": "Inspect exact push 49035042242 e077f3d49addae7cb66e6c7a7fcb7d66c5d87a25 using repository run listing. Audit both RGB and Authentic artifact/log receipts and required checks; if exact current-main tree matches, review scoped merge. If main drift is runtime-relevant, reconcile once rather than silently merge untested source; if CI failed repair first causal fault.",
+    "first_move": "Inspect exact push 49035042242 e077f3d49addae7cb66e6c7a7fcb7d66c5d87a25 using repository run listing. Audit both RGB and Authentic artifact/log receipts and required checks; if exact current-main tree matches, review scoped merge. If main drift is runtime-relevant, reconcile once rather than silently merge untested source; if CI failed repair first causal fault. In parallel inspect divergent J13 preserved PE push 49035351665 ad00c84c05598e421a03fc231c0bc0e34ee5ebc0; evaluate actual camera discrimination, fallback and first failing assertion, do not infer wider display support.",
     "pass_condition": "Both native jobs pass exact reconciled candidate, independent evidence review and current-main source/tree compatibility; scoped production integration only, no full QA11 credit until broader J13 and independent release review."
   },
   "fallback": {
@@ -296,6 +296,17 @@
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/49035042242",
     "status": "dispatched",
     "base_sha": "91c5ec0cd9247025d2215803f13e5fd05684ff1d",
-    "scope": "Merge four disjoint latest-main DSP/build files into prior tested head, preserve native product changes; fold passing Authentic workflow into durable QA11 shared build (same exact-source artifact and manifest checks, no redundant build per variant). Combined RGB, distinct selection, NTFS and Authentic jobs. New build necessary due actual DSP source change."
+    "scope": "Merge four disjoint latest-main DSP/build files into prior tested head, preserve native product changes; fold passing Authentic workflow into durable QA11 shared build (same exact-source artifact and manifest checks, no redundant build per variant). Combined RGB, distinct selection, NTFS and Authentic jobs. New build necessary due actual DSP source change.",
+    "superseded_pr": 3435,
+    "superseded_pr_status": "closed, exact a6207fbe ancestor retained"
+  },
+  "pending_ghost_divergent_camera": {
+    "head_sha": "ad00c84c05598e421a03fc231c0bc0e34ee5ebc0",
+    "branch": "qa11/divergent-camera-20261212",
+    "run_id": 49035351665,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/49035351665",
+    "status": "dispatched",
+    "candidate_sha": "965c54c0ce5397f7725d20688eb75565ed41facf",
+    "scope": "J13 different causal question while shared exact-source integration builds: existing PE only. Earn fast history with camera dumps, cold choose Off/PB and run identical deliberately slower live routes; compare every sampled WRAM and RGB against historical pose using live camera and actual CGRAM, distinguish incorrect historical-camera projection and require safe fallback. Retain up to eight differing camera and two fallback PPM pairs. No authored art, no build of game, no gate credit."
   }
 }

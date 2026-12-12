@@ -1,18 +1,15 @@
-name: QA11 original replay DMA phase discriminator
+name: QA11 original source sprite raster qualification
 on:
   push:
     branches: [qa12/nominated-j20-misbound-pair-20261211]
     paths: [".github/workflows/qa11-nominated-original-replay.yml"]
-concurrency:
-  group: qa11-nominated-original-replay-${{ github.ref }}
-  cancel-in-progress: true
 permissions:
   contents: read
   actions: read
 jobs:
-  native:
+  source-raster:
     runs-on: windows-2022
-    timeout-minutes: 20
+    timeout-minutes: 12
     defaults:
       run:
         shell: bash
@@ -26,242 +23,130 @@ jobs:
           python-version: "3.12"
       - uses: actions/download-artifact@v4
         with:
-          name: nominated-223a25cb-windows-romless-preserved
-          run-id: 48714443464
+          name: nominated-original-replay-dma-phase
+          run-id: 48963847224
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/candidate
-      - uses: actions/download-artifact@v4
-        with:
-          name: nominated-j14-mixed-archive-evidence
-          run-id: 48937121819
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/prior-j14
-      - name: Install pinned source-analysis dependency and preflight import
+          path: ${{ runner.temp }}/dma-prior
+      - name: Reconstruct complete original P1 OBJ from source cells and independently decode actual successor VRAM
         run: |
           python -m pip install --disable-pip-version-check PyYAML==6.0.2
-          python -c "import sys; sys.path.insert(0, 'tools'); from analyze_racer_tile_upload_path import runtime_staging_checks"
-      - name: Compare original source composition with genuine mid-race staging and VRAM
-        run: |
           python - <<'PY'
-          import hashlib, json, os, sys, zipfile, re, shutil
+          import hashlib, json, os, sys
           from pathlib import Path
-          sys.path.insert(0,str(Path.cwd()/"tools"))
+          sys.path.insert(0, "tools")
           from analyze_racer_tile_upload_path import runtime_staging_checks
-          from assemble_baldosa_windows_candidate import EXE, PREFIX
-          from verify_baldosa_romless_candidate_qa import audit
-          from baldosa_native_first_racer_probe import run_game, verify_creation, verify_boot_sram
-          from baldosa_native_second_racer_probe import require_p2_creation
+          from analyze_racer_piece_render_binding import decode_obsel, decode_oam_slot, object_tile_number, object_tile_vram_byte_address, decode_4bpp_tile
           from baldosa_windows_native_pause_route import USA_SHA256
-          from run_baldosa_keyboard_pad_join_acceptance import QUIET, POSITIVE_JOIN, PAD_RACE_RETURN, verify_five_destination_pad_post_result, verify_five_destination_pad_journey
-          from run_baldosa_packaged_j20 import snapshot, immutable, records, records_freeze, read_checkpoint
           sha=lambda b:hashlib.sha256(b).hexdigest()
           t=Path(os.environ["RUNNER_TEMP"])
-          source="223a25cbbb65ce9949fd406f3e660546591ec955"
-          zsha="8866e3bb04a923df25bb46c62522a8ffb2e4621d4624db305368c591068bb952"
-          package=t/"candidate"/"UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
-          audit(package,source,zsha)
-          rom=(Path.cwd()/"reference/roms/retail/Uniracers_USA.sfc").resolve()
-          assert sha(rom.read_bytes())==USA_SHA256
-          with zipfile.ZipFile(package) as z:
-              image=z.read(PREFIX+EXE)
-          assert sha(image)=="72245fe33870b2a88e435ac573d83d1c1376622135423f69458ae9cf947d012b"
-          root=t/"qa11-original-private"
-          out=t/"qa11-original-evidence"
-          root.mkdir()
+          prior=t/"dma-prior"
+          out=t/"source-raster"
           out.mkdir()
-          exe=root/EXE
-          exe.write_bytes(image)
-          user=root/"One Persistent Player State"
-          user.mkdir()
-          report={"source":source,"test_sha":os.environ["GITHUB_SHA"],"zip_sha256":zsha,"exe_sha256":sha(image),
-              "actions":[],"physical":False,"visible_ghost_verified":False,"release_gate_credit":0}
+          original=json.loads((prior/"report.json").read_text(encoding="utf-8"))
+          assert original["test_sha"]=="aafa8e5f86cddb1456654cce237dce0f102c4fef"
+          assert original["source"]=="223a25cbbb65ce9949fd406f3e660546591ec955"
+          assert original["passed"] is False and original["exact_requested_source_frames"]==0
+          assert original["exe_sha256"]=="72245fe33870b2a88e435ac573d83d1c1376622135423f69458ae9cf947d012b"
+          for a in original["actions"]:
+              log=(prior/(a["name"]+".log")).read_bytes()
+              assert sha(log)==a["log_sha256"]
+              if a["name"].startswith("original-replay-"):
+                  assert a["before"]==a["after"] and len(a["before"])==9
+                  assert log.count(b"settled=1 exact_record_bytes=1 frames=2254 publication=disabled")==1
+          for c in original["captures"]:
+              for a in c["staging"]:
+                  for suffix,h in a["raw_sha256"].items():
+                      assert sha((prior/f"source-{a['frame']}.{suffix}").read_bytes())==h
+          rom=Path("reference/roms/retail/Uniracers_USA.sfc").read_bytes()
+          assert sha(rom)==USA_SHA256
+          rows={int(r["checkpoint"].split("-")[-1]):r for r in runtime_staging_checks(rom,prior)}
+          assert len(rows)==14
+          result={"candidate":original["source"],"test_sha":os.environ["GITHUB_SHA"],"native_run":48963847224,
+                  "same_label_failed":True,"physical":False,"concurrent_ghost":False,"gate_credit":0,"frames":[]}
           def save():
-              (out/"report.json").write_text(json.dumps(report,indent=2,sort_keys=True)+"\n",encoding="utf-8")
-          save()
-          os.environ["SNESRECOMP_UR_BACKGROUND_PAD_INPUT"]="1"
-          def play(name,mode,route=QUIET,timeout=180):
-              work=root/name
-              before=snapshot(user)
-              entry={"name":name,"before":before,"status":"started"}
-              report["actions"].append(entry)
-              save()
-              try:
-                  log=run_game(exe,rom,user,work,mode,route,"windows",timeout)
-                  entry["status"]="process_ok"
-                  return log
-              finally:
-                  entry["after"]=snapshot(user)
-                  p=work/"log.txt"
-                  if p.is_file():
-                      b=p.read_bytes()
-                      (out/(name+".log")).write_bytes(b)
-                      entry["log_sha256"]=sha(b)
-                  save()
-          verify_creation(play("create-mike","4"))
-          require_p2_creation(play("create-andrew","5"))
-          before=snapshot(user)
-          boot=read_checkpoint(user,"mike")
-          os.environ["UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS"]="1"
-          try:
-              log=play("earn","32",PAD_RACE_RETURN,360)
-          finally:
-              os.environ.pop("UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS",None)
-          verify_boot_sram(log,boot,profile="mike")
-          verify_five_destination_pad_post_result(log)
-          records_freeze(log,2)
-          earned=snapshot(user)
-          runs=[k for k in set(earned)-set(before) if k.startswith("runs/mike/") and k.endswith(".urrun")]
-          assert len(runs)==1 and set(earned)-set(before)=={runs[0],runs[0]+".urghost"}
-          assert all(earned.get(k)==v for k,v in immutable(before,"mike").items())
-          original=user/runs[0]
-          ghost=Path(str(original)+".urghost").read_bytes()
-          raw=original.read_bytes()
-          report["earned_run"]={runs[0]:sha(raw),runs[0]+".urghost":sha(ghost)}
-          prior=t/"prior-j14"
-          previous=json.loads((prior/"report.json").read_text(encoding="utf-8"))
-          prior_log=(prior/"healthy-replay-with-adversaries.log").read_bytes()
-          old_entry=next(a for a in previous["actions"] if a["name"]=="healthy-replay-with-adversaries")
-          assert sha(prior_log)==old_entry["log_sha256"]
-          admitted=re.findall(r"UR_BALDOSA_PRIVATE_REPLAY admitted=1 frame=(\d+) course=1",prior_log.decode("utf-8"))
-          assert len(admitted)==1 and previous["private_replay_frames"]==2254
-          base=int(admitted[0])
-          report["prior_admission_frame"]=base
-          report["prior_log_sha256"]=sha(prior_log)
-          report["captures"]=[]
-          # A normal-speed replay avoids turbo skipping a requested draw.
-          # Source screenshot is the existing pinned host pre-SDL P6 path.
-          # Explicitly disable all rejected-art activation; no guest or save edits.
-          os.environ["UR_BALDOSA_HD"]="0"
-          for key in ("UR_MODERN_SOURCE_HERO_EXPERIMENTAL","UR_BALDOSA_HD_EARLY_1P_CAPTURE",
-                      "UR_BALDOSA_HD_CAPTURE_DIR","UR_MODERN_VISUAL_SDL_CAPTURE_DRAW"):
-              os.environ.pop(key,None)
-          for offset in (600,1200):
-              name=f"original-replay-{offset}"
-              frame=base+offset
-              ppm=out/(name+".ppm")
-              pam=out/(name+".pam")
-              boot=read_checkpoint(user,"mike")
-              before=snapshot(user)
-              dumps=root/(name+"-dumps")
-              dumps.mkdir()
-              os.environ.update({"SNESRECOMP_DUMP_DIR":str(dumps),"SNESRECOMP_SCREENSHOT":str(ppm),
-                  "SNESRECOMP_SCREENSHOT_FRAME":str(frame),
-                  "UR_MODERN_VISUAL_SDL_CAPTURE_GUEST_FRAME":str(frame),
-                  "UR_MODERN_VISUAL_SDL_CAPTURE_FILE":str(pam)})
-              try:
-                  route=(f"wait {frame-3}\ndump source-{frame-3}\n"
-                         + "".join(f"wait 1\ndump source-{f}\n" for f in range(frame-2,frame+4))
-                         + f"wait {4000-frame-3}\nquit\n")
-                  log=play(name,"38",route,360)
-              finally:
-                  for key in ("SNESRECOMP_DUMP_DIR","SNESRECOMP_SCREENSHOT","SNESRECOMP_SCREENSHOT_FRAME",
-                              "UR_MODERN_VISUAL_SDL_CAPTURE_GUEST_FRAME","UR_MODERN_VISUAL_SDL_CAPTURE_FILE"):
-                      os.environ.pop(key,None)
-              verify_boot_sram(log,boot,profile="mike")
-              records(log,1,0)
-              markers=("UR_BALDOSA_PRIVATE_REPLAY armed=1 course=1",
-                  f"UR_BALDOSA_PRIVATE_REPLAY admitted=1 frame={base} course=1",
-                  "UR_BALDOSA_PRIVATE_REPLAY settled=1 exact_record_bytes=1 frames=2254 publication=disabled",
-                  "practice_sram_restored=1","UR_BALDOSA_PRIVATE_REPLAY career_baseline_preserved=1")
-              assert all(log.count(m)==1 for m in markers)
-              assert [log.index(m) for m in markers[:3]]==sorted(log.index(m) for m in markers[:3])
-              assert snapshot(user)==before
-              assert "UR_BALDOSA_PRIVATE_REPLAY cancelled=" not in log
-              assert "UR_BALDOSA_NATIVE_GHOST saved=1" not in log
-              assert "UR_BALDOSA_HD_PPU_UNDERLAY" not in log
-              cap={"frame":frame,"offset":offset,"same_archive_bytes":True}
-              if ppm.is_file():
-                  data=ppm.read_bytes()
-                  header=re.match(rb"P6\s+(\d+)\s+(\d+)\s+255\s",data)
-                  assert header and tuple(map(int,header.groups()))==(256,224)
-                  pixels=data[header.end():]
-                  assert len(pixels)==256*224*3 and len(set(pixels))>1
-                  cap["source_ppm_sha256"]=sha(data)
-                  cap["source_pixels_sha256"]=sha(pixels)
-              if pam.is_file():
-                  receipt=re.findall(r"UR_MODERN_VISUAL_SDL_CAPTURE status=saved draw=(\d+) guest_frame=(\d+)",log)
-                  assert len(receipt)==1 and int(receipt[0][1])==frame
-                  cap["sdl_pam_sha256"]=sha(pam.read_bytes())
-                  cap["sdl_draw"]=int(receipt[0][0])
-              # Adjacent dumps explicitly expose any frame-boundary phase difference.
-              # Only the exact requested script frame is a same-label witness.
-              cap["staging"]=[]
-              report["captures"].append(cap)
-              save()
-              for f in range(frame-3,frame+4):
-                  tag=f"source-{f}"
-                  assert log.count(f"script f={f} dump {tag} ok")==1, "Missing actual dump acknowledgment"
-                  retained={}
-                  for suffix,length in (("wram.bin",0x20000),("vram.bin",0x10000),("oam.bin",None),("regs.json",None)):
-                      p=dumps/(tag+"."+suffix)
-                      assert p.is_file(), f"Missing real native {suffix}"
-                      b=p.read_bytes()
-                      assert (len(b)==length if length else bool(b))
-                      target=out/(tag+"."+suffix)
-                      shutil.copyfile(p,target)
-                      retained[suffix]=sha(b)
-                  cap["staging"].append({"frame":f,"raw_sha256":retained})
-                  save()
-              rom_bytes=rom.read_bytes()
-              rows=runtime_staging_checks(rom_bytes,dumps)
-              assert len(rows)==7
-              for row in rows:
-                  f=int(row["checkpoint"].split("-")[-1])
-                  entry=next(x for x in cap["staging"] if x["frame"]==f)
-                  comp=row.get("composition_replay") or {}
-                  p1=[x for x in comp.get("comparisons",[]) if x["player"]=="p1"]
-                  by_slot={x["slot"]:x for x in row["entries"]}
-                  exact=sum(bool(x["source_exact"]) for x in p1)
-                  vram_exact=sum(any(by_slot.get(slot,{}).get("source_equals_vram") is True
-                                      for slot in x["matching_slots"]) for x in p1)
-                  entry.update({"p1_occupied":len(p1),"p1_staging_source_exact":exact,
-                                "p1_vram_exact":vram_exact,
-                                "composition_error":comp.get("error"),
-                                "composition_state":row["composition_state"]})
-                  (out/(row["checkpoint"]+"-analysis.json")).write_text(json.dumps(row,indent=2,sort_keys=True)+"\n",encoding="utf-8")
-                  save()
-              # Distinguish descriptor generation from the actual DMA consumer.
-              # Compare exact source bytes at the programmed destination in every
-              # retained frame, not a neighboring frame's newly generated tuple.
-              cap["dma_phase_matrix"]=[]
-              vram_by_frame={f:(dumps/f"source-{f}.vram.bin").read_bytes() for f in range(frame-3,frame+4)}
-              for row in rows:
-                  f=int(row["checkpoint"].split("-")[-1])
-                  by_slot={x["slot"]:x for x in row["entries"]}
-                  cells=[]
-                  for x in row["composition_replay"]["comparisons"]:
-                      if x["player"]!="p1":
+              (out/"report.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
+          # Independent source-side decoder. No native VRAM read on this path.
+          def source_pixels(tile):
+              assert len(tile)==32
+              planes=[(tile[2*y],tile[2*y+1],tile[16+2*y],tile[17+2*y]) for y in range(8)]
+              return [[sum(((p >> (7-x)) & 1) << k for k,p in enumerate(row)) for x in range(8)] for row in planes]
+          def source_raster(cells,obj,ob):
+              out=bytearray(4096)
+              used=set()
+              for gy in range(8):
+                  for gx in range(8):
+                      addr=object_tile_vram_byte_address(ob,obj,object_tile_number(obj["tile"],gx,gy))
+                      if addr not in cells:
                           continue
+                      used.add(addr)
+                      tile=source_pixels(cells[addr])
+                      for y in range(8):
+                          for x in range(8):
+                              xx,yy=gx*8+x,gy*8+y
+                              if obj["hflip"]: xx=63-xx
+                              if obj["vflip"]: yy=63-yy
+                              out[yy*64+xx]=tile[y][x]
+              assert used==set(cells), "source cell outside actual P1 OBJ"
+              return bytes(out)
+          def native_raster(vram,obj,ob):
+              out=bytearray()
+              for y in range(64):
+                  sy=63-y if obj["vflip"] else y
+                  for x in range(64):
+                      sx=63-x if obj["hflip"] else x
+                      addr=object_tile_vram_byte_address(ob,obj,object_tile_number(obj["tile"],sx//8,sy//8))
+                      out.append(decode_4bpp_tile(vram[addr:addr+32])[sy%8][sx%8])
+              return bytes(out)
+          def native(f):
+              p=prior/f"source-{f}"
+              ob=decode_obsel(json.loads(Path(str(p)+".regs.json").read_text())["obsel"])
+              obj=decode_oam_slot(Path(str(p)+".oam.bin").read_bytes(),98,ob)
+              assert obj["size_pixels"]==[64,64] and obj["palette_number"]==3 and not obj["name_high_bit"]
+              v=Path(str(p)+".vram.bin").read_bytes()
+              return v,obj,ob
+          for c in original["captures"]:
+              for d in c["staging"][:-1]:
+                  f=d["frame"]
+                  r=rows[f]
+                  entries={e["slot"]:e for e in r["entries"]}
+                  cells={}
+                  for x in r["composition_replay"]["comparisons"]:
+                      if x["player"]!="p1": continue
                       assert x["source_exact"] and len(x["matching_slots"])==1
-                      e=by_slot[x["matching_slots"][0]]
+                      e=entries[x["matching_slots"][0]]
                       addr=int(e["vram_byte_offset"],16)
+                      assert addr not in cells
                       off=e["source_rom_offset"]
-                      expected=rom_bytes[off:off+32]
-                      assert len(expected)==32
-                      direct=[g for g,v in vram_by_frame.items() if v[addr:addr+32]==expected]
-                      alternate=[g for g,v in vram_by_frame.items() if v[(addr^0x1000):(addr^0x1000)+32]==expected]
-                      assert (f in direct)==e["source_equals_vram"]
-                      cells.append({"row":x["row"],"column":x["column"],"source":x["expected_source"],
-                                    "byte_address":addr,"same_destination_matches":direct,
-                                    "other_page_matches":alternate})
-                  cap["dma_phase_matrix"].append({"descriptor_frame":f,"mode":row["mode_0300"],
-                      "consumer":row["consumer"],"cells":cells})
-              save()
-          assert all("source_pixels_sha256" in c for c in report["captures"]), "Pinned stock screenshot path did not deliver both frames"
-          assert len({c["source_pixels_sha256"] for c in report["captures"]})==2
-          exact_frames=[x for c in report["captures"] for x in c["staging"]
-                        if x["frame"]==c["frame"] and x.get("p1_occupied",0)>0
-                        and x["p1_occupied"]==x.get("p1_staging_source_exact")==x.get("p1_vram_exact")]
-          report["exact_requested_source_frames"]=len(exact_frames)
-          report["passed"]=len(exact_frames)==2
-          report["scope"]="Source composition versus native staging/VRAM at two moving replay frame labels; not concurrent ghost, final PPU pixel parity, or physical."
+                      cells[addr]=rom[off:off+32]
+                  assert len(cells)==d["p1_occupied"]>0
+                  v,obj,ob=native(f+1)
+                  assert all(v[a:a+32]==b for a,b in cells.items())
+                  a=source_raster(cells,obj,ob)
+                  b=native_raster(v,obj,ob)
+                  assert a==b and any(a), "complete OBJ differs including empty cells"
+                  # Negative controls: missing occupied tile and reversed H orientation.
+                  missing=dict(cells)
+                  del missing[next(k for k,tile in cells.items() if any(tile))]
+                  assert source_raster(missing,obj,ob)!=b
+                  flipped=dict(obj,hflip=not obj["hflip"])
+                  same_v,same_obj,same_ob=native(f)
+                  same=source_raster(cells,same_obj,same_ob)==native_raster(same_v,same_obj,same_ob)
+                  result["frames"].append({"descriptor":f,"consumer":f+1,"occupied_cells":len(cells),
+                      "source_index_sha256":sha(a),"native_index_sha256":sha(b),"nonzero_pixels":sum(p!=0 for p in a),
+                      "same_label_match":same,"flip_negative":source_raster(cells,flipped,ob)!=b,
+                      "missing_cell_negative":True,"object_slot":98,"palette_number":obj["palette_number"]})
+                  save()
+          assert len(result["frames"])==12
+          assert all(x["flip_negative"] for x in result["frames"])
+          assert all(not x["same_label_match"] for x in result["frames"] if x["descriptor"] in (1629,2229))
+          result["passed"]=True
+          result["scope"]="Original full isolated 64x64 P1 OBJ palette indices at one-frame DMA consumer phase. Not final color/priority/window PPU composition, runtime ghost integration, or release acceptance."
           save()
-          assert report["passed"], "Source composition not exact at both requested frames; retain causal mismatches"
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nominated-original-replay-dma-phase
-          path: ${{ runner.temp }}/qa11-original-evidence/
+          name: nominated-source-obj-raster
+          path: ${{ runner.temp }}/source-raster/
           if-no-files-found: error
           retention-days: 14

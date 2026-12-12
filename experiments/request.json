@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Why does the original accept NMI after the terminal setup DMA at V229 while native enters at V225 with initialized AD/C8/C9?",
-  "expected": "Retain exact palette and operand witnesses. Trace original actual interrupt acceptance and state changes at fetched dispatches; trace native frame gate, actual NMITIMEN writes and block-observed counter changes. Identify producer and enable transition across edge. No extra guest reads or course credit.",
+  "question": "Does actual late NMITIMEN edge delivery at the next scheduler continuation restore the missing Zoo palette routine before counter initialization?",
+  "expected": "Run candidate against prior exact-source control 48939504651. Require actual edge arm and acceptance, return PC and stack, counter prestate, original/native palette reconstruction and raw WRAM/SRAM comparisons. Check boot through next Bowl. Block boundary and excluded nesting are limitations; no production or course credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

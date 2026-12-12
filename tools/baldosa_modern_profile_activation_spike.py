@@ -204,12 +204,41 @@ def patch_cmake(source: str, root: Path) -> str:
     )
 
 
+SOURCE_OBJ_MARK = "UR_BALDOSA_SOURCE_OBJ_READ"
+SOURCE_OBJ_ANCHOR = "static const uint8 *SimpleHdma_GetPtr(uint32 p) {"
+
+def patch_source_obj_read(source: str) -> str:
+    if SOURCE_OBJ_MARK in source:
+        return source
+    if source.count(SOURCE_OBJ_ANCHOR) != 1:
+        raise ValueError("Pinned loaded-cartridge read boundary changed")
+    # Canonical USA LoROM is exactly 2 MiB; do not mirror invalid addresses,
+    # access guest bus side effects, or acquire any new ROM/file ownership.
+    callback = r'''
+/* UR_BALDOSA_SOURCE_OBJ_READ: immutable loaded USA cartridge presentation. */
+int ur_baldosa_source_obj_read(uint8_t bank, uint16_t addr,
+                               uint8_t *dst, size_t count) {
+  if (!dst || !g_rom || !g_snes || !g_snes->cart ||
+      g_snes->cart->romSize != 2097152 || bank >= 0x40 ||
+      addr < 0x8000 || count > 0x10000u - (unsigned)addr)
+    return 0;
+  size_t off = (size_t)bank * 0x8000u + (addr & 0x7fffu);
+  if (off > 2097152u || count > 2097152u - off) return 0;
+  memcpy(dst, g_rom + off, count);
+  return 1;
+}
+
+'''
+    return source.replace(SOURCE_OBJ_ANCHOR, callback + SOURCE_OBJ_ANCHOR, 1)
+
+
 def plan(game: Path, root: Path):
     files = (
         (game / "src/main.c", patch_main),
         (game / "CMakeLists.txt", lambda s: patch_cmake(s, root)),
         (game / "snesrecomp/runner/src/desktop/host_main.c",
          patch_framework_save),
+        (game / "snesrecomp/runner/src/common_rtl.c", patch_source_obj_read),
     )
     pending = []
     for path, transform in files:

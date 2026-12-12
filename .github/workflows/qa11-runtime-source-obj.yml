@@ -1,0 +1,125 @@
+name: QA11 loaded cartridge runtime source OBJ
+on:
+  push:
+    branches: [qa12/nominated-j20-misbound-pair-20261211]
+    paths: [".github/workflows/qa11-runtime-source-obj.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    uses: ./.github/workflows/windows-exact-build-only.yml
+  native:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: qa-baldosa-native-export
+          path: ${{ runner.temp }}/candidate
+      - name: Compile separately bounded source resolver oracle
+        run: |
+          cmake -S tests/qa11-source-obj -B "$RUNNER_TEMP/obj-build"
+          cmake --build "$RUNNER_TEMP/obj-build" --config Release
+          "$RUNNER_TEMP/obj-build/Release/source_obj_ghost_probe.exe"
+      - name: Earn a real native run and compare loaded-cartridge source raster receipts
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, re, subprocess, sys
+          from pathlib import Path
+          sys.path.insert(0,str(Path.cwd()/"tools"))
+          from baldosa_native_first_racer_probe import run_game, verify_creation, verify_boot_sram
+          from baldosa_native_second_racer_probe import require_p2_creation
+          from baldosa_windows_native_pause_route import USA_SHA256
+          from run_baldosa_keyboard_pad_join_acceptance import QUIET, PAD_RACE_RETURN, verify_five_destination_pad_post_result
+          from run_baldosa_packaged_j20 import snapshot, immutable, records_freeze, read_checkpoint
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          t=Path(os.environ["RUNNER_TEMP"])
+          candidate=t/"candidate"
+          assert (candidate/"source-commit.txt").read_text().strip()==os.environ["GITHUB_SHA"]
+          for line in (candidate/"SHA256SUMS").read_text().splitlines():
+              digest,name=line.split(maxsplit=1)
+              assert sha((candidate/name.lstrip("*")).read_bytes())==digest
+          exe=candidate/"UniracersSNESRecomp.exe"
+          oracle=t/"obj-build"/"Release"/"source_obj_ghost_probe.exe"
+          rom=(Path.cwd()/"reference/roms/retail/Uniracers_USA.sfc").resolve()
+          assert sha(rom.read_bytes())==USA_SHA256
+          user=t/"runtime-user"
+          out=t/"runtime-evidence"
+          user.mkdir()
+          out.mkdir()
+          report={"source":os.environ["GITHUB_SHA"],"exe_sha256":sha(exe.read_bytes()),"actions":[],"physical":False,"visible_ghost":False,"gate_credit":0}
+          def save():
+              (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
+          save()
+          os.environ["SNESRECOMP_UR_BACKGROUND_PAD_INPUT"]="1"
+          def play(name,mode,route=QUIET,timeout=180):
+              work=t/name
+              action={"name":name,"before":snapshot(user)}
+              report["actions"].append(action)
+              try:
+                  return run_game(exe,rom,user,work,mode,route,"windows",timeout)
+              finally:
+                  action["after"]=snapshot(user)
+                  p=work/"log.txt"
+                  if p.is_file():
+                      log=p.read_bytes()
+                      (out/(name+".log")).write_bytes(log)
+                      action["log_sha256"]=sha(log)
+                  save()
+          verify_creation(play("create-mike","4"))
+          require_p2_creation(play("create-andrew","5"))
+          before=snapshot(user)
+          boot=read_checkpoint(user,"mike")
+          os.environ["UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS"]="1"
+          os.environ["UR_BALDOSA_QA_SOURCE_OBJ_RUNTIME"]="1"
+          log=play("earn","32",PAD_RACE_RETURN,360)
+          verify_boot_sram(log,boot,profile="mike")
+          verify_five_destination_pad_post_result(log)
+          records_freeze(log,2)
+          earned=snapshot(user)
+          runs=[k for k in set(earned)-set(before) if k.startswith("runs/mike/") and k.endswith(".urrun")]
+          assert len(runs)==1 and set(earned)-set(before)=={runs[0],runs[0]+".urghost"}
+          assert all(earned.get(k)==v for k,v in immutable(before,"mike").items())
+          report["earned"]={k:earned[k] for k in (runs[0],runs[0]+".urghost")}
+          rows=re.findall(r"UR_BALDOSA_SOURCE_OBJ runtime=1 frame=(\d+) pose=(\d+) companion=(\d+) attr=(\d+) nonzero=(\d+) fnv=([0-9a-f]{16}) negatives=(\d+)",log)
+          assert len(rows)>=8
+          assert len({int(row[0]) for row in rows})==len(rows)
+          assert len({int(row[1]) for row in rows})>=4
+          report["frames"]=[]
+          scratch=t/"source-obj-index-scratch.bin"
+          for frame,pose,companion,attr,nonzero,expected,neg in rows:
+              assert neg=="1" and int(nonzero)>0
+              attr=int(attr)
+              try:
+                  subprocess.run([str(oracle),"--resolve",str(rom),pose,companion,"0","0",str(int(bool(attr&64))),str(int(bool(attr&128))),str(scratch)],check=True)
+                  pixels=scratch.read_bytes()
+              finally:
+                  scratch.unlink(missing_ok=True)
+              assert len(pixels)==4096 and sum(i!=0 for i in pixels)==int(nonzero)
+              h=14695981039346656037
+              for i in pixels: h=((h^i)*1099511628211)&0xffffffffffffffff
+              assert f"{h:016x}"==expected
+              report["frames"].append({"race_frame":int(frame),"pose":int(pose),"index_fnv":expected,"nonzero":int(nonzero),"negative_bounds":True})
+              save()
+          report["passed"]=True
+          report["scope"]="Real earned race, loaded cartridge read adapter and source OBJ oracle. No concurrent draw, no physical acceptance."
+          save()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa11-runtime-source-obj-evidence
+          path: ${{ runner.temp }}/runtime-evidence/
+          if-no-files-found: warn
+          retention-days: 14

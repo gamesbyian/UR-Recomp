@@ -21,6 +21,7 @@
 #include "modern_pause_input.h"
 #include "modern_pause_overlay_presenter.hpp"
 #include "baldosa_guest_result_observer.hpp"
+#include "../native/presentation/source_obj_ghost_provider.hpp"
 #include "host_profile_catalog.hpp"
 #include "baldosa_native_run_publish_retry.hpp"
 #include "baldosa_native_match_publish_retry.hpp"
@@ -80,7 +81,58 @@ void ur_baldosa_guest_snapshot_after_run_frame(
     const SnesDesktopHostFrameStats* stats);
 }
 
+extern "C" int ur_baldosa_source_obj_read(
+    std::uint8_t bank, std::uint16_t addr, std::uint8_t* dst, std::size_t count);
+
 namespace {
+// Actual loaded-cartridge adapter, with no retained source pointer or guest
+// bus operations. The diagnostic proves this seam on earned native frames;
+// no overlay is enabled until palette/projection and lifecycle qualify.
+bool source_obj_runtime_read(const void*, std::uint8_t bank, std::uint16_t addr,
+                             std::uint8_t* dst, std::size_t count) noexcept {
+    return ur_baldosa_source_obj_read(bank, addr, dst, count) != 0;
+}
+void witness_source_obj_runtime(
+    const std::optional<ur::product::BaldosaGhostFrameCursor>& cursor) {
+    static const bool enabled = [] {
+        const char* flag = std::getenv("UR_BALDOSA_QA_SOURCE_OBJ_RUNTIME");
+        return flag && std::strcmp(flag, "1") == 0;
+    }();
+    if (!enabled || !cursor || cursor->race_frame % 60u != 0u) return;
+    const auto sample = ur::product::read_completed_run_ghost_world_sample(
+        g_ram, sizeof(g_ram), cursor->race_frame);
+    if (!sample || sample->composition.p1_selector != 0 ||
+        sample->composition.p1_companion_gate_word != 0) return;
+    const auto& pose = sample->composition;
+    const auto tiles = ur::presentation::resolve_source_obj_tiles(
+        source_obj_runtime_read, nullptr,
+        {pose.p1_primary, pose.p1_companion, pose.p1_selector, false});
+    if (!tiles) {
+        std::fprintf(stderr, "UR_BALDOSA_SOURCE_OBJ unresolved frame=%llu pose=%u\n",
+                     static_cast<unsigned long long>(cursor->race_frame), pose.p1_primary);
+        return;
+    }
+    const auto pixels = ur::presentation::decode_source_obj(
+        *tiles, (sample->sprite_attr & 0x40u) != 0, (sample->sprite_attr & 0x80u) != 0);
+    unsigned nonzero = 0;
+    std::uint64_t hash = 14695981039346656037ull;
+    for (auto index : pixels) {
+        nonzero += index != 0;
+        hash = (hash ^ index) * 1099511628211ull;
+    }
+    // Fail-closed controls use the actual loaded-cartridge adapter.
+    std::uint8_t sentinel = 0x5a;
+    const bool negatives = !source_obj_runtime_read(nullptr, 0x40, 0x8000, &sentinel, 1) &&
+        !source_obj_runtime_read(nullptr, 0x20, 0x7fff, &sentinel, 1) &&
+        !source_obj_runtime_read(nullptr, 0x20, 0xffff, &sentinel, 2) &&
+        sentinel == 0x5a;
+    std::fprintf(stderr,
+        "UR_BALDOSA_SOURCE_OBJ runtime=1 frame=%llu pose=%u companion=%u attr=%u "
+        "nonzero=%u fnv=%016llx negatives=%u\n",
+        static_cast<unsigned long long>(cursor->race_frame), pose.p1_primary,
+        pose.p1_companion, sample->sprite_attr, nonzero,
+        static_cast<unsigned long long>(hash), negatives ? 1u : 0u);
+}
 bool g_smoke_initialized;
 ur::product::BaldosaGuestResultObserver g_native_result_observer{
     &ur::product::read_completed_run_ghost_world_sample};
@@ -1461,6 +1513,7 @@ extern "C" void ur_baldosa_product_after_run_frame(
             rooted_players, g_ram, sizeof(g_ram), g_sram,
             g_sram_size > 0 ? static_cast<std::size_t>(g_sram_size) : 0u,
             stats->frame, stats->resolved_controller_word);
+        witness_source_obj_runtime(g_native_result_observer.ghost_frame_cursor());
         // A temporary Records lease/write failure must not silently lose
         // a legitimate native result. Retry only while the very same
         // observed 1P stock result remains visible and player-owned.

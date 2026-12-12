@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Can real native-mode NMI entry bus-clock accounting and I/D flag transitions preserve the restored palette writes without the two-frame Bowl handoff regression?",
-  "expected": "Compare actual late edge entry and RTI status/stack/continuation with the prior exact candidate 48945349694 and control 48939504651. Require all 180 palette commits and 14 dense snapshots; reject any next-Bowl timing or named/raw state regression. Scope late edge only; no emulation, nesting, release or course credit.",
+  "question": "At actual ordinary and late NMI delivery, does native RTI consume the architectural continuation and does the scheduler execute that continuation or a different PC?",
+  "expected": "Retain actual original dispatch and RTI destination, native interpreter opcode fetch and consumed stack bytes, and separately classified compiled block/return markers. Compare ordinary and late NMI scheduler returns in the same exact-source case; do not label compiled markers as fetched opcodes. Preserve full raw Zoo and Bowl evidence; no production or course credit.",
   "owner": "fidelity",
-  "attempt": 3
+  "attempt": 1
 }

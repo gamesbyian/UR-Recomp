@@ -1,0 +1,187 @@
+name: QA11 nominated original-only replay presentation
+on:
+  push:
+    branches: [qa12/nominated-j20-misbound-pair-20261211]
+    paths: [".github/workflows/qa11-nominated-original-replay.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 223a25cbbb65ce9949fd406f3e660546591ec955
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: nominated-223a25cb-windows-romless-preserved
+          run-id: 48714443464
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidate
+      - uses: actions/download-artifact@v4
+        with:
+          name: nominated-original-replay-evidence
+          run-id: 48937121819
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior-j14
+      - name: Capture stock replay pixels without any HD activation
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, sys, zipfile, re
+          from pathlib import Path
+          sys.path.insert(0,str(Path.cwd()/"tools"))
+          from assemble_baldosa_windows_candidate import EXE, PREFIX
+          from verify_baldosa_romless_candidate_qa import audit
+          from baldosa_native_first_racer_probe import run_game, verify_creation, verify_boot_sram
+          from baldosa_native_second_racer_probe import require_p2_creation
+          from baldosa_windows_native_pause_route import USA_SHA256
+          from run_baldosa_keyboard_pad_join_acceptance import QUIET, POSITIVE_JOIN, PAD_RACE_RETURN, verify_five_destination_pad_post_result, verify_five_destination_pad_journey
+          from run_baldosa_packaged_j20 import snapshot, immutable, records, records_freeze, read_checkpoint
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          t=Path(os.environ["RUNNER_TEMP"])
+          source="223a25cbbb65ce9949fd406f3e660546591ec955"
+          zsha="8866e3bb04a923df25bb46c62522a8ffb2e4621d4624db305368c591068bb952"
+          package=t/"candidate"/"UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
+          audit(package,source,zsha)
+          rom=(Path.cwd()/"reference/roms/retail/Uniracers_USA.sfc").resolve()
+          assert sha(rom.read_bytes())==USA_SHA256
+          with zipfile.ZipFile(package) as z:
+              image=z.read(PREFIX+EXE)
+          assert sha(image)=="72245fe33870b2a88e435ac573d83d1c1376622135423f69458ae9cf947d012b"
+          root=t/"qa11-original-private"
+          out=t/"qa11-original-evidence"
+          root.mkdir()
+          out.mkdir()
+          exe=root/EXE
+          exe.write_bytes(image)
+          user=root/"One Persistent Player State"
+          user.mkdir()
+          report={"source":source,"test_sha":os.environ["GITHUB_SHA"],"zip_sha256":zsha,"exe_sha256":sha(image),
+              "actions":[],"physical":False,"visible_ghost_verified":False,"release_gate_credit":0}
+          def save():
+              (out/"report.json").write_text(json.dumps(report,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+          save()
+          os.environ["SNESRECOMP_UR_BACKGROUND_PAD_INPUT"]="1"
+          def play(name,mode,route=QUIET,timeout=180):
+              work=root/name
+              before=snapshot(user)
+              entry={"name":name,"before":before,"status":"started"}
+              report["actions"].append(entry)
+              save()
+              try:
+                  log=run_game(exe,rom,user,work,mode,route,"windows",timeout)
+                  entry["status"]="process_ok"
+                  return log
+              finally:
+                  entry["after"]=snapshot(user)
+                  p=work/"log.txt"
+                  if p.is_file():
+                      b=p.read_bytes()
+                      (out/(name+".log")).write_bytes(b)
+                      entry["log_sha256"]=sha(b)
+                  save()
+          verify_creation(play("create-mike","4"))
+          require_p2_creation(play("create-andrew","5"))
+          before=snapshot(user)
+          boot=read_checkpoint(user,"mike")
+          os.environ["UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS"]="1"
+          try:
+              log=play("earn","32",PAD_RACE_RETURN,360)
+          finally:
+              os.environ.pop("UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS",None)
+          verify_boot_sram(log,boot,profile="mike")
+          verify_five_destination_pad_post_result(log)
+          records_freeze(log,2)
+          earned=snapshot(user)
+          runs=[k for k in set(earned)-set(before) if k.startswith("runs/mike/") and k.endswith(".urrun")]
+          assert len(runs)==1 and set(earned)-set(before)=={runs[0],runs[0]+".urghost"}
+          assert all(earned.get(k)==v for k,v in immutable(before,"mike").items())
+          original=user/runs[0]
+          ghost=Path(str(original)+".urghost").read_bytes()
+          raw=original.read_bytes()
+          report["earned_run"]={runs[0]:sha(raw),runs[0]+".urghost":sha(ghost)}
+          prior=t/"prior-j14"
+          previous=json.loads((prior/"report.json").read_text(encoding="utf-8"))
+          prior_log=(prior/"healthy-replay-with-adversaries.log").read_bytes()
+          old_entry=next(a for a in previous["actions"] if a["name"]=="healthy-replay-with-adversaries")
+          assert sha(prior_log)==old_entry["log_sha256"]
+          admitted=re.findall(r"UR_BALDOSA_PRIVATE_REPLAY admitted=1 frame=(\d+) course=1",prior_log.decode("utf-8"))
+          assert len(admitted)==1 and previous["private_replay_frames"]==2254
+          base=int(admitted[0])
+          report["prior_admission_frame"]=base
+          report["prior_log_sha256"]=sha(prior_log)
+          report["captures"]=[]
+          # A normal-speed replay avoids turbo skipping a requested draw.
+          # Source screenshot is the existing pinned host pre-SDL P6 path.
+          # Explicitly disable all rejected-art activation; no guest or save edits.
+          os.environ["UR_BALDOSA_HD"]="0"
+          for key in ("UR_MODERN_SOURCE_HERO_EXPERIMENTAL","UR_BALDOSA_HD_EARLY_1P_CAPTURE",
+                      "UR_BALDOSA_HD_CAPTURE_DIR","UR_MODERN_VISUAL_SDL_CAPTURE_DRAW"):
+              os.environ.pop(key,None)
+          for offset in (120,240):
+              name=f"original-replay-{offset}"
+              frame=base+offset
+              ppm=out/(name+".ppm")
+              pam=out/(name+".pam")
+              boot=read_checkpoint(user,"mike")
+              before=snapshot(user)
+              os.environ.update({"SNESRECOMP_SCREENSHOT":str(ppm),
+                  "SNESRECOMP_SCREENSHOT_FRAME":str(frame),
+                  "UR_MODERN_VISUAL_SDL_CAPTURE_GUEST_FRAME":str(frame),
+                  "UR_MODERN_VISUAL_SDL_CAPTURE_FILE":str(pam)})
+              try:
+                  log=play(name,"38","wait 10000\\nquit\\n",360)
+              finally:
+                  for key in ("SNESRECOMP_SCREENSHOT","SNESRECOMP_SCREENSHOT_FRAME",
+                              "UR_MODERN_VISUAL_SDL_CAPTURE_GUEST_FRAME","UR_MODERN_VISUAL_SDL_CAPTURE_FILE"):
+                      os.environ.pop(key,None)
+              verify_boot_sram(log,boot,profile="mike")
+              records(log,1,0)
+              markers=("UR_BALDOSA_PRIVATE_REPLAY armed=1 course=1",
+                  f"UR_BALDOSA_PRIVATE_REPLAY admitted=1 frame={base} course=1",
+                  "UR_BALDOSA_PRIVATE_REPLAY settled=1 exact_record_bytes=1 frames=2254 publication=disabled",
+                  "practice_sram_restored=1","UR_BALDOSA_PRIVATE_REPLAY career_baseline_preserved=1")
+              assert all(log.count(m)==1 for m in markers)
+              assert [log.index(m) for m in markers[:3]]==sorted(log.index(m) for m in markers[:3])
+              assert snapshot(user)==before
+              assert "UR_BALDOSA_PRIVATE_REPLAY cancelled=" not in log
+              assert "UR_BALDOSA_NATIVE_GHOST saved=1" not in log
+              assert "UR_BALDOSA_HD_PPU_UNDERLAY" not in log
+              cap={"frame":frame,"offset":offset,"same_archive_bytes":True}
+              if ppm.is_file():
+                  data=ppm.read_bytes()
+                  header=re.match(rb"P6\s+(\d+)\s+(\d+)\s+255\s",data)
+                  assert header and tuple(map(int,header.groups()))==(256,224)
+                  pixels=data[header.end():]
+                  assert len(pixels)==256*224*3 and len(set(pixels))>1
+                  cap["source_ppm_sha256"]=sha(data)
+                  cap["source_pixels_sha256"]=sha(pixels)
+              if pam.is_file():
+                  receipt=re.findall(r"UR_MODERN_VISUAL_SDL_CAPTURE status=saved draw=(\d+) guest_frame=(\d+)",log)
+                  assert len(receipt)==1 and int(receipt[0][1])==frame
+                  cap["sdl_pam_sha256"]=sha(pam.read_bytes())
+                  cap["sdl_draw"]=int(receipt[0][0])
+              report["captures"].append(cap)
+              save()
+          assert all("source_pixels_sha256" in c for c in report["captures"]), "Pinned stock screenshot path did not deliver both frames"
+          assert len({c["source_pixels_sha256"] for c in report["captures"]})==2
+          report["passed"]=True
+          report["scope"]="Moving private replay source raster; not a concurrent visible ghost, source parity or physical witness."
+          save()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nominated-j14-mixed-archive-evidence
+          path: ${{ runner.temp }}/qa11-original-evidence/
+          if-no-files-found: error
+          retention-days: 14

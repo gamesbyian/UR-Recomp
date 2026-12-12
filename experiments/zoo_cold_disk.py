@@ -39,6 +39,82 @@ def selftest():
         except ValueError: pass
         else: raise AssertionError("negative control accepted")
 
+def cross_boot_disk(args, receipt):
+    """Use exactly the native host-produced disk in both guest implementations.
+
+    A fresh original boot on this seed discriminates disk-state-dependent
+    timing from a native-only startup discrepancy. Do not equate equal
+    relative checkpoints with equal absolute frame clocks.
+    """
+    from types import SimpleNamespace
+    seed = args.work / "zoom-zoo/replay/native/host-exit.sram.bin"
+    raw = seed.read_bytes()
+    initial = sha(raw)
+    if len(raw) != 8192 or ranked(raw)["crawler_zoo_rank0_value"] != 2510:
+        raise ValueError("cross boot requires source-earned host disk")
+    out = args.out / "cross-disk"
+    out.mkdir()
+    cfg = SimpleNamespace(rom=args.rom, core=args.core, native=args.native,
+                          snesref=args.snesref, sram=seed)
+    script_text = event.stock_crawler_script(2)
+    # No added input, only observation at existing milestones and next frames.
+    script_text = script_text.replace("until 009F == D7 3600\n",
+                                      "until 009F == D7 3600\ndump title\n")
+    script_text = script_text.replace("until 009F == 16 1200\n",
+                                      "until 009F == 16 1200\ndump course-menu\n")
+    if "dump title\n" not in script_text or "dump course-menu\n" not in script_text:
+        raise ValueError("stock route checkpoints changed")
+    script_text += "wait 1\ndump entry-plus-one\nwait 1\ndump entry-plus-two\nquit\n"
+    (out / "route.script").write_text(script_text)
+    tags = ("title", "course-menu", "race-entered", "entry-plus-one", "entry-plus-two")
+    frames = {}
+    for side, folder in (("original", "ref"), ("native", "native")):
+        work = args.work / ("cross-disk-" + side)
+        work.mkdir()
+        script = work / "cross.script"
+        script.write_text(script_text)
+        before = len(receipt)
+        log = (event.engine.run_reference(work, cfg, script, [])
+               if side == "original" else event.run_pinned_baldosa(work, cfg, script, [], 0))
+        if len(receipt) != before + 1 or receipt[-1]["returncode"] != 0:
+            raise ValueError("cross boot failed clean process control")
+        (out / (side + ".log")).write_text(log)
+        dst = out / side
+        dst.mkdir()
+        frames[side] = {}
+        for tag in tags:
+            frames[side][tag] = event.observed_dump_frame(log, tag)
+            for ext, size in (("sram.bin", 8192), ("wram.bin", 131072)):
+                source = work / folder / (tag + "." + ext)
+                data = source.read_bytes()
+                if len(data) != size:
+                    raise ValueError("incomplete cross boot raw memory")
+                (dst / source.name).write_bytes(data)
+        entered = (dst / "race-entered.wram.bin").read_bytes()
+        if entered[0x313] != 1 or entered[0xce] != 1:
+            raise ValueError("cross boot did not reach active Zoo")
+        if ranked((dst / "race-entered.sram.bin").read_bytes()) != ranked(raw):
+            raise ValueError("cross boot lost source-earned ranked table")
+        if sha(seed.read_bytes()) != initial:
+            raise ValueError("cross boot mutated source disk")
+    rows = []
+    for ref_tag in tags:
+        for native_tag in tags:
+            if ref_tag != native_tag and frames["original"][ref_tag] != frames["native"][native_tag]:
+                continue
+            row = dict(original_tag=ref_tag, native_tag=native_tag,
+                       original_frame=frames["original"][ref_tag],
+                       native_frame=frames["native"][native_tag])
+            for ext in ("sram.bin", "wram.bin"):
+                a = (out / "original" / (ref_tag + "." + ext)).read_bytes()
+                b = (out / "native" / (native_tag + "." + ext)).read_bytes()
+                row[ext] = dict(equal=a == b, sha256=[sha(a), sha(b)],
+                                differences=[[i,x,y] for i,(x,y) in enumerate(zip(a,b)) if x != y])
+            rows.append(row)
+    (out / "comparison.json").write_text(json.dumps(dict(
+        seed_sha256=initial, frames=frames, rows=rows, usa_course_credit=0), indent=2))
+    print("Cross-engine host disk boot: " + json.dumps(frames))
+
 def main():
     ap=argparse.ArgumentParser()
     for field in ("work","out","rom","core","native","snesref"):
@@ -67,6 +143,8 @@ def main():
             "--source-followthrough","--zoo-next-bowl","--rom",str(args.rom),
             "--core",str(args.core),"--native",str(args.native),"--snesref",str(args.snesref),
             "--work-dir",str(args.work),"--json-out",str(args.out/"producer.json")])
+        if status == 0:
+            cross_boot_disk(args, receipt)
     finally:
         subprocess.run=real_run
         root=args.work/"zoom-zoo"

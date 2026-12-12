@@ -1,4 +1,4 @@
-name: QA11 nominated original-only replay presentation
+name: QA11 nominated original replay sprite provenance
 on:
   push:
     branches: [qa12/nominated-j20-misbound-pair-20261211]
@@ -36,12 +36,13 @@ jobs:
           run-id: 48937121819
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/prior-j14
-      - name: Capture stock replay pixels without any HD activation
+      - name: Compare original source composition with genuine mid-race staging and VRAM
         run: |
           python - <<'PY'
-          import hashlib, json, os, sys, zipfile, re
+          import hashlib, json, os, sys, zipfile, re, shutil
           from pathlib import Path
           sys.path.insert(0,str(Path.cwd()/"tools"))
+          from analyze_racer_tile_upload_path import runtime_staging_checks
           from assemble_baldosa_windows_candidate import EXE, PREFIX
           from verify_baldosa_romless_candidate_qa import audit
           from baldosa_native_first_racer_probe import run_game, verify_creation, verify_boot_sram
@@ -130,21 +131,25 @@ jobs:
           for key in ("UR_MODERN_SOURCE_HERO_EXPERIMENTAL","UR_BALDOSA_HD_EARLY_1P_CAPTURE",
                       "UR_BALDOSA_HD_CAPTURE_DIR","UR_MODERN_VISUAL_SDL_CAPTURE_DRAW"):
               os.environ.pop(key,None)
-          for offset in (120,240):
+          for offset in (600,1200):
               name=f"original-replay-{offset}"
               frame=base+offset
               ppm=out/(name+".ppm")
               pam=out/(name+".pam")
               boot=read_checkpoint(user,"mike")
               before=snapshot(user)
-              os.environ.update({"SNESRECOMP_SCREENSHOT":str(ppm),
+              dumps=root/(name+"-dumps")
+              dumps.mkdir()
+              os.environ.update({"SNESRECOMP_DUMP_DIR":str(dumps),"SNESRECOMP_SCREENSHOT":str(ppm),
                   "SNESRECOMP_SCREENSHOT_FRAME":str(frame),
                   "UR_MODERN_VISUAL_SDL_CAPTURE_GUEST_FRAME":str(frame),
                   "UR_MODERN_VISUAL_SDL_CAPTURE_FILE":str(pam)})
               try:
-                  log=play(name,"38","wait 10000\nquit\n",360)
+                  route=(f"wait {frame-1}\ndump source-{frame-1}\nwait 1\ndump source-{frame}\n"
+                         f"wait 1\ndump source-{frame+1}\nwait {4000-frame-1}\nquit\n")
+                  log=play(name,"38",route,360)
               finally:
-                  for key in ("SNESRECOMP_SCREENSHOT","SNESRECOMP_SCREENSHOT_FRAME",
+                  for key in ("SNESRECOMP_DUMP_DIR","SNESRECOMP_SCREENSHOT","SNESRECOMP_SCREENSHOT_FRAME",
                               "UR_MODERN_VISUAL_SDL_CAPTURE_GUEST_FRAME","UR_MODERN_VISUAL_SDL_CAPTURE_FILE"):
                       os.environ.pop(key,None)
               verify_boot_sram(log,boot,profile="mike")
@@ -173,18 +178,57 @@ jobs:
                   assert len(receipt)==1 and int(receipt[0][1])==frame
                   cap["sdl_pam_sha256"]=sha(pam.read_bytes())
                   cap["sdl_draw"]=int(receipt[0][0])
+              # Adjacent dumps explicitly expose any frame-boundary phase difference.
+              # Only the exact requested script frame is a same-label witness.
+              cap["staging"]=[]
               report["captures"].append(cap)
               save()
+              for f in (frame-1,frame,frame+1):
+                  tag=f"source-{f}"
+                  assert log.count(f"script f={f} dump {tag} ok")==1, "Missing actual dump acknowledgment"
+                  retained={}
+                  for suffix,length in (("wram.bin",0x20000),("vram.bin",0x10000),("oam.bin",None),("regs.json",None)):
+                      p=dumps/(tag+"."+suffix)
+                      assert p.is_file(), f"Missing real native {suffix}"
+                      b=p.read_bytes()
+                      assert (len(b)==length if length else bool(b))
+                      target=out/(tag+"."+suffix)
+                      shutil.copyfile(p,target)
+                      retained[suffix]=sha(b)
+                  cap["staging"].append({"frame":f,"raw_sha256":retained})
+                  save()
+              rows=runtime_staging_checks(rom.read_bytes(),dumps)
+              assert len(rows)==3
+              for row in rows:
+                  f=int(row["checkpoint"].split("-")[-1])
+                  entry=next(x for x in cap["staging"] if x["frame"]==f)
+                  comp=row.get("composition_replay") or {}
+                  p1=[x for x in comp.get("comparisons",[]) if x["player"]=="p1"]
+                  by_slot={x["slot"]:x for x in row["entries"]}
+                  exact=sum(bool(x["source_exact"]) for x in p1)
+                  vram_exact=sum(any(by_slot.get(slot,{}).get("source_equals_vram") is True
+                                      for slot in x["matching_slots"]) for x in p1)
+                  entry.update({"p1_occupied":len(p1),"p1_staging_source_exact":exact,
+                                "p1_vram_exact":vram_exact,
+                                "composition_error":comp.get("error"),
+                                "composition_state":row["composition_state"]})
+                  (out/(row["checkpoint"]+"-analysis.json")).write_text(json.dumps(row,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+                  save()
           assert all("source_pixels_sha256" in c for c in report["captures"]), "Pinned stock screenshot path did not deliver both frames"
           assert len({c["source_pixels_sha256"] for c in report["captures"]})==2
-          report["passed"]=True
-          report["scope"]="Moving private replay source raster; not a concurrent visible ghost, source parity or physical witness."
+          exact_frames=[x for c in report["captures"] for x in c["staging"]
+                        if x["frame"]==c["frame"] and x.get("p1_occupied",0)>0
+                        and x["p1_occupied"]==x.get("p1_staging_source_exact")==x.get("p1_vram_exact")]
+          report["exact_requested_source_frames"]=len(exact_frames)
+          report["passed"]=len(exact_frames)==2
+          report["scope"]="Source composition versus native staging/VRAM at two moving replay frame labels; not concurrent ghost, final PPU pixel parity, or physical."
           save()
+          assert report["passed"], "Source composition not exact at both requested frames; retain causal mismatches"
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nominated-original-replay-evidence
+          name: nominated-original-replay-sprite-provenance
           path: ${{ runner.temp }}/qa11-original-evidence/
           if-no-files-found: error
           retention-days: 14

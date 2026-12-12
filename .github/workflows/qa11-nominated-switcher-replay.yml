@@ -1,4 +1,4 @@
-name: QA11 Switcher settled handoff causal repair
+name: QA11 production handoff positive and stock-return negative
 on:
   push:
     branches: [qa11/nominated-switcher-replay-20261211]
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: 223a25cbbb65ce9949fd406f3e660546591ec955
+          ref: 6b1d40cdf5d63cba14f3861c445e843015406e3c
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -44,6 +44,23 @@ jobs:
           test -s baldosa/src/gen/dispatch_v2.c
           git -C baldosa submodule status --recursive
 
+      - name: Bind exact production source and trace only actual authority revocation
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 6b1d40cdf5d63cba14f3861c445e843015406e3c
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("tools/baldosa_native_modern_root.cpp")
+          source = p.read_text(encoding="utf-8")
+          anchor = "            // Returning to title/setup invalidates both source event and"
+          assert source.count(anchor) == 1
+          trace = ('            std::fprintf(stderr, "QA11_PRODUCT_REVOKE frame=%u players=%u menu=%02x active=%u streak=%u\\n",\n'
+                   '                frame, g_handed_off_players, unsigned(menu),\n'
+                   '                unsigned(g_ram[0x0313u]), g_handed_off_invalid_streak);\n')
+          p.write_text(source.replace(anchor, trace + anchor, 1), encoding="utf-8")
+          PY
+          git diff --check
+          git diff -- tools/baldosa_native_modern_root.cpp
       - name: Stage only the verified UR native boundary
         run: |
           set -euo pipefail
@@ -91,95 +108,6 @@ jobs:
           set -euo pipefail
           python tools/baldosa_qa_dense_scene_input_patch.py --host baldosa/snesrecomp/runner/src/desktop/host_main.c
           grep -F 'UrQaSceneInputAt((uint32)snes_frame_counter)' baldosa/snesrecomp/runner/src/desktop/host_main.c
-      - name: Trace only the real result observer's course, ownership and line transitions
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          p = Path("native/product/baldosa_guest_result_observer.cpp")
-          source = p.read_text(encoding="utf-8")
-          def add(anchor, replacement):
-              global source
-              assert source.count(anchor) == 1, anchor
-              source = source.replace(anchor, replacement, 1)
-          add("#include <utility>", "#include <utility>\n#include <cstdio>")
-          add("        reset();\n        return std::nullopt;\n    }\n    if (players_ != players) {",
-              """        if (saw_race_ || players_ != 0u ||
-                      (wram && wram_size >= 0x20000u &&
-                       wram[0x0313u] == 1u && host_frame % 600u == 0u))
-                  std::fprintf(stderr, "QA11_OBSERVER revoked frame=%llu players=%u prior=%u saw=%d course=%d\\n",
-                      static_cast<unsigned long long>(host_frame), players, players_, int(saw_race_), race_course_index_);
-                reset();
-                return std::nullopt;
-              }
-
-              if (players_ != players) {""")
-          add("    if (players_ != players) {", """    if (players_ != players) {
-                  std::fprintf(stderr, "QA11_OBSERVER owner frame=%llu old=%u new=%u active=%u menu=%02x\\n",
-                      static_cast<unsigned long long>(host_frame), players_, players,
-                      unsigned(wram[0x0313u]), unsigned(wram[0x009fu]));""")
-          add("            p1_finish_ticks60_.reset();",
-              """            std::fprintf(stderr, "QA11_OBSERVER entry frame=%llu players=%u menu=%02x decoded_valid=%d decoded_course=%d eligible=%d laps=%d\\n",
-                      static_cast<unsigned long long>(host_frame), players, unsigned(menu),
-                      course.valid, course.course_index, race_course_index_,
-                      ur_uniracers_read_laps_remaining(wram, wram_size, 0));
-                  p1_finish_ticks60_.reset();""")
-          add("            previous_line_ = line;\n            if (newly_written",
-              """            if (newly_written)
-                    std::fprintf(stderr, "QA11_OBSERVER line frame=%llu valid=%d laps=%d ticks=%lld\\n",
-                        static_cast<unsigned long long>(host_frame), line.valid,
-                        ur_uniracers_read_laps_remaining(wram, wram_size, 0),
-                        static_cast<long long>(ur_uniracers_line_snapshot_ticks60(
-                            ur_uniracers_read_run_data(wram, wram_size), line)));
-                  previous_line_ = line;
-                  if (newly_written""")
-          add("    if (!saw_race_ || emitted_ || race_course_index_ == 0)",
-              """    if (menu == 0x99u)
-                std::fprintf(stderr, "QA11_OBSERVER result frame=%llu players=%u saw=%d emitted=%d course=%d finish=%llu laps=%d captured=%llu\\n",
-                    static_cast<unsigned long long>(host_frame), players, int(saw_race_),
-                    int(emitted_), race_course_index_,
-                    static_cast<unsigned long long>(p1_finish_ticks60_.value_or(0)),
-                    ur_uniracers_read_laps_remaining(wram, wram_size, 0),
-                    static_cast<unsigned long long>(captured_input_frames_));
-              if (!saw_race_ || emitted_ || race_course_index_ == 0)""")
-          p.write_text(source, encoding="utf-8")
-          # Experimental 1P-only source handoff guard: inactive, settled setup
-          # must still revoke authority. Do not alter guest/input/result bytes.
-          root = Path("tools/baldosa_native_modern_root.cpp")
-          source = root.read_text(encoding="utf-8")
-          anchor = "    if (!g_visible && g_handed_off_players) {"
-          assert source.count(anchor) == 1
-          source = source.replace(anchor, """    static unsigned qa11_invalid_menu = 0x100u;
-              static unsigned qa11_invalid_streak = 0u;
-              if (g_visible || g_handed_off_players != 1u) {
-                  qa11_invalid_menu = 0x100u;
-                  qa11_invalid_streak = 0u;
-              }
-              if (!g_visible && g_handed_off_players) {""", 1)
-          anchor = "        if (menu == 0xd7u || opposite_mode || setup_after_race) {"
-          assert source.count(anchor) == 1
-          source = source.replace(anchor, """        const bool invalid = menu == 0xd7u || opposite_mode || setup_after_race;
-                  const bool active = g_ram[0x0313u] == 1u;
-                  if (g_handed_off_players == 1u) {
-                      if (invalid && !active) {
-                          if (qa11_invalid_menu != menu) {
-                              qa11_invalid_menu = menu;
-                              qa11_invalid_streak = 0u;
-                          }
-                          ++qa11_invalid_streak;
-                      } else {
-                          qa11_invalid_menu = 0x100u;
-                          qa11_invalid_streak = 0u;
-                      }
-                      if (invalid && (active || qa11_invalid_streak <= 8u))
-                          std::fprintf(stderr, "QA11_HANDOFF frame=%u menu=%02x active=%d saw=%d streak=%u\\n",
-                              frame, unsigned(menu), int(active), int(g_handed_off_saw_race),
-                              qa11_invalid_streak);
-                  }
-                  if (invalid && (g_handed_off_players != 1u || qa11_invalid_streak >= 8u)) {""", 1)
-          root.write_text(source, encoding="utf-8")
-          PY
-          git diff --check
-          git diff -- native/product/baldosa_guest_result_observer.cpp
       - name: Use Baldosa's already-proven Windows clang toolchain path
         run: |
           set -euo pipefail
@@ -284,7 +212,7 @@ jobs:
           user=root/"Fresh Mike career"
           user.mkdir()
           report={"source":source,"test_sha":os.environ["GITHUB_SHA"],"zip_sha256":zsha,
-              "nominee_exe_sha256":sha(image),"exe_sha256":sha(experimental),"experimental":True,"actions":[],"physical":False,"release_gate_credit":0,
+              "nominee_exe_sha256":sha(image),"exe_sha256":sha(experimental),"production_head":"6b1d40cdf5d63cba14f3861c445e843015406e3c","experimental":True,"actions":[],"physical":False,"release_gate_credit":0,
               "course":"course:04","mode":"race-1p","passed":False}
           def save():
               (out/"report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
@@ -324,7 +252,8 @@ jobs:
                         "wait 60","press start 2","until 0313 == 01 1800","until 00CE == 03 60",
                         "dump race-entered"))
           route.append("wait "+str(w["frames"]))
-          route.extend(("until 009F == 99 1200","wait 6","dump switcher-result","quit"))
+          route.extend(("until 009F == 99 1200","wait 6","dump switcher-result",
+                        "wait 120","press start 2","wait 300","dump stock-return","quit"))
           route="\n".join(route)+"\n"
           (out/"source-route.txt").write_text(route,encoding="ascii")
           report["stage"]="source-race"
@@ -338,8 +267,7 @@ jobs:
           assert log.count("UR QA dense input:")==1, "Dense transport did not activate"
           verify_reboot(log,profile="mike")
           verify_boot_sram(log,boot,profile="mike")
-          report["observer_transitions"] = [line for line in log.splitlines() if line.startswith("QA11_OBSERVER ")]
-          assert report["observer_transitions"], "No native observer diagnostics"
+          report["revocation_transitions"] = [line for line in log.splitlines() if line.startswith("QA11_PRODUCT_REVOKE ")]
           save()
           marker="UR_BALDOSA_NATIVE_RUN CAPTURED=1 mode=race-1p profile=mike course=course:04 "
           assert log.count(marker)==1, "No unique actual Switcher capture"
@@ -373,13 +301,20 @@ jobs:
           report["after"]=after
           save()
           assert before==after and runs[0].read_bytes()==earned
-          report.update(passed=True,stage="settled",replay_frames=int(frames[0]))
+          report.update(positive_passed=True,stage="stock-return-negative",replay_frames=int(frames[0]))
+          save()
+          revokes=re.findall(r"(?m)^QA11_PRODUCT_REVOKE frame=(\d+) players=(\d+) menu=([0-9a-f]+) active=(\d+) streak=(\d+)\r?$",log)
+          report["revokes"]=revokes
+          report["negative_passed"]=any(int(f)>6507 and p=="1" and m in ("d7","3c","3d","6d","f6") and a!="1" and int(st)>=8 for f,p,m,a,st in revokes)
+          save()
+          assert report["negative_passed"], "Stock result Start route did not prove settled inactive authority revocation"
+          report.update(passed=True,stage="settled")
           save()
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dense-switcher-observer-causal-evidence
+          name: qa11-production-switcher-and-stock-return
           path: ${{ runner.temp }}/switcher-evidence/
           if-no-files-found: error
           retention-days: 14

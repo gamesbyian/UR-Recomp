@@ -47,7 +47,7 @@ jobs:
               digest,name=line.split(maxsplit=1)
               assert sha((candidate/name.lstrip("*")).read_bytes())==digest
           exe=candidate/"UniracersSNESRecomp.exe"
-          assert sha(exe.read_bytes())=="b687fbf443ad317501e6fa7fe5572c0e155265e245dd313a139b7cef536c9026"
+          assert sha(exe.read_bytes())=="e8191b700764410692d6322e07b5abd8acb75ab2f7051492a7713968aa7843a6"
           rom=(Path.cwd()/"reference/roms/retail/Uniracers_USA.sfc").resolve()
           assert sha(rom.read_bytes())==USA_SHA256
           out=t/"authentic-evidence"

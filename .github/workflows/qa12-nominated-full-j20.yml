@@ -1,0 +1,105 @@
+name: QA12 exact nominee continuous seeded J20
+on:
+  push:
+    branches: [qa12/nominated-j20-misbound-pair-20261211]
+    paths: [".github/workflows/qa12-nominated-full-j20.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 223a25cbbb65ce9949fd406f3e660546591ec955
+          path: nominee-codec
+          sparse-checkout: |
+            native
+            tools
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: nominated-223a25cb-windows-romless-preserved
+          run-id: 48714443464
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidate
+      - name: Compile only the same-source read-only native save verifier
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'MSVC unavailable' }
+          $vcvars = Join-Path $vs 'VC\Auxiliary\Build\vcvars64.bat'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'nominee-codec'
+          $names = @('output_resolution_policy','host_product_state','completed_run_record','completed_run_store','multiplayer_match_record','local_multiplayer_match_binding','host_product_store','host_profile_runtime','host_profile_store','host_profile_state','host_profile_catalog','modern_racer_identity','clean_stock_sram')
+          $sources = @('"' + (Join-Path $root 'tools\baldosa_modern_profile_native_fixture.cpp') + '"')
+          $sources += $names | ForEach-Object { '"' + (Join-Path $root "native\product\$_.cpp") + '"' }
+          $fixture = Join-Path $env:RUNNER_TEMP 'native-codec.exe'
+          $command = '@call "' + $vcvars + '" && cl /nologo /std:c++17 /EHsc /MT /utf-8 /I"' + (Join-Path $root 'native\product') + '" /I"' + (Join-Path $root 'native\title') + '" /Fe:"' + $fixture + '" ' + ($sources -join ' ')
+          $bat = Join-Path $env:RUNNER_TEMP 'compile-codec.cmd'
+          Set-Content -Path $bat -Value $command -Encoding ascii
+          Push-Location $env:RUNNER_TEMP
+          try { & cmd.exe /d /c $bat; if ($LASTEXITCODE -ne 0) { throw "fixture compile failed: $LASTEXITCODE" } } finally { Pop-Location }
+          if (!(Test-Path $fixture)) { throw 'fixture missing' }
+      - name: Drive the unchanged nominated PE through full seeded replay and paired Records journey
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, sys, zipfile
+          from pathlib import Path
+          sys.path.insert(0,str(Path.cwd()/"tools"))
+          from assemble_baldosa_windows_candidate import EXE, PREFIX
+          from verify_baldosa_romless_candidate_qa import audit
+          import run_baldosa_packaged_j20 as driver
+          t=Path(os.environ["RUNNER_TEMP"])
+          source="223a25cbbb65ce9949fd406f3e660546591ec955"
+          zsha="8866e3bb04a923df25bb46c62522a8ffb2e4621d4624db305368c591068bb952"
+          package=t/"candidate"/"UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
+          audit(package,source,zsha)
+          with zipfile.ZipFile(package) as z:
+              assert z.testzip() is None
+              assert hashlib.sha256(z.read(PREFIX+EXE)).hexdigest()=="72245fe33870b2a88e435ac573d83d1c1376622135423f69458ae9cf947d012b"
+          binding=t/"candidate"/"candidate-binding.json"
+          receipt=json.loads(binding.read_text(encoding="utf-8"))
+          assert receipt["source_revision"]==source and receipt["zip_sha256"]==zsha
+          # The established driver assumed package built in this job. Replace
+          # only that binding with the independently pinned older nominee.
+          # All action, byte, freeze, result and codec checks remain unchanged.
+          path=Path(driver.__file__)
+          original=path.read_text(encoding="utf-8")
+          anchor='receipt["source_revision"] != os.environ["GITHUB_SHA"]'
+          assert original.count(anchor)==1
+          modified=original.replace(anchor,'receipt["source_revision"] != '+repr(source),1)
+          namespace={"__name__":"nominated_j20_driver","__file__":str(path)}
+          exec(compile(modified,str(path),"exec"),namespace)
+          out=t/"nominated-full-j20"
+          try:
+              namespace["run"](package,binding,Path.cwd()/"reference/roms/retail/Uniracers_USA.sfc",out,20261209,t/"native-codec.exe")
+          finally:
+              evidence=out/"evidence"
+              if evidence.is_dir():
+                  (evidence/"test-provenance.json").write_text(json.dumps({
+                      "test_sha":os.environ["GITHUB_SHA"],"candidate_source":source,
+                      "original_driver_sha256":hashlib.sha256(original.encode()).hexdigest(),
+                      "executed_driver_sha256":hashlib.sha256(modified.encode()).hexdigest(),
+                      "native_codec_sha256":hashlib.sha256((t/"native-codec.exe").read_bytes()).hexdigest(),
+                      "binding_only_adaptation":True,"physical":False,"release_gate_credit":0},indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nominated-full-j20-evidence
+          path: ${{ runner.temp }}/nominated-full-j20/evidence/
+          if-no-files-found: warn
+          retention-days: 14

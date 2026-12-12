@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "At the same post-echo and mute, pre-host-output DSP stage, where do Zoo original/native actual sample populations and waveforms first diverge?",
+  "expected": "Full bounded stereo PCM and actual frame counters, original DSP phase 27 and native locked post-sync, strict source and map controls, actual paired ACKs; no resampling, inferred alignment or course credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

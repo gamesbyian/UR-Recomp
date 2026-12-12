@@ -66,6 +66,8 @@ const char* ur_baldosa_modern_profile_catalog_path(void);
 int ur_baldosa_modern_profile_can_join_opponent(
     const ur::product::HostProfileCatalogEntry* entry);
 int ur_baldosa_modern_profile_can_begin_race(void);
+int ur_baldosa_modern_profile_get_ghost_target(void);
+int ur_baldosa_modern_profile_set_ghost_target(int);
 int ur_baldosa_modern_create_first_preset(unsigned index);
 int ur_baldosa_modern_create_second_preset(unsigned index);
 int ur_baldosa_modern_select_existing_p1_next_boot(const char* profile_id);
@@ -192,12 +194,16 @@ int options_host_get_volume(void*) {
 int options_host_set_volume(void*, int percent) {
     return snesrecomp_desktop_product_set_volume(percent);
 }
+int options_host_get_ghost(void*) { return ur_baldosa_modern_profile_get_ghost_target(); }
+bool options_host_set_ghost(void*, int target) { return ur_baldosa_modern_profile_set_ghost_target(target) != 0; }
 ur::product::BaldosaOptionsHost options_host() {
     ur::product::BaldosaOptionsHost host;
     host.get_display = &options_host_get_display;
     host.apply_display = &options_host_apply_display;
     host.get_volume = &options_host_get_volume;
     host.set_volume = &options_host_set_volume;
+    host.get_ghost = &options_host_get_ghost;
+    host.set_ghost = &options_host_set_ghost;
     return host;
 }
 const char* options_load_name(ur::product::BaldosaOptionsLoad load) {
@@ -212,7 +218,7 @@ const char* options_load_name(ur::product::BaldosaOptionsLoad load) {
 void log_options(const char* event) {
     std::fprintf(stderr,
         "UR_BALDOSA_MODERN_ROOT %s row=%s display=%s vsync=%s volume=%d "
-        "status=%s help=%d load=%s\n",
+        "status=%s help=%d load=%s ghost=%d\n",
         event,
         ur::product::baldosa_options_row_label(g_options.selected),
         ur::product::baldosa_options_display_label(g_options.display),
@@ -222,7 +228,7 @@ void log_options(const char* event) {
             ? "NONE" : ur::product::baldosa_options_status_text(
                   g_options.status),
         g_options.controls_help ? 1 : 0,
-        options_load_name(g_options.load));
+        options_load_name(g_options.load), g_options.ghost);
 }
 // The in-race pause menu can open the same Options model (guest frozen).
 bool g_pause_options_open = false;
@@ -234,7 +240,7 @@ void fill_options_view(
     view.options_open = true;
     view.options_controls_help = g_options.controls_help;
     view.options_selected = static_cast<std::size_t>(g_options.selected);
-    view.options_row_count = option_text.size();
+    view.options_row_count = ur::product::baldosa_options_visible_row_count(g_options);
     for (std::size_t i = 0; i < option_text.size(); ++i)
         view.options_rows[i] = {option_text[i].label, option_text[i].value,
                                 option_text[i].adjustable};
@@ -2710,6 +2716,21 @@ static void drive_root_smoke(unsigned frame) {
     // normal host shutdown persists nothing it has not already saved.
     // Semantic pad edges only: not physical controller acceptance.
     if (std::strcmp(opt, "12") == 0) {
+        if (const char* steps = std::getenv("UR_BALDOSA_QA_GHOST_OPTIONS_STEPS")) {
+            const int count = std::atoi(steps);
+            if (count < 0 || count > 2) std::abort();
+            const int button =
+                frame >= 60 && frame <= 63 ? kGamepadBtn_DpadDown :
+                frame == 64 ? kGamepadBtn_A :
+                frame == 66 ? kGamepadBtn_DpadUp :
+                (frame == 68 && count >= 1) || (frame == 70 && count >= 2) ? kGamepadBtn_DpadRight :
+                frame == 80 || frame == 90 ? kGamepadBtn_B :
+                frame == 92 ? kGamepadBtn_A : -1;
+            if (button >= 0 &&
+                (!ur_baldosa_modern_root_gamepad(0, button, 1) ||
+                 !ur_baldosa_modern_root_gamepad(0, button, 0))) std::abort();
+            return;
+        }
         const int button =
             frame >= 60 && frame <= 63 ? kGamepadBtn_DpadDown :
             frame == 64 ? kGamepadBtn_A :

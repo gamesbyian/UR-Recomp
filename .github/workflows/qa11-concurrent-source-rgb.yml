@@ -88,7 +88,17 @@ jobs:
           verify_creation(play("create-mike",user,"4",QUIET))
           require_p2_creation(play("create-andrew",user,"5",QUIET))
           old=snapshot(user)
-          seedlog=play("earn-seed",user,"32",PAD_RACE_RETURN,{"UR_BALDOSA_QA_SOURCE_GHOST":"previous"})
+          def choose(name,root,steps,expected):
+              log=play(name,root,"12",QUIET,{"UR_BALDOSA_QA_GHOST_OPTIONS_STEPS":str(steps)})
+              assert re.search(r"options_row row=GHOST .*ghost=",log)
+              if steps:
+                  assert re.search(r"options_adjusted row=GHOST .*status=SAVED .*ghost="+str(expected)+r"\b",log)
+              else:
+                  assert re.search(r"options_opened .*ghost="+str(expected)+r"\b",log)
+          choose("select-previous",user,1,1)
+          choose("cold-previous",user,0,1)
+          old=snapshot(user)
+          seedlog=play("earn-seed",user,"32",PAD_RACE_RETURN)
           assert "UR_BALDOSA_SOURCE_GHOST selected=0" in seedlog
           assert "UR_BALDOSA_SOURCE_GHOST drawn=1" not in seedlog
           verify_five_destination_pad_post_result(seedlog)
@@ -132,7 +142,10 @@ jobs:
               shots.mkdir()
               dumps.mkdir()
               boot=read_checkpoint(root,"mike")
-              log=play(name,root,"32",route,{"UR_BALDOSA_QA_SOURCE_GHOST":choice,
+              if choice=="off": choose(name+"-choose",root,2,0)
+              if choice=="pb": choose(name+"-choose",root,1,2)
+              choose(name+"-cold",root,0,{"off":0,"previous":1,"pb":2}[choice])
+              log=play(name,root,"32",route,{
                   "SNESRECOMP_SCREENSHOT_DIR":str(shots),"SNESRECOMP_SCREENSHOT_FROM":str(first),
                   "SNESRECOMP_SCREENSHOT_TO":str(last),"SNESRECOMP_DUMP_DIR":str(dumps)})
               verify_boot_sram(log,boot,profile="mike")

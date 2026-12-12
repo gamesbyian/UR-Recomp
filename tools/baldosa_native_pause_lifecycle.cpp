@@ -23,6 +23,9 @@
 #include "baldosa_guest_result_observer.hpp"
 #include "../native/presentation/source_obj_ghost_provider.hpp"
 #include "completed_run_ghost_trace.hpp"
+#include "baldosa_native_profile_path_guard.hpp"
+#include "local_tournament_utf8_path.hpp"
+#include <algorithm>
 #include "baldosa_native_run_record_admission.hpp"
 #include "host_profile_catalog.hpp"
 #include "baldosa_native_run_publish_retry.hpp"
@@ -77,6 +80,9 @@ int ur_baldosa_modern_publish_settled_two_player_match(
 
 void ur_baldosa_modern_root_set_run_save_feedback(unsigned);
 const char* ur_baldosa_modern_profile_records_directory(void);
+int ur_baldosa_modern_profile_get_ghost_target(void);
+int ur_baldosa_modern_root_practice_active(void);
+int ur_baldosa_modern_root_replay_only_session(void);
 int ur_baldosa_modern_publish_settled_one_player_run(
     const ur::product::BaldosaSettledResult* result);
 void ur_baldosa_guest_snapshot_after_run_frame(
@@ -148,9 +154,11 @@ struct SourceGhostView {
 SourceGhostView g_source_ghost;
 const char* source_ghost_mode() {
     const char* mode = std::getenv("UR_EXECUTION_MODE");
-    const char* choice = std::getenv("UR_BALDOSA_QA_SOURCE_GHOST");
-    if (!mode || std::strcmp(mode, "modern") || !choice) return nullptr;
-    return !std::strcmp(choice, "previous") || !std::strcmp(choice, "pb") ? choice : nullptr;
+    if (!mode || std::strcmp(mode, "modern") ||
+        ur_baldosa_modern_root_practice_active() ||
+        ur_baldosa_modern_root_replay_only_session()) return nullptr;
+    const int target = ur_baldosa_modern_profile_get_ghost_target();
+    return target == 1 ? "previous" : target == 2 ? "pb" : nullptr;
 }
 void source_ghost_observe(const std::optional<ur::product::BaldosaGhostFrameCursor>& c) {
     const auto* choice = source_ghost_mode();
@@ -168,12 +176,26 @@ void source_ghost_observe(const std::optional<ur::product::BaldosaGhostFrameCurs
             "859ec99fdc25dd9b239d9085bf656e4f49c93a32faa5bb248da83efd68ebd478",
             ur::product::kBaldosaNativeRunCompatId, id, "race-1p"};
         ur::product::CompletedRunGhostState selection;
-        selection.bind(ur::product::load_compatible_run_records(directory, target), target);
+        using namespace ur::product;
+        const auto archive = host_native_path_from_utf8(directory);
+        if (baldosa_native_archive_directory(archive) == BaldosaNativeArchiveDirectory::Present) {
+            auto records = load_compatible_run_records(directory, target);
+            records.erase(std::remove_if(records.begin(), records.end(),
+                [](const StoredRunRecord& record) {
+                    return !baldosa_native_real_file(host_native_path_from_utf8(record.path));
+                }), records.end());
+            selection.bind(records, target);
+        }
         const auto kind = !std::strcmp(choice, "pb")
             ? ur::product::CompletedRunGhostKind::PersonalBest
             : ur::product::CompletedRunGhostKind::Previous;
-        auto loaded = ur::product::load_selected_completed_run_ghost_trace(selection, kind);
-        if (loaded.loaded()) view.trace = std::move(loaded.trace);
+        const auto* selected = selection.stored(kind);
+        if (selected && baldosa_native_archive_directory(archive) == BaldosaNativeArchiveDirectory::Present &&
+            baldosa_native_real_file(host_native_path_from_utf8(selected->path)) &&
+            baldosa_native_real_file(host_native_path_from_utf8(selected->path + ".urghost"))) {
+            auto loaded = load_selected_completed_run_ghost_trace(selection, kind);
+            if (loaded.loaded()) view.trace = std::move(loaded.trace);
+        }
         std::fprintf(stderr, "UR_BALDOSA_SOURCE_GHOST selected=%u course=%d samples=%zu kind=%s\n",
             view.trace ? 1u : 0u, c->course_index, view.trace ? view.trace->samples.size() : 0u, choice);
     }
@@ -1559,7 +1581,8 @@ void qa05_p2_frame(unsigned frame) {
 extern "C" int ur_baldosa_source_ghost_draw(std::uint8_t* dst, std::size_t pitch,
     const std::uint8_t* field, int width, int height) {
     auto& view = g_source_ghost;
-    if (!source_ghost_mode() || !view.cursor || !view.trace || !dst || !field ||
+    const auto* choice = source_ghost_mode();
+    if (!choice || view.selection_mode != choice || !view.cursor || !view.trace || !dst || !field ||
         width != 256 || height != 224 || pitch < 1024 || pitch % 4 ||
         pitch > SIZE_MAX / 224u || ur_baldosa_modern_root_guest_players() != 1u ||
         snesrecomp_desktop_product_is_paused()) return 0;

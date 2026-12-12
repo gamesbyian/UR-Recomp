@@ -1,0 +1,31 @@
+name: QA11 native profile Ghost preference CAS
+on:
+  push:
+    branches: [qa11/native-profile-ghost-preference-cas-20261212]
+    paths:
+      - .github/workflows/qa11-native-ghost-preference-cas.yml
+      - native/product/baldosa_native_profile_ghost_preference.hpp
+      - tests/native/baldosa_native_profile_sram_checkpoint_test.cpp
+      - tools/baldosa_modern_profile_activation.cpp
+permissions:
+  contents: read
+jobs:
+  preference:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Real codec and CAS native preference/save regression
+        shell: bash
+        run: |
+          python tests/unit/test_baldosa_native_profile_sram_checkpoint_cpp.py
+          python tests/unit/test_host_profile_ghost_target_cpp.py

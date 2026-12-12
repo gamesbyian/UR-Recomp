@@ -23,7 +23,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: qa-baldosa-native-export
-          run-id: 49004805870
+          run-id: 49023173724
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/candidate
       - name: Earn native history and compare stock Authentic mode with Off and Previous
@@ -41,7 +41,7 @@ jobs:
           sha=lambda b:hashlib.sha256(b).hexdigest()
           t=Path(os.environ["RUNNER_TEMP"])
           candidate=t/"candidate"
-          source="0e06fe8201a0184717b22693b97cdad4802d1ce0"
+          source="965c54c0ce5397f7725d20688eb75565ed41facf"
           assert (candidate/"source-commit.txt").read_text().strip()==source
           for line in (candidate/"SHA256SUMS").read_text().splitlines():
               digest,name=line.split(maxsplit=1)
@@ -96,13 +96,15 @@ jobs:
           stock=stock.replace("until 0E1F != 00","until 0E1F != 00\ndump go",1)
           stock=stock.replace("press right 600\npress right+a 30","press right 600\ndump active-a\npress right+a 30",1)
           stock=stock.replace("press right 600\npress right+up 60","press right 600\ndump active-b\npress right+up 60",1)
-          stock=stock.replace("press right 900\npress right+b 30","press right 900\ndump active-c\npress right+b 30",1)
+          stock=stock.replace("press right+up 60\npress right 900","press right+up 60\ndump active-c\npress right 900",1)
+          assert stock.count("dump active-c")==1
           report["stock_route_sha256"]=sha(stock.encode("ascii"))
           named=lambda s:{k:v for k,v in s.items() if k.startswith(("saves/profile-","runs/","multiplayer-runs/")) or k in ("profiles-v1.txt","host-state-v1.txt")}
           def authentic(kind,target):
               root=t/(kind+"-user")
               shutil.copytree(user,root)
               if kind=="off": choose("off-select",root,2,0)
+              if kind=="pb": choose("pb-select",root,1,2)
               choose(kind+"-cold",root,0,target)
               before=snapshot(root)
               assert read_checkpoint(root,"mike")==read_checkpoint(user,"mike")
@@ -119,8 +121,8 @@ jobs:
                    "UR_BALDOSA_MODERN_ROOT":"1","UR_BALDOSA_MODERN_PROFILE_SELECT":"1",
                    "UR_BALDOSA_MODERN_INPUT":"1","UR_BALDOSA_MODERN_ROOT_KEY_SMOKE":"32",
                    "SDL_VIDEODRIVER":"windows","SDL_AUDIODRIVER":"dummy","SNESRECOMP_DUMP_DIR":str(dumps),
-                   "SNESRECOMP_SCREENSHOT_DIR":str(shots),"SNESRECOMP_SCREENSHOT_FROM":"3000",
-                   "SNESRECOMP_SCREENSHOT_TO":"3040"}
+                   "SNESRECOMP_SCREENSHOT_DIR":str(shots),"SNESRECOMP_SCREENSHOT_FROM":"2400",
+                   "SNESRECOMP_SCREENSHOT_TO":"2720"}
               proc=subprocess.run([str(exe),"--no-launcher","--config",str(ini),"--script",str(route),str(rom)],
                                   cwd=work,env=env,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=360)
               log=proc.stdout+"\n"+proc.stderr
@@ -136,19 +138,24 @@ jobs:
               assert set(marks)=={"go","active-a","active-b","active-c","end"}
               rec["frames"]=marks
               rec["dumps"]={}
+              rec["phases"]={}
               for name in marks:
                   raw=(dumps/(name+".wram.bin")).read_bytes()
                   assert len(raw)==0x20000
-                  if name!="end":
-                      assert raw[0x313]==1 and int.from_bytes(raw[0x53:0x55],"little")==0x8610
-                      assert raw[0xe1f]!=0
+                  rec["phases"][name]={"race_state":raw[0x313],"nmi":int.from_bytes(raw[0x53:0x55],"little"),"go_tick":raw[0xe1f],"go_word":int.from_bytes(raw[0xe1f:0xe21],"little")}
                   rec["dumps"][name]={p.name:sha(p.read_bytes()) for p in dumps.glob(name+".*") if p.is_file()}
-              assert marks["go"]<=3000 and 3040<=marks["active-c"]
+                  save()
+              for name in ("go","active-a","active-b","active-c"):
+                  phase=rec["phases"][name]
+                  assert phase["race_state"]==1 and phase["nmi"]==0x8610, (name,phase)
+              assert rec["phases"]["go"]["go_tick"]!=0
+              assert all(rec["phases"][name]["go_word"]!=0 for name in ("active-a","active-b","active-c"))
+              assert marks["go"]<marks["active-a"]<=2400<2720<=marks["active-b"]<marks["active-c"]<marks["end"]
               rows={}
               with (shots/"presents.csv").open(newline="") as f:
                   for row in csv.DictReader(f):
                       frame=int(row["frame"])
-                      if 3000<=frame<=3040:
+                      if 2400<=frame<=2720:
                           assert frame not in rows
                           rows[frame]=sha(ppm(shots/f"present_{int(row['present']):06d}.ppm"))
               assert len(rows)>=10
@@ -157,7 +164,10 @@ jobs:
               return rec
           off=authentic("off",0)
           prev=authentic("previous",1)
-          assert off["frames"]==prev["frames"] and off["dumps"]==prev["dumps"] and off["rgb"]==prev["rgb"]
+          pb=authentic("pb",2)
+          for other in (prev,pb):
+              assert off["frames"]==other["frames"] and off["dumps"]==other["dumps"] and off["rgb"]==other["rgb"]
+              assert off["phases"]==other["phases"]
           report["passed"]=True
           save()
           PY

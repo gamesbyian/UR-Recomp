@@ -40,7 +40,36 @@ python3 tools/baldosa_joy_word_timing_patch.py "$TMP/baldosa/snesrecomp/runner/s
 
 python3 experiments/zoo_stage_original.py .tools/src/snes9x-libretro third_party/src/snes9x-libretro
 python3 experiments/zoo_stage_native.py --root "$TMP/baldosa" --side native
+# Offline bootstrap has already compiled the textual SPC_DSP.cpp includer.
+# Force this exact TU to rebuild, rather than trusting implicit make dependencies.
+DSP_OBJ=.tools/src/snes9x-libretro/apu/bapu/dsp/sdsp.o
+test -f "$DSP_OBJ"
+rm -- "$DSP_OBJ"
 make -C .tools/src/snes9x-libretro/libretro -j2
+test -s "$DSP_OBJ"
+nm --defined-only "$DSP_OBJ" > "$TMP/dsp-symbols.txt"
+grep -E '[[:space:]]T[[:space:]]ur_stage_begincmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
+python3 tools/baldosa_legacy_rgb565_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"
+cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
+) > "$OUT/build.log" 2>&1
+CORE="$GITHUB_WORKSPACE/.tools/src/snes9x-libretro/libretro/snes9x_libretro.so"
+NATIVE="$TMP/baldosa/build/UniracersSNESRecomp"
+REF="$TMP/snesref/snesref"
+python3 experiments/zoo_stage_replay.py --work "$TMP/continuous" --out "$OUT/continuous" --rom "$ROM" --native "$NATIVE" --core "$CORE" --snesref "$REF" > "$OUT/continuous.log" 2>&1
+python3 experiments/zoo_stage_compare.py "$OUT/continuous" > "$OUT/stage-review.json"
+test "$(du -sb "$OUT" | cut -f1)" -lt 62914560
+ "$TMP/dsp-symbols.txt"
+grep -E '[[:space:]]T[[:space:]]ur_stage_boundarycmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
+python3 tools/baldosa_legacy_rgb565_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"
+cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
+) > "$OUT/build.log" 2>&1
+CORE="$GITHUB_WORKSPACE/.tools/src/snes9x-libretro/libretro/snes9x_libretro.so"
+NATIVE="$TMP/baldosa/build/UniracersSNESRecomp"
+REF="$TMP/snesref/snesref"
+python3 experiments/zoo_stage_replay.py --work "$TMP/continuous" --out "$OUT/continuous" --rom "$ROM" --native "$NATIVE" --core "$CORE" --snesref "$REF" > "$OUT/continuous.log" 2>&1
+python3 experiments/zoo_stage_compare.py "$OUT/continuous" > "$OUT/stage-review.json"
+test "$(du -sb "$OUT" | cut -f1)" -lt 62914560
+ "$TMP/dsp-symbols.txt"
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
 python3 tools/baldosa_legacy_rgb565_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"
 cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3

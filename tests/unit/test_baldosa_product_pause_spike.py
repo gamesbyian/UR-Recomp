@@ -103,6 +103,49 @@ class NativePauseIntegrationTest(unittest.TestCase):
         self.assertIn(".product_system_gamepad", game)
         self.assertEqual(spike.patch_game_main(game), game)
 
+    def test_initial_audio_waits_for_real_pcm_and_preserves_pause(self):
+        initial, pause, producer = spike.AUDIO_PREFILL_ANCHORS
+        source = "\n".join((initial, pause, producer))
+        patched = spike.patch_initial_audio_prefill(source)
+        self.assertIn("initial_audio_pending = g_audio_device != 0", patched)
+        self.assertIn('getenv("UR_EXECUTION_MODE")', patched)
+        self.assertIn('getenv("UR_BALDOSA_MODERN_ROOT")', patched)
+        self.assertIn('strcmp(initial_audio_root, "1") == 0', patched)
+        self.assertIn('(!initial_audio_mode || strcmp(initial_audio_mode, "authentic") != 0)', patched)
+        self.assertIn("initial_audio_pending && !g_paused", patched)
+        self.assertIn("ready >= HOST_AUDIO_PREFILL || frameCtr >= 120", patched)
+        self.assertIn("g_paused || initial_audio_pending", patched)
+        self.assertIn("paced_realtime && g_audio_device != 0 && !initial_audio_pending", patched)
+        self.assertLess(patched.index("SDL_LockMutex(g_audio_mutex)"),
+                        patched.index("dsp_available(g_snes->apu->dsp)"))
+        self.assertLess(patched.index("SDL_UnlockMutex(g_audio_mutex)"),
+                        patched.index("SetAudioPaused(audiopaused)"))
+        self.assertEqual(spike.patch_initial_audio_prefill(patched), patched)
+        for missing in spike.AUDIO_PREFILL_ANCHORS:
+            with self.assertRaisesRegex(ValueError, "initial audio ownership"):
+                spike.patch_initial_audio_prefill(source.replace(missing, ""))
+        with self.assertRaisesRegex(ValueError, "initial audio ownership"):
+            spike.patch_initial_audio_prefill(source + "\n" + initial)
+
+    def test_authentic_audio_debt_preserves_original_clock_phase(self):
+        source = "\n".join((*spike.AUDIO_PREFILL_ANCHORS, spike.AUTHENTIC_DEBT_ANCHOR))
+        prefill = spike.patch_initial_audio_prefill(source)
+        patched = spike.patch_authentic_audio_debt(prefill)
+        self.assertEqual(patched, prefill.replace(
+            spike.AUTHENTIC_DEBT_ANCHOR,
+            spike.AUTHENTIC_DEBT_ANCHOR + spike.AUTHENTIC_DEBT_BLOCK))
+        self.assertIn("g_audio_device && !initial_audio_pending", patched)
+        self.assertIn('mode && strcmp(mode, "authentic") == 0', patched)
+        self.assertIn("MonotonicSeconds() - video_clock.next_simulation", patched)
+        self.assertIn("late >= 0 && late < 3.0 / g_simulation_hz", patched)
+        self.assertEqual(patched.count("keep_debt = true;"), 1)
+        self.assertEqual(spike.patch_authentic_audio_debt(patched), patched)
+        for invalid in (source, prefill.replace(spike.AUTHENTIC_DEBT_ANCHOR, ""),
+                        prefill + "\n" + spike.AUTHENTIC_DEBT_ANCHOR,
+                        patched.replace("3.0 / g_simulation_hz", "4.0 / g_simulation_hz")):
+            with self.assertRaisesRegex(ValueError, "Authentic pacing boundary"):
+                spike.patch_authentic_audio_debt(invalid)
+
     def test_guard_rejects_unknown_host_without_mutation(self):
         with self.assertRaisesRegex(ValueError, "input host"):
             spike.patch_host_header(self.header.replace(spike.REQUIRED, "UNKNOWN"))

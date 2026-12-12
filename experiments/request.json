@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Do actual native CGRAM data-port writes reproduce the four missing original terminal palette commits, and if not where does their consumed word sequence first differ?",
-  "expected": "Preserve the 14 raw paired snapshots and strict route. Capture actual machine palette address/data accesses between exact native dump markers, with live pointer, byte phase, prior word and beam counters. Independently reconstruct each side from preceding raw palette and retained actual writes. Report missing, reordered or different words and unresolved phase explicitly; no USA or release credit.",
+  "question": "Which actually dispatched original CPU instructions produce the four omitted terminal palette words, and what native AOT block path precedes the missing interval?",
+  "expected": "Retain the exact 14 raw paired snapshots, original fetched opcode and CPU port provenance, actual native AOT block and port context, local beam clocks, and marker-bound missing interval. Do not equate block entry with fetched opcode or clocks. Check source anchors, negative controls, and existing raw reconstruction. No acceptance credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

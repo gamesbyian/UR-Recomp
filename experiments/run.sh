@@ -85,6 +85,7 @@ run_case() {
   cp -r "$replay/qa01-frame-evidence" "$OUT/$arm/bounded-raw"
   (cd "$replay" && find ref native -maxdepth 1 -name "qa01-frame-*.regs.json" -print0 | tar --null -T - -czf "$OUT/$arm/frame-registers.tar.gz")
 }
+export UR_ZOO_LATE_NMI=1
 run_case witness
 replay="$TMP/witness/zoom-zoo/replay"
 # Preserve raw PPU state for the exact same source-owned replay tags.

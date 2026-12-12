@@ -99,6 +99,8 @@ bool g_stock_handed_off = false;
 bool g_ever_entered_stock = false;
 unsigned g_handed_off_players = 1;
 bool g_handed_off_saw_race = true;
+unsigned g_handed_off_invalid_menu = 0xd7u;
+unsigned g_handed_off_invalid_streak = 7u;
 bool host_focus = true;
 unsigned cancel_calls = 0;
 unsigned replay_cancel_calls = 0;
@@ -118,6 +120,7 @@ int main() {
     assert(set_root_calls == 0 && memory[0] == 0x22);
     assert(!g_visible && g_stock_handed_off && g_ever_entered_stock);
     assert(g_handed_off_players == 0 && !g_handed_off_saw_race && !host_focus);
+    assert(g_handed_off_invalid_menu == 0x100u && g_handed_off_invalid_streak == 0u);
     assert(g_practice_launch == 0 && g_practice_target_track == -1);
     assert(cancel_calls == 1 && replay_cancel_calls == 1);
     // A menu-to-race transition is also unsafe even before race=1.
@@ -167,7 +170,8 @@ class PracticeRestoreTransactionTests(unittest.TestCase):
             root = Path(td)
             cpp = root / "abort.cpp"
             binary = root / "abort"
-            cpp.write_text(HARNESS_PREFIX + restore + ABORT_HARNESS + abort + ABORT_MAIN,
+            reset = production_restore_function(source, "void reset_handoff_invalid_menu() {")
+            cpp.write_text(HARNESS_PREFIX + restore + ABORT_HARNESS + reset + abort + ABORT_MAIN,
                            encoding="utf-8")
             subprocess.run([compiler, "-std=c++17", "-Wall", "-Wextra",
                             "-Werror", "-pedantic", str(cpp), "-o", str(binary)],

@@ -1,4 +1,4 @@
-name: QA11 original source sprite raster qualification
+name: QA11 compiled original ghost raster consumer qualification
 on:
   push:
     branches: [qa12/nominated-j20-misbound-pair-20261211]
@@ -18,6 +18,15 @@ jobs:
         with:
           persist-credentials: false
           ref: 223a25cbbb65ce9949fd406f3e660546591ec955
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: source-consumer
+      - name: Compile source-only C++ consumer on Windows
+        run: |
+          cmake -S source-consumer/tests/qa11-source-obj -B "$RUNNER_TEMP/obj-build"
+          cmake --build "$RUNNER_TEMP/obj-build" --config Release
+          "$RUNNER_TEMP/obj-build/Release/source_obj_ghost_probe.exe"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -31,7 +40,7 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check PyYAML==6.0.2
           python - <<'PY'
-          import hashlib, json, os, sys
+          import hashlib, json, os, sys, subprocess
           from pathlib import Path
           sys.path.insert(0, "tools")
           from analyze_racer_tile_upload_path import runtime_staging_checks
@@ -41,6 +50,8 @@ jobs:
           t=Path(os.environ["RUNNER_TEMP"])
           prior=t/"dma-prior"
           out=t/"source-raster"
+          exe=t/"obj-build"/"Release"/"source_obj_ghost_probe.exe"
+          assert exe.is_file()
           out.mkdir()
           original=json.loads((prior/"report.json").read_text(encoding="utf-8"))
           assert original["test_sha"]=="aafa8e5f86cddb1456654cce237dce0f102c4fef"
@@ -124,6 +135,21 @@ jobs:
                   a=source_raster(cells,obj,ob)
                   b=native_raster(v,obj,ob)
                   assert a==b and any(a), "complete OBJ differs including empty cells"
+                  # Compile-time product candidate consumes the source-only logical cells.
+                  # Scratch source pixels stay local; publish hashes, never tile payload.
+                  packed=bytearray()
+                  for gy in range(8):
+                      for gx in range(8):
+                          addr=object_tile_vram_byte_address(ob,obj,object_tile_number(obj["tile"],gx,gy))
+                          packed.extend(cells.get(addr,bytes(32)))
+                  raw=t/"source-obj-cells.bin"
+                  raster=t/"source-obj-raster.bin"
+                  raw.write_bytes(packed)
+                  subprocess.run([str(exe),str(raw),str(int(obj["hflip"])),str(int(obj["vflip"])),str(raster)],check=True)
+                  cpp=raster.read_bytes()
+                  assert len(cpp)==4096 and cpp==b, "compiled source decoder differs from actual native OBJ"
+                  raw.unlink()
+                  raster.unlink()
                   # Negative controls: missing occupied tile and reversed H orientation.
                   missing=dict(cells)
                   del missing[next(k for k,tile in cells.items() if any(tile))]
@@ -132,7 +158,7 @@ jobs:
                   same_v,same_obj,same_ob=native(f)
                   same=source_raster(cells,same_obj,same_ob)==native_raster(same_v,same_obj,same_ob)
                   result["frames"].append({"descriptor":f,"consumer":f+1,"occupied_cells":len(cells),
-                      "source_index_sha256":sha(a),"native_index_sha256":sha(b),"nonzero_pixels":sum(p!=0 for p in a),
+                      "source_index_sha256":sha(a),"native_index_sha256":sha(b),"compiled_index_sha256":sha(cpp),"nonzero_pixels":sum(p!=0 for p in a),
                       "same_label_match":same,"flip_negative":source_raster(cells,flipped,ob)!=b,
                       "missing_cell_negative":True,"object_slot":98,"palette_number":obj["palette_number"]})
                   save()
@@ -140,13 +166,13 @@ jobs:
           assert all(x["flip_negative"] for x in result["frames"])
           assert all(not x["same_label_match"] for x in result["frames"] if x["descriptor"] in (1629,2229))
           result["passed"]=True
-          result["scope"]="Original full isolated 64x64 P1 OBJ palette indices at one-frame DMA consumer phase. Not final color/priority/window PPU composition, runtime ghost integration, or release acceptance."
+          result["scope"]="Compiled C++ source-only OBJ decoder matches isolated native palette indices; synthetic blend, clipping and fail-closed controls passed. No runtime ghost integration or final PPU composition."
           save()
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nominated-source-obj-raster
+          name: nominated-compiled-source-obj-raster
           path: ${{ runner.temp }}/source-raster/
           if-no-files-found: error
           retention-days: 14

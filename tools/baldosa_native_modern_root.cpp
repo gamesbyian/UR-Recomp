@@ -369,6 +369,14 @@ bool g_stock_waiting_transition = false;
 bool g_stock_handed_off = false;
 unsigned g_handed_off_players = 0;
 bool g_handed_off_saw_race = false;
+unsigned g_handed_off_invalid_menu = 0x100u;
+unsigned g_handed_off_invalid_streak = 0u;
+constexpr unsigned kSinglePlayerInvalidMenuSettleFrames = 8u;
+
+void reset_handoff_invalid_menu() {
+    g_handed_off_invalid_menu = 0x100u;
+    g_handed_off_invalid_streak = 0u;
+}
 bool g_reentry_smoke_queued = false;
 bool g_reentry_needs_paint = false;
 
@@ -474,6 +482,7 @@ void practice_route_abort(const char* reason) {
         g_ever_entered_stock = true;
         g_handed_off_players = 0;
         g_handed_off_saw_race = false;
+        reset_handoff_invalid_menu();
         ur_baldosa_product_set_host_focus(0);
         std::fprintf(stderr,
             "UR_BALDOSA_MODERN_ROOT practice_abort_scratch_retained=1\n");
@@ -530,6 +539,7 @@ bool reopen_on_observed_stock_main() {
     g_stock_handed_off = false;
     g_handed_off_players = 0;
     g_handed_off_saw_race = false;
+    reset_handoff_invalid_menu();
     g_reentry_needs_paint = true;
     ur_baldosa_product_set_host_focus(1);
     std::fprintf(stderr,
@@ -1404,6 +1414,7 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
     g_stock_handed_off = false;
     g_handed_off_players = 0;
     g_handed_off_saw_race = false;
+    reset_handoff_invalid_menu();
     g_reentry_smoke_queued = false;
     g_reentry_needs_paint = false;
     ur_baldosa_product_set_host_focus(1);
@@ -2187,6 +2198,7 @@ void observe_practice_guest() {
     g_ever_entered_stock = true;
     g_handed_off_players = 1u;
     g_handed_off_saw_race = true;
+    reset_handoff_invalid_menu();
     ur_baldosa_product_set_host_focus(0);
     std::fprintf(stderr,
         "UR_BALDOSA_MODERN_ROOT practice_entered=1 course=%d "
@@ -2226,6 +2238,7 @@ extern "C" void ur_baldosa_modern_root_stock_observe_guest(void) {
             g_career_stock_handed_off = true;
             g_handed_off_players = static_cast<unsigned>(players);
             g_handed_off_saw_race = false;
+            reset_handoff_invalid_menu();
             ur_baldosa_product_set_host_focus(0);
             std::fprintf(stderr,
                 "UR_BALDOSA_MODERN_ROOT stock_entered players=%d menu=%02x\n",
@@ -2385,6 +2398,8 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
     // The original guest can return to stock setup and let a player change
     // the mode without revisiting our root. Such a new session must NOT
     // inherit the previous acknowledged 1P/2P result authority.
+    if (g_visible || g_handed_off_players != 1u)
+        reset_handoff_invalid_menu();
     if (!g_visible && g_handed_off_players) {
         const auto menu = g_ram[0x009fu];
         if (g_ram[0x0313u] == 1u)
@@ -2395,12 +2410,29 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
         const bool setup_after_race = g_handed_off_saw_race &&
             (menu == 0x3cu || menu == 0x3du ||
              menu == 0x6du || menu == 0xf6u);
-        if (menu == 0xd7u || opposite_mode || setup_after_race) {
+        const bool invalid = menu == 0xd7u || opposite_mode || setup_after_race;
+        // Switcher emits one-frame D7/3D setup aliases on a legitimate
+        // 1P route. Require the same inactive invalid menu to settle before
+        // revoking that seat; never extend two-player authority this way.
+        if (g_handed_off_players == 1u) {
+            if (invalid && g_ram[0x0313u] != 1u) {
+                if (g_handed_off_invalid_menu != menu) {
+                    reset_handoff_invalid_menu();
+                    g_handed_off_invalid_menu = menu;
+                }
+                ++g_handed_off_invalid_streak;
+            } else {
+                reset_handoff_invalid_menu();
+            }
+        }
+        if (invalid && (g_handed_off_players != 1u ||
+                        g_handed_off_invalid_streak >= kSinglePlayerInvalidMenuSettleFrames)) {
             // Returning to title/setup invalidates both source event and
             // the separately pad-confirmed human profile identities.
             g_two_seat_join.cancel();
             g_handed_off_players = 0;
             g_handed_off_saw_race = false;
+            reset_handoff_invalid_menu();
         }
     }
     const char* reopen_test = std::getenv("UR_BALDOSA_MODERN_ROOT_REENTER_SMOKE");

@@ -414,10 +414,180 @@ def selftest():
     else: raise AssertionError("wrong original PC accepted")
     print("terminal source origin controls passed")
 
+
+def fetched_original(core):
+    def patch(t):
+        a = "\t\t\t(*Opcodes[Op].S9xOpcode)();"
+        t = once(t, a, a + r'''
+            if (zf >= 6172 && zf <= 6179 && Op == 0x40)
+                fprintf(stderr, "UR_F_RRTI %u %u %06X %06X %04X %02X\n",
+                    zf, ur_zoo_seq, ur_zoo_pc, (unsigned)Registers.PBPC & 0xffffffu,
+                    (unsigned)Registers.S.W, (unsigned)Registers.PL);
+''')
+        a = "\t\t\t\tS9xOpcode_NMI();"
+        return once(t, a, a + r'''
+                if (ur_zoo_frame() >= 6172 && ur_zoo_frame() <= 6179)
+                    fprintf(stderr, "UR_F_RVECTOR %u %06X %04X %u %u\n",
+                        ur_zoo_frame(), (unsigned)Registers.PBPC & 0xffffffu,
+                        (unsigned)Registers.S.W, (unsigned)CPU.V_Counter, (unsigned)CPU.Cycles);
+''')
+    put(core / "cpuexec.cpp", patch)
+
+
+def fetched_native(game):
+    root = game / "snesrecomp/runner/src"
+    def core(t):
+        a = "int interp816_runOpcode(Interp816* cpu) {"
+        t = once(t, a, "static int ur_f_rti_read;\n" + a)
+        a = "  g_interp816_cur_pc = _pcb;"
+        t = once(t, a, a + r'''
+  extern int snes_frame_counter;
+  const int ur_f_trace = snes_frame_counter >= 6172 && snes_frame_counter <= 6179;
+  if (ur_f_trace)
+    fprintf(stderr, "UR_F_FETCH %d %06X %02X %04X\n", snes_frame_counter,
+            (unsigned)_pcb, (unsigned)opcode, (unsigned)cpu->sp);
+  ur_f_rti_read = ur_f_trace && opcode == 0x40;
+''')
+        a = "  interp816_doOpcode(cpu, opcode);"
+        t = once(t, a, a + r'''
+  if (ur_f_rti_read)
+    fprintf(stderr, "UR_F_NRTI %d %06X %06X %04X %02X\n",
+            snes_frame_counter, (unsigned)_pcb,
+            (unsigned)(((uint32_t)cpu->k << 16) | cpu->pc),
+            (unsigned)cpu->sp, (unsigned)interp816_getFlags(cpu));
+  ur_f_rti_read = 0;
+''')
+        a = "  return interp816_read(cpu, cpu->sp);"
+        return once(t, a, r'''  uint8_t value = interp816_read(cpu, cpu->sp);
+  if (ur_f_rti_read)
+    fprintf(stderr, "UR_F_NPULL %04X %02X\n", (unsigned)cpu->sp, (unsigned)value);
+  return value;''')
+    put(root / "snes/interp816.c", core)
+    def beam(t):
+        a = "  cpu_push_interrupt_frame_at(&g_cpu, s_resume_pc);"
+        t = once(t, a, r'''  extern int snes_frame_counter;
+  const bool trace = snes_frame_counter >= 6172 && snes_frame_counter <= 6179;
+  if (trace)
+    fprintf(stderr, "UR_F_ACCEPT %d %s %06X %04X %06X\n",
+            snes_frame_counter, g_snes->inNmi ? "ordinary" : "irq",
+            (unsigned)s_resume_pc, (unsigned)g_cpu.S, (unsigned)vector);
+''' + a)
+        a = "  update_resume_pc();\n}"
+        t = once(t, a, r'''  update_resume_pc();
+  if (trace)
+    fprintf(stderr, "UR_F_RETURN %d %06X %04X\n", snes_frame_counter,
+            (unsigned)s_resume_pc, (unsigned)g_cpu.S);
+}''')
+        a = "  interp_bridge_set_master_deadline(deadline);\n  ur_zoo_late_handler = true;\n  int rc"
+        t = once(t, a, r'''  extern int snes_frame_counter;
+  fprintf(stderr, "UR_F_ACCEPT %d late %06X %04X %06X\n",
+          snes_frame_counter, (unsigned)pc, (unsigned)sp, (unsigned)vector);
+  interp_bridge_set_master_deadline(deadline);
+  ur_zoo_late_handler = true;
+  int rc''')
+        a = '  fprintf(stderr, "UR_ZOO_LATE_RETURN'
+        return once(t, a, r'''  fprintf(stderr, "UR_F_RETURN %d %06X %04X\n", snes_frame_counter,
+          (unsigned)s_resume_pc, (unsigned)g_cpu.S);
+''' + a)
+    put(root / "beam_frame_driver.c", beam)
+    def bridge(t):
+        a = "        if (stop_on_rti)\n            return 1;  /* compiled RTI consumed the interrupt frame */"
+        return once(t, a, r'''        if (stop_on_rti) {
+            if (snes_frame_counter >= 6172 && snes_frame_counter <= 6179)
+                fprintf(stderr, "UR_F_COMPILED_RETURN %d %06X %04X\n",
+                        snes_frame_counter, (unsigned)target, (unsigned)cpu->S);
+            return 1;  /* compiled return, not a fetched opcode */
+        }''')
+    put(root / "snes/interp_bridge.c", bridge)
+
+
+def continuation_rows(lines):
+    rows = []
+    active = None
+    waiting = None
+    for line in lines:
+        x = line.split()
+        if not x:
+            continue
+        tag = x[0]
+        if tag == "UR_F_ACCEPT":
+            assert len(x) == 6
+            if waiting is not None:
+                waiting["first_after"] = {"tier": "interrupted_again"}
+                waiting = None
+            assert active is None, "overlapping scheduler entry"
+            active = {"accept":x[1:], "interpreted_rti":[], "consumed_rti_stack":[],
+                      "compiled_return":[]}
+            rows.append(active)
+        elif tag == "UR_F_RETURN":
+            assert active is not None and len(x) == 4
+            active["scheduler_return"] = x[1:]
+            waiting, active = active, None
+        elif active is not None:
+            if tag == "UR_F_NRTI":
+                active["interpreted_rti"].append(x[1:])
+            elif tag == "UR_F_NPULL":
+                active["consumed_rti_stack"].append(x[1:])
+            elif tag == "UR_F_COMPILED_RETURN":
+                active["compiled_return"].append(x[1:])
+        elif waiting is not None and tag in ("UR_F_FETCH", "UR_ZOO_NBLOCK"):
+            waiting["first_after"] = {"tier":"fetched" if tag == "UR_F_FETCH" else "aot_block",
+                                      "pc":x[2] if tag == "UR_F_FETCH" else x[3],
+                                      "row":x[1:]}
+            waiting = None
+    return rows
+
+
+def fetched_review(root):
+    original_lines = (root / "reference.log").read_text().splitlines()
+    native_lines = (root / "native.log").read_text().splitlines()
+    rows = continuation_rows(native_lines)
+    original_returns = []
+    pending = None
+    for l in original_lines:
+        x = l.split()
+        if not x:
+            continue
+        if x[0] == "UR_F_RRTI":
+            pending = {"rti":x[1:]}
+            original_returns.append(pending)
+        elif pending is not None and x[0] == "UR_ZOO_ROP":
+            pending["next_dispatch"] = x[1:]
+            pending = None
+    assert rows and original_returns, "no interrupt continuation witnesses"
+    assert any(r["accept"][1] == "ordinary" for r in rows), "ordinary NMI absent"
+    assert any(r["accept"][1] == "late" for r in rows), "late NMI absent"
+    assert tagged(root/"native.log", "UR_F_FETCH"), "no executed native opcode fetch"
+    return {"original_vectors":tagged(root/"reference.log","UR_F_RVECTOR"),
+            "original_returns":original_returns, "native":rows,
+            "scope":"Actual interpreted opcode fetches and RTI pulls; compiled block entries and host returns remain distinct. No cross-epoch/clock equivalence or course credit."}
+
+
+def fetched_selftest():
+    a = ["UR_F_ACCEPT 6174 late 809A3D 01F9 008588",
+         "UR_F_NPULL 01F6 A5", "UR_F_NRTI 6174 80F000 809A3D 01F9 A5",
+         "UR_F_RETURN 6174 809A3D 01F9",
+         "UR_ZOO_NBLOCK 6174 9 809A3D 809A3D 230 1116 0000 0000 0000 01F9",
+         "UR_F_FETCH 6174 809A3E EA 01F9"]
+    r, = continuation_rows(a)
+    assert r["first_after"]["tier"] == "aot_block", "compiled marker promoted to fetch"
+    assert r["consumed_rti_stack"] == [["01F6","A5"]]
+    r, = continuation_rows(a[:4] + a[5:])
+    assert r["first_after"]["tier"] == "fetched" and r["first_after"]["pc"] == "809A3E"
+    try:
+        continuation_rows([a[3]])
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("orphan return admitted")
+    print("fetched continuation classification controls passed")
+
+
 if __name__ == "__main__":
     action=sys.argv[1]
-    if action=="selftest": selftest()
-    elif action=="original": original(Path(sys.argv[2]))
-    elif action=="native": native(Path(sys.argv[2])); late_nmi_candidate(Path(sys.argv[2]))
+    if action=="selftest": selftest(); fetched_selftest()
+    elif action=="original": original(Path(sys.argv[2])); fetched_original(Path(sys.argv[2]))
+    elif action=="native": native(Path(sys.argv[2])); late_nmi_candidate(Path(sys.argv[2])); fetched_native(Path(sys.argv[2]))
     elif action=="compare": print(json.dumps(compare(Path(sys.argv[2])),indent=2))
+    elif action=="fetched": print(json.dumps(fetched_review(Path(sys.argv[2])),indent=2))
     else: raise ValueError(action)

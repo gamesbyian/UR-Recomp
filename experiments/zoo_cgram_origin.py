@@ -205,6 +205,76 @@ void ur_zoo_block(CpuState *cpu, uint32_t pc24) {
         return once(t, a, hook + a)
     put(game / "snesrecomp/runner/src/snes/ppu.c", patch_ppu)
 
+
+def late_nmi_candidate(game):
+    """Experimental block-boundary delivery of an actual late NMITIMEN edge.
+
+    This is not production scheduling: the AOT boundary may be later than an
+    instruction boundary, and handler nesting is intentionally excluded.
+    """
+    def beam(t):
+        a = "static bool s_wai_halted;"
+        t = once(t, a, a + r"""
+#include <stdlib.h>
+int ur_zoo_late_pending;
+static bool ur_zoo_late_active, ur_zoo_late_handler;
+void ur_zoo_late_arm(unsigned old, unsigned val, unsigned pending,
+                     unsigned v, unsigned h) {
+  if (!ur_zoo_late_active || ur_zoo_late_handler || old ||
+      !(val & 128u) || !pending || v < 225u ||
+      !getenv("UR_ZOO_LATE_NMI")) return;
+  ur_zoo_late_pending = 1;
+  fprintf(stderr, "UR_ZOO_LATE_ARM %u %u\n", v, h);
+}
+""")
+        t = once(t, "  (void)interp_bridge_run_interrupt(&g_cpu, vector);",
+            """  ur_zoo_late_handler = true;
+  (void)interp_bridge_run_interrupt(&g_cpu, vector);
+  ur_zoo_late_handler = false;""")
+        t = once(t, "  const bool booting = s_resume_pc == 0;",
+            """  ur_zoo_late_pending = 0;
+  ur_zoo_late_active = true;
+  const bool booting = s_resume_pc == 0;""")
+        a = "    if (irq_wanted()) {"
+        t = once(t, a, r"""    if (ur_zoo_late_pending) {
+      ur_zoo_late_pending = 0;
+      g_snes->inNmi = true;
+      s_wai_halted = false;
+      fprintf(stderr, "UR_ZOO_LATE_ACCEPT %06X %u %u %02X %02X %02X %04X\n",
+          (unsigned)s_resume_pc, (unsigned)g_snes->vPos,
+          (unsigned)g_snes->hPos, (unsigned)g_cpu.ram[0xAD],
+          (unsigned)g_cpu.ram[0xC8], (unsigned)g_cpu.ram[0xC9],
+          (unsigned)g_cpu.S);
+      run_interrupt(nmi_vector(), frame_end);
+      g_snes->inNmi = false;
+      continue;
+    }
+""" + a)
+        a = "}\n\nvoid snes_beam_frame_driver_draw_ppu_frame(void)"
+        t = once(t, a, "  ur_zoo_late_active = false;\n  ur_zoo_late_pending = 0;\n" + a)
+        return once(t, "  s_resume_pc = 0;\n  s_wai_halted = false;",
+            "  ur_zoo_late_pending = 0;\n  ur_zoo_late_active = ur_zoo_late_handler = false;\n  s_resume_pc = 0;\n  s_wai_halted = false;")
+    def regs(t):
+        a = "      snes->nmiEnabled = val & 0x80;"
+        return once(t, a, """      extern void ur_zoo_late_arm(unsigned, unsigned, unsigned, unsigned, unsigned);
+      ur_zoo_late_arm(snes->nmiEnabled, val, snes->rdnmiPending, snes->vPos, snes->hPos);
+""" + a)
+    def bridge(t):
+        a = "int interp_bridge_lle_master_deadline_reached(const CpuState *cpu) {"
+        t = once(t, a, "extern int ur_zoo_late_pending;\n" + a)
+        a = """        cpu->master_cycles >= s_lle_master_deadline;
+    if (reached) {"""
+        t = once(t, a, """        (cpu->master_cycles >= s_lle_master_deadline || ur_zoo_late_pending);
+    if (reached) {""")
+        a = """        if (auto_quiescent && s_lle_master_deadline &&
+            cpu->master_cycles >= s_lle_master_deadline) {"""
+        return once(t, a, """        if (auto_quiescent && s_lle_master_deadline &&
+            (cpu->master_cycles >= s_lle_master_deadline || ur_zoo_late_pending)) {""")
+    root = game / "snesrecomp/runner/src"
+    put(root / "beam_frame_driver.c", beam)
+    put(root / "snes/snes.c", regs)
+    put(root / "snes/interp_bridge.c", bridge)
+
 def tagged(path, label):
     return [l.split()[1:] for l in path.read_text().splitlines() if l.startswith(label + " ")]
 
@@ -244,7 +314,8 @@ def compare(root):
                 intervals[rel] = pending
             prior, pending = rel, []
     assert sorted(intervals) == list(range(5151,5164))
-    assert not intervals[5158], "native missing group changed; inspect raw source"
+    # A successful treatment may restore the previously absent writes.
+    native_missing_interval = intervals[5158]
     # The raw port comparator verifies snapshot reconstruction independently.
     # Native block membership is a source-local clue only, not proof of opcode execution.
     writer_pcs = sorted({p[2] for p in target})
@@ -266,7 +337,10 @@ def compare(root):
     assert all(x[:3] == ob[int(x[1])][:3] for x in rstate)
     nb = {int(x[1]):x for x in n}
     assert all(x[:3] == nb[int(x[1])][:3] for x in nstate)
-    return {"original_state_transitions":rstate,"original_interrupt_acceptance":rnmi,
+    return {"late_arm":tagged(root / "native.log", "UR_ZOO_LATE_ARM"),
+            "late_accept":tagged(root / "native.log", "UR_ZOO_LATE_ACCEPT"),
+            "native_interval_5158":native_missing_interval,
+            "original_state_transitions":rstate,"original_interrupt_acceptance":rnmi,
             "native_block_state_transitions":nstate,"native_frame_gate":ngate,
             "native_actual_enable_writes":nenable,
             "original_branch_prestate":rd, "native_consumed_paced_reads":nd,
@@ -296,6 +370,6 @@ if __name__ == "__main__":
     action=sys.argv[1]
     if action=="selftest": selftest()
     elif action=="original": original(Path(sys.argv[2]))
-    elif action=="native": native(Path(sys.argv[2]))
+    elif action=="native": native(Path(sys.argv[2])); late_nmi_candidate(Path(sys.argv[2]))
     elif action=="compare": print(json.dumps(compare(Path(sys.argv[2])),indent=2))
     else: raise ValueError(action)

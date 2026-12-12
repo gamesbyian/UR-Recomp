@@ -1804,6 +1804,8 @@ void capture_modern_title_native_frame(
         static_cast<unsigned long long>(hash), receipt_path_utf8.c_str());
 }
 
+extern "C" int ur_baldosa_source_ghost_draw(std::uint8_t*, std::size_t, const std::uint8_t*, int, int);
+
 extern "C" int ur_baldosa_modern_root_draw_frame(
     std::uint8_t* dst, std::size_t pitch, const std::uint8_t* field,
     int width, int height, double) {
@@ -1815,7 +1817,7 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
     if (!g_visible &&
         g_run_save_feedback == ur::product::BaldosaNativeRunSaveFeedback::None) {
         g_last_native_destination_stage.clear();
-        return 0;
+        return ur_baldosa_source_ghost_draw(dst, pitch, field, width, height);
     }
     // The host paints only the prepared 256/342 source; gameplay guest stays native.
     if (!dst || !field || (width != 256 && width != 342) || height != 224 ||

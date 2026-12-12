@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Locate the missing terminal CPU-side palette operation, not a PPU repair.
+
+Original dispatch PC is sampled before PC advance. Native entries are executed
+AOT block markers, not fetched opcodes; a port may be reached by another tier.
+Clocks and host frame labels are kept separate.
+"""
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+LO, HI = 6172, 6179
+
+def once(text, anchor, replacement):
+    if text.count(anchor) != 1:
+        raise ValueError("missing or ambiguous source anchor: " + anchor[:100])
+    return text.replace(anchor, replacement, 1)
+
+def put(path, transform):
+    text = path.read_text()
+    result = transform(text)
+    assert result != text
+    path.write_text(result)
+
+def original(core):
+    cp = core / "cpuexec.cpp"
+    data = cp.read_bytes()
+    assert hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest() == "ae00a5f3ad1e3c0edc97f5a65356b86459e8c4e0"
+    def patch_dispatch(t):
+        t = once(t, '#include "movie.h"\n', '#include "movie.h"\n#include <stdio.h>\nextern unsigned ur_zoo_frame(void);\nunsigned ur_zoo_pc = 0;\nunsigned ur_zoo_seq = 0;\n')
+        a = "\t\t\tRegisters.PCw++;\n\t\t\t(*Opcodes[Op].S9xOpcode)();"
+        hook = """            ur_zoo_pc = Registers.PBPC & 0xffffffu;
+            ++ur_zoo_seq;
+            const unsigned zf = ur_zoo_frame();
+            if (zf >= 6172 && zf <= 6179)
+                fprintf(stderr, "UR_ZOO_ROP %u %u %06X %02X %d %d\\n",
+                        zf, ur_zoo_seq, ur_zoo_pc, (unsigned)Op,
+                        (int)CPU.V_Counter, (int)CPU.Cycles);
+"""
+        return once(t, a, hook + a)
+    put(cp, patch_dispatch)
+    def patch_journal(t):
+        a = "static bool     g_frame_pinned;  /* frontend drives the tag */\n"
+        t = once(t, a, a + "unsigned ur_zoo_frame(void) { return g_frame_tag; }\nextern unsigned ur_zoo_pc, ur_zoo_seq;\n")
+        a = "\te.source   = CPU.InHDMA ? SNESREF_SRC_HDMA : (CPU.InDMA ? SNESREF_SRC_DMA : SNESREF_SRC_CPU);\n"
+        hook = """    if (g_frame_tag >= 6172 && g_frame_tag <= 6179 &&
+        (addr == 0x2121 || addr == 0x2122))
+        fprintf(stderr, "UR_ZOO_RPORT %u %u %06X %u %04X %02X %u %u\\n",
+                g_frame_tag, ur_zoo_seq, ur_zoo_pc, (unsigned)e.source,
+                (unsigned)addr, (unsigned)value, (unsigned)e.vcounter,
+                (unsigned)e.hcounter);
+"""
+        return once(t, a, a + hook)
+    put(core / "libretro/snesref_debug.cpp", patch_journal)
+
+BLOCK = re.compile(r"(?m)^([ \t]*)cpu_trace_block\(cpu, (0x[0-9A-Fa-f]+)\);[ \t]*$")
+def instrument_gen(t):
+    if not BLOCK.search(t):
+        return t, 0
+    t = once(t, '#include "cpu_trace.h"\n', '#include "cpu_trace.h"\nextern void ur_zoo_block(CpuState*, uint32_t);\n')
+    t, n = BLOCK.subn(lambda m: m.group(0) + "\n" + m.group(1) + "ur_zoo_block(cpu, " + m.group(2) + ");", t)
+    return t, n
+
+def native(game):
+    total = 0
+    for p in sorted((game / "src/gen").glob("bank*_v2.c")):
+        t, n = instrument_gen(p.read_text())
+        if n:
+            p.write_text(t)
+            total += n
+    assert total > 1000, ("missing generated block sites", total)
+    print("native source block sites", total)
+    def patch_cpu(t):
+        a = "void cpu_write8(CpuState *cpu, uint8 bank, uint16 addr, uint8 v) {\n"
+        hook = """uint32_t ur_zoo_last_block;
+unsigned ur_zoo_block_seq;
+void ur_zoo_block(CpuState *cpu, uint32_t pc24) {
+    extern int snes_frame_counter;
+    if (snes_frame_counter < 6172 || snes_frame_counter > 6179)
+        return;
+    ur_zoo_last_block = ((uint32_t)cpu->PB << 16) | (pc24 & 65535);
+    ++ur_zoo_block_seq;
+    fprintf(stderr, "UR_ZOO_NBLOCK %d %u %06X %06X %u %u %04X %04X %04X %04X\\n",
+            snes_frame_counter, ur_zoo_block_seq, ur_zoo_last_block, pc24,
+            (unsigned)g_snes->vPos, (unsigned)g_snes->hPos,
+            (unsigned)cpu->A, (unsigned)cpu->X, (unsigned)cpu->Y, (unsigned)cpu->S);
+}
+"""
+        return once(t, a, hook + a)
+    put(game / "snesrecomp/runner/src/cpu_state.c", patch_cpu)
+    def patch_ppu(t):
+        a = '    fprintf(stderr, "UR_CGRAM %d %u %u %u %u %u %u %u %u %u\\n",\n'
+        hook = """    if (snes_frame_counter >= 6172 && snes_frame_counter <= 6179) {
+        extern uint32_t ur_zoo_last_block;
+        extern unsigned ur_zoo_block_seq;
+        extern const char *g_last_recomp_func;
+        fprintf(stderr, "UR_ZOO_NPORT %d %u %06X %u %02X %02X %u %u %s\\n",
+                snes_frame_counter, ur_zoo_block_seq, ur_zoo_last_block,
+                (unsigned)g_ppu_wlog_src, (unsigned)adr, (unsigned)val,
+                (unsigned)g_snes->vPos, (unsigned)g_snes->hPos,
+                g_last_recomp_func ? g_last_recomp_func : "?");
+    }
+"""
+        return once(t, a, hook + a)
+    put(game / "snesrecomp/runner/src/snes/ppu.c", patch_ppu)
+
+def tagged(path, label):
+    return [l.split()[1:] for l in path.read_text().splitlines() if l.startswith(label + " ")]
+
+def bound_ports(ops, ports):
+    by_seq = {int(x[1]): x for x in ops}
+    assert len(by_seq) == len(ops), "duplicate dispatch ordinal"
+    for p in ports:
+        if int(p[3]) != 0:
+            continue
+        o = by_seq[int(p[1])]
+        assert o[0] == p[0] and o[2] == p[2], "unbound original CPU port"
+    return by_seq
+
+def compare(root):
+    o = tagged(root / "reference.log", "UR_ZOO_ROP")
+    rp = tagged(root / "reference.log", "UR_ZOO_RPORT")
+    n = tagged(root / "native.log", "UR_ZOO_NBLOCK")
+    np = tagged(root / "native.log", "UR_ZOO_NPORT")
+    assert len(o)>100 and len(n)>100 and rp and np, (len(o),len(n),len(rp),len(np))
+    bound_ports(o, rp)
+    target = [p for p in rp if p[0] == "6175"]
+    assert len(target) == 12 and all(int(p[3]) == 0 for p in target), target
+    assert not [p for p in np if int(p[0]) == 6174], "check exact native dump interval, not host equivalence"
+    # The raw port comparator verifies snapshot reconstruction independently.
+    # Native block membership is a source-local clue only, not proof of opcode execution.
+    writer_pcs = sorted({p[2] for p in target})
+    near = {}
+    for pc in writer_pcs:
+        key = int(pc,16) & 0x7fffff
+        near[pc] = [sum((int(x[2],16)&0x7fffff)==key and int(x[0])==f for x in n)
+                    for f in range(6172,6180)]
+    return {"original_dispatches":len(o),"native_aot_blocks":len(n),
+            "original_port_contexts":len(rp),"native_port_contexts":len(np),
+            "original_missing_group":target,"native_exact_block_entry_counts_by_local_frame":near,
+            "scope":"original fetched dispatch PC; native AOT block entry only; no cross-clock pairing or course credit"}
+
+def selftest():
+    t='#include "cpu_trace.h"\n  cpu_trace_block(cpu, 0x80ABCD);\n'
+    out,n=instrument_gen(t)
+    assert n==1 and "ur_zoo_block(cpu, 0x80ABCD);" in out
+    assert instrument_gen("/* no trace */") == ("/* no trace */",0)
+    for bad in ("absent", "xx"):
+        try: once(bad,"x","y")
+        except ValueError: pass
+        else: raise AssertionError("ambiguous/missing anchor accepted")
+    op=[["6175","9","80ABCD","8D","230","600"]]
+    port=[["6175","9","80ABCD","0","2122","4A","230","150"]]
+    assert bound_ports(op,port)
+    try: bound_ports(op,[["6175","9","80ABCE","0","2122","4A","230","150"]])
+    except AssertionError: pass
+    else: raise AssertionError("wrong original PC accepted")
+    print("terminal source origin controls passed")
+
+if __name__ == "__main__":
+    action=sys.argv[1]
+    if action=="selftest": selftest()
+    elif action=="original": original(Path(sys.argv[2]))
+    elif action=="native": native(Path(sys.argv[2]))
+    elif action=="compare": print(json.dumps(compare(Path(sys.argv[2])),indent=2))
+    else: raise ValueError(action)

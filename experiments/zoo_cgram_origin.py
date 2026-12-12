@@ -235,6 +235,52 @@ void ur_zoo_late_arm(unsigned old, unsigned val, unsigned pending,
             """  ur_zoo_late_pending = 0;
   ur_zoo_late_active = true;
   const bool booting = s_resume_pc == 0;""")
+        a = "void snes_beam_frame_driver_run_frame(void) {"
+        t = once(t, a, r"""/* Late-edge-only architectural entry treatment. Snes9x cpuops.cpp
+ * S9xOpcode_NMI charges opcode fetch + internal cycle, pushes PB/PC/P,
+ * clears D/sets I, then reads the native vector. The pinned beam driver's
+ * generic push helper only writes bytes; it never performs these charges
+ * or flag transitions. Do not change ordinary frame-edge delivery here. */
+static void ur_zoo_run_late_interrupt(uint64_t deadline) {
+  if (g_cpu.emulation) abort(); /* native-mode experiment, no emulation claim */
+  const uint32_t pc = s_resume_pc;
+  const uint16_t sp = g_cpu.S;
+  cpu_mirrors_to_p(&g_cpu);
+  const unsigned prior_p = g_cpu.P;
+  const uint64_t before = g_cpu.master_cycles;
+  const uint64_t debt = beam_debt();
+  const unsigned clocks = cpu_region_speed(pc) + 6u +
+      cpu_region_speed(sp) + cpu_region_speed((uint16_t)(sp-1u)) +
+      cpu_region_speed((uint16_t)(sp-2u)) + cpu_region_speed((uint16_t)(sp-3u)) +
+      cpu_region_speed(0x00FFEAu) + cpu_region_speed(0x00FFEBu);
+  cpu_push_interrupt_frame_at(&g_cpu, pc);
+  g_cpu._flag_D = 0;
+  g_cpu._flag_I = 1;
+  cpu_mirrors_to_p(&g_cpu);
+  g_cpu.cycles += 8u;
+  g_cpu.master_cycles += clocks;
+  snes_refresh_charge();
+  snes_sync_master_clock(g_snes, g_cpu.master_cycles);
+  cart_sync_coprocessors(g_snes->cart, g_cpu.master_cycles);
+  const uint32_t vector = nmi_vector();
+  fprintf(stderr, "UR_ZOO_LATE_ENTRY %06X %04X %02X %02X %u %llu %llu %u %u\n",
+          (unsigned)pc, (unsigned)sp, prior_p, (unsigned)g_cpu.P, clocks,
+          (unsigned long long)debt,
+          (unsigned long long)(g_cpu.master_cycles-before),
+          (unsigned)g_snes->vPos, (unsigned)g_snes->hPos);
+  interp_bridge_set_master_deadline(deadline);
+  ur_zoo_late_handler = true;
+  int rc = interp_bridge_run_interrupt(&g_cpu, vector);
+  ur_zoo_late_handler = false;
+  interp_bridge_set_master_deadline(0);
+  update_resume_pc();
+  cpu_mirrors_to_p(&g_cpu);
+  fprintf(stderr, "UR_ZOO_LATE_RETURN %06X %04X %02X %d %llu %u %u\n",
+          (unsigned)s_resume_pc, (unsigned)g_cpu.S, (unsigned)g_cpu.P, rc,
+          (unsigned long long)beam_debt(),
+          (unsigned)g_snes->vPos, (unsigned)g_snes->hPos);
+}
+""" + a)
         a = "    if (irq_wanted()) {"
         t = once(t, a, r"""    if (ur_zoo_late_pending) {
       ur_zoo_late_pending = 0;
@@ -245,7 +291,7 @@ void ur_zoo_late_arm(unsigned old, unsigned val, unsigned pending,
           (unsigned)g_snes->hPos, (unsigned)g_cpu.ram[0xAD],
           (unsigned)g_cpu.ram[0xC8], (unsigned)g_cpu.ram[0xC9],
           (unsigned)g_cpu.S);
-      run_interrupt(nmi_vector(), frame_end);
+      ur_zoo_run_late_interrupt(frame_end);
       g_snes->inNmi = false;
       continue;
     }
@@ -339,6 +385,8 @@ def compare(root):
     assert all(x[:3] == nb[int(x[1])][:3] for x in nstate)
     return {"late_arm":tagged(root / "native.log", "UR_ZOO_LATE_ARM"),
             "late_accept":tagged(root / "native.log", "UR_ZOO_LATE_ACCEPT"),
+            "late_entry":tagged(root / "native.log", "UR_ZOO_LATE_ENTRY"),
+            "late_return":tagged(root / "native.log", "UR_ZOO_LATE_RETURN"),
             "native_interval_5158":native_missing_interval,
             "original_state_transitions":rstate,"original_interrupt_acceptance":rnmi,
             "native_block_state_transitions":nstate,"native_frame_gate":ngate,

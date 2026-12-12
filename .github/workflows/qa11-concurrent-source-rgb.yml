@@ -24,7 +24,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: qa-baldosa-native-export
-          run-id: 49023173724
+          run-id: 49035042242
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/candidate
       - name: Compile source oracle only and test independent RGB comparator
@@ -49,13 +49,13 @@ jobs:
           sha=lambda b:hashlib.sha256(b).hexdigest()
           t=Path(os.environ["RUNNER_TEMP"])
           candidate=t/"candidate"
-          source="965c54c0ce5397f7725d20688eb75565ed41facf"
+          source="e077f3d49addae7cb66e6c7a7fcb7d66c5d87a25"
           assert (candidate/"source-commit.txt").read_text().strip()==source
           for line in (candidate/"SHA256SUMS").read_text().splitlines():
               digest,name=line.split(maxsplit=1)
               assert sha((candidate/name.lstrip("*")).read_bytes())==digest
           exe=candidate/"UniracersSNESRecomp.exe"
-          assert sha(exe.read_bytes())=="e8191b700764410692d6322e07b5abd8acb75ab2f7051492a7713968aa7843a6"
+          assert sha(exe.read_bytes())=="516c8228d2d4ef4574314a2be3b0d0d3cd03d2cf965e7cd58de6b3f2ec2115e3"
           oracle=t/"obj-build"/"Release"/"source_obj_ghost_probe.exe"
           rom=(Path.cwd()/"reference/roms/retail/Uniracers_USA.sfc").resolve()
           assert sha(rom.read_bytes())==USA_SHA256
@@ -106,7 +106,17 @@ jobs:
           route+="wait "+str(11000-last)+"\nquit\n"
           seed_dumps=t/"seed-dumps"
           seed_dumps.mkdir()
-          seedlog=play("earn-seed",user,"32",route,{"SNESRECOMP_DUMP_DIR":str(seed_dumps)})
+          # Historical and current processes may enter GO on adjacent host frames.
+          # Capture actual neighboring historical states, never approximate
+          # the old camera by the nearest 16-frame sample.
+          history_frames=sorted({f+delta for f in frames for delta in (-1,0,1)})
+          history_route="turbo on\n"
+          last_history=0
+          for f in history_frames:
+              history_route+="wait "+str(f-last_history)+"\ndump frame-"+str(f)+"\n"
+              last_history=f
+          history_route+="wait "+str(11000-last_history)+"\nquit\n"
+          seedlog=play("earn-seed",user,"32",history_route,{"SNESRECOMP_DUMP_DIR":str(seed_dumps)})
           seed_race=re.findall(r"UR_BALDOSA_NATIVE_RESULT observed=1 mode=race-1p race_host=(\d+) result_host=(\d+) finish_ticks60=(\d+) input_frames=(\d+) input_runs=(\d+) published=1",seedlog)
           assert len(seed_race)==1
           report["seed_race"]=seed_race[0]
@@ -196,7 +206,10 @@ jobs:
           assert re.findall(r"UR_BALDOSA_SOURCE_GHOST binding=([0-9a-f]+) kind=pb\b",on["log"])==[binding]
           assert off["race"]==on["race"] and off["record"]==on["record"] and off["trace"]==on["trace"]
           assert int(off["race"][2])>int(seed_race[0][2])
-          assert off["race"][0]==seed_race[0][0], "historical and current host GO differ; require explicit phase remapping"
+          phase_offset=int(seed_race[0][0])-int(off["race"][0])
+          report["historical_host_phase_offset"]=phase_offset
+          save()
+          assert abs(phase_offset)<=1, "GO delta outside explicitly sampled historical range"
           assert set(off["shots"])==set(on["shots"]) and len(off["shots"])>=20
           report["paired_gameplay"]={"race":off["race"],"new_record":off["record"],"new_trace":off["trace"],"matched_present_frames":len(off["shots"])}
           save()
@@ -216,14 +229,16 @@ jobs:
               relative=f-int(off["race"][0])-1
               w=(off["dumps"]/f"frame-{f}.wram.bin").read_bytes()
               other=(on["dumps"]/f"frame-{f}.wram.bin").read_bytes()
-              past=(seed_dumps/f"frame-{f}.wram.bin").read_bytes()
+              historical_frame=f+phase_offset
+              assert historical_frame-int(seed_race[0][0])-1==relative
+              past=(seed_dumps/f"frame-{historical_frame}.wram.bin").read_bytes()
               assert len(w)==len(past)==0x20000 and w==other
               reg=json.loads((off["dumps"]/f"frame-{f}.regs.json").read_text())
               base,actual=ppm(off["shots"][f]),ppm(on["shots"][f])
               now,prev=samples.get(relative),samples.get(relative-1)
               xy=project(w,now) if now else None
               historical_xy=project(past,now) if now else None
-              row={"host_frame":f,"race_frame":relative,"live_camera":camera(w),"historical_camera":camera(past),"live_xy":xy,"historical_xy":historical_xy,"live_wram_sha256":sha(w),"historical_wram_sha256":sha(past),"baseline_sha256":sha(base),"composite_sha256":sha(actual)}
+              row={"host_frame":f,"historical_host_frame":historical_frame,"race_frame":relative,"live_camera":camera(w),"historical_camera":camera(past),"live_xy":xy,"historical_xy":historical_xy,"live_wram_sha256":sha(w),"historical_wram_sha256":sha(past),"baseline_sha256":sha(base),"composite_sha256":sha(actual)}
               report["frames"].append(row)
               reason=None
               if reg["inidisp"]!=15: reason="brightness"

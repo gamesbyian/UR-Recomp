@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "At actual ordinary and late NMI delivery, does native RTI consume the architectural continuation and does the scheduler execute that continuation or a different PC?",
-  "expected": "Retain actual original dispatch and RTI destination, native interpreter opcode fetch and consumed stack bytes, and separately classified compiled block/return markers. Compare ordinary and late NMI scheduler returns in the same exact-source case; do not label compiled markers as fetched opcodes. Preserve full raw Zoo and Bowl evidence; no production or course credit.",
+  "question": "Does a bounded interpreted NMI handler and first continuation expose actual consumed RTI operands and distinguish a compiled return defect from unequal interrupt entry phase?",
+  "expected": "Retain actual original pull values and dispatched continuation, four actual native RTI stack reads, scheduler continuation, actual first opcode fetch and beam phase for ordinary and late edges. Preserve raw Zoo and Bowl negatives. This is a counterfactual tier intervention, not shipping equivalence.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

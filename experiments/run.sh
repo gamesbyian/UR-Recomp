@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
+trap 'printf "experiment failed at line %s: %s\\n" "$LINENO" "$BASH_COMMAND" >&2' ERR
 OUT="$UR_EXPERIMENT_OUTPUT_DIR"
 TMP="$(mktemp -d)"
 trap 'rm -rf -- "$TMP"' EXIT
@@ -33,7 +34,24 @@ python3 tools/baldosa_beam_execution_state_patch.py --game "$TMP/baldosa"
 python3 tools/baldosa_apu_rollback_clock_patch.py "$TMP/baldosa/snesrecomp/runner/src/common_rtl.c"
 python3 tools/baldosa_persistent_execution_patch.py --game "$TMP/baldosa"
 python3 tools/baldosa_joy_word_timing_patch.py "$TMP/baldosa/snesrecomp/runner/src/cpu_state.c"
-test "$(git -C .tools/src/snes9x-libretro rev-parse HEAD)" = 1bcc369e89f08243e0a462882fb1f3e42e51de3a
+# Offline bootstrap stages a vendored source closure without .git. Checking
+# rev-parse here would resolve the enclosing UR-Recomp repository instead.
+python3 - <<'PY'
+import json
+from pathlib import Path
+manifest = json.loads(Path("third_party/manifest.json").read_text())
+entry, = [x for x in manifest["components"] if x["id"] == "snes9x-libretro"]
+assert entry["mode"] == "vendored"
+assert entry["revision"] == "1bcc369e89f08243e0a462882fb1f3e42e51de3a"
+assert entry["source_path"] == "third_party/src/snes9x-libretro"
+assert entry["source_sha256"] == "ba85424ee81b08bc8ae392c089ace824da57d2bbd4000e7215edbed8dfddea6e"
+staged = Path(".tools/src/snes9x-libretro")
+assert not (staged / ".git").exists()
+assert (staged / "cpuexec.cpp").read_bytes() == (Path(entry["source_path"]) / "cpuexec.cpp").read_bytes()
+print("Original vendored manifest and staged dispatch source verified")
+PY
+# The origin instrumenter independently verifies the exact dispatch blob.
+
 python3 experiments/zoo_cgram_origin.py original .tools/src/snes9x-libretro
 make -C .tools/src/snes9x-libretro/libretro -j2
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF

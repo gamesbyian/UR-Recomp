@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-PIN="17304fd566d23d60ff69a2072eaed9f109f1a1"
+PIN="17304fd566d23d60ff69a2072eaed9f109f1a1a1"
 HELPER=r'''
 /* Each signed mixer product is narrowed before the final saturating addition,
  * as in the pinned SPC_DSP echo_output and echo feedback. The only possible
@@ -29,7 +29,7 @@ def once(s,a,b):
 def git_blob(raw):
     return hashlib.sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()
 def patch(s):
-    if git_blob(s.encode())!=PIN: raise ValueError("DSP source pin mismatch")
+    if git_blob(s.encode())!=PIN: raise ValueError(f"DSP source pin mismatch: expected {PIN}, got {git_blob(s.encode())}")
     s=once(s,"void dsp_cycle(Dsp* dsp) {",HELPER+"\nvoid dsp_cycle(Dsp* dsp) {")
     s=once(s,OLD_MASTER,NEW_MASTER)
     for ch in "LR":

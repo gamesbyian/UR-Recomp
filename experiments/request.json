@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does narrow signed16 DSP term narrowing before output and feedback saturation correct the endpoint in actual pinned native echo code and preserve sampled Zoo/Dragster runtime state?",
+  "question": "With the full 40-character pinned DSP blob verified, does signed term narrowing correct actual echo and dry endpoint behavior without Zoo/Dragster sampled regressions?",
   "expected": "Exact pinned original arithmetic anchors; 16777216 dry combinations, actual echo function with endpoint/normal and echo-write-disabled controls, old-path negative, two real course baseline/candidate sample regressions; no claim of gameplay exposure or audio parity.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

@@ -228,6 +228,14 @@ int ur_baldosa_source_obj_read(uint8_t bank, uint16_t addr,
   return 1;
 }
 
+/* Read the actual presentation PPU, not the CPU-visible CGRAM port. */
+int ur_baldosa_source_obj_palette(uint16_t *dst) {
+  if (!dst || !g_ppu || (g_ppu->inidisp & 0x8f) != 15) return 0;
+  for (unsigned i = 0; i < 16; ++i)
+    dst[i] = g_ppu->cgram[0xb0u + i] & 0x7fffu;
+  return 1;
+}
+
 '''
     return source.replace(SOURCE_OBJ_ANCHOR, callback + SOURCE_OBJ_ANCHOR, 1)
 

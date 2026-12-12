@@ -10,9 +10,9 @@
     "guardrails": "No gate credit from script success; prefer real gameplay and runtime repair; no duplicate successful experiments."
   },
   "owner": "windows",
-  "revision": 157,
+  "revision": 158,
   "status": "running",
-  "updated_utc": "2026-12-11T23:37:00Z",
+  "updated_utc": "2026-12-12T00:00:00Z",
   "last_confirmed": {
     "kind": "qa11_switcher_private_replay",
     "result": "verified_partial_experimental",
@@ -90,19 +90,25 @@
     48890493874,
     48890493897,
     48890493845,
-    48890493846
+    48890493846,
+    48898915498,
+    48899081768,
+    48899081813,
+    48899081766,
+    48899081869,
+    48899081805
   ],
   "next": {
     "work_id": "WINDOWS-QA11-PRODUCT-PROMOTION",
     "action": "Promote 1P settled invalidation guard with lifecycle and negative authority regression; keep 2P behavior unchanged.",
-    "first_move": "Inspect exact audio run 48898915498 head 726504f8; independently qualify and merge #3432 if strict checks pass. Inspect #3433 exact head 6a41e2cf, add targeted positive dense Switcher and genuine settled setup/opposite-mode negative authority qualification, reuse compiled package if possible.",
+    "first_move": "Inspect audio replacement 48905731669 exact head aa28efe2; fix #3433 extracted practice-abort harness to include real reset function and verify reset state, add settled invalidation negative tests.",
     "pass_condition": "Genuine Switcher capture and exact fresh private replay; true setup/opposite mode revokes stale authority; no 2P regressions; Modern-only audio no loss and Authentic nonregression."
   },
   "fallback": {
     "trigger": "Native replay authority or isolated stock replay wiring cannot be safely qualified without a new causal fact, or exact replay guest divergence is non-actionable.",
     "action": "Audit and execute a different unresolved release blocker such as QA01 real audio or native presentation using existing exact-source evidence, avoiding repeated QA05 permutations and redundant candidate builds."
   },
-  "no_progress_attempts": 0,
+  "no_progress_attempts": 1,
   "update_rule": "After actual work update own state branch with exact SHA/run/PR and next first_move; reconcile conflicts; no fake physical QA.",
   "requirement_review": {
     "source": "docs/RELEASE-QUALITY-LEDGER.json; docs/QA-PLAYER-JOURNEYS.md",
@@ -352,8 +358,14 @@
       "pr": 3433,
       "head_sha": "6a41e2cf0538f3350537652fda9f1b1b6096d25a",
       "branch": "windows/qa11-settled-1p-handoff-20261211",
-      "status": "opened_native_and_negative_qualification_required",
-      "scope": "Same tested eight-frame 1P settle guard, no trace logging, explicit lifecycle reset, 2P unchanged."
+      "status": "native_green_unit_harness_error",
+      "scope": "Same tested eight-frame 1P settle guard, no trace logging, explicit lifecycle reset, 2P unchanged.",
+      "runs": [
+        48899081813,
+        48899081766,
+        48899081869,
+        48899081805
+      ]
     }
   },
   "pending_return_menu_audio": {
@@ -415,8 +427,10 @@
       "audio_qualification": {
         "head_sha": "726504f89c3db19820e38881c185373875c8b3f6",
         "branch": "qa06/isolated-return-menu-audio-20261211",
-        "status": "running",
-        "run_id": 48898915498
+        "status": "failed_preflight_stale_PE_pin",
+        "run_id": 48898915498,
+        "replacement_head": "aa28efe2cdfb8d41c1453193c4bf26806d7f5589",
+        "replacement_run": 48905731669
       }
     }
   }

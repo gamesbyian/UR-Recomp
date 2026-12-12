@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "At decoded source PC 82:82F0, what is the first actually returned physical 11:C774 sound operand on each guest, independent of the ungenerated 02:809A poll?",
-  "expected": "Require the proven decoded AOT read site, all 15484 unchanged RF017 charges, actual original dispatch and post-read byte, native returned operand and local master clocks, bounded raw frame controls. Reject missing consumption, wrong width or order. The separate poll and cross-domain clock equivalence remain HOLD; no course credit.",
+  "question": "During the entire stock-menu through Zoo result and Bowl replay, is the actual first physical 11:C774 operand reached at decoded 82:82F0 or its original fetched LoROM mirror 02:82F0?",
+  "expected": "Require both actual returned operands, original raw fetched bank and opcode, native decoded source identity, local clocks, pointer and raw frame controls, unchanged 15484 RF017 charges. No frame-window filter. Keep all target returns, bounded non-target samples and original dispatch/activation marker. Missing target is failure; no poll, absolute-clock or course credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

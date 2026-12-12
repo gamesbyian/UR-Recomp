@@ -96,14 +96,16 @@ jobs:
           assert all(earned.get(k)==v for k,v in immutable(old,"mike").items())
           record=(user/runs[0]).read_bytes()
           trace=(user/(runs[0]+".urghost")).read_bytes()
-          def checksum(data):
+          def checksum(data,offset):
               body,tail=data.rsplit(b"checksum ",1)
-              h=14695981039346656037
+              h=offset
               for b in body: h=((h^b)*1099511628211)&0xffffffffffffffff
               assert tail.strip().decode()==f"{h:016x}"
               return tail.strip().decode()
-          binding=checksum(record)
-          checksum(trace)
+          # The shipping trace v1 codec has a distinct historical FNV seed;
+          # do not silently change its on-disk checksum or reuse record seed.
+          binding=checksum(record,14695981039346656037)
+          checksum(trace,1469598103934665603)
           assert trace.splitlines()[1]==("run_checksum "+binding).encode()
           samples={}
           for row in trace.splitlines():

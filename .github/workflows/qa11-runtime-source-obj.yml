@@ -1,4 +1,4 @@
-name: QA11 loaded cartridge runtime source OBJ
+name: QA11 concurrent original-source native ghost
 on:
   push:
     branches: [qa12/nominated-j20-misbound-pair-20261211]
@@ -83,7 +83,10 @@ jobs:
           boot=read_checkpoint(user,"mike")
           os.environ["UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS"]="1"
           os.environ["UR_BALDOSA_QA_SOURCE_OBJ_RUNTIME"]="1"
+          os.environ["UR_BALDOSA_QA_SOURCE_GHOST"]="previous"
           log=play("earn","32",PAD_RACE_RETURN,360)
+          assert "UR_BALDOSA_SOURCE_GHOST selected=0" in log
+          assert "UR_BALDOSA_SOURCE_GHOST drawn=1" not in log
           verify_boot_sram(log,boot,profile="mike")
           verify_five_destination_pad_post_result(log)
           records_freeze(log,2)
@@ -112,8 +115,27 @@ jobs:
               assert f"{h:016x}"==expected
               report["frames"].append({"race_frame":int(frame),"pose":int(pose),"index_fnv":expected,"nonzero":int(nonzero),"negative_bounds":True})
               save()
+          # The earned archive is the sole presentation authority for the next
+          # real stock race. Keep its bytes immutable across the second attempt.
+          os.environ.pop("UR_BALDOSA_QA_SOURCE_OBJ_RUNTIME",None)
+          log2=play("concurrent","32",PAD_RACE_RETURN,360)
+          assert "UR_BALDOSA_SOURCE_GHOST selected=1" in log2
+          verify_five_destination_pad_post_result(log2)
+          records_freeze(log2,2)
+          after=snapshot(user)
+          assert all(after.get(k)==v for k,v in report["earned"].items())
+          draws=re.findall(r"UR_BALDOSA_SOURCE_GHOST drawn=1 frame=(\d+) pose_frame=(\d+) x=(-?\d+) y=(-?\d+) changed=(\d+) palette=([0-9a-f]{60})",log2)
+          report["draws"]=[{"frame":int(f),"pose_frame":int(p),"x":int(x),"y":int(y),"changed":int(n),"palette_rgb15":pal} for f,p,x,y,n,pal in draws]
+          save()
+          # Independently recovered 15 colours from exact prior stock OAM,
+          # VRAM and screenshot evidence (48963847224, audit ebc1e71).
+          expected="0c63044818c618ec2529088f04950442089839ce10fc5294469e631977be"
+          assert len(draws)>=4 and len({int(f) for f,*_ in draws})==len(draws)
+          assert all(int(f)==int(p)+1 for f,p,*_ in draws)
+          assert sum(int(n)>0 for f,p,x,y,n,pal in draws)>=2
+          assert all(pal==expected for f,p,x,y,n,pal in draws)
           report["passed"]=True
-          report["scope"]="Real earned race, loaded cartridge read adapter and source OBJ oracle. No concurrent draw, no physical acceptance."
+          report["scope"]="Actual native source-only concurrent Previous ghost, missing archive inert, historical archive unchanged; live PPU palette compared to independently reconstructed stock palette. No physical acceptance or full visual review."
           save()
           PY
       - uses: actions/upload-artifact@v4

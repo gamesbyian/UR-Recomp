@@ -39,6 +39,19 @@ def original(core):
                         zf, ur_zoo_seq, ur_zoo_pc, (unsigned)Op,
                         (int)CPU.V_Counter, (int)CPU.Cycles);
 """
+        hook += """            if (zf >= 6172 && zf <= 6179 &&
+                (ur_zoo_pc == 0x80F616 || ur_zoo_pc == 0x80FA4C ||
+                 ur_zoo_pc == 0x80FA54)) {
+                const unsigned d = Registers.D.W;
+                if (CPU.PCBase && Registers.PCw < 0xffff && d + 255 < 0x2000) {
+                    const unsigned off = CPU.PCBase[Registers.PCw + 1];
+                    fprintf(stderr, "UR_ZOO_RDP %u %u %06X %04X %02X %02X %04X %04X\\n",
+                            zf, ur_zoo_seq, ur_zoo_pc, d, off,
+                            (unsigned)Memory.RAM[d + off],
+                            (unsigned)Registers.A.W, (unsigned)Registers.S.W);
+                }
+            }
+"""
         return once(t, a, hook + a)
     put(cp, patch_dispatch)
     def patch_journal(t):
@@ -61,6 +74,24 @@ def instrument_gen(t):
         return t, 0
     t = once(t, '#include "cpu_trace.h"\n', '#include "cpu_trace.h"\nextern void ur_zoo_block(CpuState*, uint32_t);\n')
     t, n = BLOCK.subn(lambda m: m.group(0) + "\n" + m.group(1) + "ur_zoo_block(cpu, " + m.group(2) + ");", t)
+    # Wrap the real paced helper return, never perform an additional guest read.
+    if any(pc in t.lower() for pc in ("0x80fa4a", "0x80f616", "0x80fa50")):
+        header = '#include "cpu_trace.h"\n'
+        # cpu_read8_paced is already declared by the generated file's includes.
+        wrapper = """extern void ur_zoo_dp_read(CpuState*, unsigned, unsigned, unsigned);
+static inline uint8 ur_zoo_read8(CpuState *cpu, uint8 bank, uint16 addr) {
+    uint8 value = cpu_read8_paced(cpu, bank, addr);
+    ur_zoo_dp_read(cpu, bank, addr, value);
+    return value;
+}
+#define cpu_read8_paced(c,b,a) ur_zoo_read8((c),(b),(a))
+"""
+        # Put the wrapper after all includes and declarations, before first
+        # function body. Rather than redefining a global helper, replace
+        # actual call expressions in this generated translation unit.
+        wrapper = wrapper.split("#define")[0]
+        t = t.replace("cpu_read8_paced(", "ur_zoo_read8(")
+        t = once(t, header, header + wrapper)
     return t, n
 
 def native(game):
@@ -76,6 +107,17 @@ def native(game):
         a = "void cpu_write8(CpuState *cpu, uint8 bank, uint16 addr, uint8 v) {\n"
         hook = """uint32_t ur_zoo_last_block;
 unsigned ur_zoo_block_seq;
+void ur_zoo_dp_read(CpuState *cpu, unsigned bank, unsigned addr, unsigned value) {
+    extern int snes_frame_counter;
+    if (snes_frame_counter < 6172 || snes_frame_counter > 6179 || bank != 0)
+        return;
+    if (ur_zoo_last_block != 0x80F616 && ur_zoo_last_block != 0x80FA4A &&
+        ur_zoo_last_block != 0x80FA50)
+        return;
+    fprintf(stderr, "UR_ZOO_NDP %d %u %06X %04X %04X %02X %04X %04X\\n",
+            snes_frame_counter, ur_zoo_block_seq, ur_zoo_last_block,
+            (unsigned)cpu->D, addr, value, (unsigned)cpu->A, (unsigned)cpu->S);
+}
 void ur_zoo_block(CpuState *cpu, uint32_t pc24) {
     extern int snes_frame_counter;
     if (snes_frame_counter < 6172 || snes_frame_counter > 6179)
@@ -154,7 +196,11 @@ def compare(root):
         key = int(pc,16) & 0x7fffff
         near[pc] = [sum((int(x[2],16)&0x7fffff)==key and int(x[0])==f for x in n)
                     for f in range(6172,6180)]
-    return {"original_dispatches":len(o),"native_aot_blocks":len(n),
+    rd = tagged(root / "reference.log", "UR_ZOO_RDP")
+    nd = tagged(root / "native.log", "UR_ZOO_NDP")
+    assert rd and nd, "branch operands not exposed"
+    return {"original_branch_prestate":rd, "native_consumed_paced_reads":nd,
+            "original_dispatches":len(o),"native_aot_blocks":len(n),
             "original_port_contexts":len(rp),"native_port_contexts":len(np),
             "original_missing_group":target,"native_exact_block_entry_counts_by_local_frame":near,
             "scope":"original fetched dispatch PC; native AOT block entry only; no cross-clock pairing or course credit"}

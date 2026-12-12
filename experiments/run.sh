@@ -9,6 +9,7 @@ python3 tools/verify_rom.py "$ROM" > "$OUT/rom-identity.txt"
 python3 experiments/zoo_ppu_raw.py selftest > "$OUT/ppu-raw-unit.log"
 python3 experiments/zoo_cgram_consumed.py selftest >> "$OUT/ppu-raw-unit.log"
 python3 experiments/zoo_cgram_origin.py selftest >> "$OUT/ppu-raw-unit.log"
+python3 experiments/zoo_aot_rti.py selftest >> "$OUT/ppu-raw-unit.log" 2>&1
 python3 tests/unit/test_baldosa_decode_symbol_cycle_patch.py > "$OUT/unit.log" 2>&1
 python3 -m unittest discover -s tests/unit -p test_probe_original_event_complete.py >> "$OUT/unit.log" 2>&1
 python3 -m unittest discover -s tests/unit -p test_qa01_rf095_event_pcm.py >> "$OUT/unit.log" 2>&1
@@ -58,6 +59,7 @@ cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Rele
 python3 tools/baldosa_legacy_rgb565_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"
 python3 experiments/zoo_cgram_consumed.py patch "$TMP/baldosa/snesrecomp/runner/src/snes/ppu.c"
 python3 experiments/zoo_cgram_origin.py native "$TMP/baldosa"
+python3 experiments/zoo_aot_rti.py patch "$TMP/baldosa"
 cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
 ) > "$OUT/build.log" 2>&1
 CORE="$GITHUB_WORKSPACE/.tools/src/snes9x-libretro/libretro/snes9x_libretro.so"
@@ -114,4 +116,6 @@ python3 experiments/zoo_ppu_raw.py compare "$OUT/witness" > "$OUT/ppu-raw-review
 python3 experiments/zoo_cgram_consumed.py compare "$OUT/witness" > "$OUT/cgram-consumed-review.json"
 python3 experiments/zoo_cgram_origin.py compare "$OUT/witness" > "$OUT/cgram-origin-review.json"
 python3 experiments/zoo_cgram_origin.py fetched "$OUT/witness" > "$OUT/fetched-nmi-review.json"
+grep -E "^UR_AOT_(PULL|END) " "$OUT/witness/native.log" > "$OUT/aot-rti-consumed.txt"
+test -s "$OUT/aot-rti-consumed.txt"
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

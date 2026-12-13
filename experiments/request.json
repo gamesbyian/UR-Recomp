@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does transient D7 during Switcher course load falsely retire confirmed seats and fixture 1? Require eight consecutive frontend observations for both retirements; unchanged prior stock input.",
-  "expected": "Log transient D7 streak and retained seats or genuine settled frontend, actual course:04 capture and scored fixture 1; original first receipt and pair hashes unchanged. No synthetic scores or gate credit.",
+  "question": "Does the legacy presentation race-mode latch mistake course-load scratch $009F=3C for actual 1P after confirmed stock 2P? Compare read-only legacy shadow to frontend-NMI-qualified latch with unchanged stock inputs.",
+  "expected": "Trace both latch modes and NMI at each transition/race edge; preserve fixture 0; require genuine course:04 fixture 1 capture/settlement, exactly two receipts and pairs, old bytes unchanged. If no score, retain causal mode discriminator. Zero gate credit.",
   "owner": "windows",
-  "attempt": 32
+  "attempt": 33
 }

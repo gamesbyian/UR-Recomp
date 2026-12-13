@@ -125,6 +125,52 @@ once("            !g_multiplayer_run_capture.capturing() &&\n            g_ram[0
      "            !g_multiplayer_run_capture.capturing() &&\n            qa03_frontend_streak >= 8u) {")
 p.write_text(s)
 PY
+# Causal discriminator: stock menu bytes become scratch during course load.
+# Compare the legacy mode latch (read-only shadow) with an NMI-qualified latch.
+# No guest writes, no participant override, no input-timing changes.
+python3 - <<'PY'
+from pathlib import Path
+p=Path("native/product/uniracers_modern_host.cpp")
+s=p.read_text()
+old="""    g_widescreen_scene = ur::product::observe_widescreen_scene(
+        &g_widescreen_scene_state,
+        g_ram[0x0313],
+        g_ram[0x009F]);"""
+new="""    // The stock frontend NMI is $F60C. During course load $009F is
+    // scratch, even before $0313 becomes active; do not relatch the mode.
+    const unsigned qa03_nmi = unsigned(g_ram[0x0053]) |
+                              (unsigned(g_ram[0x0054]) << 8);
+    static ur::product::HostWidescreenSceneState qa03_legacy_mode;
+    const auto qa03_old_legacy = qa03_legacy_mode.race_mode;
+    const auto qa03_old_guarded = g_widescreen_scene_state.race_mode;
+    (void)ur::product::observe_widescreen_scene(
+        &qa03_legacy_mode, g_ram[0x0313], g_ram[0x009F]);
+    g_widescreen_scene = ur::product::observe_widescreen_scene(
+        &g_widescreen_scene_state, g_ram[0x0313],
+        qa03_nmi == 0xF60C ? g_ram[0x009F] : 0);
+    if (qa03_old_legacy != qa03_legacy_mode.race_mode ||
+        qa03_old_guarded != g_widescreen_scene_state.race_mode) {
+        std::fprintf(stderr,
+            "QA03_MODE_LATCH nmi=%04X menu=%02X active=%02X legacy=%u guarded=%u\\n",
+            qa03_nmi, unsigned(g_ram[0x009F]), unsigned(g_ram[0x0313]),
+            unsigned(qa03_legacy_mode.race_mode),
+            unsigned(g_widescreen_scene_state.race_mode));
+    }"""
+assert s.count(old)==1
+s=s.replace(old,new,1)
+old="""    if (stats && !g_run_capture_previous_active && run_active) {
+        (void)begin_run_record_capture(stats->frame);"""
+new="""    if (stats && !g_run_capture_previous_active && run_active) {
+        std::fprintf(stderr,
+            "QA03_RACE_EDGE frame=%llu nmi=%04X legacy=%u guarded=%u ready=%d\\n",
+            static_cast<unsigned long long>(stats->frame), qa03_nmi,
+            unsigned(qa03_legacy_mode.race_mode),
+            unsigned(g_widescreen_scene_state.race_mode),
+            multiplayer_participant_session_ready()?1:0);
+        (void)begin_run_record_capture(stats->frame);"""
+assert s.count(old)==1
+p.write_text(s.replace(old,new,1))
+PY
 INPUT="$GITHUB_WORKSPACE/tests/input/two-player-joined-records-acceptance.input"
 # First process keeps the proven Dragster input. Second process explicitly
 # navigates three rows down on the stock track menu to Switcher (course:04).
@@ -173,7 +219,7 @@ run_phase() {
         --script "$OUT/qa03-cold.script" >"$OUT/$phase.log" 2>&1 || {
             tail -n 80 "$OUT/$phase.log"; return 1;
         }
-    grep -E 'UR_LOCAL_TOURNAMENT|UR_MULTIPLAYER_MATCH|QA03_COLD_' "$OUT/$phase.log" | tail -n 160
+    grep -E 'UR_LOCAL_TOURNAMENT|UR_MULTIPLAYER_MATCH|QA03_COLD_|QA03_MODE_LATCH|QA03_RACE_EDGE' "$OUT/$phase.log" | tail -n 160
 }
 run_phase first
 grep -q 'QA03_COLD_FIRST_RESULT' "$OUT/first.log"

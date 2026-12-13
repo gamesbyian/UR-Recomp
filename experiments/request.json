@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "At Zoo terminal transition, which original/native actual stack reads first consume different bytes before overwrite, with source-local PC hints and return values?",
+  "expected": "Same binary trace/control exact scene state, all original and native returned stack values and writes retained losslessly in terminal window, no truncated logs, no inferred fetched PC or course credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

@@ -12,7 +12,8 @@ from zoo_pcm_compare import compare, START, END, parse_map
 
 DSP = "apu/bapu/dsp/SPC_DSP.cpp"
 CORE = "libretro/libretro.cpp"
-PINS = ("495f4a6dce5c30fbbfd44e22d597df9b6704e702", "6060767b19b5877790ff855f640a3daa29d73f7b")
+# Bootstrap applies the pinned snesref debug-export patch before observation.
+PINS = ("495f4a6dce5c30fbbfd44e22d597df9b6704e702", "9eb35f083af902a45b33245512dc4add04dd09d3")
 DECL = r'''
 #include <cstdio>
 #include <cstdlib>
@@ -58,7 +59,7 @@ def once(text, old, new):
 
 def transform(dsp, core):
     if (blob(dsp.encode()), blob(core.encode())) != PINS:
-        raise ValueError("original source blob pin mismatch")
+        raise ValueError(f"original staged source blob pin mismatch: actual={(blob(dsp.encode()), blob(core.encode()))}, expected={PINS}")
     dsp = once(dsp, '#include <string.h>\n', '#include <string.h>\n' + DECL)
     dsp = once(dsp, '\t// Output sample to DAC\n', '\tur_dac_sample(l, r);\n\t// Output sample to DAC\n')
     core = once(core, 'void retro_run()\n{', 'extern void ur_dac_completed_frame();\nvoid retro_run()\n{')

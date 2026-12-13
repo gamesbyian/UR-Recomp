@@ -115,6 +115,109 @@ def cross_boot_disk(args, receipt):
         seed_sha256=initial, frames=frames, rows=rows, usa_course_credit=0), indent=2))
     print("Cross-engine host disk boot: " + json.dumps(frames))
 
+def absolute_entry_window(args, receipt):
+    """Hold the route and earned disk fixed; compare every absolute frame after A.
+
+    Previous same-disk run proved semantic SRAM equality, but the original
+    entered one frame earlier. Locate the FIRST changed guest transition,
+    not merely a shifted entry marker. All byte counts include stack.
+    """
+    from types import SimpleNamespace
+    seed = args.work / "zoom-zoo/replay/native/host-exit.sram.bin"
+    raw = seed.read_bytes()
+    if len(raw) != 8192 or ranked(raw)["crawler_zoo_rank0_value"] != 2510:
+        raise ValueError("missing source-earned disk")
+    cfg = SimpleNamespace(rom=args.rom, core=args.core, native=args.native,
+                          snesref=args.snesref, sram=seed)
+    out = args.out / "absolute-entry"
+    out.mkdir()
+    stock = event.stock_crawler_script(2)
+    suffix = "until 0313 == 01 1800\ndump race-entered\n"
+    if not stock.endswith(suffix):
+        raise ValueError("stock route changed")
+    prefix = stock[:-len(suffix)]
+    # Prior clean processes both complete the final A press at f807.
+    # Replace only the input-free wait; verify every actual dump label.
+    frames = range(807, 1019)
+    route = prefix + "".join(("wait 1\n" if i != 807 else "") +
+                             f"dump f{i}\n" for i in frames) + "quit\n"
+    (out / "route.script").write_text(route)
+    roots = {}
+    for side, folder in (("original", "ref"), ("native", "native")):
+        work = args.work / ("absolute-entry-" + side)
+        work.mkdir()
+        script = work / "absolute.script"
+        script.write_text(route)
+        before = len(receipt)
+        log = (event.engine.run_reference(work, cfg, script, [])
+               if side == "original" else event.run_pinned_baldosa(work, cfg, script, [], 0))
+        if len(receipt) != before + 1 or receipt[-1]["returncode"] != 0:
+            raise ValueError("absolute entry process failed")
+        (out / (side + ".log")).write_text(log)
+        roots[side] = work / folder
+        for i in frames:
+            if event.observed_dump_frame(log, f"f{i}") != i:
+                raise ValueError("absolute frame not actually observed")
+        if seed.read_bytes() != raw:
+            raise ValueError("source disk changed")
+    def load(side, frame, ext):
+        b = (roots[side] / f"f{frame}.{ext}.bin").read_bytes()
+        if len(b) != (8192 if ext == "sram" else 131072):
+            raise ValueError("truncated raw state")
+        return b
+    rows = []
+    first = {}
+    previous = {}
+    keep = {807, 808, 809, *range(980, 1019)}
+    for i in frames:
+        row = {"frame": i}
+        for ext in ("sram", "wram"):
+            pair = [load(side, i, ext) for side in ("original", "native")]
+            a,b = pair
+            diff = [k for k,(x,y) in enumerate(zip(a,b)) if x != y]
+            row[ext] = {"sha256": [sha(a),sha(b)], "different_bytes":len(diff)}
+            if diff and ext not in first:
+                first[ext] = i
+                keep.update(range(max(807,i-1),min(1019,i+2)))
+            if ext == "wram":
+                # Stack differences are retained in the full census. This
+                # additional classification only helps locate game-state
+                # onset, never masks a byte for qualification.
+                nonstack = [k for k in diff if not 0x100 <= k < 0x200]
+                row[ext]["outside_stack_differences"] = len(nonstack)
+                if nonstack and "wram_outside_stack" not in first:
+                    first["wram_outside_stack"] = i
+                    keep.update(range(max(807,i-1),min(1019,i+2)))
+                offsets = (0x9f,0xce,0x313,0x2000,0x2004)
+            else:
+                offsets = (0x10b1,)
+            values = [[v[k] for k in offsets] for v in pair]
+            row[ext]["offsets"] = offsets
+            row[ext]["values"] = values
+            if ext in previous and values != previous[ext]:
+                keep.update(range(max(807,i-1),min(1019,i+2)))
+            previous[ext] = values
+        rows.append(row)
+    # Retain all first-event and final-window bytes, and report full
+    # unmasked counts/hashes across the entire absolute interval.
+    for side in roots:
+        dst = out / side
+        dst.mkdir()
+        for i in sorted(keep):
+            for ext in ("sram","wram"):
+                (dst / f"f{i}.{ext}.bin").write_bytes(load(side,i,ext))
+    entries = {}
+    for n,side in enumerate(("original","native")):
+        entries[side] = next((r["frame"] for r in rows if
+                              r["wram"]["values"][n][1:3] == [1,1]), None)
+    if entries != {"original":1014,"native":1015}:
+        raise ValueError(f"same-disk phase not reproduced: {entries}")
+    (out / "comparison.json").write_text(json.dumps(dict(
+        seed_sha256=sha(raw), entries=entries, first=first,
+        retained_frames=sorted(keep), rows=rows, usa_course_credit=0),indent=2))
+    print("Absolute entry first differences:",first,"entries:",entries)
+
+
 def main():
     ap=argparse.ArgumentParser()
     for field in ("work","out","rom","core","native","snesref"):
@@ -144,7 +247,7 @@ def main():
             "--core",str(args.core),"--native",str(args.native),"--snesref",str(args.snesref),
             "--work-dir",str(args.work),"--json-out",str(args.out/"producer.json")])
         if status == 0:
-            cross_boot_disk(args, receipt)
+            absolute_entry_window(args, receipt)
     finally:
         subprocess.run=real_run
         root=args.work/"zoom-zoo"

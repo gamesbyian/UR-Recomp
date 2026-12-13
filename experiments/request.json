@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does the original core reproduce the native host-disk reload's one-frame entry delay and SRAM 0x10b1 difference when both boot the exact same genuinely earned disk seed?",
-  "expected": "New same-seed cross-engine process pair; original and native stock route checkpoints, entry plus two frames, full unmasked SRAM and WRAM, absolute and semantic phase comparisons. Fresh source-earned host disk regenerated without storing ROM or disk in source; retain existing controls. No shipping or course credit.",
+  "question": "Where does the actual same-earned-disk original/native Zoo entry phase first diverge after the identical final A press, on an unchanged absolute frame axis?",
+  "expected": "Every actual dump label 807..1018, unmasked SRAM/WRAM counts and hashes, full raw first-divergence and final-window images, selected entry state transitions, strict reproduction of original 1014/native 1015, unchanged seed and source route. No shipping/course credit.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 1
 }

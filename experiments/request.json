@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does sequential low/high APU word access repair the original Zoo handshake divergence under the verified rational clock?",
-  "expected": "Compile actual transformed paced accessors with positive and fallback controls; retain complete original/native actual-port streams and paired state. Compare against exact retained rational and nominal controls. No gate credit.",
+  "question": "Does the actual lower APU word dispatcher cause the residual reversed writes after paced accessor repair?",
+  "expected": "Compile 65536 dispatcher address cases and reject original reverse order; retain actual dispatcher use and generated site inventory, paired raw original/native port streams and gameplay state. No fabricated extra timing or gate credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

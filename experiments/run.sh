@@ -18,6 +18,60 @@ git -C "$TMP/baldosa" submodule update --init --recursive
 test "$(git -C "$TMP/baldosa" rev-parse HEAD)" = 10b864b9d14a7b7416dd909eb7b054c88faef101
 test "$(git -C "$TMP/baldosa/snesrecomp" rev-parse HEAD)" = 075fbe4c8e0d97b0013be541795c39cb644a9709
 python3 tools/bootstrap_toolchain.py --offline --tool snes9x-libretro --jobs 2
+# Compare the independently observed native traces with original actual ports.
+# Rebuild the bootstrap-patched reference core from clean objects, not stale includes.
+python3 - "$GITHUB_WORKSPACE/.tools/src/snes9x-libretro" <<'PY'
+from pathlib import Path
+import sys
+root=Path(sys.argv[1])
+def once(s,a,b):
+    if s.count(a)!=1: raise ValueError("reference source anchor drift: "+a)
+    return s.replace(a,b,1)
+p=root/"apu/apu.cpp"; q=root/"libretro/libretro.cpp"
+s=p.read_text(); t=q.read_text()
+decl=r'''
+#include <cstdio>
+#include <cstdlib>
+static unsigned ur_ref_frame;
+static unsigned long long ur_ref_rows;
+static long long ur_ref_cycles;
+static FILE *ur_ref_file;
+static void ur_ref_trace(char kind,int port,unsigned value) {
+    if (ur_ref_frame<740 || ur_ref_frame>1020) return;
+    if (!ur_ref_file) {
+        if (!std::getenv("UR_REF_APU_TRACE")) return;
+        ur_ref_file=std::fopen("ur-ref-apu-phase.csv","w");
+        if (!ur_ref_file || std::fputs("frame,kind,port,value,cpu,spc,remainder,smp_clock\n",ur_ref_file)<0) std::abort();
+    }
+    if (std::fprintf(ur_ref_file,"%u,%c,%d,%u,%d,%lld,%u,%d\n",ur_ref_frame,kind,port,value,
+        (int)CPU.Cycles,ur_ref_cycles,(unsigned)spc::remainder,(int)SNES::smp.clock)<0) std::abort();
+    ++ur_ref_rows;
+}
+extern "C" void ur_ref_apu_boundary() {
+    ++ur_ref_frame;
+    if (ur_ref_frame==1021 && ur_ref_file) {
+        if (std::fprintf(ur_ref_file,"# complete,%llu\n",ur_ref_rows)<0 || std::fclose(ur_ref_file)) std::abort();
+        ur_ref_file=nullptr;
+    }
+    ur_ref_trace('B',-1,1);
+}
+'''
+def transform(s,t):
+    s=once(s,"uint8 S9xAPUReadPort(int port)",decl+"\nuint8 S9xAPUReadPort(int port)")
+    s=once(s,"    return ((uint8)SNES::smp.port_read(port & 3));","    const uint8 result = (uint8)SNES::smp.port_read(port & 3);\n    ur_ref_trace('R',port & 3,result);\n    return result;")
+    s=once(s,"    SNES::cpu.port_write(port & 3, byte);","    SNES::cpu.port_write(port & 3, byte);\n    ur_ref_trace('W',port & 3,byte);")
+    s=once(s,"    int cycles = S9xAPUGetClock(CPU.Cycles);","    int cycles = S9xAPUGetClock(CPU.Cycles);\n    ur_ref_cycles += cycles;")
+    t=once(t,"#include <stdio.h>","#include <stdio.h>\nextern \"C\" void ur_ref_apu_boundary();")
+    t=once(t,"    report_buttons();\n    S9xMainLoop();","    report_buttons();\n    S9xMainLoop();\n    ur_ref_apu_boundary();")
+    return s,t
+u,v=transform(s,t)
+try: transform(u,v)
+except ValueError: pass
+else: raise AssertionError("duplicate instrumentation accepted")
+p.write_text(u);q.write_text(v)
+PY
+make -C "$GITHUB_WORKSPACE/.tools/src/snes9x-libretro/libretro" clean
+make -C "$GITHUB_WORKSPACE/.tools/src/snes9x-libretro/libretro" -j3 GIT_VERSION=+1bcc369
 python3 experiments/zoo_pcm_capture.py --root "$TMP/baldosa" --side original
 cmake -S "$TMP/baldosa/snesrecomp/tools/snesref" -B "$TMP/snesref" -DCMAKE_BUILD_TYPE=Release
 cmake --build "$TMP/snesref" -j2
@@ -71,10 +125,22 @@ capture_trace() {
   python3 experiments/zoo_apu_port_phase.py retain "$replay/ur-apu-port-phase.csv" "$OUT/$arm"
   test "$(du -sb "$OUT" | cut -f1)" -lt 62914560
 }
+export UR_REF_APU_TRACE=1
 capture_trace baseline
-python3 experiments/zoo_rational_clock.py "$TMP/baldosa" "$GITHUB_WORKSPACE/third_party/src/snes9x-libretro/apu/apu.cpp" --apply > "$OUT/clock-oracle.log" 2>&1
-cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3 > "$OUT/candidate-build.log" 2>&1
-capture_trace candidate
-# Retain the exact raw event stream, source reports, and sampled state for
-# independent causal comparison. No rerun of already verified full PCM.
+python3 - "$TMP/baseline/zoom-zoo/replay/ur-ref-apu-phase.csv" "$OUT/baseline" <<'PY'
+import csv,gzip,hashlib,json,sys
+from pathlib import Path
+p=Path(sys.argv[1]);out=Path(sys.argv[2]);raw=p.read_bytes()
+lines=raw.decode("ascii").splitlines()
+assert lines[0]=="frame,kind,port,value,cpu,spc,remainder,smp_clock"
+assert lines[-1].startswith("# complete,")
+rows=list(csv.DictReader(lines[:-1]))
+assert len(rows)==int(lines[-1].split(",")[1])
+assert [int(r["frame"]) for r in rows if r["kind"]=="B"]==list(range(740,1021))
+assert all(740<=int(r["frame"])<=1020 and r["kind"] in ("B","R","W") and (int(r["port"])==-1 if r["kind"]=="B" else 0<=int(r["port"])<=3) and 0<=int(r["value"])<=255 for r in rows)
+assert all(int(a["spc"])<=int(b["spc"]) for a,b in zip(rows,rows[1:]))
+with gzip.open(out/"original-apu-phase.csv.gz","wb") as f: f.write(raw)
+with gzip.open(out/"original-apu-phase.csv.gz","rb") as f: assert f.read()==raw
+(out/"original-apu-phase-manifest.json").write_text(json.dumps({"rows":len(rows),"boundaries":281,"raw_sha256":hashlib.sha256(raw).hexdigest()},sort_keys=True)+"\n")
+PY
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

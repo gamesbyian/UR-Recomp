@@ -51,6 +51,8 @@ class CompleteEventProducerTests(unittest.TestCase):
                     {"rank": 2, "value_word": 60000, "holder_index": 16}],
                 "record_table_checksum_matches_at_sample": valid,
                 "record_table_checksum_stored": 64622,
+                "all_150_record_words_sha256": "a" * 64,
+                "all_150_record_holders_sha256": "b" * 64,
             }
         earned = snapshot(2510, 0)
         baseline = snapshot(60000, 16)
@@ -69,6 +71,40 @@ class CompleteEventProducerTests(unittest.TestCase):
         truncated = snapshot(2510, 0)
         truncated["crawler_record_three_ranks"].pop()
         self.assertFalse(check(truncated, truncated, 2510, 0))
+
+    def test_cold_record_rejects_checksum_neutral_unrelated_record_corruption(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "ranked.sram.bin"
+            raw = bytearray(8192)
+            for i in range(150):
+                raw[0x0422 + 2*i:0x0424 + 2*i] = (60000).to_bytes(2, "little")
+                raw[0x0550 + i] = 16
+            raw[0x0424:0x0426] = (2510).to_bytes(2, "little")
+            raw[0x0551] = 0
+            checksum = (149 * 60000 + 2510) & 0xFFFF
+            raw[0x054E:0x0550] = checksum.to_bytes(2, "little")
+            def decode(data):
+                path.write_bytes(data)
+                return target.decode_qa01_crawler_battery_sram(path, 1)
+            seed = decode(raw)
+            check = target.validate_zoo_cold_record
+            self.assertTrue(check(seed, seed, 2510, 0))
+            unrelated = bytearray(raw)
+            unrelated[0] ^= 1
+            self.assertTrue(check(seed, decode(unrelated), 2510, 0))
+            neutral = bytearray(raw)
+            neutral[0x0422:0x0424] = (59999).to_bytes(2, "little")
+            neutral[0x0426:0x0428] = (60001).to_bytes(2, "little")
+            loaded = decode(neutral)
+            self.assertTrue(loaded["record_table_checksum_matches_at_sample"])
+            self.assertEqual(seed["crawler_record_three_ranks"], loaded["crawler_record_three_ranks"])
+            self.assertFalse(check(seed, loaded, 2510, 0))
+            holder = bytearray(raw)
+            holder[0x0550] = 3
+            self.assertFalse(check(seed, decode(holder), 2510, 0))
+            missing = dict(seed)
+            missing.pop("all_150_record_words_sha256")
+            self.assertFalse(check(missing, missing, 2510, 0))
 
     def test_terminal_result_is_guest_frame_bound_not_menu_alone(self):
         log = ("script f=3190 dump race-entered\n"

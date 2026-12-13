@@ -7,7 +7,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/assert_absent_grep.sh"
 # the EXTRACTED portable package through its own launcher (run-uniracers.cmd)
 # with an isolated per-user data root:
 #   real SDL join -> F4 panel -> OS-minted event -> armed fixture -> genuine
-#   stock 2P Dragster -> cold Switcher -> third cold Standings/History.
+#   stock 2P Dragster -> cold Switcher -> optional cold Dragster third leg
+#   -> fresh Standings/History. QA03_THREE_LEGS=1 selects the 3X journey.
 # No gate credit: hosted offscreen scripted input, not physical signoff.
 # Usage (Git Bash on Windows): <extracted-package-dir> <work-dir>
 if [ "$#" -ne 2 ]; then
@@ -41,6 +42,17 @@ USER_DATA="$WORK/user data"
 LOG="$WORK/first.log"
 SECOND_LOG="$WORK/second.log"
 REOPEN_LOG="$WORK/reopen.log"
+THIRD_LOG="$WORK/third.log"
+THREE="${QA03_THREE_LEGS:-0}"
+FIRST_MODE=cold_first
+SECOND_MODE=cold_second
+if [[ "$THREE" == 1 ]]; then
+  FIRST_MODE=cold_three_first
+  SECOND_MODE=cold_three_second
+elif [[ "$THREE" != 0 ]]; then
+  echo "QA03_THREE_LEGS must be 0 or 1" >&2
+  exit 2
+fi
 mkdir -p "$USER_DATA" "$WORK/multiplayer-runs"
 test -f "$PACKAGE/run-uniracers.cmd"
 
@@ -104,14 +116,14 @@ PY
 SECOND_WIN="$(cygpath -w "$WORK/qa03-second.input")"
 # Preserve diagnostics even on a failed stage, but no saves/ROM/package.
 retain_logs() {
-  for phase in first second reopen; do
+  for phase in first second third reopen; do
     if [[ -f "$WORK/$phase.log" ]]; then
       cp "$WORK/$phase.log" "$(dirname "$WORK")/qa03-cold-$phase.log"
     fi
   done
 }
 trap retain_logs EXIT
-RC="$(run_package cold_first "$LOG" 480 "$INPUT_WIN")"
+RC="$(run_package "$FIRST_MODE" "$LOG" 480 "$INPUT_WIN")"
 test "$RC" -eq 0
 grep -Fq 'QA03_COLD_FIRST_RESULT' "$LOG"
 grep -Fq 'UR_LOCAL_TOURNAMENT ARMED fixture=0 course=course:01' "$LOG"
@@ -133,14 +145,19 @@ def collect(p):
     return {'sha256':hashlib.sha256(data).hexdigest(), 'base64':base64.b64encode(data).decode('ascii')}
 (root / 'first.json').write_text(json.dumps({str(p.relative_to(root)):collect(p) for p in paths}))
 PY
-RC="$(run_package cold_second "$SECOND_LOG" 480 "$SECOND_WIN")"
+RC="$(run_package "$SECOND_MODE" "$SECOND_LOG" 480 "$SECOND_WIN")"
 test "$RC" -eq 0
 grep -Fq 'QA03_COLD_RESTORED_FIRST_RECEIPT' "$SECOND_LOG"
 grep -Fq 'UR_LOCAL_TOURNAMENT ARMED fixture=1 course=course:04' "$SECOND_LOG"
 grep -Fq 'UR_LOCAL_TOURNAMENT CAPTURE_TAGGED' "$SECOND_LOG"
 grep -q 'UR_MULTIPLAYER_MATCH CAPTURED .*course=course:04 p1=join.alpha p2=join.bravo outcome=1' "$SECOND_LOG"
 grep -Fq 'QA03_COLD_SECOND_RESULT' "$SECOND_LOG"
-grep -Fq 'CHAMPION: MIKE' "$SECOND_LOG"
+if [[ "$THREE" == 1 ]]; then
+  grep -Fq 'LEADS: MIKE' "$SECOND_LOG"
+  assert_absent_grep -q 'CHAMPION:' "$SECOND_LOG" || exit 1
+else
+  grep -Fq 'CHAMPION: MIKE' "$SECOND_LOG"
+fi
 test "$(grep -c 'UR_LOCAL_TOURNAMENT FIXTURE_COMMITTED' "$SECOND_LOG")" -eq 1
 python - "$WORK" second <<'PY'
 import base64, hashlib, json, sys
@@ -162,23 +179,59 @@ after = {str(p.relative_to(root)):collect(p) for p in paths}
 assert len(after) == 6 and all(after[k] == v for k,v in before.items())
 (root / 'second.json').write_text(json.dumps(after))
 PY
+
+if [[ "$THREE" == 1 ]]; then
+  RC="$(run_package cold_three_third "$THIRD_LOG" 480 "$INPUT_WIN")"
+  test "$RC" -eq 0
+  grep -Fq 'QA03_COLD_RESTORED_TWO_RECEIPTS' "$THIRD_LOG"
+  grep -Fq 'UR_LOCAL_TOURNAMENT ARMED fixture=2 course=course:01' "$THIRD_LOG"
+  grep -Fq 'UR_LOCAL_TOURNAMENT CAPTURE_TAGGED' "$THIRD_LOG"
+  grep -q 'UR_MULTIPLAYER_MATCH CAPTURED .*course=course:01 p1=join.alpha p2=join.bravo outcome=1' "$THIRD_LOG"
+  grep -Fq 'QA03_COLD_THIRD_RESULT' "$THIRD_LOG"
+  grep -Fq 'CHAMPION: MIKE' "$THIRD_LOG"
+  test "$(grep -c 'UR_LOCAL_TOURNAMENT FIXTURE_COMMITTED' "$THIRD_LOG")" -eq 1
+  python - "$WORK" <<'PY'
+import base64, hashlib, json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+before = json.loads((root / 'second.json').read_text())
+receipts = sorted((root / 'user data/local-tournaments').rglob('fixture-*.urfixture'))
+pairs = list((root / 'multiplayer-runs').glob('*.urrun.urmatch'))
+assert [p.name for p in receipts] == ['fixture-0.urfixture', 'fixture-1.urfixture', 'fixture-2.urfixture']
+assert len({p.parent for p in receipts}) == 1 and len(pairs) == 3
+assert len({p.read_bytes() for p in receipts}) == 3
+paths = receipts + pairs + [Path(str(p).removesuffix('.urmatch')) for p in pairs]
+def collect(p):
+    assert p.is_file() and not p.is_symlink()
+    assert 0 < p.stat().st_size <= 1024*1024
+    data = p.read_bytes()
+    return {'sha256':hashlib.sha256(data).hexdigest(), 'base64':base64.b64encode(data).decode('ascii')}
+after = {str(p.relative_to(root)):collect(p) for p in paths}
+assert len(after) == 9 and all(after[k] == v for k,v in before.items())
+(root / 'third.json').write_text(json.dumps(after))
+PY
+fi
 RC="$(run_package reopen "$REOPEN_LOG" 300 "$INPUT_WIN")"
 test "$RC" -eq 0
 grep -Fq 'UR_LOCAL_TOURNAMENT SESSION_RESTORED' "$REOPEN_LOG"
 grep -Fq 'UR_LOCAL_TOURNAMENT HISTORY completed=1 unavailable=0' "$REOPEN_LOG"
 grep -Fq 'UR_LOCAL_TOURNAMENT PANEL_OPENED page=overview' "$REOPEN_LOG"
 grep -Fq 'UR_LOCAL_TOURNAMENT_PANEL_ACCEPTANCE DONE mode=reopen step=2 armed=0' "$REOPEN_LOG"
-for log in "$LOG" "$SECOND_LOG" "$REOPEN_LOG"; do
+logs=("$LOG" "$SECOND_LOG" "$REOPEN_LOG")
+if [[ "$THREE" == 1 ]]; then logs+=("$THIRD_LOG"); fi
+for log in "${logs[@]}"; do
   assert_absent_grep -q 'UR_LOCAL_TOURNAMENT_PANEL_ACCEPTANCE UNEXPECTED_PAGE' "$log" || exit 1
   assert_absent_grep -q 'UR_LOCAL_TOURNAMENT FIXTURE_COMMIT_REJECTED' "$log" || exit 1
   assert_absent_grep -q 'UR_LOCAL_TOURNAMENT SESSION_RESTORE_REJECTED' "$log" || exit 1
 done
-python - "$WORK" "$PACKAGE" <<'PY'
+python - "$WORK" "$PACKAGE" "$THREE" <<'PY'
 import base64, hashlib, json, os, sys
 from pathlib import Path
-root, package = map(Path, sys.argv[1:])
+root, package = map(Path, sys.argv[1:3])
+three = sys.argv[3] == '1'
 before = json.loads((root / 'first.json').read_text())
-after = json.loads((root / 'second.json').read_text())
+second = json.loads((root / 'second.json').read_text())
+after = json.loads((root / 'third.json').read_text()) if three else second
 paths = list((root / 'user data/local-tournaments').rglob('fixture-*.urfixture'))
 paths += list((root / 'multiplayer-runs').glob('*.urrun'))
 paths += list((root / 'multiplayer-runs').glob('*.urrun.urmatch'))
@@ -193,9 +246,15 @@ receipt = {'schema':'ur-qa03-cold-fixture-evidence/1',
            'source_commit':os.environ.get('GITHUB_SHA','unbound'),
            'run_id':os.environ.get('GITHUB_RUN_ID','unbound'),
            'pe_sha256':hashlib.sha256(exe.read_bytes()).hexdigest(),
-           'first':before,'second':after,'fresh_history':True,
-           'log_sha256':{phase:hashlib.sha256((root/(phase+'.log')).read_bytes()).hexdigest() for phase in ('first','second','reopen')},
+           'first':before,'second':second,'fresh_history':True,
+           'log_sha256':{phase:hashlib.sha256((root/(phase+'.log')).read_bytes()).hexdigest() for phase in (('first','second','third','reopen') if three else ('first','second','reopen'))},
            'gate_credit':0}
+if three:
+    receipt['third'] = after
 (root.parent / 'qa03-cold-fixture-evidence.json').write_text(json.dumps(receipt,indent=2))
 PY
-echo 'QA03_WINDOWS_COLD_TWO_GUEST_FIXTURES_PASS receipts=2 pairs=2 first_bytes_unchanged=1 history=1 gate_credit=0'
+if [[ "$THREE" == 1 ]]; then
+  echo 'QA03_WINDOWS_COLD_THREE_GUEST_FIXTURES_PASS receipts=3 pairs=3 earlier_bytes_unchanged=1 history=1 gate_credit=0'
+else
+  echo 'QA03_WINDOWS_COLD_TWO_GUEST_FIXTURES_PASS receipts=2 pairs=2 first_bytes_unchanged=1 history=1 gate_credit=0'
+fi

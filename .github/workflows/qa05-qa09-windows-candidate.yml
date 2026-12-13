@@ -18,6 +18,8 @@ on:
       - "tools/devnode_benchmark/verify_hp_ninja.py"
       - "tools/ci/ninja_package_canary.cmd"
       - "native/product/uniracers_modern_host.cpp"
+      - "native/product/widescreen_output_composition.hpp"
+      - "tests/native/run_windows_local_tournament_cold_two_fixture.sh"
       - "native/product/modern_restart_key_release.hpp"
       - "tools/qa09_windows_root_pad_probe.py"
       # Real Win32/SDL QA-05 acceptance changes must exercise their own
@@ -56,3 +58,5 @@ jobs:
       # The reusable run_on_hp input stays false: no PR can reach the
       # personal runner or run HP-only setup/telemetry steps.
       test_hp_compiler_profile: true
+      # Reuse this package for the required cold tournament regression.
+      run_cold_two_fixture_acceptance: true

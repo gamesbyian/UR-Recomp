@@ -26,6 +26,7 @@ EXPECTED_PATHS = (
     "${{ runner.temp }}/windows-romfree-binary/binding.json",
     "${{ runner.temp }}/windows-tournament-candidate.txt",
     "${{ runner.temp }}/tournament-qa-envelope.json",
+    "${{ runner.temp }}/qa03-cold-fixture-evidence.json",
     "!${{ runner.temp }}/**/*.sram.bin",
 )
 

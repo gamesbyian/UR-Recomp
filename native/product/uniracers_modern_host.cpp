@@ -592,7 +592,9 @@ void update_local_multiplayer_join_surface() {
 
     const bool two_player_select = g_ram[0x009F] == 0x3D;
     const bool settled_frontend =
-        g_ram[0x0313] != 0x01 && g_ram[0x009F] == 0xD7;
+        g_ram[0x0313] != 0x01 &&
+        ur::product::qualified_stock_frontend_menu(
+            g_ram[0x009F], g_ram[0x0053], g_ram[0x0054]) == 0xD7;
     if (settled_frontend) {
         clear_local_multiplayer_session();
         return;
@@ -5063,10 +5065,68 @@ void run_local_tournament_panel_acceptance() {
     // "legs": create a two-leg event, race leg 1, then arm leg 2 from the
     // ordinary 2P results screen and quit.
     const bool reopen = std::strcmp(mode, "reopen") == 0;
-    const bool legs = std::strcmp(mode, "legs") == 0;
-    const int last_step = legs ? 9 : 3;
+    const bool cold_first = std::strcmp(mode, "cold_first") == 0;
+    const bool cold_second = std::strcmp(mode, "cold_second") == 0;
+    const bool legs = std::strcmp(mode, "legs") == 0 || cold_first;
+    const int last_step = cold_first ? 4 : cold_second ? 3 : legs ? 9 : 3;
     if (g_local_tournament_panel_acceptance_step >= last_step) return;
     const int step = g_local_tournament_panel_acceptance_step;
+    // Test-only cold continuation drives ordinary panel inputs, never results.
+    if (cold_second) {
+        if (step >= 2) {
+            if (g_local_tournament_session && local_tournament_session_complete() &&
+                g_local_tournament_session->results.results.size() == 2 &&
+                g_local_tournament_session->results.results[0] &&
+                g_local_tournament_session->results.results[1] &&
+                !g_local_tournament_session->launch.pending) {
+                product_diagnostic("QA03_COLD_SECOND_RESULT");
+                (void)request_desktop_quit();
+                g_local_tournament_panel_acceptance_step = last_step;
+            }
+            return;
+        }
+        if (!local_tournament_panel_context_valid() ||
+            local_tournament_results_surface()) {
+            g_local_tournament_panel_acceptance_frames = 0;
+            return;
+        }
+        if (++g_local_tournament_panel_acceptance_frames < 60u) return;
+        g_local_tournament_panel_acceptance_frames = 0;
+        if (step == 0) {
+            (void)ur_uniracers_modern_system_key_down(SDLK_F4, 0, 0);
+        } else {
+            using Page = ur::product::LocalTournamentPanelPage;
+            if (!g_local_tournament_panel_visible ||
+                g_local_tournament_panel.page != Page::Fixtures ||
+                g_local_tournament_panel.fixture_cursor != 1 ||
+                !g_local_tournament_session ||
+                g_local_tournament_session->results.results.size() != 2 ||
+                !g_local_tournament_session->results.results[0] ||
+                g_local_tournament_session->results.results[1] ||
+                g_local_tournament_session->launch.pending) {
+                product_diagnostic("QA03_COLD_RESTORE_FAILED");
+                (void)request_desktop_quit();
+                g_local_tournament_panel_acceptance_step = last_step;
+                return;
+            }
+            product_diagnostic("QA03_COLD_RESTORED_FIRST_RECEIPT");
+            (void)ur_uniracers_modern_system_key_down(SDLK_RETURN, 0, 0);
+        }
+        ++g_local_tournament_panel_acceptance_step;
+        return;
+    }
+    if (cold_first && step == 3) {
+        if (g_local_tournament_session &&
+            g_local_tournament_session->results.results.size() == 2 &&
+            g_local_tournament_session->results.results[0] &&
+            !g_local_tournament_session->results.results[1] &&
+            !g_local_tournament_session->launch.pending) {
+            product_diagnostic("QA03_COLD_FIRST_RESULT");
+            (void)request_desktop_quit();
+            g_local_tournament_panel_acceptance_step = last_step;
+        }
+        return;
+    }
     // Leg 2 is armed from the results screen, so that step waits for it.
     if (!local_tournament_panel_context_valid() ||
         (legs && step >= 3 && !local_tournament_results_surface())) {
@@ -5746,7 +5806,9 @@ void complete_multiplayer_run_record_capture() {
     if (joined_capture) {
         // The legs route keeps running to arm leg 2 from the results screen.
         acceptance_should_quit =
-            !panel_mode || std::strcmp(panel_mode, "legs") != 0;
+            !panel_mode || (std::strcmp(panel_mode, "legs") != 0 &&
+                std::strcmp(panel_mode, "cold_first") != 0 &&
+                std::strcmp(panel_mode, "cold_second") != 0);
         product_diagnostic(
             "UR_MULTIPLAYER_MATCH REAL_JOIN_CAPTURE_COMPLETE");
     }
@@ -7758,7 +7820,8 @@ extern "C" void ur_uniracers_modern_after_run_frame(
     g_widescreen_scene = ur::product::observe_widescreen_scene(
         &g_widescreen_scene_state,
         g_ram[0x0313],
-        g_ram[0x009F]);
+        ur::product::qualified_stock_frontend_menu(
+            g_ram[0x009F], g_ram[0x0053], g_ram[0x0054]));
     if (g_practice_picker.visible && !practice_picker_context_valid()) {
         close_practice_picker("UR_PRACTICE_PICKER STALE_CONTEXT");
     }
@@ -8133,7 +8196,9 @@ extern "C" void ur_uniracers_modern_after_run_frame(
         if (g_local_tournament_route_seen_two_player_select &&
             !g_local_tournament_receipt_retry &&
             !g_multiplayer_run_capture.capturing() &&
-            g_ram[0x0313] != 0x01 && g_ram[0x009F] == 0xD7) {
+            g_ram[0x0313] != 0x01 &&
+            ur::product::qualified_stock_frontend_menu(
+                g_ram[0x009F], g_ram[0x0053], g_ram[0x0054]) == 0xD7) {
             const std::string abandoned =
                 g_local_tournament_session->launch.pending->attempt_id;
             const auto retired = ur::product::cancel_local_tournament_capture(

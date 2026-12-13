@@ -145,6 +145,38 @@ int main() {
     assert(observe_widescreen_scene(nullptr, 0x01, 0x00) ==
            HostSceneComposition::FixedCenter);
 
+    // QA03: stock 2P selection followed by course-load scratch 3C at
+    // NMI 8610 (before active == 1) must retain the 2P mode. Real
+    // frontend 1P/VS selections and real D7 exit must still be recognized.
+    const auto observe_guest = [&](std::uint8_t active, std::uint8_t menu,
+                                   std::uint8_t low, std::uint8_t high) {
+        return observe_widescreen_scene(
+            &scene, active, qualified_stock_frontend_menu(menu, low, high));
+    };
+    assert(observe_guest(0x3C, 0x3D, 0x0C, 0xF6) ==
+           HostSceneComposition::FixedCenter);
+    assert(scene.race_mode == HostRacePresentationMode::TwoPlayer);
+    for (const auto scratch : {0x3C, 0x3E, 0xD7}) {
+        assert(observe_guest(0x00, scratch, 0x10, 0x86) ==
+               HostSceneComposition::FixedCenter);
+        assert(scene.race_mode == HostRacePresentationMode::TwoPlayer);
+        assert(qualified_stock_frontend_menu(scratch, 0x10, 0x86) == 0);
+    }
+    assert(observe_guest(0x01, 0x00, 0x10, 0x86) ==
+           HostSceneComposition::WorldExpand);
+    assert(scene.race_mode == HostRacePresentationMode::TwoPlayer);
+    assert(qualified_stock_frontend_menu(0xD7, 0x0C, 0xF6) == 0xD7);
+    assert(observe_guest(0x00, 0x3C, 0x0C, 0xF6) ==
+           HostSceneComposition::FixedCenter);
+    assert(scene.race_mode == HostRacePresentationMode::OnePlayer);
+    assert(observe_guest(0x00, 0x3E, 0x0C, 0xF6) ==
+           HostSceneComposition::FixedCenter);
+    assert(scene.race_mode == HostRacePresentationMode::Vs);
+    reset_widescreen_scene_state(&scene);
+    assert(observe_guest(0x00, 0x3D, 0x10, 0x86) ==
+           HostSceneComposition::FixedCenter);
+    assert(scene.race_mode == HostRacePresentationMode::Unknown);
+
     // QA10 property sweep: real C++ viewport arithmetic including tiny,
     // odd, portrait and UHD drawables; keep source dimensions invariant.
     const HostOutputCompositionPlan plans[] = {

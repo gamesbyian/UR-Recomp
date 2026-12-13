@@ -117,15 +117,18 @@ def capture(args, course):
         script=arm/"complete.script"
         script.write_text(script_text)
         os.environ.update(layer_env(mask))
-        os.environ["UR_TERMINAL_STACK"] = "0" if control else "1"
+        os.environ["UR_TERMINAL_STACK"] = "1"
+        os.environ["UR_HVBJOY_OPERAND"] = "0"
         rl=p.engine.run_reference(arm,args,script,events)
         original_native=args.native
         if not control:
             args.native=args.candidate
+            os.environ["UR_HVBJOY_OPERAND"] = "1"
         try:
             nl=p.replay_native(arm,args,script,events,nf-rf)
         finally:
             args.native=original_native
+            os.environ["UR_HVBJOY_OPERAND"] = "0"
         (dest/"reference.log").write_text(rl)
         (dest/"native.log").write_text(nl)
         if p.engine.race_entry_frame(rl)!=rf or p.engine.race_entry_frame(nl)!=nf:
@@ -195,6 +198,7 @@ def capture(args, course):
                 raise ValueError("reference raster changed")
             summary[label][tag]=raster_stats(pair["ref"],pair["native"],256,224)
     os.environ.pop("UR_TERMINAL_STACK",None)
+    os.environ.pop("UR_HVBJOY_OPERAND",None)
     os.environ.pop("SNESREF_LAYERS",None)
     os.environ.pop("SNESRECOMP_LAYER_MASK",None)
     (out/"review.json").write_text(json.dumps({"rasters":summary,"native_memory_changes":memory_changes,"native_register_changes":register_changes,"source_duration":duration,"frames":frames},indent=2))
@@ -221,17 +225,26 @@ def main():
         raise ValueError("wrong ROM")
     for course in FRAMES:
         capture(args,course)
+    # Compare raw original/native discrepancies by exact sample and byte offset.
+    # Do not hide stack bytes or substitute hash counts for the paired payloads.
     for course in FRAMES:
-        review=json.loads((args.out/course/"review.json").read_text())
-        if review["native_memory_changes"] or review["native_register_changes"]:
-            raise ValueError("candidate changed native sampled guest state")
+        root=args.out/course
+        review=json.loads((root/"review.json").read_text())
+        report={}
         for tag, before in review["rasters"]["1f"].items():
-            after=review["rasters"]["candidate"][tag]
-            if after!=before:
-                raise ValueError("candidate changed sampled original/native raster discrepancy")
-            a=(args.out/course/"1f/native"/(tag+".fb.bgrx")).read_bytes()
-            b=(args.out/course/"candidate/native"/(tag+".fb.bgrx")).read_bytes()
-            if a!=b: raise ValueError("candidate changed sampled native raster")
-    print("Same-binary trace/control sampled guest state and raster noninterference; no course credit")
+            for ext in ("wram.bin","sram.bin","vram.bin","cgram.bin","oam.bin"):
+                a=(root/"1f/ref"/(tag+"."+ext)).read_bytes()
+                b=(root/"1f/native"/(tag+"."+ext)).read_bytes()
+                c=(root/"candidate/native"/(tag+"."+ext)).read_bytes()
+                if len(a)!=len(b) or len(a)!=len(c): raise ValueError("raw length drift")
+                old={i for i,(x,y) in enumerate(zip(a,b)) if x!=y}
+                new={i for i,(x,y) in enumerate(zip(a,c)) if x!=y}
+                report[tag+"/"+ext]={"before":len(old),"after":len(new),"new_offsets":sorted(new-old),"resolved_offsets":sorted(old-new)}
+        (root/"hvbjoy-nonregression.json").write_text(json.dumps(report,indent=2))
+        if any(v["new_offsets"] for v in report.values()):
+            raise ValueError("candidate introduces new original/native sampled mismatches")
+        if any(review["rasters"]["candidate"][t]["different"]>v["different"] for t,v in review["rasters"]["1f"].items()):
+            raise ValueError("candidate worsens sampled raster mismatch")
+    print("Bounded HVBJOY treatment sampled nonregression; no course credit")
 if __name__=="__main__":
     main()

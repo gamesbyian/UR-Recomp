@@ -48,6 +48,9 @@ assert entry["revision"]=="1bcc369e89f08243e0a462882fb1f3e42e51de3a"
 for name in ("cpuexec.cpp","cpumacro.h"):
     assert (Path(".tools/src/snes9x-libretro")/name).read_bytes()==(Path(entry["source_path"])/name).read_bytes()
 PY
+# Trace only scoped actual bus writes, with source closure and explicit rebuild.
+python3 experiments/zoo_entry_writers.py --original .tools/src/snes9x-libretro/getset.h --reference third_party/src/snes9x-libretro/getset.h --native "$TMP/baldosa/snesrecomp/runner/src/cpu_state.c"
+make -C .tools/src/snes9x-libretro/libretro clean
 make -C .tools/src/snes9x-libretro/libretro -j2
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
 python3 tools/baldosa_legacy_rgb565_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"

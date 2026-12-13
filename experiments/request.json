@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does exact production PR 3437 preserve genuine Zoo and Dragster source gameplay while removing exactly three redundant paced byte reads per BB10 operand?",
-  "expected": "Separate baseline/candidate builds with current production DSP; compiled actual five emitted operand expressions across 400 cases with extra-read mutation, full raw sampled original/native cross-course state and raster, preserve evidence on discrepancy; no acceptance credit.",
+  "question": "What actual stack reads/writes account for the eight changed result-window WRAM samples in production PR 3437, and does tracing preserve the uninstrumented raw samples?",
+  "expected": "Same pinned baseline/candidate and genuine source replays. Pure scoped actual CPU stack access observations at absolute 3017..3056 and 6172..6211 with SP, PC/tag, clock and data; retain raw images, no relaxation of previous full-state gate. Compare to uninstrumented run 49064329114 and classify changed bytes before merge. No acceptance credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

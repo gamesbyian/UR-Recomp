@@ -55,6 +55,29 @@ class LocalTournamentLiveCaptureHostContract(unittest.TestCase):
         self.assertIn("*g_multiplayer_capture_tournament_attempt, stored_path", completion)
         self.assertIn('"UR_LOCAL_TOURNAMENT FIXTURE_COMMITTED"', completion)
 
+    def test_misbound_stock_result_explains_uncredited_tournament(self):
+        host = (ROOT / "native/product/uniracers_modern_host.cpp").read_text(
+            encoding="utf-8"
+        )
+        start = host.index("void complete_multiplayer_run_record_capture()")
+        start = host.index("if (!context.bound())", start)
+        end = host.index("carrier_ticks60", start)
+        rejected = host[start:end]
+        self.assertIn("g_multiplayer_capture_tournament_attempt &&", rejected)
+        self.assertIn("g_local_tournament_session &&", rejected)
+        self.assertIn("LocalMultiplayerMatchBindingStatus::RiderMismatch", rejected)
+        self.assertIn('g_local_tournament_result_notice = "NO SCORE - PICK JOINED RIDERS"', rejected)
+        self.assertLess(rejected.index("g_local_tournament_result_notice_screen ="),
+                        rejected.index("reset_multiplayer_run_capture();"))
+        self.assertLess(rejected.index("reset_multiplayer_run_capture();"),
+                        rejected.rindex("return;"))
+        self.assertNotIn("append_multiplayer_match_pair(", rejected)
+        self.assertNotIn("commit_local_tournament_capture(", rejected)
+        self.assertLessEqual(len("NO SCORE - PICK JOINED RIDERS"), 29)
+        self.assertIn("!rider_mismatch && next_match", host)
+        self.assertIn("fitted == g_local_tournament_result_notice", host)
+        self.assertIn("RIDER_MISMATCH_NOTICE_DRAWN", host)
+
     def test_native_target_links_all_authoritative_storage_owners(self):
         patched = (ROOT / "tools/patch_modern_product_host.py").read_text(
             encoding="utf-8"

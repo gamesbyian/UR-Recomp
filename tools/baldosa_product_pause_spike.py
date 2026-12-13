@@ -234,7 +234,7 @@ def patch_game_cmake(source: str, root: Path) -> str:
 
 
 # Initial device resume is a separate host-audio lifecycle from the Modern
-# pause owner. Only the configured Modern root opts into deferred startup.
+# pause owner. Both explicit Authentic mode and the configured Modern root use deferred startup.
 # The SDL device starts paused. Wait for real guest DSP samples,
 # not manufactured silence, before allowing its first callback. The same
 # bounded gate applies to the host producer; CPU execution remains active.
@@ -258,9 +258,9 @@ def patch_initial_audio_prefill(source: str) -> str:
     return (source.replace(initial, initial +
         "\n  const char *initial_audio_mode = getenv(\"UR_EXECUTION_MODE\");"
         "\n  const char *initial_audio_root = getenv(\"UR_BALDOSA_MODERN_ROOT\");"
-        "\n  bool initial_audio_pending = g_audio_device != 0 && initial_audio_root &&"
-        "\n      strcmp(initial_audio_root, \"1\") == 0 &&"
-        "\n      (!initial_audio_mode || strcmp(initial_audio_mode, \"authentic\") != 0);", 1)
+        "\n  bool initial_audio_pending = g_audio_device != 0 &&"
+        "\n      ((initial_audio_mode && strcmp(initial_audio_mode, \"authentic\") == 0) ||"
+        "\n       (initial_audio_root && strcmp(initial_audio_root, \"1\") == 0));", 1)
         .replace(pause, """    /* UR_BALDOSA_INITIAL_PCM_PREFILL: wait for genuine native PCM.
      * Respect normal pause ownership and bound startup if DSP stays silent. */
     if (initial_audio_pending && !g_paused) {

@@ -15,16 +15,31 @@ python3 tools/prepare_native_widescreen_product.py --framework "$FRAMEWORK" --pr
 python3 tools/patch_modern_product_host.py "$ROOT/src/main.c" --game-rtl "$ROOT/src/game_rtl.c" --cmake "$ROOT/CMakeLists.txt"
 cmake -S "$ROOT" -B "$ROOT/build" -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_ROOT="$FRAMEWORK" -DSNESRECOMP_SDL_BACKEND=SDL3 -DSNESRECOMP_SDL3_FETCH=ON -DSNESRECOMP_SDL3_SOURCE_DIR="$GITHUB_WORKSPACE/.tools/src/sdl3/SDL3-3.4.10"
 cmake --build "$ROOT/build" -j"$(nproc)"
-# Original J04 first fixture inputs, unchanged; the only new observer is
-# the binding-detail diagnostic already committed in 6941c229.
+# One causal stock-grid input correction; unchanged result binder and race drive.
 WORK="$HOME/qa03-j04"
 PREF="$WORK/prefs/gamesbyian/UR-Recomp"
 mkdir -p "$PREF" "$WORK/multiplayer-runs"
 printf 'UR-PROFILE-CATALOG/1\njoin.alpha|0|MIKE\njoin.bravo|1|ANDREW\njoin.charlie|2|MARTIN\n' >"$PREF/profiles-v1.txt"
 printf 'seen-v1\n' >"$PREF/onboarding-v1.seen"
 printf 'UR-HOST-STATE/6\nprofile=\npause_on_focus_loss=0\nvibration_enabled=1\n' >"$WORK/host-state.txt"
-INPUT="$GITHUB_WORKSPACE/tests/input/two-player-joined-records-acceptance.input"
-sha256sum "$INPUT" >"$OUT/stock-input.sha256"
+BASE="$GITHUB_WORKSPACE/tests/input/two-player-joined-records-acceptance.input"
+INPUT="$WORK/j04-first.input"
+# Source-backed two-column stock picker: 0 -> 1 Right, 0 -> 2 Down.
+# Replace the known P2 Right edge rather than adding another Right after it.
+python3 - "$BASE" "$INPUT" <<'PY'
+from pathlib import Path
+import sys
+base, target = map(Path, sys.argv[1:])
+rows = [line for line in base.read_text().splitlines() if line and not line.startswith('#')]
+assert rows.count('837:2:100:000') == rows.count('905:2:000:080') == rows.count('925:2:000:100') == 1
+rows[rows.index('905:2:000:080')] = '905:2:000:020'
+rows.append('817:2:080:000')
+rows.sort(key=lambda row: int(row.split(':')[0]))
+assert all(int(a.split(':')[0])+int(a.split(':')[1]) <= int(b.split(':')[0]) for a,b in zip(rows,rows[1:]))
+target.write_text('\n'.join(rows)+'\n')
+PY
+sha256sum "$BASE" "$INPUT" >"$OUT/stock-input.sha256"
+cp "$INPUT" "$OUT/j04-grid.input"
 set +e
 env -u UR_MULTIPLAYER_MATCH_ACCEPTANCE -u UR_LOCAL_TOURNAMENT_NATIVE_ACCEPTANCE \
   SDL_AUDIODRIVER=dummy XDG_DATA_HOME="$WORK/prefs" \
@@ -48,7 +63,10 @@ log=(out/'j04-first.log').read_text(errors='replace')
 assert 'DONE ready=1 overlay=0 p1=join.bravo p2=join.charlie' in log
 assert 'CREATED entrants=3 fixtures=3 courses=2 legs=1' in log
 assert 'ARMED fixture=0 course=course:01' in log
-assert 'CAPTURE_STARTED' in log
+if 'CAPTURE_STARTED' not in log:
+    assert 'FIXTURE_COMMITTED' not in log and not list(root.rglob('fixture-*.urfixture')) and not list(root.rglob('*.urrun.urmatch'))
+    (out/'binding-observation.json').write_text(json.dumps({'result':'no_capture','gate_credit':0,'log_sha256':hashlib.sha256((out/'j04-first.log').read_bytes()).hexdigest()},indent=2))
+    raise SystemExit(0)
 detail=re.findall(r'UR_MULTIPLAYER_MATCH BIND_DETAIL context=(\d+) participant=(\d+) expected_riders=(\d+)/(\d+) observed_riders=(\d+)/(\d+)',log)
 receipts=list(root.rglob('fixture-*.urfixture'))
 pairs=list(root.rglob('*.urrun.urmatch'))

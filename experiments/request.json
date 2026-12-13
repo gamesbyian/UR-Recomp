@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "What exact binding rejection does the original J04 first guest race produce when unchanged stock input reaches the existing BIND_DETAIL observer?",
-  "expected": "One bounded first-fixture process only. Same original join.bravo/charlie and stock input; capture expected and actual riders plus participant status, with no false receipt; alternatively genuine first fixture with raw pair. No guest writes, physical or gate credit.",
+  "question": "Can the original two-column rider grid choose 1/2 for the real bravo/charlie fixture when P2 uses the source-proven Down movement instead of two Right pulses?",
+  "expected": "One first-fixture process. Source 49154397758 showed expected 1/2, observed 0/1, RiderMismatch. Preserve P1 Right then replace P2 Right with Down (0x020; documented original 0/2 stock path), all other inputs unchanged. Require genuine receipt and raw pair or explicit rejection/no capture, zero gate credit.",
   "owner": "windows",
-  "attempt": 35
+  "attempt": 36
 }

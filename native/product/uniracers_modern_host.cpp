@@ -5086,8 +5086,9 @@ void run_local_tournament_panel_acceptance() {
         }
         return true;
     };
-    const bool legs = std::strcmp(mode, "legs") == 0 || cold_first;
-    const int last_step = cold_first ? 4 : cold_continue ? 3 : legs ? 9 : 3;
+    const bool same_session = std::strcmp(mode, "same_session") == 0;
+    const bool legs = std::strcmp(mode, "legs") == 0 || cold_first || same_session;
+    const int last_step = cold_first ? 4 : cold_continue ? 3 : same_session ? 6 : legs ? 9 : 3;
     if (g_local_tournament_panel_acceptance_step >= last_step) return;
     const int step = g_local_tournament_panel_acceptance_step;
     // Test-only cold continuation drives ordinary panel inputs, never results.
@@ -5131,6 +5132,17 @@ void run_local_tournament_panel_acceptance() {
     if (cold_first && step == 3) {
         if (cold_results_match(1)) {
             product_diagnostic("QA03_COLD_FIRST_RESULT");
+            (void)request_desktop_quit();
+            g_local_tournament_panel_acceptance_step = last_step;
+        }
+        return;
+    }
+    // The same-session witness leaves the ordinary stock results and drives
+    // the second race using the normal script controller transport. Do not
+    // end the event, manufacture a result or force a frontend transition.
+    if (same_session && step >= 5) {
+        if (cold_results_match(2)) {
+            product_diagnostic("QA03_SAME_SESSION_SECOND_RESULT");
             (void)request_desktop_quit();
             g_local_tournament_panel_acceptance_step = last_step;
         }
@@ -5818,6 +5830,7 @@ void complete_multiplayer_run_record_capture() {
         // The legs route keeps running to arm leg 2 from the results screen.
         acceptance_should_quit =
             !panel_mode || (std::strcmp(panel_mode, "legs") != 0 &&
+                std::strcmp(panel_mode, "same_session") != 0 &&
                 std::strcmp(panel_mode, "cold_first") != 0 &&
                 std::strcmp(panel_mode, "cold_second") != 0 &&
                 std::strcmp(panel_mode, "cold_three_first") != 0 &&

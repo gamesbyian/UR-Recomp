@@ -215,6 +215,30 @@ def absolute_entry_window(args, receipt):
     (out / "comparison.json").write_text(json.dumps(dict(
         seed_sha256=sha(raw), entries=entries, first=first,
         retained_frames=sorted(keep), rows=rows, usa_course_credit=0),indent=2))
+    # Require trace activation on both engines and compare raw snapshots with
+    # the independently adjudicated uninstrumented run; no host-label inference.
+    import re
+    original=[l for l in (out/"original.log").read_text().splitlines() if l.startswith("ZOO_ENTRY_WRITE ")]
+    native=(args.out/"native-entry-writers.log").read_text().splitlines()
+    if not original or not native or len(native)>=200000 or len(original)>=200000:
+        raise ValueError("missing or truncated targeted writer trace")
+    (out/"original-entry-writers.log").write_text("\n".join(original)+"\n")
+    # These complete WRAM hashes are from exact-source run49043549629.
+    known={
+        812:["0548e3f411b08e0bbe6affa662f0c413cc02611606d2407bb64b4bed65cb94ae","39f37e9eb93089c9963e7dc1b3ce7bea4d067823cac900387cdd4d11773c1928"],
+        841:["ab310e0b712375dd0987a9bdd930072a724e6fb0d6cc9b2930729b7d77ce569f","68d6e56667d750d5f47eb3b4bb19da08a8d5627c6459278eb04740c01fd302e2"],
+        1013:["dc58f7f0910b6549d9260480d21132c8e747c8015b873249b7c74e73849e2bef","2218596125931a7fc5f80b03705159daaed109d666df58c53ad4e8ea29769a3c"],
+        1014:["f0a039eff1d1061276251fbf7f1d08e9f8c600ffea5f358aa0f49fb55fa0f143","f20b25ce50ee4c4b631612c2ef1b2cd96021c8d5d7a888e443018325d9f79a78"]
+    }
+    if sha(raw)!="96183a040bd94e8a5540c276ab40a2cf7599fa56a029ee9247e39a611ddcb96b":
+        raise ValueError("source-earned seed differs from baseline")
+    for f,expected in known.items():
+        if rows[f-807]["wram"]["sha256"]!=expected:
+            raise ValueError(f"observer changed baseline WRAM at {f}")
+    (out/"writer-receipt.json").write_text(json.dumps(dict(
+        original_rows=len(original),native_rows=len(native),baseline_run=49043549629,
+        baseline_wram_frames=sorted(known),qualification="precommit bus observation, not causal repair",
+        usa_course_credit=0),indent=2))
     print("Absolute entry first differences:",first,"entries:",entries)
 
 
@@ -228,7 +252,24 @@ def main():
     receipt=[]
     real_run=subprocess.run
     def capture(cmd,*a,**kw):
+        # Apply the opt-in only to the actual same-earned-disk observation pair.
+        cwd=kw.get("cwd")
+        if cwd and Path(cwd).name in ("absolute-entry-original","absolute-entry-native"):
+            env=dict(kw.get("env") or {})
+            if Path(cwd).name.endswith("original"):
+                env["UR_ZOO_ENTRY_WRITERS"]="1"
+            else:
+                env["SNESRECOMP_WLOG_ADDR"]="0056:0ad0:"+str(Path(cwd)/"entry-writers.log")
+                env["SNESRECOMP_WLOG_ADDR_CAP"]="200000"
+                env.pop("SNESRECOMP_WLOG_STATE",None)
+                env.pop("SNESRECOMP_WLOG_ADDR_HALT",None)
+            kw["env"]=env
         proc=real_run(cmd,*a,**kw)
+        if cwd and Path(cwd).name=="absolute-entry-native":
+            path=Path(cwd)/"entry-writers.log"
+            if not path.is_file():
+                raise ValueError("native target write recorder missing")
+            shutil.copyfile(path,args.out/"native-entry-writers.log")
         cwd=kw.get("cwd")
         if cwd and isinstance(cmd,list) and (str(cmd[0])==str(args.snesref) or cmd[0]=="xvfb-run"):
             folder=Path(cwd)

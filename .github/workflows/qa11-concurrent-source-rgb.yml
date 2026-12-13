@@ -99,10 +99,14 @@ jobs:
           choose("select-previous",user,1,1)
           choose("cold-previous",user,0,1)
           old=snapshot(user)
-          first,last=2528,4096
-          frames=list(range(first,last+1,16))
+          # Prior 99 late samples all proved safe omission, not visible projection:
+          # the fast ghost was already >2k world units ahead. Sample the early
+          # acceleration window densely, before the camera separation exceeds
+          # the source viewport; retain late offscreen/composition negatives.
+          first,last=2162,4096
+          frames=sorted(set(range(first,2282,2))|set(range(2288,2528,8))|set(range(2528,last+1,16)))
           route="turbo on\nwait "+str(first)+"\ndump frame-"+str(first)+"\n"
-          route+="".join("wait 16\ndump frame-"+str(f)+"\n" for f in frames[1:])
+          route+="".join("wait "+str(f-p)+"\ndump frame-"+str(f)+"\n" for p,f in zip(frames,frames[1:]))
           route+="wait "+str(11000-last)+"\nquit\n"
           seed_dumps=t/"seed-dumps"
           seed_dumps.mkdir()

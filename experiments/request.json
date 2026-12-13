@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does the original pre-resampler post-mute DAC sample population explain the existing original callback versus native DSP count discrepancy across the complete Zoo race?",
+  "expected": "Exact source pins, compiled boundary positive and negative controls, current production native DSP repair, genuine original/native full Zoo replay, raw DAC/callback/native PCM and actual completed-frame maps. Distinguish sample-stage and clock discrepancies; no parity or course credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

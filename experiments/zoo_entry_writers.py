@@ -55,7 +55,7 @@ static inline void ur_zoo_entry_write(uint32 address, unsigned value, unsigned w
 ''')
     # Pure host struct observations only: do not sync beam or invoke cpu_read.
     # Preserve raw CPU/beam timestamps so stale beam positions are not mistaken for time.
-    n=once(n,"    if (g_wlog_addr_state)\\n",r"""    if (!g_snes) abort();
+    n=once(n,"    if (g_wlog_addr_state)\n",r"""    if (!g_snes) abort();
     fprintf(g_wlog_addr_fp,
             " v=%u h=%u cpu=%llu beam=%llu enabled=%u vblank=%u rdnmi=%u innmi=%u",
             (unsigned)g_snes->vPos,(unsigned)g_snes->hPos,

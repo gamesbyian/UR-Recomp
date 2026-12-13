@@ -223,6 +223,19 @@ def absolute_entry_window(args, receipt):
     if not original or not native or len(native)>=200000 or len(original)>=200000:
         raise ValueError("missing or truncated targeted writer trace")
     (out/"original-entry-writers.log").write_text("\n".join(original)+"\n")
+    # Require actual timing payload on both sides and clear/set handshake activation.
+    for line in original:
+        if not re.search(r" nmitimen=[0-9A-F]{2} rdnmi_raw=[0-9A-F]{2}$",line):
+            raise ValueError("original timing payload missing")
+    for line in native:
+        if not re.search(r" v=\d+ h=\d+ cpu=\d+ beam=\d+ enabled=[01] vblank=[01] rdnmi=[01] innmi=[01]$",line):
+            raise ValueError("native timing payload missing")
+    for value in ("00","FF"):
+        if not any("addr=000057 value=00"+value in l for l in original):
+            raise ValueError("original handshake write missing: "+value)
+        if not any("00:0057="+value+" w1" in l for l in native):
+            raise ValueError("native handshake write missing: "+value)
+
     # These complete WRAM hashes are from exact-source run49043549629.
     known={
         812:["0548e3f411b08e0bbe6affa662f0c413cc02611606d2407bb64b4bed65cb94ae","39f37e9eb93089c9963e7dc1b3ce7bea4d067823cac900387cdd4d11773c1928"],
@@ -259,7 +272,7 @@ def main():
             if Path(cwd).name.endswith("original"):
                 env["UR_ZOO_ENTRY_WRITERS"]="1"
             else:
-                env["SNESRECOMP_WLOG_ADDR"]="0056:0ad0:"+str(Path(cwd)/"entry-writers.log")
+                env["SNESRECOMP_WLOG_ADDR"]="0056:4200:"+str(Path(cwd)/"entry-writers.log")
                 env["SNESRECOMP_WLOG_ADDR_CAP"]="200000"
                 env.pop("SNESRECOMP_WLOG_STATE",None)
                 env.pop("SNESRECOMP_WLOG_ADDR_HALT",None)

@@ -123,6 +123,72 @@ retain_logs() {
   done
 }
 trap retain_logs EXIT
+# J05 independent ordinary-results End Event route. Reuse the existing
+# native legs input driver; do not synthesize a second score or change guest
+# input timing. Its explicit replacement must retire the armed attempt.
+if [[ "${QA03_CANCEL:-0}" == 1 ]]; then
+  LOG="$WORK/cancel.log"
+  trap 'if [[ -f "$LOG" ]]; then cp "$LOG" "$(dirname "$WORK")/qa03-cancel.log"; fi' EXIT
+  RC="$(run_package legs "$LOG" 480 "$INPUT_WIN")"
+  test "$RC" -eq 0
+  python - "$WORK" <<'PY'
+import base64, hashlib, json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+log = (root / 'cancel.log').read_bytes()
+text = log.decode('utf-8', errors='replace')
+ordered = [
+    'UR_LOCAL_TOURNAMENT CREATED entrants=2 fixtures=2 courses=2 legs=2',
+    'UR_LOCAL_TOURNAMENT ARMED fixture=0 course=course:01',
+    'UR_LOCAL_TOURNAMENT CAPTURE_TAGGED',
+    'UR_MULTIPLAYER_MATCH CAPTURED ',
+    'UR_LOCAL_TOURNAMENT FIXTURE_COMMITTED',
+    'UR_LOCAL_TOURNAMENT RESULT_NOTICE screen=F9 text=LEADS: MIKE',
+    'UR_LOCAL_TOURNAMENT ARMED fixture=1 course=course:04',
+    'UR_LOCAL_TOURNAMENT END_CONFIRMED',
+    'UR_LOCAL_TOURNAMENT CREATED entrants=2 fixtures=1 courses=2 legs=1',
+    'UR_LOCAL_TOURNAMENT_PANEL_ACCEPTANCE ENDED_AND_REPLACED pending=0 fixtures=1 legs=1',
+]
+pos = 0
+for marker in ordered:
+    pos = text.index(marker, pos) + len(marker)
+assert text.count('UR_LOCAL_TOURNAMENT FIXTURE_COMMITTED') == 1
+assert text.count('UR_MULTIPLAYER_MATCH CAPTURED ') == 1
+assert 'course=course:01 p1=join.alpha p2=join.bravo outcome=1' in text
+for marker in ('CHAMPION:', 'UNEXPECTED_PAGE', 'FIXTURE_COMMIT_REJECTED',
+               'SESSION_RESTORE_REJECTED', 'END_CANCEL_FAILED', 'CREATE_FAILED',
+               'CAPTURE_CANCEL_REJECTED'):
+    assert marker not in text, marker
+store = root / 'user data/local-tournaments'
+receipts = list(store.rglob('fixture-*.urfixture'))
+sessions = list(store.rglob('session.urtournament'))
+pairs = list((root / 'multiplayer-runs').glob('*.urrun.urmatch'))
+runs = list((root / 'multiplayer-runs').glob('*.urrun'))
+assert len(receipts) == len(pairs) == len(runs) == 1
+assert receipts[0].name == 'fixture-0.urfixture'
+assert pairs[0] == Path(str(runs[0]) + '.urmatch')
+assert len(sessions) == 2
+assert not list(store.rglob('pending.urlaunch'))
+active = store / 'active.urtournament'
+old_session = receipts[0].parent.parent / 'session.urtournament'
+assert old_session in sessions
+new_session = next(p for p in sessions if p != old_session)
+assert active.read_bytes() == new_session.read_bytes() != old_session.read_bytes()
+def collect(p):
+    assert p.is_file() and not p.is_symlink()
+    assert 0 < p.stat().st_size <= 1024*1024
+    data = p.read_bytes()
+    return {'sha256': hashlib.sha256(data).hexdigest(),
+            'base64': base64.b64encode(data).decode('ascii')}
+report = {'records': {str(p.relative_to(root)): collect(p)
+                      for p in receipts + pairs + runs + sessions + [active]},
+          'log_sha256': hashlib.sha256(log).hexdigest(),
+          'scored': 1, 'pending_after_replacement': 0, 'gate_credit': 0}
+(root / 'cancel-evidence.json').write_text(json.dumps(report))
+PY
+  echo 'QA03_WINDOWS_RESULTS_CANCEL_PASS receipts=1 pairs=1 pending=0 replacement=1 gate_credit=0'
+  exit 0
+fi
 RC="$(run_package "$FIRST_MODE" "$LOG" 480 "$INPUT_WIN")"
 test "$RC" -eq 0
 grep -Fq 'QA03_COLD_FIRST_RESULT' "$LOG"
@@ -255,6 +321,18 @@ if three:
 PY
 if [[ "$THREE" == 1 ]]; then
   echo 'QA03_WINDOWS_COLD_THREE_GUEST_FIXTURES_PASS receipts=3 pairs=3 earlier_bytes_unchanged=1 history=1 gate_credit=0'
+  # Same compiled package, independent disposable profile root.
+  QA03_CANCEL=1 QA03_THREE_LEGS=0 bash "$0" "$PACKAGE" "$WORK-cancel"
+  python - "$WORK" <<'PY'
+import json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+path = root.parent / 'qa03-cold-fixture-evidence.json'
+evidence = json.loads(path.read_text())
+evidence['results_cancel'] = json.loads(
+    (Path(str(root) + '-cancel') / 'cancel-evidence.json').read_text())
+path.write_text(json.dumps(evidence, indent=2))
+PY
 else
   echo 'QA03_WINDOWS_COLD_TWO_GUEST_FIXTURES_PASS receipts=2 pairs=2 first_bytes_unchanged=1 history=1 gate_credit=0'
 fi

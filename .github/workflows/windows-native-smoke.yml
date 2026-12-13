@@ -158,7 +158,9 @@ jobs:
         (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'))) &&
       !(inputs.hp_ninja_auto && inputs.hp_ninja_canary)
     runs-on: ${{ inputs.run_on_hp && fromJSON('["self-hosted","Windows","X64"]') || 'windows-2022' }}
-    timeout-minutes: ${{ inputs.run_on_hp && 45 || inputs.run_tournament_acceptance && 45 || inputs.run_cold_two_fixture_acceptance && 45 || 20 }}
+    # Hosted cold + cancellation + same-session + mismatch races exhausted 45m
+    # in run 49166777980; retain every witness and budget the bounded extra race.
+    timeout-minutes: ${{ inputs.run_on_hp && 45 || inputs.run_tournament_acceptance && 45 || inputs.run_cold_two_fixture_acceptance && 60 || 20 }}
     env:
       CARGO_BUILD_JOBS: '4'
       CMAKE_BUILD_PARALLEL_LEVEL: '4'
@@ -1466,6 +1468,16 @@ jobs:
 
           echo "WINDOWS_PACKAGE_STARTUP_DIAGNOSTICS ok"
 
+      - name: Packaged misbound tournament result explanation
+        if: inputs.run_cold_two_fixture_acceptance && !inputs.run_on_hp
+        env:
+          QA03_RIDER_MISMATCH: '1'
+        run: |
+          set -euo pipefail
+          bash tests/native/run_windows_local_tournament_cold_two_fixture.sh \
+            "$TEST_PACKAGE" "$RUNNER_TEMP/qa03-rider-mismatch" \
+            | tee "$RUNNER_TEMP/qa03-rider-mismatch-evidence.log"
+
       - name: Packaged cold three-fixture tournament regression
         if: inputs.run_cold_two_fixture_acceptance && !inputs.run_on_hp
         env:
@@ -1483,16 +1495,6 @@ jobs:
           set -euo pipefail
           bash tests/native/run_windows_local_tournament_cold_two_fixture.sh \
             "$TEST_PACKAGE" "$RUNNER_TEMP/qa03-same-session"
-
-      - name: Packaged misbound tournament result explanation
-        if: inputs.run_cold_two_fixture_acceptance && !inputs.run_on_hp
-        env:
-          QA03_RIDER_MISMATCH: '1'
-        run: |
-          set -euo pipefail
-          bash tests/native/run_windows_local_tournament_cold_two_fixture.sh \
-            "$TEST_PACKAGE" "$RUNNER_TEMP/qa03-rider-mismatch" \
-            | tee "$RUNNER_TEMP/qa03-rider-mismatch-evidence.log"
 
       - name: Same-run packaged Local Tournament acceptance (manual opt-in)
         if: inputs.run_tournament_acceptance

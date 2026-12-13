@@ -8,6 +8,7 @@ ROM="$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc"
 bash -n experiments/run.sh
 python3 -m py_compile experiments/zoo_terminal_stack_pair.py experiments/zoo_terminal_capture.py
 python3 experiments/zoo_terminal_capture.py selftest
+python3 experiments/zoo_hvbjoy_operand.py selftest
 python3 tools/verify_rom.py "$ROM" > "$OUT/rom-identity.txt"
 python3 tests/unit/test_baldosa_decode_symbol_cycle_patch.py > "$OUT/unit.log" 2>&1
 python3 -m unittest discover -s tests/unit -p test_probe_original_event_complete.py >> "$OUT/unit.log" 2>&1
@@ -51,6 +52,7 @@ for name in ("cpuexec.cpp","cpumacro.h"):
 PY
 # Trace only actual returned record bytes, with source closure and explicit rebuild.
 python3 experiments/zoo_terminal_stack_pair.py .tools/src/snes9x-libretro/getset.h third_party/src/snes9x-libretro/getset.h "$TMP/baldosa/snesrecomp/runner/src/cpu_state.c"
+python3 experiments/zoo_hvbjoy_operand.py "$TMP/baldosa/src/gen/bank80_part0f_v2.c" .tools/src/snes9x-libretro/ppu.cpp third_party/src/snes9x-libretro/ppu.cpp
 make -C .tools/src/snes9x-libretro/libretro clean
 make -C .tools/src/snes9x-libretro/libretro -j2
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
@@ -70,16 +72,13 @@ from pathlib import Path
 root=Path(sys.argv[1]); manifest={}
 for path in sorted(root.glob("layers/*/*/*.log")):
     raw=path.read_bytes(); count=raw.count(b"TERM_STACK f=")
-    if path.parent.name=="1f":
-        if count: raise ValueError("disabled trace emitted rows")
-        continue
     packed=path.with_suffix(".log.gz")
     packed.write_bytes(gzip.compress(raw,compresslevel=6,mtime=0))
     assert gzip.decompress(packed.read_bytes())==raw
-    manifest[str(path.relative_to(root))]={"sha256":hashlib.sha256(raw).hexdigest(),"bytes":len(raw),"rows":count,"truncated":b"TERM_STACK_TRUNCATED" in raw}
+    manifest[str(path.relative_to(root))]={"sha256":hashlib.sha256(raw).hexdigest(),"bytes":len(raw),"rows":count,"hvbjoy_rows":raw.count(b"HVBJOY_NATIVE f=")+raw.count(b"HVBJOY_ORIGINAL f="),"truncated":b"TERM_STACK_TRUNCATED" in raw}
     path.unlink()
 (root/"trace-retention.json").write_text(json.dumps(manifest,indent=2))
-if len(manifest)!=2 or any(not x["rows"] or x["truncated"] for x in manifest.values()):
+if len(manifest)!=4 or any(not x["rows"] or not x["hvbjoy_rows"] or x["truncated"] for x in manifest.values()):
     raise ValueError("missing or incomplete original/native trace")
 PY
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

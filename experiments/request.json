@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "question": "Does restoring the verified absolute LDA operand high-byte contribution to HVBJOY at WaitVBlank FastRom FACD/FAD6 eliminate the first 0x27 vs 0x25 saved-status divergence without any new Zoo sampled memory or raster mismatch?",
-  "expected": "Same-binary treatment vs untreated complete returned HVBJOY and terminal stack traces, exact original controls and unchanged entry, 65536 driven/undriven-bit controls, strict per-offset nonregression, no course or release credit.",
+  "expected": "Same-binary treatment vs untreated complete returned HVBJOY and terminal stack traces, exact original controls and unchanged entry, 65536 driven/undriven-bit controls, strict per-offset nonregression, no course or release credit. Reconstruct exact manifest debug-patched PPU before instrumentation; reject missing, altered or unpinned patch.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

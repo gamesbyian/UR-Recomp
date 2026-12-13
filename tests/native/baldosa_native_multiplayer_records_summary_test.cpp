@@ -78,12 +78,26 @@ int main() {
         overwrite << "UR-MULTIPLAYER-MATCH/1\\ncorrupt\\n";
     }
 
+    // A valid checksummed portable pair from another game is not Uniracers
+    // history, even when both profile IDs and the course name collide.
+    auto foreign_run = run;
+    foreign_run.provenance.game_id = "foreign-game";
+    const auto foreign_pair = make_multiplayer_match_record(
+        foreign_run, *context.context);
+    assert(foreign_pair);
+    const auto foreign_path = directory / "004z-foreign.urrun";
+    assert(save_completed_run_record_file(foreign_path.string(), foreign_run));
+    assert(save_multiplayer_match_record_for_run(
+        foreign_path.string(), foreign_run, *foreign_pair));
+    const auto codec_pairs = load_valid_multiplayer_matches(directory.string());
+    assert(codec_pairs.size() == 2);
+
     const auto view =
         inspect_baldosa_native_two_player_records_archive(
             directory.string(), "ALPHA");
     assert(view.directory_available);
     assert(view.validated_pairs == 1);
-    assert(view.unavailable_pairs == 3);
+    assert(view.unavailable_pairs == 4);
     assert(view.selected_profile_matches == 1);
     assert(view.wins == 1 && view.losses == 0 && view.draws == 0);
     assert(view.latest_match_line == "LAST 01 WIN 00:28.76");
@@ -91,6 +105,7 @@ int main() {
         inspect_baldosa_native_two_player_records_archive(
             directory.string(), "BeTa");
     assert(beta.selected_profile_matches == 1);
+    assert(beta.losses == 1 && beta.wins == 0);
     assert(beta.latest_match_line == "LAST 01 LOSS DNF");
 
     const auto uninvolved =

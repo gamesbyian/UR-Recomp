@@ -252,7 +252,7 @@ static int seed_readonly_two_player_archive(
 
     CompletedRunRecord run{};
     run.provenance = {
-        "uniracers",
+        "uniracers-usa",
         "859ec99fdc25dd9b239d9085bf656e4f49c93a32faa5bb248da83efd68ebd478",
         "fixture-historical-2p-not-played",
         "course:01",

@@ -123,6 +123,104 @@ retain_logs() {
   done
 }
 trap retain_logs EXIT
+# Same-process J05: source-observed F9 -> 5A -> 91 via SELECT TRACK.
+# First race retains the exact proven neutral input file; only after it
+# finishes does the script drive normal stock menu and gameplay input.
+if [[ "${QA03_SAME_SESSION:-0}" == 1 ]]; then
+  LOG="$WORK/same-session.log"
+  trap 'if [[ -f "$LOG" ]]; then cp "$LOG" "$(dirname "$WORK")/qa03-same-session.log"; fi' EXIT
+  python - "$WORK/same-session.script" <<'PY'
+from pathlib import Path
+import sys
+lines = ['turbo on', 'until 009F == F9 48000', 'wait 600',
+         'press a 2', 'until 009F == 5A 1200', 'wait 60',
+         'press down 2', 'wait 30', 'press down 2', 'wait 60',
+         'press a 2', 'until 009F == 91 1200', 'wait 60']
+for _ in range(3):
+    lines += ['press down 2', 'wait 60']
+lines += ['press a 2', 'until 009F == 16 1200', 'wait 60',
+          'press a 2', 'until 0313 == 01 1800', 'wait 60',
+          'press right 60', 'press right 60', 'press right 60']
+for _ in range(50):
+    lines += ['press right+b 24', 'press right 24']
+lines += ['until 009F == F9 42000', 'wait 1200', 'quit']
+Path(sys.argv[1]).write_text('\n'.join(lines) + '\n')
+PY
+  SCRIPT_WIN="$(cygpath -w "$WORK/same-session.script")"
+  # Snapshot first immutable records during the live second attempt, not
+  # retrospectively after both races. The process has a bounded deadman.
+  run_package same_session "$LOG" 900 "$INPUT_WIN" > "$WORK/rc.txt" &
+  game_job=$!
+  for ((i=0; i<900; ++i)); do
+    if [[ -f "$LOG" ]] && grep -q 'UR_LOCAL_TOURNAMENT FIXTURE_COMMITTED' "$LOG"; then
+      python - "$WORK" <<'PY'
+import base64, hashlib, json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+receipts = list((root / 'user data/local-tournaments').rglob('fixture-*.urfixture'))
+pairs = list((root / 'multiplayer-runs').glob('*.urrun.urmatch'))
+assert len(receipts) == len(pairs) == 1
+assert receipts[0].name == 'fixture-0.urfixture'
+paths = receipts + pairs + [Path(str(pairs[0]).removesuffix('.urmatch'))]
+records = {}
+for p in paths:
+    assert p.is_file() and not p.is_symlink()
+    data = p.read_bytes()
+    assert 0 < len(data) <= 1024*1024
+    records[str(p.relative_to(root))] = {'sha256':hashlib.sha256(data).hexdigest(), 'base64':base64.b64encode(data).decode('ascii')}
+(root / 'same-first.json').write_text(json.dumps(records))
+PY
+      break
+    fi
+    if ! kill -0 "$game_job" 2>/dev/null; then break; fi
+    sleep 1
+  done
+  wait "$game_job"
+  test "$(cat "$WORK/rc.txt")" -eq 0
+  python - "$WORK" "$PACKAGE" <<'PY'
+import base64, hashlib, json, os, sys
+from pathlib import Path
+root, package = map(Path, sys.argv[1:])
+log = (root / 'same-session.log').read_bytes()
+text = log.decode('utf-8', errors='replace')
+first = json.loads((root / 'same-first.json').read_text())
+receipts = sorted((root / 'user data/local-tournaments').rglob('fixture-*.urfixture'))
+pairs = list((root / 'multiplayer-runs').glob('*.urrun.urmatch'))
+paths = receipts + pairs + [Path(str(p).removesuffix('.urmatch')) for p in pairs]
+records = {}
+for p in paths:
+    assert p.is_file() and not p.is_symlink()
+    data = p.read_bytes()
+    assert 0 < len(data) <= 1024*1024
+    records[str(p.relative_to(root))] = {'sha256':hashlib.sha256(data).hexdigest(), 'base64':base64.b64encode(data).decode('ascii')}
+report = {'source_commit':os.environ.get('GITHUB_SHA','unbound'),
+          'run_id':os.environ.get('GITHUB_RUN_ID','unbound'),
+          'pe_sha256':hashlib.sha256((package/'UniracersSNESRecomp.exe').read_bytes()).hexdigest(),
+          'first':first,'final':records,'log_sha256':hashlib.sha256(log).hexdigest(),'gate_credit':0}
+(root.parent / 'qa03-same-session-evidence.json').write_text(json.dumps(report,indent=2))
+assert [p.name for p in receipts] == ['fixture-0.urfixture','fixture-1.urfixture']
+assert receipts[0].parent == receipts[1].parent and len(pairs) == 2 and len(records) == 6
+assert all(records[k] == v for k,v in first.items())
+assert not list((root / 'user data/local-tournaments').rglob('pending.urlaunch'))
+markers = ['ARMED fixture=0 course=course:01','CAPTURE_TAGGED',
+           'UR_MULTIPLAYER_MATCH CAPTURED ', 'FIXTURE_COMMITTED',
+           'RESULT_NOTICE screen=F9 text=LEADS: MIKE',
+           'ARMED fixture=1 course=course:04', 'CAPTURE_TAGGED',
+           'UR_MULTIPLAYER_MATCH CAPTURED ', 'FIXTURE_COMMITTED',
+           'RESULT_NOTICE screen=F9 text=CHAMPION: MIKE',
+           'QA03_SAME_SESSION_SECOND_RESULT']
+pos = 0
+for marker in markers:
+    pos = text.index(marker,pos) + len(marker)
+assert text.count('UR_MULTIPLAYER_MATCH CAPTURED ') == text.count('FIXTURE_COMMITTED') == 2
+for course in ('01','04'):
+    assert f'course=course:{course} p1=join.alpha p2=join.bravo outcome=1' in text
+for bad in ('UNEXPECTED_PAGE','FIXTURE_COMMIT_REJECTED','CAPTURE_CANCEL_REJECTED','SESSION_RESTORE_REJECTED'):
+    assert bad not in text, bad
+PY
+  echo 'QA03_WINDOWS_SAME_SESSION_TWO_GUEST_FIXTURES_PASS receipts=2 pairs=2 first_bytes_unchanged=1 gate_credit=0'
+  exit 0
+fi
 # J05 independent ordinary-results End Event route. Reuse the existing
 # native legs input driver; do not synthesize a second score or change guest
 # input timing. Its explicit replacement must retire the armed attempt.

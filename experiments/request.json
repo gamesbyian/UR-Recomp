@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
+  "kind": "script_linux",
+  "question": "What exact binding rejection does the original J04 first guest race produce when unchanged stock input reaches the existing BIND_DETAIL observer?",
+  "expected": "One bounded first-fixture process only. Same original join.bravo/charlie and stock input; capture expected and actual riders plus participant status, with no false receipt; alternatively genuine first fixture with raw pair. No guest writes, physical or gate credit.",
   "owner": "windows",
-  "attempt": 24
+  "attempt": 35
 }

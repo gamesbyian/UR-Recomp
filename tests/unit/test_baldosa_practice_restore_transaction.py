@@ -192,6 +192,7 @@ class PracticeRestoreTransactionTests(unittest.TestCase):
         harness = r'''
 #include <cassert>
 #include <cstdint>
+#include "widescreen_output_composition.hpp"
 std::uint8_t g_ram[0x20000]{};
 bool g_visible = false;
 unsigned g_handed_off_players = 1u;
@@ -201,7 +202,9 @@ unsigned g_handed_off_invalid_streak = 0u;
 struct Join { unsigned cancels = 0; void cancel() { ++cancels; } } g_two_seat_join;
 '''
         main = r'''
-void sample(unsigned menu, unsigned race, unsigned frames) {
+void sample(unsigned menu, unsigned race, unsigned frames, bool frontend = true) {
+    g_ram[0x0053] = frontend ? 0x0c : 0x10;
+    g_ram[0x0054] = frontend ? 0xf6 : 0x86;
     g_ram[0x009f] = menu;
     g_ram[0x0313] = race;
     for (unsigned i = 0; i < frames; ++i) observe();
@@ -242,7 +245,13 @@ int main() {
     seat(1);
     sample(0xd7, 0, 8);
     assert(g_handed_off_players == 0 && g_two_seat_join.cancels == 3);
-    // The existing two-seat revocation must remain immediate.
+    // Scratch aliases before GO cannot revoke either confirmed seat.
+    seat(2);
+    sample(0x3c, 0, 8, false);
+    sample(0xd7, 0, 8, false);
+    sample(0x3c, 1, 1);
+    assert(g_handed_off_players == 2 && g_two_seat_join.cancels == 3);
+    // Real inactive frontend two-seat revocation remains immediate.
     seat(2);
     sample(0x3c, 0, 1);
     assert(g_handed_off_players == 0 && g_two_seat_join.cancels == 4);
@@ -259,7 +268,8 @@ int main() {
                            "\nvoid observe() {\n" + source[start:end] + "}\n" + main,
                            encoding="utf-8")
             subprocess.run([compiler, "-std=c++17", "-Wall", "-Wextra",
-                            "-Werror", "-pedantic", str(cpp), "-o", str(binary)],
+                            "-Werror", "-pedantic", "-I",
+                            str(ROOT / "native/product"), str(cpp), "-o", str(binary)],
                            check=True, capture_output=True, text=True)
             subprocess.run([str(binary)], check=True, capture_output=True, text=True)
 

@@ -91,8 +91,6 @@ python3 tools/baldosa_dsp_signed_mix_patch.py --game "$TMP/baldosa" --reference 
 python3 experiments/zoo_pcm_capture.py --root "$TMP/baldosa" --side native
 python3 experiments/zoo_apu_port_phase.py apply "$TMP/baldosa/snesrecomp/runner/src/common_rtl.c"
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
-cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
-cp "$TMP/baldosa/build/UniracersSNESRecomp" "$TMP/baseline"
 # Retain actual generated instruction context; indirect/dynamic sites remain
 # subject to separate opcode-semantics audit before production.
 python3 - "$TMP/baldosa/src/gen" "$OUT/word-opcode-sites.txt" <<'PY'
@@ -117,9 +115,9 @@ cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
 ) > "$OUT/build.log" 2>&1
 CORE="$GITHUB_WORKSPACE/.tools/src/snes9x-libretro/libretro/snes9x_libretro.so"
 CANDIDATE="$TMP/baldosa/build/UniracersSNESRecomp"
-NATIVE="$TMP/baseline"
+NATIVE="$CANDIDATE"
 REF="$TMP/snesref/snesref"
-# Same pinned native source, control and experimental ratio treatment.
+# Same pinned native source as run 49144709719; compare against its authenticated nominal control, no duplicate baseline run.
 run_case() {
   local arm="$1" rc=0
   mkdir -p "$OUT/$arm"
@@ -148,11 +146,8 @@ capture_trace() {
   test "$(du -sb "$OUT" | cut -f1)" -lt 62914560
 }
 export UR_REF_APU_TRACE=1
-capture_trace nominal
-NATIVE="$CANDIDATE"
-capture_trace word_bus
-cmp "$TMP/nominal/zoom-zoo/replay/ur-ref-apu-phase.csv" "$TMP/word_bus/zoom-zoo/replay/ur-ref-apu-phase.csv"
-python3 - "$TMP/word_bus/zoom-zoo/replay/ur-ref-apu-phase.csv" "$OUT/word_bus" <<'PY'
+capture_trace read_only
+python3 - "$TMP/read_only/zoom-zoo/replay/ur-ref-apu-phase.csv" "$OUT/read_only" <<'PY'
 import csv,gzip,hashlib,json,sys
 from pathlib import Path
 p=Path(sys.argv[1]);out=Path(sys.argv[2]);raw=p.read_bytes()
@@ -172,12 +167,12 @@ test "$(du -sb "$OUT" | cut -f1)" -lt 62914560
 
 unset UR_QA_APU_PORT_TRACE UR_REF_APU_TRACE
 # Same source, same runner, both binaries; preserve actual disk-reload payloads.
-for arm in nominal word_bus; do
+for arm in read_only; do
   replay="$TMP/$arm/zoom-zoo/replay"
   for raw in host-exit.sram.bin host-reloaded.sram.bin host-reloaded.wram.bin host-save-exit.txt; do
     cp "$replay/native/$raw" "$OUT/$arm/native/"
   done
-  if test "$arm" = nominal; then NATIVE="$TMP/baseline"; else NATIVE="$CANDIDATE"; fi
+  NATIVE="$CANDIDATE"
   for course in dragster bowl; do
     mkdir -p "$OUT/$arm/$course"
     rc=0

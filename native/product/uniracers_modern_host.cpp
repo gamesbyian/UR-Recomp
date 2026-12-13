@@ -592,7 +592,9 @@ void update_local_multiplayer_join_surface() {
 
     const bool two_player_select = g_ram[0x009F] == 0x3D;
     const bool settled_frontend =
-        g_ram[0x0313] != 0x01 && g_ram[0x009F] == 0xD7;
+        g_ram[0x0313] != 0x01 &&
+        ur::product::qualified_stock_frontend_menu(
+            g_ram[0x009F], g_ram[0x0053], g_ram[0x0054]) == 0xD7;
     if (settled_frontend) {
         clear_local_multiplayer_session();
         return;
@@ -7758,7 +7760,8 @@ extern "C" void ur_uniracers_modern_after_run_frame(
     g_widescreen_scene = ur::product::observe_widescreen_scene(
         &g_widescreen_scene_state,
         g_ram[0x0313],
-        g_ram[0x009F]);
+        ur::product::qualified_stock_frontend_menu(
+            g_ram[0x009F], g_ram[0x0053], g_ram[0x0054]));
     if (g_practice_picker.visible && !practice_picker_context_valid()) {
         close_practice_picker("UR_PRACTICE_PICKER STALE_CONTEXT");
     }
@@ -8133,7 +8136,9 @@ extern "C" void ur_uniracers_modern_after_run_frame(
         if (g_local_tournament_route_seen_two_player_select &&
             !g_local_tournament_receipt_retry &&
             !g_multiplayer_run_capture.capturing() &&
-            g_ram[0x0313] != 0x01 && g_ram[0x009F] == 0xD7) {
+            g_ram[0x0313] != 0x01 &&
+            ur::product::qualified_stock_frontend_menu(
+                g_ram[0x009F], g_ram[0x0053], g_ram[0x0054]) == 0xD7) {
             const std::string abandoned =
                 g_local_tournament_session->launch.pending->attempt_id;
             const auto retired = ur::product::cancel_local_tournament_capture(

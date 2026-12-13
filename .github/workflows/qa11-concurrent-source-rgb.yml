@@ -1,0 +1,499 @@
+name: QA11 native original-source ghost qualification
+on:
+  push:
+    branches: [qa11/original-ghost-production-integration-20261212]
+    paths: [".github/workflows/qa11-concurrent-source-rgb.yml", "tools/baldosa_native_pause_lifecycle.cpp", "tools/baldosa_native_modern_root.cpp", "native/presentation/source_obj_ghost_*.hpp", "native/product/baldosa_native_options.hpp", "tools/baldosa_modern_profile_activation.cpp", "tests/unit/test_baldosa_modern_options_spike.py"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    uses: ./.github/workflows/windows-exact-build-only.yml
+  rgb:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 24
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: qa-baldosa-native-export
+          path: ${{ runner.temp }}/candidate
+      - name: Compile source oracle only and test independent RGB comparator
+        run: |
+          cmake -S tests/qa11-source-obj -B "$RUNNER_TEMP/obj-build"
+          cmake --build "$RUNNER_TEMP/obj-build" --config Release
+          "$RUNNER_TEMP/obj-build/Release/source_obj_ghost_probe.exe"
+          python tools/check_qa11_concurrent_rgb.py --self-test
+      - name: Compare actual same-guest-frame Off and Previous captures
+        run: |
+          python - <<'PY'
+          import csv, hashlib, json, os, re, shutil, subprocess, sys
+          from pathlib import Path
+          sys.path.insert(0,str(Path.cwd()/"tools"))
+          from baldosa_native_first_racer_probe import run_game, verify_creation, verify_boot_sram
+          from baldosa_native_second_racer_probe import require_p2_creation
+          from baldosa_windows_native_pause_route import USA_SHA256
+          from run_baldosa_keyboard_pad_join_acceptance import QUIET, PAD_RACE_RETURN, verify_five_destination_pad_post_result
+          from run_baldosa_packaged_j20 import snapshot, immutable, records_freeze, read_checkpoint
+          from check_qa11_native_obj_palette_projection import projection
+          from check_qa11_concurrent_rgb import ppm, palette_from_hex, expected_composition, audit
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          t=Path(os.environ["RUNNER_TEMP"])
+          candidate=t/"candidate"
+          source=os.environ["GITHUB_SHA"]
+          assert (candidate/"source-commit.txt").read_text().strip()==source
+          for line in (candidate/"SHA256SUMS").read_text().splitlines():
+              digest,name=line.split(maxsplit=1)
+              assert sha((candidate/name.lstrip("*")).read_bytes())==digest
+          exe=candidate/"UniracersSNESRecomp.exe"
+          oracle=t/"obj-build"/"Release"/"source_obj_ghost_probe.exe"
+          rom=(Path.cwd()/"reference/roms/retail/Uniracers_USA.sfc").resolve()
+          assert sha(rom.read_bytes())==USA_SHA256
+          out=t/"concurrent-rgb-evidence"
+          out.mkdir()
+          user=t/"rgb-seed"
+          user.mkdir()
+          report={"source":source,"test_sha":os.environ["GITHUB_SHA"],"exe_sha256":sha(exe.read_bytes()),"actions":[],"frames":[],"physical":False,"gate_credit":0}
+          def save():
+              (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
+          save()
+          os.environ["SNESRECOMP_UR_BACKGROUND_PAD_INPUT"]="1"
+          os.environ["UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS"]="1"
+          def play(name,root,mode,route,extra=None):
+              work=t/name
+              action={"name":name,"before":snapshot(root)}
+              report["actions"].append(action)
+              extra=extra or {}
+              os.environ.update(extra)
+              try:
+                  return run_game(exe,rom,root,work,mode,route,"windows",360)
+              finally:
+                  for key in extra: os.environ.pop(key,None)
+                  action["after"]=snapshot(root)
+                  p=work/"log.txt"
+                  if p.is_file():
+                      data=p.read_bytes()
+                      (out/(name+".log")).write_bytes(data)
+                      action["log_sha256"]=sha(data)
+                  save()
+          verify_creation(play("create-mike",user,"4",QUIET))
+          require_p2_creation(play("create-andrew",user,"5",QUIET))
+          old=snapshot(user)
+          def choose(name,root,steps,expected):
+              log=play(name,root,"12",QUIET,{"UR_BALDOSA_QA_GHOST_OPTIONS_STEPS":str(steps)})
+              assert re.search(r"options_row row=GHOST .*ghost=",log)
+              if steps:
+                  assert re.search(r"options_adjusted row=GHOST .*status=SAVED .*ghost="+str(expected)+r"\b",log)
+              else:
+                  assert re.search(r"options_opened .*ghost="+str(expected)+r"\b",log)
+          choose("select-previous",user,1,1)
+          choose("cold-previous",user,0,1)
+          old=snapshot(user)
+          seedlog=play("earn-seed",user,"32",PAD_RACE_RETURN)
+          assert "UR_BALDOSA_SOURCE_GHOST selected=0" in seedlog
+          assert "UR_BALDOSA_SOURCE_GHOST drawn=1" not in seedlog
+          verify_five_destination_pad_post_result(seedlog)
+          records_freeze(seedlog,2)
+          earned=snapshot(user)
+          runs=[k for k in set(earned)-set(old) if k.startswith("runs/mike/") and k.endswith(".urrun")]
+          assert len(runs)==1 and set(earned)-set(old)=={runs[0],runs[0]+".urghost"}
+          assert all(earned.get(k)==v for k,v in immutable(old,"mike").items())
+          record=(user/runs[0]).read_bytes()
+          trace=(user/(runs[0]+".urghost")).read_bytes()
+          def checksum(data,offset):
+              body,tail=data.rsplit(b"checksum ",1)
+              h=offset
+              for b in body: h=((h^b)*1099511628211)&0xffffffffffffffff
+              assert tail.strip().decode()==f"{h:016x}"
+              return tail.strip().decode()
+          # The shipping trace v1 codec has a distinct historical FNV seed;
+          # do not silently change its on-disk checksum or reuse record seed.
+          binding=checksum(record,14695981039346656037)
+          checksum(trace,1469598103934665603)
+          assert trace.splitlines()[1]==("run_checksum "+binding).encode()
+          samples={}
+          for row in trace.splitlines():
+              if row.startswith(b"sample "):
+                  a=list(map(int,row.split()[1:]))
+                  assert len(a)==15 and a[0] not in samples
+                  samples[a[0]]=a
+          assert len(samples)>=2200
+          report["prior"]={"record_sha256":sha(record),"trace_sha256":sha(trace),"samples":len(samples),"bound_checksum":binding}
+          save()
+          # The first root-only shutdown after a race can normalize guest SRAM.
+          # Do it identically before forking preference variants, then require
+          # exact raw-byte parity and immutability through each actual Options visit.
+          choose("normalize-earned",user,0,1)
+          normalized=snapshot(user)
+          assert all(normalized.get(k)==v for k,v in immutable(earned,"mike").items())
+          boot_baseline=read_checkpoint(user,"mike")
+          choose("normalize-cold",user,0,1)
+          assert snapshot(user)==normalized
+          assert read_checkpoint(user,"mike")==boot_baseline
+          report["normalized_boot_sha256"]=sha(boot_baseline)
+          save()
+          first,last=2528,4096
+          frames=list(range(first,last+1,16))
+          route="turbo on\nwait "+str(first)+"\ndump frame-"+str(first)+"\n"
+          route+="".join("wait 16\ndump frame-"+str(f)+"\n" for f in frames[1:])
+          route+="wait "+str(11000-last)+"\nquit\n"
+          def capture(name,choice):
+              root=t/(name+"-user")
+              shutil.copytree(user,root)
+              shots=t/(name+"-shots")
+              dumps=t/(name+"-dumps")
+              shots.mkdir()
+              dumps.mkdir()
+              assert read_checkpoint(root,"mike")==boot_baseline
+              if choice=="off": choose(name+"-choose",root,2,0)
+              if choice=="pb": choose(name+"-choose",root,1,2)
+              choose(name+"-cold",root,0,{"off":0,"previous":1,"pb":2}[choice])
+              boot=read_checkpoint(root,"mike")
+              assert boot==boot_baseline, "Options changed normalized guest SRAM"
+              assert all(snapshot(root).get(k)==v for k,v in immutable(normalized,"mike").items())
+              log=play(name,root,"32",route,{
+                  "SNESRECOMP_SCREENSHOT_DIR":str(shots),"SNESRECOMP_SCREENSHOT_FROM":str(first),
+                  "SNESRECOMP_SCREENSHOT_TO":str(last),"SNESRECOMP_DUMP_DIR":str(dumps)})
+              verify_boot_sram(log,boot,profile="mike")
+              verify_five_destination_pad_post_result(log)
+              records_freeze(log,2)
+              race=re.findall(r"UR_BALDOSA_NATIVE_RESULT observed=1 mode=race-1p race_host=(\d+) result_host=(\d+) finish_ticks60=(\d+) input_frames=(\d+) input_runs=(\d+) published=1",log)
+              assert len(race)==1
+              assert all(snapshot(root).get(k)==earned[k] for k in (runs[0],runs[0]+".urghost"))
+              new=[k for k in set(snapshot(root))-set(earned) if k.startswith("runs/mike/") and k.endswith(".urrun")]
+              assert len(new)==1
+              rows={}
+              with (shots/"presents.csv").open(newline="") as f:
+                  for row in csv.DictReader(f):
+                      frame=int(row["frame"])
+                      if frame in frames:
+                          assert frame not in rows
+                          rows[frame]=shots/f"present_{int(row['present']):06d}.ppm"
+              return {"log":log,"race":race[0],"shots":rows,"dumps":dumps,
+                      "record":sha((root/new[0]).read_bytes()),"trace":sha((root/(new[0]+".urghost")).read_bytes())}
+          off=capture("off","off")
+          on=capture("previous","previous")
+          pb=capture("pb","pb")
+          assert "UR_BALDOSA_SOURCE_GHOST selected=1" in pb["log"] and "kind=pb" in pb["log"]
+          assert pb["race"]==on["race"] and pb["record"]==on["record"] and pb["trace"]==on["trace"]
+          assert set(pb["shots"])==set(on["shots"])
+          for f in sorted(pb["shots"]):
+              assert ppm(pb["shots"][f])==ppm(on["shots"][f])
+          report["pb_single_prior_parity_frames"]=len(pb["shots"])
+          assert "UR_BALDOSA_SOURCE_GHOST selected=" not in off["log"]
+          assert "UR_BALDOSA_SOURCE_GHOST selected=1" in on["log"]
+          assert off["race"]==on["race"] and off["record"]==on["record"] and off["trace"]==on["trace"]
+          assert set(off["shots"])==set(on["shots"]) and len(off["shots"])>=20
+          report["paired_gameplay"]={"race":off["race"],"new_record":off["record"],"new_trace":off["trace"],"matched_present_frames":len(off["shots"])}
+          save()
+          palette=palette_from_hex("0c63044818c618ec2529088f04950442089839ce10fc5294469e631977be")
+          scratch=t/"source-indices.bin"
+          retained_positions=set()
+          for f in sorted(off["shots"]):
+              relative=f-int(off["race"][0])-1
+              if relative not in samples or relative-1 not in samples: continue
+              now,prev=samples[relative],samples[relative-1]
+              if now[6]&15!=6 or prev[11] or prev[13]: continue
+              w=(off["dumps"]/f"frame-{f}.wram.bin").read_bytes()
+              other=(on["dumps"]/f"frame-{f}.wram.bin").read_bytes()
+              assert len(w)==0x20000 and w==other
+              reg=json.loads((off["dumps"]/f"frame-{f}.regs.json").read_text())
+              if reg["inidisp"]!=15: continue
+              project=bytearray(w)
+              project[0x411:0x413]=now[1].to_bytes(2,"little")
+              project[0x415:0x417]=now[2].to_bytes(2,"little")
+              xy=projection(project)
+              if xy is None: continue
+              try:
+                  subprocess.run([str(oracle),"--resolve",str(rom),str(prev[7]),str(prev[9]),"0","0",str(int(bool(now[6]&64))),str(int(bool(now[6]&128))),str(scratch)],check=True)
+                  indices=scratch.read_bytes()
+              finally:
+                  scratch.unlink(missing_ok=True)
+              base,actual=ppm(off["shots"][f]),ppm(on["shots"][f])
+              expected,covered=expected_composition(base,indices,palette,*xy)
+              row={"host_frame":f,"race_frame":relative,"pose_frame":relative-1,"xy":xy,
+                   "expected_rgb_changed":sum(base[i:i+3]!=expected[i:i+3] for i in range(0,len(base),3)),
+                   "actual_rgb_changed":sum(base[i:i+3]!=actual[i:i+3] for i in range(0,len(base),3)),
+                   "wram_sha256":sha(w),"mismatched_pixels":sum(expected[i:i+3]!=actual[i:i+3] for i in range(0,len(base),3))}
+              report["frames"].append(row)
+              save()
+              if row["expected_rgb_changed"] or row["actual_rgb_changed"]:
+                  # Retain actual full RGB witnesses and never source tile bytes.
+                  if tuple(xy) not in retained_positions:
+                      retained_positions.add(tuple(xy))
+                      shutil.copyfile(off["shots"][f],out/f"stock-{f}.ppm")
+                      shutil.copyfile(on["shots"][f],out/f"ghost-{f}.ppm")
+                  row.update(audit(base,actual,indices,palette,*xy))
+                  save()
+          visible=[f for f in report["frames"] if f.get("changed_rgb_pixels",0)>0]
+          assert len(visible)>=2 and len({tuple(f["xy"]) for f in visible})>=2
+          assert len(retained_positions)>=2
+          assert all(f["mismatched_pixels"]==0 for f in report["frames"])
+          # Native archive redirection negative on this same exact executable.
+          def partial(name,root):
+              work=t/name
+              log=run_game(exe,rom,root,work,"32","turbo on\nwait 4200\nquit\n","windows",360)
+              (out/(name+".log")).write_bytes((work/"log.txt").read_bytes())
+              report[name]={"selection":re.findall(r"UR_BALDOSA_SOURCE_GHOST selected=[^\r\n]+",log),
+                            "draws":log.count("UR_BALDOSA_SOURCE_GHOST drawn=1"),
+                            "race_entered":"source_go=1" in log,
+                            "log_sha256":sha((work/"log.txt").read_bytes())}
+              save()
+              assert "source_go=1" in log
+              assert "UR_BALDOSA_NATIVE_RESULT observed=1" not in log
+              return log
+          control=t/"control-user"
+          shutil.copytree(user,control)
+          control_log=partial("control",control)
+          assert "UR_BALDOSA_SOURCE_GHOST selected=1" in control_log
+          redirected=t/"redirect-user"
+          shutil.copytree(user,redirected)
+          archive=redirected/"runs"/"mike"
+          external=t/"external-archive"
+          archive.rename(external)
+          files=lambda root:{p.relative_to(root).as_posix():sha(p.read_bytes()) for p in root.rglob("*") if p.is_file()}
+          external_before=files(external)
+          subprocess.run(["cmd.exe","/d","/c","mklink","/J",str(archive),str(external)],check=True)
+          assert archive.is_junction() and files(archive)==external_before
+          try:
+              redirect_log=partial("redirect",redirected)
+              assert "UR_BALDOSA_SOURCE_GHOST selected=0" in redirect_log
+              assert "UR_BALDOSA_SOURCE_GHOST selected=1" not in redirect_log
+              assert "UR_BALDOSA_SOURCE_GHOST drawn=1" not in redirect_log
+              assert files(external)==external_before
+          finally:
+              # Remove the junction itself, never recursively remove target.
+              archive.rmdir()
+          report["redirect_archive_unchanged"]=files(external)==external_before
+          save()
+          # Earn a second, deliberately slower result on the seated source pad.
+          variant=t/"variant-user"
+          shutil.copytree(user,variant)
+          variant_log=play("earn-variant",variant,"32",PAD_RACE_RETURN,{"UR_BALDOSA_QA_GHOST_SLOW_START":"1"})
+          assert "UR_QA11_GHOST_INPUT slow_start elapsed=0 right=0" in variant_log
+          assert "UR_QA11_GHOST_INPUT slow_start elapsed=180 right=1" in variant_log
+          verify_five_destination_pad_post_result(variant_log)
+          records_freeze(variant_log,2)
+          now=snapshot(variant)
+          assert all(now.get(k)==v for k,v in immutable(normalized,"mike").items())
+          new=[k for k in set(now)-set(normalized) if k.startswith("runs/mike/") and k.endswith(".urrun")]
+          assert len(new)==1 and set(now)-set(normalized)=={new[0],new[0]+".urghost"}
+          second=(variant/new[0]).read_bytes()
+          second_trace=(variant/(new[0]+".urghost")).read_bytes()
+          second_binding=checksum(second,14695981039346656037)
+          checksum(second_trace,1469598103934665603)
+          assert second_trace.splitlines()[1]==("run_checksum "+second_binding).encode()
+          race=lambda log:re.findall(r"UR_BALDOSA_NATIVE_RESULT observed=1 mode=race-1p race_host=(\d+) result_host=(\d+) finish_ticks60=(\d+) input_frames=(\d+) input_runs=(\d+) published=1",log)
+          first_race,second_race=race(seedlog),race(variant_log)
+          assert len(first_race)==len(second_race)==1
+          report["variant"]={"first":first_race,"second":second_race,"first_binding":binding,"second_binding":second_binding}
+          save()
+          assert int(second_race[0][2])>int(first_race[0][2]), "Slower source pad route did not earn a slower finish"
+          assert second_binding!=binding and sha(second_trace)!=sha(trace)
+          choose("normalize-variant",variant,0,1)
+          settled=snapshot(variant)
+          variant_boot=read_checkpoint(variant,"mike")
+          choose("normalize-variant-cold",variant,0,1)
+          assert snapshot(variant)==settled
+          for kind,expected in (("previous",second_binding),("pb",binding)):
+              selected_root=t/("distinct-"+kind+"-user")
+              shutil.copytree(variant,selected_root)
+              if kind=="pb": choose("distinct-pb-select",selected_root,1,2)
+              choose("distinct-"+kind+"-cold",selected_root,0,1 if kind=="previous" else 2)
+              assert read_checkpoint(selected_root,"mike")==variant_boot
+              assert all(snapshot(selected_root).get(k)==v for k,v in immutable(settled,"mike").items())
+              selected_log=partial("distinct-"+kind,selected_root)
+              assert re.findall(r"UR_BALDOSA_SOURCE_GHOST binding=([0-9a-f]+) kind="+kind+r"\b",selected_log)==[expected]
+              assert all(snapshot(selected_root).get(k)==v for k,v in immutable(settled,"mike").items())
+          report["distinct_selection_verified"]=True
+          save()
+          report["passed"]=True
+          save()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa11-scoped-main-concurrent-rgb-evidence
+          path: ${{ runner.temp }}/concurrent-rgb-evidence/
+          if-no-files-found: warn
+          retention-days: 14
+  authentic:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: qa-baldosa-native-export
+          path: ${{ runner.temp }}/candidate
+      - name: Earn native history and compare stock Authentic mode with Off, Previous and Personal Best
+        run: |
+          python - <<'PY'
+          import csv, hashlib, json, os, re, shutil, subprocess, sys
+          from pathlib import Path
+          sys.path.insert(0,str(Path.cwd()/"tools"))
+          from baldosa_native_first_racer_probe import run_game, verify_creation
+          from baldosa_native_second_racer_probe import require_p2_creation
+          from baldosa_windows_native_pause_route import USA_SHA256
+          from run_baldosa_keyboard_pad_join_acceptance import QUIET, PAD_RACE_RETURN, verify_five_destination_pad_post_result
+          from run_baldosa_packaged_j20 import snapshot, immutable, records_freeze, read_checkpoint
+          from check_qa11_concurrent_rgb import ppm
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          t=Path(os.environ["RUNNER_TEMP"])
+          candidate=t/"candidate"
+          source=os.environ["GITHUB_SHA"]
+          assert (candidate/"source-commit.txt").read_text().strip()==source
+          for line in (candidate/"SHA256SUMS").read_text().splitlines():
+              digest,name=line.split(maxsplit=1)
+              assert sha((candidate/name.lstrip("*")).read_bytes())==digest
+          exe=candidate/"UniracersSNESRecomp.exe"
+          assert exe.is_file() and exe.name in {line.split(maxsplit=1)[1].lstrip("*") for line in (candidate/"SHA256SUMS").read_text().splitlines()}
+          rom=(Path.cwd()/"reference/roms/retail/Uniracers_USA.sfc").resolve()
+          assert sha(rom.read_bytes())==USA_SHA256
+          out=t/"authentic-evidence"
+          out.mkdir()
+          user=t/"authentic-seed"
+          user.mkdir()
+          report={"candidate":source,"test_sha":os.environ["GITHUB_SHA"],"exe_sha256":sha(exe.read_bytes()),"actions":{},"physical":False,"gate_credit":0}
+          def save():
+              (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
+          save()
+          os.environ["SNESRECOMP_UR_BACKGROUND_PAD_INPUT"]="1"
+          os.environ["UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS"]="1"
+          def modern(name,root,mode,route,steps=None):
+              if steps is not None: os.environ["UR_BALDOSA_QA_GHOST_OPTIONS_STEPS"]=str(steps)
+              work=t/name
+              try: return run_game(exe,rom,root,work,mode,route,"windows",360)
+              finally:
+                  os.environ.pop("UR_BALDOSA_QA_GHOST_OPTIONS_STEPS",None)
+                  if (work/"log.txt").is_file():
+                      data=(work/"log.txt").read_bytes()
+                      (out/(name+".log")).write_bytes(data)
+                      report["actions"][name]=sha(data)
+                      save()
+          verify_creation(modern("create-mike",user,"4",QUIET))
+          require_p2_creation(modern("create-andrew",user,"5",QUIET))
+          def choose(name,root,steps,target):
+              log=modern(name,root,"12",QUIET,steps)
+              marker=r"options_adjusted row=GHOST .*status=SAVED .*ghost=" if steps else r"options_opened .*ghost="
+              assert re.search(marker+str(target)+r"\b",log)
+          choose("select-previous",user,1,1)
+          log=modern("earn",user,"32",PAD_RACE_RETURN)
+          verify_five_destination_pad_post_result(log)
+          records_freeze(log,2)
+          assert "UR_BALDOSA_SOURCE_GHOST selected=0" in log
+          records=list((user/"runs/mike").glob("*.urrun"))
+          assert len(records)==1
+          ghost=Path(str(records[0])+".urghost")
+          assert ghost.is_file()
+          report["earned"]={"record_sha256":sha(records[0].read_bytes()),"trace_sha256":sha(ghost.read_bytes())}
+          choose("normalize",user,0,1)
+          state=snapshot(user)
+          choose("normalize-cold",user,0,1)
+          assert snapshot(user)==state
+          stock=(Path.cwd()/"reference/imported/reverse-engineering/baldosa-uniracers-recomp/tests/routes/race_1p.txt").read_text()
+          assert stock.count("until 0E1F != 00")==1
+          stock=stock.replace("until 0E1F != 00","until 0E1F != 00\ndump go",1)
+          stock=stock.replace("press right 600\npress right+a 30","press right 600\ndump active-a\npress right+a 30",1)
+          stock=stock.replace("press right 600\npress right+up 60","press right 600\ndump active-b\npress right+up 60",1)
+          stock=stock.replace("press right+up 60\npress right 900","press right+up 60\ndump active-c\npress right 900",1)
+          assert stock.count("dump active-c")==1
+          report["stock_route_sha256"]=sha(stock.encode("ascii"))
+          named=lambda s:{k:v for k,v in s.items() if k.startswith(("saves/profile-","runs/","multiplayer-runs/")) or k in ("profiles-v1.txt","host-state-v1.txt")}
+          def authentic(kind,target):
+              root=t/(kind+"-user")
+              shutil.copytree(user,root)
+              if kind=="off": choose("off-select",root,2,0)
+              if kind=="pb": choose("pb-select",root,1,2)
+              choose(kind+"-cold",root,0,target)
+              before=snapshot(root)
+              assert read_checkpoint(root,"mike")==read_checkpoint(user,"mike")
+              assert all(before.get(k)==v for k,v in immutable(state,"mike").items())
+              work=t/("authentic-"+kind)
+              work.mkdir()
+              route=work/"stock.script"
+              route.write_text(stock,encoding="ascii")
+              ini=work/"config.ini"
+              ini.write_text("[Sound]\nEnableAudio = 0\n",encoding="ascii")
+              dumps=work/"dumps"; dumps.mkdir()
+              shots=work/"shots"; shots.mkdir()
+              env={**os.environ,"SNESRECOMP_USER_DATA_DIR":str(root),"UR_EXECUTION_MODE":"authentic",
+                   "UR_BALDOSA_MODERN_ROOT":"1","UR_BALDOSA_MODERN_PROFILE_SELECT":"1",
+                   "UR_BALDOSA_MODERN_INPUT":"1","UR_BALDOSA_MODERN_ROOT_KEY_SMOKE":"32",
+                   "SDL_VIDEODRIVER":"windows","SDL_AUDIODRIVER":"dummy","SNESRECOMP_DUMP_DIR":str(dumps),
+                   "SNESRECOMP_SCREENSHOT_DIR":str(shots),"SNESRECOMP_SCREENSHOT_FROM":"2400",
+                   "SNESRECOMP_SCREENSHOT_TO":"2720"}
+              proc=subprocess.run([str(exe),"--no-launcher","--config",str(ini),"--script",str(route),str(rom)],
+                                  cwd=work,env=env,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=360)
+              log=proc.stdout+"\n"+proc.stderr
+              data=log.encode("utf-8")
+              (out/(kind+".log")).write_bytes(data)
+              rec=report[kind]={"log_sha256":sha(data),"exit":proc.returncode,"named_before":named(before),"named_after":named(snapshot(root))}
+              save()
+              assert proc.returncode==0,log[-3000:]
+              assert "UR_BALDOSA_SOURCE_GHOST " not in log and "UR_BALDOSA_MODERN_ROOT opened=1" not in log
+              assert "UR_BALDOSA_NATIVE_RUN CAPTURED=1" not in log
+              assert rec["named_before"]==rec["named_after"]
+              marks={name:int(frame) for frame,name in re.findall(r"script f=(\d+) dump (go|active-[abc]|end) ok",log)}
+              assert set(marks)=={"go","active-a","active-b","active-c","end"}
+              rec["frames"]=marks
+              rec["dumps"]={}
+              rec["phases"]={}
+              for name in marks:
+                  raw=(dumps/(name+".wram.bin")).read_bytes()
+                  assert len(raw)==0x20000
+                  rec["phases"][name]={"race_state":raw[0x313],"nmi":int.from_bytes(raw[0x53:0x55],"little"),"go_tick":raw[0xe1f],"go_word":int.from_bytes(raw[0xe1f:0xe21],"little")}
+                  rec["dumps"][name]={p.name:sha(p.read_bytes()) for p in dumps.glob(name+".*") if p.is_file()}
+                  save()
+              for name in ("go","active-a","active-b","active-c"):
+                  phase=rec["phases"][name]
+                  assert phase["race_state"]==1 and phase["nmi"]==0x8610, (name,phase)
+              assert rec["phases"]["go"]["go_tick"]!=0
+              assert all(rec["phases"][name]["go_word"]!=0 for name in ("active-a","active-b","active-c"))
+              assert marks["go"]<marks["active-a"]<=2400<2720<=marks["active-b"]<marks["active-c"]<marks["end"]
+              rows={}
+              with (shots/"presents.csv").open(newline="") as f:
+                  for row in csv.DictReader(f):
+                      frame=int(row["frame"])
+                      if 2400<=frame<=2720:
+                          assert frame not in rows
+                          rows[frame]=sha(ppm(shots/f"present_{int(row['present']):06d}.ppm"))
+              assert len(rows)>=10
+              rec["rgb"]=rows
+              save()
+              return rec
+          off=authentic("off",0)
+          prev=authentic("previous",1)
+          pb=authentic("pb",2)
+          for other in (prev,pb):
+              assert off["frames"]==other["frames"] and off["dumps"]==other["dumps"] and off["rgb"]==other["rgb"]
+              assert off["phases"]==other["phases"]
+          report["passed"]=True
+          save()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa11-authentic-ghost-isolation-evidence
+          path: ${{ runner.temp }}/authentic-evidence/
+          if-no-files-found: warn
+          retention-days: 14

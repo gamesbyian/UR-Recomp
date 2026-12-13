@@ -6,7 +6,7 @@
 // controller edge. Every row is a control the shipping host genuinely
 // applies (window mode, swap interval, mixer level) -- there are no
 // functional-looking toggles that do nothing. Anything the pinned host does
-// not honour (pause on focus loss, rumble, ghost, widescreen, render scale,
+// not honour (pause on focus loss, rumble, widescreen, render scale,
 // output resolution) is deliberately absent rather than disabled.
 //
 // Persistence reuses the existing Modern HostSettings model and the existing
@@ -39,8 +39,9 @@ enum class BaldosaOptionsRow : std::uint8_t {
     Volume = 2,
     Controls = 3,
     Reset = 4,
+    Ghost = 5,
 };
-inline constexpr std::size_t kBaldosaOptionsRowCount = 5;
+inline constexpr std::size_t kBaldosaOptionsRowCount = 6;
 inline constexpr int kBaldosaOptionsVolumeStep = 10;
 inline constexpr int kBaldosaOptionsDefaultVolume = 100;
 
@@ -66,6 +67,9 @@ struct BaldosaOptionsHost {
     // Returns the applied percent, or -1 when rejected.
     int (*set_volume)(void*, int percent) = nullptr;
 
+    int (*get_ghost)(void*) = nullptr;
+    bool (*set_ghost)(void*, int) = nullptr;
+
     bool valid() const noexcept {
         return get_display && apply_display && get_volume && set_volume;
     }
@@ -86,6 +90,7 @@ struct BaldosaNativeOptions {
     HostDisplayMode display = HostDisplayMode::Windowed;
     HostVSyncMode vsync = HostVSyncMode::On;
     int volume = kBaldosaOptionsDefaultVolume;
+    int ghost = -1; // no active named profile
     BaldosaOptionsLoad load = BaldosaOptionsLoad::Missing;
     // Exact complete state last read from / written to disk: the CAS token.
     std::optional<HostProductState> persisted;
@@ -131,6 +136,7 @@ constexpr const char* baldosa_options_row_label(
     case BaldosaOptionsRow::Volume: return "VOLUME";
     case BaldosaOptionsRow::Controls: return "CONTROLS";
     case BaldosaOptionsRow::Reset: return "DEFAULTS";
+    case BaldosaOptionsRow::Ghost: return "GHOST";
     }
     return "";
 }
@@ -167,6 +173,18 @@ constexpr HostVSyncMode baldosa_options_cycle_vsync(
     return static_cast<HostVSyncMode>(value);
 }
 
+inline const char* baldosa_options_ghost_label(int value) noexcept {
+    switch (value) {
+    case 0: return "OFF";
+    case 1: return "PREVIOUS";
+    case 2: return "PERSONAL BEST";
+    default: return "";
+    }
+}
+inline std::size_t baldosa_options_visible_row_count(const BaldosaNativeOptions& model) noexcept {
+    return model.ghost >= 0 ? kBaldosaOptionsRowCount : kBaldosaOptionsRowCount - 1;
+}
+
 namespace baldosa_options_detail {
 
 inline bool display_in_range(int value) noexcept {
@@ -194,6 +212,9 @@ inline BaldosaOptionsLoad read_state(
 }
 
 inline void pull_live(BaldosaNativeOptions& model) {
+    const int ghost = model.host.get_ghost && model.host.set_ghost
+        ? model.host.get_ghost(model.host.ctx) : -1;
+    model.ghost = ghost >= 0 && ghost <= 2 ? ghost : -1;
     int fullscreen = 0;
     int vsync = 1;
     if (model.host.valid() &&
@@ -353,7 +374,7 @@ inline void baldosa_options_close(BaldosaNativeOptions& model) {
 
 inline void baldosa_options_move(BaldosaNativeOptions& model, int delta) {
     if (model.controls_help || delta == 0) return;
-    const int count = static_cast<int>(kBaldosaOptionsRowCount);
+    const int count = static_cast<int>(baldosa_options_visible_row_count(model));
     int index = static_cast<int>(model.selected);
     index = (index + (delta > 0 ? 1 : -1) + count) % count;
     model.selected = static_cast<BaldosaOptionsRow>(index);
@@ -451,6 +472,19 @@ inline void baldosa_options_adjust(BaldosaNativeOptions& model, int delta) {
             model.volume + (delta > 0 ? kBaldosaOptionsVolumeStep
                                       : -kBaldosaOptionsVolumeStep));
         break;
+    case BaldosaOptionsRow::Ghost: {
+        if (model.ghost < 0 || !model.host.set_ghost) break;
+        const int next = (model.ghost + (delta > 0 ? 1 : 2)) % 3;
+        if (model.host.set_ghost(model.host.ctx, next)) {
+            model.ghost = next;
+            model.status = BaldosaOptionsStatus::Saved;
+        } else {
+            pull_live(model);
+            if (model.ghost < 0) model.selected = BaldosaOptionsRow::Display;
+            model.status = BaldosaOptionsStatus::SaveFailed;
+        }
+        break;
+    }
     case BaldosaOptionsRow::Controls:
     case BaldosaOptionsRow::Reset:
         break;
@@ -469,6 +503,7 @@ inline void baldosa_options_activate(BaldosaNativeOptions& model) {
     switch (model.selected) {
     case BaldosaOptionsRow::Display:
     case BaldosaOptionsRow::VSync:
+    case BaldosaOptionsRow::Ghost:
         baldosa_options_adjust(model, 1);
         break;
     case BaldosaOptionsRow::Volume:
@@ -533,6 +568,8 @@ baldosa_options_row_texts(const BaldosaNativeOptions& model) {
                "SHOW", false};
     rows[4] = {baldosa_options_row_label(BaldosaOptionsRow::Reset),
                "RESTORE", false};
+    if (model.ghost >= 0)
+        rows[5] = {"GHOST", baldosa_options_ghost_label(model.ghost), true};
     return rows;
 }
 

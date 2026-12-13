@@ -16,6 +16,7 @@
 #include "host_profile_catalog.hpp"
 #include "baldosa_native_profile_sram_checkpoint.hpp"
 #include "baldosa_native_sram_recovery.hpp"
+#include "baldosa_native_profile_ghost_preference.hpp"
 #include "baldosa_native_manual_sram_recovery.hpp"
 #include "baldosa_native_profile_path_guard.hpp"
 #include "baldosa_native_first_profile.hpp"
@@ -449,6 +450,38 @@ extern "C" int ur_baldosa_modern_profile_can_join_opponent(
 // this native process booted. Reuse the original canonical CAS preflight and
 // nonblocking OS leases; never write/save anything during this check.
 // Anonymous and Authentic stock play retain their existing execution path.
+// Profile-local preference is available only to the currently loaded named
+// Modern career. The setter changes only the typed Ghost target and adopts
+// the exact committed snapshot for later native result/save CAS.
+extern "C" int ur_baldosa_modern_profile_get_ghost_target(void) {
+    if (!activated() || !g_launch_profile ||
+        g_verified_native_profile_id.empty() ||
+        g_verified_native_profile_id != g_launch_profile->profile_id ||
+        ur_baldosa_modern_root_practice_active() ||
+        ur_baldosa_modern_root_replay_only_session()) return -1;
+    return static_cast<int>(g_launch_profile->ghost_target);
+}
+extern "C" int ur_baldosa_modern_profile_set_ghost_target(int target) {
+    using namespace ur::product;
+    if (!activated() || !g_launch_global || !g_launch_profile ||
+        g_verified_native_profile_id.empty() || g_native_user_root.empty() ||
+        g_verified_native_profile_id != g_launch_profile->profile_id ||
+        ur_baldosa_modern_root_practice_active() ||
+        ur_baldosa_modern_root_replay_only_session() ||
+        g_native_shutdown_selector_lock || g_native_shutdown_catalog_lock ||
+        g_native_shutdown_profile_lock || g_owned_next_boot_profile_id ||
+        !g_sram || g_sram_size != static_cast<int>(kStockSramBytes) ||
+        target < 0 || target > 2) return 0;
+    const BaldosaSramCheckpoint request{
+        g_native_user_root, *g_launch_global, *g_launch_profile,
+        g_sram, static_cast<std::size_t>(g_sram_size)};
+    auto next = set_baldosa_native_profile_ghost_target(
+        request, static_cast<CompletedRunGhostTarget>(target));
+    if (!next) return 0;
+    g_launch_profile = std::move(next);
+    return 1;
+}
+
 extern "C" int ur_baldosa_modern_profile_can_begin_race(void) {
     using namespace ur::product;
     if (!activated() || g_verified_native_profile_id.empty()) return 1;

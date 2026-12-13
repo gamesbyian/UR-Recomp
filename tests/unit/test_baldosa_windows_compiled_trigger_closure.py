@@ -68,9 +68,9 @@ def direct_first_party_bridge_headers(source_files: set[str] | None = None) -> s
         ):
             # Framework headers ("desktop/config.h", etc.) live under the
             # immutable Baldosa checkout, not in our first-party source root.
-            for root in FIRST_PARTY_INCLUDE_ROOTS:
-                candidate = ROOT / root / include
-                if candidate.is_file():
+            for root in (src.parent, *(ROOT / d for d in FIRST_PARTY_INCLUDE_ROOTS)):
+                candidate = (root / include).resolve()
+                if candidate.is_relative_to(ROOT) and candidate.is_file():
                     observed.add(candidate.relative_to(ROOT).as_posix())
     return observed
 
@@ -87,6 +87,7 @@ TRANSITIVE_WINDOWS_HEADER_ROOTS = {
     "native/product/quick_practice_selection_view.hpp",
     "native/product/host_product_state.hpp",
     "native/product/host_profile_state.hpp",
+    "native/presentation/source_obj_ghost_provider.hpp",
 }
 
 
@@ -234,6 +235,8 @@ class BaldosaWindowsCompiledTriggerClosureTest(unittest.TestCase):
         observed = direct_first_party_bridge_headers()
         key_inputs = {
             "native/title/uniracers_practice_tour_unlock.hpp",
+            "native/presentation/source_obj_ghost_provider.hpp",
+            "native/product/baldosa_native_profile_ghost_preference.hpp",
             "native/product/baldosa_native_profile_sram_checkpoint.hpp",
             "native/product/baldosa_native_profile_path_guard.hpp",
             "native/product/baldosa_native_existing_profile_next_boot.hpp",
@@ -277,6 +280,7 @@ class BaldosaWindowsCompiledTriggerClosureTest(unittest.TestCase):
             "native/product/quick_practice_availability.hpp",
             "native/product/regional_presentation.hpp",
             "native/product/completed_run_ghost_target.hpp",
+            "native/presentation/source_obj_ghost_raster.hpp",
         }
         self.assertTrue(required.issubset(nested))
         self.assertEqual(missing_triggers(nested, pr_paths()), [])

@@ -139,6 +139,10 @@ on:
       # invalidation closure aligned with the existing staging adapters; a
       # changed source/header must not inherit an unrelated green Windows ZIP.
       - "native/presentation/racer_guest_snapshot.*"
+      # Cartridge-backed concurrent ghost provider and profile-local selection.
+      - "native/presentation/source_obj_ghost_provider.hpp"
+      - "native/presentation/source_obj_ghost_raster.hpp"
+      - "native/product/baldosa_native_profile_ghost_preference.hpp"
       - "native/presentation/racer_replacement_selector.*"
       - "native/product/baldosa_execution_backend.hpp"
       - "native/product/baldosa_guest_result_observer.*"

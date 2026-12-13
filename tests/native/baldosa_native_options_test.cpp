@@ -426,6 +426,40 @@ int main() {
             assert(row.label.size() + row.value.size() <= 20);
     }
 
+    // Named-profile option is appended only when the live bridge is available.
+    {
+        FakeHost fake;
+        auto host = make_host(fake);
+        struct GhostFixture { int target = 0; bool reject = false; };
+        GhostFixture state;
+        // Isolate the optional callbacks; display/volume are not changed here.
+        host.ctx = &state;
+        host.get_display = nullptr;
+        host.get_ghost = [](void* ctx) { return static_cast<GhostFixture*>(ctx)->target; };
+        host.set_ghost = [](void* ctx, int value) {
+            auto& f = *static_cast<GhostFixture*>(ctx);
+            if (f.reject) return false;
+            f.target = value;
+            return true;
+        };
+        BaldosaNativeOptions model;
+        baldosa_options_boot(model, root.string() + "/ghost-missing.txt", host);
+        baldosa_options_open(model);
+        assert(baldosa_options_visible_row_count(model) == 6);
+        baldosa_options_move(model, -1);
+        assert(model.selected == BaldosaOptionsRow::Ghost);
+        baldosa_options_adjust(model, 1);
+        assert(state.target == 1 && model.ghost == 1);
+        baldosa_options_activate(model);
+        assert(state.target == 2 && model.ghost == 2);
+        assert(baldosa_options_row_texts(model)[5].value == "PERSONAL BEST");
+        state.reject = true;
+        baldosa_options_adjust(model, 1);
+        assert(model.ghost == 2 && model.status == BaldosaOptionsStatus::SaveFailed);
+        state.target = -1;
+        baldosa_options_open(model);
+        assert(baldosa_options_visible_row_count(model) == 5);
+    }
     fs::remove_all(root);
     std::puts("PASS: native Options apply, persist, roll back and recover");
     return 0;

@@ -42,7 +42,7 @@ struct ModernRootOptionRowView {
     std::string_view value{};
     bool adjustable = false;
 };
-inline constexpr std::size_t kModernRootOptionRows = 5;
+inline constexpr std::size_t kModernRootOptionRows = 6;
 
 struct ModernRootOverlayView {
     ModernRootMenu menu{};
@@ -177,12 +177,12 @@ inline void render_modern_options_modal(
                                       : kModernRootOptionRows;
             for (std::size_t i = 0; i < rows; ++i) {
                 const bool selected = i == view.options_selected;
-                const int row_y = by + (24 + static_cast<int>(i) * 14) * scale;
+                const int row_y = by + (24 + static_cast<int>(i) * (rows > 5 ? 11 : 14)) * scale;
                 if (selected)
                     modern_menu_paint_focus_band(
                         paint, pixels, stride, surface_height,
                         bx + 4 * scale, row_y - 3 * scale,
-                        bw - 8 * scale, 13 * scale, scale);
+                        bw - 8 * scale, (rows > 5 ? 10 : 13) * scale, scale);
                 const auto& row = view.options_rows[i];
                 std::string value(row.value);
                 if (row.adjustable && selected) value = "< " + value + " >";

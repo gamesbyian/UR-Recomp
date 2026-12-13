@@ -21,6 +21,12 @@
 #include "modern_pause_input.h"
 #include "modern_pause_overlay_presenter.hpp"
 #include "baldosa_guest_result_observer.hpp"
+#include "../native/presentation/source_obj_ghost_provider.hpp"
+#include "completed_run_ghost_trace.hpp"
+#include "baldosa_native_profile_path_guard.hpp"
+#include "local_tournament_utf8_path.hpp"
+#include <algorithm>
+#include "baldosa_native_run_record_admission.hpp"
 #include "host_profile_catalog.hpp"
 #include "baldosa_native_run_publish_retry.hpp"
 #include "baldosa_native_match_publish_retry.hpp"
@@ -74,13 +80,143 @@ int ur_baldosa_modern_publish_settled_two_player_match(
 
 void ur_baldosa_modern_root_set_run_save_feedback(unsigned);
 const char* ur_baldosa_modern_profile_records_directory(void);
+int ur_baldosa_modern_profile_get_ghost_target(void);
+int ur_baldosa_modern_root_practice_active(void);
+int ur_baldosa_modern_root_replay_only_session(void);
 int ur_baldosa_modern_publish_settled_one_player_run(
     const ur::product::BaldosaSettledResult* result);
 void ur_baldosa_guest_snapshot_after_run_frame(
     const SnesDesktopHostFrameStats* stats);
 }
 
+extern "C" int ur_baldosa_source_obj_read(
+    std::uint8_t bank, std::uint16_t addr, std::uint8_t* dst, std::size_t count);
+
+extern "C" int ur_baldosa_source_obj_palette(std::uint16_t* dst);
+
 namespace {
+// Actual loaded-cartridge adapter, with no retained source pointer or guest
+// bus operations. The diagnostic proves this seam on earned native frames;
+// no overlay is enabled until palette/projection and lifecycle qualify.
+bool source_obj_runtime_read(const void*, std::uint8_t bank, std::uint16_t addr,
+                             std::uint8_t* dst, std::size_t count) noexcept {
+    return ur_baldosa_source_obj_read(bank, addr, dst, count) != 0;
+}
+void witness_source_obj_runtime(
+    const std::optional<ur::product::BaldosaGhostFrameCursor>& cursor) {
+    static const bool enabled = [] {
+        const char* flag = std::getenv("UR_BALDOSA_QA_SOURCE_OBJ_RUNTIME");
+        return flag && std::strcmp(flag, "1") == 0;
+    }();
+    if (!enabled || !cursor || cursor->race_frame % 60u != 0u) return;
+    const auto sample = ur::product::read_completed_run_ghost_world_sample(
+        g_ram, sizeof(g_ram), cursor->race_frame);
+    if (!sample || sample->composition.p1_selector != 0 ||
+        sample->composition.p1_companion_gate_word != 0) return;
+    const auto& pose = sample->composition;
+    const auto tiles = ur::presentation::resolve_source_obj_tiles(
+        source_obj_runtime_read, nullptr,
+        {pose.p1_primary, pose.p1_companion, pose.p1_selector, false});
+    if (!tiles) {
+        std::fprintf(stderr, "UR_BALDOSA_SOURCE_OBJ unresolved frame=%llu pose=%u\n",
+                     static_cast<unsigned long long>(cursor->race_frame), pose.p1_primary);
+        return;
+    }
+    const auto pixels = ur::presentation::decode_source_obj(
+        *tiles, (sample->sprite_attr & 0x40u) != 0, (sample->sprite_attr & 0x80u) != 0);
+    unsigned nonzero = 0;
+    std::uint64_t hash = 14695981039346656037ull;
+    for (auto index : pixels) {
+        nonzero += index != 0;
+        hash = (hash ^ index) * 1099511628211ull;
+    }
+    // Fail-closed controls use the actual loaded-cartridge adapter.
+    std::uint8_t sentinel = 0x5a;
+    const bool negatives = !source_obj_runtime_read(nullptr, 0x40, 0x8000, &sentinel, 1) &&
+        !source_obj_runtime_read(nullptr, 0x20, 0x7fff, &sentinel, 1) &&
+        !source_obj_runtime_read(nullptr, 0x20, 0xffff, &sentinel, 2) &&
+        sentinel == 0x5a;
+    std::fprintf(stderr,
+        "UR_BALDOSA_SOURCE_OBJ runtime=1 frame=%llu pose=%u companion=%u attr=%u "
+        "nonzero=%u fnv=%016llx negatives=%u\n",
+        static_cast<unsigned long long>(cursor->race_frame), pose.p1_primary,
+        pose.p1_companion, sample->sprite_attr, nonzero,
+        static_cast<unsigned long long>(hash), negatives ? 1u : 0u);
+}
+
+struct SourceGhostView {
+    std::optional<ur::product::CompletedRunGhostTrace> trace;
+    std::optional<ur::product::BaldosaGhostFrameCursor> cursor;
+    std::string profile_directory;
+    std::string selection_mode;
+    std::uint64_t last_receipt = 0;
+};
+SourceGhostView g_source_ghost;
+const char* source_ghost_mode() {
+    const char* mode = std::getenv("UR_EXECUTION_MODE");
+    if (!mode || std::strcmp(mode, "modern") ||
+        ur_baldosa_modern_root_practice_active() ||
+        ur_baldosa_modern_root_replay_only_session()) return nullptr;
+    const int target = ur_baldosa_modern_profile_get_ghost_target();
+    return target == 1 ? "previous" : target == 2 ? "pb" : nullptr;
+}
+void source_ghost_observe(const std::optional<ur::product::BaldosaGhostFrameCursor>& c) {
+    const auto* choice = source_ghost_mode();
+    const auto* directory = choice ? ur_baldosa_modern_profile_records_directory() : nullptr;
+    if (!c || !directory) { g_source_ghost = {}; return; }
+    auto& view = g_source_ghost;
+    if (!view.cursor || view.cursor->first_race_host_frame != c->first_race_host_frame ||
+        view.cursor->course_index != c->course_index || view.profile_directory != directory || view.selection_mode != choice) {
+        view = {};
+        view.profile_directory = directory;
+        view.selection_mode = choice;
+        char id[16]{};
+        std::snprintf(id, sizeof(id), "course:%02d", c->course_index);
+        const ur::product::RunPlaybackTarget target{"uniracers-usa",
+            "859ec99fdc25dd9b239d9085bf656e4f49c93a32faa5bb248da83efd68ebd478",
+            ur::product::kBaldosaNativeRunCompatId, id, "race-1p"};
+        ur::product::CompletedRunGhostState selection;
+        using namespace ur::product;
+        const auto archive = host_native_path_from_utf8(directory);
+        if (baldosa_native_archive_directory(archive) == BaldosaNativeArchiveDirectory::Present) {
+            auto records = load_compatible_run_records(directory, target);
+            records.erase(std::remove_if(records.begin(), records.end(),
+                [](const StoredRunRecord& record) {
+                    return !baldosa_native_real_file(host_native_path_from_utf8(record.path));
+                }), records.end());
+            selection.bind(records, target);
+        }
+        const auto kind = !std::strcmp(choice, "pb")
+            ? ur::product::CompletedRunGhostKind::PersonalBest
+            : ur::product::CompletedRunGhostKind::Previous;
+        const auto* selected = selection.stored(kind);
+        if (selected && baldosa_native_archive_directory(archive) == BaldosaNativeArchiveDirectory::Present &&
+            baldosa_native_real_file(host_native_path_from_utf8(selected->path)) &&
+            baldosa_native_real_file(host_native_path_from_utf8(selected->path + ".urghost"))) {
+            auto loaded = load_selected_completed_run_ghost_trace(selection, kind);
+            if (loaded.loaded()) view.trace = std::move(loaded.trace);
+        }
+        std::fprintf(stderr, "UR_BALDOSA_SOURCE_GHOST selected=%u course=%d samples=%zu kind=%s\n",
+            view.trace ? 1u : 0u, c->course_index, view.trace ? view.trace->samples.size() : 0u, choice);
+        if (view.trace)
+            std::fprintf(stderr, "UR_BALDOSA_SOURCE_GHOST binding=%s kind=%s\n",
+                view.trace->run_artifact_checksum.c_str(), choice);
+    }
+    view.cursor = c;
+}
+std::optional<std::pair<int,int>> source_ghost_project(std::uint16_t wx, std::uint16_t wy) {
+    const auto u = [](unsigned a) { return unsigned(g_ram[a]) | (unsigned(g_ram[a+1]) << 8); };
+    const auto neg = [](unsigned a,unsigned b) { return ((a-b)&0x8000u)!=0; };
+    const unsigned x = (wx-u(0x419))&0xffffu, y = (wy-u(0x41d))&0xffffu;
+    const unsigned shifts = u(0x3ed);
+    if (shifts > 15 || g_ram[0xddb]) return std::nullopt;
+    const unsigned scaled = (x << shifts)&0xffffu;
+    if (neg(y,0xffd7) || !neg(y,0xe1) || neg(scaled,u(0x421)) || !neg(scaled,u(0x423)))
+        return std::nullopt;
+    return std::pair<int,int>{int(x&u(0xd49)&255u)-(scaled&0x8000u?256:0),
+                              int(y)-(y&0x8000u?65536:0)};
+}
+
 bool g_smoke_initialized;
 ur::product::BaldosaGuestResultObserver g_native_result_observer{
     &ur::product::read_completed_run_ghost_world_sample};
@@ -153,6 +289,7 @@ void reconcile_after_native_restart() {
     // official line-write, result and mapped input timeline are revoked.
     // Pause/resume without Restart does not reset this observer.
     g_native_result_observer.reset();
+    g_source_ghost = {};
     ur_baldosa_modern_root_replay_cancel();
     g_pending_one_player_run.reset();
     g_pending_two_player_match.reset();
@@ -1443,6 +1580,57 @@ void qa05_p2_frame(unsigned frame) {
 }
 #endif
 
+
+extern "C" int ur_baldosa_source_ghost_draw(std::uint8_t* dst, std::size_t pitch,
+    const std::uint8_t* field, int width, int height) {
+    auto& view = g_source_ghost;
+    const auto* choice = source_ghost_mode();
+    if (!choice || view.selection_mode != choice || !view.cursor || !view.trace || !dst || !field ||
+        width != 256 || height != 224 || pitch < 1024 || pitch % 4 ||
+        pitch > SIZE_MAX / 224u || ur_baldosa_modern_root_guest_players() != 1u ||
+        snesrecomp_desktop_product_is_paused()) return 0;
+    const auto frame = view.cursor->race_frame;
+    if (!frame) return 0;
+    const auto* now = ur::product::completed_run_ghost_trace_sample_at(*view.trace, frame);
+    const auto* prev = ur::product::completed_run_ghost_trace_sample_at(*view.trace, frame-1);
+    if (!now || !prev || (now->sprite_attr&15u)!=6u ||
+        prev->composition.p1_selector || prev->composition.p1_companion_gate_word) return 0;
+    const auto xy = source_ghost_project(now->world_x, now->world_y);
+    if (!xy) return 0;
+    const auto& pose = prev->composition;
+    const auto cells = ur::presentation::resolve_source_obj_tiles(source_obj_runtime_read, nullptr,
+        {pose.p1_primary, pose.p1_companion, 0, false});
+    if (!cells) return 0;
+    const auto pixels = ur::presentation::decode_source_obj(*cells,
+        (now->sprite_attr&64u)!=0, (now->sprite_attr&128u)!=0);
+    std::array<std::uint16_t,16> rgb{};
+    if (!ur_baldosa_source_obj_palette(rgb.data())) return 0;
+    ur::presentation::SourceObjPalette palette{};
+    const auto expand = [](unsigned v) { return (v << 3) | (v >> 2); };
+    for (unsigned i=1;i<16;++i) {
+        unsigned v=rgb[i];
+        palette[i]=0xff000000u|(expand(v&31u)<<16)|(expand((v>>5)&31u)<<8)|expand((v>>10)&31u);
+    }
+    // Only the host-owned presentation buffer is touched.
+    for(int y=0;y<height;++y)
+        std::memcpy(dst+std::size_t(y)*pitch,field+std::size_t(y)*1024,1024);
+    auto* words=reinterpret_cast<std::uint32_t*>(dst);
+    const bool drew=ur::presentation::blend_source_obj_ghost(words,(pitch/4)*224,pitch/4,
+        width,height,xy->first,xy->second,1,pixels,palette);
+    if (drew && frame != view.last_receipt && frame%60u==0u) {
+        view.last_receipt=frame;
+        unsigned changed=0;
+        for(int y=0;y<height;++y) for(int x=0;x<width;++x)
+            changed += std::memcmp(dst+std::size_t(y)*pitch+4*x,
+                field+std::size_t(y)*1024+4*x,3)!=0;
+        std::fprintf(stderr,"UR_BALDOSA_SOURCE_GHOST drawn=1 frame=%llu pose_frame=%llu x=%d y=%d changed=%u palette=",
+            static_cast<unsigned long long>(frame),static_cast<unsigned long long>(frame-1),xy->first,xy->second,changed);
+        for(unsigned i=1;i<16;++i) std::fprintf(stderr,"%04x",unsigned(rgb[i]));
+        std::fprintf(stderr,"\n");
+    }
+    return drew ? 1 : 0;
+}
+
 extern "C" void ur_baldosa_product_after_run_frame(
     const SnesDesktopHostFrameStats* stats) {
     // Existing verified two-seat guest observer remains intact.
@@ -1461,6 +1649,8 @@ extern "C" void ur_baldosa_product_after_run_frame(
             rooted_players, g_ram, sizeof(g_ram), g_sram,
             g_sram_size > 0 ? static_cast<std::size_t>(g_sram_size) : 0u,
             stats->frame, stats->resolved_controller_word);
+        witness_source_obj_runtime(g_native_result_observer.ghost_frame_cursor());
+        source_ghost_observe(g_native_result_observer.ghost_frame_cursor());
         // A temporary Records lease/write failure must not silently lose
         // a legitimate native result. Retry only while the very same
         // observed 1P stock result remains visible and player-owned.

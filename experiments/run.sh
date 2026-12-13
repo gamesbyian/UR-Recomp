@@ -35,6 +35,51 @@ python3 tools/baldosa_beam_execution_state_patch.py --game "$TMP/baldosa"
 python3 tools/baldosa_apu_rollback_clock_patch.py "$TMP/baldosa/snesrecomp/runner/src/common_rtl.c"
 python3 tools/baldosa_persistent_execution_patch.py --game "$TMP/baldosa"
 python3 tools/baldosa_joy_word_timing_patch.py "$TMP/baldosa/snesrecomp/runner/src/cpu_state.c"
+# Stack witness: pure observation of actual CPU bus accesses, no guest read.
+python3 - "$TMP/baldosa/snesrecomp/runner/src/cpu_state.c" <<'PY'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1])
+s=p.read_text()
+def once(a,b):
+    global s
+    if s.count(a)!=1: raise ValueError("stack trace source anchor drift: "+a)
+    s=s.replace(a,b,1)
+anchor="uint8 cpu_read8(CpuState *cpu, uint8 bank, uint16 addr) {"
+hook=r'''
+static void ur_huff_stack_access(CpuState *cpu, uint8 bank, uint16 addr,
+                                 unsigned width, unsigned write, unsigned value) {
+    extern int snes_frame_counter;
+    extern const char *g_last_recomp_func;
+    extern uint32_t g_interp_wlog_pc24;
+    int f=snes_frame_counter;
+    if (!((f>=3017 && f<=3056) || (f>=6172 && f<=6211))) return;
+    int off=cpu_wram_offset(bank,addr);
+    if (off<0x1da || off>0x1f4) return;
+    if (width==2 && cpu_wram_offset(bank,(uint16)(addr+1))!=off+1) return;
+    unsigned before=cpu->ram[off];
+    if (width==2) before|=(unsigned)cpu->ram[off+1]<<8;
+    static unsigned count=0;
+    if (++count>30000) {
+        if (count==30001) fprintf(stderr,"HUFF_STACK_TRACE_TRUNCATED\n");
+        return;
+    }
+    fprintf(stderr,"HUFF_STACK f=%d op=%c off=%04X w=%u before=%04X value=%04X S=%04X ipc=%06X tag=%s clocks=%llu\n",
+            f,write?'W':'R',(unsigned)off,width,before,write?value:before,
+            (unsigned)cpu->S,(unsigned)(g_interp_wlog_pc24&0xffffffu),
+            g_last_recomp_func?g_last_recomp_func:"?",
+            (unsigned long long)cpu->master_cycles);
+}
+'''
+once(anchor,hook+"\n"+anchor+"\n    ur_huff_stack_access(cpu,bank,addr,1,0,0);")
+for a,call in [
+    ("uint16 cpu_read16(CpuState *cpu, uint8 bank, uint16 addr) {","ur_huff_stack_access(cpu,bank,addr,2,0,0);"),
+    ("void cpu_write8(CpuState *cpu, uint8 bank, uint16 addr, uint8 v) {","ur_huff_stack_access(cpu,bank,addr,1,1,v);"),
+    ("void cpu_write16(CpuState *cpu, uint8 bank, uint16 addr, uint16 v) {","ur_huff_stack_access(cpu,bank,addr,2,1,v);")]:
+    once(a,a+"\n    "+call)
+p.write_text(s)
+print("Installed scoped CPU stack read/write observer; no guest bus reads")
+PY
 make -C .tools/src/snes9x-libretro/libretro -j2
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
 cp "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c" "$TMP/legacy-raw.c"

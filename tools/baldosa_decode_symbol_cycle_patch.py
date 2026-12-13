@@ -81,12 +81,50 @@ def repair_internal_budget(source):
         raise ValueError("pinned block count drift: " + str(counts))
     return "".join(result)
 
+
+# BB10 is CMP [dp],Y (M=0) plus BNE, not LDA. 7+2 base cycles:
+# four fetch bytes + three pointer bytes + two operand bytes = 9.
+# D.l and taken-branch conditional charges are preserved. Five reachable
+# generated variants use the same operand. Run 49059311231 proves causal
+# same-earned-disk entry improvement; full course acceptance remains open.
+HUFF_TARGETS={x:1 for x in ("Decomp_BuildHuffTable_M0X0","Decomp_BuildHuffTable_BAED_M0X0","Decomp_BuildHuffTable_BAF4_M0X0","Decomp_BuildHuffTable_BB09_M0X0","Decomp_BuildHuffTable_BB10_M0X0")}
+HUFF_CYCLE='    cpu->cycles += 9;'
+HUFF_CHARGE='    cpu->master_cycles += 4 * ((g_memsel && (cpu->PB & 0x80)) ? 6 : 8) + 0;'
+def repair_huff_bb10(s):
+    counts=Counter()
+    function=label=""
+    block=[]
+    output=[]
+    for line in s.splitlines(keepends=True):
+        m=re.match(r"RecompReturn (\w+)\(CpuState \*cpu\)",line)
+        if m: function,label=m[1],""
+        m=re.match(r"  L_(\w+):",line)
+        if m: label=m[1]; block=[]
+        if function in HUFF_TARGETS and label=="BB10_M0X0" and PAIR in line:
+            m=re.fullmatch(r"(\s*)uint16 (_v\d+) = cpu_read16_paced\(cpu, "+re.escape(PAIR)+r"\);\s*",line)
+            if (not m or block.count(HUFF_CYCLE) != 1 or block.count(HUFF_CHARGE) != 1
+                    or '    if (cpu->D & 0xFF) { cpu->cycles += 1; cpu->master_cycles += 6; }  /* D.l != 0 */' not in block):
+                raise ValueError("unexpected BB10 instruction ledger "+function)
+            indent,var=m.groups()
+            addr="_ur_huff_ptr"+var
+            output.extend((indent+"uint32 "+addr+" = cpu_read16_paced(cpu, 0x00, (uint16)(cpu->D + 0x0088));\n",
+                indent+addr+" |= (uint32)cpu_read8_paced(cpu, 0x00, (uint16)((uint16)(cpu->D + 0x0088) + 2)) << 16;\n",
+                indent+addr+" += (uint32)cpu->Y;\n",
+                line.replace(PAIR,"(uint8)("+addr+" >> 16), (uint16)"+addr)))
+            counts[function]+=1
+        else: output.append(line)
+        block.append(line.strip("\n"))
+    if counts!=HUFF_TARGETS:
+        raise ValueError("BB10 pinned emission count drift "+str(counts))
+    return "".join(output)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("generated", type=Path)
     a = p.parse_args()
-    a.generated.write_text(repair_internal_budget(transform(a.generated.read_text())))
-    print("Repaired seven duplicated paced pointer expressions and five exact internal-cycle budgets (pinned runtime repair).")
+    a.generated.write_text(repair_huff_bb10(repair_internal_budget(transform(a.generated.read_text()))))
+    print("Repaired seven duplicated paced pointer expressions and five exact internal-cycle budgets and five Huff BB10 duplicate operands (pinned runtime repair).")
 
 if __name__ == "__main__":
     main()

@@ -58,7 +58,39 @@ def patch_original(s):
             }'''
     return once(s,a,b)
 
+
+def verify_ppu_closure(staged, pristine, patch, expected_sha):
+    """Reconstruct manifest-patched original in a disposable directory."""
+    import hashlib
+    import subprocess
+    import tempfile
+    if hashlib.sha256(patch).hexdigest()!=expected_sha:
+        raise ValueError("debug patch hash differs")
+    with tempfile.TemporaryDirectory() as d:
+        target=Path(d)/"ppu.cpp"
+        target.write_bytes(pristine)
+        subprocess.run(["git","apply","--check","--include=ppu.cpp","-"],cwd=d,input=patch,check=True)
+        subprocess.run(["git","apply","--include=ppu.cpp","-"],cwd=d,input=patch,check=True)
+        expected=target.read_bytes()
+    if expected==pristine or expected!=staged:
+        raise ValueError("original PPU source closure differs from exact debug-patched vendor")
+    return expected
+
+def verify_closure_selftest():
+    import hashlib
+    pristine=b"first\nold\nlast\n"
+    diff=b"diff --git a/ppu.cpp b/ppu.cpp\n--- a/ppu.cpp\n+++ b/ppu.cpp\n@@ -1,3 +1,3 @@\n first\n-old\n+new\n last\n"
+    digest=hashlib.sha256(diff).hexdigest()
+    expected=b"first\nnew\nlast\n"
+    assert verify_ppu_closure(expected,pristine,diff,digest)==expected
+    for staged,sha in ((pristine,digest),(expected+b"drift\n",digest),(expected,"0"*64)):
+        try: verify_ppu_closure(staged,pristine,diff,sha)
+        except ValueError: pass
+        else: raise AssertionError("invalid original closure accepted")
+    print("PPU closure reconstruction: positive and three negative controls")
+
 def selftest():
+    verify_closure_selftest()
     fixture="RecompReturn WaitVBlank_FastRom_M1X0(CpuState *cpu) {\nuint8 _v1 = cpu_read8_paced(cpu, cpu->DB, (uint16)(0x4212));\nuint8 _v2 = cpu_read8_paced(cpu, cpu->DB, (uint16)(0x4212));\n}\n"
     assert patch_native(fixture).count(" = ur_hvbjoy_absolute(")==2
     for bad in (fixture.replace("0x4212","0x4213"),fixture+fixture):
@@ -76,6 +108,13 @@ if __name__=="__main__":
     selftest()
     if sys.argv[1:]!=["selftest"]:
         n,o,pr=map(Path,sys.argv[1:])
-        if o.read_bytes()!=pr.read_bytes(): raise ValueError("original PPU source closure differs")
+        import json
+        tool, = [t for t in json.loads(Path("tools/toolchain.json").read_text())["tools"] if t["id"]=="snes9x-libretro"]
+        spec, = tool["patches"]
+        assert tool["revision"]=="1bcc369e89f08243e0a462882fb1f3e42e51de3a"
+        assert spec["path"]=="tools/patches/snes9x-snesref-debug-exports.patch"
+        assert spec["sha256"]=="9de7146247ee0592ce22073362fbd23d51f541bfa84dcf5d44068b5582c62eab"
+        verify_ppu_closure(o.read_bytes(),pr.read_bytes(),Path(spec["path"]).read_bytes(),spec["sha256"])
+        print("Exact debug-patched original PPU closure verified before instrumentation")
         nn=patch_native(n.read_text()); oo=patch_original(o.read_text())
         n.write_text(nn); o.write_text(oo)

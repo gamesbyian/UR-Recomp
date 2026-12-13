@@ -34,7 +34,12 @@ inspect_baldosa_native_two_player_records_archive(
     std::vector<StoredMultiplayerMatch> admitted;
     admitted.reserve(inspected.size());
     for (auto& item : inspected) {
-        if (item.loaded())
+        // The portable pair codec validates internal integrity and mode,
+        // not ownership by this game. Match the native 1P archive policy:
+        // foreign-game pairs must not mint wins or displace the latest result.
+        if (item.loaded() &&
+            item.stored->run.provenance.game_id == "uniracers-usa" &&
+            item.stored->run.provenance.mode == "race-2p")
             admitted.push_back(std::move(*item.stored));
         else
             ++out.unavailable_pairs;

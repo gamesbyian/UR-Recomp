@@ -1,0 +1,365 @@
+name: QA06 Authentic startup real PCM prefill
+on:
+  workflow_dispatch:
+  push:
+    branches: [qa06/authentic-startup-prefill-20261213]
+    paths: [".github/workflows/qa06-authentic-startup-prefill.yml", "tools/baldosa_product_pause_spike.py"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check out exact pinned native AOT and framework
+        uses: actions/checkout@v4
+        with:
+          repository: gamesbyian/uniracers-recomp
+          ref: 10b864b9d14a7b7416dd909eb7b054c88faef101
+          path: baldosa
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Verify immutable native source pins
+        run: |
+          set -euo pipefail
+          test "$(git -C baldosa rev-parse HEAD)" = 10b864b9d14a7b7416dd909eb7b054c88faef101
+          test "$(git -C baldosa/snesrecomp rev-parse HEAD)" = 075fbe4c8e0d97b0013be541795c39cb644a9709
+          test -s baldosa/src/gen/dispatch_v2.c
+          git -C baldosa submodule status --recursive
+
+      - name: Stage only the verified UR native boundary
+        run: |
+          set -euo pipefail
+          # RF-015: source-qualified DRAM-refresh beam correction.
+          python tools/baldosa_dram_refresh_beam_rate_patch.py --game baldosa
+          # RF-017: source-qualified in-order CPU I/O clocks.
+          # The existing Windows bridge must regenerate exact USA game source,
+          # not link RF-015-only code.
+          python tools/baldosa_io_access_clock_order_patch.py --game baldosa
+          (cd baldosa && bash tools/regen.sh --cfg-roots \
+            --rom "$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc")
+          python tools/baldosa_io_access_clock_order_patch.py \
+            --game baldosa --verify-gen | tee "$RUNNER_TEMP/rf017-generated-source.txt"
+          grep -Fx 'verified 89 generated files: 15484 in-order charge statements, every block total unchanged' \
+            "$RUNNER_TEMP/rf017-generated-source.txt"
+          echo "RF-015 + RF-017 generated game/CPU clock-order source verified; independent Windows event acceptance remains outstanding." >> "$GITHUB_STEP_SUMMARY"
+          python tools/baldosa_decode_symbol_cycle_patch.py baldosa/src/gen/bank01_part07_v2.c
+          python tools/baldosa_beam_execution_state_patch.py --game baldosa
+          python tools/baldosa_apu_rollback_clock_patch.py baldosa/snesrecomp/runner/src/common_rtl.c
+          python tools/baldosa_persistent_execution_patch.py --game baldosa
+          python tools/baldosa_joy_word_timing_patch.py baldosa/snesrecomp/runner/src/cpu_state.c
+          python tools/baldosa_legacy_rgb565_patch.py baldosa/snesrecomp/runner/src/snes/ppu_legacy.c
+          python tools/baldosa_dsp_signed_mix_patch.py --game baldosa --reference third_party/src/snes9x-libretro --apply
+          python tools/baldosa_guest_adapter_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_product_execution_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_product_pause_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_modern_user_data_spike.py --game baldosa
+          python tools/baldosa_modern_user_data_spike.py --game baldosa
+          python tools/baldosa_modern_profile_activation_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_modern_profile_activation_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_modern_options_spike.py --game baldosa
+          python tools/baldosa_modern_options_spike.py --game baldosa
+          python tools/baldosa_sdl_controller_lifecycle_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_sdl_controller_lifecycle_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          # After the Options seam: SDL3 exclusive/borderless and display events.
+          python tools/baldosa_sdl_display_lifecycle_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          python tools/baldosa_sdl_display_lifecycle_spike.py --game baldosa --ur-root "$GITHUB_WORKSPACE"
+          # After the display seam: exit-time saves also on session end / console close.
+          python tools/baldosa_session_end_spike.py --game baldosa
+          python tools/baldosa_session_end_spike.py --game baldosa
+          # No second native core, ROM or alternate product frontend.
+          test -s baldosa/src/main.c
+          test -s baldosa/snesrecomp/runner/src/desktop/host_main.c
+
+      - name: Use Baldosa's already-proven Windows clang toolchain path
+        run: |
+          set -euo pipefail
+          # Source-bound player candidates must never silently follow mutable latest.
+          # Upstream moved repositories; use the immutable v1.0.14 release asset.
+          # Git Bash tar on Windows is not a reliable ZIP extractor. Verify
+          # the published asset digest before Python's ZIP extraction.
+          python - <<'PY'
+          import hashlib, json, os, subprocess, tempfile, zipfile
+          from pathlib import Path
+          work = Path(tempfile.mkdtemp(prefix="baldosa-toolchain-", dir=os.environ["RUNNER_TEMP"]))
+          archive = work / "toolchain.zip"
+          url = "https://github.com/RetroPortingToolKit/RetroPorting-Toolchains/releases/download/v1.0.14/cmake-clang-v1-windows-x64.zip"
+          expected = "28da9742385e7ff875b3d9311e8ed89dbdc84f27b6ecba2bc0d0acc11f6d2b4d"
+          subprocess.run(["curl", "-fsSL", "--http1.1", "--retry", "5",
+                          "--retry-all-errors", "--retry-delay", "3",
+                          "-o", str(archive), url], check=True)
+          assert archive.stat().st_size == 209497009, "pinned toolchain asset size mismatch"
+          digest = hashlib.sha256()
+          with archive.open("rb") as stream:
+              for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                  digest.update(chunk)
+          assert digest.hexdigest() == expected, "pinned toolchain asset SHA256 mismatch"
+          unpacked = work / "unpacked"
+          with zipfile.ZipFile(archive) as package:
+              package.extractall(unpacked)
+          roots = [p.parent for p in unpacked.rglob("retcomm-toolchain.json")
+                   if (p.parent / "env.sh").is_file()]
+          assert len(roots) == 1, "expected one toolchain root"
+          root = roots[0]
+          assert json.loads((root / "retcomm-toolchain.json").read_text())["version"] == "1.0.14"
+          assert (root / "bin" / "cmake.exe").is_file(), "missing toolchain CMake"
+          archive.unlink()
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              for key in ("TOOLCHAIN_DIR", "RETCOMM_TOOLCHAIN_DIR"):
+                  env.write(f"{key}={root.as_posix()}\n")
+          print(f"Verified pinned Windows toolchain SHA256 {expected}")
+          PY
+
+      - name: Build real native AOT Windows x64 title plus UR host bridges
+        run: |
+          set -euo pipefail
+          # Same toolchain as pinned Baldosa upstream Windows workflow.
+          source "${TOOLCHAIN_DIR}/env.sh"
+          # Proven original Windows packages differ only in two linked
+          # COFF/debug timestamp fields. LLD 22 honors SOURCE_DATE_EPOCH;
+          # bind both fields to THIS exact GitHub checkout commit, not wall
+          # clock, and do not post-link patch/rewrite tested PE bytes.
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ["TOOLCHAIN_DIR"])
+          v = json.loads((root / "retcomm-toolchain.json").read_text())
+          assert v["version"] == "1.0.14", ("toolchain version drift", v.get("version"))
+          PY
+          clang --version | head -n1 | grep -F "22.1.8"
+          SOURCE_DATE_EPOCH="$(git show -s --format=%ct "$GITHUB_SHA")"
+          export SOURCE_DATE_EPOCH
+          [[ "$SOURCE_DATE_EPOCH" =~ ^[0-9]{10}$ ]] || {
+            echo "::error::source commit timestamp invalid"; exit 1;
+          }
+          cmake -S baldosa -B baldosa/build-ur-win -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_ENABLE_TRACE=OFF
+          cmake --build baldosa/build-ur-win --target UniracersSNESRecomp -j 3
+          test -s baldosa/build-ur-win/UniracersSNESRecomp.exe
+          python tools/check_windows_pe_timestamp.py \
+            --exe "baldosa/build-ur-win/UniracersSNESRecomp.exe" \
+            --source-epoch "$SOURCE_DATE_EPOCH"
+          echo "PASS: original linked AMD64 PE COFF/debug timestamps are exact source epoch; no post-link mutation, no release QA credit." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: qa-baldosa-native-export
+          run-id: 49035042242
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidate
+      - name: Compare preserved Authentic baseline and changed startup at both rates; Modern controls
+
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, re, subprocess, sys, zipfile
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd() / "tools"))
+          EXE = "UniracersSNESRecomp.exe"
+          from baldosa_windows_native_pause_route import native_modern_race_entry_script, verify_native_modern_root_log, USA_SHA256
+          from analyze_sdl_disk_audio import analyze
+          from analyze_snesrecomp_audio_stats import summarize_audio_stats
+          from check_native_audio_device_rate import check_rate
+          from probe_menu_sfx_ids import FRONTEND, SETTLE, script as reference_script, new_commands, classify
+          source = "e077f3d49addae7cb66e6c7a7fcb7d66c5d87a25"
+          temp = Path(os.environ["RUNNER_TEMP"])
+          candidate = temp / "candidate"
+          rom = Path("reference/roms/retail/Uniracers_USA.sfc").resolve()
+          reference_path = Path("analysis/generated/menu-sfx-ids.json")
+          # Git on Windows may checkout CRLF. Verify the immutable indexed
+          # source blob, not newline-transformed working tree bytes.
+          ref_bytes = subprocess.check_output(["git", "cat-file", "blob", "e1fe7362a042fd3320703d41e5ca010a2d5e6206"])
+          ref_blob = hashlib.sha1(b"blob " + str(len(ref_bytes)).encode() + b"\0" + ref_bytes).hexdigest()
+          if ref_blob != "e1fe7362a042fd3320703d41e5ca010a2d5e6206":
+              raise ValueError("Pinned source reference inventory changed")
+          reference = json.loads(ref_bytes)
+          if reference["schema_version"] != 1 or not reference["all_checks_pass"]:
+              raise ValueError("Invalid original reference corpus")
+          evidence = temp / "qa06-rate-sfx-evidence"
+          evidence.mkdir()
+          digest = lambda data: hashlib.sha256(data).hexdigest()
+          report = {"source_revision": source, "source_run": 49035042242,
+              "retained_artifact": 16643052560, "test_revision": os.environ["GITHUB_SHA"],
+              "reference_blob": ref_blob, "reference_sha256": digest(ref_bytes),
+              "release_gate_credit": 0, "physical_audio_verified": False,
+              "source_pcm_phase_parity": False, "arms": {}}
+          def save():
+              (evidence / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True)+"\n",encoding="utf-8")
+          save()
+          assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == os.environ["GITHUB_SHA"]
+          assert (candidate / "source-commit.txt").read_text().strip() == source
+          manifest = {}
+          for line in (candidate / "SHA256SUMS").read_text().splitlines():
+              h, n = line.split(maxsplit=1)
+              n = n.lstrip("*")
+              assert digest((candidate / n).read_bytes()) == h
+              manifest[n] = h
+          assert digest(rom.read_bytes()) == USA_SHA256
+          image = (candidate / EXE).read_bytes()
+          assert digest(image) == manifest[EXE] == "516c8228d2d4ef4574314a2be3b0d0d3cd03d2cf965e7cd58de6b3f2ec2115e3"
+          patched = Path("baldosa/build-ur-win", EXE).read_bytes()
+          assert digest(patched) != digest(image)
+          report["baseline_exe_sha256"] = digest(image)
+          report["changed_exe_sha256"] = digest(patched)
+          raw = evidence / "raw-wram.zip"
+          errors = []
+          for arm in ("authentic-control-44100", "authentic-prefill-44100", "authentic-control-48000", "authentic-prefill-48000", "modern-44100", "modern-48000"):
+              work = temp / ("qa06-private-" + arm)
+              work.mkdir()
+              (work / "user").mkdir()
+              (work / "dumps").mkdir()
+              exe = work / EXE
+              exe.write_bytes(image if arm.startswith("authentic-control-") else patched)
+              script = work / "route.script"
+              modern = arm.startswith("modern-")
+              rate = int(arm.rsplit("-", 1)[1])
+              if modern:
+                  route = native_modern_race_entry_script(1)
+                  assert route.startswith("turbo on\n") and route.endswith("dump go\nquit\n")
+                  route = "turbo off\n" + route[len("turbo on\n"):-len("quit\n")] + "wait 180\ndump audio-post\nquit\n"
+              else:
+                  route = "turbo off\n" + reference_script(FRONTEND, SETTLE)
+              script.write_text(route, encoding="ascii")
+              config = work / "config.ini"
+              ini = f"[Graphics]\nVSync = 0\n[Sound]\nEnableAudio = 1\nAudioFreq = {rate}\nAudioChannels = 2\n"
+              config.write_text(ini, encoding="ascii")
+              (work / "user" / "config.ini").write_text(ini, encoding="ascii")
+              log = evidence / (arm + "-native.log")
+              stats = evidence / (arm + "-queue-stats.txt")
+              pcm = work / "device.raw"
+              env = {**os.environ, "SNESRECOMP_USER_DATA_DIR": str(work / "user"),
+                  "UR_EXECUTION_MODE": "modern" if modern else "authentic",
+                  "UR_BALDOSA_MODERN_ROOT": "1" if modern else "0",
+                  "UR_BALDOSA_MODERN_ROOT_KEY_SMOKE": "1" if modern else "0",
+                  "UR_BALDOSA_MODERN_PROFILE_SELECT": "0",
+                  "UR_BALDOSA_MODERN_INPUT": "1" if modern else "0",
+                  "SDL_VIDEO_DRIVER": "windows", "SDL_VIDEODRIVER": "windows",
+                  "SDL_AUDIO_DRIVER": "disk", "SDL_AUDIODRIVER": "disk",
+                  "SDL_AUDIO_DISK_OUTPUT_FILE": str(pcm), "SDL_AUDIO_FORMAT": "S16LE",
+                  "SDL_AUDIO_CHANNELS": "2", "SDL_AUDIO_FREQUENCY": str(rate),
+                  "SDL_AUDIO_DISK_TIMESCALE": "1.0",
+                  "HOST_PROFILE": "1", "SNESRECOMP_HOST_PROFILE": "1",
+                  "FRAME_TIMING": str(evidence / (arm + "-frame-timing.csv")),
+                  "SNESRECOMP_AUDIO_STATS": str(stats),
+                  "SNESRECOMP_DUMP_DIR": str(work / "dumps")}
+              rec = report["arms"][arm] = {"script_sha256": digest(script.read_bytes()), "requested_rate": rate}
+              try:
+                  with log.open("wb") as output:
+                      proc = subprocess.run([str(exe), "--no-launcher", "--config", str(config),
+                          "--script", str(script), str(rom)], cwd=work, env=env,
+                          stdout=output, stderr=subprocess.STDOUT, timeout=180)
+                  rec["exit_code"] = proc.returncode
+                  if proc.returncode:
+                      raise ValueError("Native process failed")
+                  text = log.read_text(encoding="utf-8", errors="replace")
+                  if modern:
+                      verify_native_modern_root_log(text,1)
+                      marks = re.findall(r"script f=(\d+) dump (go|audio-post) ok", text)
+                      if len(marks)!=2 or [m[1] for m in marks]!=["go","audio-post"] or int(marks[1][0])-int(marks[0][0])!=180:
+                          raise ValueError("No independent 180-frame racing window")
+                      rec["guest_marks"] = marks
+                      rec["output"] = analyze(log, pcm, min_duration_seconds=10,
+                          min_channel_rms=50, tail_seconds=1, min_tail_rms=50, min_tail_channel_rms=50)
+                      rec["queue"] = summarize_audio_stats(stats, min_records=3,
+                          max_new_audible_drops=0, max_post_startup_underflows=0,
+                          max_post_startup_missing_frames=0)
+                      rec["rate_proof"] = check_rate(rec["output"],rec["queue"],requested_rate=rate)
+                  else:
+                      names = ["e00-start"] + [f"e{i:02d}" for i in range(1,len(FRONTEND)+1)]
+                      marks = re.findall(r"script f=(\d+) dump (e[0-9][0-9](?:-start)?) ok",text)
+                      if [m[1] for m in marks]!=names or any(int(b[0])<=int(a[0]) for a,b in zip(marks,marks[1:])):
+                          raise ValueError("Incomplete or unordered source stock events")
+                      dumps = [(work / "dumps" / (n+".wram.bin")).read_bytes() for n in names]
+                      if any(len(d)!=0x20000 for d in dumps) or dumps[0][0x9f]!=0xd7:
+                          raise ValueError("Invalid source guest snapshots")
+                      rec["wram_sha256"] = dict(zip(names,map(digest,dumps)))
+                      with zipfile.ZipFile(raw, "a", zipfile.ZIP_DEFLATED) as archive:
+                          for name, dump in zip(names, dumps):
+                              archive.writestr(arm + "-" + name + ".wram.bin", dump)
+                      rec["events"] = []
+                      for i,(name,_) in enumerate(FRONTEND,1):
+                          cmds = new_commands(dumps[i-1],dumps[i])
+                          actual = {"commands":cmds,"sfx":classify(cmds),"menu_after":f"0x{dumps[i][0x9f]:02X}"}
+                          expected_event = reference["events"][name]
+                          rec["events"].append({"name":name,"frame":int(marks[i][0]),"actual":actual,
+                              "expected":expected_event,"match":actual==expected_event})
+                      if not all(e["match"] for e in rec["events"]):
+                          raise ValueError("Original/native sound-command mismatch; inspect first divergent event")
+                      rec["exact_command_events"] = len(FRONTEND)
+                      rec["output"] = analyze(log, pcm, min_duration_seconds=10,
+                          min_channel_rms=50, tail_seconds=1)
+                      rec["queue"] = summarize_audio_stats(stats, min_records=3)
+                      rec["host_profile"] = [line for line in text.splitlines() if "video profile:" in line]
+                      rec["vsync_receipts"] = [line for line in text.splitlines() if "UR_DISPLAY vsync" in line]
+                      rec["baseline"] = {"run_id":48726483876,"post_startup_underflows":16,"post_startup_missing_frames":9150}
+                      if not rec["host_profile"] or not rec["vsync_receipts"]:
+                          raise ValueError("Missing host timing or VSync witness")
+                      rec["limitations"] = "Original command queue identity, not SPC timing or waveform parity"
+                  rec["initial_resume"] = re.findall(r"initial audio resume: frame=(\d+) available=(\d+) timeout=(\d+)", text)
+                  if not arm.startswith("authentic-control-"):
+                      if len(rec["initial_resume"]) != 1 or rec["initial_resume"][0][2] != "0":
+                          raise ValueError("No genuine non-timeout PCM prefill")
+                      if any(rec["queue"]["last"][key] != 0 for key in ("underflows","missing_frames","dropped_audible")):
+                          raise ValueError("Startup or later audio loss")
+                  rec["diagnostic_pass"] = True
+              except Exception as exc:
+                  rec["failure"] = f"{type(exc).__name__}: {exc}"
+                  errors.append(arm + ": " + rec["failure"])
+              finally:
+                  for file,label in ((log,"native_log"),(stats,"queue_stats"),(pcm,"pcm")):
+                      if file.is_file():
+                          rec[label+"_sha256"] = digest(file.read_bytes())
+                  save()
+                  pcm.unlink(missing_ok=True)
+          if errors:
+              raise ValueError("; ".join(errors))
+          report["pairs"] = {}
+          with zipfile.ZipFile(raw) as archive:
+              assert archive.testzip() is None
+              assert len(archive.namelist()) == 56
+              for rate in (44100,48000):
+                  a, b = (f"authentic-{kind}-{rate}" for kind in ("control","prefill"))
+                  control, changed = report["arms"][a], report["arms"][b]
+                  same_frames = [e["frame"] for e in control["events"]] == [e["frame"] for e in changed["events"]]
+                  same_wram = control["wram_sha256"] == changed["wram_sha256"]
+                  for name, sha in changed["wram_sha256"].items():
+                      left = archive.read(a + "-" + name + ".wram.bin")
+                      right = archive.read(b + "-" + name + ".wram.bin")
+                      assert len(left) == len(right) == 0x20000
+                      assert digest(left) == control["wram_sha256"][name] and digest(right) == sha
+                      same_wram &= left == right
+                  q0,q1 = control["queue"], changed["queue"]
+                  report["pairs"][str(rate)] = {"same_event_frames": same_frames,
+                      "same_event_wram": same_wram,
+                      "baseline_startup_underflows": q0["startup_interval_deltas"]["underflows"],
+                      "baseline_startup_missing_frames": q0["startup_interval_deltas"]["missing_frames"],
+                      "pass": bool(same_frames and same_wram and
+                          all(q1["last"][key] == 0 for key in ("underflows","missing_frames","dropped_audible")))}
+          report["repair_pass"] = all(p["pass"] for p in report["pairs"].values())
+          report["diagnostic_pass"] = report["repair_pass"] and all(a["diagnostic_pass"] for a in report["arms"].values())
+          save()
+          if not report["diagnostic_pass"]:
+              raise ValueError("Authentic startup repair not qualified")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa06-authentic-startup-prefill-evidence
+          path: |
+            ${{ runner.temp }}/qa06-rate-sfx-evidence/report.json
+            ${{ runner.temp }}/qa06-rate-sfx-evidence/*-native.log
+            ${{ runner.temp }}/qa06-rate-sfx-evidence/*-queue-stats.txt
+            ${{ runner.temp }}/qa06-rate-sfx-evidence/raw-wram.zip
+          if-no-files-found: error
+          retention-days: 14

@@ -328,7 +328,8 @@ assert len(before) == 6
 for p in receipts + pairs + runs + [old_session]:
     assert before[str(p.relative_to(root))] == collect(p), p
 assert before[str(active.relative_to(root))] == collect(old_session)
-assert len([k for k in before if k.endswith('/pending.urlaunch')]) == 1
+pending_key = str((old_session.parent / 'pending.urlaunch').relative_to(root))
+assert [k for k in before if Path(k).name == 'pending.urlaunch'] == [pending_key], pending_key
 report = {'before_cancel': before,
           'records': {str(p.relative_to(root)): collect(p)
                       for p in receipts + pairs + runs + sessions + [active]},

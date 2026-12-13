@@ -5727,6 +5727,17 @@ void complete_multiplayer_run_record_capture() {
         g_multiplayer_capture_course);
     if (!context.bound()) {
         product_diagnostic("UR_MULTIPLAYER_MATCH PARTICIPANT_BIND_REJECTED");
+        // A settled stock result can belong to different riders than the
+        // Modern seats. Preserve strict rejection and the existing exact
+        // attempt retirement, but explain why the player earned no points.
+        if (g_multiplayer_capture_tournament_attempt &&
+            g_local_tournament_session &&
+            context.participant_status ==
+                ur::product::LocalMultiplayerMatchBindingStatus::RiderMismatch) {
+            g_local_tournament_result_notice = "NO SCORE - PICK JOINED RIDERS";
+            g_local_tournament_result_notice_screen = g_ram[0x009F];
+            product_diagnostic("UR_LOCAL_TOURNAMENT RIDER_MISMATCH_NOTICE");
+        }
         reset_multiplayer_run_capture();
         return;
     }

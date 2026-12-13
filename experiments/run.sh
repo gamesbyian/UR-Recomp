@@ -87,6 +87,86 @@ python3 tools/baldosa_apu_rollback_clock_patch.py "$TMP/baldosa/snesrecomp/runne
 python3 tools/baldosa_persistent_execution_patch.py --game "$TMP/baldosa"
 python3 tools/baldosa_joy_word_timing_patch.py "$TMP/baldosa/snesrecomp/runner/src/cpu_state.c"
 python3 experiments/zoo_apu_word_bus.py "$TMP/baldosa/snesrecomp/runner/src/cpu_state.c" | tee "$OUT/word-bus-oracle.log"
+
+# Actual reversed writes survived the paced-accessor repair. Isolate the
+# lower word dispatcher: no artificial clocks, no extra writes or touch credit.
+python3 - "$TMP/baldosa/snesrecomp/runner/src/common_rtl.c" "$OUT" <<'PY'
+import sys, subprocess, tempfile
+from pathlib import Path
+p=Path(sys.argv[1]); out=Path(sys.argv[2]); s=p.read_text()
+start="void WriteRegWord(uint16 reg, uint16 value) {"
+assert s.count(start)==1
+i=s.index(start); j=s.index("\n}\n",i)+3
+old=s[i:j]
+anchor="""  if (reg >= 0x2140 && reg <= 0x217F) {
+    WriteReg(reg + 1, value >> 8);
+    WriteReg(reg, (uint8)value);
+    return;
+  }"""
+replacement="""  if (reg >= 0x2140 && reg <= 0x217E) {
+    WriteReg(reg, (uint8)value);
+    WriteReg(reg + 1, value >> 8);
+    return;
+  }
+  if (reg == 0x217F) {
+    WriteReg(reg + 1, value >> 8);
+    WriteReg(reg, (uint8)value);
+    return;
+  }"""
+def transform(t):
+    if t.count(anchor)!=1: raise ValueError("word dispatcher anchor drift")
+    return t.replace(anchor,replacement,1)
+fixed=transform(old)
+for bad in (fixed,old.replace("reg + 1, value >> 8","reg + 2, value >> 8",1)):
+    try: transform(bad)
+    except ValueError: pass
+    else: raise AssertionError("negative source accepted")
+pre=r"""
+#include <stdint.h>
+#include <assert.h>
+#include <stdio.h>
+typedef uint16_t uint16;
+typedef uint8_t uint8;
+static void *g_ppu;
+static unsigned n, vr, a[2], v[2];
+static void WriteVramWord(void *p,uint16 x){(void)p;assert(x==0x4f88);++vr;}
+static void WriteReg(uint16 x,uint8 y){assert(n<2);a[n]=x;v[n++]=y;}
+"""
+post=r"""
+int main(void){
+  for(unsigned x=0;x<65536;++x){
+    n=vr=0; WriteRegWord(x,0x4f88);
+    if(x==0x2118){assert(vr==1&&!n);continue;}
+    assert(!vr&&n==2);
+    if(x==0x217f) assert(a[0]==0x2180&&v[0]==0x4f&&a[1]==x&&v[1]==0x88);
+    else assert(a[0]==x&&v[0]==0x88&&a[1]==(uint16)(x+1)&&v[1]==0x4f);
+  }
+  puts("65536 dispatcher address cases passed; VRAM and 217F boundary preserved");
+}
+"""
+with tempfile.TemporaryDirectory() as tmp:
+    q=Path(tmp)/"oracle.c"; exe=q.with_suffix("")
+    for name,body in (("original_negative",old),("treatment",fixed)):
+        q.write_text(pre+body+post)
+        subprocess.run(["cc","-std=c11","-Wall","-Wextra","-Werror",str(q),"-o",str(exe)],check=True)
+        r=subprocess.run([str(exe)],capture_output=True,text=True)
+        if name=="original_negative": assert r.returncode!=0
+        else:
+            assert r.returncode==0,r.stderr
+            (out/"word-dispatch-oracle.log").write_text(r.stdout+"original reversed-word negative rejected\n")
+# Mark actual use of the lower dispatcher (limited to relevant frame window)
+# separately from the already split paced accessor. No guest timing changes.
+fixed=fixed.replace("  if (reg >= 0x2140 && reg <= 0x217E) {", """  if (reg >= 0x2140 && reg <= 0x217E) {
+    extern int snes_frame_counter;
+    static unsigned ur_word_dispatch_hits;
+    if (snes_frame_counter >= 740 && snes_frame_counter <= 1020 && ur_word_dispatch_hits++ < 64)
+      fprintf(stderr, "[ur-word-dispatch] frame=%d addr=%04x value=%04x\\n", snes_frame_counter, (unsigned)reg, (unsigned)value);""",1)
+p.write_text(s[:i]+fixed+s[j:])
+PY
+# Source inventory is evidence, not a claim of executed opcode provenance.
+(grep -nE 'WriteRegWord\(|cpu_write16(_paced)?\(.*0x214[0-3]' "$TMP/baldosa"/src/gen/bank*_v2.c || true) > "$TMP/word-dispatch-generated-sites.txt"
+head -c 1048576 "$TMP/word-dispatch-generated-sites.txt" > "$OUT/word-dispatch-generated-sites.txt"
+
 python3 tools/baldosa_legacy_rgb565_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"
 python3 tools/baldosa_dsp_signed_mix_patch.py --game "$TMP/baldosa" --reference "$GITHUB_WORKSPACE/third_party/src/snes9x-libretro" --apply
 python3 experiments/zoo_pcm_capture.py --root "$TMP/baldosa" --side native

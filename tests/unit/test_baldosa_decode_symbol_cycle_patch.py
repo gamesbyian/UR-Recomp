@@ -2,7 +2,8 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from baldosa_decode_symbol_cycle_patch import PAIR, TARGETS, transform, repair_internal_budget, LEDGERS
+from baldosa_decode_symbol_cycle_patch import (PAIR, TARGETS, transform, repair_internal_budget, LEDGERS,
+    HUFF_TARGETS, HUFF_CYCLE, HUFF_CHARGE, repair_huff_bb10)
 
 def fixture():
     return "".join("RecompReturn "+name+"(CpuState *cpu) {\n" +
@@ -60,6 +61,31 @@ class PointerCandidate(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     main()
             self.assertEqual(target.read_text(), original)
+
+    def test_huff_exact_five_and_unchanged_cycle_charges(self):
+        def block(fn):
+            return (f"RecompReturn {fn}(CpuState *cpu) {{\n  L_BB10_M0X0:\n"
+                    + HUFF_CYCLE + "\n" + HUFF_CHARGE + "\n"
+                    + "    if (cpu->D & 0xFF) { cpu->cycles += 1; cpu->master_cycles += 6; }  /* D.l != 0 */\n"
+                    + "    uint16 _v1 = cpu_read16_paced(cpu, " + PAIR + ");\n"
+                    + "    if (cpu->_flag_Z == 0) { cpu->cycles += 1; cpu->master_cycles += 6; goto L_BB60_M0X0; }\n}\n")
+        raw = "".join(block(fn) for fn in HUFF_TARGETS)
+        outside = block("Unrelated")
+        result = repair_huff_bb10(raw + outside)
+        self.assertTrue(result.endswith(outside))
+        fixed = result[:-len(outside)]
+        self.assertEqual(fixed.count("cpu_read8_paced("), 5)
+        self.assertEqual(fixed.count("cpu_read16_paced("), 10)
+        self.assertNotIn(PAIR, fixed)
+        for line in (HUFF_CYCLE, HUFF_CHARGE, "D.l != 0", "goto L_BB60_M0X0"):
+            self.assertEqual(fixed.count(line), 5)
+        for bad in (raw.replace(HUFF_CYCLE, "    cpu->cycles += 10;", 1),
+                    raw.replace(HUFF_CHARGE, "    cpu->master_cycles += 24;", 1),
+                    raw.replace("D.l != 0", "changed", 1),
+                    raw.replace(PAIR, "changed", 1), fixed,
+                    raw.replace("L_BB10_M0X0:", "L_BB11_M0X0:", 1)):
+            with self.assertRaises(ValueError):
+                repair_huff_bb10(bad)
 
 if __name__ == "__main__":
     unittest.main()

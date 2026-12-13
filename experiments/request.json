@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does isolated paced APU word access preserve nominal-clock gameplay and persistence while restoring byte order?",
-  "expected": "Same-source nominal control and isolated candidate, compiled access tests, generated opcode context, genuine Zoo, Bowl, Dragster and host reload evidence. No course credit.",
+  "question": "Do paced APU word reads alone eliminate simultaneous reads without new WRAM divergence, preserving all generic write semantics?",
+  "expected": "Read-only source diff, 33792 compiled controls, Zoo/Bowl/Dragster raw evidence compared to authenticated nominal arm of 49144709719. No credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

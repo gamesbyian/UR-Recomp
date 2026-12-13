@@ -28,6 +28,7 @@ EXPECTED_PATHS = (
     "${{ runner.temp }}/tournament-qa-envelope.json",
     "${{ runner.temp }}/qa03-cold-fixture-evidence.json",
     "${{ runner.temp }}/qa03-same-session-evidence.json",
+    "${{ runner.temp }}/qa03-j04-evidence.json",
     "!${{ runner.temp }}/**/*.sram.bin",
 )
 

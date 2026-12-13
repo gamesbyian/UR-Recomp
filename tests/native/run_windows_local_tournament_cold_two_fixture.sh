@@ -61,6 +61,9 @@ UR-PROFILE-CATALOG/1
 join.alpha|0|MIKE
 join.bravo|1|ANDREW
 CATALOG_EOF
+if [[ "${QA03_J04:-0}" == 1 ]]; then
+  printf 'join.charlie|2|MARTIN\n' >>"$USER_DATA/profiles-v1.txt"
+fi
 printf 'seen-v1\n' >"$USER_DATA/onboarding-v1.seen"
 printf 'UR-HOST-STATE/6\nprofile=\npause_on_focus_loss=0\nvibration_enabled=1\n' >"$WORK/host-state.txt"
 
@@ -123,6 +126,81 @@ retain_logs() {
   done
 }
 trap retain_logs EXIT
+# J04: all three scheduled pairs, one real result per cold process.
+if [[ "${QA03_J04:-0}" == 1 ]]; then
+  trap 'for phase in first second third reopen; do if [[ -f "$WORK/$phase.log" ]]; then cp "$WORK/$phase.log" "$(dirname "$WORK")/qa03-j04-$phase.log"; fi; done' EXIT
+  for phase in first second third; do
+    input="$INPUT_WIN"
+    if [[ "$phase" == second ]]; then input="$SECOND_WIN"; fi
+    RC="$(run_package "j04_$phase" "$WORK/$phase.log" 480 "$input")"
+    test "$RC" -eq 0
+    python - "$WORK" "$phase" <<'PY'
+import base64, hashlib, json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+phase = sys.argv[2]
+i = ('first','second','third').index(phase)
+log = (root / (phase+'.log')).read_text(errors='replace')
+p1,p2,course,notice = [
+    ('bravo','charlie','01','LEADS: ANDREW 3 PTS 1/3'),
+    ('alpha','charlie','04','LEAD SHARED 3 PTS 2/3'),
+    ('alpha','bravo','01','CHAMPION: MIKE')][i]
+assert f'ARMED fixture={i} course=course:{course}' in log
+assert f'course=course:{course} p1=join.{p1} p2=join.{p2} outcome=1' in log
+assert f'RESULT_NOTICE screen=F9 text={notice}' in log
+assert log.count('UR_LOCAL_TOURNAMENT FIXTURE_COMMITTED') == 1
+assert log.count('UR_MULTIPLAYER_MATCH CAPTURED ') == 1
+assert ('CHAMPION:' in log) == (i == 2)
+if i == 0:
+    assert 'CREATED entrants=3 fixtures=3 courses=2 legs=1' in log
+else:
+    assert 'QA03_J04_INCOMPLETE_HISTORY_EMPTY' in log
+    expected = [(0,0),(1,3),(1,0)] if i == 1 else [(1,3),(1,3),(2,0)]
+    for name, (played, points) in zip(('alpha','bravo','charlie'), expected):
+        assert f'QA03_J04_RESTORED_STANDING profile=join.{name} played={played} points={points}' in log
+for bad in ('UNEXPECTED_PAGE','FIXTURE_COMMIT_REJECTED','CAPTURE_CANCEL_REJECTED','SESSION_RESTORE_REJECTED','QA03_J04_ROSTER_FAILED','QA03_J04_STANDINGS_FAILED','QA03_J04_HISTORY_FAILED','QA03_J04_FIXTURE_FOCUS_FAILED'):
+    assert bad not in log, bad
+store = root / 'user data/local-tournaments'
+receipts = sorted(store.rglob('fixture-*.urfixture'))
+runs = list((root/'multiplayer-runs').glob('*.urrun'))
+matches = list((root/'multiplayer-runs').glob('*.urrun.urmatch'))
+assert [p.name for p in receipts] == [f'fixture-{j}.urfixture' for j in range(i+1)]
+assert len({p.parent for p in receipts}) == 1
+assert len(runs) == len(matches) == i+1
+assert not list(store.rglob('pending.urlaunch'))
+records = {}
+for p in receipts+runs+matches:
+    assert p.is_file() and not p.is_symlink() and 0 < p.stat().st_size <= 1024*1024
+    data = p.read_bytes()
+    records[str(p.relative_to(root))] = {'sha256':hashlib.sha256(data).hexdigest(),'base64':base64.b64encode(data).decode('ascii')}
+if i:
+    before = json.loads((root / (('first','second')[i-1]+'.json')).read_text())
+    assert all(records[k]==v for k,v in before.items())
+(root/(phase+'.json')).write_text(json.dumps(records))
+PY
+  done
+  RC="$(run_package reopen "$REOPEN_LOG" 300 "$INPUT_WIN")"
+  test "$RC" -eq 0
+  grep -Fq 'UR_LOCAL_TOURNAMENT SESSION_RESTORED' "$REOPEN_LOG"
+  grep -Fq 'UR_LOCAL_TOURNAMENT HISTORY completed=1 unavailable=0' "$REOPEN_LOG"
+  grep -Fq 'UR_LOCAL_TOURNAMENT_PANEL_ACCEPTANCE DONE mode=reopen step=2 armed=0' "$REOPEN_LOG"
+  python - "$WORK" "$PACKAGE" <<'PY'
+import base64, hashlib, json, os, sys
+from pathlib import Path
+root, package = map(Path,sys.argv[1:])
+phases=('first','second','third')
+snapshots={p:json.loads((root/(p+'.json')).read_text()) for p in phases}
+for path, record in snapshots['third'].items():
+    assert (root/path).read_bytes()==base64.b64decode(record['base64'],validate=True)
+report={'schema':'ur-qa03-j04-evidence/1','source_commit':os.environ.get('GITHUB_SHA','unbound'),'run_id':os.environ.get('GITHUB_RUN_ID','unbound'),
+        'pe_sha256':hashlib.sha256((package/'UniracersSNESRecomp.exe').read_bytes()).hexdigest(),
+        'snapshots':snapshots,'log_sha256':{p:hashlib.sha256((root/(p+'.log')).read_bytes()).hexdigest() for p in (*phases,'reopen')},
+        'gate_credit':0}
+(root.parent/'qa03-j04-evidence.json').write_text(json.dumps(report,indent=2))
+PY
+  echo 'QA03_WINDOWS_J04_THREE_ENTRANTS_PASS receipts=3 pairs=3 restored_standings=1 history=1 gate_credit=0'
+  exit 0
+fi
 # Same-process J05: source-observed F9 -> 5A -> 91 via SELECT TRACK.
 # First race retains the exact proven neutral input file; only after it
 # finishes does the script drive normal stock menu and gameplay input.

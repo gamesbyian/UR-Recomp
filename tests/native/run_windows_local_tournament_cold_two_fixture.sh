@@ -129,9 +129,26 @@ trap retain_logs EXIT
 # J04: all three scheduled pairs, one real result per cold process.
 if [[ "${QA03_J04:-0}" == 1 ]]; then
   trap 'for phase in first second third reopen; do if [[ -f "$WORK/$phase.log" ]]; then cp "$WORK/$phase.log" "$(dirname "$WORK")/qa03-j04-$phase.log"; fi; done' EXIT
+  # Modern profile confirmation does not choose the guest's stock rider.
+  # The baseline input chooses rider 0/1; rotate guest selections too,
+  # before their original confirmations. Keep course/race inputs intact.
+  python - "$REPO/tests/input/two-player-joined-records-acceptance.input" "$WORK/qa03-second.input" "$WORK" <<'PY'
+from pathlib import Path
+import sys
+base, switcher, root = map(Path, sys.argv[1:])
+for phase, src in (('first', base), ('second', switcher)):
+    rows = [line for line in src.read_text().splitlines() if line and not line.startswith('#')]
+    assert '837:2:100:000' in rows and '905:2:000:080' in rows and '925:2:000:100' in rows
+    if phase == 'first':
+        rows.append('817:2:080:000')  # P1 stock rider 0 -> 1
+    rows.append('915:2:000:080')      # P2 stock rider 1 -> 2
+    rows.sort(key=lambda row: int(row.split(':')[0]))
+    assert all(int(a.split(':')[0])+int(a.split(':')[1]) <= int(b.split(':')[0]) for a,b in zip(rows,rows[1:]))
+    (root / ('j04-'+phase+'.input')).write_text('\n'.join(rows)+'\n')
+PY
   for phase in first second third; do
     input="$INPUT_WIN"
-    if [[ "$phase" == second ]]; then input="$SECOND_WIN"; fi
+    if [[ "$phase" != third ]]; then input="$(cygpath -w "$WORK/j04-$phase.input")"; fi
     RC="$(run_package "j04_$phase" "$WORK/$phase.log" 480 "$input")"
     test "$RC" -eq 0
     python - "$WORK" "$phase" <<'PY'

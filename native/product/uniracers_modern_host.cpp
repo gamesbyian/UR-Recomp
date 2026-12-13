@@ -5763,6 +5763,17 @@ void complete_multiplayer_run_record_capture() {
         g_multiplayer_capture_course);
     if (!context.bound()) {
         product_diagnostic("UR_MULTIPLAYER_MATCH PARTICIPANT_BIND_REJECTED");
+        if (std::getenv("UR_PRODUCT_DIAGNOSTICS")) {
+            std::fprintf(stderr,
+                "UR_MULTIPLAYER_MATCH BIND_DETAIL context=%u participant=%u expected_riders=%u/%u observed_riders=%u/%u\n",
+                static_cast<unsigned>(context.status),
+                static_cast<unsigned>(context.participant_status),
+                static_cast<unsigned>(g_multiplayer_capture_player1->identity.rider_index),
+                static_cast<unsigned>(g_multiplayer_capture_player2->identity.rider_index),
+                static_cast<unsigned>(observed->player1_rider),
+                static_cast<unsigned>(observed->player2_rider));
+            std::fflush(stderr);
+        }
         reset_multiplayer_run_capture();
         return;
     }

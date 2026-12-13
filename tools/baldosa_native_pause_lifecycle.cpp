@@ -252,6 +252,8 @@ ur::product::BaldosaPhysicalPauseInput g_p1_gamepad_pause;
 ur::product::BaldosaPhysicalPauseInput g_keyboard_restart;
 bool g_restart_same_frame_checked;
 bool g_delayed_restart_enabled;
+bool g_delayed_restart_menu_smoke;
+bool g_delayed_restart_menu_applied;
 bool g_native_anchor_captured;
 bool g_delayed_restart_verified;
 unsigned g_native_anchor_frame;
@@ -351,8 +353,18 @@ bool pause_navigation_edge(int pressed, bool& holding,
         std::fflush(stderr);
         return true;
     }
+    const bool observe_menu_restart = g_delayed_restart_menu_smoke &&
+        action == UR_MODERN_PAUSE_ACTIVATE &&
+        ur_modern_pause_menu_selected(&g_native_pause_menu,
+            ur_modern_session_restart_available(g_modern_session)) == UR_MODERN_PAUSE_RESTART;
     const auto result = ur_modern_pause_handle_action(
         g_modern_session, &g_native_pause_menu, action);
+    if (observe_menu_restart) {
+        g_delayed_restart_menu_applied = result == UR_MODERN_SESSION_APPLIED;
+        std::fprintf(stderr, "UR_QA06_MENU_RESTART applied=%d paused=%d\n",
+            g_delayed_restart_menu_applied, ur_modern_session_is_paused(g_modern_session));
+        std::fflush(stderr);
+    }
     std::fprintf(stderr,
         "UR_BALDOSA_NATIVE_PAUSE_MENU action=%d selected=%d result=%d paused=%d\n",
         static_cast<int>(action),
@@ -1214,6 +1226,15 @@ bool smoke_enabled() {
             const char* delayed = std::getenv("UR_BALDOSA_DELAYED_RESTART_SMOKE");
             g_delayed_restart_enabled =
                 delayed && std::strcmp(delayed, "1") == 0;
+            const char* menu_restart = std::getenv("UR_BALDOSA_DELAYED_RESTART_MENU_SMOKE");
+            g_delayed_restart_menu_smoke = menu_restart && std::strcmp(menu_restart, "1") == 0;
+            if (g_delayed_restart_menu_smoke &&
+                (!g_delayed_restart_enabled || !g_physical_smoke ||
+                 g_pause_panel_nav_smoke || g_pause_options_smoke || g_pause_quit_smoke)) {
+                std::fprintf(stderr,
+                    "UR_BALDOSA_NATIVE_PAUSE FAIL=menu_restart_requires_exclusive_delayed_sdl_route\n");
+                std::abort();
+            }
             if (g_pause_quit_smoke &&
                 (!g_physical_smoke || g_pause_panel_nav_smoke ||
                  g_delayed_restart_enabled)) {
@@ -1974,12 +1995,15 @@ extern "C" void ur_baldosa_product_host_tick(void) {
                 "physical_sdl_did_not_reach_modern_session");
     }
     if (g_delayed_restart_enabled && g_frozen_ticks >= 8) {
-        // At the eighth frozen pump the host queued an actual SDL 'R'
-        // press/release; this is checked on the ninth pump after the SDL
-        // dispatcher has handled it. No guest frames run during Restart.
-        require(g_keyboard_restart.last_result() == UR_MODERN_SESSION_APPLIED &&
-                    !g_keyboard_restart.holding() &&
-                    ur_modern_session_is_paused(g_modern_session),
+        // At the eighth frozen pump the host queued either the original
+        // SDL R edge or the separately opted-in default Return menu edge.
+        // Both paths must apply the same acknowledged rollback while frozen.
+        const bool restart_applied = g_delayed_restart_menu_smoke
+            ? (g_delayed_restart_menu_applied && !g_pause_navigation_keys[2] &&
+               !g_pause_options_keys[2])
+            : (g_keyboard_restart.last_result() == UR_MODERN_SESSION_APPLIED &&
+               !g_keyboard_restart.holding());
+        require(restart_applied && ur_modern_session_is_paused(g_modern_session),
                 "delayed_restart_did_not_reach_modern_native_session");
         require(std::memcmp(
                     g_ram, g_native_anchor_ram, sizeof(g_native_anchor_ram)) == 0,
@@ -2090,8 +2114,18 @@ extern "C" void ur_baldosa_product_host_tick(void) {
     if (qa05_p2_enabled() && g_frozen_ticks == 4)
         qa05_p2_set(true, "held");
 #endif
-    if (g_delayed_restart_enabled && g_frozen_ticks == 8)
-        queue_restart_edge(); // SDL processes this BEFORE the next host tick
+    if (g_delayed_restart_menu_smoke && g_frozen_ticks == 4)
+        queue_key_edge(SDLK_DOWN);
+    if (g_delayed_restart_enabled && g_frozen_ticks == 8) {
+        if (g_delayed_restart_menu_smoke) {
+            require(g_native_pause_menu.selected == UR_MODERN_PAUSE_RESTART &&
+                        !g_pause_navigation_keys[1],
+                    "menu_restart_row_not_selected_or_down_not_released");
+            queue_key_edge(SDLK_RETURN);
+        } else {
+            queue_restart_edge();
+        }
+    } // SDL processes the edge BEFORE the next host tick
     if (g_frozen_ticks == 24 && !g_pause_quit_smoke) {
         // The host's real frozen compositor must keep the window visibly
         // alive during the entire native-pause interval. Presentations run

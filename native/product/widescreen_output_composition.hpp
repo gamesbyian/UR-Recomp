@@ -110,11 +110,26 @@ HostOutputViewport resolve_output_viewport(
     int drawable_width,
     int drawable_height) noexcept;
 
+/* The stock frontend NMI owns menu bytes. During course load and racing
+ * the same RAM is scratch, including before the active-race flag is set.
+ * See QA03 exact guest experiment 49087142192 (3C at NMI 8610).
+ */
+constexpr bool stock_frontend_menu_owned(std::uint8_t nmi_low,
+                                          std::uint8_t nmi_high) noexcept {
+    return nmi_low == 0x0C && nmi_high == 0xF6;
+}
+
+constexpr std::uint8_t qualified_stock_frontend_menu(
+    std::uint8_t menu, std::uint8_t nmi_low, std::uint8_t nmi_high) noexcept {
+    return stock_frontend_menu_owned(nmi_low, nmi_high) ? menu : 0;
+}
+
 /* Evidence-backed runtime scene binding.
  *
  * The title's verified rider-selection states identify the durable race mode:
  * 0x3C = 1P, 0x3D = ordinary 2P, 0x3E = VS. They are latched only outside
- * active racing so incidental in-race frontend scratch values cannot change
+ * active racing and the caller supplies only NMI-qualified frontend bytes
+ * so incidental course-load or in-race scratch values cannot change
  * composition. 1P, ordinary-2P and VS races widen: their margins are
  * presented host-side per viewport (native/title/uniracers_ws_margins.c).
  * Unknown races fail closed to fixed-center. Non-race scenes always remain

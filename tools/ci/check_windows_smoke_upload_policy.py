@@ -27,6 +27,7 @@ EXPECTED_PATHS = (
     "${{ runner.temp }}/windows-tournament-candidate.txt",
     "${{ runner.temp }}/tournament-qa-envelope.json",
     "${{ runner.temp }}/qa03-cold-fixture-evidence.json",
+    "${{ runner.temp }}/qa03-same-session-evidence.json",
     "!${{ runner.temp }}/**/*.sram.bin",
 )
 
@@ -110,6 +111,19 @@ class PolicyNegatives(unittest.TestCase):
             with self.subTest(unsafe=unsafe):
                 modified = self.valid_source().replace(
                     "${{ runner.temp }}/hp-commit-pressure.csv", unsafe)
+                with self.assertRaisesRegex(ValueError, "allowlist"):
+                    check_workflow(modified)
+
+    def test_allows_only_exact_same_session_evidence(self):
+        check_workflow(self.valid_source())
+        for unsafe in (
+            "${{ runner.temp }}/qa03-same-session/",
+            "${{ runner.temp }}/qa03-same-session*",
+            "${{ runner.temp }}/qa03-same-session-evidence.*",
+        ):
+            with self.subTest(unsafe=unsafe):
+                modified = self.valid_source().replace(
+                    "${{ runner.temp }}/qa03-same-session-evidence.json", unsafe)
                 with self.assertRaisesRegex(ValueError, "allowlist"):
                     check_workflow(modified)
 

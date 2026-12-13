@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does exact production PR 3437 preserve genuine Zoo and Dragster source gameplay while removing exactly three redundant paced byte reads per BB10 operand?",
+  "expected": "Separate baseline/candidate builds with current production DSP; compiled actual five emitted operand expressions across 400 cases with extra-read mutation, full raw sampled original/native cross-course state and raster, preserve evidence on discrepancy; no acceptance credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

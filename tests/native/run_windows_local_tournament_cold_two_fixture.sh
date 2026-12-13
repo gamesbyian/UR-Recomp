@@ -366,7 +366,7 @@ log = (root / 'rider-mismatch.log').read_bytes()
 text = log.decode('utf-8', errors='replace')
 ordered = [
     'DONE ready=1 overlay=0 p1=join.alpha p2=join.bravo',
-    'CREATED entrants=2 fixtures=1 courses=2 legs=1',
+    'CREATED entrants=2 fixtures=2 courses=2 legs=2',
     'ARMED fixture=0 course=course:01',
     'CAPTURE_TAGGED',
     'PARTICIPANT_BIND_REJECTED',

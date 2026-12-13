@@ -1,5 +1,6 @@
 name: QA06 native default Return Restart audio
 on:
+  workflow_dispatch:
   push:
     branches: [qa06/default-return-native-restart-20261212]
     paths: [".github/workflows/qa06-default-return-native-restart.yml", "tools/baldosa_native_pause_lifecycle.cpp"]
@@ -316,6 +317,16 @@ jobs:
                       raise ValueError("Final racing window was not 180 script frames")
                   if restarted:
                       receipt["restart"] = check_menu_restart(text, request)
+                      # Negative controls: neither an R shortcut nor duplicate activation
+                      # may satisfy this exclusive actual menu journey.
+                      ack = "UR_QA06_MENU_RESTART applied=1 paused=1\n"
+                      for altered in (text.replace(ack, ""), text.replace(ack, ack + ack)):
+                          try:
+                              check_menu_restart(altered, request)
+                          except ValueError:
+                              pass
+                          else:
+                              raise ValueError("Return checker accepted a tampered lifecycle")
                       if text.count("UR_QA06_MENU_RESTART applied=1 paused=1\n") != 1:
                           raise ValueError("Missing unique native menu Restart acknowledgement")
                       if dumps[0] != dumps[1] or markers[0] != markers[1]:
@@ -354,6 +365,18 @@ jobs:
           save()
           if not report["diagnostic_pass"]:
               raise ValueError("Restart audio continuity unqualified: " + "; ".join(failures))
+          # An earlier successful upload silently omitted all twelve raw members.
+          # Pack them into one explicitly named ZIP and verify its contents before upload.
+          expected = {arm + "-" + name + ".wram.bin": sha
+                      for arm, receipt in report["arms"].items()
+                      for name, sha in receipt["wram_sha256"].items()}
+          assert len(expected) == 12
+          with zipfile.ZipFile(evidence / "raw-wram.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+              for name, sha in sorted(expected.items()):
+                  raw = (evidence / name).read_bytes()
+                  assert len(raw) == 0x20000 and digest(raw) == sha
+                  archive.writestr(name, raw)
+          print("Retained 12 independently addressable 128KiB WRAM witnesses")
           PY
       - uses: actions/upload-artifact@v4
         if: always()
@@ -363,6 +386,34 @@ jobs:
             ${{ runner.temp }}/qa06-audio-evidence/report.json
             ${{ runner.temp }}/qa06-audio-evidence/*-native.log
             ${{ runner.temp }}/qa06-audio-evidence/*-queue-stats.txt
-            ${{ runner.temp }}/qa06-audio-evidence/*-wram.bin
+            ${{ runner.temp }}/qa06-audio-evidence/raw-wram.zip
           if-no-files-found: error
           retention-days: 14
+      - uses: actions/download-artifact@v4
+        with:
+          name: qa06-default-return-restart-evidence
+          path: ${{ runner.temp }}/qa06-uploaded-evidence
+      - name: Verify actual retained raw rollback evidence
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, zipfile
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"]) / "qa06-uploaded-evidence"
+          report = json.loads((root / "report.json").read_text(encoding="utf-8"))
+          assert report["diagnostic_pass"]
+          expected = {arm + "-" + name + ".wram.bin": sha
+                      for arm, receipt in report["arms"].items()
+                      for name, sha in receipt["wram_sha256"].items()}
+          assert len(expected) == 12
+          with zipfile.ZipFile(root / "raw-wram.zip") as archive:
+              assert len(archive.namelist()) == 12 and set(archive.namelist()) == set(expected)
+              assert archive.testzip() is None
+              for name, sha in expected.items():
+                  raw = archive.read(name)
+                  assert len(raw) == 0x20000 and hashlib.sha256(raw).hexdigest() == sha
+              for rate in (44100, 48000):
+                  assert (archive.read(f"control-{rate}-go.wram.bin") ==
+                          archive.read(f"restart-{rate}-go.wram.bin") ==
+                          archive.read(f"restart-{rate}-go-after-boundary.wram.bin"))
+          print("PASS: actual uploaded archive contains all twelve raw witnesses; both GO rollbacks byte-identical")
+          PY

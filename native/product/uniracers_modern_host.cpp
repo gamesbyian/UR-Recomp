@@ -5065,9 +5065,13 @@ void run_local_tournament_panel_acceptance() {
     // "legs": create a two-leg event, race leg 1, then arm leg 2 from the
     // ordinary 2P results screen and quit.
     const bool reopen = std::strcmp(mode, "reopen") == 0;
-    const bool cold_three_first = std::strcmp(mode, "cold_three_first") == 0;
-    const bool cold_three_second = std::strcmp(mode, "cold_three_second") == 0;
-    const bool cold_three_third = std::strcmp(mode, "cold_three_third") == 0;
+    const bool j04_first = std::strcmp(mode, "j04_first") == 0;
+    const bool j04_second = std::strcmp(mode, "j04_second") == 0;
+    const bool j04_third = std::strcmp(mode, "j04_third") == 0;
+    const bool j04 = j04_first || j04_second || j04_third;
+    const bool cold_three_first = std::strcmp(mode, "cold_three_first") == 0 || j04_first;
+    const bool cold_three_second = std::strcmp(mode, "cold_three_second") == 0 || j04_second;
+    const bool cold_three_third = std::strcmp(mode, "cold_three_third") == 0 || j04_third;
     const bool cold_first = std::strcmp(mode, "cold_first") == 0 || cold_three_first;
     const bool cold_second = std::strcmp(mode, "cold_second") == 0 || cold_three_second;
     const bool cold_continue = cold_second || cold_three_third;
@@ -5079,6 +5083,8 @@ void run_local_tournament_panel_acceptance() {
             g_local_tournament_session->results.results.size() != cold_total ||
             g_local_tournament_session->launch.pending ||
             local_tournament_session_complete() != (scored == cold_total))
+            return false;
+        if (j04 && g_local_tournament_session->results.entrants.size() != 3u)
             return false;
         for (std::size_t i = 0; i < cold_total; ++i) {
             if (g_local_tournament_session->results.results[i].has_value() != (i < scored))
@@ -5121,6 +5127,35 @@ void run_local_tournament_panel_acceptance() {
                 (void)request_desktop_quit();
                 g_local_tournament_panel_acceptance_step = last_step;
                 return;
+            }
+            if (j04) {
+                // Visit the same read-only pages a player uses after cold restore.
+                (void)ur_uniracers_modern_system_key_down(SDLK_LEFT, 0, 0);
+                if (g_local_tournament_panel.page != Page::Standings) {
+                    product_diagnostic("QA03_J04_STANDINGS_FAILED");
+                    (void)request_desktop_quit();
+                    g_local_tournament_panel_acceptance_step = last_step;
+                    return;
+                }
+                for (const auto& row : ur::product::local_tournament_standings(g_local_tournament_session->results)) {
+                    std::fprintf(stderr, "QA03_J04_RESTORED_STANDING profile=%s played=%zu points=%zu\n", row.profile_id.c_str(), row.played, row.points);
+                }
+                (void)ur_uniracers_modern_system_key_down(SDLK_LEFT, 0, 0);
+                if (g_local_tournament_panel.page != Page::History || !g_local_tournament_history_rows.empty() || g_local_tournament_history_unavailable != 0u) {
+                    product_diagnostic("QA03_J04_HISTORY_FAILED");
+                    (void)request_desktop_quit();
+                    g_local_tournament_panel_acceptance_step = last_step;
+                    return;
+                }
+                product_diagnostic("QA03_J04_INCOMPLETE_HISTORY_EMPTY");
+                (void)ur_uniracers_modern_system_key_down(SDLK_RIGHT, 0, 0);
+                (void)ur_uniracers_modern_system_key_down(SDLK_RIGHT, 0, 0);
+                if (g_local_tournament_panel.page != Page::Fixtures || g_local_tournament_panel.fixture_cursor != cold_index) {
+                    product_diagnostic("QA03_J04_FIXTURE_FOCUS_FAILED");
+                    (void)request_desktop_quit();
+                    g_local_tournament_panel_acceptance_step = last_step;
+                    return;
+                }
             }
             product_diagnostic(cold_three_third ? "QA03_COLD_RESTORED_TWO_RECEIPTS"
                                                  : "QA03_COLD_RESTORED_FIRST_RECEIPT");
@@ -5210,7 +5245,18 @@ void run_local_tournament_panel_acceptance() {
         return;
     }
     ++g_local_tournament_panel_acceptance_step;
-    if (step == 1 && legs) {
+    if (step == 1 && j04_first) {
+        // START wraps to the first catalog row (the unseated MIKE).
+        (void)ur_uniracers_modern_system_key_down(SDLK_DOWN, 0, 0);
+        if (panel.cursor != 0 || panel.candidates.size() != 3u || panel.candidates[0].profile_id != "join.alpha" || panel.selected[0]) {
+            product_diagnostic("QA03_J04_ROSTER_FAILED");
+            (void)request_desktop_quit();
+            g_local_tournament_panel_acceptance_step = last_step;
+            return;
+        }
+        (void)ur_uniracers_modern_system_key_down(SDLK_RETURN, 0, 0);
+        (void)ur_uniracers_modern_system_key_down(SDLK_UP, 0, 0);
+    } else if (step == 1 && legs) {
         // START -> LEGS, step to two or three meetings, back to START.
         (void)ur_uniracers_modern_system_key_down(SDLK_UP, 0, 0);
         (void)ur_uniracers_modern_system_key_down(SDLK_RIGHT, 0, 0);
@@ -5717,6 +5763,17 @@ void complete_multiplayer_run_record_capture() {
         g_multiplayer_capture_course);
     if (!context.bound()) {
         product_diagnostic("UR_MULTIPLAYER_MATCH PARTICIPANT_BIND_REJECTED");
+        if (std::getenv("UR_PRODUCT_DIAGNOSTICS")) {
+            std::fprintf(stderr,
+                "UR_MULTIPLAYER_MATCH BIND_DETAIL context=%u participant=%u expected_riders=%u/%u observed_riders=%u/%u\n",
+                static_cast<unsigned>(context.status),
+                static_cast<unsigned>(context.participant_status),
+                static_cast<unsigned>(g_multiplayer_capture_player1->identity.rider_index),
+                static_cast<unsigned>(g_multiplayer_capture_player2->identity.rider_index),
+                static_cast<unsigned>(observed->player1_rider),
+                static_cast<unsigned>(observed->player2_rider));
+            std::fflush(stderr);
+        }
         reset_multiplayer_run_capture();
         return;
     }
@@ -5831,6 +5888,9 @@ void complete_multiplayer_run_record_capture() {
         acceptance_should_quit =
             !panel_mode || (std::strcmp(panel_mode, "legs") != 0 &&
                 std::strcmp(panel_mode, "same_session") != 0 &&
+                std::strcmp(panel_mode, "j04_first") != 0 &&
+                std::strcmp(panel_mode, "j04_second") != 0 &&
+                std::strcmp(panel_mode, "j04_third") != 0 &&
                 std::strcmp(panel_mode, "cold_first") != 0 &&
                 std::strcmp(panel_mode, "cold_second") != 0 &&
                 std::strcmp(panel_mode, "cold_three_first") != 0 &&
@@ -6525,6 +6585,23 @@ constexpr LocalMultiplayerJoinAcceptanceStep kLocalMultiplayerJoinSteps[] = {
     {1, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, kJoinPress},  // P2 moves on
     {1, SDL_GAMEPAD_BUTTON_SOUTH, kJoinPress},       // P2 confirms it
 };
+constexpr LocalMultiplayerJoinAcceptanceStep kJ04BravoCharlieSteps[] = {
+    {0, SDL_GAMEPAD_BUTTON_SOUTH, kJoinPress},
+    {1, SDL_GAMEPAD_BUTTON_SOUTH, kJoinPress},
+    {0, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, kJoinPress},
+    {0, SDL_GAMEPAD_BUTTON_SOUTH, kJoinPress},
+    {1, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, kJoinPress},
+    {1, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, kJoinPress},
+    {1, SDL_GAMEPAD_BUTTON_SOUTH, kJoinPress},
+};
+constexpr LocalMultiplayerJoinAcceptanceStep kJ04AlphaCharlieSteps[] = {
+    {0, SDL_GAMEPAD_BUTTON_SOUTH, kJoinPress},
+    {1, SDL_GAMEPAD_BUTTON_SOUTH, kJoinPress},
+    {0, SDL_GAMEPAD_BUTTON_SOUTH, kJoinPress},
+    {1, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, kJoinPress},
+    {1, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, kJoinPress},
+    {1, SDL_GAMEPAD_BUTTON_SOUTH, kJoinPress},
+};
 // P2's pad is unplugged after joining, which must block the session; a pad
 // plugged back in (a new SDL instance) leaves the stale seat with B, joins
 // again and confirms; the seat's profile cursor survives the unplug.
@@ -6586,9 +6663,14 @@ void run_local_multiplayer_join_acceptance() {
     const char* mode = std::getenv("UR_LOCAL_MULTIPLAYER_JOIN_ACCEPTANCE");
     if (!mode) return;
     const bool disconnect = std::strcmp(mode, "disconnect") == 0;
-    const LocalMultiplayerJoinAcceptanceStep* steps =
+    const char* panel_mode = std::getenv("UR_LOCAL_TOURNAMENT_PANEL_ACCEPTANCE");
+    const bool bravo_charlie = panel_mode && std::strcmp(panel_mode, "j04_first") == 0;
+    const bool alpha_charlie = panel_mode && std::strcmp(panel_mode, "j04_second") == 0;
+    const LocalMultiplayerJoinAcceptanceStep* steps = bravo_charlie ? kJ04BravoCharlieSteps :
+        alpha_charlie ? kJ04AlphaCharlieSteps :
         disconnect ? kLocalMultiplayerDisconnectSteps : kLocalMultiplayerJoinSteps;
-    const int step_count = disconnect
+    const int step_count = bravo_charlie ? static_cast<int>(sizeof(kJ04BravoCharlieSteps) / sizeof(kJ04BravoCharlieSteps[0])) :
+        alpha_charlie ? static_cast<int>(sizeof(kJ04AlphaCharlieSteps) / sizeof(kJ04AlphaCharlieSteps[0])) : disconnect
         ? static_cast<int>(sizeof(kLocalMultiplayerDisconnectSteps) /
                            sizeof(kLocalMultiplayerDisconnectSteps[0]))
         : static_cast<int>(sizeof(kLocalMultiplayerJoinSteps) /

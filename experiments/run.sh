@@ -91,4 +91,43 @@ print("baseline",a["native_samples"],"candidate",b["native_samples"],"original c
 print("candidate reduces sample gap:",abs(b["native_samples"]-b["original_samples"])<abs(a["native_samples"]-a["original_samples"]))
 # Deliberately no waveform or course equivalence from count improvement.
 PY
+python3 - "$OUT" "$TMP" <<'PY'
+import hashlib, json, shutil, sys, tarfile
+from pathlib import Path
+out, tmp = map(Path, sys.argv[1:3])
+limit = 60*1024*1024
+archive=tmp/'complete-evidence.tar.xz'
+files=sorted(p for p in out.rglob('*') if p.is_file())
+assert files and not any(p.is_symlink() for p in out.rglob('*'))
+def digest(f): return hashlib.file_digest(f,'sha256').hexdigest()
+manifest={}
+with tarfile.open(archive,'w:xz',preset=6) as t:
+    for p in files:
+        name=p.relative_to(out).as_posix()
+        with p.open('rb') as f: manifest[name]={'size':p.stat().st_size,'sha256':digest(f)}
+        t.add(p,arcname=name,recursive=False)
+with tarfile.open(archive,'r:xz') as t:
+    assert sorted(t.getnames())==sorted(manifest)
+    for m in t:
+        assert m.isfile() and m.size==manifest[m.name]['size']
+        with t.extractfile(m) as f: assert digest(f)==manifest[m.name]['sha256']
+with archive.open('rb') as f: archive_sha=digest(f)
+summary=tmp/'retained'; summary.mkdir()
+for arm in ('baseline','candidate'):
+    for name in ('report.json','pcm-review.json','binaries.sha256','producer-exit.txt'):
+        src=out/arm/name
+        if src.is_file():
+            dst=summary/arm/name; dst.parent.mkdir(parents=True,exist_ok=True); shutil.copyfile(src,dst)
+info={'files':manifest,'archive_sha256':archive_sha,'archive_size':archive.stat().st_size,'uncompressed_size':sum(v['size'] for v in manifest.values())}
+(summary/'complete-evidence-manifest.json').write_text(json.dumps(info,sort_keys=True)+'\n')
+fits=archive.stat().st_size+sum(p.stat().st_size for p in summary.rglob('*') if p.is_file()) < limit
+if fits: shutil.move(archive,summary/archive.name)
+else: (summary/'RAW-EVIDENCE-OVER-BUDGET.txt').write_text('Verified raw archive exceeded the artifact budget; only summary retained, no qualification.\n')
+for p in out.iterdir():
+    if p.is_dir(): shutil.rmtree(p)
+    else: p.unlink()
+for p in summary.iterdir(): shutil.move(p,out/p.name)
+print('Verified archive:',len(files),'files;',info['uncompressed_size'],'raw bytes;',info['archive_size'],'compressed bytes; retained:',fits,flush=True)
+if not fits: raise SystemExit(1)
+PY
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

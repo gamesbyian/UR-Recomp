@@ -17,6 +17,7 @@
 #include "baldosa_native_run_save_feedback.hpp"
 #include "uniracers_two_player_result.hpp"
 #include "baldosa_native_two_seat_join.hpp"
+#include "widescreen_output_composition.hpp"
 #include "baldosa_native_options.hpp"
 #include "modern_pause_overlay_presenter.hpp"
 #include "modern_menu_motion.hpp"
@@ -2227,7 +2228,8 @@ extern "C" void ur_baldosa_modern_root_stock_observe_guest(void) {
         stock_route_abort("timeout");
         return;
     }
-    const std::uint8_t menu = g_ram[0x009f];
+    const std::uint8_t menu = ur::product::qualified_stock_frontend_menu(
+        g_ram[0x009fu], g_ram[0x0053u], g_ram[0x0054u]);
     // Reject stale P1 before another stock input is sent from MAIN.
     // Never attempt to rewind a guest that has already left MAIN.
     if (menu == 0xd7u && !named_profile_still_playable()) {
@@ -2409,7 +2411,11 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
     if (g_visible || g_handed_off_players != 1u)
         reset_handoff_invalid_menu();
     if (!g_visible && g_handed_off_players) {
-        const auto menu = g_ram[0x009fu];
+        // QA03: Switcher course load exposes 3C/D7 as scratch at NMI
+        // 8610, before active == 1. Only the real frontend may revoke
+        // a confirmed pair. Preserve existing settled 1P and setup policy.
+        const auto menu = ur::product::qualified_stock_frontend_menu(
+            g_ram[0x009fu], g_ram[0x0053u], g_ram[0x0054u]);
         if (g_ram[0x0313u] == 1u)
             g_handed_off_saw_race = true;
         const bool opposite_mode =
@@ -2418,7 +2424,8 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
         const bool setup_after_race = g_handed_off_saw_race &&
             (menu == 0x3cu || menu == 0x3du ||
              menu == 0x6du || menu == 0xf6u);
-        const bool invalid = menu == 0xd7u || opposite_mode || setup_after_race;
+        const bool invalid = g_ram[0x0313u] != 1u &&
+            (menu == 0xd7u || opposite_mode || setup_after_race);
         // Switcher emits one-frame D7/3D setup aliases on a legitimate
         // 1P route. Require the same inactive invalid menu to settle before
         // revoking that seat; never extend two-player authority this way.

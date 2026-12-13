@@ -17,6 +17,7 @@ static void ur_phase_close(void) {
   ur_phase_file = NULL;
 }
 static void ur_phase_trace(char kind, int port, unsigned value, uint64_t target) {
+  extern Snes *g_snes;
   if (snes_frame_counter < 740 || snes_frame_counter > 1020) return;
   if (!ur_phase_file) {
     if (!getenv("UR_QA_APU_PORT_TRACE")) return;
@@ -63,7 +64,7 @@ def check(raw):
     for r in rows:
         assert set(r)=={"frame","kind","port","value","master","target","spc","h","v","speculative"}
         f=int(r["frame"]); k=r["kind"]; port=int(r["port"]); val=int(r["value"])
-        assert 740<=f<=1020 and k in "RWB" and k
+        assert 740<=f<=1020 and k in ("R","W","B")
         assert int(r["speculative"]) in (0,1)
         assert all(int(r[x])>=0 for x in ("master","target","spc","h","v"))
         if k=="B":

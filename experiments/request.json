@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "question": "Can the actual rational APU clock treatment's observed sample-gap reduction be independently verified with complete losslessly retained raw PCM and state from both arms within the fixed evidence budget?",
-  "expected": "Compile actual baseline and candidate header against independent integer oracle, including reset, WAI floor, multi-frame loaders and rollback copy. Run same-source control and candidate genuine Zoo original/native replay; retain both complete raw PCM windows and maps, original callback control, sampled game state, exact binary hashes. Keep all adverse outcomes; distinct callback/DSP stages, no parity or course credit. First attempt completed both arms and printed reduced gap but runner removed all raw evidence for exceeding 64 MiB; this attempt only repairs retention with verified lossless tar.xz and per-file hashes, no altered treatment. Preserve summary and fail explicitly if still over budget.",
+  "expected": "Repeat the same two genuine full Zoo arms only because attempt 1 exceeded the evidence budget; retain both raw PCM windows/maps, sampled state, binary hashes, original control, and adverse outcomes via verified lossless tar.xz with per-file SHA256. Retain summaries and fail explicitly if still over budget. No treatment change, waveform parity or course credit. Attempt 2 request exceeded the validator field length.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

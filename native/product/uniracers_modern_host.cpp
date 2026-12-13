@@ -368,6 +368,7 @@ std::string g_local_tournament_strip_reported;
 // screen where the credit happened and retired as soon as that screen ends.
 std::string g_local_tournament_result_notice;
 std::uint8_t g_local_tournament_result_notice_screen;
+bool g_local_tournament_mismatch_notice_draw_reported;
 // Independent of the stock join-overlay visit flag, which is cleared as soon
 // as the title leaves 0x3D for the actual race.
 bool g_local_tournament_route_seen_two_player_select;
@@ -5735,6 +5736,7 @@ void complete_multiplayer_run_record_capture() {
             context.participant_status ==
                 ur::product::LocalMultiplayerMatchBindingStatus::RiderMismatch) {
             g_local_tournament_result_notice = "NO SCORE - PICK JOINED RIDERS";
+            g_local_tournament_mismatch_notice_draw_reported = false;
             g_local_tournament_result_notice_screen = g_ram[0x009F];
             product_diagnostic("UR_LOCAL_TOURNAMENT RIDER_MISMATCH_NOTICE");
         }
@@ -10250,8 +10252,12 @@ extern "C" void ur_uniracers_modern_system_overlay(
                 ur::product::local_tournament_seated_fixture(
                     g_local_tournament_session->results,
                     p1->profile_id, p2->profile_id).has_value();
+            // A rejected result needs an uninterrupted recovery explanation,
+            // not a misleading alternating prompt for the same unscored fixture.
+            const bool rider_mismatch = g_local_tournament_result_notice ==
+                "NO SCORE - PICK JOINED RIDERS";
             const bool show_hint =
-                next_match && (SDL_GetTicks() / 2000u) % 2u == 1u;
+                !rider_mismatch && next_match && (SDL_GetTicks() / 2000u) % 2u == 1u;
             const std::string text = show_hint
                 ? "F4/PAD " + live_gamepad_binding_label(10) + " NEXT MATCH"
                 : g_local_tournament_result_notice;
@@ -10261,6 +10267,11 @@ extern "C" void ur_uniracers_modern_system_overlay(
                 rect.x + 6 * scale, rect.y + 5 * scale,
                 fitted.c_str(), show_hint ? 0xFFFFFFFFu : 0xFFFFE060u,
                 scale);
+            if (rider_mismatch && !g_local_tournament_mismatch_notice_draw_reported &&
+                fitted == g_local_tournament_result_notice) {
+                g_local_tournament_mismatch_notice_draw_reported = true;
+                product_diagnostic("UR_LOCAL_TOURNAMENT RIDER_MISMATCH_NOTICE_DRAWN");
+            }
         }
     }
 

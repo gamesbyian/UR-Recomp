@@ -1484,6 +1484,16 @@ jobs:
           bash tests/native/run_windows_local_tournament_cold_two_fixture.sh \
             "$TEST_PACKAGE" "$RUNNER_TEMP/qa03-same-session"
 
+      - name: Packaged misbound tournament result explanation
+        if: inputs.run_cold_two_fixture_acceptance && !inputs.run_on_hp
+        env:
+          QA03_RIDER_MISMATCH: '1'
+        run: |
+          set -euo pipefail
+          bash tests/native/run_windows_local_tournament_cold_two_fixture.sh \
+            "$TEST_PACKAGE" "$RUNNER_TEMP/qa03-rider-mismatch" \
+            | tee "$RUNNER_TEMP/qa03-rider-mismatch-evidence.log"
+
       - name: Same-run packaged Local Tournament acceptance (manual opt-in)
         if: inputs.run_tournament_acceptance
         env:

@@ -61,6 +61,15 @@ UR-PROFILE-CATALOG/1
 join.alpha|0|MIKE
 join.bravo|1|ANDREW
 CATALOG_EOF
+if [[ "${QA03_RIDER_MISMATCH:-0}" == 1 ]]; then
+  # Two explicitly joined profiles with riders 1/2; unchanged proven stock
+  # driver selects riders 0/1. No guest writes or synthetic result.
+  cat >"$USER_DATA/profiles-v1.txt" <<'CATALOG_EOF'
+UR-PROFILE-CATALOG/1
+join.alpha|1|ANDREW
+join.bravo|2|MARTIN
+CATALOG_EOF
+fi
 printf 'seen-v1\n' >"$USER_DATA/onboarding-v1.seen"
 printf 'UR-HOST-STATE/6\nprofile=\npause_on_focus_loss=0\nvibration_enabled=1\n' >"$WORK/host-state.txt"
 
@@ -338,6 +347,50 @@ report = {'before_cancel': before,
 (root / 'cancel-evidence.json').write_text(json.dumps(report))
 PY
   echo 'QA03_WINDOWS_RESULTS_CANCEL_PASS receipts=1 pairs=1 pending=0 replacement=1 gate_credit=0'
+  exit 0
+fi
+# Negative integrated J20/J04 witness: complete a real stock race with
+# mismatched joined profiles; never manufacture a score to pass this check.
+if [[ "${QA03_RIDER_MISMATCH:-0}" == 1 ]]; then
+  LOG="$WORK/rider-mismatch.log"
+  trap 'if [[ -f "$LOG" ]]; then cp "$LOG" "$(dirname "$WORK")/qa03-rider-mismatch.log"; fi' EXIT
+  printf 'turbo on\nuntil 009F == F9 48000\nwait 300\nquit\n' > "$WORK/rider-mismatch.script"
+  SCRIPT_WIN="$(cygpath -w "$WORK/rider-mismatch.script")"
+  RC="$(run_package cold_first "$LOG" 480 "$INPUT_WIN")"
+  test "$RC" -eq 0
+  python - "$WORK" "$PACKAGE" <<'PY'
+import hashlib, os, sys
+from pathlib import Path
+root, package = map(Path, sys.argv[1:])
+log = (root / 'rider-mismatch.log').read_bytes()
+text = log.decode('utf-8', errors='replace')
+ordered = [
+    'DONE ready=1 overlay=0 p1=join.alpha p2=join.bravo',
+    'CREATED entrants=2 fixtures=1 courses=2 legs=1',
+    'ARMED fixture=0 course=course:01',
+    'CAPTURE_TAGGED',
+    'PARTICIPANT_BIND_REJECTED',
+    'RIDER_MISMATCH_NOTICE',
+    'RIDER_MISMATCH_NOTICE_DRAWN',
+]
+pos = 0
+for marker in ordered:
+    pos = text.index(marker, pos) + len(marker)
+for bad in ('FIXTURE_COMMITTED', 'UR_MULTIPLAYER_MATCH CAPTURED ',
+            'CAPTURE_CANCEL_REJECTED', 'UNEXPECTED_PAGE'):
+    assert bad not in text, bad
+store = root / 'user data/local-tournaments'
+assert len(list(store.rglob('session.urtournament'))) == 1
+assert not list(store.rglob('fixture-*.urfixture'))
+assert not list(store.rglob('pending.urlaunch'))
+assert not list((root / 'multiplayer-runs').glob('*.urrun*'))
+exe = package / 'UniracersSNESRecomp.exe'
+print('QA03_RIDER_MISMATCH_NATIVE_PASS source=' + os.environ.get('GITHUB_SHA', 'unbound')
+      + ' run=' + os.environ.get('GITHUB_RUN_ID', 'unbound')
+      + ' pe_sha256=' + hashlib.sha256(exe.read_bytes()).hexdigest()
+      + ' log_sha256=' + hashlib.sha256(log).hexdigest()
+      + ' receipts=0 pairs=0 pending=0 gate_credit=0')
+PY
   exit 0
 fi
 RC="$(run_package "$FIRST_MODE" "$LOG" 480 "$INPUT_WIN")"

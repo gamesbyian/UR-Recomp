@@ -74,6 +74,9 @@ class LocalTournamentLiveCaptureHostContract(unittest.TestCase):
         self.assertNotIn("append_multiplayer_match_pair(", rejected)
         self.assertNotIn("commit_local_tournament_capture(", rejected)
         self.assertLessEqual(len("NO SCORE - PICK JOINED RIDERS"), 29)
+        self.assertIn("!rider_mismatch && next_match", host)
+        self.assertIn("fitted == g_local_tournament_result_notice", host)
+        self.assertIn("RIDER_MISMATCH_NOTICE_DRAWN", host)
 
     def test_native_target_links_all_authoritative_storage_owners(self):
         patched = (ROOT / "tools/patch_modern_product_host.py").read_text(

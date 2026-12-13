@@ -1317,6 +1317,8 @@ def decode_qa01_crawler_battery_sram(path: Path, course_track: int) -> dict:
         "crawler_record_three_ranks": records,
         "record_table_checksum_stored": checksum_stored,
         "record_table_checksum_calculated": checksum_calculated,
+        "all_150_record_words_sha256": hashlib.sha256(raw[0x0422:0x054E]).hexdigest(),
+        "all_150_record_holders_sha256": hashlib.sha256(raw[0x0550:0x05E6]).hexdigest(),
         "record_table_checksum_matches_at_sample": (
             checksum_stored == checksum_calculated),
         "in_memory_snapshot_only": True,
@@ -1327,7 +1329,7 @@ def decode_qa01_crawler_battery_sram(path: Path, course_track: int) -> dict:
 
 def validate_zoo_cold_record(seed: dict, loaded: dict, expected: int,
                              holder: int) -> bool:
-    """Check all three ranks and checksums; a matching hash alone is not proof."""
+    """Require all ranked words and holders to survive the actual cold load."""
     ranks = [
         {"rank": 0, "value_word": expected, "holder_index": holder},
         {"rank": 1, "value_word": 60000, "holder_index": 16},
@@ -1338,7 +1340,11 @@ def validate_zoo_cold_record(seed: dict, loaded: dict, expected: int,
         and loaded["record_table_checksum_matches_at_sample"]
         and seed["crawler_record_three_ranks"] == ranks
         and loaded["crawler_record_three_ranks"] == ranks
-        and loaded["record_table_checksum_stored"] == seed["record_table_checksum_stored"])
+        and loaded["record_table_checksum_stored"] == seed["record_table_checksum_stored"]
+        and all(isinstance(seed.get(key), str)
+                and re.fullmatch(r"[0-9a-f]{64}", seed[key]) is not None
+                and seed[key] == loaded.get(key)
+                for key in ("all_150_record_words_sha256", "all_150_record_holders_sha256")))
 
 
 def observe_zoo_cold_record(replay: Path, args, decoded: bytes) -> dict:

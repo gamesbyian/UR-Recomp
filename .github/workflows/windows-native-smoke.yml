@@ -58,6 +58,11 @@ on:
         type: boolean
         required: false
         default: false
+      run_cold_two_fixture_acceptance:
+        description: "Hosted exact-package cold two-fixture regression"
+        type: boolean
+        required: false
+        default: false
       candidate_commit_sha:
         type: string
         required: false
@@ -153,7 +158,7 @@ jobs:
         (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'))) &&
       !(inputs.hp_ninja_auto && inputs.hp_ninja_canary)
     runs-on: ${{ inputs.run_on_hp && fromJSON('["self-hosted","Windows","X64"]') || 'windows-2022' }}
-    timeout-minutes: ${{ inputs.run_on_hp && 45 || inputs.run_tournament_acceptance && 45 || 20 }}
+    timeout-minutes: ${{ inputs.run_on_hp && 45 || inputs.run_tournament_acceptance && 45 || inputs.run_cold_two_fixture_acceptance && 35 || 20 }}
     env:
       CARGO_BUILD_JOBS: '4'
       CMAKE_BUILD_PARALLEL_LEVEL: '4'
@@ -1461,6 +1466,13 @@ jobs:
 
           echo "WINDOWS_PACKAGE_STARTUP_DIAGNOSTICS ok"
 
+      - name: Packaged cold two-fixture tournament regression
+        if: inputs.run_cold_two_fixture_acceptance && !inputs.run_on_hp
+        run: |
+          set -euo pipefail
+          bash tests/native/run_windows_local_tournament_cold_two_fixture.sh \
+            "$TEST_PACKAGE" "$RUNNER_TEMP/qa03-cold-fixture"
+
       - name: Same-run packaged Local Tournament acceptance (manual opt-in)
         if: inputs.run_tournament_acceptance
         env:
@@ -1543,6 +1555,7 @@ jobs:
             ${{ runner.temp }}/windows-romfree-binary/binding.json
             ${{ runner.temp }}/windows-tournament-candidate.txt
             ${{ runner.temp }}/tournament-qa-envelope.json
+            ${{ runner.temp }}/qa03-cold-fixture-evidence.json
             !${{ runner.temp }}/**/*.sram.bin
           if-no-files-found: warn
           retention-days: 7

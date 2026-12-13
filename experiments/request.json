@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does the Zoo-only post-dump stack trace show an actual read of differing result bytes before their next overwrite?",
+  "expected": "New targeted question after archived traces showed Zoo spent its entire cap on the Dragster window. Same pinned Huff baseline/candidate, Zoo frames 6174..6241 only, per-frame cap, lossless log retention, post-dump first accesses and raw samples. Preserve strict state gate; zero credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

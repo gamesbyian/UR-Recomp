@@ -227,8 +227,53 @@ fi
 if [[ "${QA03_CANCEL:-0}" == 1 ]]; then
   LOG="$WORK/cancel.log"
   trap 'if [[ -f "$LOG" ]]; then cp "$LOG" "$(dirname "$WORK")/qa03-cancel.log"; fi' EXIT
-  RC="$(run_package legs "$LOG" 480 "$INPUT_WIN")"
-  test "$RC" -eq 0
+  # The test-only acceptance driver pauses before End Event until the
+  # outside observer has retained the actual committed and pending bytes.
+  # Keep the same gameplay, one bounded process, and existing artifact lane.
+  export UR_QA03_CANCEL_SNAPSHOT_ACK="$(cygpath -w "$WORK/cancel-snapshot.ack")"
+  run_package legs "$LOG" 480 "$INPUT_WIN" > "$WORK/cancel-rc.txt" &
+  game_job=$!
+  for ((i=0; i<480; ++i)); do
+    if [[ -f "$LOG" ]] && grep -q 'DONE mode=legs step=4 armed=1 fixture=1' "$LOG"; then
+      if ! python - "$WORK" <<'PY'
+import base64, hashlib, json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+store = root / 'user data/local-tournaments'
+receipts = list(store.rglob('fixture-*.urfixture'))
+pending = list(store.rglob('pending.urlaunch'))
+sessions = list(store.rglob('session.urtournament'))
+pairs = list((root / 'multiplayer-runs').glob('*.urrun.urmatch'))
+runs = list((root / 'multiplayer-runs').glob('*.urrun'))
+assert len(receipts) == len(pending) == len(sessions) == len(pairs) == len(runs) == 1
+assert receipts[0].name == 'fixture-0.urfixture'
+assert pairs[0] == Path(str(runs[0]) + '.urmatch')
+active = store / 'active.urtournament'
+assert active.read_bytes() == sessions[0].read_bytes()
+records = {}
+for p in receipts + pending + sessions + pairs + runs + [active]:
+    assert p.is_file() and not p.is_symlink()
+    data = p.read_bytes()
+    assert 0 < len(data) <= 1024*1024
+    records[str(p.relative_to(root))] = {'sha256':hashlib.sha256(data).hexdigest(),
+                                        'base64':base64.b64encode(data).decode('ascii')}
+(root / 'cancel-before.json').write_text(json.dumps(records))
+assert b'END_CONFIRMED' not in (root / 'cancel.log').read_bytes()
+(root / 'cancel-snapshot.ack').write_text('snapshot complete\n')
+PY
+      then
+        wait "$game_job"
+        exit 1
+      fi
+      break
+    fi
+    if ! kill -0 "$game_job" 2>/dev/null; then break; fi
+    sleep 1
+  done
+  wait "$game_job"
+  unset UR_QA03_CANCEL_SNAPSHOT_ACK
+  test "$(cat "$WORK/cancel-rc.txt")" -eq 0
+  test -f "$WORK/cancel-snapshot.ack"
   python - "$WORK" <<'PY'
 import base64, hashlib, json, sys
 from pathlib import Path
@@ -278,7 +323,14 @@ def collect(p):
     data = p.read_bytes()
     return {'sha256': hashlib.sha256(data).hexdigest(),
             'base64': base64.b64encode(data).decode('ascii')}
-report = {'records': {str(p.relative_to(root)): collect(p)
+before = json.loads((root / 'cancel-before.json').read_text())
+assert len(before) == 6
+for p in receipts + pairs + runs + [old_session]:
+    assert before[str(p.relative_to(root))] == collect(p), p
+assert before[str(active.relative_to(root))] == collect(old_session)
+assert len([k for k in before if k.endswith('/pending.urlaunch')]) == 1
+report = {'before_cancel': before,
+          'records': {str(p.relative_to(root)): collect(p)
                       for p in receipts + pairs + runs + sessions + [active]},
           'log_sha256': hashlib.sha256(log).hexdigest(),
           'scored': 1, 'pending_after_replacement': 0, 'gate_credit': 0}

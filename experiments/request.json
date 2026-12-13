@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Which actual original/native bus writes bracket the transient 0x0ad0, phase 0x009f and final 0x0057/0x0313 Zoo entry differences on the same earned disk?",
-  "expected": "Bounded opt-in traces, raw same-seed entry snapshots with four independently authenticated baseline hash pairs unchanged, actual frame labels and original/native writer locations (precommit, no assumed instruction equivalence). No course credit.",
+  "question": "Does the same-earned-disk Zoo WaitForNMI clear occur before or after the corresponding native physical VBlank, and is NMITIMEN enabled at the missed handshake?",
+  "expected": "Exact prior raw memory hashes and seed unchanged; both actual handshake writes; raw native CPU and beam clocks/debt, position and latch flags, original precommit counters and NMITIMEN/RDNMI raw memory, scoped NMITIMEN writes. No bus reads added, no course credit.",
   "owner": "fidelity",
   "attempt": 1
 }

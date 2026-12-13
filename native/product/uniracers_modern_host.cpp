@@ -5065,21 +5065,37 @@ void run_local_tournament_panel_acceptance() {
     // "legs": create a two-leg event, race leg 1, then arm leg 2 from the
     // ordinary 2P results screen and quit.
     const bool reopen = std::strcmp(mode, "reopen") == 0;
-    const bool cold_first = std::strcmp(mode, "cold_first") == 0;
-    const bool cold_second = std::strcmp(mode, "cold_second") == 0;
+    const bool cold_three_first = std::strcmp(mode, "cold_three_first") == 0;
+    const bool cold_three_second = std::strcmp(mode, "cold_three_second") == 0;
+    const bool cold_three_third = std::strcmp(mode, "cold_three_third") == 0;
+    const bool cold_first = std::strcmp(mode, "cold_first") == 0 || cold_three_first;
+    const bool cold_second = std::strcmp(mode, "cold_second") == 0 || cold_three_second;
+    const bool cold_continue = cold_second || cold_three_third;
+    const std::size_t cold_total =
+        (cold_three_first || cold_three_second || cold_three_third) ? 3u : 2u;
+    const std::size_t cold_index = cold_three_third ? 2u : 1u;
+    const auto cold_results_match = [&](std::size_t scored) {
+        if (!g_local_tournament_session ||
+            g_local_tournament_session->results.results.size() != cold_total ||
+            g_local_tournament_session->launch.pending ||
+            local_tournament_session_complete() != (scored == cold_total))
+            return false;
+        for (std::size_t i = 0; i < cold_total; ++i) {
+            if (g_local_tournament_session->results.results[i].has_value() != (i < scored))
+                return false;
+        }
+        return true;
+    };
     const bool legs = std::strcmp(mode, "legs") == 0 || cold_first;
-    const int last_step = cold_first ? 4 : cold_second ? 3 : legs ? 9 : 3;
+    const int last_step = cold_first ? 4 : cold_continue ? 3 : legs ? 9 : 3;
     if (g_local_tournament_panel_acceptance_step >= last_step) return;
     const int step = g_local_tournament_panel_acceptance_step;
     // Test-only cold continuation drives ordinary panel inputs, never results.
-    if (cold_second) {
+    if (cold_continue) {
         if (step >= 2) {
-            if (g_local_tournament_session && local_tournament_session_complete() &&
-                g_local_tournament_session->results.results.size() == 2 &&
-                g_local_tournament_session->results.results[0] &&
-                g_local_tournament_session->results.results[1] &&
-                !g_local_tournament_session->launch.pending) {
-                product_diagnostic("QA03_COLD_SECOND_RESULT");
+            if (cold_results_match(cold_index + 1)) {
+                product_diagnostic(cold_three_third ? "QA03_COLD_THIRD_RESULT"
+                                                     : "QA03_COLD_SECOND_RESULT");
                 (void)request_desktop_quit();
                 g_local_tournament_panel_acceptance_step = last_step;
             }
@@ -5098,29 +5114,22 @@ void run_local_tournament_panel_acceptance() {
             using Page = ur::product::LocalTournamentPanelPage;
             if (!g_local_tournament_panel_visible ||
                 g_local_tournament_panel.page != Page::Fixtures ||
-                g_local_tournament_panel.fixture_cursor != 1 ||
-                !g_local_tournament_session ||
-                g_local_tournament_session->results.results.size() != 2 ||
-                !g_local_tournament_session->results.results[0] ||
-                g_local_tournament_session->results.results[1] ||
-                g_local_tournament_session->launch.pending) {
+                g_local_tournament_panel.fixture_cursor != cold_index ||
+                !cold_results_match(cold_index)) {
                 product_diagnostic("QA03_COLD_RESTORE_FAILED");
                 (void)request_desktop_quit();
                 g_local_tournament_panel_acceptance_step = last_step;
                 return;
             }
-            product_diagnostic("QA03_COLD_RESTORED_FIRST_RECEIPT");
+            product_diagnostic(cold_three_third ? "QA03_COLD_RESTORED_TWO_RECEIPTS"
+                                                 : "QA03_COLD_RESTORED_FIRST_RECEIPT");
             (void)ur_uniracers_modern_system_key_down(SDLK_RETURN, 0, 0);
         }
         ++g_local_tournament_panel_acceptance_step;
         return;
     }
     if (cold_first && step == 3) {
-        if (g_local_tournament_session &&
-            g_local_tournament_session->results.results.size() == 2 &&
-            g_local_tournament_session->results.results[0] &&
-            !g_local_tournament_session->results.results[1] &&
-            !g_local_tournament_session->launch.pending) {
+        if (cold_results_match(1)) {
             product_diagnostic("QA03_COLD_FIRST_RESULT");
             (void)request_desktop_quit();
             g_local_tournament_panel_acceptance_step = last_step;
@@ -5190,9 +5199,11 @@ void run_local_tournament_panel_acceptance() {
     }
     ++g_local_tournament_panel_acceptance_step;
     if (step == 1 && legs) {
-        // START -> LEGS, step to two meetings, back to START.
+        // START -> LEGS, step to two or three meetings, back to START.
         (void)ur_uniracers_modern_system_key_down(SDLK_UP, 0, 0);
         (void)ur_uniracers_modern_system_key_down(SDLK_RIGHT, 0, 0);
+        if (cold_three_first)
+            (void)ur_uniracers_modern_system_key_down(SDLK_RIGHT, 0, 0);
         (void)ur_uniracers_modern_system_key_down(SDLK_DOWN, 0, 0);
     }
     if (legs && step == 7) {
@@ -5808,7 +5819,10 @@ void complete_multiplayer_run_record_capture() {
         acceptance_should_quit =
             !panel_mode || (std::strcmp(panel_mode, "legs") != 0 &&
                 std::strcmp(panel_mode, "cold_first") != 0 &&
-                std::strcmp(panel_mode, "cold_second") != 0);
+                std::strcmp(panel_mode, "cold_second") != 0 &&
+                std::strcmp(panel_mode, "cold_three_first") != 0 &&
+                std::strcmp(panel_mode, "cold_three_second") != 0 &&
+                std::strcmp(panel_mode, "cold_three_third") != 0);
         product_diagnostic(
             "UR_MULTIPLAYER_MATCH REAL_JOIN_CAPTURE_COMPLETE");
     }

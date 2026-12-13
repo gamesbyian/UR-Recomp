@@ -1466,8 +1466,10 @@ jobs:
 
           echo "WINDOWS_PACKAGE_STARTUP_DIAGNOSTICS ok"
 
-      - name: Packaged cold two-fixture tournament regression
+      - name: Packaged cold three-fixture tournament regression
         if: inputs.run_cold_two_fixture_acceptance && !inputs.run_on_hp
+        env:
+          QA03_THREE_LEGS: '1'
         run: |
           set -euo pipefail
           bash tests/native/run_windows_local_tournament_cold_two_fixture.sh \

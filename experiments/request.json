@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does actual original/native CPU consumption of the complete earned and unearned Zoo record text occur after cold load, with identical full state when tracing is disabled?",
+  "expected": "Pinned original/native CPU actual returned-byte traces, all five cold cases, exact text and ordered read sites; compare trace on/off entire WRAM/SRAM and entry frame. Preserve seeds and raw captures, reject incomplete traces, no rendering or course credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

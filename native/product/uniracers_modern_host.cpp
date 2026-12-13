@@ -5091,6 +5091,16 @@ void run_local_tournament_panel_acceptance() {
     const int last_step = cold_first ? 4 : cold_continue ? 3 : same_session ? 6 : legs ? 9 : 3;
     if (g_local_tournament_panel_acceptance_step >= last_step) return;
     const int step = g_local_tournament_panel_acceptance_step;
+    // Optional test-only external observation barrier, after the real second
+    // attempt is armed and before End Event can retire it. No gameplay state,
+    // receipt, or input is manufactured here; the script's deadman bounds it.
+    if (step == 5 && std::strcmp(mode, "legs") == 0) {
+        if (const char* ack = std::getenv("UR_QA03_CANCEL_SNAPSHOT_ACK")) {
+            std::error_code ec;
+            if (!std::filesystem::is_regular_file(std::filesystem::u8path(ack), ec))
+                return;
+        }
+    }
     // Test-only cold continuation drives ordinary panel inputs, never results.
     if (cold_continue) {
         if (step >= 2) {

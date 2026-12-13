@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does the original pre-resampler post-mute DAC sample population explain the existing original callback versus native DSP count discrepancy across the complete Zoo race?",
-  "expected": "Exact source pins, compiled boundary positive and negative controls, current production native DSP repair, genuine original/native full Zoo replay, raw DAC/callback/native PCM and actual completed-frame maps. Distinguish sample-stage and clock discrepancies; no parity or course credit.",
+  "question": "With exact post-bootstrap debug-export-patched reference source pins, does the pre-resampler post-mute DAC sample population explain the Zoo callback versus native DSP discrepancy?",
+  "expected": "Exact source pins, compiled boundary positive and negative controls, current production native DSP repair, genuine original/native full Zoo replay, raw DAC/callback/native PCM and actual completed-frame maps. Distinguish sample-stage and clock discrepancies; no parity or course credit. Reject unpatched libretro blob and retain actual staged pin diagnostics on failure.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

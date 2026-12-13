@@ -160,10 +160,43 @@ jobs:
           EXE = "UniracersSNESRecomp.exe"
           from baldosa_windows_native_pause_route import (
               native_modern_race_entry_script, verify_native_modern_root_log, USA_SHA256,
-              check_delayed_restart_log,
           )
           from analyze_sdl_disk_audio import analyze
           from analyze_snesrecomp_audio_stats import summarize_audio_stats
+
+          def check_menu_restart(log, request):
+              # This exclusive path deliberately does NOT execute the legacy
+              # same-frame restart or Down/Up navigation smoke. Demand its own
+              # actual menu navigation and rollback, plus the common lifecycle.
+              patterns = [
+                  rf"UR_BALDOSA_NATIVE_PAUSE ARMED guest={request} live_race=1 modern_session=1 physical_sdl=1",
+                  r"UR_BALDOSA_NATIVE_PAUSE PANEL_RENDERED=1 pixels=(\d+)x(\d+) renderer=shared guest_steps=0",
+                  r"UR_BALDOSA_NATIVE_PAUSE_MENU action=2 selected=1 result=0 paused=1",
+                  r"UR_QA06_MENU_RESTART applied=1 paused=1",
+                  r"UR_BALDOSA_NATIVE_PAUSE_MENU action=3 selected=1 result=0 paused=1",
+                  rf"UR_BALDOSA_NATIVE_RESTART DELAYED anchor_guest=(\d+) request_guest={request} paused=1 sram_equal=1 wram_rewound=1",
+                  rf"UR_BALDOSA_NATIVE_PAUSE FROZEN_PRESENT guest={request} present_count=(\d+) no_guest_steps=1",
+                  rf"UR_BALDOSA_NATIVE_PAUSE RELEASED guest={request} frozen_pumps=24 physical_sdl=1",
+                  rf"UR_BALDOSA_NATIVE_PAUSE RESUMED previous_guest={request} new_guest={request + 1} frozen_pumps=24",
+              ]
+              matches = []
+              for pattern in patterns:
+                  found = list(re.finditer("^" + pattern + "$", log, re.MULTILINE))
+                  if len(found) != 1:
+                      raise ValueError("Missing or repeated exclusive Return witness: " + pattern)
+                  matches.append(found[0])
+              if [m.start() for m in matches] != sorted(m.start() for m in matches):
+                  raise ValueError("Return restart lifecycle out of order")
+              width, height = map(int, matches[1].groups())
+              anchor = int(matches[5][1])
+              presents = int(matches[6][1])
+              if min(width, height) < 320 or not 0 < anchor < request - 12 or presents < 23:
+                  raise ValueError("Insufficient native rendering, progression or freeze")
+              if ("FAIL=" in log or "UR_BALDOSA_NATIVE_RESTART SAME_FRAME" in log
+                  or "UR_BALDOSA_NATIVE_PAUSE_MENU NAV=1" in log):
+                  raise ValueError("Unexpected legacy path or execution violation")
+              return {"anchor_guest": anchor, "request_guest": request,
+                      "frozen_pumps": 24, "present_count": presents}
 
           source = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
           assert source == os.environ["GITHUB_SHA"]
@@ -276,11 +309,13 @@ jobs:
                   dumps = [(work / "dumps" / (name + ".wram.bin")).read_bytes() for name in names]
                   assert all(len(d) == 0x20000 for d in dumps)
                   receipt["wram_sha256"] = dict(zip(names, map(digest, dumps)))
+                  for name, dump in zip(names, dumps):
+                      (evidence / (arm + "-" + name + ".wram.bin")).write_bytes(dump)
                   receipt["initial_resume"] = re.findall(r"initial audio resume: frame=(\d+) available=(\d+) timeout=(\d+)", text)
                   if markers[2] - markers[1] != 180:
                       raise ValueError("Final racing window was not 180 script frames")
                   if restarted:
-                      receipt["restart"] = check_delayed_restart_log(text, expected_request_frame=request)
+                      receipt["restart"] = check_menu_restart(text, request)
                       if text.count("UR_QA06_MENU_RESTART applied=1 paused=1\n") != 1:
                           raise ValueError("Missing unique native menu Restart acknowledgement")
                       if dumps[0] != dumps[1] or markers[0] != markers[1]:
@@ -328,5 +363,6 @@ jobs:
             ${{ runner.temp }}/qa06-audio-evidence/report.json
             ${{ runner.temp }}/qa06-audio-evidence/*-native.log
             ${{ runner.temp }}/qa06-audio-evidence/*-queue-stats.txt
+            ${{ runner.temp }}/qa06-audio-evidence/*-wram.bin
           if-no-files-found: error
           retention-days: 14

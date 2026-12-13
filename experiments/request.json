@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Which actual CPU APU-port returned value or frame-boundary timing first diverges before Zoo race entry under the rational clock candidate that delays entry one frame?",
-  "expected": "Retain complete source-local actual return, write request and boundary trace for frames 740..1020 in both native arms, compressed and hash-bound with raw scene state, original controls, source-anchor and malformed-stream negatives. No repeated PCM capture or acceptance credit.",
+  "question": "Does the original USA SPC boot handshake match native baseline or fractional clock timing at frames 747 and 921, before the one-frame race-entry divergence?",
+  "expected": "Retain complete original actual port-return/write and frame boundaries 740..1020, clean rebuilt reference and source-anchor negatives. Match sampled state with prior exact-source native controls; compare original handshake to both retained native streams. No gate credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

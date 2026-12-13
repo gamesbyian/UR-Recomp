@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does the rational APU clock preserve nonzero phase across rollback/retry and reject invalid phase tails while reducing actual Zoo PCM drift without sampled guest-state regressions?",
+  "expected": "Fresh main; compile 257 divergent rollback/retry controls and 514 invalid-remainder negatives. Retain both exact PCM windows and maps as individually verified gzip payloads, selected raw WRAM/SRAM and registers; no bulk raster archive. Compare original controls and native states; no waveform, shipping or acceptance waiver.",
+  "owner": "fidelity",
+  "attempt": 1
 }

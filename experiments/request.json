@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Which actual CPU APU-port returned value or frame-boundary timing first diverges before Zoo race entry under the rational clock candidate that delays entry one frame?",
+  "expected": "Retain complete source-local actual return, write request and boundary trace for frames 740..1020 in both native arms, compressed and hash-bound with raw scene state, original controls, source-anchor and malformed-stream negatives. No repeated PCM capture or acceptance credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

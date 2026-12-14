@@ -1,0 +1,173 @@
+name: QA02 retained package overlap and crash
+on:
+  push:
+    branches: [qa02/retained-package-overlap-crash-20261214]
+    paths: [.github/workflows/qa02-retained-package-overlap-crash.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  retained:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 2d97873e7cc5a4521e32a3ae577c563726591f66
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: gamesbyian/uniracers-recomp
+          ref: 10b864b9d14a7b7416dd909eb7b054c88faef101
+          path: baldosa
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '16792127547'
+          run-id: '49348506161'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/qa02-package
+      - name: Use Baldosa's already-proven Windows clang toolchain path
+        run: |
+          set -euo pipefail
+          # Source-bound player candidates must never silently follow mutable latest.
+          # Upstream moved repositories; use the immutable v1.0.14 release asset.
+          # Git Bash tar on Windows is not a reliable ZIP extractor. Verify
+          # the published asset digest before Python's ZIP extraction.
+          python - <<'PY'
+          import hashlib, json, os, subprocess, tempfile, zipfile
+          from pathlib import Path
+          work = Path(tempfile.mkdtemp(prefix="baldosa-toolchain-", dir=os.environ["RUNNER_TEMP"]))
+          archive = work / "toolchain.zip"
+          url = "https://github.com/RetroPortingToolKit/RetroPorting-Toolchains/releases/download/v1.0.14/cmake-clang-v1-windows-x64.zip"
+          expected = "28da9742385e7ff875b3d9311e8ed89dbdc84f27b6ecba2bc0d0acc11f6d2b4d"
+          subprocess.run(["curl", "-fsSL", "--http1.1", "--retry", "5",
+                          "--retry-all-errors", "--retry-delay", "3",
+                          "-o", str(archive), url], check=True)
+          assert archive.stat().st_size == 209497009, "pinned toolchain asset size mismatch"
+          digest = hashlib.sha256()
+          with archive.open("rb") as stream:
+              for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                  digest.update(chunk)
+          assert digest.hexdigest() == expected, "pinned toolchain asset SHA256 mismatch"
+          unpacked = work / "unpacked"
+          with zipfile.ZipFile(archive) as package:
+              package.extractall(unpacked)
+          roots = [p.parent for p in unpacked.rglob("retcomm-toolchain.json")
+                   if (p.parent / "env.sh").is_file()]
+          assert len(roots) == 1, "expected one toolchain root"
+          root = roots[0]
+          assert json.loads((root / "retcomm-toolchain.json").read_text())["version"] == "1.0.14"
+          assert (root / "bin" / "cmake.exe").is_file(), "missing toolchain CMake"
+          archive.unlink()
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              for key in ("TOOLCHAIN_DIR", "RETCOMM_TOOLCHAIN_DIR"):
+                  env.write(f"{key}={root.as_posix()}\n")
+          print(f"Verified pinned Windows toolchain SHA256 {expected}")
+          PY
+      - name: Compile only the exact-source canonical profile fixture, never the game
+        run: |
+          set -euo pipefail
+          source "${TOOLCHAIN_DIR}/env.sh"
+          clang --version | head -n1 | grep -F "22.1.8"
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          python - <<'PY'
+          import os, sys, hashlib, json, subprocess
+          from pathlib import Path
+          sys.path.insert(0, str(Path("tools").resolve()))
+          from baldosa_modern_profile_activation_spike import patch_cmake, NATIVE_MARK
+          from baldosa_windows_native_pause_route import USA_SHA256
+          root = Path(os.environ["RUNNER_TEMP"])
+          work = root/"qa02-fixture-only"
+          work.mkdir()
+          evidence = root/"qa02-retained-evidence"
+          evidence.mkdir()
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="2d97873e7cc5a4521e32a3ae577c563726591f66"
+          assert subprocess.check_output(["git","-C","baldosa","rev-parse","HEAD"],text=True).strip()=="10b864b9d14a7b7416dd909eb7b054c88faef101"
+          assert hashlib.sha256(Path("reference/roms/retail/Uniracers_USA.sfc").read_bytes()).hexdigest()==USA_SHA256
+          # Derive the target declaration from the authoritative stage, not a parallel source list.
+          lines = patch_cmake("# "+NATIVE_MARK, Path.cwd()).splitlines()
+          assert sum(line.startswith("target_sources(UniracersSNESRecomp ") for line in lines)==1
+          stage = "\n".join(line for line in lines if not line.startswith("target_sources(UniracersSNESRecomp "))
+          assert stage.count("add_executable(")==1
+          cmake = "cmake_minimum_required(VERSION 3.20)\nproject(QA02Fixture CXX)\n"+stage+"\n"
+          (work/"CMakeLists.txt").write_text(cmake, encoding="utf-8")
+          (evidence/"fixture-CMakeLists.txt").write_text(cmake, encoding="utf-8")
+          PY
+          cmake -S "$RUNNER_TEMP/qa02-fixture-only" -B "$RUNNER_TEMP/qa02-fixture-only/build" -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/qa02-fixture-only/build" --target ur-baldosa-modern-profile-fixture -j 3
+          test -s "$RUNNER_TEMP/qa02-fixture-only/build/ur-baldosa-modern-profile-fixture.exe"
+      - name: Execute retained game overlap and both historical-negative and journaled-positive crash seams
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, shutil, subprocess, sys
+          from pathlib import Path
+          sys.path.insert(0,str(Path("tools").resolve()))
+          from qa02_exact_owner_win32_seam import extract_source_bound
+          from baldosa_windows_native_pause_route import run_route, run_native_crash_between_raw_and_typed
+          root=Path(os.environ["RUNNER_TEMP"]).resolve()
+          evidence=root/"qa02-retained-evidence"
+          source=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
+          assert source=="2d97873e7cc5a4521e32a3ae577c563726591f66"
+          identity={"source_sha":source,"zip_sha256":"47e9dac87152ec643010ae65d9e1910eff296ddb2f142e0a17839a9a1517a8af","exe_sha256":"0063ba449a2cc676ec35c619745d7791d6d375b853b793736a2b514c227b549d"}
+          receipt=evidence/"candidate-identity.json"
+          receipt.write_text(json.dumps(identity,indent=2))
+          archive,=(root/"qa02-package").rglob("UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip")
+          fixture=root/"qa02-fixture-only/build/ur-baldosa-modern-profile-fixture.exe"
+          rom=Path("reference/roms/retail/Uniracers_USA.sfc").resolve()
+          route=Path("baldosa/tests/routes/race_2p_split.txt").resolve(strict=True)
+          private=root/"qa02-retained-private"
+          private.mkdir()
+          exe=extract_source_bound(archive,private,receipt)
+          def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          report={"source":source,"workflow_event_sha":os.environ["GITHUB_SHA"],"package_run":49348506161,"package_artifact":16792127547,"fixture_sha256":digest(fixture),"route_sha256":digest(route),"rom_sha256":digest(rom),"release_gate_credit":0,"physical":False,"arms":{}}
+          def save(): (evidence/"report.json").write_text(json.dumps(report,indent=2,sort_keys=True))
+          save()
+          # Existing script verifies hosted checkout SHA. The immutable checkout is
+          # not the diagnostic workflow's event commit; bind only the child env to
+          # the independently verified actual checkout, preserve event SHA above.
+          env=dict(os.environ,GITHUB_SHA=source)
+          args=["--candidate-zip",str(archive),"--candidate-receipt",str(receipt),"--rom",str(rom),"--script",str(route),"--fixture",str(fixture)]
+          for arm,tool in (("overlap","qa02_exact_owner_two_games.py"),("legacy-negative","qa02_exact_owner_win32_seam.py")):
+              out=private/arm
+              p=subprocess.run([sys.executable,str(Path("tools",tool).resolve()),*args,"--out",str(out)],env=env,capture_output=True,text=True,errors="replace",timeout=540)
+              (evidence/(arm+".log")).write_text(p.stdout+"\n"+p.stderr,encoding="utf-8")
+              report["arms"][arm]={"exit":p.returncode}
+              if out.exists():
+                  for sub in out.rglob("*"):
+                      if sub.is_dir() and sub.name in ("evidence","seam"):
+                          shutil.copytree(sub,evidence/arm/sub.name,dirs_exist_ok=True)
+              save()
+          # Positive journal recovery is a distinct existing canonical oracle.
+          # Do not turn the legacy unjournaled refusal into an expected success.
+          pos=private/"journaled-positive"
+          pos.mkdir()
+          try:
+              run_route(exe,rom,route,pos,pause=False,video="windows",timeout=120)
+              seed=pos/"baseline/Modern Player Data With Spaces/saves/save.srm"
+              seam=pos/"native_intent_restart_recovery/seam"
+              result=run_native_crash_between_raw_and_typed(exe,rom,route,pos,fixture,seed,video="windows",timeout=120,snapshot_dir=seam,journaled=True)
+              report["arms"]["journaled-positive"]={"exit":0,"result":result}
+          except Exception as error:
+              report["arms"]["journaled-positive"]={"exit":1,"error":repr(error)}
+          finally:
+              for sub in pos.rglob("*"):
+                  if sub.is_dir() and sub.name=="seam":
+                      shutil.copytree(sub,evidence/"journaled-positive"/"seam",dirs_exist_ok=True)
+              for p in (pos/"native_intent_restart_recovery").glob("*.log"):
+                  shutil.copyfile(p,evidence/("journaled-"+p.name))
+              save()
+          assert all(a["exit"]==0 for a in report["arms"].values()),report["arms"]
+          PY
+      - name: Retain only bounded disposable byte receipts and logs, no ROM or game
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa02-retained-exact-package-overlap-crash
+          path: ${{ runner.temp }}/qa02-retained-evidence/
+          if-no-files-found: warn
+          retention-days: 14

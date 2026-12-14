@@ -48,17 +48,7 @@ make -C .tools/src/snes9x-libretro/libretro -j2 | tee "$OUT/reference-rebuild.lo
 test -s "$DSP_OBJ"
 grep -F -- '-o../apu/bapu/dsp/sdsp.o ../apu/bapu/dsp/sdsp.cpp' "$OUT/reference-rebuild.log"
 nm -C "$DSP_OBJ" | grep -F 'ur_dac_original_boundary()' > "$OUT/reference-dac-symbol.txt"
-grep -E ' [Tt] ur_dac_original_boundary\(\)cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
-python3 tools/baldosa_legacy_rgb565_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"
-cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
-) > "$OUT/build.log" 2>&1
-CORE="$GITHUB_WORKSPACE/.tools/src/snes9x-libretro/libretro/snes9x_libretro.so"
-NATIVE="$TMP/baldosa/build/UniracersSNESRecomp"
-REF="$TMP/snesref/snesref"
-sha256sum "$CORE" "$NATIVE" "$REF" > "$OUT/binaries.sha256"
-python3 experiments/zoo_raw_dac_capture.py --work "$TMP/av" --out "$OUT" --rom "$ROM" --native "$NATIVE" --core "$CORE" --snesref "$REF" > "$OUT/dac.log" 2>&1
-test "$(du -sb "$OUT" | cut -f1)" -lt 62914560
- "$OUT/reference-dac-symbol.txt"
+grep -E ' [Tt] ur_dac_original_boundary\(\)$' "$OUT/reference-dac-symbol.txt"
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
 python3 tools/baldosa_legacy_rgb565_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"
 cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3

@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 170,
+  "revision": 171,
   "status": "running",
   "updated_utc": "2026-12-14",
   "last_confirmed": {
@@ -274,7 +274,7 @@
   "next": {
     "work_id": "FIDELITY-ZOO-COMPLETE-AV",
     "action": "Close the missing same-source audiovisual witness through full Zoo result and next Bowl, using actual raster and PCM captures without confusing output stages.",
-    "first_move": "Inspect exact push run for f346b23cc03cf2f66d5d9ccb540e27225463384a; if not yet indexed use exact SHA/event=push. Verify actual DSP source-pin correction, build and full AV evidence. Do not repeat old 49240296394 failure. If gameplay succeeds independently inspect all 5441 ordered raster/WRAM/SRAM rows, retained raw anchors and 5440 PCM intervals; if failed inspect first causal failure and obey fallback.",
+    "first_move": "Inspect exact push run 49248072046 / f346b23cc03cf2f66d5d9ccb540e27225463384a; if not yet indexed use exact SHA/event=push. Verify actual DSP source-pin correction, build and full AV evidence. Do not repeat old 49240296394 failure. If gameplay succeeds independently inspect all 5441 ordered raster/WRAM/SRAM rows, retained raw anchors and 5440 PCM intervals; if failed inspect first causal failure and obey fallback.",
     "pass_condition": "Same source original/native route has complete actual frame receipts, raw anchor verification, complete registered PCM with independently recomputed frame rows, no missing data or changed source input. Report every difference without masking color or guest state; no course credit absent independent all-gate admission.",
     "fallback": {
       "trigger": "After two substantive failed audiovisual attempts, preserve exact negative evidence and pivot.",
@@ -413,12 +413,12 @@
     "disposition": "Two substantive attempts exhausted; HOLD physical SRAM access attribution. Reciprocal payload causality remains verified."
   },
   "pending_av": {
-    "run_id": null,
+    "run_id": 49248072046,
     "source_sha": "f346b23cc03cf2f66d5d9ccb540e27225463384a",
     "source_branch": "experiments/fidelity-zoo-av-complete-20261214",
     "base_sha": "d19ba6f0b5d4facf52b1a033ae07623e10f3c2e6",
-    "url": "https://github.com/gamesbyian/UR-Recomp/commit/f346b23cc03cf2f66d5d9ccb540e27225463384a",
-    "observed": "Attempt 2 dispatched by changing request after script ordering correction. First attempt failed before gameplay; preserve old evidence. Exact run not yet indexed. Strict source pin and AV comparison unchanged. Check exact-source run before retrying."
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/49248072046",
+    "observed": "Attempt 2 dispatched by changing request after script ordering correction. First attempt failed before gameplay; preserve old evidence. Exact SHA-filtered push run 49248072046 queued. Strict source pin and AV comparison unchanged. Check exact-source run before retrying."
   },
   "failed_av_build": {
     "run_id": 49240296394,

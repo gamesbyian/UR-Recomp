@@ -71,6 +71,10 @@ static bool switch_only_session = false;
 extern "C" int ur_baldosa_modern_root_switch_only_session(void) {
     return switch_only_session ? 1 : 0;
 }
+static bool revoked_join_only_session = false;
+extern "C" int ur_baldosa_modern_root_revoked_join_only_session(void) {
+    return revoked_join_only_session ? 1 : 0;
+}
 extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void) {
     return 1;
 }
@@ -750,6 +754,29 @@ int main(int argc, char** argv) {
     assert(switch_checkpoint.state->stock_sram &&
            *switch_checkpoint.state->stock_sram == initialized);
     switch_only_session = false;
+
+    // A revoked frontend join cannot publish incidental title SRAM.
+    auto join_background = initialized;
+    join_background[0x0748] ^= 0xA5u;
+    g_sram = join_background.data();
+    revoked_join_only_session = true;
+    assert(ur_baldosa_modern_profile_before_native_save() == 1);
+    assert(join_background == initialized);
+    {
+        std::ofstream raw(selected_raw, std::ios::binary | std::ios::trunc);
+        assert(raw);
+        raw.write(reinterpret_cast<const char*>(join_background.data()),
+                  join_background.size());
+        assert(raw.good());
+    }
+    assert(ur_baldosa_modern_profile_finish_native_save(1) == 1);
+    assert_raw_unchanged();
+    const auto join_checkpoint = load_host_profile_state_file(
+        ExecutionMode::Modern, typed_profile_path, "rider-1");
+    assert(join_checkpoint.loaded());
+    assert(join_checkpoint.state->stock_sram &&
+           *join_checkpoint.state->stock_sram == initialized);
+    revoked_join_only_session = false;
 
     // The successful path still delegates the actual guest bytes to the
     // framework save, then publishes only the validated typed Modern CAS.

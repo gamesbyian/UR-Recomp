@@ -34,6 +34,7 @@ extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void);
 extern "C" int ur_baldosa_modern_root_replay_only_session(void);
 extern "C" int ur_baldosa_modern_root_ghost_options_only_session(void);
 extern "C" int ur_baldosa_modern_root_switch_only_session(void);
+extern "C" int ur_baldosa_modern_root_revoked_join_only_session(void);
 
 #include <cstdio>
 #include <cstdint>
@@ -932,6 +933,16 @@ extern "C" int ur_baldosa_modern_profile_before_native_save(void) {
             ur::product::kStockSramBytes);
         std::fprintf(stderr,
             "UR_BALDOSA_PROFILE_SWITCH career_baseline_preserved=1 discarded_background_delta=%d\n",
+            changed ? 1 : 0);
+    }
+    // Rejected frontend joins have no stock career authority either.
+    if (ur_baldosa_modern_root_revoked_join_only_session()) {
+        const bool changed = std::memcmp(g_sram, g_launch_profile->stock_sram->data(),
+            ur::product::kStockSramBytes) != 0;
+        std::memcpy(g_sram, g_launch_profile->stock_sram->data(),
+            ur::product::kStockSramBytes);
+        std::fprintf(stderr,
+            "UR_BALDOSA_REVOKED_JOIN career_baseline_preserved=1 discarded_background_delta=%d\n",
             changed ? 1 : 0);
     }
     // Sync the authorized old/new typed snapshots before any native raw

@@ -123,6 +123,20 @@ def switch_only_delta(before: dict[str, str], after: dict[str, str], log: str) -
         raise ValueError("Career preservation not ordered before actual selector commit")
 
 
+def revoked_join_delta(before: dict[str, str], after: dict[str, str], log: str) -> None:
+    """A disconnected and unadmitted join cannot change any career authority."""
+    if before != after:
+        raise ValueError("Revoked frontend join changed canonical authority")
+    events = re.findall(
+        r"(?m)^UR_BALDOSA_REVOKED_JOIN career_baseline_preserved=1 discarded_background_delta=[01]\r?$", log)
+    if len(events) != 1 or log.count("UR_BALDOSA_REVOKED_JOIN ") != 1:
+        raise ValueError("Missing unique revoked join preservation receipt")
+    if ("stock_entered" in log or "UR_BALDOSA_NATIVE_RESULT observed=1" in log or
+            "join_seat_left seat=2 confirmation_cleared=1" not in log or
+            log.index("join_seat_left seat=2 confirmation_cleared=1") >= log.index(events[0])):
+        raise ValueError("Revoked join preservation was not frontend-only")
+
+
 def paired_archive_delta(before: dict[str, str], after: dict[str, str]) -> str:
     added = set(after) - set(before)
     runs = [k for k in added if k.startswith("multiplayer-runs/") and k.endswith(".urrun")]
@@ -572,6 +586,9 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                 changed = before["host-state-v1.txt"] != after["host-state-v1.txt"]
                 if changed != action.startswith("switch-"):
                     raise ValueError("selector changed outside explicit next-boot switch")
+            if action == "invalid-join":
+                revoked_join_delta(before, after, log)
+                stage["revoked_join_career_preserved"] = True
             if action.startswith("switch-"):
                 switch_only_delta(before, after, log)
                 stage["switch_career_preserved"] = True

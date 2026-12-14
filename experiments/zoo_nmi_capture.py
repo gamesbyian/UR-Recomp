@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -36,7 +37,26 @@ def raster_stats(a, b, width, height):
     return dict(different=different, native_matches_ref_above=above,
                 native_matches_ref_below=below)
 
+def validate_native_receipts(log, frames, entry):
+    expected=[(entry+f,f"scene-{f:05d}","ok") for f in frames]
+    actual=[]
+    for line in log.splitlines():
+        match=re.fullmatch(r"script f=(\d+) dump (scene-\d{5}) (ok|partial)",line)
+        if match is None:
+            raise ValueError("mixed or malformed source dump receipt")
+        actual.append((int(match[1]),match[2],match[3]))
+    if actual != expected:
+        raise ValueError("native dump receipt missing, duplicate, partial or off-anchor")
+
+
 def selftest():
+    valid="script f=1017 dump scene-00000 ok\nscript f=1018 dump scene-00001 ok\n"
+    validate_native_receipts(valid,[0,1],1017)
+    for invalid in (valid.splitlines()[0],valid+valid,valid.replace("ok","partial"),
+                    valid.replace("1018","1019"),valid.replace("dump","dTRACEump")):
+        try: validate_native_receipts(invalid,[0,1],1017)
+        except ValueError: pass
+        else: raise AssertionError("invalid native dump receipt accepted")
     for mask, label in MASKS:
         env = layer_env(mask)
         assert int(env['SNESREF_LAYERS'], 16) == mask
@@ -131,6 +151,9 @@ def capture(args, course):
         if not control:
             os.environ["UR_QA01_RF047_EVENT_SIDECAR"]=str((dest/"native-source.log").resolve())
         rl=p.engine.run_reference(arm,args,script,events)
+        receipt=dest/'native-dump-receipt.txt'
+        if receipt.exists(): raise ValueError('stale native dump receipt')
+        os.environ['UR_QA01_DUMP_RECEIPT']=str(receipt.resolve())
         original_native=args.native
         if not control:
             args.native=args.candidate
@@ -138,6 +161,9 @@ def capture(args, course):
             nl=p.replay_native(arm,args,script,events,nf-rf)
         finally:
             args.native=original_native
+            os.environ.pop('UR_QA01_DUMP_RECEIPT',None)
+        native_receipts=receipt.read_text()
+        validate_native_receipts(native_receipts,frames,nf)
         (dest/"reference.log").write_text(rl)
         (dest/"native.log").write_text(nl)
         if p.engine.race_entry_frame(rl)!=rf or p.engine.race_entry_frame(nl)!=nf:
@@ -171,7 +197,8 @@ def capture(args, course):
                 observed=int(info["layer_mask"],16) if side=="ref" else int(info["layer_mask"])
                 if observed & 31 != mask:
                     raise ValueError("layer filter not active")
-                if info["frame"]!=rf+frame or p.observed_dump_frame(log,tag)!=rf+frame:
+                anchor_log=native_receipts if side=="native" else log
+                if info["frame"]!=rf+frame or p.observed_dump_frame(anchor_log,tag)!=rf+frame:
                     raise ValueError("unpaired host anchor")
                 if side=="ref" and (info["fb_frame"]!=info["frame"] or info["no_clip"] or info["no_colormath"]):
                     raise ValueError("stale or overridden reference")

@@ -33,6 +33,7 @@ extern "C" int ur_baldosa_modern_root_practice_active(void);
 extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void);
 extern "C" int ur_baldosa_modern_root_replay_only_session(void);
 extern "C" int ur_baldosa_modern_root_ghost_options_only_session(void);
+extern "C" int ur_baldosa_modern_root_switch_only_session(void);
 
 #include <cstdio>
 #include <cstdint>
@@ -918,6 +919,19 @@ extern "C" int ur_baldosa_modern_profile_before_native_save(void) {
             ur::product::kStockSramBytes);
         std::fprintf(stderr,
             "UR_BALDOSA_GHOST_OPTIONS career_baseline_preserved=1 discarded_background_delta=%d\n",
+            changed ? 1 : 0);
+    }
+    // A next-boot selector queued in the Modern frontend has no stock
+    // career handoff. Preserve the validated retiring profile's baseline,
+    // rather than publishing incidental title/menu SRAM. The ordinary
+    // locked native save and subsequent selector transaction still run.
+    if (ur_baldosa_modern_root_switch_only_session()) {
+        const bool changed = std::memcmp(g_sram, g_launch_profile->stock_sram->data(),
+            ur::product::kStockSramBytes) != 0;
+        std::memcpy(g_sram, g_launch_profile->stock_sram->data(),
+            ur::product::kStockSramBytes);
+        std::fprintf(stderr,
+            "UR_BALDOSA_PROFILE_SWITCH career_baseline_preserved=1 discarded_background_delta=%d\n",
             changed ? 1 : 0);
     }
     // Sync the authorized old/new typed snapshots before any native raw

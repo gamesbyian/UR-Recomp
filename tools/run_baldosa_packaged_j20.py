@@ -110,6 +110,19 @@ def private_replay(log: str, expected: bool) -> None:
         raise ValueError("No completed native private guest frames")
 
 
+def switch_only_delta(before: dict[str, str], after: dict[str, str], log: str) -> None:
+    """A frontend-only switch may publish the selector, never career bytes."""
+    changed = {k for k in before.keys() | after.keys() if before.get(k) != after.get(k)}
+    if changed != {"host-state-v1.txt"} or "host-state-v1.txt" not in before or "host-state-v1.txt" not in after:
+        raise ValueError("Frontend-only switch changed more than the next-boot selector")
+    events = re.findall(
+        r"(?m)^UR_BALDOSA_PROFILE_SWITCH career_baseline_preserved=1 discarded_background_delta=[01]\r?$", log)
+    if len(events) != 1 or log.count("UR_BALDOSA_PROFILE_SWITCH ") != 1:
+        raise ValueError("Missing unique frontend switch career preservation receipt")
+    if not log.index("existing_p1_queued=1") < log.index(events[0]) < log.index("NEXT_BOOT_COMMITTED"):
+        raise ValueError("Career preservation not ordered before actual selector commit")
+
+
 def paired_archive_delta(before: dict[str, str], after: dict[str, str]) -> str:
     added = set(after) - set(before)
     runs = [k for k in added if k.startswith("multiplayer-runs/") and k.endswith(".urrun")]
@@ -560,6 +573,8 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                 if changed != action.startswith("switch-"):
                     raise ValueError("selector changed outside explicit next-boot switch")
             if action.startswith("switch-"):
+                switch_only_delta(before, after, log)
+                stage["switch_career_preserved"] = True
                 active = target
             stage["status"] = "verified"
         except Exception as exc:

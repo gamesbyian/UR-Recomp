@@ -67,6 +67,10 @@ static bool ghost_options_only_session = false;
 extern "C" int ur_baldosa_modern_root_ghost_options_only_session(void) {
     return ghost_options_only_session ? 1 : 0;
 }
+static bool switch_only_session = false;
+extern "C" int ur_baldosa_modern_root_switch_only_session(void) {
+    return switch_only_session ? 1 : 0;
+}
 extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void) {
     return 1;
 }
@@ -722,6 +726,30 @@ int main(int argc, char** argv) {
     assert(ghost_checkpoint.state->stock_sram &&
            *ghost_checkpoint.state->stock_sram == initialized);
     ghost_options_only_session = false;
+
+    // A frontend next-boot switch has the same retirement invariant:
+    // no stock handoff, no incidental changes to the old career.
+    auto switch_background = initialized;
+    switch_background[0x0748] ^= 0xC3u;
+    g_sram = switch_background.data();
+    switch_only_session = true;
+    assert(ur_baldosa_modern_profile_before_native_save() == 1);
+    assert(switch_background == initialized);
+    {
+        std::ofstream raw(selected_raw, std::ios::binary | std::ios::trunc);
+        assert(raw);
+        raw.write(reinterpret_cast<const char*>(switch_background.data()),
+                  switch_background.size());
+        assert(raw.good());
+    }
+    assert(ur_baldosa_modern_profile_finish_native_save(1) == 1);
+    assert_raw_unchanged();
+    const auto switch_checkpoint = load_host_profile_state_file(
+        ExecutionMode::Modern, typed_profile_path, "rider-1");
+    assert(switch_checkpoint.loaded());
+    assert(switch_checkpoint.state->stock_sram &&
+           *switch_checkpoint.state->stock_sram == initialized);
+    switch_only_session = false;
 
     // The successful path still delegates the actual guest bytes to the
     // framework save, then publishes only the validated typed Modern CAS.

@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Opt-in original raw DAC and voice-register capture at the active echo_27 hook."""
+import argparse
+import hashlib
+from pathlib import Path
+import sys
+DSP=Path("apu/bapu/dsp/SPC_DSP.cpp")
+LIB=Path("libretro/libretro.cpp")
+DSP_BLOB="495f4a6dce5c30fbbfd44e22d597df9b6704e702"
+LIB_BLOB="6060767b19b5877790ff855f640a3daa29d73f7b"
+ANCHOR="\t// Output sample to DAC\n\t#ifdef SPC_DSP_OUT_HOOK"
+BOUNDARY="    S9xMainLoop();\n}\n\nvoid retro_deinit()"
+DECL=r'''
+#include <cstdio>
+#include <cstdlib>
+#include <cstdint>
+static int16_t ur_dac_orig_pcm[50000][2], ur_dac_orig_state[50000][25];
+static unsigned ur_dac_orig_count, ur_dac_orig_frame;
+static unsigned ur_dac_orig_map[65];
+static bool ur_dac_orig_active, ur_dac_orig_failed;
+static void ur_dac_orig_write(const char* key, const void* bytes, size_t unit, size_t count) {
+    const char* path=std::getenv(key);
+    FILE* f=path && *path ? std::fopen(path,"wbx") : nullptr;
+    if (!f) { ur_dac_orig_failed=true; return; }
+    if (std::fwrite(bytes,unit,count,f)!=count) ur_dac_orig_failed=true;
+    if (std::fclose(f)!=0) ur_dac_orig_failed=true;
+}
+void ur_dac_original_boundary() {
+    ++ur_dac_orig_frame;
+    if (ur_dac_orig_frame==1017) {
+        const char* p=std::getenv("UR_QA_DAC_ORIGINAL_PCM");
+        ur_dac_orig_active=p && *p;
+    }
+    if (!ur_dac_orig_active) return;
+    if (ur_dac_orig_frame<1017 || ur_dac_orig_frame>1081) {
+        ur_dac_orig_failed=true; return;
+    }
+    ur_dac_orig_map[ur_dac_orig_frame-1017]=ur_dac_orig_count;
+    if (ur_dac_orig_frame==1081) {
+        ur_dac_orig_active=false;
+        ur_dac_orig_write("UR_QA_DAC_ORIGINAL_PCM",ur_dac_orig_pcm,sizeof(ur_dac_orig_pcm[0]),ur_dac_orig_count);
+        ur_dac_orig_write("UR_QA_DAC_ORIGINAL_STATE",ur_dac_orig_state,sizeof(ur_dac_orig_state[0]),ur_dac_orig_count);
+        const char* path=std::getenv("UR_QA_DAC_ORIGINAL_MAP");
+        FILE* f=path && *path ? std::fopen(path,"wx") : nullptr;
+        if (!f) ur_dac_orig_failed=true;
+        else {
+            if (std::fprintf(f,"frame,samples\n")<0) ur_dac_orig_failed=true;
+            for (unsigned i=0;i<65;++i)
+                if (std::fprintf(f,"%u,%u\n",1017+i,ur_dac_orig_map[i])<0) ur_dac_orig_failed=true;
+            if (std::fclose(f)!=0) ur_dac_orig_failed=true;
+        }
+        std::fprintf(stderr,"UR_DAC_ORIGINAL_CAPTURE samples=%u failed=%d\n",ur_dac_orig_count,ur_dac_orig_failed?1:0);
+    }
+}
+'''
+CAPTURE=r'''
+    // Observe the actual post-echo post-mute pair, before either output branch.
+    if (ur_dac_orig_active) {
+        if (ur_dac_orig_count>=50000) ur_dac_orig_failed=true;
+        else {
+            unsigned k=ur_dac_orig_count++;
+            ur_dac_orig_pcm[k][0]=(int16_t)l;
+            ur_dac_orig_pcm[k][1]=(int16_t)r;
+            int16_t* s=ur_dac_orig_state[k];
+            s[0]=(REG(flg)&0x40)?1:0;
+            const unsigned reg[8]={0x6c,0x4c,0x5c,0x7c,0x0c,0x1c,0x2c,0x3c};
+            for (unsigned i=0;i<8;++i) s[1+i]=m.regs[reg[i]];
+            for (unsigned i=0;i<8;++i) {
+                s[9+i]=m.voices[i].env;
+                s[17+i]=(int8_t)m.regs[(i<<4)+v_outx];
+            }
+        }
+    }
+'''
+def patch(dsp, lib):
+    if dsp.count(ANCHOR)!=1 or lib.count(BOUNDARY)!=1 or "ur_dac_orig_" in dsp or "ur_dac_original_boundary" in lib:
+        raise ValueError("original source observation anchor drift or duplicate")
+    if dsp.count('#include "SPC_DSP.h"')!=1: raise ValueError("DSP declaration anchor")
+    a=dsp.replace('#include "SPC_DSP.h"','#include "SPC_DSP.h"\n'+DECL,1)
+    a=a.replace(ANCHOR,CAPTURE+"\n"+ANCHOR,1)
+    b=lib.replace("void retro_run()\n{","extern void ur_dac_original_boundary();\nvoid retro_run()\n{",1)
+    if b==lib: raise ValueError("retro_run declaration missing")
+    b=b.replace(BOUNDARY,"    S9xMainLoop();\n    ur_dac_original_boundary();\n}\n\nvoid retro_deinit()",1)
+    if a.count("SPC_DSP_OUT_HOOK( l, r );")!=dsp.count("SPC_DSP_OUT_HOOK( l, r );"):
+        raise AssertionError("changed actual output path")
+    return a,b
+def blob(raw): return hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+def selftest():
+    a='#include "SPC_DSP.h"\n'+ANCHOR+"\nSPC_DSP_OUT_HOOK( l, r );\n"
+    b="void retro_run()\n{\n"+BOUNDARY
+    x,y=patch(a,b)
+    assert x.count("ur_dac_orig_count++")==1 and y.count("ur_dac_original_boundary();")==2
+    for aa,bb in ((a+a,b),(a,b+b),(a.replace(ANCHOR,""),b),(x,y)):
+        try: patch(aa,bb)
+        except ValueError: pass
+        else: raise AssertionError("accepted invalid anchor")
+    print("raw-DAC pre-resampler and completed retro_run anchor controls passed")
+def main():
+    selftest()
+    if sys.argv[1:]==["selftest"]: return
+    p=argparse.ArgumentParser();p.add_argument("--core",type=Path,required=True);a=p.parse_args()
+    paths=[a.core/DSP,a.core/LIB]
+    raw=[x.read_bytes() for x in paths]
+    if [blob(x) for x in raw]!=[DSP_BLOB,LIB_BLOB]:
+        raise ValueError("pristine original vendor blob identity differs")
+    result=patch(*(x.decode("utf-8") for x in raw))
+    for p,data in zip(paths,result):
+        p.write_bytes(data.encode("utf-8"))
+    print("original raw-DAC probe: post-mute echo_27 BEFORE SPC_DSP_OUT_HOOK push_sample and completed retro_run boundary")
+if __name__=="__main__": main()

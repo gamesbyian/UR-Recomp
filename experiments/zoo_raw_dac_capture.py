@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""64 actual guest-frame intervals: original raw DSP DAC vs native raw DSP DAC."""
+import argparse
+import csv
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import struct
+import subprocess
+import sys
+import wave
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
+import probe_original_event_complete as p
+START, END = 1017,1081
+KEYS=("UR_QA_DAC_ORIGINAL_PCM","UR_QA_DAC_ORIGINAL_MAP","UR_QA_DAC_ORIGINAL_STATE",
+      "UR_QA01_RF095_NATIVE_PCM","UR_QA01_RF095_NATIVE_MAP","UR_QA_DAC_NATIVE_STATE",
+      "SNESREF_PCM_FRAME_MAP")
+def sha(data): return hashlib.sha256(data).hexdigest()
+def read_map(path,count,start=START,end=END):
+    with path.open() as f:
+        rows=[(int(x["frame"]),int(x["samples"])) for x in csv.DictReader(f)]
+    if ([x[0] for x in rows]!=list(range(start,end+1)) or rows[0][1]!=0
+        or rows[-1][1]!=count or any(a[1]>b[1] for a,b in zip(rows,rows[1:]))):
+        raise ValueError("invalid completed-frame/sample registration")
+    return dict(rows)
+def samples(path):
+    raw=path.read_bytes()
+    if not raw or len(raw)%4: raise ValueError("truncated PCM")
+    return list(struct.iter_unpack("<hh",raw))
+def states(path,count):
+    raw=path.read_bytes()
+    if len(raw)!=count*50: raise ValueError("state/sample length mismatch")
+    return list(struct.iter_unpack("<25h",raw))
+def onset(pcm,m,st):
+    idx=next((i for i,x in enumerate(pcm) if x!=(0,0)),None)
+    if idx is None:return None
+    f=next(f for f in range(START+1,END+1) if m[f]>idx)
+    return dict(sample=idx,frame_interval_end=f,offset=idx-m[f-1],pcm=pcm[idx],
+                state=st[idx],preceding_state=st[idx-1] if idx else None)
+def selftest():
+    assert onset([(0,0),(1,0)],{f:0 if f==START else 2 for f in range(START,END+1)},[(0,)*25,(1,)*25])["sample"]==1
+    assert onset([(0,0)],{f:1 for f in range(START,END+1)},[(0,)*25]) is None
+    print("raw DAC onset exact-sample controls passed")
+def main():
+    selftest()
+    if sys.argv[1:]==["selftest"]:return
+    ap=argparse.ArgumentParser()
+    for name in ("work","out","rom","native","core","snesref"):
+        ap.add_argument("--"+name,type=Path,required=True)
+    a=ap.parse_args()
+    work,out=a.work,a.out
+    work.mkdir(parents=True);out.mkdir(exist_ok=True)
+    a.native_backend="pinned-baldosa";a.case="zoom-zoo";a.zoo_next_bowl=False
+    a.sram=work/"anchored.srm"
+    require_rom="859ec99fdc25dd9b239d9085bf656e4f49c93a32faa5bb248da83efd68ebd478"
+    if sha(a.rom.read_bytes())!=require_rom: raise ValueError("wrong USA ROM")
+    source_input=work/"movie.input"
+    subprocess.run([sys.executable,str(p.ROOT/"tools/extract_smv_input.py"),str(p.movie.ARCHIVE),
+        "--input-out",str(source_input),"--sram-out",str(a.sram),"--sram-size","8192",
+        "--json-out",str(work/"movie-meta.json")],check=True)
+    movie,_=p.movie.read_movie(p.movie.ARCHIVE)
+    window=p.movie.window(movie,json.loads(p.movie.METADATA.read_text()),3190,5446)
+    expected="a3fd9d56830f7bf1e898ff663660182c95d7731b6e6812cfa179a8f5e3d05b80"
+    if window["raw_controller_window_sha256"]!=expected or sha(a.sram.read_bytes())!="a6af0ddf25ae5feafba301100938f5ef81137ee76dcdc483a04fb6e961347828" or sha(source_input.read_bytes())!="2e6a0c4adb69b50cd3bec8f6e2679387587adddf7c9677a40ada7dc159cdf0d9":
+        raise ValueError("prior independently authenticated source input identity changed")
+    events=[(START+x["start"],min(x["duration"],END-START-x["start"]),int(x["mask"],16))
+            for x in window["relative_input_segments"] if x["start"]<END-START]
+    os.environ.update(SNESREF_LAYERS="1f",SNESRECOMP_LAYER_MASK="0x1f")
+    for k in KEYS:os.environ.pop(k,None)
+    cal=work/"cal";cal.mkdir();script=cal/"entry.script"
+    script.write_text(p.stock_crawler_script(2)+"quit\n")
+    for side,runner in (("ref",lambda:p.engine.run_reference(cal,a,script,[])),("native",lambda:p.replay_native(cal,a,script,[],0))):
+        log=runner();(out/(side+"-cal.log")).write_text(log)
+        if p.engine.race_entry_frame(log)!=START:raise ValueError("source entry calibration changed "+side)
+    (out/"source.json").write_text(json.dumps(dict(rom_sha256=require_rom,source_window_sha256=expected,
+        prior_run=49248072046,movie_entry=3190,events=events,interval=[START,END]),indent=2))
+    for mode in ("control","trace"):
+        folder=work/mode;folder.mkdir()
+        script=folder/"route.script"
+        script.write_text(p.stock_crawler_script(2)+f"wait {END-START}\ndump dac-end\nquit\n")
+        for k in KEYS:os.environ.pop(k,None)
+        if mode=="trace":
+            os.environ.update(UR_QA_DAC_ORIGINAL_PCM="original.pcm",UR_QA_DAC_ORIGINAL_MAP="original-map.csv",
+                UR_QA_DAC_ORIGINAL_STATE="original-state.bin",SNESREF_PCM_FRAME_MAP="original-callback-map.csv")
+        rl=p.engine.run_reference(folder,a,script,events)
+        if mode=="trace":os.environ.update(UR_QA01_RF095_NATIVE_PCM="native.pcm",
+            UR_QA01_RF095_NATIVE_MAP="native-map.csv",UR_QA_DAC_NATIVE_STATE="native-state.bin")
+        nl=p.replay_native(folder,a,script,events,0)
+        for side,log in (("ref",rl),("native",nl)):
+            (out/(mode+"-"+side+".log")).write_text(log)
+            if p.engine.race_entry_frame(log)!=START or p.observed_dump_frame(log,"dac-end")!=END:
+                raise ValueError("actual guest observation phase changed")
+            target=out/mode/side;target.mkdir(parents=True)
+            for anchor in ("race-entered","dac-end"):
+                for suffix in ("wram.bin","sram.bin","fb.bgrx","info.json"):
+                    name=anchor+"."+suffix
+                    shutil.copyfile(folder/side/name,target/name)
+    for side in ("ref","native"):
+        for anchor in ("race-entered","dac-end"):
+            for suffix in ("wram.bin","sram.bin","fb.bgrx"):
+                name=anchor+"."+suffix
+                if (out/"control"/side/name).read_bytes()!=(out/"trace"/side/name).read_bytes():
+                    raise ValueError("observation changed actual guest state/raster "+side+"/"+name)
+    t=work/"trace"
+    for name in ("original.pcm","original-map.csv","original-state.bin","native.pcm","native-map.csv",
+                 "native-state.bin","original-callback-map.csv","snesref_audio.wav","ref.input","pinned-baldosa.input","route.script"):
+        shutil.copyfile(t/name,out/name)
+    orig=samples(out/"original.pcm");nat=samples(out/"native.pcm")
+    om=read_map(out/"original-map.csv",len(orig));nm=read_map(out/"native-map.csv",len(nat))
+    os_=states(out/"original-state.bin",len(orig));ns=states(out/"native-state.bin",len(nat))
+    if "UR_DAC_ORIGINAL_CAPTURE samples="+str(len(orig))+" failed=0" not in (out/"trace-ref.log").read_text():
+        raise ValueError("original source capture did not acknowledge")
+    if "QA01RF095NATIVE_" in (out/"trace-native.log").read_text():
+        raise ValueError("native source capture error")
+    rows=[]
+    for f in range(START+1,END+1):
+        l=orig[om[f-1]:om[f]];r=nat[nm[f-1]:nm[f]]
+        rows.append(dict(frame=f,original=len(l),native=len(r),equal=l==r))
+    # The two raw DACs are stage-equivalent, voice columns are NOT: original
+    # env and latched OUTX vs native current gain/sampleOut. Mute is consumed.
+    (out/"review.json").write_text(json.dumps(dict(rows=rows,original_samples=len(orig),
+        native_samples=len(nat),original_onset=onset(orig,om,os_),native_onset=onset(nat,nm,ns),
+        original_state_fields="mute,FLG,KON,KOFF,ENDX,MVOLL,MVOLR,EVOLL,EVOLR,env[8],latched OUTX[8]",
+        native_state_fields="mute,FLG,KON,KOFF,ENDX,MVOLL,MVOLR,EVOLL,EVOLR,gain[8],sampleOut[8]",
+        traced_control_raw_anchors_identical=True,course_credit=0),indent=2))
+    print("64 actual raw DAC intervals captured; no timing modification or course admission")
+if __name__=="__main__":main()

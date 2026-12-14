@@ -401,6 +401,8 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                                           "UR_BALDOSA_NATIVE_GHOST saved=1",
                                           "UR_BALDOSA_SOURCE_GHOST drawn=1")):
                     raise ValueError("Ghost Options minted gameplay or ghost authority")
+                if not re.search(r"UR_BALDOSA_GHOST_OPTIONS career_baseline_preserved=1 discarded_background_delta=[01]", log):
+                    raise ValueError("Missing native Ghost Options career preservation receipt")
                 stage["ghost_option_delta"] = ghost_option_delta(
                     before, snapshot(user), active, prior_typed, typed.read_bytes(), label, steps)
             elif action == "earn-pair":

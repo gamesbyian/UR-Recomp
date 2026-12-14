@@ -50,6 +50,7 @@ void ur_sram_original_note(char op, uint32 address, unsigned width, unsigned val
 }
 '''
 def original_exec(s):
+    if "ur_sram_in_op" in s: raise ValueError("already staged")
     anchor="static inline void S9xReschedule (void);\n"
     fetch="\t\t\tRegisters.PCw++;\n\t\t\t(*Opcodes[Op].S9xOpcode)();"
     s=once(s,anchor,anchor+ORIGINAL)
@@ -81,6 +82,7 @@ static void ur_sram_native_note(CpuState *cpu, char op, unsigned bank,
 }
 '''
 def native_bus(s):
+    if "ur_sram_native_note" in s: raise ValueError("already staged")
     s=once(s,"static int cpu_sram_offset(uint8 bank, uint16 addr) {",NATIVE+"\nstatic int cpu_sram_offset(uint8 bank, uint16 addr) {")
     s=once(s,"if (sram >= 0) return cpu_latch_read8(cpu, g_sram[sram]);","if (sram >= 0) { uint8 v=g_sram[sram]; ur_sram_native_note(cpu,'R',bank,addr,sram,1,v); return cpu_latch_read8(cpu,v); }")
     s=once(s,"uint8 lo = g_sram[sram_lo];","uint8 lo = g_sram[sram_lo];\n        ur_sram_native_note(cpu,'R',bank,addr,sram_lo,2,lo);")
@@ -91,12 +93,14 @@ def native_bus(s):
     return s
 
 def emitter(s):
+    if "ur_zoo_sram_mark" in s: raise ValueError("already staged")
     decl="    src.append(f'  extern const char *g_last_recomp_func;')\n"
     s=once(s,decl,decl+'    src.append("  extern void ur_zoo_sram_mark(uint32_t, unsigned);")\n')
     a='            # Axis-2 step C dynamics: charge runtime-only modifiers (D.l != 0,\n'
     return once(s,a,'            lines.append(f"  ur_zoo_sram_mark(0x{di_insn.addr & 0xFFFFFF:06X}u, 1u);")\n'+a)
 
 def bridge(s):
+    if "ur_zoo_sram_mark" in s: raise ValueError("already staged")
     a="extern Snes *g_snes;\n"
     s=once(s,a,a+"extern void ur_zoo_sram_mark(uint32_t, unsigned);\n")
     a="        const uint8_t  op = bridge_bus_read(cpu, pc_before);\n"

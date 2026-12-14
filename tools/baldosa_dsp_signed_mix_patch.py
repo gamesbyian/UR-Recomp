@@ -1,8 +1,10 @@
-"""Correct canonical signed DSP mixer terms in the pinned Baldosa runner.
+"""Correct canonical signed mixer terms and accepted key-on ENDX in the pinned Baldosa runner.
 
 Source qualification: Actions 49020214883, exact d13139823f625a1f19706bdb4c193c6ffa246e58.
 The optional enhanced float shadow remains opt-in and unchanged; this is
 canonical integer mixing only, not an audio parity or course acceptance claim.
+ENDX source and raw DAC A/B: Actions 49342736638, exact
+58d5ae15a05fb25a1581701eb789555a90fe7365. PCM residual remains open.
 """
 import argparse
 import hashlib
@@ -108,10 +110,66 @@ def qualify(source,header_dir,candidate):
                         str(p/"control.c"),"-o",str(p/"control")],check=True)
         subprocess.run([str(p/"control")],check=True)
 
+
+OLD_KON = "      dsp->channel[ch].keyOn = false;\n      // restart current sample"
+NEW_KON = "      dsp->channel[ch].keyOn = false;\n      dsp->ram[0x7c] &= (uint8_t)~(1u << ch); // accepted KON clears only this ENDX bit\n      // restart current sample"
+
+def patch_endx(s):
+    return once(s, OLD_KON, NEW_KON)
+
+ENDX_HARNESS = r'''
+#include <assert.h>
+#include "dsp.c"
+void audio_trace_on_reg_write(uint8_t a, uint8_t v) {(void)a;(void)v;}
+int main(void) {
+    static uint8_t ram[65536];
+    Dsp d={0}; d.apu_ram=ram; dsp_reset(&d); d.reset=false;
+    assert(dsp_read(&d,0x7c)==255);
+    dsp_write(&d,0x4c,0x18);
+    dsp_cycleChannel(&d,3); dsp_cycleChannel(&d,4);
+    assert(dsp_read(&d,0x7c)==255); /* no poll */
+    d.evenCycle=true;
+    dsp_write(&d,0x5c,0x10);
+    dsp_cycleChannel(&d,3); dsp_cycleChannel(&d,4);
+    assert(dsp_read(&d,0x7c)==(CANDIDATE?0xf7:0xff));
+    assert(!d.channel[3].keyOn && d.channel[4].keyOn);
+    dsp_write(&d,0x5c,0);
+    dsp_cycleChannel(&d,4);
+    assert(dsp_read(&d,0x7c)==(CANDIDATE?0xe7:0xff));
+    assert(!d.channel[4].keyOn);
+    d.channel[3].previousFlags=3;
+    dsp_decodeBrr(&d,3);
+    assert(dsp_read(&d,0x7c)==(CANDIDATE?0xef:0xff));
+    dsp_cycleChannel(&d,3);
+    assert(dsp_read(&d,0x7c)==(CANDIDATE?0xef:0xff));
+    dsp_write(&d,0x7c,0xff); assert(dsp_read(&d,0x7c)==0);
+    dsp_reset(&d); assert(dsp_read(&d,0x7c)==255);
+    printf("candidate=%d actual DSP ENDX accepted KON, KOF priority, deferred poll, BRR completion, explicit write and reset passed\n",CANDIDATE);
+}
+'''
+
+def qualify_endx(source, header_dir, candidate):
+    # Compile the actual complete pinned DSP translation unit, including the
+    # real register access, channel, BRR and reset functions used by the game.
+    with tempfile.TemporaryDirectory() as tmp:
+        p = Path(tmp)
+        (p / "dsp.c").write_text(source, encoding="utf-8")
+        (p / "endx.c").write_text(ENDX_HARNESS, encoding="utf-8")
+        exe = p / "endx"
+        subprocess.run(["cc", "-std=c11", "-O2", "-ffunction-sections",
+                        "-fdata-sections", "-I", str(header_dir.resolve()),
+                        f"-DCANDIDATE={int(candidate)}", str(p / "endx.c"),
+                        "-Wl,--gc-sections", "-o", str(exe)], check=True)
+        subprocess.run([str(exe)], check=True)
+
 def main(args):
     path=args.game/"snesrecomp/runner/src/snes/dsp.c"
     old=path.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
-    new=patch(old)
+    mixed=patch(old)
+    new=patch_endx(mixed)
+    try: patch_endx(new)
+    except ValueError: pass
+    else: raise AssertionError("reapplied ENDX patch accepted")
     for bad in (new,old+"\n",old.replace(OLD_MASTER,"")):
         try: patch(bad)
         except ValueError: pass
@@ -125,12 +183,16 @@ def main(args):
                    "(int16_t) ((m.t_echo_in [0] * (int8_t) REG(efb)) >> 7)",
                    "(int16_t) ((m.t_echo_in [1] * (int8_t) REG(efb)) >> 7)"):
         if text.count(anchor)!=1: raise ValueError("reference anchor drift")
+    endx_anchor = "int endx_buf = REG(endx) | m.t_looped;\n\n\t// Clear bit in ENDX if KON just began\n\tif ( v->kon_delay == 5 )\n\t\tendx_buf &= ~v->vbit;"
+    if text.count(endx_anchor)!=1: raise ValueError("reference ENDX key-on anchor drift")
     if args.qualify:
         qualify(old,path.parent,False)
         qualify(new,path.parent,True)
+        qualify_endx(mixed,path.parent,False)
+        qualify_endx(new,path.parent,True)
     if args.apply:
         path.write_bytes(new.encode("utf-8"))
-    print("Canonical signed DSP term correction verified; optional shadow unchanged.")
+    print("Canonical signed DSP term and accepted KON ENDX corrections verified; optional shadow unchanged.")
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()

@@ -1,8 +1,1 @@
-{
-  "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
-}
+{"schema":"ur-agent-experiment-request/1","kind":"script_linux","owner":"fidelity","attempt":1,"question":"Does the exact production ENDX repair preserve actual Zoo, Dragster and Bowl terminal behavior and raw memory against its otherwise identical baseline?","expected":"Actual original and both native arms reach terminal menus; strict source, input, raw sampled native A/B WRAM/SRAM, cold Zoo save nonregression and compiled ENDX controls. Retain all residuals; zero acceptance."}

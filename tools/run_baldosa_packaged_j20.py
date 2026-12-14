@@ -246,6 +246,29 @@ def records_freeze(log: str, count: int, min_pages: int = 1, *, min_ticks: int =
             raise ValueError("Records freeze did not retain guest frame and navigable paint")
 
 
+def options_freeze(log: str) -> dict[str, int]:
+    """Require a live acknowledged freeze across actual Ghost row navigation."""
+    events = re.findall(r"(?m)^UR_BALDOSA_OPTIONS_FREEZE ([^\r\n]*)\r?$", log)
+    if len(events) != 2:
+        raise ValueError("Missing unique Options freeze/close")
+    opened = re.fullmatch(r"opened=1 frame=(\d+)", events[0])
+    closed = re.fullmatch(r"closed=1 frame=(\d+) ticks=(\d+) paints=(\d+) pages=0 wram_equal=1", events[1])
+    if not opened or not closed or opened[1] != closed[1] or int(closed[2]) < 12 or int(closed[3]) < 2:
+        raise ValueError("Options did not freeze guest frame and WRAM with live paints")
+    markers = ("UR_BALDOSA_MODERN_ROOT options_opened ",
+               "UR_BALDOSA_OPTIONS_FREEZE opened=1 ",
+               "UR_BALDOSA_MODERN_ROOT options_row row=GHOST ",
+               "UR_BALDOSA_MODERN_ROOT options_closed ",
+               "UR_BALDOSA_OPTIONS_FREEZE closed=1 ")
+    if any(log.count(m) != 1 for m in markers):
+        raise ValueError("Missing unique Options navigation")
+    positions = [log.index(m) for m in markers]
+    if positions != sorted(positions) or any(not positions[1] < m.start() < positions[3]
+            for m in re.finditer(r"UR_BALDOSA_MODERN_ROOT options_adjusted ", log)):
+        raise ValueError("Options interaction outside guest freeze")
+    return {"frame": int(opened[1]), "ticks": int(closed[2]), "paints": int(closed[3])}
+
+
 def paired_records_freeze(log: str) -> None:
     """Short native 1P -> 2P -> 1P navigation, with the guest frozen."""
     records_freeze(log, 1, min_pages=2, min_ticks=3, min_paints=3)
@@ -444,6 +467,7 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                     raise ValueError("Ghost Options minted gameplay or ghost authority")
                 if not re.search(r"UR_BALDOSA_GHOST_OPTIONS career_baseline_preserved=1 discarded_background_delta=[01]", log):
                     raise ValueError("Missing native Ghost Options career preservation receipt")
+                stage["options_freeze"] = options_freeze(log)
                 stage["ghost_option_delta"] = ghost_option_delta(
                     before, snapshot(user), active, prior_typed, typed.read_bytes(), label, steps)
             elif action == "earn-pair":
@@ -595,8 +619,10 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
     report["guest_frame_freeze_verified"] = all(
         a.get("records_freeze_verified", False) for a in report["actions"]
         if a["action"] == "earn-and-return" or a["action"].startswith("read-"))
-    if not report["guest_frame_freeze_verified"]:
-        raise ValueError("Missing verified Records freeze witness")
+    report["options_guest_freeze_verified"] = (
+        [a["action"] for a in report["actions"] if a.get("options_freeze")] == list(GHOST_ACTIONS))
+    if not report["guest_frame_freeze_verified"] or not report["options_guest_freeze_verified"]:
+        raise ValueError("Missing verified Records or Options freeze witness")
     save()
     print("J20 bounded stateful packaged PE diagnostic passed; no release credit")
 

@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from run_baldosa_packaged_j20 import (
     plan_actions, private_replay, paired_archive_delta, paired_records_freeze,
     inject_invalid_pair, paired_records_detail, snapshot, ghost_option_delta, GHOST_ACTIONS, digest,
-    corrupt_optional_ghost,
+    corrupt_optional_ghost, options_freeze,
 )
 
 
@@ -62,6 +62,26 @@ class J20PlanTests(unittest.TestCase):
             self.assertTrue(all(mode in ("6", "7") for mode in modes))
             distinct.add(tuple(plan))
         self.assertGreaterEqual(len(distinct), 6)
+
+    def test_options_freeze_requires_ordered_live_navigation(self):
+        opened = "UR_BALDOSA_MODERN_ROOT options_opened row=DISPLAY\n"
+        freeze = "UR_BALDOSA_OPTIONS_FREEZE opened=1 frame=64\n"
+        row = "UR_BALDOSA_MODERN_ROOT options_row row=GHOST ghost=0\n"
+        adjust = "UR_BALDOSA_MODERN_ROOT options_adjusted row=GHOST ghost=1\n"
+        back = "UR_BALDOSA_MODERN_ROOT options_closed row=GHOST\n"
+        closed = ("UR_BALDOSA_OPTIONS_FREEZE closed=1 frame=64 ticks=16 "
+                  "paints=16 pages=0 wram_equal=1\n")
+        log = opened + freeze + row + adjust + back + closed
+        self.assertEqual(options_freeze(log), {"frame": 64, "ticks": 16, "paints": 16})
+        options_freeze(log.replace(adjust, ""))
+        for bad in (log.replace(freeze, ""), log.replace("closed=1 frame=64", "closed=1 frame=65"),
+                    log.replace("wram_equal=1", "wram_equal=0"), log.replace("ticks=16", "ticks=1"),
+                    log.replace("paints=16", "paints=0"), log + freeze,
+                    opened + row + freeze + back + closed,
+                    opened + freeze + row + back + adjust + closed,
+                    log + "UR_BALDOSA_OPTIONS_FREEZE fault=guest_callback\n"):
+            with self.assertRaises(ValueError):
+                options_freeze(bad)
 
     def test_ghost_options_change_only_selected_typed_target(self):
         path = "saves/profile-mike/host-profile.txt"

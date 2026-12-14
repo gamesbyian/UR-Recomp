@@ -268,9 +268,13 @@ std::string g_racer_name = "STOCK RACER - NO PROFILE";
 bool g_visible = false;
 bool g_confirm_quit = false;
 bool g_records_open = false;
-// Root Records owns its own acknowledged guest freeze, not race-session
-// pause: releasing it must retain Modern's host input focus.
+// Root Records and Options share an acknowledged guest freeze, separate
+// from the in-race pause owner. Releasing it retains Modern host focus.
 bool g_records_modal_paused = false;
+bool g_options_modal_frozen = false;
+const char* root_freeze_log() {
+    return g_options_modal_frozen ? "UR_BALDOSA_OPTIONS_FREEZE" : "UR_BALDOSA_RECORDS_FREEZE";
+}
 bool g_records_replay_pending = false;
 unsigned g_records_replay_requested_frame = 0;
 unsigned g_records_script_ticks = 0;
@@ -1350,6 +1354,7 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
     g_original_attract_main_stable = 0;
     g_replay_source_main_stable = 0;
     g_records_modal_paused = false;
+    g_options_modal_frozen = false;
     g_records_replay_pending = false;
     g_records_script_ticks = 0;
     g_records_backdrop_width = 0;
@@ -2306,7 +2311,7 @@ static void drive_root_smoke(unsigned frame);
 extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
     g_title_guest_frame = frame;
     if (g_records_modal_paused) {
-        std::fprintf(stderr, "UR_BALDOSA_RECORDS_FREEZE fault=guest_callback\n");
+        std::fprintf(stderr, "%s fault=guest_callback\n", root_freeze_log());
     }
 
     // CI-only read-only preflight of the *real* original idle attract.
@@ -3564,11 +3569,16 @@ static void drive_root_smoke(unsigned frame) {
                 static unsigned last_menu = 0x100u;
                 const unsigned menu = g_ram[0x009fu];
                 const unsigned racing = g_ram[0x0313u];
+                // A transition and a periodic sample are different evidence.
+                // Keep every actual menu transition (including a re-entry),
+                // but never count a heartbeat as a second RESULT arrival.
                 if (menu != last_menu || frame % 180u == 0u) {
+                    const bool transition = menu != last_menu;
                     std::fprintf(stderr,
-                        "UR_BALDOSA_MODERN_PAD_POST source_observed frame=%u "
+                        "UR_BALDOSA_MODERN_PAD_POST %s frame=%u "
                         "menu=%02x race=%02x stage=%u\n",
-                        frame, menu, racing, post_stage);
+                        transition ? "source_observed" : "source_sample",
+                        g_title_guest_frame, menu, racing, post_stage);
                     last_menu = menu;
                 }
                 // No action on a transient source menu byte: each state
@@ -4027,29 +4037,39 @@ static void drive_root_smoke(unsigned frame) {
 // This uses the same offline acknowledgement as race pause without changing
 // host focus or acquiring the race menu's separate session authority.
 extern "C" void ur_baldosa_modern_root_host_tick(void) {
-    const bool wanted = configured() && g_visible && g_records_open;
+    const bool options_wanted = configured() && g_visible && g_options.open && !g_pause_options_open;
+    const bool records_wanted = configured() && g_visible && g_records_open;
+    const bool wanted = options_wanted || records_wanted;
     if (g_records_modal_paused) {
         if (!snesrecomp_desktop_product_is_paused() ||
             g_title_guest_frame != g_records_frozen_frame ||
             std::memcmp(g_ram, g_records_frozen_ram.data(), g_records_frozen_ram.size()) != 0) {
-            std::fprintf(stderr, "UR_BALDOSA_RECORDS_FREEZE fault=guest_changed\n");
+            std::fprintf(stderr, "%s fault=guest_changed\n", root_freeze_log());
             if (snesrecomp_desktop_product_is_paused())
                 snesrecomp_desktop_product_set_paused(0);
             g_records_modal_paused = false;
-            g_records_open = false;
-            g_root_notice = "RECORDS PAUSE LOST - RETRY";
+            if (g_options_modal_frozen) {
+                g_options.open = false;
+                g_options.controls_help = false;
+                g_root_notice = "OPTIONS PAUSE LOST - RETRY";
+            } else {
+                g_records_open = false;
+                g_root_notice = "RECORDS PAUSE LOST - RETRY";
+            }
+            g_options_modal_frozen = false;
             return;
         }
-        if (!wanted) {
+        if (g_options_modal_frozen ? !options_wanted : !records_wanted) {
             if (!snesrecomp_desktop_product_set_paused(0)) {
-                std::fprintf(stderr, "UR_BALDOSA_RECORDS_FREEZE fault=resume_refused\n");
+                std::fprintf(stderr, "%s fault=resume_refused\n", root_freeze_log());
                 return;
             }
             g_records_modal_paused = false;
             std::fprintf(stderr,
-                "UR_BALDOSA_RECORDS_FREEZE closed=1 frame=%u ticks=%u paints=%u pages=%u wram_equal=1\n",
-                g_records_frozen_frame, g_records_frozen_ticks,
+                "%s closed=1 frame=%u ticks=%u paints=%u pages=%u wram_equal=1\n",
+                root_freeze_log(), g_records_frozen_frame, g_records_frozen_ticks,
                 g_records_frozen_paints, g_records_frozen_pages);
+            g_options_modal_frozen = false;
             return;
         }
     } else {
@@ -4057,14 +4077,15 @@ extern "C" void ur_baldosa_modern_root_host_tick(void) {
             snesrecomp_desktop_product_is_paused()) return;
         if (!snesrecomp_desktop_product_set_paused(1)) return;
         g_records_modal_paused = true;
+        g_options_modal_frozen = options_wanted;
         g_records_frozen_frame = g_title_guest_frame;
         g_records_frozen_ticks = g_records_frozen_paints = g_records_frozen_pages = 0;
         g_records_frozen_page = g_records_two_player;
         std::memcpy(g_records_frozen_ram.data(), g_ram, g_records_frozen_ram.size());
-        std::fprintf(stderr, "UR_BALDOSA_RECORDS_FREEZE opened=1 frame=%u\n",
-                     g_records_frozen_frame);
+        std::fprintf(stderr, "%s opened=1 frame=%u\n",
+                     root_freeze_log(), g_records_frozen_frame);
     }
-    if (g_records_frozen_page != g_records_two_player) {
+    if (!g_options_modal_frozen && g_records_frozen_page != g_records_two_player) {
         g_records_frozen_page = g_records_two_player;
         ++g_records_frozen_pages;
     }
@@ -4078,7 +4099,8 @@ extern "C" void ur_baldosa_modern_root_host_tick(void) {
 // or use a different presentation density; never stack overlays.
 extern "C" int ur_baldosa_modern_root_frozen_draw(
     std::uint8_t* pixels, std::size_t pitch, int width, int height) {
-    if (!g_records_modal_paused || !g_records_open || !pixels ||
+    if (!g_records_modal_paused ||
+        !(g_options_modal_frozen ? g_options.open : g_records_open) || !pixels ||
         width <= 0 || height <= 0 || pitch < static_cast<std::size_t>(width) * 4 ||
         pitch % 4 != 0 || !g_records_backdrop_width) return 0;
     const int w = g_records_backdrop_width;

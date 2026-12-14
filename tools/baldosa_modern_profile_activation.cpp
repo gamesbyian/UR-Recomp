@@ -35,6 +35,7 @@ extern "C" int ur_baldosa_modern_root_replay_only_session(void);
 extern "C" int ur_baldosa_modern_root_ghost_options_only_session(void);
 extern "C" int ur_baldosa_modern_root_switch_only_session(void);
 extern "C" int ur_baldosa_modern_root_revoked_join_only_session(void);
+extern "C" int ur_baldosa_modern_root_records_only_session(void);
 
 #include <cstdio>
 #include <cstdint>
@@ -894,6 +895,23 @@ extern "C" int ur_baldosa_modern_profile_before_native_save(void) {
             sram_path, g_launch_profile->stock_sram->data(),
             ur::product::kStockSramBytes))
         return reject("save_baseline_mismatch");
+    // A pure archive visit owns no career write. Even a byte-identical raw
+    // save can rotate save.srm.bak; skip the framework write entirely after
+    // the canonical lease and raw/typed preflight. Local RAII leases release
+    // on return; no intent, checkpoint or deferred selector is published.
+    if (ur_baldosa_modern_root_records_only_session()) {
+        const bool changed = std::memcmp(g_sram, g_launch_profile->stock_sram->data(),
+            ur::product::kStockSramBytes) != 0;
+        std::memcpy(g_sram, g_launch_profile->stock_sram->data(),
+            ur::product::kStockSramBytes);
+        std::fprintf(stderr,
+            "UR_BALDOSA_RECORDS_ONLY career_baseline_preserved=1 discarded_background_delta=%d raw_write_skipped=1\n",
+            changed ? 1 : 0);
+        std::fprintf(stderr,
+            "UR_BALDOSA_NATIVE_PROFILE CHECKPOINT profile=%s status=unchanged\n",
+            g_verified_native_profile_id.c_str());
+        return 2;  // validated read-only shutdown; no RtlWriteSram or finish
+    }
     // The stock guest can mutate live SRAM while the host owns the title/menu
     // before a replay begins. The sandbox restores that live snapshot, not the
     // persisted career baseline. In a replay-only session, no career handoff

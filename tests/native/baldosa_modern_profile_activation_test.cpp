@@ -75,6 +75,10 @@ static bool revoked_join_only_session = false;
 extern "C" int ur_baldosa_modern_root_revoked_join_only_session(void) {
     return revoked_join_only_session ? 1 : 0;
 }
+static bool records_only_session = false;
+extern "C" int ur_baldosa_modern_root_records_only_session(void) {
+    return records_only_session ? 1 : 0;
+}
 extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void) {
     return 1;
 }
@@ -777,6 +781,30 @@ int main(int argc, char** argv) {
     assert(join_checkpoint.state->stock_sram &&
            *join_checkpoint.state->stock_sram == initialized);
     revoked_join_only_session = false;
+
+    // Read-only archive exit must not invoke the raw writer or rotate a backup.
+    auto records_background = initialized;
+    records_background[0x0748] ^= 0xA7u;
+    g_sram = records_background.data();
+    records_only_session = true;
+    const auto backup_path = selected_raw.parent_path() / "save.srm.bak";
+    const std::string backup_marker = "preserved previous save generation";
+    {
+        std::ofstream backup(backup_path, std::ios::binary | std::ios::trunc);
+        backup << backup_marker;
+        assert(backup.good());
+    }
+    assert(ur_baldosa_modern_profile_before_native_save() == 2);
+    assert(records_background == initialized);
+    assert_raw_unchanged();
+    {
+        std::ifstream backup(backup_path, std::ios::binary);
+        std::string actual((std::istreambuf_iterator<char>(backup)), {});
+        assert(actual == backup_marker);
+    }
+    assert(ur_baldosa_modern_profile_before_native_save() == 2); // no leaked lease
+    records_only_session = false;
+    fs::remove(backup_path);
 
     // The successful path still delegates the actual guest bytes to the
     // framework save, then publishes only the validated typed Modern CAS.

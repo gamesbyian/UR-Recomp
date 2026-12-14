@@ -4,5 +4,5 @@
   "owner": "fidelity",
   "attempt": 2,
   "question": "Does an isolated actual host dump receipt repair the raw stderr interleaving failure of run 49203113502, preserving all trace/control state and proving nine real post-return BIT/BPL exit pairs?",
-  "expected": "Strict pinned source, real ROM and identical source input, same-binary trace-off/on raw WRAM/SRAM/raster control; nine genuine NMI brackets, isolated contiguous native source sidecar, original actual RTI pulls and opcode fetch, real BIT/BPL/exit pairing by NMI-relative semantic operations. Fail closed for mixed, truncated or missing evidence. No acceptance credit. Separate complete source dump receipt for each arm; negative malformed, missing, duplicate, partial and wrong-anchor controls; original RF076 verifier invoked."
+  "expected": "Pinned ROM, binary and input identity; 19 paired same-binary raw state/raster samples; complete independent host dump receipts with malformed, missing, duplicate, partial and off-anchor negatives; strict original RF076 fetch, RF077 actual RTI, RF080 native sidecar and nine actual post-return BIT/BPL exit pairs. No course credit."
 }

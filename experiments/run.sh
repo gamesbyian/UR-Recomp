@@ -107,6 +107,8 @@ s=s.replace('    g_audio_producer_active = paced_realtime && g_audio_device != 0
     g_audio_producer_active = paced_realtime && g_audio_device != 0;''')
 p.write_text(s.replace(a,b))
 PY
+# Match the current production signed mixer and ENDX repair before instrumentation.
+python3 tools/baldosa_dsp_signed_mix_patch.py --game "$TMP/baldosa" --reference third_party/src/snes9x-libretro --apply
 # Test-only tap at the actual DSP producer, before the output ring can drop
 # samples. Audio stays disabled so no asynchronous host consumer runs.
 python3 - "$TMP/baldosa/snesrecomp/runner/src/snes/dsp.c" <<'PY'

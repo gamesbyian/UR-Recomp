@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Can the existing source-pinned RF-016 clock correct fixed and extended SPC accounting while preserving nominal host periods, reset, multi-field loader accounting and copied fractional phase?",
+  "expected": "Compile actual pinned and staged clock header plus extracted production clock consumers; retain all rows, baseline negative and RF-023/024 comparator. Report snapshot size change and byte-copy replay only, not actual guest save/load or QA credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

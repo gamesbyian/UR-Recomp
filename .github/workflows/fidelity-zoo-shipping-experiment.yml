@@ -1,0 +1,73 @@
+name: Frozen Zoo shipping persistence experiment
+on:
+  push:
+    branches: [experiments/fidelity-zoo-shipping-20261214]
+    paths: ['.github/workflows/fidelity-zoo-shipping-experiment.yml', 'experiments/zoo_shipping_persistence.py']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: fidelity-zoo-frozen-shipping
+  cancel-in-progress: false
+jobs:
+  frozen-zoo:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 08aeb05f985773e6a3b3d8239ca228c3218d0b0e
+          path: candidate-source
+          persist-credentials: false
+      - name: Verify exact producer run and retained artifact IDs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/$GITHUB_REPOSITORY/actions/runs/49245475383 > "$RUNNER_TEMP/producer.json"
+          gh api repos/$GITHUB_REPOSITORY/actions/runs/49248072046 > "$RUNNER_TEMP/av-producer.json"
+          gh api repos/$GITHUB_REPOSITORY/actions/runs/49245475383/artifacts?per_page=100 > "$RUNNER_TEMP/artifacts.json"
+          gh api repos/$GITHUB_REPOSITORY/actions/runs/49248072046/artifacts?per_page=100 > "$RUNNER_TEMP/av-artifacts.json"
+          python -c 'import json,os,pathlib; p=pathlib.Path(os.environ["RUNNER_TEMP"]); a=json.loads((p/"producer.json").read_text()); v=json.loads((p/"av-producer.json").read_text()); assert a["head_sha"]=="08aeb05f985773e6a3b3d8239ca228c3218d0b0e" and a["conclusion"]=="success"; assert v["head_sha"]=="f346b23cc03cf2f66d5d9ccb540e27225463384a" and v["conclusion"]=="success"; d={x["id"]:x["name"] for x in json.loads((p/"artifacts.json").read_text())["artifacts"] if not x["expired"]}; assert d[16732541164]=="baldosa-modern-windows-x64-romless-candidate" and d[16731393709]=="baldosa-win32-candidate-binding"; e={x["id"]:x["name"] for x in json.loads((p/"av-artifacts.json").read_text())["artifacts"] if not x["expired"]}; assert e[16732669414]=="agent-hosted-script-evidence"'
+          test "$(git -C candidate-source rev-parse HEAD)" = "08aeb05f985773e6a3b3d8239ca228c3218d0b0e"
+          python candidate-source/tools/verify_rom.py candidate-source/reference/roms/retail/Uniracers_USA.sfc
+          python -m py_compile experiments/zoo_shipping_persistence.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: baldosa-modern-windows-x64-romless-candidate
+          run-id: 49245475383
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/zoo-package
+      - uses: actions/download-artifact@v4
+        with:
+          name: baldosa-win32-candidate-binding
+          run-id: 49245475383
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/zoo-binding
+      - uses: actions/download-artifact@v4
+        with:
+          name: agent-hosted-script-evidence
+          run-id: 49248072046
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/zoo-source
+      - name: Execute isolated genuine native Zoo and external process cuts without rebuild
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/zoo-evidence"
+          sha256sum experiments/zoo_shipping_persistence.py > "$RUNNER_TEMP/zoo-evidence/harness.sha256"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/zoo-evidence/harness-source.txt"
+          python experiments/zoo_shipping_persistence.py candidate-source "$RUNNER_TEMP/zoo-package" "$RUNNER_TEMP/zoo-binding" "$RUNNER_TEMP/zoo-source" "$RUNNER_TEMP/zoo-evidence"
+      - name: Upload only disposable test-owned raw saves, records, logs and source receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fidelity-zoo-frozen-shipping-evidence
+          path: ${{ runner.temp }}/zoo-evidence/
+          retention-days: 14
+          if-no-files-found: warn

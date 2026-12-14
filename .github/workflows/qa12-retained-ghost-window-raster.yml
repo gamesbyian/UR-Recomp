@@ -1,0 +1,262 @@
+name: QA12 retained candidate external ghost raster
+on:
+  push:
+    branches: [qa12/retained-ghost-window-raster-20261214]
+    paths: [.github/workflows/qa12-retained-ghost-window-raster.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  live-ghost:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 2d97873e7cc5a4521e32a3ae577c563726591f66
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '16792127547'
+          run-id: '49348506161'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/qa12-package
+      - name: Capture actual game client raster in healthy and corrupt live races
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import ctypes as C, hashlib, json, os, re, shutil, struct, subprocess, sys, time, zipfile, zlib
+          from ctypes import wintypes as W
+          from pathlib import Path
+          from subprocess import check_output
+          sys.path.insert(0, str(Path("tools").resolve()))
+          from assemble_baldosa_windows_candidate import EXE, PREFIX
+          from baldosa_windows_native_pause_route import USA_SHA256
+          from baldosa_native_first_racer_probe import run_game, verify_creation
+          from baldosa_native_second_racer_probe import require_p2_creation
+          from run_baldosa_keyboard_pad_join_acceptance import QUIET, PAD_RACE_RETURN, verify_five_destination_pad_post_result
+          from run_baldosa_packaged_j20 import snapshot, options_freeze, ghost_option_delta
+          root = Path(os.environ["RUNNER_TEMP"]).resolve()
+          evidence = root / "qa12-window-raster-evidence"
+          evidence.mkdir()
+          report = {"source_sha":"2d97873e7cc5a4521e32a3ae577c563726591f66","package_run":49348506161,"package_artifact":16792127547,"physical":False,"release_gate_credit":0,"arms":{}}
+          def digest(b): return hashlib.sha256(b).hexdigest()
+          def save(): (evidence / "report.json").write_text(json.dumps(report,indent=2,sort_keys=True))
+          save()
+          assert check_output(["git","rev-parse","HEAD"],text=True).strip()==report["source_sha"]
+          archive, = (root / "qa12-package").rglob("UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip")
+          report["zip_sha256"]=digest(archive.read_bytes())
+          assert report["zip_sha256"]=="47e9dac87152ec643010ae65d9e1910eff296ddb2f142e0a17839a9a1517a8af"
+          work=root/"qa12-window-raster-private"
+          work.mkdir()
+          exe=work/EXE
+          with zipfile.ZipFile(archive) as z:
+              exe.write_bytes(z.read(PREFIX+EXE))
+          report["exe_sha256"]=digest(exe.read_bytes())
+          assert report["exe_sha256"]=="0063ba449a2cc676ec35c619745d7791d6d375b853b793736a2b514c227b549d"
+          rom=Path("reference/roms/retail/Uniracers_USA.sfc").resolve()
+          assert digest(rom.read_bytes())==USA_SHA256
+          user=work/"seed"
+          user.mkdir()
+          os.environ["SNESRECOMP_UR_BACKGROUND_PAD_INPUT"]="1"
+          def run(user, name, mode, route, timeout):
+              out=work/name
+              try:
+                  return run_game(exe,rom,user,out,mode,route,"windows",timeout)
+              finally:
+                  if (out/"log.txt").is_file():
+                      shutil.copyfile(out/"log.txt",evidence/(name+".log"))
+          # Capture ONLY a visible client window owned by the child game PID.
+          # Never capture the desktop or any unrelated window. No game binary hooks.
+          u=C.WinDLL("user32",use_last_error=True)
+          g=C.WinDLL("gdi32",use_last_error=True)
+          H=C.c_void_p
+          def sig(d,name,ret,*args):
+              f=getattr(d,name); f.restype=ret; f.argtypes=args; return f
+          CB=C.WINFUNCTYPE(W.BOOL,W.HWND,W.LPARAM)
+          enum=sig(u,"EnumWindows",W.BOOL,CB,W.LPARAM)
+          pid_of=sig(u,"GetWindowThreadProcessId",W.DWORD,W.HWND,C.POINTER(W.DWORD))
+          visible=sig(u,"IsWindowVisible",W.BOOL,W.HWND)
+          rect=sig(u,"GetClientRect",W.BOOL,W.HWND,C.POINTER(W.RECT))
+          getdc=sig(u,"GetDC",H,W.HWND)
+          releasedc=sig(u,"ReleaseDC",C.c_int,W.HWND,H)
+          printwindow=sig(u,"PrintWindow",W.BOOL,W.HWND,H,W.UINT)
+          newdc=sig(g,"CreateCompatibleDC",H,H)
+          bitmap=sig(g,"CreateCompatibleBitmap",H,H,C.c_int,C.c_int)
+          select=sig(g,"SelectObject",H,H,H)
+          blit=sig(g,"BitBlt",W.BOOL,H,C.c_int,C.c_int,C.c_int,C.c_int,H,C.c_int,C.c_int,W.DWORD)
+          getdib=sig(g,"GetDIBits",C.c_int,H,H,W.UINT,W.UINT,H,H,W.UINT)
+          delete=sig(g,"DeleteObject",W.BOOL,H)
+          deletedc=sig(g,"DeleteDC",W.BOOL,H)
+          def find_window(pid):
+              choices=[]
+              @CB
+              def each(hwnd,_):
+                  owner=W.DWORD()
+                  pid_of(hwnd,C.byref(owner))
+                  if owner.value==pid and visible(hwnd):
+                      r=W.RECT()
+                      if rect(hwnd,C.byref(r)):
+                          w,h=r.right-r.left,r.bottom-r.top
+                          if 256<=w<=1920 and 200<=h<=1080:
+                              choices.append((w*h,hwnd,w,h))
+                  return True
+              enum(each,0)
+              return max(choices,default=None)
+          def capture(pid):
+              found=find_window(pid)
+              if not found: return None,"no_visible_owned_client"
+              _,hwnd,w,h=found
+              src=getdc(hwnd)
+              if not src: return None,"GetDC_failed"
+              dst=newdc(src)
+              bm=bitmap(src,w,h)
+              if not dst or not bm:
+                  if bm: delete(bm)
+                  if dst: deletedc(dst)
+                  releasedc(hwnd,src)
+                  return None,"GDI_allocation_failed"
+              old=select(dst,bm)
+              try:
+                  for method in ("PrintWindow-client","BitBlt-client"):
+                      if method=="PrintWindow-client":
+                          ok=printwindow(hwnd,dst,3)  # PW_CLIENTONLY | PW_RENDERFULLCONTENT
+                      else:
+                          ok=blit(dst,0,0,w,h,src,0,0,0x00CC0020)
+                      if not ok: continue
+                      select(dst,old)
+                      header=C.create_string_buffer(struct.pack("<IiiHHIIiiII",40,w,-h,1,32,0,w*h*4,0,0,0,0))
+                      pixels=C.create_string_buffer(w*h*4)
+                      rows=getdib(dst,bm,0,h,pixels,header,0)
+                      select(dst,bm)
+                      if rows!=h: continue
+                      raw=pixels.raw
+                      rgb=bytearray(w*h*3)
+                      rgb[0::3]=raw[2::4]; rgb[1::3]=raw[1::4]; rgb[2::3]=raw[0::4]
+                      # Refuse blank or almost-flat output, even if Win32 reports success.
+                      sampled={bytes(rgb[i:i+3]) for i in range(0,len(rgb)-2,303)}
+                      if len(sampled)<16: continue
+                      scan=b"".join(b"\x00"+rgb[y*w*3:(y+1)*w*3] for y in range(h))
+                      def chunk(tag,data):
+                          return struct.pack(">I",len(data))+tag+data+struct.pack(">I",zlib.crc32(tag+data)&0xffffffff)
+                      png=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",w,h,8,2,0,0,0))+chunk(b"IDAT",zlib.compress(scan,6))+chunk(b"IEND",b"")
+                      return (png,w,h,len(sampled)),method
+                  return None,"no_nonflat_client_raster"
+              finally:
+                  select(dst,old); delete(bm); deletedc(dst); releasedc(hwnd,src)
+          def run_raster(user,arm):
+              out=work/arm
+              out.mkdir()
+              route=out/"stock-route.txt"
+              route.write_text("wait 3400\nquit\n",encoding="ascii")
+              ini=out/"config.ini"
+              ini.write_text("[Sound]\nEnableAudio = 0\n",encoding="ascii")
+              env={**os.environ,"SNESRECOMP_USER_DATA_DIR":str(user),"UR_EXECUTION_MODE":"modern",
+                   "UR_BALDOSA_MODERN_ROOT":"1","UR_BALDOSA_MODERN_ROOT_KEY_SMOKE":"32",
+                   "UR_BALDOSA_MODERN_PROFILE_SELECT":"1","UR_BALDOSA_PROFILE_BOOT_SRAM_WITNESS":"1",
+                   "UR_BALDOSA_MODERN_INPUT":"1","UR_BALDOSA_PAUSE_SMOKE":"0",
+                   "SDL_VIDEODRIVER":"windows","SDL_AUDIODRIVER":"dummy"}
+              logpath=out/"log.txt"
+              observations=[]
+              report.setdefault("external_capture",{})[arm]=observations
+              start=time.monotonic(); go=None; next_sample=0; last_draws=0; stored=0
+              try:
+                  with logpath.open("wb") as sink:
+                      proc=subprocess.Popen([str(exe),"--no-launcher","--config",str(ini),"--script",str(route),str(rom)],cwd=out,env=env,stdout=sink,stderr=subprocess.STDOUT)
+                      try:
+                          while proc.poll() is None:
+                              now=time.monotonic()
+                              if now-start>180: raise TimeoutError("retained game exceeded 180 seconds")
+                              log=logpath.read_bytes().decode("utf-8","replace")
+                              if go is None and "UR_BALDOSA_MODERN_PAD_RACE source_go=1" in log:
+                                  go=now
+                              if go is not None and len(observations)<48 and stored<24:
+                                  draws=len(re.findall(r"UR_BALDOSA_SOURCE_GHOST drawn=1",log))
+                                  if now>=next_sample or draws>last_draws:
+                                      next_sample=now+1.4
+                                      last_draws=draws
+                                      data,method=capture(proc.pid)
+                                      item={"elapsed_from_go_observed_ms":round((now-go)*1000),"draw_receipts_seen":draws,"method":method}
+                                      if data:
+                                          png,w,h,colors=data
+                                          if len(png)>4*1024*1024: raise ValueError("raster exceeds bounded evidence size")
+                                          name=f"{arm}-{stored:02d}.png"
+                                          (evidence/name).write_bytes(png)
+                                          item.update(file=name,sha256=digest(png),width=w,height=h,sampled_colors=colors)
+                                          stored+=1
+                                      observations.append(item); save()
+                              time.sleep(.12)
+                      finally:
+                          if proc.poll() is None:
+                              proc.kill(); proc.wait(timeout=10)
+                      assert proc.returncode==0, f"game failed: {proc.returncode}"
+              finally:
+                  if logpath.is_file(): shutil.copyfile(logpath,evidence/(arm+".log"))
+                  save()
+              return logpath.read_bytes().decode("utf-8","replace")
+          verify_creation(run(user,"create-mike","4",QUIET,180))
+          require_p2_creation(run(user,"create-andrew","5",QUIET,180))
+          os.environ["UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS"]="1"
+          earned=run(user,"earn","32",PAD_RACE_RETURN,360)
+          verify_five_destination_pad_post_result(earned)
+          ghost,= (user/"runs"/"mike").glob("*.urrun.urghost")
+          original=ghost.read_bytes()
+          assert len(original)>100
+          ghost_rel=ghost.relative_to(user).as_posix()
+          report["earned_ghost_sha256"]=digest(original)
+          report["earned_record_sha256"]=digest(Path(str(ghost).removesuffix(".urghost")).read_bytes())
+          typed=user/"saves/profile-mike/host-profile.txt"
+          old_typed=typed.read_bytes()
+          before=snapshot(user)
+          os.environ["UR_BALDOSA_QA_GHOST_OPTIONS_STEPS"]="1"
+          try: opt=run(user,"enable-previous","12",QUIET,180)
+          finally: os.environ.pop("UR_BALDOSA_QA_GHOST_OPTIONS_STEPS",None)
+          assert re.search(r"options_adjusted row=GHOST .*status=SAVED .*ghost=1\b",opt)
+          options_freeze(opt)
+          ghost_option_delta(before,snapshot(user),"mike",old_typed,typed.read_bytes(),"previous",1)
+          base=snapshot(user)
+          for arm in ("healthy","corrupt"):
+              branch_root=work/("root-"+arm)
+              shutil.copytree(user,branch_root)
+              if arm=="corrupt":
+                  (branch_root/ghost_rel).write_bytes(original[:len(original)//2])
+              initial=snapshot(branch_root)
+              assert {k for k in base if base[k]!=initial.get(k)}==({ghost_rel} if arm=="corrupt" else set())
+              # Real ordinary-paced live stock race, not private replay or practice.
+              # Stop before the original earned result at host frame 4413.
+              log=run_raster(branch_root,arm)
+              selected=re.findall(r"UR_BALDOSA_SOURCE_GHOST selected=(\d+) course=(\d+) samples=(\d+) kind=(\w+)",log)
+              draws=re.findall(r"UR_BALDOSA_SOURCE_GHOST drawn=1 frame=(\d+) pose_frame=(\d+) x=(-?\d+) y=(-?\d+) changed=(\d+) palette=([0-9a-f]+)",log)
+              after=snapshot(branch_root)
+              report["arms"][arm]={"selected":selected,"draws":draws,"before":initial,"after":after}
+              save()
+              assert "UR_BALDOSA_MODERN_PAD_RACE source_go=1" in log
+              assert "UR_BALDOSA_NATIVE_RESULT observed=1" not in log
+              assert all(after.get(k)==v for k,v in initial.items() if k.startswith(("runs/","multiplayer-runs/","saves/profile-andrew/")))
+              assert set(k for k in after if k.startswith(("runs/","multiplayer-runs/")))==set(k for k in initial if k.startswith(("runs/","multiplayer-runs/")))
+          healthy=report["arms"]["healthy"]
+          corrupt=report["arms"]["corrupt"]
+          assert any(s[0]=="1" and s[1]=="1" and int(s[2])>0 and s[3]=="previous" for s in healthy["selected"]), "healthy earned trace not selected"
+          assert any(int(d[4])>0 and int(d[0])==int(d[1])+1 for d in healthy["draws"]), "no positive compositor pixel-change receipt"
+          assert corrupt["selected"] and all(s[0]=="0" for s in corrupt["selected"]), "corrupt trace selected"
+          assert not corrupt["draws"], "corrupt optional trace drew pixels"
+          report["compositor_receipts_verified"]=True
+          save()
+          for arm,observations in report["external_capture"].items():
+              captures=[x for x in observations if "file" in x]
+              assert len({x["sha256"] for x in captures})>=3, f"{arm}: fewer than three distinct game-client rasters"
+          assert any(x.get("file") and x["draw_receipts_seen"]>0 for x in report["external_capture"]["healthy"]), "no client raster after a healthy compositor receipt"
+          report["external_client_raster_retained"]=True
+          report["alignment_limit"]="Asynchronous client-only raster with observed log timestamps; not frame-exact or physical. Independent visual review required."
+          save()
+          print("PASS retained PE actual client rasters and live ghost controls; independent visual review pending.")
+          PY
+      - name: Retain bounded game-client raster, logs and hash receipts only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa12-retained-window-raster
+          path: ${{ runner.temp }}/qa12-window-raster-evidence/
+          if-no-files-found: error
+          retention-days: 14

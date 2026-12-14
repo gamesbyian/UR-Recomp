@@ -78,9 +78,9 @@ def patch(dsp, lib):
     if dsp.count('#include "SPC_DSP.h"')!=1: raise ValueError("DSP declaration anchor")
     a=dsp.replace('#include "SPC_DSP.h"','#include "SPC_DSP.h"\n'+DECL,1)
     a=a.replace(ANCHOR,CAPTURE+"\n"+ANCHOR,1)
-    b=lib.replace("void retro_run()\n{","extern void ur_dac_original_boundary();\nvoid retro_run()\n{",1)
+    b=lib.replace("void retro_run()\n{","namespace SNES { void ur_dac_original_boundary(); }\nvoid retro_run()\n{",1)
     if b==lib: raise ValueError("retro_run declaration missing")
-    b=b.replace(BOUNDARY,"    S9xMainLoop();\n    ur_dac_original_boundary();\n}\n\nvoid retro_deinit()",1)
+    b=b.replace(BOUNDARY,"    S9xMainLoop();\n    SNES::ur_dac_original_boundary();\n}\n\nvoid retro_deinit()",1)
     if a.count("SPC_DSP_OUT_HOOK( l, r );")!=dsp.count("SPC_DSP_OUT_HOOK( l, r );"):
         raise AssertionError("changed actual output path")
     return a,b
@@ -113,6 +113,9 @@ def selftest():
     b="void retro_run()\n{\n"+BOUNDARY
     x,y=patch(a,b)
     assert x.count("ur_dac_orig_count++")==1 and y.count("ur_dac_original_boundary();")==2
+    assert "namespace SNES { void ur_dac_original_boundary(); }" in y
+    assert "SNES::ur_dac_original_boundary();" in y
+    assert "extern void ur_dac_original_boundary();" not in y
     for aa,bb in ((a+a,b),(a,b+b),(a.replace(ANCHOR,""),b),(x,y)):
         try: patch(aa,bb)
         except ValueError: pass
@@ -137,6 +140,10 @@ def main():
     vendor_root=Path(__file__).resolve().parents[1]/"third_party/src/snes9x-libretro"
     vendor=[(vendor_root/x).read_bytes() for x in (DSP,LIB)]
     verify_staged(vendor,raw)
+    # The included DSP source is compiled within namespace SNES.
+    # Bind that translation-unit context as well as the observation sites.
+    if blob((a.core/"apu/bapu/dsp/sdsp.cpp").read_bytes())!="64efcba625a18d636a7c752d95d692895f35df62":
+        raise ValueError("DSP translation-unit context differs")
     for path, data in zip(paths,raw): print(f"verified staged {path.name}: {blob(data)}")
     result=patch(*(x.decode("utf-8") for x in raw))
     for p,data in zip(paths,result):

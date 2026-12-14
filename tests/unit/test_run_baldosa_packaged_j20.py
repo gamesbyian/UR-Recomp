@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from run_baldosa_packaged_j20 import (
     plan_actions, private_replay, paired_archive_delta, paired_records_freeze,
     inject_invalid_pair, paired_records_detail, snapshot, ghost_option_delta, GHOST_ACTIONS, digest,
-    corrupt_optional_ghost, options_freeze, switch_only_delta,
+    corrupt_optional_ghost, options_freeze, switch_only_delta, revoked_join_delta,
 )
 
 
@@ -87,6 +87,21 @@ class J20PlanTests(unittest.TestCase):
                     queued + committed + preserved, log + preserved):
             with self.assertRaises(ValueError):
                 switch_only_delta(before, after, bad)
+
+    def test_revoked_join_preserves_all_canonical_authority(self):
+        state = {"host-state-v1.txt": "selector", "saves/profile-mike/save.srm": "raw",
+                 "saves/profile-mike/host-profile.txt": "typed"}
+        revoked = "UR_BALDOSA_MODERN_ROOT join_seat_left seat=2 confirmation_cleared=1\n"
+        preserved = ("UR_BALDOSA_REVOKED_JOIN career_baseline_preserved=1 "
+                     "discarded_background_delta=1\n")
+        revoked_join_delta(state, state, revoked + preserved)
+        for key in state:
+            with self.assertRaises(ValueError):
+                revoked_join_delta(state, {**state, key: "mutated"}, revoked + preserved)
+        for bad in (revoked, preserved, preserved + revoked,
+                    revoked + preserved + preserved, revoked + "stock_entered\n" + preserved):
+            with self.assertRaises(ValueError):
+                revoked_join_delta(state, state, bad)
 
     def test_options_freeze_requires_ordered_live_navigation(self):
         opened = "UR_BALDOSA_MODERN_ROOT options_opened row=DISPLAY\n"

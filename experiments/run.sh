@@ -48,7 +48,8 @@ make -C .tools/src/snes9x-libretro/libretro -j2 | tee "$OUT/reference-rebuild.lo
 test -s "$DSP_OBJ"
 grep -F -- '-o../apu/bapu/dsp/sdsp.o ../apu/bapu/dsp/sdsp.cpp' "$OUT/reference-rebuild.log"
 nm -C "$DSP_OBJ" | grep -F 'ur_dac_original_boundary()' > "$OUT/reference-dac-symbol.txt"
-grep -E ' [Tt] ur_dac_original_boundary\(\)$' "$OUT/reference-dac-symbol.txt"
+grep -E ' [Tt] SNES::ur_dac_original_boundary\(\)$' "$OUT/reference-dac-symbol.txt"
+if grep -E ' [Tt] ur_dac_original_boundary\(\)$' "$OUT/reference-dac-symbol.txt"; then exit 1; fi
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
 python3 tools/baldosa_legacy_rgb565_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"
 cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3

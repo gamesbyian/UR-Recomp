@@ -314,6 +314,8 @@ bool g_private_replay_requested = false;
 bool g_ghost_options_visited = false;
 // A revoked join never authorizes a stock career write.
 bool g_join_owner_revoked = false;
+// Opening the read-only archive does not grant stock career authority.
+bool g_records_visited = false;
 std::size_t g_second_racer_preset = 1;
 ur::product::BaldosaNativeRunSaveFeedback g_run_save_feedback =
     ur::product::BaldosaNativeRunSaveFeedback::None;
@@ -579,6 +581,7 @@ void select_records_page(bool two_player) {
             g_records_two_detail.c_str());
 }
 void open_records_archive() {
+    g_records_visited = true;
     g_records_open = true;
     g_records_two_player = false;
     g_records_two_detail.clear();
@@ -1404,6 +1407,7 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
     g_private_replay_requested = false;
     g_ghost_options_visited = false;
     g_join_owner_revoked = false;
+    g_records_visited = false;
     g_can_add_second_racer = false;
     if (const char* selected = ur_baldosa_modern_profile_selected_id()) {
         const char* catalog = ur_baldosa_modern_profile_catalog_path();
@@ -4154,6 +4158,15 @@ extern "C" int ur_baldosa_modern_root_revoked_join_only_session(void) {
         !g_career_stock_handed_off && !g_first_racer_created &&
         !g_second_racer_created && !g_existing_switch_saved &&
         !g_private_replay_requested && !g_ghost_options_visited ? 1 : 0;
+}
+// No stock admission, profile creation or deferred selector publication.
+// A Records visit may follow cancelled frontend destinations; none own SRAM.
+extern "C" int ur_baldosa_modern_root_records_only_session(void) {
+    return configured() && g_records_visited && !g_ever_entered_stock &&
+        !g_career_stock_handed_off && !g_first_racer_created &&
+        !g_second_racer_created && !g_existing_switch_saved &&
+        !g_private_replay_requested && !g_ghost_options_visited &&
+        !g_join_owner_revoked ? 1 : 0;
 }
 extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void) {
     cancel_private_replay("shutdown");

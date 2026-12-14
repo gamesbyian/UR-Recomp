@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from run_baldosa_packaged_j20 import (
     plan_actions, private_replay, paired_archive_delta, paired_records_freeze,
     inject_invalid_pair, paired_records_detail, snapshot, ghost_option_delta, GHOST_ACTIONS, digest,
-    corrupt_optional_ghost, options_freeze, switch_only_delta, revoked_join_delta,
+    corrupt_optional_ghost, options_freeze, switch_only_delta, revoked_join_delta, records_only_delta,
 )
 
 
@@ -25,7 +25,8 @@ class J20PlanTests(unittest.TestCase):
                                          "read-pair-mike", "switch-andrew",
                                          "read-pair-andrew", "refuse-paired-andrew-replay",
                                          "switch-mike", "replay-mike-after-pair", "replay-mike-corrupt-ghost"])
-            self.assertIn(len(plan), (23, 27))
+            self.assertIn(len(plan), (24, 28))
+            self.assertEqual(plan.count("read-mike-only"), 1)
             self.assertEqual(plan.count("refuse-andrew-replay"), 1)
             self.assertEqual(plan.count("replay-mike"), 1)
             self.assertEqual(plan.count("invalid-join"), 1)
@@ -102,6 +103,22 @@ class J20PlanTests(unittest.TestCase):
                     revoked + preserved + preserved, revoked + "stock_entered\n" + preserved):
             with self.assertRaises(ValueError):
                 revoked_join_delta(state, state, bad)
+
+    def test_records_only_rejects_stock_or_backup_mutation(self):
+        state = {"saves/profile-mike/save.srm": "raw", "saves/profile-mike/save.srm.bak": "old"}
+        log = ("UR_BALDOSA_MODERN_ROOT records_opened=1 profile=selected validated=1 unavailable=1\n"
+               "UR_BALDOSA_RECORDS_FREEZE opened=1 frame=232\n"
+               "UR_BALDOSA_MODERN_ROOT records_closed=1\n"
+               "UR_BALDOSA_RECORDS_FREEZE closed=1 frame=232 ticks=64 paints=64 pages=1 wram_equal=1\n"
+               "UR_BALDOSA_RECORDS_ONLY career_baseline_preserved=1 discarded_background_delta=1 raw_write_skipped=1\n")
+        records_only_delta(state, state, log)
+        for key in state:
+            with self.assertRaises(ValueError):
+                records_only_delta(state, {**state, key: "changed"}, log)
+        for bad in (log + "stock_requested players=1\n", log.replace("raw_write_skipped=1", "raw_write_skipped=0"),
+                    log.replace("wram_equal=1", "wram_equal=0")):
+            with self.assertRaises(ValueError):
+                records_only_delta(state, state, bad)
 
     def test_options_freeze_requires_ordered_live_navigation(self):
         opened = "UR_BALDOSA_MODERN_ROOT options_opened row=DISPLAY\n"

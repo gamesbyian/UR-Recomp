@@ -134,7 +134,9 @@ class BaldosaModernProfileActivationStage(unittest.TestCase):
             self.assertEqual(probe.patch_framework_save(staged_host), staged_host)
 
             self.assertIn("int native_saved = RtlWriteSram();", staged_host)
-            self.assertIn("if (ur_baldosa_modern_profile_before_native_save() == 1)", staged_host)
+            self.assertIn("int save_admission = ur_baldosa_modern_profile_before_native_save();", staged_host)
+            self.assertIn("if (save_admission == 1)", staged_host)
+            self.assertIn("} else if (save_admission != 2)", staged_host)
             self.assertLess(staged_host.index("ur_baldosa_modern_profile_before_native_save()"),
                             staged_host.index("RtlWriteSram();"))
             bridge = (Path(__file__).resolve().parents[2] /

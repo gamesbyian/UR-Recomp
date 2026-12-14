@@ -64,7 +64,9 @@ PERSIST_CALL = "  UrPersistAtExit(NULL);  /* " + MARK + ": at most once */\n"
 PERSIST_REQUIRED = (
     "UrSaveWindowPlacement();",
     "WriteConfigFile(g_active_config_file);",
-    "ur_baldosa_modern_profile_before_native_save() == 1",
+    "int save_admission = ur_baldosa_modern_profile_before_native_save();",
+    "if (save_admission == 1) {",
+    "} else if (save_admission != 2) {",
     "int native_saved = RtlWriteSram();",
     "ur_baldosa_modern_profile_finish_native_save(native_saved);",
 )

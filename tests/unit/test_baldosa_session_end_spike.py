@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import baldosa_session_end_spike as seam
+import baldosa_modern_profile_activation_spike as activation
 import run_baldosa_session_end_acceptance as runner
 
 EXIT_BLOCK = (
@@ -18,11 +19,12 @@ EXIT_BLOCK = (
     "    WriteConfigFile(g_active_config_file);\n"
     "\n"
     "  if (!g_netplay_session) {\n"
-    "    if (ur_baldosa_modern_profile_before_native_save() == 1) {\n"
+    "    int save_admission = ur_baldosa_modern_profile_before_native_save();\n"
+    "    if (save_admission == 1) {\n"
     "      int native_saved = RtlWriteSram();\n"
     "      int finish = ur_baldosa_modern_profile_finish_native_save(native_saved);\n"
     "      if (!finish) exit(8);\n"
-    "    } else {\n"
+    "    } else if (save_admission != 2) {\n"
     "      exit(8);\n"
     "    }\n"
     "  }\n"
@@ -69,6 +71,22 @@ class BaldosaSessionEndSpikeTests(unittest.TestCase):
                         staged.index(seam.MAIN_ANCHOR))
         self.assertLess(staged.index("static void UrPersistAtExit(const char *reason);"),
                         staged.index('UrPersistAtExit("session_end");'))
+
+    def test_actual_profile_save_stage_composes_with_session_end(self):
+        # Use the upstream stage itself, not a copied save-admission stub.
+        # A changed shutdown contract must be caught before the native build.
+        start = EXIT_BLOCK.index("  if (!g_netplay_session)")
+        original = EXIT_BLOCK[:start] + activation.FRAMEWORK_SAVE + "\n"
+        host = HOST_STUB.replace(EXIT_BLOCK, original)
+        profile_staged = activation.patch_framework_save(host)
+        staged = seam.patch_host_main(profile_staged)
+        before = profile_staged[profile_staged.index(seam.PERSIST_START):
+                                profile_staged.index(seam.PERSIST_END)]
+        self.assertIn(before, staged)
+        self.assertEqual(staged.count("int native_saved = RtlWriteSram();"), 1)
+        for required in seam.PERSIST_REQUIRED:
+            with self.assertRaisesRegex(ValueError, "lacks"):
+                seam.patch_host_main(profile_staged.replace(required, "/* gone */"))
 
     def test_session_end_saves_before_returning(self):
         staged = self.staged()

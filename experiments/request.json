@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does authentic earned versus disk SRAM explain the Zoo cold race-entry offset in both guests, and does reciprocal 0x10B1 substitution transfer that effect?",
+  "expected": "Eight cold starts, same archived stock route and hash-verified payloads; four raw state samples per run; original/native pair comparisons and reciprocal one-byte diagnostic controls. No read/write attribution or course credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

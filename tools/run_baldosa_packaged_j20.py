@@ -234,6 +234,39 @@ def read_checkpoint(user: Path, profile: str) -> bytes:
     return data
 
 
+def ghost_option_delta(before, after, profile, old_typed, new_typed, expected, steps):
+    """Only the selected profile's Ghost preference may change, not career bytes."""
+    rel = f"saves/profile-{profile}/host-profile.txt"
+    if digest(old_typed) != before.get(rel) or digest(new_typed) != after.get(rel):
+        raise ValueError("Ghost option typed bytes do not match snapshots")
+    choices = (b"off", b"previous", b"personal-best")
+    pattern = rb"(?m)^ghost_target=(off|previous|personal-best)$"
+    old = re.findall(pattern, old_typed)
+    new = re.findall(pattern, new_typed)
+    if len(old) != 1 or new != [expected.encode("ascii")]:
+        raise ValueError("Wrong profile-local Ghost preference")
+    if choices[(choices.index(old[0]) + steps) % len(choices)] != new[0]:
+        raise ValueError("Ghost preference did not follow requested controller edges")
+    normalized = re.sub(pattern, b"ghost_target=<ignored>", old_typed)
+    if normalized != re.sub(pattern, b"ghost_target=<ignored>", new_typed):
+        raise ValueError("Ghost preference changed career or other typed fields")
+    changed = {k for k in before.keys() | after.keys() if before.get(k) != after.get(k)}
+    if changed != ({rel} if steps else set()):
+        raise ValueError("Ghost preference changed unrelated or missing authority")
+    return {"profile": profile, "before": old[0].decode("ascii"), "after": expected,
+            "typed_before_sha256": digest(old_typed), "typed_after_sha256": digest(new_typed),
+            "unchanged_typed_fields_sha256": digest(normalized),
+            "changed_paths": sorted(changed)}
+
+
+GHOST_ACTIONS = {
+    "ghost-mike-previous": ("mike", 1, 1, "previous"),
+    "ghost-andrew-pb": ("andrew", 2, 2, "personal-best"),
+    "ghost-andrew-check": ("andrew", 0, 2, "personal-best"),
+    "ghost-mike-check": ("mike", 0, 1, "previous"),
+}
+
+
 def plan_actions(seed: int) -> tuple[list[str], list[str]]:
     """Generate bounded legal profile visits; each seed retains the core oracle."""
     rng = random.Random(seed)
@@ -258,6 +291,10 @@ def plan_actions(seed: int) -> tuple[list[str], list[str]]:
                  "switch-andrew", "read-pair-andrew", "refuse-paired-andrew-replay",
                  "switch-mike", "replay-mike-after-pair"])
     modes = [rng.choice(["6", "7"]) for action in plan if action.startswith("switch-")]
+    plan.insert(plan.index("switch-andrew"), "ghost-mike-previous")
+    plan.insert(plan.index("switch-andrew") + 1, "ghost-andrew-pb")
+    plan.insert(plan.index("read-pair-andrew"), "ghost-andrew-check")
+    plan.insert(plan.index("replay-mike-after-pair"), "ghost-mike-check")
     return plan, modes
 
 
@@ -342,6 +379,30 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                 stage["switch_mode"] = mode
                 log = run_game(exe, rom, user, work, mode, QUIET, "windows", 180)
                 require_switch(log, active, target)
+            elif action in GHOST_ACTIONS:
+                profile, steps, target, label = GHOST_ACTIONS[action]
+                if active != profile:
+                    raise ValueError("Ghost option targets wrong active profile")
+                typed = user / "saves" / ("profile-" + active) / "host-profile.txt"
+                prior_typed = typed.read_bytes()
+                os.environ["UR_BALDOSA_QA_GHOST_OPTIONS_STEPS"] = str(steps)
+                try:
+                    log = run_game(exe, rom, user, work, "12", QUIET, "windows", 180)
+                finally:
+                    os.environ.pop("UR_BALDOSA_QA_GHOST_OPTIONS_STEPS", None)
+                if not re.search(r"options_row row=GHOST .*ghost=", log):
+                    raise ValueError("Missing actual Ghost Options row")
+                marker = (r"options_adjusted row=GHOST .*status=SAVED .*ghost="
+                          if steps else r"options_opened .*ghost=")
+                if not re.search(marker + str(target) + r"\b", log):
+                    raise ValueError("Missing actual expected Ghost Options receipt")
+                if any(m in log for m in ("UR_BALDOSA_NATIVE_RESULT observed=1",
+                                          "UR_BALDOSA_NATIVE_RUN CAPTURED=1",
+                                          "UR_BALDOSA_NATIVE_GHOST saved=1",
+                                          "UR_BALDOSA_SOURCE_GHOST drawn=1")):
+                    raise ValueError("Ghost Options minted gameplay or ghost authority")
+                stage["ghost_option_delta"] = ghost_option_delta(
+                    before, snapshot(user), active, prior_typed, typed.read_bytes(), label, steps)
             elif action == "earn-pair":
                 if active != "mike":
                     raise ValueError("paired race requires Mike ownership")
@@ -448,6 +509,11 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
     if any(final.get(k) != v for k, v in
            {**adversary["added"], **adversary["original"]}.items()):
         raise ValueError("archive adversary or healthy sibling mutated")
+    report["ghost_option_isolation_verified"] = (
+        [a["action"] for a in report["actions"] if a.get("ghost_option_delta")]
+        == list(GHOST_ACTIONS))
+    if not report["ghost_option_isolation_verified"]:
+        raise ValueError("Missing both writes and cold profile-local Ghost preference reopens")
     report["private_replay_authority_verified"] = (
         sum(a.get("private_replay_authority_verified", False)
             for a in report["actions"]) == 4)

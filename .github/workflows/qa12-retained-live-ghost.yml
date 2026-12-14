@@ -1,0 +1,126 @@
+name: QA12 retained candidate live ghost
+on:
+  push:
+    branches: [qa12/retained-live-ghost-20261214]
+    paths: [.github/workflows/qa12-retained-live-ghost.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  live-ghost:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 2d97873e7cc5a4521e32a3ae577c563726591f66
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '16792127547'
+          run-id: '49348506161'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/qa12-package
+      - name: Compare real live same-course race with healthy and corrupt optional ghost
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, re, shutil, sys, zipfile
+          from pathlib import Path
+          from subprocess import check_output
+          sys.path.insert(0, str(Path("tools").resolve()))
+          from assemble_baldosa_windows_candidate import EXE, PREFIX
+          from baldosa_windows_native_pause_route import USA_SHA256
+          from baldosa_native_first_racer_probe import run_game, verify_creation
+          from baldosa_native_second_racer_probe import require_p2_creation
+          from run_baldosa_keyboard_pad_join_acceptance import QUIET, PAD_RACE_RETURN, verify_five_destination_pad_post_result
+          from run_baldosa_packaged_j20 import snapshot, options_freeze, ghost_option_delta
+          root = Path(os.environ["RUNNER_TEMP"]).resolve()
+          evidence = root / "qa12-live-ghost-evidence"
+          evidence.mkdir()
+          report = {"source_sha":"2d97873e7cc5a4521e32a3ae577c563726591f66","package_run":49348506161,"package_artifact":16792127547,"physical":False,"release_gate_credit":0,"arms":{}}
+          def digest(b): return hashlib.sha256(b).hexdigest()
+          def save(): (evidence / "report.json").write_text(json.dumps(report,indent=2,sort_keys=True))
+          save()
+          assert check_output(["git","rev-parse","HEAD"],text=True).strip()==report["source_sha"]
+          archive, = (root / "qa12-package").rglob("UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip")
+          report["zip_sha256"]=digest(archive.read_bytes())
+          assert report["zip_sha256"]=="47e9dac87152ec643010ae65d9e1910eff296ddb2f142e0a17839a9a1517a8af"
+          work=root/"qa12-live-ghost-private"
+          work.mkdir()
+          exe=work/EXE
+          with zipfile.ZipFile(archive) as z:
+              exe.write_bytes(z.read(PREFIX+EXE))
+          report["exe_sha256"]=digest(exe.read_bytes())
+          assert report["exe_sha256"]=="0063ba449a2cc676ec35c619745d7791d6d375b853b793736a2b514c227b549d"
+          rom=Path("reference/roms/retail/Uniracers_USA.sfc").resolve()
+          assert digest(rom.read_bytes())==USA_SHA256
+          user=work/"seed"
+          user.mkdir()
+          os.environ["SNESRECOMP_UR_BACKGROUND_PAD_INPUT"]="1"
+          def run(user, name, mode, route, timeout):
+              out=work/name
+              try:
+                  return run_game(exe,rom,user,out,mode,route,"windows",timeout)
+              finally:
+                  if (out/"log.txt").is_file():
+                      shutil.copyfile(out/"log.txt",evidence/(name+".log"))
+          verify_creation(run(user,"create-mike","4",QUIET,180))
+          require_p2_creation(run(user,"create-andrew","5",QUIET,180))
+          os.environ["UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS"]="1"
+          earned=run(user,"earn","32",PAD_RACE_RETURN,360)
+          verify_five_destination_pad_post_result(earned)
+          ghost,= (user/"runs"/"mike").glob("*.urrun.urghost")
+          original=ghost.read_bytes()
+          assert len(original)>100
+          ghost_rel=ghost.relative_to(user).as_posix()
+          report["earned_ghost_sha256"]=digest(original)
+          report["earned_record_sha256"]=digest(Path(str(ghost).removesuffix(".urghost")).read_bytes())
+          typed=user/"saves/profile-mike/host-profile.txt"
+          old_typed=typed.read_bytes()
+          before=snapshot(user)
+          os.environ["UR_BALDOSA_QA_GHOST_OPTIONS_STEPS"]="1"
+          try: opt=run(user,"enable-previous","12",QUIET,180)
+          finally: os.environ.pop("UR_BALDOSA_QA_GHOST_OPTIONS_STEPS",None)
+          assert re.search(r"options_adjusted row=GHOST .*status=SAVED .*ghost=1\b",opt)
+          options_freeze(opt)
+          ghost_option_delta(before,snapshot(user),"mike",old_typed,typed.read_bytes(),"previous",1)
+          base=snapshot(user)
+          for arm in ("healthy","corrupt"):
+              branch_root=work/("root-"+arm)
+              shutil.copytree(user,branch_root)
+              if arm=="corrupt":
+                  (branch_root/ghost_rel).write_bytes(original[:len(original)//2])
+              initial=snapshot(branch_root)
+              assert {k for k in base if base[k]!=initial.get(k)}==({ghost_rel} if arm=="corrupt" else set())
+              # Real ordinary-paced live stock race, not private replay or practice.
+              # Stop before the original earned result at host frame 4413.
+              log=run(branch_root,arm,"32","wait 3400\nquit\n",180)
+              selected=re.findall(r"UR_BALDOSA_SOURCE_GHOST selected=(\d+) course=(\d+) samples=(\d+) kind=(\w+)",log)
+              draws=re.findall(r"UR_BALDOSA_SOURCE_GHOST drawn=1 frame=(\d+) pose_frame=(\d+) x=(-?\d+) y=(-?\d+) changed=(\d+) palette=([0-9a-f]+)",log)
+              after=snapshot(branch_root)
+              report["arms"][arm]={"selected":selected,"draws":draws,"before":initial,"after":after}
+              save()
+              assert "UR_BALDOSA_MODERN_PAD_RACE source_go=1" in log
+              assert "UR_BALDOSA_NATIVE_RESULT observed=1" not in log
+              assert all(after.get(k)==v for k,v in initial.items() if k.startswith(("runs/","multiplayer-runs/","saves/profile-andrew/")))
+              assert set(k for k in after if k.startswith(("runs/","multiplayer-runs/")))==set(k for k in initial if k.startswith(("runs/","multiplayer-runs/")))
+          healthy=report["arms"]["healthy"]
+          corrupt=report["arms"]["corrupt"]
+          assert any(s[0]=="1" and s[1]=="1" and int(s[2])>0 and s[3]=="previous" for s in healthy["selected"]), "healthy earned trace not selected"
+          assert any(int(d[5])>0 and int(d[0])==int(d[1])+1 for d in healthy["draws"]), "no positive compositor pixel-change receipt"
+          assert corrupt["selected"] and all(s[0]=="0" for s in corrupt["selected"]), "corrupt trace selected"
+          assert not corrupt["draws"], "corrupt optional trace drew pixels"
+          report["compositor_receipts_verified"]=True
+          save()
+          print("PASS exact retained PE live race positive and corrupt ghost controls; pixel-change receipts, not independently captured raster or physical display.")
+          PY
+      - name: Retain bounded logs and hash receipts only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa12-retained-live-ghost
+          path: ${{ runner.temp }}/qa12-live-ghost-evidence/
+          if-no-files-found: error
+          retention-days: 14

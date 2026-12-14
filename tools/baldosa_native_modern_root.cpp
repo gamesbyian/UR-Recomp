@@ -3569,11 +3569,16 @@ static void drive_root_smoke(unsigned frame) {
                 static unsigned last_menu = 0x100u;
                 const unsigned menu = g_ram[0x009fu];
                 const unsigned racing = g_ram[0x0313u];
+                // A transition and a periodic sample are different evidence.
+                // Keep every actual menu transition (including a re-entry),
+                // but never count a heartbeat as a second RESULT arrival.
                 if (menu != last_menu || frame % 180u == 0u) {
+                    const bool transition = menu != last_menu;
                     std::fprintf(stderr,
-                        "UR_BALDOSA_MODERN_PAD_POST source_observed frame=%u "
+                        "UR_BALDOSA_MODERN_PAD_POST %s frame=%u "
                         "menu=%02x race=%02x stage=%u\n",
-                        frame, menu, racing, post_stage);
+                        transition ? "source_observed" : "source_sample",
+                        g_title_guest_frame, menu, racing, post_stage);
                     last_menu = menu;
                 }
                 // No action on a transient source menu byte: each state

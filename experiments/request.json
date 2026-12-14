@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does authentic earned versus disk SRAM explain the Zoo cold race-entry offset in both guests, and does reciprocal 0x10B1 substitution transfer that effect?",
-  "expected": "Eight cold starts, same archived stock route and hash-verified payloads; four raw state samples per run; original/native pair comparisons and reciprocal one-byte diagnostic controls. No read/write attribution or course credit.",
+  "question": "Which actual SRAM 0x10B1 reads and writes account for the proven reciprocal Zoo entry-phase effect?",
+  "expected": "Eight trace and eight same-binary control cold starts. Match all 72 baseline files and four anchors; source-pinned physical byte transfers and executed-PC context with value-chain and three negative checks. No course credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

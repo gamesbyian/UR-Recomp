@@ -37,6 +37,55 @@ python3 tools/baldosa_persistent_execution_patch.py --game "$TMP/baldosa"
 python3 tools/baldosa_joy_word_timing_patch.py "$TMP/baldosa/snesrecomp/runner/src/cpu_state.c"
 # Qualify the pristine DSP blob before adding the RF095 observation hooks.
 python3 tools/baldosa_dsp_signed_mix_patch.py --game "$TMP/baldosa" --reference third_party/src/snes9x-libretro --apply
+# Isolate the missing ENDX clear on an actually accepted key-on. The signed-mix
+# patch above already verified the pristine native blob and reference source.
+DSP_DIR="$TMP/baldosa/snesrecomp/runner/src/snes"
+cat > "$TMP/endx-control.c" <<'C_ENDX'
+#include <assert.h>
+#include "dsp.c"
+void audio_trace_on_reg_write(uint8_t a, uint8_t v) {(void)a;(void)v;}
+int main(void) {
+    static uint8_t ram[65536];
+    Dsp d={0}; d.apu_ram=ram; dsp_reset(&d); d.reset=false;
+    assert(dsp_read(&d,0x7c)==255);
+    dsp_write(&d,0x4c,0x18);
+    dsp_cycleChannel(&d,3); dsp_cycleChannel(&d,4);
+    assert(dsp_read(&d,0x7c)==255); /* no poll */
+    d.evenCycle=true;
+    dsp_write(&d,0x5c,0x10);
+    dsp_cycleChannel(&d,3); dsp_cycleChannel(&d,4);
+    assert(dsp_read(&d,0x7c)==(CANDIDATE?0xf7:0xff));
+    assert(!d.channel[3].keyOn && d.channel[4].keyOn);
+    dsp_write(&d,0x5c,0);
+    dsp_cycleChannel(&d,4);
+    assert(dsp_read(&d,0x7c)==(CANDIDATE?0xe7:0xff));
+    assert(!d.channel[4].keyOn);
+    d.channel[3].previousFlags=3;
+    dsp_decodeBrr(&d,3);
+    assert(dsp_read(&d,0x7c)==(CANDIDATE?0xef:0xff));
+    dsp_cycleChannel(&d,3);
+    assert(dsp_read(&d,0x7c)==(CANDIDATE?0xef:0xff));
+    dsp_write(&d,0x7c,0xff); assert(dsp_read(&d,0x7c)==0);
+    dsp_reset(&d); assert(dsp_read(&d,0x7c)==255);
+    printf("candidate=%d actual DSP ENDX accepted KON, KOF priority, deferred poll, BRR completion, explicit write and reset passed\n",CANDIDATE);
+}
+C_ENDX
+cc -std=c11 -O2 -ffunction-sections -fdata-sections -I "$DSP_DIR" -DCANDIDATE=0 "$TMP/endx-control.c" -Wl,--gc-sections -o "$TMP/endx-baseline"
+"$TMP/endx-baseline" > "$OUT/endx-controls.log"
+python3 - "$DSP_DIR/dsp.c" <<'PY_ENDX'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1]); s=p.read_text()
+old="      dsp->channel[ch].keyOn = false;\n      // restart current sample"
+new="      dsp->channel[ch].keyOn = false;\n      dsp->ram[0x7c] &= (uint8_t)~(1u << ch); // accepted KON clears only this ENDX bit\n      // restart current sample"
+if s.count(old)!=1 or new in s:
+    raise ValueError("native accepted KON anchor drift")
+p.write_text(s.replace(old,new,1))
+PY_ENDX
+cc -std=c11 -O2 -ffunction-sections -fdata-sections -I "$DSP_DIR" -DCANDIDATE=1 "$TMP/endx-control.c" -Wl,--gc-sections -o "$TMP/endx-candidate"
+"$TMP/endx-candidate" >> "$OUT/endx-controls.log"
+# The same original/native 64-frame capture is a new causal A/B, not a replay
+# of the already accepted baseline. No timing or gain changes are included.
 python3 experiments/zoo_pcm_capture.py --root "$TMP/baldosa" --side native
 python3 experiments/zoo_raw_dac_patch.py --core .tools/src/snes9x-libretro > "$OUT/original-dac-patch.txt"
 # sdsp.cpp includes SPC_DSP.cpp; the pinned Makefile does not track that

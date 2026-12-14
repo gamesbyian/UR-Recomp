@@ -85,6 +85,29 @@ def patch(dsp, lib):
         raise AssertionError("changed actual output path")
     return a,b
 def blob(raw): return hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+def expected_debug_lib(pristine):
+    # Exact three libretro.cpp hunks from the manifest-pinned
+    # snes9x-snesref-debug-exports.patch. Do not accept arbitrary staged drift.
+    hunks = (
+        ('#include "crosshairs.h"\n', '#include "crosshairs.h"\n#include "snesref_debug.h"\n'),
+        ('bool retro_load_game(const struct retro_game_info *game)\n{\n',
+         'bool retro_load_game(const struct retro_game_info *game)\n{\n    snesref_reset_journal();\n'),
+        ('void retro_run()\n{\n', 'void retro_run()\n{\n    snesref_on_retro_run();\n'),
+    )
+    for old,new in hunks:
+        if pristine.count(old)!=1:
+            raise ValueError("pinned debug-export patch anchor drift")
+        pristine=pristine.replace(old,new,1)
+    return pristine
+
+def verify_staged(vendor, staged):
+    if [blob(x) for x in vendor]!=[DSP_BLOB,LIB_BLOB]:
+        raise ValueError("pristine original vendor blob identity differs")
+    expected=[vendor[0],expected_debug_lib(vendor[1].decode("utf-8")).encode("utf-8")]
+    if staged!=expected:
+        raise ValueError("staged reference differs from exact vendor plus debug-export hunks")
+    return expected
+
 def selftest():
     a='#include "SPC_DSP.h"\n'+ANCHOR+"\nSPC_DSP_OUT_HOOK( l, r );\n"
     b="void retro_run()\n{\n"+BOUNDARY
@@ -94,6 +117,16 @@ def selftest():
         try: patch(aa,bb)
         except ValueError: pass
         else: raise AssertionError("accepted invalid anchor")
+    pristine='#include "crosshairs.h"\n'+'bool retro_load_game(const struct retro_game_info *game)\n{\n'+b
+    staged=expected_debug_lib(pristine)
+    assert 'snesref_reset_journal();' in staged and 'snesref_on_retro_run();' in staged
+    for bad in (pristine.replace('#include "crosshairs.h"',''), pristine+pristine):
+        try: expected_debug_lib(bad)
+        except ValueError: pass
+        else: raise AssertionError("accepted debug-export anchor drift")
+    # The observation patch must retain the existing debug hook.
+    _, observed=patch(a,staged)
+    assert observed.count('snesref_on_retro_run();')==1
     print("raw-DAC pre-resampler and completed retro_run anchor controls passed")
 def main():
     selftest()
@@ -101,8 +134,10 @@ def main():
     p=argparse.ArgumentParser();p.add_argument("--core",type=Path,required=True);a=p.parse_args()
     paths=[a.core/DSP,a.core/LIB]
     raw=[x.read_bytes() for x in paths]
-    if [blob(x) for x in raw]!=[DSP_BLOB,LIB_BLOB]:
-        raise ValueError("pristine original vendor blob identity differs")
+    vendor_root=Path(__file__).resolve().parents[1]/"third_party/src/snes9x-libretro"
+    vendor=[(vendor_root/x).read_bytes() for x in (DSP,LIB)]
+    verify_staged(vendor,raw)
+    for path, data in zip(paths,raw): print(f"verified staged {path.name}: {blob(data)}")
     result=patch(*(x.decode("utf-8") for x in raw))
     for p,data in zip(paths,result):
         p.write_bytes(data.encode("utf-8"))

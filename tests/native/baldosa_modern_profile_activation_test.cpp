@@ -63,6 +63,10 @@ static bool replay_only_session = false;
 extern "C" int ur_baldosa_modern_root_replay_only_session(void) {
     return replay_only_session ? 1 : 0;
 }
+static bool ghost_options_only_session = false;
+extern "C" int ur_baldosa_modern_root_ghost_options_only_session(void) {
+    return ghost_options_only_session ? 1 : 0;
+}
 extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void) {
     return 1;
 }
@@ -692,6 +696,32 @@ int main(int argc, char** argv) {
     assert(replay_checkpoint.state->stock_sram &&
            *replay_checkpoint.state->stock_sram == initialized);
     replay_only_session = false;
+
+    // A Ghost Options-only session must preserve the same career baseline.
+    // Exercise the real locked shutdown preflight with that root signal;
+    // both the raw writer's input and the typed checkpoint must stay at
+    // the verified career baseline, despite the incidental live mutation.
+    auto ghost_background = initialized;
+    ghost_background[0x0748] ^= 0xC3u;
+    g_sram = ghost_background.data();
+    ghost_options_only_session = true;
+    assert(ur_baldosa_modern_profile_before_native_save() == 1);
+    assert(ghost_background == initialized);
+    {
+        std::ofstream raw(selected_raw, std::ios::binary | std::ios::trunc);
+        assert(raw);
+        raw.write(reinterpret_cast<const char*>(ghost_background.data()),
+                  ghost_background.size());
+        assert(raw.good());
+    }
+    assert(ur_baldosa_modern_profile_finish_native_save(1) == 1);
+    assert_raw_unchanged();
+    const auto ghost_checkpoint = load_host_profile_state_file(
+        ExecutionMode::Modern, typed_profile_path, "rider-1");
+    assert(ghost_checkpoint.loaded());
+    assert(ghost_checkpoint.state->stock_sram &&
+           *ghost_checkpoint.state->stock_sram == initialized);
+    ghost_options_only_session = false;
 
     // The successful path still delegates the actual guest bytes to the
     // framework save, then publishes only the validated typed Modern CAS.

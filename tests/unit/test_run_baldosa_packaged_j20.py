@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from run_baldosa_packaged_j20 import (
     plan_actions, private_replay, paired_archive_delta, paired_records_freeze,
-    inject_invalid_pair, paired_records_detail, snapshot,
+    inject_invalid_pair, paired_records_detail, snapshot, ghost_option_delta, GHOST_ACTIONS, digest,
 )
 
 
@@ -19,11 +19,12 @@ class J20PlanTests(unittest.TestCase):
             plan, modes = plan_actions(seed)
             self.assertEqual((plan, modes), plan_actions(seed))
             self.assertEqual(plan[:3], ["create-mike", "create-andrew", "earn-and-return"])
-            self.assertEqual(plan[-9:], ["read-mike-final", "replay-mike", "earn-pair",
+            self.assertEqual([a for a in plan if a in GHOST_ACTIONS], list(GHOST_ACTIONS))
+            self.assertEqual([a for a in plan if a not in GHOST_ACTIONS][-9:], ["read-mike-final", "replay-mike", "earn-pair",
                                          "read-pair-mike", "switch-andrew",
                                          "read-pair-andrew", "refuse-paired-andrew-replay",
                                          "switch-mike", "replay-mike-after-pair"])
-            self.assertIn(len(plan), (18, 22))
+            self.assertIn(len(plan), (22, 26))
             self.assertEqual(plan.count("refuse-andrew-replay"), 1)
             self.assertEqual(plan.count("replay-mike"), 1)
             self.assertEqual(plan.count("invalid-join"), 1)
@@ -40,6 +41,8 @@ class J20PlanTests(unittest.TestCase):
                     switches += 1
                 elif action.startswith("read-pair-"):
                     self.assertEqual(action.split("-")[-1], active)
+                elif action in GHOST_ACTIONS:
+                    self.assertEqual(GHOST_ACTIONS[action][0], active)
                 elif action == "earn-pair":
                     self.assertEqual(active, "mike")
                 elif action.startswith("read-"):
@@ -58,6 +61,31 @@ class J20PlanTests(unittest.TestCase):
             self.assertTrue(all(mode in ("6", "7") for mode in modes))
             distinct.add(tuple(plan))
         self.assertGreaterEqual(len(distinct), 6)
+
+    def test_ghost_options_change_only_selected_typed_target(self):
+        path = "saves/profile-mike/host-profile.txt"
+        old = b"profile=mike\ngeneration=4\nstock_sram=1234\nghost_target=off\n"
+        new = old.replace(b"ghost_target=off", b"ghost_target=previous")
+        before = {path: digest(old), "saves/profile-andrew/save.srm": "a",
+                  "saves/profile-mike/save.srm": "b", "runs/mike/earned.urrun": "c"}
+        after = {**before, path: digest(new)}
+        receipt = ghost_option_delta(before, after, "mike", old, new, "previous", 1)
+        self.assertEqual(receipt["changed_paths"], [path])
+        self.assertEqual(ghost_option_delta(after, after, "mike", new, new,
+                                           "previous", 0)["changed_paths"], [])
+        for bad in ({**after, "saves/profile-andrew/save.srm": "changed"},
+                    {**after, "saves/profile-mike/save.srm": "changed"},
+                    {**after, "runs/mike/earned.urrun": "changed"}):
+            with self.assertRaises(ValueError):
+                ghost_option_delta(before, bad, "mike", old, new, "previous", 1)
+        for bad in (new.replace(b"generation=4", b"generation=5"),
+                    new.replace(b"stock_sram=1234", b"stock_sram=9999"),
+                    new + b"ghost_target=previous\n"):
+            with self.assertRaises(ValueError):
+                ghost_option_delta(before, {**after, path: digest(bad)}, "mike",
+                                   old, bad, "previous", 1)
+        with self.assertRaises(ValueError):
+            ghost_option_delta(before, after, "mike", old, new, "previous", 2)
 
     def test_private_replay_requires_real_ordered_settlement(self):
         empty = "UR_BALDOSA_MODERN_ROOT records_opened=1 profile=selected validated=0 unavailable=0\n"

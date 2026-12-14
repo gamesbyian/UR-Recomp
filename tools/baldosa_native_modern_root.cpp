@@ -306,6 +306,8 @@ bool g_ever_entered_stock = false;
 // progress even if the player subsequently launches a private replay.
 bool g_career_stock_handed_off = false;
 bool g_private_replay_requested = false;
+// A frontend-only Ghost Options visit owns no stock career changes.
+bool g_ghost_options_visited = false;
 std::size_t g_second_racer_preset = 1;
 ur::product::BaldosaNativeRunSaveFeedback g_run_save_feedback =
     ur::product::BaldosaNativeRunSaveFeedback::None;
@@ -1075,6 +1077,8 @@ void navigate(int delta) {
         g_unbound_two_player_warning_open) return;
     if (g_options.open) {
         ur::product::baldosa_options_move(g_options, delta);
+        if (g_options.selected == ur::product::BaldosaOptionsRow::Ghost &&
+            g_options.ghost >= 0) g_ghost_options_visited = true;
         log_options("options_row");
         return;
     }
@@ -1390,6 +1394,7 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
     g_ever_entered_stock = false;
     g_career_stock_handed_off = false;
     g_private_replay_requested = false;
+    g_ghost_options_visited = false;
     g_can_add_second_racer = false;
     if (const char* selected = ur_baldosa_modern_profile_selected_id()) {
         const char* catalog = ur_baldosa_modern_profile_catalog_path();
@@ -4100,6 +4105,14 @@ extern "C" int ur_baldosa_modern_root_practice_active(void) {
 }
 extern "C" int ur_baldosa_modern_root_replay_only_session(void) {
     return configured() && g_private_replay_requested && !g_career_stock_handed_off ? 1 : 0;
+}
+// Restrict preservation to a named Ghost Options visit with no stock handoff,
+// profile creation or explicit profile switch. A subsequent career handoff
+// must retain the actual guest SRAM, even if Options was visited first.
+extern "C" int ur_baldosa_modern_root_ghost_options_only_session(void) {
+    return configured() && g_ghost_options_visited && !g_ever_entered_stock &&
+        !g_career_stock_handed_off && !g_first_racer_created &&
+        !g_second_racer_created && !g_existing_switch_saved ? 1 : 0;
 }
 extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void) {
     cancel_private_replay("shutdown");

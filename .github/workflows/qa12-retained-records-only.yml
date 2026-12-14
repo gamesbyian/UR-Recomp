@@ -1,0 +1,119 @@
+name: QA12 retained candidate Records-only exit
+on:
+  push:
+    branches: [qa12/retained-records-only-20261214]
+    paths: [.github/workflows/qa12-retained-records-only.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  records-only:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a7a051c68dd15f65b5fb70735cce5268591771c0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '16759278905'
+          run-id: '49298211870'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/qa12-package
+      - name: Exercise actual existing-career Records without stock admission
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os, sys, json, hashlib, zipfile, re
+          from pathlib import Path
+          sys.path.insert(0, str(Path("tools").resolve()))
+          from assemble_baldosa_windows_candidate import EXE, PREFIX
+          from baldosa_windows_native_pause_route import USA_SHA256
+          from baldosa_native_first_racer_probe import run_game, verify_creation, verify_boot_sram
+          from baldosa_native_second_racer_probe import require_p2_creation
+          from run_baldosa_keyboard_pad_join_acceptance import QUIET, PAD_RACE_RETURN, verify_five_destination_pad_post_result
+          from run_baldosa_packaged_j20 import snapshot, read_checkpoint, records, records_freeze
+          from subprocess import check_output
+          root = Path(os.environ["RUNNER_TEMP"]).resolve()
+          evidence = root / "qa12-records-receipt"
+          evidence.mkdir()
+          report = {"source_sha": "a7a051c68dd15f65b5fb70735cce5268591771c0", "package_run": 49298211870, "package_artifact": 16759278905, "physical": False, "release_gate_credit": 0, "cutoff": 236}
+          def save():
+              (evidence / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True))
+          def digest(data):
+              return hashlib.sha256(data).hexdigest()
+          def all_state(user):
+              state = snapshot(user)
+              for rel in ("saves", "runs", "multiplayer-runs"):
+                  for p in sorted((user / rel).rglob("*")):
+                      if p.is_symlink():
+                          raise ValueError("redirected state")
+                      if p.is_file():
+                          state[p.relative_to(user).as_posix()] = digest(p.read_bytes())
+              return state
+          save()
+          assert check_output(["git", "rev-parse", "HEAD"], text=True).strip() == report["source_sha"]
+          archive, = (root / "qa12-package").rglob("UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip")
+          report["zip_sha256"] = digest(archive.read_bytes())
+          assert report["zip_sha256"] == "e1dc820f49864069f34a47a8f0a6ea5851d94dcca137167d7bcdb23e02c889d3"
+          work = root / "qa12-records-private"
+          work.mkdir()
+          exe = work / EXE
+          with zipfile.ZipFile(archive) as z:
+              exe.write_bytes(z.read(PREFIX + EXE))
+          report["exe_sha256"] = digest(exe.read_bytes())
+          assert report["exe_sha256"] == "e482491126f627a0a7cfc769b3ccd008c242e704f46feb7ac8a0b2e4723cbc36"
+          rom = Path("reference/roms/retail/Uniracers_USA.sfc").resolve()
+          assert digest(rom.read_bytes()) == USA_SHA256
+          user = work / "Disposable Careers"
+          user.mkdir()
+          os.environ["SNESRECOMP_UR_BACKGROUND_PAD_INPUT"] = "1"
+          verify_creation(run_game(exe, rom, user, work / "create-mike", "4", QUIET, "windows", 180))
+          require_p2_creation(run_game(exe, rom, user, work / "create-andrew", "5", QUIET, "windows", 180))
+          os.environ["UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS"] = "1"
+          try:
+              earned = run_game(exe, rom, user, work / "earn", "32", PAD_RACE_RETURN, "windows", 360)
+          finally:
+              os.environ.pop("UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS", None)
+          verify_five_destination_pad_post_result(earned)
+          records_freeze(earned, 2)
+          before = all_state(user)
+          assert len([k for k in before if k.startswith("runs/mike/") and k.endswith(".urrun")]) == 1
+          for profile in ("mike", "andrew"):
+              assert len(read_checkpoint(user, profile)) == 8192
+          boot = read_checkpoint(user, "mike")
+          report["before"] = before
+          save()
+          try:
+              log = run_game(exe, rom, user, work / "read", "29", "turbo on\nwait 236\nquit\n", "windows", 180)
+          finally:
+              report["after"] = all_state(user)
+              report["changed"] = sorted(k for k in set(before) | set(report["after"]) if before.get(k) != report["after"].get(k))
+              logfile = work / "read" / "log.txt"
+              if logfile.is_file():
+                  (evidence / "records-native.log").write_bytes(logfile.read_bytes())
+              save()
+          verify_boot_sram(log, boot, profile="mike")
+          records(log, 1)
+          records_freeze(log, 1)
+          for marker in ("UR_BALDOSA_MODERN_ROOT records_closed=1", "UR_BALDOSA_MODERN_DESTINATION stage=records-1p"):
+              assert log.count(marker) == 1, marker
+          for forbidden in ("stock_requested", "stock_entered", "UR_BALDOSA_MODERN_ROOT options_opened", "UR_BALDOSA_NATIVE_GHOST saved=1"):
+              assert forbidden not in log, forbidden
+          report["closed_no_stock"] = True
+          save()
+          assert before == report["after"], report["changed"]
+          report["state_unchanged"] = True
+          save()
+          print("PASS retained candidate Records-only closed freeze, no stock handoff, all canonical state unchanged")
+          PY
+      - name: Retain bounded diagnostic only, no ROM or save bytes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa12-retained-records-only
+          path: ${{ runner.temp }}/qa12-records-receipt/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "owner": "fidelity",
+  "attempt": 1,
+  "question": "Does the production extraction of the two source-proven HVBJOY absolute reads preserve strict original/native Zoo, Dragster and Bowl gameplay and disk persistence with no experimental environment toggle?",
+  "expected": "Compile exact inserted helper with bank/register/old-zero negatives; distinct untreated/corrected binaries, source-bound three-course paired inputs and actual result and disk payloads, strict per-offset nonregression. No acceptance or release credit."
 }

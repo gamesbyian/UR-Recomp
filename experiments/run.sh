@@ -6,7 +6,7 @@ TMP="$(mktemp -d)"
 trap 'rm -rf -- "$TMP"' EXIT
 ROM="$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc"
 bash -n experiments/run.sh
-python3 -m py_compile experiments/zoo_same_payload.py
+python3 -m py_compile experiments/zoo_same_payload.py experiments/zoo_sram_access.py experiments/zoo_sram_access_review.py
 python3 experiments/zoo_same_payload.py selftest
 python3 tools/verify_rom.py "$ROM" > "$OUT/rom-identity.txt"
 python3 tests/unit/test_baldosa_decode_symbol_cycle_patch.py > "$OUT/unit.log" 2>&1
@@ -28,6 +28,7 @@ cmake -S "$TMP/baldosa/snesrecomp/tools/snesref" -B "$TMP/snesref" -DCMAKE_BUILD
 cmake --build "$TMP/snesref" -j2
 python3 tools/baldosa_dram_refresh_beam_rate_patch.py --game "$TMP/baldosa"
 python3 tools/baldosa_io_access_clock_order_patch.py --game "$TMP/baldosa"
+python3 experiments/zoo_sram_access.py emitter "$TMP/baldosa"
 (cd "$TMP/baldosa" && bash tools/regen.sh --cfg-roots --rom "$ROM")
 python3 tools/baldosa_io_access_clock_order_patch.py --game "$TMP/baldosa" --verify-gen | tee "$OUT/rf017-generated-source.txt"
 grep -Fx 'verified 89 generated files: 15484 in-order charge statements, every block total unchanged' "$OUT/rf017-generated-source.txt"
@@ -38,6 +39,7 @@ python3 tools/baldosa_beam_execution_state_patch.py --game "$TMP/baldosa"
 python3 tools/baldosa_apu_rollback_clock_patch.py "$TMP/baldosa/snesrecomp/runner/src/common_rtl.c"
 python3 tools/baldosa_persistent_execution_patch.py --game "$TMP/baldosa"
 python3 tools/baldosa_joy_word_timing_patch.py "$TMP/baldosa/snesrecomp/runner/src/cpu_state.c"
+python3 experiments/zoo_sram_access.py bus "$TMP/baldosa"
 
 
 # Verify exact vendored original source closure before instrumentation.
@@ -47,9 +49,10 @@ import json
 entry, = [x for x in json.loads(Path("third_party/manifest.json").read_text())["components"] if x["id"]=="snes9x-libretro"]
 assert entry["mode"]=="vendored"
 assert entry["revision"]=="1bcc369e89f08243e0a462882fb1f3e42e51de3a"
-for name in ("cpuexec.cpp","cpumacro.h"):
+for name in ("cpuexec.cpp","cpumacro.h","getset.h"):
     assert (Path(".tools/src/snes9x-libretro")/name).read_bytes()==(Path(entry["source_path"])/name).read_bytes()
 PY
+python3 experiments/zoo_sram_access.py original "$GITHUB_WORKSPACE/.tools/src/snes9x-libretro"
 make -C .tools/src/snes9x-libretro/libretro clean
 make -C .tools/src/snes9x-libretro/libretro -j2
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
@@ -61,5 +64,7 @@ CORE="$GITHUB_WORKSPACE/.tools/src/snes9x-libretro/libretro/snes9x_libretro.so"
 NATIVE="$TMP/baldosa/build/UniracersSNESRecomp"
 sha256sum "$NATIVE" "$CORE" > "$OUT/binaries.sha256"
 REF="$TMP/snesref/snesref"
-python3 experiments/zoo_same_payload.py --work "$TMP/cold" --out "$OUT/cold" --rom "$ROM" --native "$NATIVE" --core "$CORE" --snesref "$REF" > "$OUT/cold.log" 2>&1
+python3 experiments/zoo_same_payload.py --work "$TMP/control" --out "$OUT/control" --rom "$ROM" --native "$NATIVE" --core "$CORE" --snesref "$REF" > "$OUT/control.log" 2>&1
+python3 experiments/zoo_same_payload.py --trace --work "$TMP/trace" --out "$OUT/trace" --rom "$ROM" --native "$NATIVE" --core "$CORE" --snesref "$REF" > "$OUT/trace.log" 2>&1
+python3 experiments/zoo_sram_access_review.py "$OUT" > "$OUT/review.log" 2>&1
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

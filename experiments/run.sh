@@ -35,11 +35,12 @@ python3 tools/baldosa_beam_execution_state_patch.py --game "$TMP/baldosa"
 python3 tools/baldosa_apu_rollback_clock_patch.py "$TMP/baldosa/snesrecomp/runner/src/common_rtl.c"
 python3 tools/baldosa_persistent_execution_patch.py --game "$TMP/baldosa"
 python3 tools/baldosa_joy_word_timing_patch.py "$TMP/baldosa/snesrecomp/runner/src/cpu_state.c"
+# Qualify the pristine DSP blob before adding the RF095 observation hooks.
+python3 tools/baldosa_dsp_signed_mix_patch.py --game "$TMP/baldosa" --reference third_party/src/snes9x-libretro --apply
 python3 experiments/zoo_pcm_capture.py --root "$TMP/baldosa" --side native
 make -C .tools/src/snes9x-libretro/libretro -j2
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
 python3 tools/baldosa_legacy_rgb565_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"
-python3 tools/baldosa_dsp_signed_mix_patch.py --game "$TMP/baldosa" --reference third_party/src/snes9x-libretro --apply
 cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
 ) > "$OUT/build.log" 2>&1
 CORE="$GITHUB_WORKSPACE/.tools/src/snes9x-libretro/libretro/snes9x_libretro.so"

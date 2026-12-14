@@ -56,6 +56,7 @@ python3 tools/qa01_rf076_rf047_capacity_patch.py --root "$TMP/baldosa" --out "$O
 python3 tools/qa01_rf074_nmi_resume_origin_source.py --root "$TMP/baldosa"
 python3 tools/qa01_rf047_executed_guest_pc_witness.py --root "$TMP/baldosa"
 python3 experiments/zoo_nmi_phase.py stage-native "$TMP/baldosa"
+python3 experiments/zoo_nmi_phase.py stage-host "$TMP/baldosa"
 python3 tools/qa01_rf080_rf047_strict_source_sidecar.py --root "$TMP/baldosa"
 (cd "$TMP/baldosa" && bash tools/regen.sh --cfg-roots --rom "$ROM")
 python3 tools/qa01_rf076_generated_exec_pc_gate.py --root "$TMP/baldosa" --out "$OUT/rf076-source-gate.json"
@@ -83,7 +84,7 @@ python3 tools/qa01_rf066_original_consumed_sequence.py --root "$CORE_SRC"
 python3 tools/qa01_rf070_original_sa1_probe_isolation.py --root "$CORE_SRC"
 python3 tools/qa01_rf076_original_opcode_fetch_source.py --root "$CORE_SRC"
 python3 experiments/zoo_nmi_phase.py stage-original "$CORE_SRC"
-sha256sum "$CORE_SRC"/{getset.h,cpuexec.cpp,cpuops.cpp} "$TMP/baldosa"/snesrecomp/runner/src/{cpu_state.c,beam_frame_driver.c,snes/interp_bridge.c} > "$OUT/instrumented-source.sha256"
+sha256sum "$CORE_SRC"/{getset.h,cpuexec.cpp,cpuops.cpp} "$TMP/baldosa"/snesrecomp/runner/src/{cpu_state.c,beam_frame_driver.c,snes/interp_bridge.c,desktop/host_main.c} > "$OUT/instrumented-source.sha256"
 make -C .tools/src/snes9x-libretro/libretro clean
 make -C .tools/src/snes9x-libretro/libretro -j2
 python3 tools/qa01_rf069_original_getset_binary_audit.py --binary "$CORE_SRC/libretro/snes9x_libretro.so" --out "$OUT/rf069-binary.json"

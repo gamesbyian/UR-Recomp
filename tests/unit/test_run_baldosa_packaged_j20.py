@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from run_baldosa_packaged_j20 import (
     plan_actions, private_replay, paired_archive_delta, paired_records_freeze,
     inject_invalid_pair, paired_records_detail, snapshot, ghost_option_delta, GHOST_ACTIONS, digest,
+    corrupt_optional_ghost,
 )
 
 
@@ -20,11 +21,11 @@ class J20PlanTests(unittest.TestCase):
             self.assertEqual((plan, modes), plan_actions(seed))
             self.assertEqual(plan[:3], ["create-mike", "create-andrew", "earn-and-return"])
             self.assertEqual([a for a in plan if a in GHOST_ACTIONS], list(GHOST_ACTIONS))
-            self.assertEqual([a for a in plan if a not in GHOST_ACTIONS][-9:], ["read-mike-final", "replay-mike", "earn-pair",
+            self.assertEqual([a for a in plan if a not in GHOST_ACTIONS][-10:], ["read-mike-final", "replay-mike", "earn-pair",
                                          "read-pair-mike", "switch-andrew",
                                          "read-pair-andrew", "refuse-paired-andrew-replay",
-                                         "switch-mike", "replay-mike-after-pair"])
-            self.assertIn(len(plan), (22, 26))
+                                         "switch-mike", "replay-mike-after-pair", "replay-mike-corrupt-ghost"])
+            self.assertIn(len(plan), (23, 27))
             self.assertEqual(plan.count("refuse-andrew-replay"), 1)
             self.assertEqual(plan.count("replay-mike"), 1)
             self.assertEqual(plan.count("invalid-join"), 1)
@@ -50,7 +51,7 @@ class J20PlanTests(unittest.TestCase):
                     observed.add(active)
                 elif action in ("refuse-andrew-replay", "refuse-paired-andrew-replay"):
                     self.assertEqual(active, "andrew")
-                elif action in ("replay-mike", "replay-mike-after-pair"):
+                elif action in ("replay-mike", "replay-mike-after-pair", "replay-mike-corrupt-ghost"):
                     self.assertEqual(active, "mike")
                 else:
                     self.assertEqual(action, "invalid-join")
@@ -188,6 +189,34 @@ class J20PlanTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 inject_invalid_pair(user, pair, evidence)
             self.assertEqual(snapshot(user), {**before, **receipt["added"]})
+
+    def test_corrupt_optional_ghost_preserves_run_and_restores_fixture(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            user = root / "user"
+            (user / "runs/mike").mkdir(parents=True)
+            evidence = root / "evidence"
+            evidence.mkdir()
+            run = "runs/mike/001.urrun"
+            (user / run).write_bytes(b"genuine-run")
+            ghost = user / (run + ".urghost")
+            ghost.write_bytes(b"healthy-trace")
+            before = snapshot(user)
+            with corrupt_optional_ghost(user, run, evidence) as receipt:
+                self.assertEqual((user / run).read_bytes(), b"genuine-run")
+                self.assertEqual(ghost.read_bytes(), b"health")
+                self.assertEqual(snapshot(user), {**before, run + ".urghost": digest(b"health")})
+                self.assertEqual(receipt["healthy_ghost_sha256"], before[run + ".urghost"])
+            self.assertEqual(snapshot(user), before)
+            self.assertEqual((evidence / "single-source.urrun").read_bytes(), b"genuine-run")
+            self.assertEqual((evidence / "single-source.urrun.urghost").read_bytes(), b"healthy-trace")
+            self.assertEqual((evidence / "single-corrupt.urrun.urghost").read_bytes(), b"health")
+            second = root / "second"
+            second.mkdir()
+            with self.assertRaisesRegex(ValueError, "Replay rewrote"):
+                with corrupt_optional_ghost(user, run, second):
+                    ghost.write_bytes(b"unauthorized-repair")
+            self.assertEqual(snapshot(user), before)
 
     def test_paired_detail_requires_source_outcome_for_each_participant(self):
         result = {"winner": 1, "p1_hundredths": 2876, "p2_hundredths": 60000}

@@ -161,7 +161,7 @@ require(w["raw_controller_window_sha256"]==source_data["source_window_sha256"],"
 events=[(1017+x["start"],x["duration"],int(x["mask"],16)) for x in w["relative_input_segments"]]
 require([list(x) for x in events]==source_data["events"],"movie tuples differ")
 write("source-input.json",dict(events=events,window_sha256=w["raw_controller_window_sha256"],
-    transport="ordinary stock press with mandatory release; NOT frame-exact movie replay",av_run=49248072046))
+    transport="historical source movie registration only; distinct sustained left stock route",av_run=49248072046))
 user=work/"positive";user.mkdir()
 created=run_game(exe,rom,user,work/"create","4","turbo on\nwait 900\nquit\n","windows",110)
 (out/"create.log").write_text(created,encoding="utf-8")
@@ -170,16 +170,21 @@ raw=user/"saves/profile-mike/save.srm"
 seed=raw.read_bytes()
 require(len(seed)==8192 and not list(user.rglob("*.urrun")),"unclean new profile")
 snapshots(user,"initial")
-negative=work/"negative";shutil.copytree(user,negative)
-nlog=run_cut(exe,rom,negative,work/"negative-cut","negative",ENTRY+"wait 1000000\n",False)
-verify_boot_sram(nlog,seed)
-require(not list(negative.rglob("*.urrun")),"negative cut created phantom")
-fresh_negative=run_game(exe,rom,negative,work/"negative-restart","38","turbo on\nwait 1800\nquit\n","windows",110)
-(out/"negative-restart.log").write_text(fresh_negative,encoding="utf-8")
-require(not list(negative.rglob("*.urrun")) and "UR_BALDOSA_NATIVE_RUN CAPTURED=1" not in fresh_negative,"negative fresh process minted a run")
-require("records_opened=1 profile=selected validated=0 unavailable=0" in fresh_negative,"negative Records did not observe empty archive")
-log=run_cut(exe,rom,user,work/"positive-cut","positive",
-    ENTRY+source_drive(events)+"press right 6000\nwait 1000000\n",True)
+# Prior exact-PE negative cut already passed. Do not repeat it.
+write("historical-negative-reference.json",dict(run_id=49272054081,artifact_id=16742832656,
+    artifact_sha256="830c7cd141d5f803adaf5686ae790ae9d7de21adc12c656a42458253b1d746a8",
+    scope="prior independent pre-result cut only; not executed here"))
+# Upstream game 10b864b9d14a7b7416dd909eb7b054c88faef101
+# tests/routes/zoomzoo_1p.txt blob 46b3d37af2a43ac8aa31a4d86a6afff9b4897396
+# describes the course as leftward, anchors steering on GO (0E1F != 00),
+# and ends with press left 6000. Test a distinct non-stunt sustained
+# forward-only stock route rather than repeating the invalid movie transport.
+# This is not an exact original replay or a physical pad witness.
+drive="until 0E1F != 00 1200\ndump go\npress left 12000\ndump after-left\nquit\n"
+write("positive-route-provenance.json",dict(upstream_source="10b864b9d14a7b7416dd909eb7b054c88faef101",
+    upstream_route_blob="46b3d37af2a43ac8aa31a4d86a6afff9b4897396",route_kind="GO-gated sustained left only",
+    exact_movie_replay=False,physical_pad=False,previous_approximate_transport_run=49272054081))
+log=run_cut(exe,rom,user,work/"positive-cut","positive",ENTRY+drive,True)
 verify_boot_sram(log,seed)
 require("profile=mike course=course:02 " in log,"not the Zoo source record")
 runs=list((user/"runs"/"mike").glob("*.urrun"))
@@ -196,4 +201,4 @@ require(run.read_bytes()==record and len(list(user.rglob("*.urrun")))==1,"fresh 
 snapshots(user,"reopened")
 write("result.json",dict(source=SOURCE,zip_sha256=ZIP,exe_sha256=PE,record_sha256=sha(record),
     raw_sram_sha256=sha(saved),real_external_kill=True,fresh_process_readback=True,
-    negative_no_phantom=True,usa_course_credit=0,release_gate_credit=0))
+    historical_negative_run=49272054081,usa_course_credit=0,release_gate_credit=0))

@@ -4136,6 +4136,13 @@ extern "C" int ur_baldosa_modern_root_ghost_options_only_session(void) {
         !g_career_stock_handed_off && !g_first_racer_created &&
         !g_second_racer_created && !g_existing_switch_saved ? 1 : 0;
 }
+// An explicit next-boot switch is admitted only before the original stock
+// career handoff. It changes the selector, not the retiring racer's career.
+extern "C" int ur_baldosa_modern_root_switch_only_session(void) {
+    return configured() && g_existing_switch_saved && !g_ever_entered_stock &&
+        !g_career_stock_handed_off && !g_first_racer_created &&
+        !g_second_racer_created ? 1 : 0;
+}
 extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void) {
     cancel_private_replay("shutdown");
     return restore_practice_session() ? 1 : 0;

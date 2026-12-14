@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from run_baldosa_packaged_j20 import (
     plan_actions, private_replay, paired_archive_delta, paired_records_freeze,
     inject_invalid_pair, paired_records_detail, snapshot, ghost_option_delta, GHOST_ACTIONS, digest,
-    corrupt_optional_ghost, options_freeze,
+    corrupt_optional_ghost, options_freeze, switch_only_delta,
 )
 
 
@@ -62,6 +62,31 @@ class J20PlanTests(unittest.TestCase):
             self.assertTrue(all(mode in ("6", "7") for mode in modes))
             distinct.add(tuple(plan))
         self.assertGreaterEqual(len(distinct), 6)
+
+    def test_frontend_switch_preserves_both_careers_and_only_changes_selector(self):
+        before = {"host-state-v1.txt": "old", "profiles-v1.txt": "roster",
+                  "saves/profile-mike/save.srm": "mike",
+                  "saves/profile-mike/host-profile.txt": "typed-mike",
+                  "saves/profile-andrew/save.srm": "andrew",
+                  "runs/mike/earned.urrun": "record"}
+        after = {**before, "host-state-v1.txt": "new"}
+        queued = "UR_BALDOSA_MODERN_ROOT existing_p1_queued=1 activation=next_process\n"
+        preserved = ("UR_BALDOSA_PROFILE_SWITCH career_baseline_preserved=1 "
+                     "discarded_background_delta=1\n")
+        committed = "UR_BALDOSA_NATIVE_PROFILE NEXT_BOOT_COMMITTED from=mike to=andrew\n"
+        log = queued + preserved + committed
+        switch_only_delta(before, after, log)
+        for key in before:
+            if key != "host-state-v1.txt":
+                with self.assertRaises(ValueError):
+                    switch_only_delta(before, {**after, key: "mutated"}, log)
+        for bad in (before, {k: v for k, v in after.items() if k != "host-state-v1.txt"}):
+            with self.assertRaises(ValueError):
+                switch_only_delta(before, bad, log)
+        for bad in (queued + committed, preserved + queued + committed,
+                    queued + committed + preserved, log + preserved):
+            with self.assertRaises(ValueError):
+                switch_only_delta(before, after, bad)
 
     def test_options_freeze_requires_ordered_live_navigation(self):
         opened = "UR_BALDOSA_MODERN_ROOT options_opened row=DISPLAY\n"

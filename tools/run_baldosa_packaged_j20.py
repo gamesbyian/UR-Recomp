@@ -52,6 +52,29 @@ def snapshot(root: Path) -> dict[str, str]:
     return result
 
 
+def records_only_state(root: Path) -> dict[str, str]:
+    state = snapshot(root)
+    for rel in ("saves", "runs", "multiplayer-runs"):
+        for p in sorted((root / rel).rglob("*")):
+            if p.is_symlink():
+                raise ValueError("redirected test-owned state")
+            if p.is_file():
+                state[p.relative_to(root).as_posix()] = digest(p.read_bytes())
+    return state
+
+
+def records_only_delta(before: dict[str, str], after: dict[str, str], log: str) -> None:
+    records(log, 1, 1)
+    records_freeze(log, 1)
+    closed = "UR_BALDOSA_MODERN_ROOT records_closed=1"
+    preserved = re.findall(r"(?m)^UR_BALDOSA_RECORDS_ONLY career_baseline_preserved=1 discarded_background_delta=[01] raw_write_skipped=1$", log)
+    if (len(preserved) != 1 or log.count(closed) != 1 or log.index(closed) >= log.index(preserved[0]) or
+            any(marker in log for marker in ("stock_requested", "stock_entered", "options_opened", "UR_BALDOSA_NATIVE_GHOST saved=1"))):
+        raise ValueError("Records-only exit lacked isolated no-stock save authority")
+    if before != after:
+        raise ValueError("Records-only exit changed career/archive/backup state")
+
+
 def immutable(state: dict[str, str], active: str) -> dict[str, str]:
     return {k: v for k, v in state.items()
             if k != "host-state-v1.txt" and not k.startswith("saves/profile-" + active + "/")}
@@ -386,6 +409,7 @@ def plan_actions(seed: int) -> tuple[list[str], list[str]]:
     plan.insert(plan.index("read-pair-andrew"), "ghost-andrew-check")
     plan.insert(plan.index("replay-mike-after-pair"), "ghost-mike-check")
     plan.append("replay-mike-corrupt-ghost")
+    plan.insert(plan.index("earn-and-return") + 1, "read-mike-only")
     return plan, modes
 
 
@@ -535,6 +559,15 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                     if "UR_BALDOSA_SOURCE_GHOST drawn=1" in log:
                         raise ValueError("Corrupt optional ghost acquired draw authority")
                 stage["corrupt_ghost_replay_verified"] = True
+            elif action == "read-mike-only":
+                if active != "mike":
+                    raise ValueError("Records-only witness requires earned Mike career")
+                stage["records_only_before"] = records_only_state(user)
+                log = run_game(exe, rom, user, work, "29", "turbo on\nwait 236\nquit\n", "windows", 180)
+                stage["records_only_after"] = records_only_state(user)
+                records_only_delta(stage["records_only_before"], stage["records_only_after"], log)
+                stage["records_freeze_verified"] = True
+                stage["records_only_career_preserved"] = True
             elif action in ("read-mike", "read-andrew", "read-mike-final"):
                 if action.split("-")[1] != active:
                     raise ValueError("generated Records action targets wrong active profile")
@@ -648,6 +681,9 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
     report["invalid_pair_isolation_verified"] = True
     report["paired_records_authority_verified"] = True
     report["invalid_archive_isolation_verified"] = True
+    report["records_only_career_preserved"] = sum(a.get("records_only_career_preserved", False) for a in report["actions"]) == 1
+    if not report["records_only_career_preserved"]:
+        raise ValueError("Missing no-stock Records-only career and backup witness")
     report["guest_frame_freeze_verified"] = all(
         a.get("records_freeze_verified", False) for a in report["actions"]
         if a["action"] == "earn-and-return" or a["action"].startswith("read-"))

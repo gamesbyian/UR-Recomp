@@ -108,7 +108,8 @@ def patch_framework_save(source: str) -> str:
     )
     replacement = (
         "  if (!g_netplay_session) {\n"
-        "    if (ur_baldosa_modern_profile_before_native_save() == 1) {\n"
+        "    int save_admission = ur_baldosa_modern_profile_before_native_save();\n"
+        "    if (save_admission == 1) {\n"
         "      int native_saved = RtlWriteSram();\n"
         # Opt-in deterministic power-loss boundary. Production never asks
         # for it; no synthetic SRAM, guest results or second save writer.
@@ -134,7 +135,7 @@ def patch_framework_save(source: str) -> str:
         "        fflush(stderr);\n"
         "        exit(8);\n"
         "      }\n"
-        "    } else {\n"
+        "    } else if (save_admission != 2) {\n"
         '      fprintf(stderr, "UR_BALDOSA_NATIVE_PROFILE native_save_preflight_failed\\n");' "\n"
         '      fprintf(stderr, "UR-BALDOSA-SAVE-FAILED: Native save was refused before writing. Another game may own newer progress; preserve both racers.\\n");' "\n"
         "      fflush(stderr);\n"

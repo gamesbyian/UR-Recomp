@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Which actual SRAM 0x10B1 reads and writes account for the proven reciprocal Zoo entry-phase effect?",
-  "expected": "Eight trace and eight same-binary control cold starts. Match all 72 baseline files and four anchors; source-pinned physical byte transfers and executed-PC context with value-chain and three negative checks. No course credit.",
+  "question": "Identify physical SRAM 0x10B1 accesses after separating pristine RF017 verification from marker-only regeneration.",
+  "expected": "Unchanged strict RF017 verification, marker-only generated source check and three negatives, eight traced and eight control cold starts, all 72 baseline files and access chronologies. Zero course credit.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

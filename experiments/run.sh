@@ -28,10 +28,62 @@ cmake -S "$TMP/baldosa/snesrecomp/tools/snesref" -B "$TMP/snesref" -DCMAKE_BUILD
 cmake --build "$TMP/snesref" -j2
 python3 tools/baldosa_dram_refresh_beam_rate_patch.py --game "$TMP/baldosa"
 python3 tools/baldosa_io_access_clock_order_patch.py --game "$TMP/baldosa"
-python3 experiments/zoo_sram_access.py emitter "$TMP/baldosa"
 (cd "$TMP/baldosa" && bash tools/regen.sh --cfg-roots --rom "$ROM")
 python3 tools/baldosa_io_access_clock_order_patch.py --game "$TMP/baldosa" --verify-gen | tee "$OUT/rf017-generated-source.txt"
 grep -Fx 'verified 89 generated files: 15484 in-order charge statements, every block total unchanged' "$OUT/rf017-generated-source.txt"
+# Verify the uninstrumented production generator first. Then require that the
+# independently regenerated trace arm differs ONLY by exact diagnostic lines.
+cp -a "$TMP/baldosa/src/gen" "$TMP/gen-uninstrumented"
+cp "$TMP/baldosa/recomp/funcs.h" "$TMP/funcs-uninstrumented.h"
+python3 experiments/zoo_sram_access.py emitter "$TMP/baldosa"
+(cd "$TMP/baldosa" && bash tools/regen.sh --cfg-roots --rom "$ROM")
+cmp "$TMP/funcs-uninstrumented.h" "$TMP/baldosa/recomp/funcs.h"
+python3 - "$TMP/gen-uninstrumented" "$TMP/baldosa/src/gen" <<'PY' | tee "$OUT/sram-emitter-verification.txt"
+import hashlib, re, sys
+from pathlib import Path
+marker = re.compile(rb"[ \t]*ur_zoo_sram_mark\(0x[0-9A-F]{6}u, 1u\);[ \t]*\n")
+decl = re.compile(rb"[ \t]*extern void ur_zoo_sram_mark\(uint32_t, unsigned\);[ \t]*\n")
+def verify(before, after):
+    if b"ur_zoo_sram_mark" in before:
+        raise ValueError("baseline already instrumented")
+    kept, counts = [], [0, 0]
+    for line in after.splitlines(keepends=True):
+        if marker.fullmatch(line):
+            counts[0] += 1
+        elif decl.fullmatch(line):
+            counts[1] += 1
+        else:
+            kept.append(line)
+    if b"".join(kept) != before:
+        raise ValueError("instrumentation changed non-marker source")
+    if bool(counts[0]) != bool(counts[1]):
+        raise ValueError("marker/declaration mismatch")
+    return counts
+base = b"cpu->cycles += 2;\n"
+prefix = b"  extern void ur_zoo_sram_mark(uint32_t, unsigned);\n"
+call = b"  ur_zoo_sram_mark(0x80ABCDu, 1u);\n"
+assert verify(base, prefix + call + base) == [1, 1]
+for bad in (prefix + call + base.replace(b"2", b"3"), prefix + call.replace(b"1u", b"2u") + base, call + base):
+    try:
+        verify(base, bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("invalid generated delta accepted")
+a, b = map(Path, sys.argv[1:])
+paths = sorted(p.relative_to(a) for p in a.rglob("*") if p.is_file())
+assert paths == sorted(p.relative_to(b) for p in b.rglob("*") if p.is_file())
+totals = [0, 0]
+for path in paths:
+    old, new = (a/path).read_bytes(), (b/path).read_bytes()
+    n, d = verify(old, new)
+    totals[0] += n
+    totals[1] += d
+    if n:
+        print(path, n, d, hashlib.sha256(old).hexdigest(), hashlib.sha256(new).hexdigest())
+assert totals[0] > 1000 and totals[1] > 0
+print("Verified marker-only regeneration across", len(paths), "files;", totals, "and three negatives.")
+PY
 python3 tools/baldosa_qa_dense_scene_input_patch.py --host "$TMP/baldosa/snesrecomp/runner/src/desktop/host_main.c"
 python3 tools/baldosa_decode_symbol_cycle_patch.py "$TMP/baldosa/src/gen/bank01_part07_v2.c" > "$OUT/pointer-candidate.txt"
 python3 tools/baldosa_hvbjoy_operand_patch.py "$TMP/baldosa/src/gen/bank80_part0f_v2.c" --qualify

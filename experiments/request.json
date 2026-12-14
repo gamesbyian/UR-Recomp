@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Can the existing source-pinned RF-016 clock correct fixed and extended SPC accounting while preserving nominal host periods, reset, multi-field loader accounting and copied fractional phase?",
-  "expected": "Compile actual pinned and staged clock header plus extracted production clock consumers; retain all rows, baseline negative and RF-023/024 comparator. Report snapshot size change and byte-copy replay only, not actual guest save/load or QA credit.",
+  "question": "Does RF016 source-rate clock preserve actual guest loader, runahead/rewind, persistent v3 cold replay and pre-mutation rejection of v2 and corrupt phase snapshots?",
+  "expected": "Build pinned native baseline and RF016 variant with qualified DSP and production persistence transforms; retain actual clock/phase, host period, WRAM and producer PCM comparisons, genuine v2 and malformed negatives, never retain snapshot or ROM bytes. No QA credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

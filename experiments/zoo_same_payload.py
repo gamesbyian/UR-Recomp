@@ -1,6 +1,6 @@
 """Cold replay of exact authenticated run 49157327040 SRAM (not ROM).
 Reciprocal one-byte variants are diagnostic interventions, never admission inputs."""
-import argparse,base64,hashlib,json,sys,zlib
+import argparse,base64,hashlib,json,os,sys,zlib
 from pathlib import Path
 from types import SimpleNamespace
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
@@ -69,6 +69,7 @@ def main():
     ap=argparse.ArgumentParser()
     for n in ("work","out","rom","core","native","snesref"):
         ap.add_argument("--"+n,type=Path,required=True)
+    ap.add_argument('--trace',action='store_true')
     a=ap.parse_args()
     if p.sha(a.rom)!=p.entry.USA_ROM_SHA256: raise ValueError("wrong ROM")
     a.out.mkdir(parents=True)
@@ -82,8 +83,13 @@ def main():
             script=work/"cold.script";script.write_text(ROUTE)
             path=work/"seed.srm";path.write_bytes(seed)
             cfg=SimpleNamespace(rom=a.rom,core=a.core,native=a.native,snesref=a.snesref,sram=path)
+            trace=out/'sram-access.txt'
+            if a.trace: os.environ['UR_ZOO_SRAM_TRACE_PATH']=str(trace.resolve())
+            else: os.environ.pop('UR_ZOO_SRAM_TRACE_PATH',None)
             log=p.engine.run_reference(work,cfg,script,[]) if side=="ref" else p.run_pinned_baldosa(work,cfg,script,[],0)
+            os.environ.pop('UR_ZOO_SRAM_TRACE_PATH',None)
             (out/"log.txt").write_text(log)
+            if a.trace and (not trace.is_file() or not trace.stat().st_size): raise ValueError('missing actual SRAM access trace: '+key)
             if path.read_bytes()!=seed: raise ValueError("input seed mutated")
             (out/"seed.sram.bin").write_bytes(seed)
             row={"seed":sha(seed),"seed_offset":seed[OFFSET],"samples":{}}

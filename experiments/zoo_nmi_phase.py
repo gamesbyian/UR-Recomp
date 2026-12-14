@@ -21,6 +21,28 @@ def once(s,a,b):
         raise ValueError("source anchor missing/ambiguous: "+a)
     return s.replace(a,b,1)
 
+def patch_host(source):
+    # Separate source-only receipt from raw stderr, which can be split by
+    # the RF047 write(2) recorder even inside a single stdio call.
+    anchor = '  fprintf(stderr, "script f=%u dump %s %s\\n", frame, tag, rc ? "partial" : "ok");'
+    if "UR_QA01_DUMP_RECEIPT" in source:
+        raise ValueError("duplicate host dump receipt patch")
+    return once(source, anchor, anchor + r'''
+  const char *receipt = getenv("UR_QA01_DUMP_RECEIPT");
+  if (receipt && *receipt) {
+    FILE *proof = fopen(receipt, "a");
+    if (!proof) abort();
+    int written = fprintf(proof, "script f=%u dump %s %s\n", frame, tag, rc ? "partial" : "ok");
+    int closed = fclose(proof);
+    if (written < 0 || closed != 0) abort();
+  }''')
+
+
+def stage_host(root):
+    p=root/"snesrecomp/runner/src/desktop/host_main.c"
+    p.write_text(patch_host(p.read_text()))
+
+
 def stage_original(root):
     p=root/ob.SOURCE
     s=ob.patch(p.read_text())
@@ -120,6 +142,8 @@ def inspect(folder,out):
     require("TRUNCATED" not in native and "QA01RF076ORIGPC_TRUNCATED" not in original
             and "QA01RF079ORIG_TRUNCATED" not in original
             and "QA01RF047NATIVE_TRUNCATED" not in raw_native,"trace overflow")
+    original_fetch_report=orig_report.inspect(original)
+    require(original_fetch_report['complete_nine_original_NMI_frames_observed'], 'original fetch census incomplete')
     nat=nr.parse(native)
     native_report=nr.inspect(native)
     local=rt.parse(original,native)
@@ -163,11 +187,19 @@ def inspect(folder,out):
     report=dict(original_post_ops=len(original_ops),native_events=len(nat),
                 raw_native_exact_source_lines=matched,native_source_records_missing_as_complete_raw_lines=len(nat)-matched,
                 original_local_rti=local,native_local_opcode=native_report,
+                original_fetch_report=original_fetch_report,
                 phase_pairs=pairs,accepted_USA_events=0)
     out.write_text(json.dumps(report,indent=2))
     print("Actual original/native local RTI and nine complete post-return wait-loop exit pairs; no event admission")
 
 def selftest():
+    anchor='  fprintf(stderr, "script f=%u dump %s %s\\n", frame, tag, rc ? "partial" : "ok");'
+    patched=patch_host(anchor)
+    assert patched.count(anchor)==1 and "UR_QA01_DUMP_RECEIPT" in patched
+    for bad in ("",anchor+anchor,patched):
+        try: patch_host(bad)
+        except ValueError: pass
+        else: raise AssertionError("invalid host source patch accepted")
     a=dict(value=0,n=0,landing="82D4EE",D="0000",source_seq=[1,2])
     b=dict(value=128,n=1,landing="82D4F2",D="0000",source_seq=[3,4])
     assert phase([a,b],[b])["actual_exit_pair"]["operand_equal"]
@@ -181,6 +213,7 @@ def selftest():
 if __name__=="__main__":
     cmd=sys.argv[1]
     if cmd=="selftest": selftest()
+    elif cmd=="stage-host": stage_host(Path(sys.argv[2]))
     elif cmd=="stage-original": stage_original(Path(sys.argv[2]))
     elif cmd=="stage-native": stage_native(Path(sys.argv[2]))
     elif cmd=="generated": generated(Path(sys.argv[2]),Path(sys.argv[3]))

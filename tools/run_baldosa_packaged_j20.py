@@ -8,6 +8,7 @@ test-owned hashes, action prefix and logs, never ROM or raw SRAM.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -144,6 +145,45 @@ def inject_invalid_archive(user: Path, earned_run: str) -> dict:
     return {"scope": "test-owned truncated run with copied healthy ghost",
             "source_run": earned_run, "added": {k: after[k] for k in sorted(added)},
             "original": {k: before[k] for k in (earned_run, earned_run + ".urghost")}}
+
+
+@contextmanager
+def corrupt_optional_ghost(user: Path, earned_run: str, evidence: Path):
+    """Test-owned fault: a bad optional trace cannot revoke a healthy run."""
+    if not re.fullmatch(r"runs/mike/[^/]+\.urrun", earned_run):
+        raise ValueError("Expected one source-earned Mike run")
+    ghost_rel = earned_run + ".urghost"
+    ghost = user / ghost_rel
+    before = snapshot(user)
+    run_bytes = (user / earned_run).read_bytes()
+    trace = ghost.read_bytes()
+    if (not 0 < len(run_bytes) <= 4 * 1024 * 1024 or
+            not 1 < len(trace) <= 4 * 1024 * 1024 or
+            digest(run_bytes) != before.get(earned_run) or
+            digest(trace) != before.get(ghost_rel)):
+        raise ValueError("Missing bounded genuine run and ghost pair")
+    damaged = trace[:len(trace) // 2]
+    for name, payload in (("single-source.urrun", run_bytes),
+                          ("single-source.urrun.urghost", trace),
+                          ("single-corrupt.urrun.urghost", damaged)):
+        with (evidence / name).open("xb") as stream:
+            stream.write(payload)
+    expected = {**before, ghost_rel: digest(damaged)}
+    receipt = {"scope": "test-owned truncated optional ghost; genuine run unchanged",
+               "run": earned_run, "ghost": ghost_rel,
+               "run_sha256": digest(run_bytes), "healthy_ghost_sha256": digest(trace),
+               "corrupt_ghost_sha256": digest(damaged)}
+    try:
+        ghost.write_bytes(damaged)
+        if snapshot(user) != expected:
+            raise ValueError("Ghost fault changed unrelated authority")
+        yield receipt
+        if snapshot(user) != expected:
+            raise ValueError("Replay rewrote corrupted ghost or other canonical state")
+    finally:
+        ghost.write_bytes(trace)
+    if snapshot(user) != before:
+        raise ValueError("Restored test-owned ghost did not preserve original state")
 
 
 def inject_invalid_pair(user: Path, pair: str, evidence: Path) -> dict:
@@ -295,6 +335,7 @@ def plan_actions(seed: int) -> tuple[list[str], list[str]]:
     plan.insert(plan.index("switch-andrew") + 1, "ghost-andrew-pb")
     plan.insert(plan.index("read-pair-andrew"), "ghost-andrew-check")
     plan.insert(plan.index("replay-mike-after-pair"), "ghost-mike-check")
+    plan.append("replay-mike-corrupt-ghost")
     return plan, modes
 
 
@@ -431,6 +472,18 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                 log = run_game(exe, rom, user, work, "38", script, "windows", 360)
                 private_replay(log, expected)
                 stage["private_replay_authority_verified"] = True
+            elif action == "replay-mike-corrupt-ghost":
+                if active != "mike":
+                    raise ValueError("Corrupt ghost witness requires source run owner")
+                earned_run = report["archive_adversary"]["source_run"]
+                with corrupt_optional_ghost(user, earned_run, evidence) as receipt:
+                    stage["corrupt_ghost_fault"] = receipt
+                    log = run_game(exe, rom, user, work, "38",
+                                   "turbo on\nwait 10000\nquit\n", "windows", 360)
+                    private_replay(log, True)
+                    if "UR_BALDOSA_SOURCE_GHOST drawn=1" in log:
+                        raise ValueError("Corrupt optional ghost acquired draw authority")
+                stage["corrupt_ghost_replay_verified"] = True
             elif action in ("read-mike", "read-andrew", "read-mike-final"):
                 if action.split("-")[1] != active:
                     raise ValueError("generated Records action targets wrong active profile")
@@ -446,7 +499,8 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
                 verify_boot_sram(log, boot, profile=active)
             after = snapshot(user)
             stage["after"] = after
-            if stage.get("private_replay_authority_verified") and before != after:
+            if (stage.get("private_replay_authority_verified") or
+                    stage.get("corrupt_ghost_replay_verified")) and before != after:
                 raise ValueError("Private replay changed canonical career or archive bytes")
             for profile in ("mike",) if i == 0 else ("mike", "andrew"):
                 raw = read_checkpoint(user, profile)
@@ -521,6 +575,10 @@ def run(archive: Path, binding: Path, rom: Path, out: Path, seed: int,
             for a in report["actions"]) == 4)
     if not report["private_replay_authority_verified"]:
         raise ValueError("Missing both private replay authority witnesses")
+    report["corrupt_ghost_replay_verified"] = (
+        sum(a.get("corrupt_ghost_replay_verified", False) for a in report["actions"]) == 1)
+    if not report["corrupt_ghost_replay_verified"]:
+        raise ValueError("Missing healthy replay with corrupted optional trace")
     pair_actions = [a for a in report["actions"] if a["action"] == "earn-pair"]
     pair_reads = [a for a in report["actions"] if a.get("paired_records_verified")]
     if (len(pair_actions) != 1 or

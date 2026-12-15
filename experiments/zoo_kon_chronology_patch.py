@@ -46,10 +46,23 @@ void ur_ch_port(int kind,int port,int val,int aux,int aux2,int clock) {
     }
     ur_ch_event(kind,port,val,aux,aux2,-1,clock);
 }
+/* Actual interpreter instruction entry and existing native AOT block entry.
+ * The two streams have different granularities; do not compare row counts.
+ * Record both the observation frame and producer frame/beam coordinates.
+ * No generated-source insertion and no clock synchronization. */
+static int ur_ch_last_pc=-1, ur_ch_last_frame=-1, ur_ch_last_tag=-1;
+void ur_ch_cpu_path(int pc,int tag,int a,int b) {
+    if (ur_ch_state!=1 || ur_ch_frame<919 || ur_ch_frame>920) return;
+    ur_ch_last_pc=pc; ur_ch_last_frame=ur_ch_frame; ur_ch_last_tag=tag;
+    ur_ch_event(11,pc,tag,a,b,0,0);
+}
 /* CPU issue coordinates: observe without synchronizing the native beam. */
 void ur_ch_cpu_issue(int port,int val,int a,int b,int c,int d) {
-    if (ur_ch_frame>=919 && ur_ch_frame<=921)
+    if (ur_ch_frame>=919 && ur_ch_frame<=921) {
         ur_ch_event(10,port,val,a,b,c,d);
+        if (val==255 && ur_ch_frame<=920)
+            ur_ch_event(12,port,val,ur_ch_last_pc,ur_ch_last_frame,ur_ch_last_tag,0);
+    }
 }
 static void ur_ch_tick(void) { if (ur_ch_state==1) ++ur_ch_tick_count; }
 static void ur_ch_flush(void) {
@@ -194,8 +207,16 @@ def main():
         rtl=a.native/"snesrecomp/runner/src/common_rtl.c"
         b=native_cpu_byte_reads(snes.read_text())
         w=native_cpu_word_reads(rtl.read_text())
+        trace=a.native/"snesrecomp/runner/src/cpu_trace.c"
+        if blob(trace.read_bytes())!="b4decb805ceb2c6ec58339f156d0090f6bb3c27c":
+            raise ValueError("native AOT hook source identity differs")
+        v=once(trace.read_text(),"void cpu_trace_block(CpuState *cpu, uint32_t pc24) {",r"""extern void ur_ch_cpu_path(int,int,int,int);
+void cpu_trace_block(CpuState *cpu, uint32_t pc24) {
+    { extern int snes_frame_counter;
+      ur_ch_cpu_path((int)pc24,1,snes_frame_counter,(int)cpu->master_cycles); }
+""")
         f.write_text(s); apu.write_text(t)
-        snes.write_text(b); rtl.write_text(w)
+        snes.write_text(b); rtl.write_text(w); trace.write_text(v)
     else:
         f=a.core/"apu/bapu/dsp/SPC_DSP.cpp"
         m=a.core/"apu/bapu/smp/memory.cpp"
@@ -212,7 +233,14 @@ def main():
         if blob(apu.read_bytes())!="3d0efb5aa92b4fce4c9f8e288cbd841a04d60ade":
             raise ValueError("reference CPU APU source identity differs")
         t=reference_ports(t); u=reference_cpu_ports(apu.read_text())
-        f.write_text(s); m.write_text(t); apu.write_text(u)
+        cpu=a.core/"cpuexec.cpp"
+        if blob(cpu.read_bytes())!="ae00a5f3ad1e3c0edc97f5a65356b86459e8c4e0":
+            raise ValueError("reference instruction dispatch source identity differs")
+        v=once(cpu.read_text(),"void S9xMainLoop (void)",r"""namespace SNES { void ur_ch_cpu_path(int,int,int,int); }
+void S9xMainLoop (void)""")
+        v=once(v,"\t\t\tif (CPU.PCBase)",r"""            SNES::ur_ch_cpu_path((int)Registers.PBPC,0,CPU.V_Counter,CPU.Cycles);
+\t\t\tif (CPU.PCBase)""")
+        f.write_text(s); m.write_text(t); apu.write_text(u); cpu.write_text(v)
     print("bounded write/poll/voice and actual port/timer trace installed; no guest state mutation")
 
 if __name__=="__main__": main()

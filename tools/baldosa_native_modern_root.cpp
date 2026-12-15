@@ -269,7 +269,6 @@ std::vector<ur::product::HostProfileCatalogEntry> g_tournament_catalog;
 std::vector<std::string> g_tournament_history;
 std::string g_tournament_notice;
 std::size_t g_tournament_history_cursor = 0;
-bool g_tournament_replace_complete = false;
 void reset_tournament_panel() {
     g_tournament_panel_open = false;
     g_tournament_selected = false;
@@ -278,7 +277,6 @@ void reset_tournament_panel() {
     g_tournament_catalog.clear();
     g_tournament_history.clear();
     g_tournament_notice.clear();
-    g_tournament_replace_complete = false;
     g_tournament_p1_source = -1;
 }
 // Keyboard + one pad (#2225). The keyboard can only ever drive P1, so once
@@ -845,7 +843,6 @@ bool open_tournament_panel() {
     if (active_status.type() != std::filesystem::file_type::not_found &&
         (ec || !baldosa_native_real_file(active))) return false;
     g_tournament_paths = {directory.u8string(), records};
-    g_tournament_replace_complete = false;
     g_tournament_notice.clear();
     if (g_tournament_host.receipt_pending()) {
         g_tournament_notice = "RECEIPT NOT SAVED";
@@ -925,14 +922,13 @@ void tournament_navigate(ur::product::LocalTournamentPanelNav nav) {
         if (!token) { g_tournament_notice = "NO SECURE ID"; return; }
         const auto created = create_local_tournament_coordinator(
             g_tournament_paths, *token, request.roster, g_tournament_catalog,
-            request.courses, g_tournament_replace_complete, request.legs);
+            request.courses, false, request.legs);
         if (!created.usable()) {
             g_tournament_notice = "EVENT NOT CREATED";
             return;
         }
         g_tournament_session = *created.session;
-        g_tournament_replace_complete = false;
-        tournament_overview();
+            tournament_overview();
         g_tournament_panel.page = Page::Fixtures;
         std::fprintf(stderr, "UR_BALDOSA_NATIVE_TOURNAMENT event_created=1\n");
         return;
@@ -965,13 +961,15 @@ void tournament_navigate(ur::product::LocalTournamentPanelNav nav) {
 void join_confirm(unsigned seat) {
     if (!g_two_seat_join.open()) return;
     join_watch_seat_owners();
+    const bool was_confirmed = g_two_seat_join.confirmed(seat);
+    if (g_tournament_selected && was_confirmed) return;
     if (!g_two_seat_join.confirm(seat)) {
         std::fprintf(stderr,
             "UR_BALDOSA_MODERN_ROOT join_rejected seat=%u\n", seat + 1u);
         return;
     }
     if (seat == 1) g_join_p2_source = snesrecomp_desktop_product_seat_source(1);
-    if (seat == 0)
+    if (seat == 0 && !was_confirmed)
         g_tournament_p1_source = g_tournament_keyboard_confirm ? -1 :
             snesrecomp_desktop_product_seat_source(0);
     std::fprintf(stderr,
@@ -989,14 +987,7 @@ void join_confirm(unsigned seat) {
     }
 }
 void open_stock_racer_setup() {
-    if (g_tournament_panel_open) {
-        if (g_tournament_session && !g_tournament_host.receipt_pending() &&
-            g_tournament_panel.page == ur::product::LocalTournamentPanelPage::Standings &&
-            ur::product::local_tournament_complete(g_tournament_session->results) &&
-            confirmed_join_still_admissible() && tournament_setup())
-            g_tournament_replace_complete = true;
-        return;
-    }
+    if (g_tournament_panel_open) return;
     // No typed/catalog mutation from stock gameplay, stale authority, a
     // second seat's input, or while another root child owns focus.
     if (!g_visible || g_stock_target != -1 ||
@@ -1400,6 +1391,11 @@ void adjust(int delta) {
     }
     if (g_two_seat_join.open() && g_stock_target == -1 && !g_two_seat_join.ready()) {
         g_tournament_selected = delta > 0;
+        if (g_tournament_selected && g_two_seat_join.confirmed(0) &&
+            g_tournament_p1_source != -1 &&
+            snesrecomp_desktop_product_seat_source(0) != g_tournament_p1_source) {
+            stock_route_abort("join_authority_changed");
+        }
         return;
     }
     if (g_records_open && !g_records_two_player && delta > 0) {
@@ -2315,7 +2311,7 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
                 for (const auto& standing : local_tournament_standings(results))
                     add(local_tournament_standing_row(standing, g_tournament_catalog));
                 tournament_detail = local_tournament_result_notice(results, g_tournament_catalog);
-                tournament_help = local_tournament_complete(results) ? "X NEW EVENT  L/R PAGE" : "L/R PAGE  B BACK";
+                tournament_help = "L/R PAGE  B BACK";
             } else {
                 view.tournament_page = "FIXTURES";
                 const auto first = state.fixture_cursor >= 6 ? state.fixture_cursor - 5 : 0;

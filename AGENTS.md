@@ -12,9 +12,9 @@ reports, tests, PR counts, or infrastructure for its own sake.
   define the intended product. [Release ledger](docs/RELEASE-QUALITY-LEDGER.json)
   and its referenced acceptance contracts define formal qualification.
 - Agents choose implementation, architecture, tools, task order, research depth,
-  review and delegation according to the problem. The [Skills library](skills/CAPABILITY-ARCHITECTURE.md)
-  and engineering guides are optional references; no prescribed methodology,
-  document length, investigation quota, or arbitrary number of attempts.
+  review and delegation according to the problem. Solve the task directly; no
+  prescribed methodology, document length, investigation quota, or arbitrary
+  number of attempts.
 - Prefer suitable existing implementations, libraries, and tested tools over
   bespoke engineering. Verify compatibility, licenses and provenance; do not
   copy proprietary material. Investigate only what would change a decision.

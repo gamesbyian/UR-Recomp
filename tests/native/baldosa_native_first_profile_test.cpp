@@ -226,8 +226,8 @@ int main() {
 
     // Explicit additional-racer setup extends the same authority without
     // changing either established profile or the active selector.
-    const auto andrew_typed_before = exact_contents(duo_andrew_typed);
-    const auto andrew_raw_before = exact_contents(duo_andrew_raw);
+    const auto duo_andrew_typed_before = exact_contents(duo_andrew_typed);
+    const auto duo_andrew_raw_before = exact_contents(duo_andrew_raw);
     assert(create_baldosa_second_preset_for_next_boot(
                duo, "mike", 1, true).status ==
            BaldosaSecondRacerStatus::ExistingData);
@@ -256,8 +256,8 @@ int main() {
     assert(exact_contents(duo_global) == p1_global_before);
     assert(exact_contents(duo_mike_typed) == p1_typed_before);
     assert(exact_contents(duo_mike_raw) == p1_raw_before);
-    assert(exact_contents(duo_andrew_typed) == andrew_typed_before);
-    assert(exact_contents(duo_andrew_raw) == andrew_raw_before);
+    assert(exact_contents(duo_andrew_typed) == duo_andrew_typed_before);
+    assert(exact_contents(duo_andrew_raw) == duo_andrew_raw_before);
     assert(exact_contents(third_root / "host-profile.txt") == third_typed_before);
     assert(exact_contents(third_root / "save.srm") == third_raw_before);
 

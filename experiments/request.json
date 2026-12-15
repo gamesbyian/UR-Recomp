@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "owner": "fidelity",
-  "attempt": 16,
+  "attempt": 17,
   "question": "Which actual reference instruction and native AOT block precede the first FF SPC reset in frame 920, and where do their shared PC anchors diverge in CPU execution phase?",
-  "expected": "Use existing native cpu_trace_block hook in trace-enabled diagnostic build and pinned reference dispatch before opcode fetch. Record actual PC and producer clock on frames 919..920 with FF receipt paired to preceding entry. Require nonempty paths and exact control-versus-trace PCM, maps, state and raster; retain prior clock conversion and delivery evidence. Distinguish block and instruction granularities; no timing changes or course credit."
+  "expected": "Use existing native cpu_trace_block hook in trace-enabled diagnostic build and pinned reference dispatch before opcode fetch. Record actual PC and producer clock on frames 919..920 with FF receipt paired to preceding entry. Require nonempty paths and exact control-versus-trace PCM, maps, state and raster; retain prior clock conversion and delivery evidence. Distinguish block and instruction granularities; no timing changes or course credit. Correct the failed reference dispatch patch's literal backslash-tab emission; require actual compiled dispatch symbol and unchanged existing negative controls."
 }

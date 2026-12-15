@@ -842,6 +842,28 @@ jobs:
             --video windows --timeout 180
           echo "PASS: native Win32 SDL virtual-pad journey covers title, five Modern destinations, original 1P/2P GO and source-earned records; no physical-pad, original/native parity or release acceptance." >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Exercise native three-profile creation and cold selection on Win32
+        run: |
+          set -euo pipefail
+          python tools/baldosa_native_existing_p1_ui_probe.py \
+            --multi-entrant \
+            --exe "baldosa/build-ur-win/UniracersSNESRecomp.exe" \
+            --fixture "baldosa/build-ur-win/ur-baldosa-modern-profile-fixture.exe" \
+            --rom "reference/roms/retail/Uniracers_USA.sfc" \
+            --out "$RUNNER_TEMP/ur-native-three-racers" \
+            --video windows --timeout 180
+
+      - name: Retain native three-profile evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-three-racer-journey-${{ github.sha }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/ur-native-three-racers/report.json
+            ${{ runner.temp }}/ur-native-three-racers/*/log.txt
+
       # ONE fresh compiled OS process cold-loads both immutable source-earned
       # archives written by the actual same-PE Windows guest journey:
       # Unicode 1P .urrun replay staging and Unicode 2P .urrun/.urmatch

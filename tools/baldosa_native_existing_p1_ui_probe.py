@@ -22,12 +22,16 @@ from baldosa_native_second_racer_probe import require_p2_creation
 from baldosa_windows_native_pause_route import USA_SHA256, sha256
 
 
-def require_switch(log: str, current: str, next_id: str) -> None:
+def require_switch(log: str, current: str, next_id: str, *,
+                   opened: str | None = None) -> None:
+    initial = next_id if opened is None else opened
     steps = (
         f"UR_BALDOSA_NATIVE_PROFILE APPLIED profile={current} ",
         "UR_BALDOSA_MODERN_ROOT opened=1",
         f"UR_BALDOSA_MODERN_ROOT existing_p1_opened=1 "
-        f"from={current} to={next_id} activation=next_process",
+        f"from={current} to={initial} activation=next_process",
+        *([f"UR_BALDOSA_MODERN_ROOT existing_p1_highlighted={next_id}"]
+          if initial != next_id else []),
         f"UR_BALDOSA_NATIVE_P1_SWITCH status=0 from={current} "
         f"to={next_id} activation=next_process",
         "UR_BALDOSA_MODERN_ROOT existing_p1_queued=1 activation=next_process",
@@ -302,21 +306,123 @@ def run(exe: Path, rom: Path, fixture: Path, out: Path,
     }
 
 
+def require_third_creation(log: str) -> None:
+    stages = (
+        "UR_BALDOSA_NATIVE_PROFILE APPLIED profile=mike ",
+        "UR_BALDOSA_MODERN_ROOT opened=1",
+        "UR_BALDOSA_MODERN_ROOT existing_p1_opened=1 from=mike to=andrew",
+        "UR_BALDOSA_MODERN_ROOT second_racer_opened=1 preset=2 ",
+        "UR_BALDOSA_NATIVE_SECOND_RACER status=0 preset=2 id=martin ",
+        "UR_BALDOSA_MODERN_ROOT second_racer_created=1 ",
+    )
+    if any(log.count(stage) != 1 for stage in stages):
+        raise ValueError("Third-racer Add path missing or duplicated")
+    positions = [log.index(stage) for stage in stages]
+    if positions != sorted(positions) or any(token in log for token in (
+            "UR_BALDOSA_NATIVE_PROFILE APPLIED profile=martin",
+            "UR_BALDOSA_MODERN_ROOT stock_entered players=",
+            "UR_BALDOSA_NATIVE_RUN CAPTURED=1",
+            "UR_BALDOSA_NATIVE_MATCH CAPTURED=1")):
+        raise ValueError("Third racer was not an isolated next-boot creation")
+
+
+def run_multi_entrant(exe: Path, rom: Path, fixture: Path, out: Path,
+                      *, timeout: int, video: str) -> dict[str, object]:
+    for f in (exe, rom, fixture):
+        if f.is_symlink() or not f.is_file():
+            raise ValueError("Missing exact native game, fixture or source")
+    if sha256(rom) != USA_SHA256:
+        raise ValueError("Source must be the exact USA retail ROM")
+    out.mkdir(parents=True, exist_ok=False)
+    user = out / "Three Real Native Racers"
+    user.mkdir()
+    route = "turbo on\nwait 900\nquit\n"
+    def game(label: str, mode: str) -> str:
+        return run_game(exe, rom, user, out / label, mode, route, video, timeout)
+    def snapshot(name: str) -> tuple[bytes, bytes]:
+        root = user / "saves" / ("profile-" + name)
+        raw, typed = root / "save.srm", root / "host-profile.txt"
+        if any(p.is_symlink() or not p.is_file() for p in (raw, typed)):
+            raise ValueError("Missing isolated profile bytes: " + name)
+        data = raw.read_bytes()
+        if len(data) != 8192 or data[0x0748] != ("mike", "andrew", "martin").index(name):
+            raise ValueError("Wrong original rider identity: " + name)
+        verify_native_save_codec(fixture, user, timeout, profile=name)
+        return data, typed.read_bytes()
+    verify_creation(game("first_creates_mike", "4"))
+    require_p2_creation(game("mike_adds_andrew", "5"))
+    selector = user / "host-state-v1.txt"
+    roster = user / "profiles-v1.txt"
+    selected_mike = selector.read_bytes()
+    two_catalog = roster.read_bytes()
+    old_mike, old_andrew = snapshot("mike"), snapshot("andrew")
+    third = game("mike_adds_martin", "41")
+    verify_boot_sram(third, old_mike[0], profile="mike")
+    require_third_creation(third)
+    third_catalog = roster.read_bytes()
+    if (selector.read_bytes() != selected_mike or third_catalog == two_catalog or
+            snapshot("andrew") != old_andrew):
+        raise ValueError("Third-racer creation changed established authority")
+    snapshots = {name: snapshot(name) for name in ("mike", "andrew", "martin")}
+    receipts = []
+    for current, target, initial, label in (
+            ("mike", "martin", "andrew", "mike_selects_martin"),
+            ("martin", "andrew", "mike", "martin_selects_andrew")):
+        before_selector = selector.read_bytes()
+        before = {name: snapshot(name) for name in snapshots}
+        log = game(label, "42")
+        verify_boot_sram(log, before[current][0], profile=current)
+        require_switch(log, current, target, opened=initial)
+        after = {name: snapshot(name) for name in snapshots}
+        if (selector.read_bytes() == before_selector or
+                roster.read_bytes() != third_catalog or
+                any(after[name] != before[name] for name in before if name != current)):
+            raise ValueError("Profile selection changed a nonactive owner or roster")
+        receipts.append({
+            "from": current, "to": target, "initial_highlight": initial,
+            "nonactive_raw_and_typed_unchanged": True,
+            "before_sha256": {n: [hashlib.sha256(v).hexdigest() for v in pair]
+                              for n, pair in before.items()},
+            "after_sha256": {n: [hashlib.sha256(v).hexdigest() for v in pair]
+                             for n, pair in after.items()},
+        })
+    before = {name: snapshot(name) for name in snapshots}
+    fresh = game("cold_andrew", "1")
+    verify_boot_sram(fresh, before["andrew"][0], profile="andrew")
+    if (roster.read_bytes() != third_catalog or
+            any(snapshot(n) != before[n] for n in before if n != "andrew") or
+            list(user.rglob("*.urrun")) or list(user.rglob("*.urmatch"))):
+        raise ValueError("Cold profile boot changed nonactive owners or minted results")
+    return {
+        "scope": "actual-native-three-profile-creation-and-cold-selection",
+        "profiles": list(snapshots), "cold_boots": ["mike", "martin", "andrew"],
+        "switches": receipts, "catalog_sha256": hashlib.sha256(third_catalog).hexdigest(),
+        "game_sha256": sha256(exe), "fixture_sha256": sha256(fixture),
+        "physical_controller_acceptance": False, "release_gate_credit": 0,
+    }
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("exe", "rom", "fixture", "out"):
         p.add_argument("--" + name, type=Path, required=True)
+    p.add_argument("--multi-entrant", action="store_true")
     p.add_argument("--video", default="windows")
     p.add_argument("--timeout", type=int, default=180)
     args = p.parse_args()
     paths = [getattr(args, key).resolve()
              for key in ("exe", "rom", "fixture", "out")]
-    report = run(*paths, timeout=args.timeout, video=args.video)
+    execute = run_multi_entrant if args.multi_entrant else run
+    report = execute(*paths, timeout=args.timeout, video=args.video)
     (paths[-1] / "report.json").write_text(
         json.dumps(report, sort_keys=True, indent=2) + "\n", encoding="utf-8")
-    print("PASS: two actual named racers, controller X/A next-boot P1 selector "
-          "in both directions and actual fresh guest SRAM boot. "
-          "No physical hardware or source result claim.")
+    if args.multi_entrant:
+        print("PASS: three native racers, explicit Add and non-first cold selection; "
+              "no physical hardware or source result claim.")
+    else:
+        print("PASS: two actual named racers, controller X/A next-boot P1 selector "
+              "in both directions and actual fresh guest SRAM boot. "
+              "No physical hardware or source result claim.")
     return 0
 
 

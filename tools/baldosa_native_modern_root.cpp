@@ -1378,6 +1378,8 @@ void navigate(int delta) {
             : static_cast<int>(current - choices.begin());
         set_native_switch_target(choices[
             static_cast<std::size_t>((pos + (delta > 0 ? 1 : -1) + count) % count)]);
+        std::fprintf(stderr, "UR_BALDOSA_MODERN_ROOT existing_p1_highlighted=%s\n",
+            g_existing_switch_target.c_str());
         return;
     }
     if (g_second_racer_open) {
@@ -3071,6 +3073,31 @@ static void drive_root_smoke(unsigned frame) {
         if (SDL_PushEvent(&event) != 1) std::abort();
         event.type = SDL_KEYUP;
         if (SDL_PushEvent(&event) != 1) std::abort();
+        return;
+    }
+    // Additional-profile setup and selection through the real native P1
+    // handler. Test-only button edges, not actual USB hardware or guest writes.
+    if (std::strcmp(opt, "41") == 0 || std::strcmp(opt, "42") == 0) {
+        const bool add = std::strcmp(opt, "41") == 0;
+        if (!add && frame == 90) {
+            if (!g_named_profile_stale || !g_existing_switch_saved ||
+                !g_visible || g_stock_target != -1) std::abort();
+            std::fprintf(stderr,
+                "UR_BALDOSA_MODERN_ROOT existing_p1_stale_race_blocked=1\n");
+            return;
+        }
+        const int button = frame == 60 ? kGamepadBtn_X :
+            frame == 62 ? (add ? kGamepadBtn_X : kGamepadBtn_DpadDown) :
+            frame == 64 ? kGamepadBtn_A :
+            !add && frame == 76 ? kGamepadBtn_B :
+            !add && frame == 80 ? kGamepadBtn_A : -1;
+        if (button < 0) return;
+        if (!ur_baldosa_modern_root_gamepad(0, button, 1) ||
+            !ur_baldosa_modern_root_gamepad(0, button, 0))
+            std::abort();
+        std::fprintf(stderr,
+            "UR_BALDOSA_MODERN_ROOT synthetic_multi_racer mode=%s button=%d\n",
+            opt, button);
         return;
     }
     // Test-only mode 7 exercises the REAL P1 gamepad dispatch/physical-edge

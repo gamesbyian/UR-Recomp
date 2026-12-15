@@ -196,6 +196,8 @@ def patch_cmake(source: str, root: Path) -> str:
     return source.rstrip() + (
         "\n\n# " + MARK + ": typed read-only Modern state and profile SRAM root\n"
         "target_sources(UniracersSNESRecomp PRIVATE " + args + ")\n"
+        # Native tournament instance/attempt IDs use OS entropy.
+        "if(WIN32)\n  target_link_libraries(UniracersSNESRecomp PRIVATE bcrypt)\nendif()\n"
         # Test-only executable, not part of the shipping game target. Uses
         # the SAME Modern product codecs as the real Windows frontend.
         "add_executable(ur-baldosa-modern-profile-fixture " + fixture_args + ")\n"

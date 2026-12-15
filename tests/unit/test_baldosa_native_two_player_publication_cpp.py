@@ -65,8 +65,11 @@ class BaldosaNativeTwoPlayerPublicationTests(unittest.TestCase):
             encoding="utf-8")
         self.assertIn("ur_baldosa_modern_root_source_bound_2p_profiles(",
                       bridge)
-        self.assertIn("ur_baldosa_modern_publish_settled_two_player_match(",
+        self.assertIn("ur_baldosa_modern_publish_settled_two_player_match_with_path(",
                       bridge)
+        self.assertIn("&*terminal, &p1, &p2, &committed_path", bridge)
+        self.assertIn("if (published == 1)\n                        ur_baldosa_modern_root_tournament_pair_published(", bridge)
+        self.assertIn("&terminal->tournament_capture_attempt, &committed_path", bridge)
         self.assertIn("bind_local_multiplayer_match_context(", writer)
         self.assertIn("baldosa_sram_checkpoint_preflight_under_lock(", writer)
         self.assertIn("append_multiplayer_match_pair(", writer)

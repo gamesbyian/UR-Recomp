@@ -17,6 +17,7 @@
 #include "baldosa_native_run_save_feedback.hpp"
 #include "uniracers_two_player_result.hpp"
 #include "baldosa_native_two_seat_join.hpp"
+#include "baldosa_native_tournament_host.hpp"
 #include "widescreen_output_composition.hpp"
 #include "baldosa_native_options.hpp"
 #include "modern_pause_overlay_presenter.hpp"
@@ -253,6 +254,8 @@ void fill_options_view(
 ur::product::ModernRootPhysicalEdges g_navigation_edges{};
 ur::product::ModernRootPhysicalEdges g_p2_join_edges{};
 ur::product::BaldosaNativeTwoSeatJoin g_two_seat_join{};
+// Owned by the existing root; explicit fixture selection will arm this host.
+ur::product::BaldosaNativeTournamentHost g_tournament_host;
 // Keyboard + one pad (#2225). The keyboard can only ever drive P1, so once
 // it has confirmed P1, the lone seat-0 pad's next Confirm moves it to seat 2
 // and it joins as P2. The device that confirmed P2 is remembered; if it
@@ -511,6 +514,7 @@ void practice_route_abort(const char* reason) {
         reason);
 }
 void stock_route_abort(const char* reason) {
+    g_tournament_host.abandon_unsettled();
     ur_baldosa_product_cancel_stock_menu_input();
     g_two_seat_join.cancel();
     std::fprintf(stderr, "UR_BALDOSA_MODERN_ROOT stock_rejected=%s\n", reason);
@@ -540,6 +544,7 @@ bool reopen_on_observed_stock_main() {
         g_ram[0x0313] == 0x01u) return false;
     if (!restore_practice_session()) return false;
     cancel_private_replay("stock_main");
+    g_tournament_host.abandon_unsettled();
     g_menu = ur::product::modern_root_menu_reset();
     g_title = ur::product::modern_title_boot(false); // no intro on reentry
     g_visible = true;
@@ -1308,6 +1313,33 @@ extern "C" int ur_baldosa_modern_root_source_bound_2p_profiles(
     return 1;
 }
 
+// Called only by the real guest-frame observer, never by a terminal result.
+std::optional<std::string>
+ur_baldosa_modern_root_bind_tournament_attempt(int course_index) {
+    if (!g_tournament_host.awaiting_capture()) return std::nullopt;
+    ur::product::HostProfileCatalogEntry p1{}, p2{};
+    if (!ur_baldosa_modern_root_source_bound_2p_profiles(&p1, &p2) ||
+        !confirmed_join_still_admissible()) {
+        g_tournament_host.abandon_unsettled();
+        return std::nullopt;
+    }
+    return g_tournament_host.bind(p1.profile_id, p2.profile_id, course_index);
+}
+
+extern "C" void ur_baldosa_modern_root_tournament_pair_published(
+    const std::optional<std::string>* token, const std::string* path) {
+    if (!token || !*token || !path || path->empty()) return;
+    const auto status = g_tournament_host.published(*token, *path);
+    using Status = ur::product::LocalTournamentCoordinatorStatus;
+    std::fprintf(stderr, "UR_BALDOSA_NATIVE_TOURNAMENT receipt=%s\n",
+        status == Status::Committed ? "committed" :
+        status == Status::StorageFailed ? "pending" : "rejected");
+}
+
+extern "C" void ur_baldosa_modern_root_abandon_tournament_attempt(void) {
+    g_tournament_host.abandon_unsettled();
+}
+
 extern "C" void ur_baldosa_modern_root_set_run_save_feedback(unsigned status) {
     using ur::product::BaldosaNativeRunSaveFeedback;
     g_run_save_feedback = status >= 1u && status <= 3u
@@ -1323,6 +1355,7 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
     if (!configured()) return;
     if (!restore_practice_session()) std::abort();
     cancel_private_replay("configuration");
+    g_tournament_host.cancel();
     g_menu = ur::product::modern_root_menu_reset();
     // Existing scripted journeys start directly at root. Mode 24 is the
     // explicit title journey; ordinary Modern launches display the title.
@@ -2462,6 +2495,7 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
                         g_handed_off_invalid_streak >= kSinglePlayerInvalidMenuSettleFrames)) {
             // Returning to title/setup invalidates both source event and
             // the separately pad-confirmed human profile identities.
+            g_tournament_host.abandon_unsettled();
             g_two_seat_join.cancel();
             g_handed_off_players = 0;
             g_handed_off_saw_race = false;

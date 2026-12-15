@@ -62,12 +62,19 @@ class BaldosaGuestResultObserverTests(unittest.TestCase):
         # hand the result to the existing canonical atomic pair writer.
         self.assertIn("published=%d", source)
         self.assertIn("ur_baldosa_modern_root_source_bound_2p_profiles(", source)
-        self.assertIn("ur_baldosa_modern_publish_settled_two_player_match(", source)
+        self.assertIn("ur_baldosa_modern_publish_settled_two_player_match_with_path(", source)
         self.assertLess(
             source.index("ur_baldosa_modern_root_source_bound_2p_profiles(",
                          source.index("} else if (terminal->two_player)")),
-            source.index("ur_baldosa_modern_publish_settled_two_player_match(",
+            source.index("ur_baldosa_modern_publish_settled_two_player_match_with_path(",
                          source.index("} else if (terminal->two_player)")))
+        terminal_pair = source[source.index("} else if (terminal->two_player)"):]
+        self.assertLess(
+            terminal_pair.index("ur_baldosa_modern_publish_settled_two_player_match_with_path("),
+            terminal_pair.index("ur_baldosa_modern_root_tournament_pair_published("))
+        self.assertIn("&*terminal, &p1, &p2, &committed_path", terminal_pair)
+        self.assertIn("if (published == 1)", terminal_pair)
+        self.assertIn("&terminal->tournament_capture_attempt, &committed_path", terminal_pair)
         self.assertIn("g_two_seat_join.ready()", root)
         self.assertIn("g_handed_off_players != 2u", root)
         self.assertIn("g_handed_off_players = static_cast<unsigned>(players);", root)

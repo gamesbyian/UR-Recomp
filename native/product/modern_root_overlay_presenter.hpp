@@ -485,10 +485,10 @@ inline bool render_modern_root_overlay(
             ? "RESTART FOR NEW RACER"
             : view.first_racer_shortcut_available
                 ? "X CREATE RACER"
-                : view.second_racer_shortcut_available
-                    ? "X ADD SECOND RACER"
-                    : view.existing_profile_switch_available
+                : view.existing_profile_switch_available
                     ? "X SWITCH ACTIVE P1"
+                    : view.second_racer_shortcut_available
+                    ? "X ADD SECOND RACER"
                     : view.racer_shortcuts_available
                     ? "X/F2 RACERS   F1 HELP"
                     : ""); // No nonexistent button or internal engineering status.
@@ -690,7 +690,7 @@ inline bool render_modern_root_overlay(
                             : view.first_racer_failed
                                 ? "NOT SAVED - CHECK DATA"
                                 : view.first_racer_is_switch
-                                    ? "EXISTING PROFILE ONLY"
+                                    ? "UP/DOWN CHOOSE RACER"
                                     : "NEW SEPARATE PROGRESS",
                         kModernMenuCheckerLegibleGrey, scale);
         paint.draw_text(pixels, stride, surface_height,
@@ -698,7 +698,8 @@ inline bool render_modern_root_overlay(
                         view.first_racer_created
                             ? "QUIT AND RESTART GAME"
                             : view.first_racer_is_switch
-                                ? "RESTART TO SWITCH RACER"
+                                ? (view.second_racer_shortcut_available
+                                    ? "X ADD RACER" : "RESTART TO SWITCH RACER")
                                 : "UP/DOWN CHOOSE PRESET",
                         palette.cursor_blue, scale);
         paint.draw_text(pixels, stride, surface_height,

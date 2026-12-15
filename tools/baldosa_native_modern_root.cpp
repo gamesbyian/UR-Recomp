@@ -329,6 +329,7 @@ bool g_existing_switch_open = false;
 bool g_existing_switch_saved = false;
 bool g_existing_switch_failed = false;
 std::string g_existing_switch_target;
+std::string g_existing_switch_name;
 std::size_t g_existing_switch_preset = 1;
 bool g_ever_entered_stock = false;
 // A Records-only process must not publish autonomous title/menu SRAM changes.
@@ -986,8 +987,70 @@ void join_confirm(unsigned seat) {
         request_stock_route(2);
     }
 }
+std::vector<ur::product::HostProfileCatalogEntry> native_selectable_racers() {
+    const char* catalog_path = ur_baldosa_modern_profile_catalog_path();
+    const auto roster = catalog_path
+        ? ur::product::load_host_profile_catalog_file(catalog_path)
+        : std::optional<std::vector<ur::product::HostProfileCatalogEntry>>{};
+    std::vector<ur::product::HostProfileCatalogEntry> choices;
+    if (roster)
+        for (const auto& candidate : *roster)
+            if (ur_baldosa_modern_profile_can_join_opponent(&candidate))
+                choices.push_back(candidate);
+    return choices;
+}
+
+void set_native_switch_target(const ur::product::HostProfileCatalogEntry& entry) {
+    g_existing_switch_target = entry.profile_id;
+    g_existing_switch_name = entry.identity.name;
+    g_existing_switch_preset = entry.identity.rider_index;
+    g_existing_switch_failed = false;
+}
+
+bool open_native_add_racer(const char* selected) {
+    if (!g_can_add_second_racer || g_ever_entered_stock ||
+        !named_profile_still_playable() || !selected || !*selected)
+        return false;
+    const char* catalog_path = ur_baldosa_modern_profile_catalog_path();
+    const auto roster = catalog_path
+        ? ur::product::load_host_profile_catalog_file(catalog_path)
+        : std::optional<std::vector<ur::product::HostProfileCatalogEntry>>{};
+    if (!roster) return false;
+    const auto current = std::find_if(roster->begin(), roster->end(),
+        [selected](const auto& e) { return e.profile_id == selected; });
+    if (current == roster->end() ||
+        !ur::product::valid_racer_identity(current->identity))
+        return false;
+    const auto count = ur::product::legacy_racer_presets().size();
+    for (std::size_t offset = 1; offset <= count; ++offset) {
+        const auto index = (current->identity.rider_index + offset) % count;
+        const auto proposed = ur::product::make_legacy_racer_identity(index);
+        if (!proposed || std::any_of(roster->begin(), roster->end(),
+                [&](const auto& entry) { return entry.identity == *proposed; }))
+            continue;
+        g_existing_switch_open = false;
+        g_existing_switch_failed = false;
+        g_second_racer_open = true;
+        g_second_racer_failed = false;
+        g_second_racer_preset = index;
+        std::fprintf(stderr,
+            "UR_BALDOSA_MODERN_ROOT second_racer_opened=1 preset=%zu "
+            "activation=next_process\n", g_second_racer_preset);
+        return true;
+    }
+    return false;
+}
+
 void open_stock_racer_setup() {
     if (g_tournament_panel_open) return;
+    // X on the explicit existing-racer selector opens a distinct Add modal.
+    // A still selects the current highlighted racer. Preserve the original
+    // two-racer X/A path and all next-process ownership barriers.
+    if (g_existing_switch_open && !g_existing_switch_saved &&
+        !g_named_profile_stale) {
+        open_native_add_racer(ur_baldosa_modern_profile_selected_id());
+        return;
+    }
     // No typed/catalog mutation from stock gameplay, stale authority, a
     // second seat's input, or while another root child owns focus.
     if (!g_visible || g_stock_target != -1 ||
@@ -1008,52 +1071,20 @@ void open_stock_racer_setup() {
             "activation=next_process\n");
         return;
     }
-    // With two complete catalogued profiles, X enters a distinct explicit
-    // existing-P1 selector. Only the other already-created stock identity
-    // can be selected, never a directory/name guess or live guest hot-swap.
     if (g_existing_switch_available && !g_ever_entered_stock &&
         named_profile_still_playable()) {
-        const char* catalog_path = ur_baldosa_modern_profile_catalog_path();
-        const auto roster = catalog_path
-            ? ur::product::load_host_profile_catalog_file(catalog_path)
-            : std::optional<std::vector<
-                ur::product::HostProfileCatalogEntry>>{};
-        if (!roster || roster->size() != 2u) return;
-        for (const auto& candidate : *roster) {
-            if (candidate.profile_id == selected) continue;
-            if (!ur_baldosa_modern_profile_can_join_opponent(&candidate))
-                return;
-            g_existing_switch_target = candidate.profile_id;
-            g_existing_switch_preset = candidate.identity.rider_index;
+        const auto choices = native_selectable_racers();
+        if (!choices.empty()) {
+            set_native_switch_target(choices.front());
             g_existing_switch_open = true;
-            g_existing_switch_failed = false;
             std::fprintf(stderr,
                 "UR_BALDOSA_MODERN_ROOT existing_p1_opened=1 "
                 "from=%s to=%s activation=next_process\n",
                 selected, g_existing_switch_target.c_str());
             return;
         }
-        return;
     }
-    if (!g_can_add_second_racer || g_ever_entered_stock ||
-        !named_profile_still_playable()) return;
-    const char* catalog_path = ur_baldosa_modern_profile_catalog_path();
-    const auto roster = catalog_path
-        ? ur::product::load_host_profile_catalog_file(catalog_path)
-        : std::optional<std::vector<
-            ur::product::HostProfileCatalogEntry>>{};
-    if (!roster || roster->size() != 1u ||
-        roster->front().profile_id != selected ||
-        !ur::product::valid_racer_identity(roster->front().identity))
-        return;
-    g_second_racer_open = true;
-    g_second_racer_failed = false;
-    g_second_racer_preset =
-        (static_cast<std::size_t>(roster->front().identity.rider_index) + 1u) %
-        ur::product::legacy_racer_presets().size();
-    std::fprintf(stderr,
-        "UR_BALDOSA_MODERN_ROOT second_racer_opened=1 preset=%zu "
-        "activation=next_process\n", g_second_racer_preset);
+    open_native_add_racer(selected);
 }
 // A real stock attract demo continues in the original guest after wake.
 // Keep host navigation available, but never offer source-gameplay entry until
@@ -1336,7 +1367,19 @@ void navigate(int delta) {
             static_cast<int>(g_practice_picker.picker.track_id));
         return;
     }
-    if (g_existing_switch_open) return;
+    if (g_existing_switch_open) {
+        if (g_existing_switch_saved || !named_profile_still_playable()) return;
+        const auto choices = native_selectable_racers();
+        if (choices.empty()) return;
+        const auto current = std::find_if(choices.begin(), choices.end(),
+            [](const auto& e) { return e.profile_id == g_existing_switch_target; });
+        const auto count = static_cast<int>(choices.size());
+        const int pos = current == choices.end() ? (delta > 0 ? -1 : 0)
+            : static_cast<int>(current - choices.begin());
+        set_native_switch_target(choices[
+            static_cast<std::size_t>((pos + (delta > 0 ? 1 : -1) + count) % count)]);
+        return;
+    }
     if (g_second_racer_open) {
         if (g_second_racer_created) return;
         const auto count =
@@ -1686,6 +1729,7 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
     g_existing_switch_saved = false;
     g_existing_switch_failed = false;
     g_existing_switch_target.clear();
+    g_existing_switch_name.clear();
     g_existing_switch_preset = 1;
     g_existing_switch_available = false;
     g_ever_entered_stock = false;
@@ -1701,19 +1745,24 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
             ? ur::product::load_host_profile_catalog_file(catalog)
             : std::optional<std::vector<
                 ur::product::HostProfileCatalogEntry>>{};
-        g_can_add_second_racer = entries && entries->size() == 1u &&
-            entries->front().profile_id == selected &&
-            ur::product::valid_racer_identity(entries->front().identity);
-        if (entries && entries->size() == 2u) {
+        if (entries) {
             const bool active_found = std::any_of(
                 entries->begin(), entries->end(),
-                [selected](const auto& e) { return e.profile_id == selected; });
-            const auto other = std::find_if(
-                entries->begin(), entries->end(),
-                [selected](const auto& e) { return e.profile_id != selected; });
+                [selected](const auto& e) {
+                    return e.profile_id == selected &&
+                        ur::product::valid_racer_identity(e.identity);
+                });
+            g_can_add_second_racer = active_found &&
+                std::any_of(ur::product::legacy_racer_presets().begin(),
+                    ur::product::legacy_racer_presets().end(), [&](const auto& preset) {
+                        const auto identity = ur::product::make_legacy_racer_identity(preset.rider_index);
+                        return identity && std::none_of(entries->begin(), entries->end(),
+                            [&](const auto& entry) { return entry.identity == *identity; });
+                    });
             g_existing_switch_available = active_found &&
-                other != entries->end() &&
-                ur_baldosa_modern_profile_can_join_opponent(&*other);
+                std::any_of(entries->begin(), entries->end(), [](const auto& e) {
+                    return ur_baldosa_modern_profile_can_join_opponent(&e);
+                });
         }
     }
     g_run_save_feedback = ur::product::BaldosaNativeRunSaveFeedback::None;
@@ -2245,7 +2294,9 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
     const auto chosen = g_existing_switch_open
         ? g_existing_switch_preset
         : g_second_racer_open ? g_second_racer_preset : g_first_racer_preset;
-    if (chosen < presets.size())
+    if (g_existing_switch_open)
+        view.first_racer_preset_name = g_existing_switch_name;
+    else if (chosen < presets.size())
         view.first_racer_preset_name = presets[chosen].name;
     view.two_seat_join_open = g_two_seat_join.open() && !g_tournament_panel_open;
     view.join_tournament_mode = g_tournament_selected;

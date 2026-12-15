@@ -6,12 +6,13 @@
 // An additional P2 profile is NOT a live cartridge switch or a new frontend
 // and must not alter the active P1 selector or original SRAM.
 //
-// This minimal backend admits exactly a one-entry verified roster and adds
-// one genuinely different stock preset. Later multi-racer editing requires
-// a separately reviewed transaction; never infer ownership from orphans.
+// Legacy callers admit exactly one existing racer. Explicit additional-racer
+// setup opts into the same transaction for a larger verified roster, while
+// still refusing duplicate identities and never inferring ownership from orphans.
 
 #include "baldosa_native_first_profile.hpp"
 
+#include <algorithm>
 #include <string_view>
 
 namespace ur::product {
@@ -37,7 +38,8 @@ struct BaldosaSecondRacerResult {
 inline BaldosaSecondRacerResult create_baldosa_second_preset_for_next_boot(
     const std::filesystem::path& user_root,
     std::string_view expected_active_profile,
-    std::size_t preset_index) {
+    std::size_t preset_index,
+    bool allow_additional_racers = false) {
     namespace fs = std::filesystem;
     const auto proposed = make_legacy_racer_identity(preset_index);
     if (!proposed || !valid_racer_identity(*proposed) ||
@@ -71,11 +73,19 @@ inline BaldosaSecondRacerResult create_baldosa_second_preset_for_next_boot(
         load_host_profile_catalog_file(catalog_path.u8string());
     if (!selected.loaded() || !selected.state->active_profile_id ||
         *selected.state->active_profile_id != expected_active_profile ||
-        !roster || roster->size() != 1u ||
-        roster->front().profile_id != expected_active_profile ||
-        !is_safe_profile_storage_id(roster->front().profile_id) ||
-        !valid_racer_identity(roster->front().identity) ||
-        roster->front().identity == *proposed)
+        !roster || roster->empty() ||
+        (!allow_additional_racers && roster->size() != 1u))
+        return {BaldosaSecondRacerStatus::ExistingData, {}};
+    const auto active_entry = std::find_if(roster->begin(), roster->end(),
+        [&](const auto& entry) {
+            return entry.profile_id == expected_active_profile;
+        });
+    if (active_entry == roster->end() ||
+        !is_safe_profile_storage_id(active_entry->profile_id) ||
+        !valid_racer_identity(active_entry->identity) ||
+        std::any_of(roster->begin(), roster->end(), [&](const auto& entry) {
+            return entry.identity == *proposed;
+        }))
         return {BaldosaSecondRacerStatus::ExistingData, {}};
 
     const auto active_root = resolve_host_profile_save_root(
@@ -97,7 +107,7 @@ inline BaldosaSecondRacerResult create_baldosa_second_preset_for_next_boot(
         ExecutionMode::Modern, active_typed.u8string(),
         std::string(expected_active_profile));
     if (!active.loaded() || !active.state->stock_sram ||
-        !catalog_entry_matches_profile_state(roster->front(), *active.state) ||
+        !catalog_entry_matches_profile_state(*active_entry, *active.state) ||
         !baldosa_sram_file_matches_exact(
             user_root / active_root.save_root / "save.srm",
             active.state->stock_sram->data(), kStockSramBytes))
@@ -176,13 +186,14 @@ inline BaldosaSecondRacerResult create_baldosa_second_preset_for_next_boot(
 // explicitly chooses the SAME stock preset from the native P2 modal; do not
 // scan orphan folders, repair partial bytes or switch the live P1 guest.
 //
-// Revalidate current P1 selector, single-row catalog and both isolated SRAM
+// Revalidate current P1 selector, exact catalog and both isolated SRAM
 // owners under the canonical global -> catalog -> P1 typed -> P2 typed
 // interprocess locks. The new catalog row is the ONLY publication.
 inline BaldosaSecondRacerResult recover_baldosa_second_preset_for_next_boot(
     const std::filesystem::path& user_root,
     std::string_view expected_active_profile,
-    std::size_t preset_index) {
+    std::size_t preset_index,
+    bool allow_additional_racers = false) {
     namespace fs = std::filesystem;
     const auto preset = make_legacy_racer_identity(preset_index);
     if (!user_root.is_absolute() ||
@@ -208,11 +219,19 @@ inline BaldosaSecondRacerResult recover_baldosa_second_preset_for_next_boot(
     const auto roster = load_host_profile_catalog_file(catalog.u8string());
     if (!selected.loaded() || !selected.state->active_profile_id ||
         *selected.state->active_profile_id != expected_active_profile ||
-        !roster || roster->size() != 1u ||
-        roster->front().profile_id != expected_active_profile ||
-        !is_safe_profile_storage_id(roster->front().profile_id) ||
-        !valid_racer_identity(roster->front().identity) ||
-        roster->front().identity == *preset)
+        !roster || roster->empty() ||
+        (!allow_additional_racers && roster->size() != 1u))
+        return {BaldosaSecondRacerStatus::ExistingData, {}};
+    const auto active_entry = std::find_if(roster->begin(), roster->end(),
+        [&](const auto& entry) {
+            return entry.profile_id == expected_active_profile;
+        });
+    if (active_entry == roster->end() ||
+        !is_safe_profile_storage_id(active_entry->profile_id) ||
+        !valid_racer_identity(active_entry->identity) ||
+        std::any_of(roster->begin(), roster->end(), [&](const auto& entry) {
+            return entry.identity == *preset;
+        }))
         return {BaldosaSecondRacerStatus::ExistingData, {}};
 
     const auto p1 = resolve_host_profile_save_root(
@@ -258,7 +277,7 @@ inline BaldosaSecondRacerResult recover_baldosa_second_preset_for_next_boot(
     if (!current.loaded() || !(*current.state == *selected.state) ||
         !current_roster || *current_roster != *roster ||
         !active.loaded() || !active.state->stock_sram ||
-        !catalog_entry_matches_profile_state(roster->front(), *active.state) ||
+        !catalog_entry_matches_profile_state(*active_entry, *active.state) ||
         !baldosa_sram_file_matches_exact(
             user_root / p1.save_root / "save.srm",
             active.state->stock_sram->data(), kStockSramBytes))

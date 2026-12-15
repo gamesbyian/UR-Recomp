@@ -224,6 +224,43 @@ int main() {
     assert(exact_contents(duo_catalog) == duo_catalog_two);
     assert(exact_contents(duo_global) == p1_global_before);
 
+    // Explicit additional-racer setup extends the same authority without
+    // changing either established profile or the active selector.
+    const auto andrew_typed_before = exact_contents(duo_andrew_typed);
+    const auto andrew_raw_before = exact_contents(duo_andrew_raw);
+    assert(create_baldosa_second_preset_for_next_boot(
+               duo, "mike", 1, true).status ==
+           BaldosaSecondRacerStatus::ExistingData);
+    assert(create_baldosa_second_preset_for_next_boot(
+               duo, "andrew", 2, true).status ==
+           BaldosaSecondRacerStatus::ExistingData);
+    const auto third = create_baldosa_second_preset_for_next_boot(
+        duo, "mike", 2, true);
+    assert(third.created() && third.profile_id == "martin");
+    const auto three = load_host_profile_catalog_file(duo_catalog.string());
+    assert(three && three->size() == 3u && (*three)[2].profile_id == third.profile_id);
+    const auto third_root = duo / "saves/profile-martin";
+    const auto third_typed_before = exact_contents(third_root / "host-profile.txt");
+    const auto third_raw_before = exact_contents(third_root / "save.srm");
+    assert(!third_typed_before.empty() && third_raw_before.size() == kStockSramBytes);
+    // Reproduce an interrupted third catalog publication; recovery may
+    // append only the byte-exact staged profile, never rewrite existing saves.
+    assert(save_host_profile_catalog_file(duo_catalog.string(), *second_roster));
+    assert(recover_baldosa_second_preset_for_next_boot(
+               duo, "mike", 2).status == BaldosaSecondRacerStatus::ExistingData);
+    const auto recovered_third = recover_baldosa_second_preset_for_next_boot(
+        duo, "mike", 2, true);
+    assert(recovered_third.status == BaldosaSecondRacerStatus::Recovered);
+    assert(recovered_third.profile_id == third.profile_id);
+    assert(load_host_profile_catalog_file(duo_catalog.string()) == three);
+    assert(exact_contents(duo_global) == p1_global_before);
+    assert(exact_contents(duo_mike_typed) == p1_typed_before);
+    assert(exact_contents(duo_mike_raw) == p1_raw_before);
+    assert(exact_contents(duo_andrew_typed) == andrew_typed_before);
+    assert(exact_contents(duo_andrew_raw) == andrew_raw_before);
+    assert(exact_contents(third_root / "host-profile.txt") == third_typed_before);
+    assert(exact_contents(third_root / "save.srm") == third_raw_before);
+
     // Corrupt current P1 raw SRAM never authorizes an additional catalog
     // entry. Do not promote an extra rider from roster-only metadata.
     const auto corrupt_parent = workspace / "p1-corrupt-p2-rejected";

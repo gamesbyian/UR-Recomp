@@ -52,7 +52,11 @@ void ur_ch_port(int kind,int port,int val,int aux,int aux2,int clock) {
  * No generated-source insertion and no clock synchronization. */
 static int ur_ch_last_pc=-1, ur_ch_last_frame=-1, ur_ch_last_tag=-1;
 void ur_ch_cpu_path(int pc,int tag,int a,int b) {
-    if (ur_ch_state!=1 || ur_ch_frame<919 || ur_ch_frame>920) return;
+    if (ur_ch_state!=1 || ur_ch_frame<805 || ur_ch_frame>920) return;
+    /* Earlier fields retain only rotation-table entry/row/exit anchors.
+     * Near the reset retain the full actual path as before. */
+    unsigned low=(unsigned)pc & 0x7fffffU;
+    if (ur_ch_frame<919 && !(low==0x019a5aU || low==0x019a67U || low==0x019e04U || low==0x019e11U || low==0x019e14U || low==0x019e29U)) return;
     ur_ch_last_pc=pc; ur_ch_last_frame=ur_ch_frame; ur_ch_last_tag=tag;
     ur_ch_event(11,pc,tag,a,b,0,0);
 }

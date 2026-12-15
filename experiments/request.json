@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "owner": "fidelity",
+  "attempt": 1,
+  "question": "Can actual no-gap host transport consume the registered Zoo movie window and earn the original Circuit ranked result?",
+  "expected": "Fresh main pinned source; verify immutable SMV and seed, actual completed guest words for 5195 frames, terminal BC and zero laps, earned 2510 SRAM rank, normal-exit disk and actual cold process reload. No Windows PE, kill durability or course credit."
 }

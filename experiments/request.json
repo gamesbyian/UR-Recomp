@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "owner": "fidelity",
-  "attempt": 2,
-  "question": "Can exact Zoo Circuit host transport reconstruct sparse movie spans including idle frames, then earn and retain the original ranked result?",
-  "expected": "Same immutable movie and pinned build. Independently compare raw 5195 samples with reconstructed sparse spans, then actual guest words, BC/lap-zero, earned 2510 rank, normal-exit disk/cold and no phantom Race record. Linux diagnostic only."
+  "attempt": 3,
+  "question": "Can the exact Zoo Circuit completed-frame P1 word including the connection flag, original BC/F6 progression, earned 2510 rank and actual normal-exit disk/cold reload all be verified?",
+  "expected": "5195 exact full words, source-observed BC then F6 at +32, zero laps, full rank/checksum and actual disk changed from seed, cold reload and no phantom Race record. Linux diagnostic only."
 }

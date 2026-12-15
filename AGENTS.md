@@ -1,78 +1,59 @@
 # UR-Recomp development policy
 
-Owner direction, 2026-12-15. Deliver working software and preserve the declared
-product requirements. Complete coherent functionality first, with proportionate
-verification as you work; consolidate broad testing, review and hardening when
-the feature or candidate is ready. Optimize for useful integrated outcomes, not
-reports, tests, PR counts, or infrastructure for its own sake.
+Owner direction, 2026-12-15.
 
-## Authority and autonomy
+## Development
 
-- [Project plan](docs/PROJECT-PLAN.md) and applicable subsystem specifications
-  define the intended product. [Release ledger](docs/RELEASE-QUALITY-LEDGER.json)
-  and its referenced acceptance contracts define formal qualification.
-- Agents choose implementation, architecture, tools, task order, research depth,
-  review and delegation according to the problem. Solve the task directly; no
-  prescribed methodology, document length, investigation quota, or arbitrary
-  number of attempts.
-- Prefer suitable existing implementations, libraries, and tested tools over
-  bespoke engineering. Verify compatibility, licenses and provenance; do not
-  copy proprietary material. Investigate only what would change a decision.
-- The two existing scheduled workstreams remain useful coordination defaults.
-  Consult the live branch checkpoint for continuity, not as a rigid assignment.
-  See the brief [execution guide](docs/EXECUTION-FIRST-OPERATING-MODEL.md).
-  Historical boards, dated queue entries, research plans, and progress records
-  are references, not mandatory dispatch steps.
+Deliver working, integrated software according to the [project plan](docs/PROJECT-PLAN.md)
+and applicable product specifications. Continue productive work until it is
+complete or new information warrants a change of direction. Resolve blockers
+or advance useful independent work. Choose how to accomplish the task.
 
-## Development and verification
+Use existing code, tools and established implementations when advantageous;
+respect compatibility, licenses and provenance. Investigate when the answer
+would change what you do. Finish coherent functionality before consolidated
+review and hardening.
 
-Work from current source and relevant in-flight changes. Pick the most valuable
-actionable outcome; implement meaningful changes and finish or integrate work
-rather than creating another plan. Repair missing tooling when it blocks
-delivery; otherwise choose independent productive work when waiting or blocked.
+Verify changed behavior and important regressions proportionately. Use
+applicable automatic checks; broader testing is appropriate for material
+shared-impact risk or integrated qualification. Avoid manually dispatching
+a full suite for narrow or documentation-only changes; rerun invalidated
+checks rather than unrelated successes. Use matching evidence or builds
+already at hand when they are sufficient.
 
-Use local, hosted or other authorized execution where appropriate. Verify
-changed behavior and the important regressions with the cheapest trustworthy
-tests. Reuse valid evidence and existing builds when their inputs match.
-Run the broad suite when shared or uncertain impact, required checks, or
-integrated candidate qualification warrants it; do not manually dispatch the
-full suite simply because a documentation-only or narrowly scoped PR did not
-trigger it. Let applicable automatic checks run once on a coherent revision;
-rerun failed or invalidated checks, not unrelated successes.
+Fix failures at their cause, including obsolete tests or broken tooling,
+without masking defects or weakening required coverage. Integrate ordinary
+development PRs with proportionate verification and report what was actually
+tested. Preserve required repository checks.
 
-Diagnose failures at their cause (implementation, test, fixture or environment).
-Correct or retire obsolete tests when justified, without hiding real defects
-or weakening required coverage to manufacture a pass. A test may be targeted
-or deferred during development; state what was actually exercised. Ordinary
-development PRs can be integrated with appropriate verification and risk-based
-review, without separate intermediate reviewers or a formal release witness
-for each change. Keep genuine security, data-integrity, licensing, and required
-repository checks intact.
+## Continuation and execution
 
-## Qualification and boundaries
+For scheduled work, resume from the live branch checkpoint. It records
+continuity; this policy governs decisions. Record material continuation in
+the checkpoint, linking existing PR/issue results rather than repeating them.
+Update specifications only when their contract changes and the release ledger
+only on actual qualified acceptance. No write is needed for an unchanged invocation.
 
-Formal release/course acceptance is separate from development integration.
-The release ledger remains authoritative: use exact candidate/source identity,
-real behavior and independent evidence for the claims required by its contracts.
-Unfinished, simulated, skipped or diagnostic checks do not confer acceptance.
-Consolidate candidate review across applicable requirements and reuse evidence
-only where its scope and identity support the claim. Never self-certify a gate
-or claim a physical test that did not happen.
+The [execution guide](docs/EXECUTION-FIRST-OPERATING-MODEL.md) contains
+checkpoint mechanics and the hosted experiment runner for work needing compute.
+
+## Formal qualification
+
+When qualifying a release or course, follow the
+[release ledger](docs/RELEASE-QUALITY-LEDGER.json) and its referenced contracts.
+Use exact candidate/source identity, actual behavior and independent evidence
+for the claims required. Consolidate qualification on a stable candidate.
+Unfinished, simulated, skipped or diagnostic checks confer no acceptance.
+Never self-certify a gate, claim a physical test that did not occur, or
+transfer acceptance to another candidate without evidence satisfying its contract.
+
+## Boundaries
 
 Protect credentials, saves, user data and repository/CI integrity. No source
-ROMs, proprietary binaries or private evidence in public artifacts; respect
-licenses and platform restrictions. Keep distributable builds ROM-free.
-Hosted experimental code must remain isolated and least-privileged. The owner's
-PC is an optional, bounded, non-destructive test station, not an unattended
-runner; no unrelated personal files, machine changes, persistent services or
-destructive fault tests. Preserve explicit owner product decisions, including
-the current hold on new 3D model recreation.
-
-## Handoff
-
-Use the PR/issue and existing workstream checkpoint for material results,
-pending execution, blockers and next useful actions. Do not duplicate the
-same status across the queue, scorecards, diary, prompts and specialist docs;
-update specs only when the contract changes and the ledger only on actual
-qualified acceptance. No mandatory report or checkpoint write for a no-change
-invocation. Record evidence honestly, and leave enough context to resume.
+ROMs, proprietary binaries or private evidence in public artifacts; keep
+distributable builds ROM-free. Respect licenses and platform restrictions.
+Hosted experiments must remain isolated and least-privileged. Any owner-PC
+access must be authorized, bounded and non-destructive; no unattended runner,
+unrelated personal files, machine changes, persistent services or destructive
+fault tests. Preserve explicit owner product decisions, including the hold
+on new 3D model recreation. Do not change scheduled tasks without owner direction.

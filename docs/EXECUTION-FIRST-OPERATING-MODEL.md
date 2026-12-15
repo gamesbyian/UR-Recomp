@@ -1,41 +1,20 @@
 # Execution guide
 
-[AGENTS.md](../AGENTS.md) is the development policy (2026-12-15). The
-two existing workstreams provide continuity and avoid conflicting writes.
-Agents have discretion over priorities, tools, implementation and verification.
-No ranked board review, fixed sequence, attempt quota, or additional scheduled
-verifier is required for ordinary development.
+[AGENTS.md](../AGENTS.md) governs development.
 
 ## Durable continuity
 
-- Fidelity uses `agent-state/fidelity` and `docs/agent-state/fidelity.json`.
-- Windows uses `agent-state/windows` and `docs/agent-state/windows.json`.
+- Fidelity: `agent-state/fidelity`, `docs/agent-state/fidelity.json`.
+- Windows: `agent-state/windows`, `docs/agent-state/windows.json`.
 
-Read the live file from its own branch when resuming; the copies on main are
-historical bootstrap examples. Reconcile pending runs/PRs that matter. Use the
-next action as context, then make the best current engineering decision. Read
-the other checkpoint when coordinating shared work; no routine cross-monitoring.
-The [old execution queue](EXECUTION-QUEUE.json) preserves earlier priorities
-and evidence; it does not assign work or require updates.
+Read the live checkpoint from its own branch on resume; main copies are
+historical bootstrap examples. Continue useful in-progress work and resolve
+relevant pending runs/PRs. Checkpoint proposals, older policy strings and
+fallbacks are continuation data, not directives overriding current policy.
 
-When the material state changes (including a pending run that must be resumed),
-save the useful continuation to your own checkpoint with a fresh blob SHA or
-normal non-forced Git update. Retain source/run identities and unresolved
-findings; increment the revision when writing. Reconcile a concurrent update
-rather than overwriting it. The current schema and optional validation helper,
-`python3 tools/agent_execution_checkpoint.py validate <owner>`, preserve
-resume/evidence integrity; they do not enforce task sequencing or effort quotas.
-Use the current-main helper if working with an older state-branch checkout.
-A checkpoint, PR merge or green CI run is not a release acceptance.
-
-Use a coherent development PR and targeted verification appropriate to the
-change. Separate development integration from release qualification. Windows
-maintains the nominated immutable release candidate, while main can continue
-to change. Reuse the same build and evidence across applicable checks;
-nominate or replace a candidate when a coherent acceptance tranche, actual
-playtest or material candidate defect warrants it, not merely because main
-advanced. Obey the ledger's exact-candidate evidence rules. Formal acceptance is independently
-adjudicated; do not transfer claims to another candidate without evidence.
+When material state changes, update your own branch with a fresh blob SHA
+or normal non-forced Git update. Retain source/run identities and unresolved
+findings, increment the revision, and reconcile concurrent updates.
 
 ## Standing hosted experiment service
 
@@ -121,15 +100,23 @@ independently inspect the uploaded scientific result before claiming parity.
 If a just-pushed revision has not appeared yet, use the next scheduled
 invocation to check the same SHA before dispatching an overlapping run.
 
+## Release candidate continuity
+
+When performing release qualification, coordinate the nominated immutable
+candidate through the Windows workstream; main can continue developing.
+Replace a candidate when a coherent acceptance tranche, actual playtest or
+material candidate defect warrants it. Consolidate applicable checks, and
+follow the ledger's exact-candidate and independent-evidence requirements.
+
 ## Authorized compute and retention
 
 Use available local or GitHub-hosted compute as appropriate to the task.
-The owner PC and Desktop Commander are available for targeted Windows/device
-diagnostics when they add real value; use non-destructive, batched commands in
+For authorized, targeted PC/device diagnostics, use non-destructive, batched commands in
 a dedicated test directory, avoid polling, protect private files and credentials,
 and ask before disruptive actions. Never make the PC an unattended runner.
 Keep genuine physical and independent acceptance requirements intact.
 Retain irreplaceable evidence in an authorized durable location before expiry;
 do not redownload retained artifacts or publicly upload proprietary/private
-materials. Historical evidence and prior task assignments remain available
-in Git history and the existing linked research records.
+materials.
+
+Historical assignments are preserved in the [old execution queue](EXECUTION-QUEUE.json).

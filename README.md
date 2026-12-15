@@ -2,18 +2,20 @@
 
 Private technical reconstruction and modern-port project for **Uniracers / Unirally** (SNES, 1994). The goal is **original gameplay, faithfully preserved, presented as a genuinely modern 4K-capable Widescreen game** with authored high-density art, a coherent controller-first frontend, profiles, records, replays/ghosts and local multiplayer. Authentic stock presentation remains available.
 
-**Current integration priority (October 2026): incorporate Ema Guillén's Baldosa native recompilation and complete the remaining adversarial QA as one integrated effort.** The existing first-party Modern product, authored racer art, world-margin compositor, data formats and original-reference evidence are assets to **reuse**, not rewrite.
+**Integration direction established in October 2026: incorporate Ema Guillén's Baldosa native recompilation and complete the remaining adversarial QA as one integrated effort.** The existing first-party Modern product, authored racer art, world-margin compositor, data formats and original-reference evidence are assets to **reuse**, not rewrite.
 
 **Dual enduring goal:** deliver a faithful modern game **and** a definitive, independently reproducible technical reference for every recoverable aspect of Uniracers. Complete original understanding, evidence-backed behavior, lossless recoverable structures, clean interfaces and newcomer usability are permanent project objectives. Product alpha can progress before the entire technical reference or release QA finishes. See the [technical-reference charter](docs/DEFINITIVE-UNIRACERS-TECHNICAL-REFERENCE.md).
 
 ## Start here
 
-- **Coding agent:** [AGENTS.md](AGENTS.md) is the active development policy.
-- **Product architecture:** [project plan](docs/PROJECT-PLAN.md); feature-status and provenance are distinguished from implementation and release proof.
-- **Baldosa reuse:** [UR-Recomp/Baldosa code and asset audit](docs/BALDOSA-UR-RECOMP-REUSE-AUDIT-20261009.md), [measured native bridge](docs/BALDOSA-NATIVE-EXECUTION-EXPERIMENT-20261009.md), [migration runbook](docs/BALDOSA-FIRST-CORE-MIGRATION-20261009.md).
-- **Independent QA:** [bounded shared campaign](docs/QA-BOUNDED-RELEASE-CAMPAIGN.md), [player journeys](docs/QA-PLAYER-JOURNEYS.md), [authoritative release ledger](docs/RELEASE-QUALITY-LEDGER.json). A smoke route or guest WRAM checksum is not a settled original/native event.
-- **Owner playtest (not a certified release):** [manual source-bound ROM-free Windows candidate and physical-hardware checklist](docs/WINDOWS-PLAYTEST-INSTRUCTIONS.md). A technical-preview ZIP does not include the original game ROM and requires a user's verified own dump; no release gate is inferred.
-- **Document ownership:** [docs/README.md](docs/README.md). Dated prior phase narratives are retained under `docs/archive/` and are **not active work instructions**.
+- **Development policy:** [AGENTS.md](AGENTS.md).
+- **Product architecture:** [project plan](docs/PROJECT-PLAN.md).
+- **Reference material:** [document index](docs/README.md).
+
+## Release and playtest information
+
+- [Release ledger](docs/RELEASE-QUALITY-LEDGER.json) and [player journeys](docs/QA-PLAYER-JOURNEYS.md) define formal acceptance; a smoke route or guest WRAM checksum is not a settled original/native event.
+- [Owner playtest instructions](docs/WINDOWS-PLAYTEST-INSTRUCTIONS.md) describe source-bound ROM-free Windows previews and physical-hardware checks. No public release or formal acceptance is implied by a preview.
 
 ## Voluntary contributions and other Uniracers projects
 

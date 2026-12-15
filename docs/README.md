@@ -1,6 +1,6 @@
 # Document map and source-of-truth policy
 
-**For agents (2026-12-15):** begin with [AGENTS.md](../AGENTS.md). Consult the [execution guide](EXECUTION-FIRST-OPERATING-MODEL.md) when resuming scheduled work or using hosted experiments. The live checkpoint branches supply continuity, and [EXECUTION-QUEUE.json](EXECUTION-QUEUE.json), the [old ranked queue](WORK-QUEUE.md) and [hourly board](HOURLY-AGENT-LINES.md) preserve historical context. Agents choose how to complete the work; consult only applicable specs. The release ledger alone owns formal acceptance.
+**Development:** [AGENTS.md](../AGENTS.md) governs work. The [execution guide](EXECUTION-FIRST-OPERATING-MODEL.md) provides checkpoint and hosted-compute mechanics. This index is for locating material relevant to a specific question.
 
 ## Contributor recruitment and response coordination
 
@@ -8,7 +8,7 @@ The [public contributor guide](contributors/README.md), [recruitment plan](contr
 
 For the independently developed USA Uniracers recompilation `fselich/redcomp-dream`, use the [complete source-pinned intake plan](REDCOMP-DREAM-INTAKE-PLAN.md) and [1,828-entry Git-tree census](../reference/notes/redcomp-dream-tree-20261109.tsv). Its first live discriminator is a read-only course X-boundary probe, *not* an accepted graphics fix or an alternate guest core. Feed confirmed claims back into the existing course/widescreen/technical-reference authorities. The separate Baldosa/Malmazuke intake retains its own active ownership.
 
-## Shared CI, compute, HP and five-agent implementation roadmap
+## Historical CI, compute, HP and five-agent research
 
 The [November 4 collective-qualification infrastructure plan](CI-COLLECTIVE-QUALIFICATION-INFRASTRUCTURE-PLAN-20261104.md) connects the existing hosted/HP runner architecture, cross-PR test batching, Android build-once lessons, rollout/rollback stages, evidence requirements, science cadence and operational recovery. The [November 6 HP delivery and host-recovery audit](HP-RESEARCH-RELIABILITY-AUDIT-20261106.md) records a complete four-day started-job census, an unexpected shutdown behind a long queue and the verified independent fallback recovery. Its figures distinguish actual job spans and availability from billed compute or product acceptance. The [verbatim snapshot of all five live task prompts](CI-COLLECTIVE-QUALIFICATION-AGENT-PROMPTS-20261104.md) is an archival readback with a proposed addendum, **not an update to the live tasks**. The shared board is historical; the release ledger retains acceptance authority.
 
@@ -103,6 +103,8 @@ For pinned research provenance and future material-delta checks, see [operationa
 [malmazuke workflow lessons](MALMAZUKE-WORKFLOW-LESSONS.md) compares the independent PAL-native reconstruction's capability sizing, differential investigation, risk-scaled review, code coverage and evidence retention with **existing** UR-Recomp ownership and QA processes. It is advisory evidence, not a new task queue, import approval, reviewer mandate or release gate.
 
 ## Historical preservation and hygiene
+
+Earlier work assignments remain recorded in the [execution queue](EXECUTION-QUEUE.json), [ranked queue](WORK-QUEUE.md) and [hourly board](HOURLY-AGENT-LINES.md).
 
 `docs/archive/` contains **verbatim prior planning snapshots** from 2026-10-09, not competing sources of truth. Earlier archaeology, PR reconciliations, dated QA audits and one-off native measurements in other docs also remain provenance/evidence, not live instructions. Start from current code/PR/head, then consult these when a specific question requires their history. The previous giant project plan, queue and research plan are preserved; their obsolete next-step statements are intentionally not copied into the active short documents.
 

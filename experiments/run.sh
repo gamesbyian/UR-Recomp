@@ -84,6 +84,69 @@ p.write_text(s.replace(old,new,1))
 PY_ENDX
 cc -std=c11 -O2 -ffunction-sections -fdata-sections -I "$DSP_DIR" -DCANDIDATE=1 "$TMP/endx-control.c" -Wl,--gc-sections -o "$TMP/endx-candidate"
 "$TMP/endx-candidate" >> "$OUT/endx-controls.log"
+# Diagnostic only: distinguish stale interpolation * new gain on the accepted
+# KON tick from the separate five-sample initialization and SPC command phase.
+# Reference V3c produces output with pre-KON env, then accepts KON. This narrow
+# intervention leaves subsequent envelope/BRR scheduling and RF016 unchanged.
+cat > "$TMP/kon-output-control.c" <<'C_KON'
+#include <assert.h>
+#include "dsp.c"
+void audio_trace_on_reg_write(uint8_t a, uint8_t v) {(void)a;(void)v;}
+static void test_voice(int prior, int accept, int koff) {
+    static uint8_t ram[65536];
+    Dsp d={0}; d.apu_ram=ram; dsp_reset(&d); d.reset=false;
+    int ch=3;
+    d.channel[ch].gain=prior;
+    d.channel[ch].useGain=true;
+    d.channel[ch].directGain=true;
+    d.channel[ch].gainValue=2032;
+    for(int i=0;i<19;i++) d.channel[ch].decodeBuffer[i]=4096;
+    int sample=dsp_getSample(&d,ch,0,0);
+    assert(sample>0);
+    d.evenCycle=true;
+    if(accept) dsp_write(&d,0x4c,8);
+    if(koff) dsp_write(&d,0x5c,8);
+    dsp_cycleChannel(&d,ch);
+    int expected_gain=koff?(prior>=8?prior-8:0):2032;
+    assert(d.channel[ch].gain==expected_gain);
+    int output_gain=(CANDIDATE && accept && !koff)?prior:expected_gain;
+    assert(d.channel[ch].sampleOut==((sample*output_gain)>>11));
+    assert(d.channel[ch].keyOn==(accept && koff));
+    if(accept && !koff) {
+      assert(d.ram[0x7c]==0xf7);
+      for(int i=0;i<19;i++) assert(d.channel[ch].decodeBuffer[i]==0);
+      dsp_cycleChannel(&d,ch);
+      assert(d.channel[ch].sampleOut==0);
+    }
+}
+int main(void) {
+    test_voice(0,1,0); test_voice(1024,1,0);
+    test_voice(0,0,0); test_voice(1024,0,0);
+    test_voice(1024,1,1);
+    printf("candidate=%d accepted KON old/new envelope output controls passed\n", CANDIDATE);
+}
+C_KON
+cc -std=c11 -O2 -ffunction-sections -fdata-sections -I "$DSP_DIR" -DCANDIDATE=0 "$TMP/kon-output-control.c" -Wl,--gc-sections -o "$TMP/kon-output-baseline"
+"$TMP/kon-output-baseline" > "$OUT/kon-output-controls.log"
+python3 - "$DSP_DIR/dsp.c" <<'PY_KON'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1]); s=p.read_text()
+def once(a,b):
+    global s
+    assert s.count(a)==1, a
+    s=s.replace(a,b,1)
+once("  // Key-on/off is LATCHED and polled every other sample, KOF taking",
+     "  int acceptedKonPriorGain = -1;\n  // Key-on/off is LATCHED and polled every other sample, KOF taking")
+once("      dsp->channel[ch].keyOn = false;\n      dsp->ram[0x7c]",
+     "      acceptedKonPriorGain = dsp->channel[ch].gain;\n      dsp->channel[ch].keyOn = false;\n      dsp->ram[0x7c]")
+once("  sample = (sample * dsp->channel[ch].gain) >> 11;",
+     "  sample = (sample * (acceptedKonPriorGain >= 0 && !dsp->reset ? acceptedKonPriorGain : dsp->channel[ch].gain)) >> 11;")
+p.write_text(s)
+PY_KON
+cc -std=c11 -O2 -ffunction-sections -fdata-sections -I "$DSP_DIR" -DCANDIDATE=1 "$TMP/kon-output-control.c" -Wl,--gc-sections -o "$TMP/kon-output-candidate"
+"$TMP/kon-output-candidate" >> "$OUT/kon-output-controls.log"
+
 python3 tools/baldosa_spc_reference_rate_patch.py --game "$TMP/baldosa"
 python3 - "$TMP/baldosa" <<'PY'
 from pathlib import Path

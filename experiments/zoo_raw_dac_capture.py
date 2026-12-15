@@ -129,7 +129,7 @@ def main():
         if not data or len(data)%36: raise ValueError("invalid chronology binary "+side)
         ev=list(struct.iter_unpack("<9i",data))
         boundaries=[(x[1],x[2]) for x in ev if x[0]==0]
-        if [x[0] for x in boundaries]!=list(range(990,end+1)) or boundaries[0][1]!=0:
+        if [x[0] for x in boundaries]!=list(range(805,end+1)) or boundaries[0][1]!=0:
             raise ValueError("chronology boundary population "+side)
         bm=dict(boundaries)
         if any(bm[f]-bm[START]!=v for f,v in mapping.items()):
@@ -145,10 +145,14 @@ def main():
         if not writes or not voices or not any(x[6]&1 for x in voices):
             raise ValueError("nonvacuous command/acceptance witness absent "+side)
         ports=[x for x in ev if x[0]>=4]
-        if any(not 1010<=x[1]<=1022 or not 0<=x[3]<(3 if x[0]==8 else 4) or not 0<=x[4]<=255 for x in ports):
+        if any(not 805<=x[1]<=1022 or not 0<=x[3]<(3 if x[0]==8 else 4) or not 0<=x[4]<=255 for x in ports):
             raise ValueError("invalid port/timer chronology "+side)
-        if not all(any(x[0]==k for x in ports) for k in (6,8,9)):
+        if not all(any(x[0]==k and 1010<=x[1]<=1022 for x in ports) for k in (6,8,9)):
             raise ValueError("nonvacuous actual SPC port/timer read witness absent "+side)
+        if any(x[1]<1010 and x[0] in (6,8) for x in ports):
+            raise ValueError("early compact trace scope violated")
+        if not any(x[1]<1010 and x[0]==4 for x in ports):
+            raise ValueError("early CPU issue witness absent")
         reads=[x for x in ports if x[0]==9]
         if any(x[5] not in ((0,) if side=="original" else (0,1,2)) for x in reads):
             raise ValueError("CPU read path tag invalid "+side)
@@ -164,10 +168,10 @@ def main():
             simultaneous=sum(x[4] and x[5] for x in voices),
             first_writes=writes[:20],first_voice_events=voices[:20],sample_boundary_1017=bm[1017])
     (out/"chronology-review.json").write_text(json.dumps(dict(sides=chronology,
-        columns=["kind","last_completed_frame","dac_pairs_since_990","voice_or_write_address","kon_or_write_value","koff","decision_bits","reference_voice_or_poll_phase","stage_specific_extra"],
+        columns=["kind","last_completed_frame","dac_pairs_since_805","voice_or_write_address","kon_or_write_value","koff","decision_bits","reference_voice_or_poll_phase","stage_specific_extra"],
         decision="1=KON,2=KOFF; reference may accept both in order; native KOFF priority",
         phase="Reference V3c source phase; native whole-sample implementation; write clock phase unavailable, actual event order retained",
-        port_schema="Kinds4..9 in frames1010..1022: 4 CPU write issued (native scheduled guest/target cols5/6), 5 actual input applied, 6 SPC read, 7 SPC out write, 8 timer read, 9 actual CPU-consumed port value (col5 path 0 byte, 1 atomic word low, 2 atomic word high). col3 port/timer, col4 byte, col8 native actual portClock. Kind9 col6 native master_cycles or reference CPU.Cycles, distinct clock domains. Original CPU write/read API after S9xAPUExecute; reference 4/5 col6 CPU.Cycles.",
+        port_schema="Kinds4..9 in frames805..1022 (before 1010 all issue/apply/reply and changed/first-after-write CPU byte reads; no SPC reads/timers; word reads complete): 4 CPU write issued (native scheduled guest/target cols5/6), 5 actual input applied, 6 SPC read, 7 SPC out write, 8 timer read, 9 actual CPU-consumed port value (col5 path 0 byte, 1 atomic word low, 2 atomic word high). col3 port/timer, col4 byte, col8 native actual portClock. Kind9 col6 native master_cycles or reference CPU.Cycles, distinct clock domains. Original CPU write/read API after S9xAPUExecute; reference 4/5 col6 CPU.Cycles.",
         raw_control_trace_exact=True,course_credit=0),indent=2))
     rows=[]
     for f in range(START+1,END+1):

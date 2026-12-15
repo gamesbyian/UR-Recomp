@@ -12,24 +12,38 @@ def blob(raw):
     return hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
 
 COMMON=r'''
-/* Observation clock is DAC pairs completed since boundary 990. It is NOT
+/* Observation clock is DAC pairs completed since boundary 805. It is NOT
  * an assertion that reference voice phases equal the native whole-sample
  * execution order. Record order is actual execution order on each side. */
-static int32_t ur_ch_rows[400000][9];
+static int32_t ur_ch_rows[650000][9];
 static unsigned ur_ch_n, ur_ch_tick_count;
 static int ur_ch_frame, ur_ch_state;
 static void ur_ch_event(int kind,int voice,int kon,int koff,int decision,int phase,int extra) {
     if (ur_ch_state!=1) return;
-    if (ur_ch_n>=400000) { ur_ch_state=3; return; }
+    if (ur_ch_frame<990 && (kind==2 || kind==3)) return;
+    if (ur_ch_n>=650000) { ur_ch_state=3; return; }
     int32_t *r=ur_ch_rows[ur_ch_n++];
     r[0]=kind; r[1]=ur_ch_frame; r[2]=ur_ch_tick_count;
     r[3]=voice; r[4]=kon; r[5]=koff; r[6]=decision; r[7]=phase; r[8]=extra;
 }
-/* Record every port/timer access only in the thirteen-frame causal window.
- * Keep the existing 990..end DSP chronology and common DAC counter.
- * Native absolute scheduler clocks are stage-specific, not reference cycles. */
+/* Record the start of the loading transition (button at frame 806).
+ * Before frame 1010 retain all issued/applied writes and SPC replies,
+ * and the first CPU byte read of a new value (or after a CPU write).
+ * Omit early repeated SPC reads/timer reads; full previous window unchanged.
+ * Native atomic word reads, if present, are never coalesced.
+ * The DAC count is a stage-specific observation, not a CPU timestamp. */
+static int ur_ch_early_seen[4], ur_ch_early_value[4];
 void ur_ch_port(int kind,int port,int val,int aux,int aux2,int clock) {
-    if (ur_ch_frame<1010 || ur_ch_frame>1022) return;
+    if (ur_ch_frame<805 || ur_ch_frame>1022) return;
+    if (ur_ch_frame<1010) {
+        if (kind==6 || kind==8) return;
+        if (kind==4) for (int i=0;i<4;++i) ur_ch_early_seen[i]=0;
+        if (kind==9 && aux==0 && port>=0 && port<4) {
+            if (ur_ch_early_seen[port] && ur_ch_early_value[port]==val) return;
+            ur_ch_early_seen[port]=1;
+            ur_ch_early_value[port]=val;
+        }
+    }
     ur_ch_event(kind,port,val,aux,aux2,-1,clock);
 }
 static void ur_ch_tick(void) { if (ur_ch_state==1) ++ur_ch_tick_count; }
@@ -44,7 +58,7 @@ static void ur_ch_flush(void) {
     fprintf(stderr,"UR_KON_CHRONOLOGY rows=%u samples=%u failed=%d\n",ur_ch_n,ur_ch_tick_count,fail);
 }
 static void ur_ch_boundary(int frame) {
-    if (frame==990 && ur_ch_state==0) {
+    if (frame==805 && ur_ch_state==0) {
         const char *path=getenv(UR_CH_PATH);
         if (!path || !*path) return;
         ur_ch_state=1;
@@ -53,7 +67,7 @@ static void ur_ch_boundary(int frame) {
 #endif
     }
     if (ur_ch_state!=1) return;
-    if (frame!=990 && frame!=ur_ch_frame+1) { ur_ch_state=3; return; }
+    if (frame!=805 && frame!=ur_ch_frame+1) { ur_ch_state=3; return; }
     ur_ch_frame=frame;
     ur_ch_event(0,-1,0,0,0,-1,0);
     if (frame==UR_CH_END) {

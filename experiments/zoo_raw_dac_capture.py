@@ -136,7 +136,7 @@ def main():
             raise ValueError("chronology DAC clock disagrees with independent map "+side)
         if any(a[2]>b[2] or a[1]>b[1] for a,b in zip(ev,ev[1:])):
             raise ValueError("chronology order "+side)
-        if ev[-1][0]!=0 or any(x[0] not in (0,1,2,3) for x in ev):
+        if ev[-1][0]!=0 or any(x[0] not in (0,1,2,3,4,5,6,7,8) for x in ev):
             raise ValueError("chronology event type/end "+side)
         receipt=f"UR_KON_CHRONOLOGY rows={len(ev)} samples={boundaries[-1][1]} failed=0"
         if receipt not in (out/("trace-"+logside+".log")).read_text(): raise ValueError("missing chronology receipt "+side)
@@ -144,7 +144,14 @@ def main():
         voices=[x for x in ev if x[0]==3]
         if not writes or not voices or not any(x[6]&1 for x in voices):
             raise ValueError("nonvacuous command/acceptance witness absent "+side)
+        ports=[x for x in ev if x[0]>=4]
+        if any(not 1014<=x[1]<=1022 or not 0<=x[3]<(3 if x[0]==8 else 4) or not 0<=x[4]<=255 for x in ports):
+            raise ValueError("invalid port/timer chronology "+side)
+        if not any(x[0]==6 for x in ports) or not any(x[0]==8 for x in ports):
+            raise ValueError("nonvacuous actual SPC port/timer read witness absent "+side)
         chronology[side]=dict(rows=len(ev),writes=len(writes),voice_events=len(voices),
+            port_counts={str(k):sum(x[0]==k for x in ports) for k in range(4,9)},
+            first_port_records={str(k):[x for x in ports if x[0]==k][:20] for k in range(4,9)},
             accepted_kon=sum(bool(x[6]&1) for x in voices),accepted_koff=sum(bool(x[6]&2) for x in voices),
             simultaneous=sum(x[4] and x[5] for x in voices),
             first_writes=writes[:20],first_voice_events=voices[:20],sample_boundary_1017=bm[1017])
@@ -152,6 +159,7 @@ def main():
         columns=["kind","last_completed_frame","dac_pairs_since_990","voice_or_write_address","kon_or_write_value","koff","decision_bits","reference_voice_or_poll_phase","stage_specific_extra"],
         decision="1=KON,2=KOFF; reference may accept both in order; native KOFF priority",
         phase="Reference V3c source phase; native whole-sample implementation; write clock phase unavailable, actual event order retained",
+        port_schema="Kinds4..8 in frames1014..1022 only: 4 CPU write issued (native scheduled guest/target in cols5/6), 5 actual input applied, 6 SPC read, 7 SPC out write, 8 timer read. col3 port/timer, col4 byte, col8 native actual portClock only; original CPU port API is after S9xAPUExecute. No CPU reads inferred.",
         raw_control_trace_exact=True,course_credit=0),indent=2))
     rows=[]
     for f in range(START+1,END+1):

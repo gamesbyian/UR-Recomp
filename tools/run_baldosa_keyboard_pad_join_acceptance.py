@@ -66,6 +66,25 @@ def ordered(log: str, stages: tuple[str, ...], label: str) -> None:
         raise ValueError(f"{label}: stages out of order")
 
 
+def verify_cold_tournament_pages(log: str, standings: str, history: str) -> None:
+    # Mode 40 returns from History to Standings before closing the panel.
+    # Require that exact navigation sequence, not global marker uniqueness.
+    # All other ordered() callers retain their strict single-line contract.
+    expected = [
+        "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
+        "UR_BALDOSA_TOURNAMENT_COLD painted=STANDINGS",
+        "UR_BALDOSA_TOURNAMENT_COLD standings=" + standings,
+        "UR_BALDOSA_TOURNAMENT_COLD painted=HISTORY",
+        "UR_BALDOSA_TOURNAMENT_COLD history=" + history,
+        "UR_BALDOSA_TOURNAMENT_COLD painted=STANDINGS",
+    ]
+    observed = [line for line in log.splitlines()
+                if "UR_BALDOSA_TOURNAMENT_COLD" in line
+                or "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened" in line]
+    if observed != expected:
+        raise ValueError(f"cold tournament: expected exact page sequence {expected!r}, got {observed!r}")
+
+
 def verify_keyboard_plus_pad(log: str) -> None:
     """Require the real guest's 2P stock admission, not merely a join request."""
     ordered(log, ("UR_BALDOSA_MODERN_ROOT join_opened=1 players=2",
@@ -1075,13 +1094,7 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
                           2: "CHAMPION: ANDREW"}[winner]
     expected_history = {0: "TIE  2 RACERS", 1: "MIKE WON  2 RACERS",
                         2: "ANDREW WON  2 RACERS"}[winner]
-    ordered(cold_tournament, (
-        "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
-        "UR_BALDOSA_TOURNAMENT_COLD painted=STANDINGS",
-        "UR_BALDOSA_TOURNAMENT_COLD standings=" + expected_standings,
-        "UR_BALDOSA_TOURNAMENT_COLD painted=HISTORY",
-        "UR_BALDOSA_TOURNAMENT_COLD history=" + expected_history,
-    ), "cold tournament")
+    verify_cold_tournament_pages(cold_tournament, expected_standings, expected_history)
     reject_unexpected_stock_route(cold_tournament, "cold tournament")
     if ("event_created=1" in cold_tournament or "fixture_armed=" in cold_tournament
             or "receipt=committed" in cold_tournament

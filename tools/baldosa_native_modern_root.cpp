@@ -1627,6 +1627,8 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
         std::strcmp(fixture, "35") != 0 &&
         std::strcmp(fixture, "36") != 0 &&
         std::strcmp(fixture, "37") != 0 &&
+        std::strcmp(fixture, "39") != 0 &&
+        std::strcmp(fixture, "40") != 0 &&
         std::strcmp(fixture, "20") != 0 &&
         std::strcmp(fixture, "21") != 0 &&
         std::strcmp(fixture, "22") != 0 &&
@@ -2457,6 +2459,18 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
 #endif
         }
         ++g_paint_count;
+        // Observe the actual rendered child page, only for the cold witness.
+        if (view.tournament_open) {
+            const char* mode = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE");
+            if (mode && std::strcmp(mode, "40") == 0) {
+                static std::string previous_page;
+                if (previous_page != view.tournament_page) {
+                    previous_page = view.tournament_page;
+                    std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_COLD painted=%s\n",
+                        previous_page.c_str());
+                }
+            }
+        }
         // Source-bound observation from the actual authoritative product
         // view, after both shell and destination have been drawn. A return
         // to the root or a real 256↔342 change emits a new receipt.
@@ -2870,12 +2884,12 @@ static void drive_root_smoke(unsigned frame) {
         char* parse_end = nullptr;
         const long mode = opt && *opt ? std::strtol(opt, &parse_end, 10) : 0;
         const bool source_return_probe =
-            (mode == 30 || mode == 31 || mode == 32 || mode == 34) &&
+            (mode == 30 || mode == 31 || mode == 32 || mode == 34 || mode == 39) &&
             g_stock_handed_off && !g_visible;
         if ((!g_visible && !g_original_attract_visible &&
              !source_return_probe) ||
             !opt || !parse_end || *parse_end != '\0' ||
-            mode < 1 || mode > 38) return;
+            mode < 1 || mode > 40) return;
         // Test-only: stop scripted input after this frame so a human or a
         // screenshot harness can inspect the held screen.
         const char* last = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE_LAST_FRAME");
@@ -4042,7 +4056,8 @@ static void drive_root_smoke(unsigned frame) {
     // both destinations, and distinct P1/P2 SDL button edges confirm the
     // join before original stock guest 2P admission (menu 0x3d).
     // This is a native hosted journey, NOT physical two-pad certification.
-    if (std::strcmp(opt, "33") == 0 || std::strcmp(opt, "34") == 0) {
+    if (std::strcmp(opt, "33") == 0 || std::strcmp(opt, "34") == 0 ||
+        std::strcmp(opt, "39") == 0 || std::strcmp(opt, "40") == 0) {
 #if SNESRECOMP_SDL3
         static SDL_Joystick* pads[2] = {};
         if (frame == 50u || frame == 52u) {
@@ -4078,11 +4093,59 @@ static void drive_root_smoke(unsigned frame) {
                 std::abort();
             return;
         }
+        // Opt-in tournament witnesses: same two SDL seats, explicit Right
+        // before confirmation, then actual panel inputs. No guest state writes.
+        const bool tournament_play = std::strcmp(opt, "39") == 0;
+        const bool tournament_cold = std::strcmp(opt, "40") == 0;
+        if (tournament_play || tournament_cold) {
+            using Page = ur::product::LocalTournamentPanelPage;
+            if (tournament_cold && frame == 300u) {
+                if (!g_tournament_panel_open || !g_tournament_session ||
+                    g_tournament_panel.page != Page::Standings ||
+                    g_last_native_destination_stage != "local-tournament" ||
+                    !ur::product::local_tournament_complete(g_tournament_session->results))
+                    std::abort();
+                const auto notice = ur::product::local_tournament_result_notice(
+                    g_tournament_session->results, g_tournament_catalog);
+                std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_COLD standings=%s\n",
+                    notice.c_str());
+            }
+            if (tournament_cold && frame == 400u) {
+                if (!g_tournament_panel_open ||
+                    g_tournament_panel.page != Page::History ||
+                    g_last_native_destination_stage != "local-tournament" ||
+                    g_tournament_history.size() != 1u)
+                    std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_COLD history=%s\n",
+                    g_tournament_history.front().c_str());
+            }
+            // Up wraps to START, default two-profile roster and one leg.
+            static constexpr Step play[] = {
+                {196u, 0, SDL_GAMEPAD_BUTTON_DPAD_RIGHT},
+                {300u, 0, SDL_GAMEPAD_BUTTON_DPAD_UP},
+                {370u, 0, SDL_GAMEPAD_BUTTON_SOUTH},
+                {440u, 0, SDL_GAMEPAD_BUTTON_SOUTH},
+            };
+            static constexpr Step cold[] = {
+                {196u, 0, SDL_GAMEPAD_BUTTON_DPAD_RIGHT},
+                {320u, 0, SDL_GAMEPAD_BUTTON_DPAD_LEFT},
+                {420u, 0, SDL_GAMEPAD_BUTTON_EAST},
+                {500u, 0, SDL_GAMEPAD_BUTTON_EAST},
+            };
+            const auto& route = tournament_play ? play : cold;
+            for (const auto& step : route) {
+                if (frame != step.frame && frame != step.frame + 1u) continue;
+                if (!pads[step.seat] || !SDL_SetJoystickVirtualButton(
+                        pads[step.seat], step.button, frame == step.frame))
+                    std::abort();
+                return;
+            }
+        }
         // Mode 34 extends the *same two SDL seats* past stock admission.
         // Every stock-menu and race input remains a real host gamepad event.
         // The original source phase/ticker, not elapsed fixture time, gates GO.
         // This intentionally does not inject guest RAM or fabricate a result.
-        if (std::strcmp(opt, "34") == 0) {
+        if (std::strcmp(opt, "34") == 0 || tournament_play) {
             static unsigned two_stage = 0;
             static unsigned two_setup_start = 0;
             static unsigned two_go_frame = 0;

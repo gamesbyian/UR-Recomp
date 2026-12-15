@@ -155,7 +155,15 @@ def cut(name,route_script,tag):
 neglog,negdump=cut("unearned",p.stock_crawler_script(2)+"wait 30000\nquit\n","race-entered")
 neg=p.decode_qa01_crawler_battery_sram(negdump/"race-entered.sram.bin",1)
 negdisk=p.decode_qa01_crawler_battery_sram(disk,1)
-assert p.validate_zoo_cold_record(neg,negdisk,60000,16)
+# The registered reset seed is intentionally not an initialized ranked table.
+# Run 49646932221 proved the pre-cut disk is still that exact seed, while
+# genuine guest initialization produces the valid default table. Test both
+# states without requiring the raw seed to decode as a valid ranked table.
+assert p.validate_zoo_cold_record(neg,neg,60000,16)
+assert sha(disk)==sha(seed)
+negcoldlog,negcolddump=run("unearned-cold",p.stock_crawler_script(2)+"quit\n")
+negcold=p.decode_qa01_crawler_battery_sram(negcolddump/"race-entered.sram.bin",1)
+assert p.validate_zoo_cold_record(neg,negcold,60000,16)
 assert not list(work.rglob("*.urrun"))
 work=root/"earned";work.mkdir()
 user=work/"user";user.mkdir()
@@ -179,16 +187,22 @@ earned=p.decode_qa01_crawler_battery_sram(dump/"original-follow-32.sram.bin",1)
 live=p.decode_qa01_crawler_battery_sram(out/"earned-live-disk.sram.bin",1)
 assert p.validate_zoo_cold_record(baseline,baseline,60000,16)
 assert p.validate_zoo_cold_record(earned,earned,2510,0)
+# Raw disk may still be the uninitialized seed: that is evidence of
+# nondurability, not a reason to abort before the cold-process witness.
+assert sha(disk)==sha(out/"earned-live-disk.sram.bin")
 rank=live["crawler_record_three_ranks"][0]
-assert p.validate_zoo_cold_record(live,p.decode_qa01_crawler_battery_sram(disk,1),rank["value_word"],rank["holder_index"])
 coldlog,colddump=run("cold",p.stock_crawler_script(2)+"quit\n")
 loaded=p.decode_qa01_crawler_battery_sram(colddump/"race-entered.sram.bin",1)
 shutil.copyfile(disk,out/"cold-exit.sram.bin")
 after=p.decode_qa01_crawler_battery_sram(disk,1)
 assert (colddump/"race-entered.wram.bin").read_bytes()[0x313]==1
-assert p.validate_zoo_cold_record(live,loaded,rank["value_word"],rank["holder_index"])
-assert p.validate_zoo_cold_record(live,after,rank["value_word"],rank["holder_index"])
-report={"entry":entry,"result":result,"follow":follow,"input_frames":len(actual),"input_match":True,"unearned":neg,"unearned_live_disk":negdisk,"baseline":baseline,"earned":earned,"live_disk":live,"cold":loaded,"cold_exit_disk":after,"earned_durable":p.validate_zoo_cold_record(earned,live,2510,0),"no_phantom_race_record":not list(work.rglob("*.urrun")),"scope":"trace-disabled Linux diagnostic; no shipping PE, no gate credit","usa_course_credit":0}
+durable=p.validate_zoo_cold_record(earned,live,2510,0)
+cold_earned=p.validate_zoo_cold_record(earned,loaded,2510,0)
+cold_exit_earned=p.validate_zoo_cold_record(earned,after,2510,0)
+cold_default=p.validate_zoo_cold_record(baseline,loaded,60000,16)
+# Preserve raw evidence and classify only after the cold process completed.
+# A checksum-invalid or unexpected disk must never become a passing witness.
+report={"entry":entry,"result":result,"follow":follow,"input_frames":len(actual),"input_match":True,"unearned":neg,"unearned_live_disk":negdisk,"unearned_cold":negcold,"baseline":baseline,"earned":earned,"live_disk":live,"cold":loaded,"cold_exit_disk":after,"earned_durable":durable,"cold_earned":cold_earned,"cold_exit_earned":cold_exit_earned,"cold_default":cold_default,"live_is_raw_seed":sha(out/"earned-live-disk.sram.bin")==sha(seed),"no_phantom_race_record":not list(work.rglob("*.urrun")),"scope":"trace-disabled Linux diagnostic; no shipping PE, no gate credit","usa_course_credit":0}
 (out/"cut-verdict.json").write_text(json.dumps(report,indent=2)+"\n")
 assert report["no_phantom_race_record"]
-assert report["earned_durable"],"actual earned rank was not durable before external process termination"
+assert durable and cold_earned and cold_exit_earned,"actual earned rank not durable through external termination and cold recovery"

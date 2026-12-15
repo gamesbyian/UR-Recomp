@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "owner": "fidelity",
-  "attempt": 1,
-  "question": "Can actual no-gap host transport consume the registered Zoo movie window and earn the original Circuit ranked result?",
-  "expected": "Fresh main pinned source; verify immutable SMV and seed, actual completed guest words for 5195 frames, terminal BC and zero laps, earned 2510 SRAM rank, normal-exit disk and actual cold process reload. No Windows PE, kill durability or course credit."
+  "attempt": 2,
+  "question": "Can exact Zoo Circuit host transport reconstruct sparse movie spans including idle frames, then earn and retain the original ranked result?",
+  "expected": "Same immutable movie and pinned build. Independently compare raw 5195 samples with reconstructed sparse spans, then actual guest words, BC/lap-zero, earned 2510 rank, normal-exit disk/cold and no phantom Race record. Linux diagnostic only."
 }

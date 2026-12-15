@@ -78,7 +78,11 @@ class BaldosaModernProfileActivationStage(unittest.TestCase):
                          "multiplayer_match_catalog.cpp",
                          "multiplayer_match_summary.cpp",
                          "multiplayer_match_record.cpp",
-                         "local_multiplayer_match_binding.cpp"):
+                         "local_multiplayer_match_binding.cpp",
+                         "local_tournament_session_store.cpp",
+                         "local_tournament_fixture_launch_store.cpp",
+                         "local_tournament_result_link_store.cpp",
+                         "local_tournament_session_coordinator.cpp"):
                 (product / name).write_text("/* synthetic product */\n")
             pending = probe.plan(game, root)
             self.assertEqual(len(pending), 4)
@@ -99,6 +103,18 @@ class BaldosaModernProfileActivationStage(unittest.TestCase):
             self.assertIn("baldosa_native_run_record_admission.cpp", pending[1][2])
             self.assertIn("baldosa_native_multiplayer_records_summary.cpp", pending[1][2])
             self.assertIn("multiplayer_match_record.cpp", pending[1][2])
+            game_target = pending[1][2].split("add_executable(", 1)[0]
+            self.assertEqual(game_target.count("local_tournament_session_store.cpp"), 1)
+            self.assertEqual(game_target.count("local_tournament_fixture_launch_store.cpp"), 1)
+            self.assertEqual(game_target.count("local_tournament_result_link_store.cpp"), 1)
+            self.assertEqual(game_target.count("local_tournament_session_coordinator.cpp"), 1)
+            # The host must fail closed if a required coordinator source is absent.
+            missing = product / "local_tournament_result_link_store.cpp"
+            missing.unlink()
+            with self.assertRaisesRegex(ValueError, "Missing established Modern product component"):
+                probe.plan(game, root)
+            self.assertEqual(cmake.read_text(), "# " + probe.NATIVE_MARK + "\n")
+            missing.write_text("/* synthetic product */\n")
             self.assertIn("after_config", pending[0][2])
             self.assertIn("ur-baldosa-modern-profile-fixture", pending[1][2])
             staged_host = pending[2][2]

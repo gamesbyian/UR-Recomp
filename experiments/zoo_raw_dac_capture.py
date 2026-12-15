@@ -136,7 +136,7 @@ def main():
             raise ValueError("chronology DAC clock disagrees with independent map "+side)
         if any(a[2]>b[2] or a[1]>b[1] for a,b in zip(ev,ev[1:])):
             raise ValueError("chronology order "+side)
-        if ev[-1][0]!=0 or any(x[0] not in (0,1,2,3,4,5,6,7,8,9,10) for x in ev):
+        if ev[-1][0]!=0 or any(x[0] not in (0,1,2,3,4,5,6,7,8,9,10,11,12) for x in ev):
             raise ValueError("chronology event type/end "+side)
         receipt=f"UR_KON_CHRONOLOGY rows={len(ev)} samples={boundaries[-1][1]} failed=0"
         if receipt not in (out/("trace-"+logside+".log")).read_text(): raise ValueError("missing chronology receipt "+side)
@@ -149,6 +149,22 @@ def main():
         scheduled=[x for x in ports if x[0]==4 and 919<=x[1]<=921]
         if not issue or [(x[1],x[3],x[4]) for x in issue]!=[(x[1],x[3],x[4]) for x in scheduled]:
             raise ValueError("CPU issue coordinates absent or unpaired "+side)
+        path_rows=[x for x in ev if x[0]==11]
+        reset_rows=[x for x in ev if x[0]==12]
+        resets=[x for x in issue if x[4]==255 and x[1]<=920]
+        tag=1 if side=="native" else 0
+        if not path_rows or not resets or len(reset_rows)!=len(resets):
+            raise ValueError("CPU path or reset receipt absent "+side)
+        if any(not 919<=x[1]<=920 or not 0<=x[3]<=0xffffff or x[4]!=tag or x[5]<0 or x[6]<0 for x in path_rows):
+            raise ValueError("invalid CPU path coordinates "+side)
+        last=None
+        for row in ev:
+            if row[0]==11: last=row
+            if row[0]==12:
+                if last is None or (row[5],row[6],row[7])!=(last[3],last[1],last[4]):
+                    raise ValueError("reset caller not bound to actual preceding CPU path "+side)
+        if [(x[1],x[2],x[3],x[4]) for x in resets]!=[(x[1],x[2],x[3],x[4]) for x in reset_rows]:
+            raise ValueError("reset caller receipt not paired "+side)
         if not any(x[4]==255 for x in issue):
             raise ValueError("FF reset coordinate absent "+side)
         if any(not 0<=x[5]<=262 or x[6]<0 or x[8]<0 for x in issue):
@@ -175,6 +191,7 @@ def main():
                 raise ValueError("atomic word snapshot pairing invalid")
         chronology[side]=dict(rows=len(ev),writes=len(writes),voice_events=len(voices),
             cpu_issue_coordinates=issue,
+            cpu_path_rows=len(path_rows),cpu_path_reset_receipts=reset_rows,
             cpu_read_paths={str(k):sum(x[5]==k for x in reads) for k in range(3)},
             port_counts={str(k):sum(x[0]==k for x in ports) for k in range(4,10)},
             first_port_records={str(k):[x for x in ports if x[0]==k][:20] for k in range(4,10)},
@@ -187,6 +204,7 @@ def main():
         phase="Reference V3c source phase; native whole-sample implementation; write clock phase unavailable, actual event order retained",
         port_schema="Kinds4..9 in frames805..1022 (before 1010 all issue/apply/reply and changed/first-after-write CPU byte reads; no SPC reads/timers; word reads complete): 4 CPU write issued (native scheduled guest/target cols5/6), 5 actual input applied, 6 SPC read, 7 SPC out write, 8 timer read, 9 actual CPU-consumed port value (col5 path 0 byte, 1 atomic word low, 2 atomic word high). col3 port/timer, col4 byte, col8 native actual portClock. Kind9 col6 native master_cycles or reference CPU.Cycles, distinct clock domains. Original CPU write/read API after S9xAPUExecute; reference 4/5 col6 CPU.Cycles.",
         cpu_issue_schema="Kind10: frames919..921; col3/4 port/value; reference col5/6 V_Counter/Cycles before S9xAPUExecute, col7/8 reference_time/remainder; native col5/6 observed (possibly stale) vPos/hPos, col7/8 within-iteration master ticks/master timeline origin. Kind4 retains scheduled target; DAC count is observation only.",
+        cpu_path_schema="Kind11: reference actual instruction entry (tag0, PC24, V_Counter, Cycles); native existing AOT block hook (tag1, PC24, snes_frame_counter, master_cycles). Kind12 pairs FF issue with preceding observed PC, observation frame and tag. Different granularity; no inference of native instruction identity.",
         raw_control_trace_exact=True,course_credit=0),indent=2))
     rows=[]
     for f in range(START+1,END+1):

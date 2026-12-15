@@ -60,7 +60,7 @@ SOURCE = [
 class TwoPadSourceRaceAcceptance(unittest.TestCase):
     def test_native_mode_and_ci_route_are_real_sdl_pads(self):
         source = (ROOT / "tools/baldosa_native_modern_root.cpp").read_text(encoding="utf-8")
-        mode = source.split('if (std::strcmp(opt, "33") == 0 || std::strcmp(opt, "34") == 0) {', 1)[1].split(
+        mode = source.split('if (std::strcmp(opt, "33") == 0 || std::strcmp(opt, "34") == 0 ||\n        std::strcmp(opt, "39") == 0 || std::strcmp(opt, "40") == 0) {', 1)[1].split(
             "    // CI-only mode 19:", 1
         )[0]
         runner = (ROOT / "tools/run_baldosa_keyboard_pad_join_acceptance.py").read_text(encoding="utf-8")

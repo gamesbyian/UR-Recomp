@@ -1,8 +1,1 @@
-{
-  "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
-}
+{"schema":"ur-agent-experiment-request/1","kind":"script_linux","owner":"fidelity","attempt":1,"question":"Does the exact PR3462 production KON output repair preserve actual terminal event progression, guest state and persistence across Zoo, Dragster and Bowl without the held RF016 rate change?","expected":"Actual pinned DSP oracle baseline and candidate; exact production patch applied; revert only KON output on baseline. Three real terminal events per arm, exact registered inputs, raw state and register anchors, disk SRAM, preserve all differences. No acceptance credit."}

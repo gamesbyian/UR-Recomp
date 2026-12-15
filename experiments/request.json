@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "owner": "fidelity",
-  "attempt": 14,
-  "question": "Where is the first displaced CPU-to-SPC transfer established following the identical frame-806 menu activation? The matched bulk writes are already 226-229 DAC pairs late at frame 1010, all 45035 CPU reads are byte reads, and the three reversed word writes occur after the lag. Capture the earlier issue/reply/consumed-value sequence rather than edit timing.",
-  "expected": "Frame 805..1022 bounded chronology with all early CPU issue/apply/SPC output writes, first/changed/after-write byte CPU reads and intact word read pairs; full 1010..1022 port and timer trace unchanged, DSP voice events from frame 990; independent raw DAC mapping, source/input, trace-off vs trace-on controls. Locate first shared upload/handshake divergence or explicitly report if already divergent at frame 805. No guest mutation, no acceptance credit."
+  "attempt": 15,
+  "question": "At the first FF SPC upload reset in frame 920, does the 209 DAC-pair native application lag originate in CPU beam placement or the scheduled clock origin? Compare actual issue coordinates and the independently recorded application clock, not lazy producer sample counts.",
+  "expected": "Retain existing full chronology, raw noninterference and source/input anchors. Add one-to-one kind10 CPU issue records for frames 919..921 before reference S9xAPUExecute and native scheduling, with reference V_Counter/Cycles/reference_time/remainder, native observed vPos/hPos and within-iteration master ticks/origin. Verify native rational guest target against the recorded coordinates, preserve original/native actual apply and AA/BB reply rows. No runtime change or course credit."
 }

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "owner": "fidelity",
+  "attempt": 1,
+  "question": "Can an isolated explicit bounded P1 holdword command remove the stock implicit release while preserving legacy input semantics and failing closed on invalid input?",
+  "expected": "Compile and execute the actual pristine and patched pinned host parser and ticker source slices. Require legacy byte-for-byte controller output equality, exact adjacent nonzero and explicit idle output, duration and mask bounds, trailing token, overflow, truncated and embedded-NUL rejection and no prefix execution on malformed input. Retain exact host diff and hashes. No production build, full guest, shipping persistence, candidate nomination or gate credit."
 }

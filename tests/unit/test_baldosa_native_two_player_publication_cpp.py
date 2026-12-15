@@ -92,5 +92,30 @@ class BaldosaNativeTwoPlayerPublicationTests(unittest.TestCase):
         self.assertNotIn("RtlWriteSram();", writer)
 
 
+    def test_native_tournament_entry_uses_existing_join_and_receipt_authority(self):
+        root = (ROOT / "tools/baldosa_native_modern_root.cpp").read_text(
+            encoding="utf-8")
+        join = root.split("void join_confirm(unsigned seat) {", 1)[1].split(
+            "void open_stock_racer_setup()", 1)[0]
+        self.assertIn("confirmed_join_still_admissible()", join)
+        self.assertIn("if (g_tournament_selected)", join)
+        self.assertIn("open_tournament_panel()", join)
+        self.assertLess(join.index("open_tournament_panel()"),
+                        join.index("request_stock_route(2)"))
+        panel = root.split("void tournament_navigate(", 1)[1].split(
+            "void join_confirm(unsigned seat)", 1)[0]
+        self.assertIn("confirmed_join_still_admissible()", panel)
+        self.assertIn("mint_local_tournament_token()", panel)
+        self.assertIn("local_tournament_fixture_playable_by(", panel)
+        self.assertIn("g_tournament_host.arm(*g_tournament_session,", panel)
+        self.assertLess(panel.index("status != Status::Armed"),
+                        panel.index("request_stock_route(2)"))
+        self.assertIn("g_tournament_host.retry_receipt()", panel)
+        self.assertNotIn("append_multiplayer_match_pair(", panel)
+        self.assertIn("request.courses, false, request.legs", panel)
+        self.assertIn("g_stock_target != -1 || g_tournament_panel_open", root)
+        self.assertIn("g_tournament_p1_source != -1", root)
+
+
 if __name__ == "__main__":
     unittest.main()

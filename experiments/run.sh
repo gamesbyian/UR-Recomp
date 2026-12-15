@@ -177,12 +177,19 @@ python3 experiments/zoo_kon_chronology_patch.py --core .tools/src/snes9x-libretr
 # include. Invalidate the exact stale object after the verified patch.
 DSP_OBJ=.tools/src/snes9x-libretro/apu/bapu/dsp/sdsp.o
 SMP_OBJ=.tools/src/snes9x-libretro/apu/bapu/smp/smp.o
+APU_OBJ=.tools/src/snes9x-libretro/apu/apu.o
 test -f "$DSP_OBJ"
 test -f "$SMP_OBJ"
-rm -- "$DSP_OBJ" "$SMP_OBJ"
+test -f "$APU_OBJ"
+rm -- "$DSP_OBJ" "$SMP_OBJ" "$APU_OBJ"
 make -C .tools/src/snes9x-libretro/libretro -j2 | tee "$OUT/reference-rebuild.log"
 test -s "$DSP_OBJ"
 test -s "$SMP_OBJ"
+test -s "$APU_OBJ"
+grep -F -- '-o../apu/apu.o ../apu/apu.cpp' "$OUT/reference-rebuild.log"
+nm -C "$APU_OBJ" | grep -F 'U SNES::ur_ch_port(int, int, int, int, int, int)' > "$OUT/reference-port-apu-symbol.txt"
+nm -C "$SMP_OBJ" | grep -F 'U SNES::ur_ch_port(int, int, int, int, int, int)' > "$OUT/reference-port-smp-symbol.txt"
+nm -C "$DSP_OBJ" | grep -F 'T SNES::ur_ch_port(int, int, int, int, int, int)' > "$OUT/reference-port-dsp-symbol.txt"
 grep -F -- '-o../apu/bapu/smp/smp.o ../apu/bapu/smp/smp.cpp' "$OUT/reference-rebuild.log"
 nm -C "$SMP_OBJ" | grep -F 'U SNES::ur_ch_ref_write(unsigned int, unsigned int)' > "$OUT/reference-kon-smp-symbol.txt"
 nm -C "$DSP_OBJ" | grep -F 'T SNES::ur_ch_ref_write(unsigned int, unsigned int)' > "$OUT/reference-kon-dsp-symbol.txt"

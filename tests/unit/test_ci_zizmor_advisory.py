@@ -43,11 +43,21 @@ class ZizmorHygieneTests(unittest.TestCase):
         self.assertNotIn("sudo ", section)
 
     def test_github_pr_file_discovery_fails_explicitly_before_filter(self):
-        section = self.workflow.split("      - name: Advisory offline zizmor", 1)[1]
-        self.assertLess(section.index("--jq '.[].filename' >"),
-                        section.index("grep -E '^\\.github/workflows"))
-        self.assertIn("set -euo pipefail", section)
-        self.assertIn("gh api --paginate", section)
+        actionlint = self.workflow.split(
+            "      - name: Validate changed workflow files with actionlint", 1)[1]
+        actionlint, advisory = actionlint.split(
+            "      - name: Advisory offline zizmor", 1)
+        self.assertIn("set -euo pipefail", actionlint)
+        self.assertLess(actionlint.index("--jq '.[].filename' >"),
+                        actionlint.index("grep -E '^\\.github/workflows"))
+        self.assertIn("gh api --paginate", actionlint)
+        census = 'pr_files="$RUNNER_TEMP/actionlint-pr-files.txt"'
+        self.assertIn(census, actionlint)
+        self.assertIn(census, advisory)
+        self.assertIn("set -euo pipefail", advisory)
+        self.assertLess(advisory.index('test -f "$pr_files"'),
+                        advisory.index("grep -E '^\\.github/workflows"))
+        self.assertNotIn("gh api", advisory)
 
 
 if __name__ == "__main__":

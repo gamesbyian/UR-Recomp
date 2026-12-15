@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "owner": "fidelity",
-  "attempt": 18,
-  "question": "Which actual reference instruction and native AOT block precede the first FF SPC reset in frame 920, and where do their shared PC anchors diverge in CPU execution phase?",
-  "expected": "Compile corrected reference dispatch probe and existing native trace hook. Record actual PC and producer clock in frames 919..920; pair FF receipt to preceding entry. Require nonempty paths, exact control/trace PCM, maps, state and raster, and prior delivery/clock checks. Distinguish block from instruction granularity; no runtime changes or gate credit."
+  "attempt": 19,
+  "question": "Do the 11 additional native rotation-table loop rows in the old 919..920 window reflect earlier reference entry or a real loop-count divergence before the SPC reset?",
+  "expected": "Retain actual PC/clock receipts at 819a5a, 819a67, 819e04, 819e11, 819e14 and 819e29 from frame 805, full prior path in 919..920, paired reset receipts and existing raw noninterference controls. Require earlier real entry and exit on both sides. Compare complete invocation counts and row phase; distinguish PC aliases, AOT blocks and reference instructions. No runtime change or credit."
 }

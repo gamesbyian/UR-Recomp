@@ -1,3 +1,5 @@
+> **2026-12-15:** [AGENTS.md](../AGENTS.md) is the active development policy. Historical dispatch, review, measurement, budget and testing prescriptions below are reference material; do not treat them as prerequisites for ordinary work. Actual product specifications, required checks and formal acceptance contracts remain authoritative.
+
 **RETIRED AS ACTIVE DISPATCH ON 2026-11-13:** The five interchangeable hourly scheduled agents were replaced by two execution workstreams (original/native fidelity and playable Windows), plus an on-demand verifier. Current rules: [`EXECUTION-FIRST-OPERATING-MODEL.md`](EXECUTION-FIRST-OPERATING-MODEL.md). Current actionable tasks: [`EXECUTION-QUEUE.json`](EXECUTION-QUEUE.json). Historical ranking and prior acceptance evidence below remain reference material only. Never run this board's five-item inspections as an active scheduling contract.
 
 # UR-Recomp: shared hourly agent work pool

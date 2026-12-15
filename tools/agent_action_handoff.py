@@ -30,8 +30,8 @@ HEX40 = re.compile(r"[0-9a-f]{40}\Z")
 MAX_CHANGED_PATHS = 16
 MAX_COMMITS = 6
 AUTHORITIES = (
-    "docs/WORK-QUEUE.md",
-    "docs/HOURLY-AGENT-LINES.md",
+    "AGENTS.md",
+    "docs/EXECUTION-FIRST-OPERATING-MODEL.md",
     "docs/RELEASE-QUALITY-LEDGER.json",
     "analysis/agent-context-lanes.json",
 )
@@ -106,12 +106,10 @@ def build_handoff(
     config = json.loads((ROOT / "analysis/agent-context-lanes.json").read_text(encoding="utf-8"))
     if lane not in config.get("lanes", {}) or lane not in LANE_RELEASE_GATES:
         raise ValueError("unknown agent lane: " + lane)
-    allowed = LANE_RELEASE_GATES[lane]
-    if gate is not None and (
-        not re.fullmatch(r"QA-(0[1-9]|1[0-2])", gate)
-        or (allowed is not None and gate not in allowed)
-    ):
-        raise ValueError("gate not assigned to requested navigation lane")
+    suggested = LANE_RELEASE_GATES[lane]
+    if gate is not None and (not isinstance(gate, str)
+                             or not re.fullmatch(r"QA-(0[1-9]|1[0-2])", gate)):
+        raise ValueError("invalid gate identifier")
     if previous_brief is not None and since is None:
         raise ValueError("--previous-brief requires --since")
     head, branch = exact_checkout()
@@ -121,7 +119,7 @@ def build_handoff(
     view["ledger_file_sha256"] = hashlib.sha256(ledger_raw).hexdigest()
     eligible = [
         row for row in view["gates"]
-        if allowed is None or row["id"] in allowed
+        if suggested is None or row["id"] in suggested or row["id"] == gate
     ]
     selected = next((row for row in eligible if row["id"] == gate), None)
     if gate is not None and selected is None:
@@ -136,8 +134,8 @@ def build_handoff(
         delta_state = "diagnostic_only"
 
     if selected is not None:
-        # The owning board decides who performs this work. This is an
-        # evidence-navigation prompt, not an independently validated plan.
+        # Lanes group relevant references; a direct request can navigate any
+        # gate without implying assignment, permission or acceptance.
         action = {
             "gate": selected["id"],
             "status": selected["status"],
@@ -153,17 +151,17 @@ def build_handoff(
             "stop_condition": (
                 "Stop without gate credit if candidate/inputs are not identical,"
                 " a required producer is missing, the witness is not independent,"
-                " or the owning board has conflicting active work."
+                " or there is a conflicting active writer."
             ),
         }
     else:
         action = {
             "gate": None,
             "next_decision": (
-                "Reconcile current PRs and the hourly assignment board; select"
-                " one owned unaccepted gate with --gate before engineering."
+                "Choose a useful next action from current work and requirements. "
+                "Use --gate if you need navigation for a particular release gate."
             ),
-            "action_source": "docs/HOURLY-AGENT-LINES.md",
+            "action_source": "AGENTS.md",
             "stop_condition": "Do not infer ownership from lane names or assign work automatically.",
         }
 
@@ -192,9 +190,9 @@ def build_handoff(
         "limits": [
             "Git differences are source changes, not test success or release evidence.",
             "Release status is copied from the ledger, not independently adjudicated.",
-            "No network or live PR/CI/assignment-board verification was performed.",
+            "No network or live PR/CI verification was performed.",
             "Historical and new brief snapshots are diagnostic, not authenticated witnesses.",
-            "Validate current ownership, exact source and the cheapest discriminator before work.",
+            "Coordinate overlapping active work; use exact evidence and proportionate checks.",
         ],
     }
 
@@ -256,8 +254,8 @@ def markdown(data: dict[str, Any]) -> str:
         lines.append("Ledger excerpt: " + action["ledger_next_action_excerpt"])
     lines.extend([
         "Stop condition: " + action["stop_condition"], "",
-        "Re-read live PRs, board and owning source. Run the cheapest qualified"
-        " discriminator. Record actual results and provenance in the owning PR.",
+        "Consult current PRs and applicable requirements as needed. Record actual"
+        " results and provenance in the relevant PR.",
         "No tests, original/native oracle, hardware checks or CI dispatch"
         " were run by this generator.",
     ])
@@ -267,7 +265,7 @@ def markdown(data: dict[str, Any]) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lane")
-    parser.add_argument("--gate", help="explicitly choose an owned gate such as QA-02")
+    parser.add_argument("--gate", help="explicitly navigate a gate such as QA-02 (any lane)")
     parser.add_argument("--since", help="exact 40-character ancestor source SHA")
     parser.add_argument("--previous-brief", type=Path)
     parser.add_argument("--json-out", type=Path)

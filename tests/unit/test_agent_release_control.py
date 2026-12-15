@@ -72,8 +72,11 @@ class AgentReleaseControlTests(unittest.TestCase):
         s["open_prs"][1]["number"] = 10
         with self.assertRaisesRegex(ValueError, "duplicate"):
             m.assess(s, self.ledger, "release-qa")
-        with self.assertRaisesRegex(ValueError, "gate outside"):
-            m.assess(snapshot(), self.ledger, "racer-hd", "QA-02")
+        with self.assertRaisesRegex(ValueError, "invalid gate"):
+            m.assess(snapshot(), self.ledger, "racer-hd", "QA-99")
+        cross_lane = m.assess(snapshot(), self.ledger, "racer-hd", "QA-02")
+        self.assertEqual([r["id"] for r in cross_lane["release"]["relevant"]], ["QA-02"])
+        self.assertEqual(cross_lane["authority"], "read_only_advisory_no_release_credit")
 
     def test_indexed_evidence_stays_source_bound_and_diagnostic(self):
         receipt = {"schema": "UR-CI-UNIT-RESULT/1", "source_sha": SHA,

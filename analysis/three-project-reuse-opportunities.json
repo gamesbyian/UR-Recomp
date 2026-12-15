@@ -2,7 +2,7 @@
   "schema_version": 1,
   "policy": "docs/TRUSTED-UPSTREAM-ADOPTION.md",
   "capability_matrix": "analysis/data/three-project-apparatus-capability-matrix-20261010.json",
-  "authority": "Advisory task-selection overlay only. WORK-QUEUE is priority authority; RELEASE-QUALITY-LEDGER alone owns passes.",
+  "authority": "Optional reuse reference. AGENTS.md defines development policy; RELEASE-QUALITY-LEDGER alone owns passes.",
   "entries": [
     {
       "id": "baldosa-native-core",

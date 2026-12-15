@@ -1,6 +1,14 @@
 # GitHub Actions workflow design and efficiency
 
-This document is the canonical repository policy for designing, reviewing, and maintaining GitHub Actions workflows in UR-Recomp.
+This guide is a reference for CI design and maintenance. The active development
+policy is [AGENTS.md](../AGENTS.md) (2026-12-15). Preserve actual required checks,
+security, integrity, and release acceptance; choose proportionate verification
+and avoid unnecessary manual full-suite runs for documentation or already
+covered narrow changes. Historical experiments, prescribed checklists, budgets
+and rollout proposals below are guidance, not routine engineering gates.
+Use existing targeted diagnostics, consolidate broad verification at sensible
+integration/candidate boundaries, and retain the nightly full main suite.
+A passing focused suite is only evidence for its stated scope.
 
 The goal is not to minimize CI at any cost. The goal is to get the **cheapest trustworthy answer** for each repository invariant while keeping expensive research and evidence collection from waking on unrelated work.
 

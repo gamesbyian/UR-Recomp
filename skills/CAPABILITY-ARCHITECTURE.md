@@ -1,6 +1,6 @@
 # Agent Skills capability architecture
 
-This directory is a library of **complementary capabilities**, not a pyramid with one master methodology. Select the *single primary skill* whose deliverable matches the task; add another only for a concrete, unresolved dependency. No skill can grant permission to modify a project.
+This directory is a library of **complementary capabilities**, not a pyramid with one master methodology. The skills are optional references: use none, one, or several as useful to the actual task. Choose a primary skill only when it helps; adopt useful pieces rather than treating a procedure as a gate. No skill can grant permission to modify a project.
 
 ## Complementary capabilities and task-specific orchestration
 

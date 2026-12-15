@@ -1,3 +1,5 @@
+> **2026-12-15:** [AGENTS.md](../AGENTS.md) is the active development policy. Historical dispatch, review, measurement, budget and testing prescriptions below are reference material; do not treat them as prerequisites for ordinary work. Actual product specifications, required checks and formal acceptance contracts remain authoritative.
+
 > **Joint Baldosa/QA execution policy (2026-10-09):** Reuse the compiled pinned native guest across the original/native game-event, 2P/HD/widening and Modern Windows player-journey checks. Agents own independent source seams, not duplicate native build matrices. Prefer one common evidence envelope plus gate-specific assertions, and rerun only checks invalidated by a change. Current priority/PR ownership: [WORK-QUEUE.md](WORK-QUEUE.md). Historical +40/+48 experiments below are examples, not permission to duplicate open #1082's 342×224 work.
 
 # Operations acceleration

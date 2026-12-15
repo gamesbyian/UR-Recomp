@@ -1,7 +1,7 @@
 {
   "schema": "UR-EXECUTION-QUEUE/1",
   "updated": "2026-12-04",
-  "instructions": "Runtime truth and independent acceptance first. Current task priorities and exact handoff are on agent-state/fidelity and agent-state/windows (docs/agent-state/<owner>.json at the branch ref); main copies are bootstrap only. Read live state first; don't redo already-successful experiments. Source fixes and stable regressions require PR + exact-head CI; branch checkpoint updates require actual executed work, never status-only. Qualified courses/gates remain 0/45 and 0/12.",
+  "instructions": "Historical priority/evidence snapshot from 2026-12-04; not a mandatory dispatch queue. See AGENTS.md and the live workstream checkpoint branches for current development context. Agents choose the highest-value actionable work and proportionate verification. Preserve formal acceptance criteria and source provenance; only the release ledger determines accepted gates/events.",
   "acceptance": {
     "usa_courses": "0/45 until independent complete original/native USA event qualification",
     "windows_release": "0/12 until independently accepted exact-candidate gate evidence"

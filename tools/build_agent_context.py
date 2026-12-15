@@ -33,7 +33,7 @@ def matching_blocks(text: str, keywords: list[str], max_blocks: int = 8, max_cha
     used = 0
     for block in matches:
         if used + len(block) > max_chars:
-            break
+            continue
         out.append(block)
         used += len(block)
         if len(out) >= max_blocks:
@@ -164,11 +164,11 @@ def build_context(config: dict[str, Any], lane: str) -> str:
     lane_cfg = config["lanes"][lane]
     authorities = lane_cfg["authorities"]
     keywords = lane_cfg["keywords"]
-    lines = [f"# Agent context: {lane}","",f"HEAD: {git_text('rev-parse','--short=12','HEAD')}",f"Branch: {git_text('branch','--show-current')}","","## Canonical authorities"]
+    lines = [f"# Agent context: {lane}","",f"HEAD: {git_text('rev-parse','--short=12','HEAD')}",f"Branch: {git_text('branch','--show-current')}","","## Relevant references (optional; AGENTS.md defines development policy)"]
     lines.extend(f"- `{path}`" for path in authorities)
     lines += ["","## Recent lane commits","```text"]
     paths = [path for path in authorities if (ROOT / path).exists()]
-    lines += [git_text("log","-n","12","--oneline","--",*paths) if paths else "unavailable","```","","## Current extracted state"]
+    lines += [git_text("log","-n","12","--oneline","--",*paths) if paths else "unavailable","```","","## Selected reference excerpts (not live status)"]
     for path in authorities:
         file_path = ROOT / path
         if not file_path.exists():
@@ -189,7 +189,7 @@ def build_context(config: dict[str, Any], lane: str) -> str:
                 lines += ["",f"### {path}","","```text",*entries,"```"]
     lines.extend(release_brief_section(lane))
     lines += ["", context_hint(read_reuse_json(REUSE_REGISTER), read_reuse_json(REUSE_MATRIX), lane)]
-    lines += ["","## Admission rule","","Before opening new investigation work, name the decision changed, downstream gate, cheapest discriminator, success condition, and stop condition. Prefer extending shared structured evidence or a parameterized harness over adding a sibling one-off workflow.",""]
+    lines += ["","Use these references when helpful. Choose the next useful action from current source and applicable requirements; prefer existing tools and proportionate checks.",""]
     return "\n".join(lines)
 
 def main() -> int:

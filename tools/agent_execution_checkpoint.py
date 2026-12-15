@@ -29,8 +29,8 @@ def no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict:
 
 
 def parse_checkpoint(source: bytes, expected_owner: str | None = None) -> dict:
-    if not 0 < len(source) < 16 * 1024:
-        raise ValueError("checkpoint must be nonempty and under 16 KiB")
+    if not source:
+        raise ValueError("checkpoint must be nonempty")
     item = json.loads(
         source.decode("utf-8"),
         object_pairs_hook=no_duplicate_keys,
@@ -70,19 +70,16 @@ def parse_checkpoint(source: bytes, expected_owner: str | None = None) -> dict:
     if not isinstance(next_action.get("work_id"), str) or not WORK_ID.fullmatch(next_action["work_id"]):
         raise ValueError("invalid work ID")
     for field in ("action", "pass_condition", "first_move"):
-        if not isinstance(next_action.get(field), str) or len(next_action[field].strip()) < 45:
+        if not isinstance(next_action.get(field), str) or not next_action[field].strip():
             raise ValueError(f"missing concrete next {field}")
     for field in ("trigger", "action"):
-        if not isinstance(fallback.get(field), str) or len(fallback[field].strip()) < 30:
+        if not isinstance(fallback.get(field), str) or not fallback[field].strip():
             raise ValueError(f"missing concrete fallback {field}")
     attempts = item.get("no_progress_attempts")
-    if type(attempts) is not int or not 0 <= attempts <= 2:
+    if type(attempts) is not int or attempts < 0:
         raise ValueError("invalid no-progress attempt count")
-    if (owner == "windows" and attempts >= 1) or (owner == "fidelity" and attempts >= 2):
-        if next_action["work_id"] in (
-            "WINDOWS-QA03-REAL-SECOND-FIXTURE", "FIDELITY-DRAGSTER-REGRESSION"
-        ):
-            raise ValueError("exhausted primary task; must pivot to fallback")
+    # The attempt count is descriptive. A worker decides when to pivot based
+    # on the actual evidence, remaining uncertainty and independent work.
     acceptance = item.get("acceptance")
     if not isinstance(acceptance, dict) or set(acceptance) != {
         "usa_courses", "windows_release_gates"

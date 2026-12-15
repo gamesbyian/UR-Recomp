@@ -155,8 +155,13 @@ def main():
         tag=1 if side=="native" else 0
         if not path_rows or not resets or len(reset_rows)!=len(resets):
             raise ValueError("CPU path or reset receipt absent "+side)
-        if any(not 919<=x[1]<=920 or not 0<=x[3]<=0xffffff or x[4]!=tag or x[5]<0 or x[6]<0 for x in path_rows):
+        if any(not 805<=x[1]<=920 or (x[1]<919 and (x[3]&0x7fffff) not in (0x019a5a,0x019a67,0x019e04,0x019e11,0x019e14,0x019e29)) or not 0<=x[3]<=0xffffff or x[4]!=tag or x[5]<0 or x[6]<0 for x in path_rows):
             raise ValueError("invalid CPU path coordinates "+side)
+        rotation=[x for x in path_rows if (x[3]&0x7fffff) in (0x019a5a,0x019a67,0x019e04,0x019e11,0x019e14,0x019e29)]
+        if not any((x[3]&0x7fffff)==0x019a5a and x[1]<919 for x in rotation):
+            raise ValueError('rotation table entry absent before prior capture window '+side)
+        if not any((x[3]&0x7fffff)==0x019e14 for x in rotation):
+            raise ValueError('rotation table exit absent '+side)
         last=None
         for row in ev:
             if row[0]==11: last=row
@@ -191,7 +196,7 @@ def main():
                 raise ValueError("atomic word snapshot pairing invalid")
         chronology[side]=dict(rows=len(ev),writes=len(writes),voice_events=len(voices),
             cpu_issue_coordinates=issue,
-            cpu_path_rows=len(path_rows),cpu_path_reset_receipts=reset_rows,
+            cpu_path_rows=len(path_rows),cpu_path_reset_receipts=reset_rows,rotation_table_anchors=rotation,
             cpu_read_paths={str(k):sum(x[5]==k for x in reads) for k in range(3)},
             port_counts={str(k):sum(x[0]==k for x in ports) for k in range(4,10)},
             first_port_records={str(k):[x for x in ports if x[0]==k][:20] for k in range(4,10)},
@@ -204,7 +209,7 @@ def main():
         phase="Reference V3c source phase; native whole-sample implementation; write clock phase unavailable, actual event order retained",
         port_schema="Kinds4..9 in frames805..1022 (before 1010 all issue/apply/reply and changed/first-after-write CPU byte reads; no SPC reads/timers; word reads complete): 4 CPU write issued (native scheduled guest/target cols5/6), 5 actual input applied, 6 SPC read, 7 SPC out write, 8 timer read, 9 actual CPU-consumed port value (col5 path 0 byte, 1 atomic word low, 2 atomic word high). col3 port/timer, col4 byte, col8 native actual portClock. Kind9 col6 native master_cycles or reference CPU.Cycles, distinct clock domains. Original CPU write/read API after S9xAPUExecute; reference 4/5 col6 CPU.Cycles.",
         cpu_issue_schema="Kind10: frames919..921; col3/4 port/value; reference col5/6 V_Counter/Cycles before S9xAPUExecute, col7/8 reference_time/remainder; native col5/6 observed (possibly stale) vPos/hPos, col7/8 within-iteration master ticks/master timeline origin. Kind4 retains scheduled target; DAC count is observation only.",
-        cpu_path_schema="Kind11: reference actual instruction entry (tag0, PC24, V_Counter, Cycles); native existing AOT block hook (tag1, PC24, snes_frame_counter, master_cycles). Kind12 pairs FF issue with preceding observed PC, observation frame and tag. Different granularity; no inference of native instruction identity.",
+        cpu_path_schema="Kind11: fields 805..918 retain selected rotation-table entry/loop/exit PCs only; fields 919..920 retain full path. Reference actual instruction entry (tag0, PC24, V_Counter, Cycles); native existing AOT block hook (tag1, PC24, snes_frame_counter, master_cycles). Kind12 pairs FF issue with preceding observed PC, observation frame and tag. Different granularity; no inference of native instruction identity.",
         raw_control_trace_exact=True,course_credit=0),indent=2))
     rows=[]
     for f in range(START+1,END+1):

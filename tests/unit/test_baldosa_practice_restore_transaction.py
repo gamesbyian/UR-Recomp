@@ -200,6 +200,7 @@ bool g_handed_off_saw_race = false;
 unsigned g_handed_off_invalid_menu = 0x100u;
 unsigned g_handed_off_invalid_streak = 0u;
 struct Join { unsigned cancels = 0; void cancel() { ++cancels; } } g_two_seat_join;
+struct Tournament { unsigned abandons = 0; void abandon_unsettled() { ++abandons; } } g_tournament_host;
 '''
         main = r'''
 void sample(unsigned menu, unsigned race, unsigned frames, bool frontend = true) {
@@ -258,6 +259,7 @@ int main() {
     seat(2);
     sample(0xd7, 0, 1);
     assert(g_handed_off_players == 0 && g_two_seat_join.cancels == 5);
+    assert(g_tournament_host.abandons == 5);
 }
 '''
         with tempfile.TemporaryDirectory() as td:

@@ -37,8 +37,11 @@ class BaldosaNativeTwoPlayerMatchRetryTests(unittest.TestCase):
         self.assertIn("g_pending_two_player_match.defer_failed_publication(",
                       source)
         self.assertIn("g_pending_two_player_match.reset();", source)
-        self.assertIn("ur_baldosa_modern_publish_settled_two_player_match(",
+        self.assertIn("ur_baldosa_modern_publish_settled_two_player_match_with_path(",
                       source)
+        self.assertIn("&retry->result, &retry->player1, &retry->player2,\n                        &committed_path", source)
+        self.assertIn("if (saved == 1)\n                    ur_baldosa_modern_root_tournament_pair_published(", source)
+        self.assertIn("&retry->result.tournament_capture_attempt, &committed_path", source)
         self.assertIn("SAVE_ABANDONED=1", source)
         self.assertIn("SAVE_RETRY status=%s", source)
         self.assertIn("ur_baldosa_modern_root_set_run_save_feedback(", source)

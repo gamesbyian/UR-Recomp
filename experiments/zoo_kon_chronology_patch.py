@@ -239,7 +239,7 @@ void cpu_trace_block(CpuState *cpu, uint32_t pc24) {
         v=once(cpu.read_text(),"void S9xMainLoop (void)",r"""namespace SNES { void ur_ch_cpu_path(int,int,int,int); }
 void S9xMainLoop (void)""")
         v=once(v,"\t\t\tif (CPU.PCBase)",r"""            SNES::ur_ch_cpu_path((int)Registers.PBPC,0,CPU.V_Counter,CPU.Cycles);
-\t\t\tif (CPU.PCBase)""")
+			if (CPU.PCBase)""")
         f.write_text(s); m.write_text(t); apu.write_text(u); cpu.write_text(v)
     print("bounded write/poll/voice and actual port/timer trace installed; no guest state mutation")
 

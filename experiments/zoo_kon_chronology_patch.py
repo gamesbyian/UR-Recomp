@@ -25,11 +25,11 @@ static void ur_ch_event(int kind,int voice,int kon,int koff,int decision,int pha
     r[0]=kind; r[1]=ur_ch_frame; r[2]=ur_ch_tick_count;
     r[3]=voice; r[4]=kon; r[5]=koff; r[6]=decision; r[7]=phase; r[8]=extra;
 }
-/* Record every port/timer access only in the nine-frame causal window.
+/* Record every port/timer access only in the thirteen-frame causal window.
  * Keep the existing 990..end DSP chronology and common DAC counter.
  * Native absolute scheduler clocks are stage-specific, not reference cycles. */
 void ur_ch_port(int kind,int port,int val,int aux,int aux2,int clock) {
-    if (ur_ch_frame<1014 || ur_ch_frame>1022) return;
+    if (ur_ch_frame<1010 || ur_ch_frame>1022) return;
     ur_ch_event(kind,port,val,aux,aux2,-1,clock);
 }
 static void ur_ch_tick(void) { if (ur_ch_state==1) ++ur_ch_tick_count; }
@@ -121,11 +121,30 @@ def reference_ports(s):
         s=once(s,a,b)
     return s
 
+def native_cpu_byte_reads(s):
+    anchor="    audio_trace_on_cpu_port_read((uint8_t)(adr & 0x3), v);"
+    return once(s,anchor,anchor+r'''
+    { extern void ur_ch_port(int,int,int,int,int,int);
+      extern CpuState g_cpu;
+      ur_ch_port(9,adr & 3,v,0,(int)g_cpu.master_cycles,(int)snes->apu->portClock); }''')
+
+def native_cpu_word_reads(s):
+    s=once(s,"    uint8_t hi = g_snes->apu->outPorts[((reg + 1) & 0x3)];",
+           "    uint8_t hi = g_snes->apu->outPorts[((reg + 1) & 0x3)];\n    int ur_read_clock = (int)g_snes->apu->portClock;")
+    anchor="    hi = rtl_apu_port_observers_read(reg + 1, hi);"
+    return once(s,anchor,anchor+r'''
+    { extern void ur_ch_port(int,int,int,int,int,int);
+      ur_ch_port(9,reg & 3,lo,1,(int)g_cpu.master_cycles,ur_read_clock);
+      ur_ch_port(9,(reg+1) & 3,hi,2,(int)g_cpu.master_cycles,ur_read_clock); }''')
+
 def reference_cpu_ports(s):
-    s=once(s,"void S9xAPUWritePort(int port, uint8 byte)",
-           "namespace SNES { void ur_ch_port(int,int,int,int,int,int); }\nvoid S9xAPUWritePort(int port, uint8 byte)")
+    s=once(s,"uint8 S9xAPUReadPort(int port)",
+           "namespace SNES { void ur_ch_port(int,int,int,int,int,int); }\nuint8 S9xAPUReadPort(int port)")
+    s=once(s,"    return ((uint8)SNES::smp.port_read(port & 3));",r'''    uint8 v=(uint8)SNES::smp.port_read(port & 3);
+    SNES::ur_ch_port(9,port & 3,v,0,CPU.Cycles,0);
+    return v;''')
     s=once(s,"    SNES::cpu.port_write(port & 3, byte);",
-           "    SNES::cpu.port_write(port & 3, byte);\n    SNES::ur_ch_port(4,port & 3,byte,0,0,0);\n    SNES::ur_ch_port(5,port & 3,byte,0,0,0);")
+           "    SNES::cpu.port_write(port & 3, byte);\n    SNES::ur_ch_port(4,port & 3,byte,0,CPU.Cycles,0);\n    SNES::ur_ch_port(5,port & 3,byte,0,CPU.Cycles,0);")
     return s
 
 def main():
@@ -141,7 +160,12 @@ def main():
             raise ValueError("native APU source identity differs")
         s=f.read_text(); t=apu.read_text()
         s=native(s); t=native_ports(t)
+        snes=a.native/"snesrecomp/runner/src/snes/snes.c"
+        rtl=a.native/"snesrecomp/runner/src/common_rtl.c"
+        b=native_cpu_byte_reads(snes.read_text())
+        w=native_cpu_word_reads(rtl.read_text())
         f.write_text(s); apu.write_text(t)
+        snes.write_text(b); rtl.write_text(w)
     else:
         f=a.core/"apu/bapu/dsp/SPC_DSP.cpp"
         m=a.core/"apu/bapu/smp/memory.cpp"

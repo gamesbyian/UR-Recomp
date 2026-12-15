@@ -638,10 +638,14 @@ extern "C" int ur_baldosa_modern_publish_settled_one_player_run(
 // The root's borrowed entries are NEVER sufficient authority by themselves:
 // re-read all current persisted identities under the same canonical OS locks
 // used by the existing 1P run and native SRAM publication paths.
-extern "C" int ur_baldosa_modern_publish_settled_two_player_match(
+// Return the exact committed run path to the host that owns the live attempt.
+// No archive scan, and no stale identity on a rejected/duplicate publication.
+extern "C" int ur_baldosa_modern_publish_settled_two_player_match_with_path(
     const ur::product::BaldosaSettledResult* result,
     const ur::product::HostProfileCatalogEntry* p1,
-    const ur::product::HostProfileCatalogEntry* p2) {
+    const ur::product::HostProfileCatalogEntry* p2,
+    std::string* committed_run_path) {
+    if (committed_run_path) committed_run_path->clear();
     namespace fs = std::filesystem;
     using namespace ur::product;
     if (!result || !p1 || !p2 || !activated() || !g_launch_global ||
@@ -751,7 +755,16 @@ extern "C" int ur_baldosa_modern_publish_settled_two_player_match(
         run->provenance.course_id.c_str(),
         static_cast<unsigned long long>(run->frame_count),
         path.c_str());
+    if (committed_run_path) committed_run_path->swap(path);
     return 1;
+}
+
+extern "C" int ur_baldosa_modern_publish_settled_two_player_match(
+    const ur::product::BaldosaSettledResult* result,
+    const ur::product::HostProfileCatalogEntry* p1,
+    const ur::product::HostProfileCatalogEntry* p2) {
+    return ur_baldosa_modern_publish_settled_two_player_match_with_path(
+        result, p1, p2, nullptr);
 }
 
 // The existing product's single shared ordinary-2P match archive is

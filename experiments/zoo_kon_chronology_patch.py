@@ -25,6 +25,13 @@ static void ur_ch_event(int kind,int voice,int kon,int koff,int decision,int pha
     r[0]=kind; r[1]=ur_ch_frame; r[2]=ur_ch_tick_count;
     r[3]=voice; r[4]=kon; r[5]=koff; r[6]=decision; r[7]=phase; r[8]=extra;
 }
+/* Record every port/timer access only in the nine-frame causal window.
+ * Keep the existing 990..end DSP chronology and common DAC counter.
+ * Native absolute scheduler clocks are stage-specific, not reference cycles. */
+void ur_ch_port(int kind,int port,int val,int aux,int aux2,int clock) {
+    if (ur_ch_frame<1014 || ur_ch_frame>1022) return;
+    ur_ch_event(kind,port,val,aux,aux2,-1,clock);
+}
 static void ur_ch_tick(void) { if (ur_ch_state==1) ++ur_ch_tick_count; }
 static void ur_ch_flush(void) {
     const char *path=getenv(UR_CH_PATH);
@@ -88,6 +95,39 @@ void ur_ch_ref_write(unsigned addr,unsigned data) {
 '''+anchor)
     return s
 
+def native_ports(s):
+    s=once(s,"void apu_writePortNow(Apu* apu, uint8_t port, uint8_t val) {",
+           "extern void ur_ch_port(int,int,int,int,int,int);\nvoid apu_writePortNow(Apu* apu, uint8_t port, uint8_t val) {")
+    s=once(s,"  apu->inPorts[port] = val;",
+           "  apu->inPorts[port] = val;\n  ur_ch_port(5,port,val,0,0,(int)apu->portClock);")
+    s=once(s,"  apu->portLastTarget = target;",
+           "  apu->portLastTarget = target;\n  ur_ch_port(4,port & 3,val,(int)guest_cycle,(int)target,(int)apu->portClock);")
+    s=once(s,"      audio_trace_on_spc_port_read((uint8_t)(adr - 0xf4), v);",
+           "      ur_ch_port(6,adr-0xf4,v,0,0,(int)apu->portClock);\n      audio_trace_on_spc_port_read((uint8_t)(adr - 0xf4), v);")
+    s=once(s,"      apu->outPorts[adr - 0xf4] = val;",
+           "      apu->outPorts[adr - 0xf4] = val;\n      ur_ch_port(7,adr-0xf4,val,0,0,(int)apu->portClock);")
+    s=once(s,"      apu->timer[adr - 0xfd].counter = 0;",
+           "      apu->timer[adr - 0xfd].counter = 0;\n      ur_ch_port(8,adr-0xfd,ret,0,0,(int)apu->portClock);")
+    return s
+
+def reference_ports(s):
+    s=once(s,"    return cpu.port_read(addr);",
+           "    { unsigned v=cpu.port_read(addr); extern void ur_ch_port(int,int,int,int,int,int); ur_ch_port(6,addr-0xf4,v,0,0,0); return v; }")
+    s=once(s,"    port_write(addr, data);",
+           "    port_write(addr, data);\n    { extern void ur_ch_port(int,int,int,int,int,int); ur_ch_port(7,addr-0xf4,data,0,0,0); }")
+    for i in range(3):
+        a=f"    timer{i}.stage3_ticks = 0;\n    return result;"
+        b=f"    timer{i}.stage3_ticks = 0;\n    {{ extern void ur_ch_port(int,int,int,int,int,int); ur_ch_port(8,{i},result,0,0,0); }}\n    return result;"
+        s=once(s,a,b)
+    return s
+
+def reference_cpu_ports(s):
+    s=once(s,"void S9xAPUWritePort(int port, uint8 byte)",
+           "namespace SNES { void ur_ch_port(int,int,int,int,int,int); }\nvoid S9xAPUWritePort(int port, uint8 byte)")
+    s=once(s,"    SNES::cpu.port_write(port & 3, byte);",
+           "    SNES::cpu.port_write(port & 3, byte);\n    SNES::ur_ch_port(4,port & 3,byte,0,0,0);\n    SNES::ur_ch_port(5,port & 3,byte,0,0,0);")
+    return s
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--native",type=Path)
@@ -96,7 +136,12 @@ def main():
     if bool(a.native)==bool(a.core): p.error("select one side")
     if a.native:
         f=a.native/"snesrecomp/runner/src/snes/dsp.c"
-        s=f.read_text(); f.write_text(native(s))
+        apu=a.native/"snesrecomp/runner/src/snes/apu.c"
+        if blob(apu.read_bytes())!="d3b14790708d775bf89103adf332f5b3ff1b6d28":
+            raise ValueError("native APU source identity differs")
+        s=f.read_text(); t=apu.read_text()
+        s=native(s); t=native_ports(t)
+        f.write_text(s); apu.write_text(t)
     else:
         f=a.core/"apu/bapu/dsp/SPC_DSP.cpp"
         m=a.core/"apu/bapu/smp/memory.cpp"
@@ -109,7 +154,11 @@ def main():
     // DSP::write synchronizes before committing the register.
     extern void ur_ch_ref_write(unsigned, unsigned);
     ur_ch_ref_write(status.dsp_addr,data);''')
-        f.write_text(s); m.write_text(t)
-    print("bounded write/poll/voice trace installed; no guest state mutation")
+        apu=a.core/"apu/apu.cpp"
+        if blob(apu.read_bytes())!="3d0efb5aa92b4fce4c9f8e288cbd841a04d60ade":
+            raise ValueError("reference CPU APU source identity differs")
+        t=reference_ports(t); u=reference_cpu_ports(apu.read_text())
+        f.write_text(s); m.write_text(t); apu.write_text(u)
+    print("bounded write/poll/voice and actual port/timer trace installed; no guest state mutation")
 
 if __name__=="__main__": main()

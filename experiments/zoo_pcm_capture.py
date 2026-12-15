@@ -75,8 +75,8 @@ static unsigned ur_rf095_native_row_count;
 static int ur_rf095_native_previous_frame = -1;
 static int ur_rf095_native_state; /* 0 unopened, 1 collecting, 2 complete, 3 failed */
 static void ur_rf095_native_flush(void) {
-  if (ur_rf095_native_state != 2 || ur_rf095_native_row_count != 65u ||
-      ur_rf095_native_previous_frame != 1081) {
+  if (ur_rf095_native_state != 2 || ur_rf095_native_row_count != 66u ||
+      ur_rf095_native_previous_frame != 1082) {
     fprintf(stderr, "QA01RF095NATIVE_INCOMPLETE\n");
     return;
   }
@@ -137,7 +137,7 @@ static void ur_rf095_native_stereo_sample(Dsp* dsp, int16_t left, int16_t right)
 void ur_rf095_native_frame_boundary(int frame) {
   /* Called after the real guest-frame APU sync while RtlApuLock is held.
    * This serializes the map with DSP sample writes from the audio callback.
-   * Frame 1017 is the zero-index boundary; 1081 closes it. */
+   * Frame 1017 is the zero-index boundary; 1082 closes it (one extra interval retains the absolute and entry-relative views). */
   if (ur_rf095_native_state >= 2 || frame < 1017) return;
   if (ur_rf095_native_state == 0) {
     const char *pcm = getenv("UR_QA01_RF095_NATIVE_PCM");
@@ -163,7 +163,7 @@ void ur_rf095_native_frame_boundary(int frame) {
   ur_rf095_native_rows[ur_rf095_native_row_count].samples = ur_rf095_native_samples;
   ++ur_rf095_native_row_count;
   ur_rf095_native_previous_frame = frame;
-  if (frame == 1081) ur_rf095_native_state = 2;
+  if (frame == 1082) ur_rf095_native_state = 2;
 }
 '''
 

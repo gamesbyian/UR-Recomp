@@ -14,6 +14,7 @@ import wave
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 import probe_original_event_complete as p
 START, END = 1017,1081
+NATIVE_SHIFT = 1  # independently observed candidate calibration, not a runtime adjustment
 KEYS=("UR_QA_DAC_ORIGINAL_PCM","UR_QA_DAC_ORIGINAL_MAP","UR_QA_DAC_ORIGINAL_STATE",
       "UR_QA01_RF095_NATIVE_PCM","UR_QA01_RF095_NATIVE_MAP","UR_QA_DAC_NATIVE_STATE",
       "SNESREF_PCM_FRAME_MAP")
@@ -33,15 +34,16 @@ def states(path,count):
     raw=path.read_bytes()
     if len(raw)!=count*50: raise ValueError("state/sample length mismatch")
     return list(struct.iter_unpack("<25h",raw))
-def onset(pcm,m,st):
+def onset(pcm,m,st,start=START,end=END):
     idx=next((i for i,x in enumerate(pcm) if x!=(0,0)),None)
     if idx is None:return None
-    f=next(f for f in range(START+1,END+1) if m[f]>idx)
+    f=next(f for f in range(start+1,end+1) if m[f]>idx)
     return dict(sample=idx,frame_interval_end=f,offset=idx-m[f-1],pcm=pcm[idx],
                 state=st[idx],preceding_state=st[idx-1] if idx else None)
 def selftest():
     assert onset([(0,0),(1,0)],{f:0 if f==START else 2 for f in range(START,END+1)},[(0,)*25,(1,)*25])["sample"]==1
     assert onset([(0,0)],{f:1 for f in range(START,END+1)},[(0,)*25]) is None
+    assert onset([(0,0),(1,0)],{f:0 if f==START+1 else 2 for f in range(START+1,END+2)},[(0,)*25,(1,)*25],START+1,END+1)["frame_interval_end"]==START+2
     print("raw DAC onset exact-sample controls passed")
 def main():
     selftest()
@@ -73,9 +75,9 @@ def main():
     script.write_text(p.stock_crawler_script(2)+"quit\n")
     for side,runner in (("ref",lambda:p.engine.run_reference(cal,a,script,[])),("native",lambda:p.replay_native(cal,a,script,[],0))):
         log=runner();(out/(side+"-cal.log")).write_text(log)
-        if p.engine.race_entry_frame(log)!=START:raise ValueError("source entry calibration changed "+side)
+        if p.engine.race_entry_frame(log)!=START+(NATIVE_SHIFT if side=="native" else 0):raise ValueError("source entry calibration changed "+side)
     (out/"source.json").write_text(json.dumps(dict(rom_sha256=require_rom,source_window_sha256=expected,
-        prior_run=49248072046,movie_entry=3190,events=events,interval=[START,END]),indent=2))
+        prior_run=49248072046,movie_entry=3190,events=events,interval=[START,END],native_entry_shift=NATIVE_SHIFT,native_interval=[START+NATIVE_SHIFT,END+NATIVE_SHIFT]),indent=2))
     for mode in ("control","trace"):
         folder=work/mode;folder.mkdir()
         script=folder/"route.script"
@@ -87,10 +89,11 @@ def main():
         rl=p.engine.run_reference(folder,a,script,events)
         if mode=="trace":os.environ.update(UR_QA01_RF095_NATIVE_PCM="native.pcm",
             UR_QA01_RF095_NATIVE_MAP="native-map.csv",UR_QA_DAC_NATIVE_STATE="native-state.bin")
-        nl=p.replay_native(folder,a,script,events,0)
+        nl=p.replay_native(folder,a,script,events,NATIVE_SHIFT)
         for side,log in (("ref",rl),("native",nl)):
             (out/(mode+"-"+side+".log")).write_text(log)
-            if p.engine.race_entry_frame(log)!=START or p.observed_dump_frame(log,"dac-end")!=END:
+            shift=NATIVE_SHIFT if side=="native" else 0
+            if p.engine.race_entry_frame(log)!=START+shift or p.observed_dump_frame(log,"dac-end")!=END+shift:
                 raise ValueError("actual guest observation phase changed")
             target=out/mode/side;target.mkdir(parents=True)
             for anchor in ("race-entered","dac-end"):
@@ -108,7 +111,7 @@ def main():
                  "native-state.bin","original-callback-map.csv","snesref_audio.wav","ref.input","pinned-baldosa.input","route.script"):
         shutil.copyfile(t/name,out/name)
     orig=samples(out/"original.pcm");nat=samples(out/"native.pcm")
-    om=read_map(out/"original-map.csv",len(orig));nm=read_map(out/"native-map.csv",len(nat))
+    om=read_map(out/"original-map.csv",len(orig));nm=read_map(out/"native-map.csv",len(nat),START,END+NATIVE_SHIFT)
     os_=states(out/"original-state.bin",len(orig));ns=states(out/"native-state.bin",len(nat))
     if "UR_DAC_ORIGINAL_CAPTURE samples="+str(len(orig))+" failed=0" not in (out/"trace-ref.log").read_text():
         raise ValueError("original source capture did not acknowledge")
@@ -116,12 +119,16 @@ def main():
         raise ValueError("native source capture error")
     rows=[]
     for f in range(START+1,END+1):
-        l=orig[om[f-1]:om[f]];r=nat[nm[f-1]:nm[f]]
-        rows.append(dict(frame=f,original=len(l),native=len(r),equal=l==r))
+        l=orig[om[f-1]:om[f]];r=nat[nm[f-1+NATIVE_SHIFT]:nm[f+NATIVE_SHIFT]]
+        rows.append(dict(frame=f,native_frame=f+NATIVE_SHIFT,original=len(l),native=len(r),equal=l==r,absolute_native=len(nat[nm[f-1]:nm[f]]),absolute_equal=l==nat[nm[f-1]:nm[f]]))
     # The two raw DACs are stage-equivalent, voice columns are NOT: original
     # env and latched OUTX vs native current gain/sampleOut. Mute is consumed.
+    base=nm[START+NATIVE_SHIFT]
+    matched=nat[base:]; matched_state=ns[base:]
+    matched_map={f:nm[f]-base for f in range(START+NATIVE_SHIFT,END+NATIVE_SHIFT+1)}
+    absolute=nat[:nm[END]]
     (out/"review.json").write_text(json.dumps(dict(rows=rows,original_samples=len(orig),
-        native_samples=len(nat),original_onset=onset(orig,om,os_),native_onset=onset(nat,nm,ns),
+        native_samples=len(matched),native_full_samples=len(nat),native_absolute_samples=len(absolute),native_entry_shift=NATIVE_SHIFT,original_onset=onset(orig,om,os_),native_onset=onset(matched,matched_map,matched_state,START+NATIVE_SHIFT,END+NATIVE_SHIFT),native_absolute_onset=onset(absolute,nm,ns[:len(absolute)]),
         original_state_fields="mute,FLG,KON,KOFF,ENDX,MVOLL,MVOLR,EVOLL,EVOLR,env[8],latched OUTX[8]",
         native_state_fields="mute,FLG,KON,KOFF,ENDX,MVOLL,MVOLR,EVOLL,EVOLR,gain[8],sampleOut[8]",
         traced_control_raw_anchors_identical=True,course_credit=0),indent=2))

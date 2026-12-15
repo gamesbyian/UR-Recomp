@@ -17,7 +17,7 @@ START, END = 1017,1081
 NATIVE_SHIFT = 1  # independently observed candidate calibration, not a runtime adjustment
 KEYS=("UR_QA_DAC_ORIGINAL_PCM","UR_QA_DAC_ORIGINAL_MAP","UR_QA_DAC_ORIGINAL_STATE",
       "UR_QA01_RF095_NATIVE_PCM","UR_QA01_RF095_NATIVE_MAP","UR_QA_DAC_NATIVE_STATE",
-      "SNESREF_PCM_FRAME_MAP")
+      "SNESREF_PCM_FRAME_MAP","UR_KON_NATIVE","UR_KON_ORIGINAL")
 def sha(data): return hashlib.sha256(data).hexdigest()
 def read_map(path,count,start=START,end=END):
     with path.open() as f:
@@ -83,12 +83,13 @@ def main():
         script=folder/"route.script"
         script.write_text(p.stock_crawler_script(2)+f"wait {END-START}\ndump dac-end\nquit\n")
         for k in KEYS:os.environ.pop(k,None)
-        if mode=="trace":
-            os.environ.update(UR_QA_DAC_ORIGINAL_PCM="original.pcm",UR_QA_DAC_ORIGINAL_MAP="original-map.csv",
-                UR_QA_DAC_ORIGINAL_STATE="original-state.bin",SNESREF_PCM_FRAME_MAP="original-callback-map.csv")
+        os.environ.update(UR_QA_DAC_ORIGINAL_PCM="original.pcm",UR_QA_DAC_ORIGINAL_MAP="original-map.csv",
+            UR_QA_DAC_ORIGINAL_STATE="original-state.bin",SNESREF_PCM_FRAME_MAP="original-callback-map.csv")
+        if mode=="trace": os.environ["UR_KON_ORIGINAL"]="original-kon.bin"
         rl=p.engine.run_reference(folder,a,script,events)
-        if mode=="trace":os.environ.update(UR_QA01_RF095_NATIVE_PCM="native.pcm",
+        os.environ.update(UR_QA01_RF095_NATIVE_PCM="native.pcm",
             UR_QA01_RF095_NATIVE_MAP="native-map.csv",UR_QA_DAC_NATIVE_STATE="native-state.bin")
+        if mode=="trace": os.environ["UR_KON_NATIVE"]="native-kon.bin"
         nl=p.replay_native(folder,a,script,events,NATIVE_SHIFT)
         for side,log in (("ref",rl),("native",nl)):
             (out/(mode+"-"+side+".log")).write_text(log)
@@ -106,9 +107,14 @@ def main():
                 name=anchor+"."+suffix
                 if (out/"control"/side/name).read_bytes()!=(out/"trace"/side/name).read_bytes():
                     raise ValueError("observation changed actual guest state/raster "+side+"/"+name)
+    for name in ("original.pcm","original-map.csv","original-state.bin","native.pcm","native-map.csv","native-state.bin"):
+        if (work/"control"/name).read_bytes()!=(work/"trace"/name).read_bytes():
+            raise ValueError("KON trace changed raw PCM/state/map: "+name)
+    for name in ("original-kon.bin","native-kon.bin"):
+        if (work/"control"/name).exists(): raise ValueError("disabled chronology produced output")
     t=work/"trace"
     for name in ("original.pcm","original-map.csv","original-state.bin","native.pcm","native-map.csv",
-                 "native-state.bin","original-callback-map.csv","snesref_audio.wav","ref.input","pinned-baldosa.input","route.script"):
+                 "native-state.bin","original-callback-map.csv","snesref_audio.wav","ref.input","pinned-baldosa.input","route.script","original-kon.bin","native-kon.bin"):
         shutil.copyfile(t/name,out/name)
     orig=samples(out/"original.pcm");nat=samples(out/"native.pcm")
     om=read_map(out/"original-map.csv",len(orig));nm=read_map(out/"native-map.csv",len(nat),START,END+NATIVE_SHIFT)
@@ -117,6 +123,36 @@ def main():
         raise ValueError("original source capture did not acknowledge")
     if "QA01RF095NATIVE_" in (out/"trace-native.log").read_text():
         raise ValueError("native source capture error")
+    chronology={}
+    for side,end,mapping,logside in (("original",END,om,"ref"),("native",END+NATIVE_SHIFT,nm,"native")):
+        data=(out/(side+"-kon.bin")).read_bytes()
+        if not data or len(data)%36: raise ValueError("invalid chronology binary "+side)
+        ev=list(struct.iter_unpack("<9i",data))
+        boundaries=[(x[1],x[2]) for x in ev if x[0]==0]
+        if [x[0] for x in boundaries]!=list(range(990,end+1)) or boundaries[0][1]!=0:
+            raise ValueError("chronology boundary population "+side)
+        bm=dict(boundaries)
+        if any(bm[f]-bm[START]!=v for f,v in mapping.items()):
+            raise ValueError("chronology DAC clock disagrees with independent map "+side)
+        if any(a[2]>b[2] or a[1]>b[1] for a,b in zip(ev,ev[1:])):
+            raise ValueError("chronology order "+side)
+        if ev[-1][0]!=0 or any(x[0] not in (0,1,2,3) for x in ev):
+            raise ValueError("chronology event type/end "+side)
+        receipt=f"UR_KON_CHRONOLOGY rows={len(ev)} samples={boundaries[-1][1]} failed=0"
+        if receipt not in (out/("trace-"+logside+".log")).read_text(): raise ValueError("missing chronology receipt "+side)
+        writes=[x for x in ev if x[0]==1]
+        voices=[x for x in ev if x[0]==3]
+        if not writes or not voices or not any(x[6]&1 for x in voices):
+            raise ValueError("nonvacuous command/acceptance witness absent "+side)
+        chronology[side]=dict(rows=len(ev),writes=len(writes),voice_events=len(voices),
+            accepted_kon=sum(bool(x[6]&1) for x in voices),accepted_koff=sum(bool(x[6]&2) for x in voices),
+            simultaneous=sum(x[4] and x[5] for x in voices),
+            first_writes=writes[:20],first_voice_events=voices[:20],sample_boundary_1017=bm[1017])
+    (out/"chronology-review.json").write_text(json.dumps(dict(sides=chronology,
+        columns=["kind","last_completed_frame","dac_pairs_since_990","voice_or_write_address","kon_or_write_value","koff","decision_bits","reference_voice_or_poll_phase","stage_specific_extra"],
+        decision="1=KON,2=KOFF; reference may accept both in order; native KOFF priority",
+        phase="Reference V3c source phase; native whole-sample implementation; write clock phase unavailable, actual event order retained",
+        raw_control_trace_exact=True,course_credit=0),indent=2))
     rows=[]
     for f in range(START+1,END+1):
         l=orig[om[f-1]:om[f]];r=nat[nm[f-1+NATIVE_SHIFT]:nm[f+NATIVE_SHIFT]]

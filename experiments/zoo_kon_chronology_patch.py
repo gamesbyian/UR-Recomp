@@ -46,6 +46,11 @@ void ur_ch_port(int kind,int port,int val,int aux,int aux2,int clock) {
     }
     ur_ch_event(kind,port,val,aux,aux2,-1,clock);
 }
+/* CPU issue coordinates: observe without synchronizing the native beam. */
+void ur_ch_cpu_issue(int port,int val,int a,int b,int c,int d) {
+    if (ur_ch_frame>=919 && ur_ch_frame<=921)
+        ur_ch_event(10,port,val,a,b,c,d);
+}
 static void ur_ch_tick(void) { if (ur_ch_state==1) ++ur_ch_tick_count; }
 static void ur_ch_flush(void) {
     const char *path=getenv(UR_CH_PATH);
@@ -143,6 +148,13 @@ def native_cpu_byte_reads(s):
       ur_ch_port(9,adr & 3,v,0,(int)g_cpu.master_cycles,(int)snes->apu->portClock); }''')
 
 def native_cpu_word_reads(s):
+    s=once(s,"    uint64_t guest_cycle = rtl_apu_guest_cycle();",r'''    uint64_t guest_cycle = rtl_apu_guest_cycle();
+    { extern void ur_ch_cpu_issue(int,int,int,int,int,int);
+      uint64_t origin=g_extended_frame_timing ? g_apu_frame_clock.start_master : g_apu_frame_start_master;
+      uint64_t within=g_cpu.master_cycles>=origin ? g_cpu.master_cycles-origin : 0;
+      uint64_t timeline=g_extended_frame_timing ? g_apu_frame_clock.start_timeline :
+          (uint64_t)snes_frame_counter*RTL_MASTER_CYCLES_PER_FRAME;
+      ur_ch_cpu_issue(port,val,g_snes->vPos,g_snes->hPos,(int)within,(int)timeline); }''')
     s=once(s,"    uint8_t hi = g_snes->apu->outPorts[((reg + 1) & 0x3)];",
            "    uint8_t hi = g_snes->apu->outPorts[((reg + 1) & 0x3)];\n    int ur_read_clock = (int)g_snes->apu->portClock;")
     anchor="    hi = rtl_apu_port_observers_read(reg + 1, hi);"
@@ -153,10 +165,14 @@ def native_cpu_word_reads(s):
 
 def reference_cpu_ports(s):
     s=once(s,"uint8 S9xAPUReadPort(int port)",
-           "namespace SNES { void ur_ch_port(int,int,int,int,int,int); }\nuint8 S9xAPUReadPort(int port)")
+           "namespace SNES { void ur_ch_port(int,int,int,int,int,int); void ur_ch_cpu_issue(int,int,int,int,int,int); }\nuint8 S9xAPUReadPort(int port)")
     s=once(s,"    return ((uint8)SNES::smp.port_read(port & 3));",r'''    uint8 v=(uint8)SNES::smp.port_read(port & 3);
     SNES::ur_ch_port(9,port & 3,v,0,CPU.Cycles,0);
     return v;''')
+    s=once(s,"void S9xAPUWritePort(int port, uint8 byte)\n{\n    S9xAPUExecute();",r'''void S9xAPUWritePort(int port, uint8 byte)
+{
+    SNES::ur_ch_cpu_issue(port & 3,byte,CPU.V_Counter,CPU.Cycles,spc::reference_time,spc::remainder);
+    S9xAPUExecute();''')
     s=once(s,"    SNES::cpu.port_write(port & 3, byte);",
            "    SNES::cpu.port_write(port & 3, byte);\n    SNES::ur_ch_port(4,port & 3,byte,0,CPU.Cycles,0);\n    SNES::ur_ch_port(5,port & 3,byte,0,CPU.Cycles,0);")
     return s

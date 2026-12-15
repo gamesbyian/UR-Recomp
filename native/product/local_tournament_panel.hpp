@@ -94,6 +94,7 @@ struct LocalTournamentPanelState {
     std::size_t cursor = 0;
     // Fixtures page cursor.
     std::size_t fixture_cursor = 0;
+    bool completed_event = false; // set only from restored receipt-backed results
     // Page Back returns to from History (Setup or Standings).
     LocalTournamentPanelPage history_return = LocalTournamentPanelPage::Standings;
 };
@@ -102,6 +103,7 @@ enum class LocalTournamentPanelRequestKind {
     None,
     Create,      // create a new tournament from `roster` + `courses`
     ArmFixture,  // arm `fixture_index` for the seated pair
+    NewEvent,    // explicit successor setup from a completed event
     Close,
 };
 
@@ -298,7 +300,10 @@ inline LocalTournamentPanelRequest local_tournament_panel_navigate(
         }
         break;
     case LocalTournamentPanelNav::Confirm:
-        if (state.page == LocalTournamentPanelPage::Fixtures &&
+        if (state.page == LocalTournamentPanelPage::Standings &&
+            state.completed_event) {
+            request.kind = LocalTournamentPanelRequestKind::NewEvent;
+        } else if (state.page == LocalTournamentPanelPage::Fixtures &&
             state.fixture_cursor < fixture_count) {
             request.kind = LocalTournamentPanelRequestKind::ArmFixture;
             request.fixture_index = state.fixture_cursor;
@@ -383,9 +388,8 @@ inline std::string local_tournament_standing_row(
     const LocalTournamentStanding& standing,
     const std::vector<HostProfileCatalogEntry>& catalog) {
     char tail[24];
-    std::snprintf(tail, sizeof(tail), "%zu %zu %zu %2zu",
-        standing.wins % 10, standing.draws % 10, standing.losses % 10,
-        standing.points % 100);
+    std::snprintf(tail, sizeof(tail), "%2zu %2zu %2zu %2zu",
+        standing.wins, standing.draws, standing.losses, standing.points);
     char rank[4];
     std::snprintf(rank, sizeof(rank), "%zu ", standing.rank % 10);
     return std::string(rank) +

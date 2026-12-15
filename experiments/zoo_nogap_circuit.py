@@ -10,6 +10,8 @@ import struct
 import subprocess
 import sys
 import itertools
+import signal
+import time
 
 exe,rom,root,out=map(Path,sys.argv[1:])
 sys.path.insert(0,str(Path.cwd()/"tools"))
@@ -99,50 +101,94 @@ def run(name,script):
             shutil.copyfile(item,out/(name+"-"+item.name))
     return log,dump
 
-log,dump=run("route",script)
+# External cut of only this experiment's own child, never an ordinary shutdown.
+def cut(name,route_script,tag):
+    dump=work/(name+"-dump");dump.mkdir()
+    route=work/(name+".script");route.write_text(route_script,encoding="ascii")
+    pidfile=work/(name+".pid")
+    env=dict(os.environ,SNESRECOMP_USER_DATA_DIR=str(user),UR_EXECUTION_MODE="authentic",UR_NOGAP_GUEST_WITNESS="1",SDL_AUDIODRIVER="dummy",SNESRECOMP_DUMP_DIR=str(dump),SNESRECOMP_FRAMEDUMP_PIXELS="0")
+    launcher="import os,sys;open(sys.argv[1],'w').write(str(os.getpid()));os.execv(sys.argv[2],sys.argv[2:])"
+    logfile=out/(name+".log")
+    pid=None
+    with logfile.open("wb") as stream:
+        child=subprocess.Popen(["xvfb-run","-a",sys.executable,"-c",launcher,str(pidfile),str(exe),"--no-launcher","--config",str(config),"--script",str(route),str(rom)],cwd=work,env=env,stdout=stream,stderr=subprocess.STDOUT)
+        try:
+            deadline=time.monotonic()+180
+            while time.monotonic()<deadline:
+                assert child.poll() is None,"host exited before cut"
+                if pidfile.exists():
+                    value=pidfile.read_text().strip()
+                    if value.isdigit(): pid=int(value)
+                log=logfile.read_text(errors="replace")
+                if pid and re.search(r"script f=\d+ dump "+re.escape(tag)+r" ok",log): break
+                time.sleep(.025)
+            else: raise AssertionError("cut anchor not reached")
+            assert Path(f"/proc/{pid}/exe").resolve()==exe.resolve()
+            os.kill(pid,signal.SIGSTOP)
+            for _ in range(200):
+                state=Path(f"/proc/{pid}/status").read_text()
+                if re.search(r"^State:\s+T",state,re.M): break
+                time.sleep(.01)
+            else: raise AssertionError("host did not stop")
+            assert child.poll() is None and disk.is_file() and disk.stat().st_size==8192
+            shutil.copyfile(disk,out/(name+"-live-disk.sram.bin"))
+            for item in dump.iterdir():
+                if item.name.endswith((".wram.bin",".sram.bin",".info.json")):
+                    shutil.copyfile(item,out/(name+"-"+item.name))
+            receipt={"pid":pid,"actual_elf_sha256":sha(exe),"stopped_before_kill":True,"live_disk_sha256":sha(disk)}
+            os.kill(pid,signal.SIGKILL)
+            pid=None
+            receipt["wrapper_exit"]=child.wait(timeout=30)
+            assert receipt["wrapper_exit"]==137,receipt
+            receipt["postkill_disk_sha256"]=sha(disk)
+            receipt["no_session_end"]="UR_SESSION_END persisted" not in logfile.read_text(errors="replace")
+            assert receipt["no_session_end"] and receipt["live_disk_sha256"]==receipt["postkill_disk_sha256"],receipt
+            (out/(name+"-cut.json")).write_text(json.dumps(receipt,indent=2)+"\n")
+        finally:
+            if pid and Path(f"/proc/{pid}/exe").resolve()==exe.resolve():
+                os.kill(pid,signal.SIGKILL)
+            if child.poll() is None:
+                child.terminate()
+                child.wait(timeout=30)
+    return logfile.read_text(errors="replace"),dump
+
+neglog,negdump=cut("unearned",p.stock_crawler_script(2)+"wait 30000\nquit\n","race-entered")
+neg=p.decode_qa01_crawler_battery_sram(negdump/"race-entered.sram.bin",1)
+negdisk=p.decode_qa01_crawler_battery_sram(disk,1)
+assert p.validate_zoo_cold_record(neg,negdisk,60000,16)
+assert not list(work.rglob("*.urrun"))
+work=root/"earned";work.mkdir()
+user=work/"user";user.mkdir()
+save=user/"saves";save.mkdir()
+disk=save/"save.srm";shutil.copyfile(seed,disk)
+config=work/"config.ini"
+config.write_text("[Sound]\nEnableAudio = 0\n[General]\nDisableFrameDelay = 1\n",encoding="ascii")
+assert script.endswith("quit\n")
+log,dump=cut("earned",script[:-5]+"wait 30000\nquit\n","original-follow-32")
 entry=p.observed_dump_frame(log,"race-entered")
 result=p.observed_dump_frame(log,"result-onset")
 follow=p.observed_dump_frame(log,"original-follow-32")
-rows=[(int(f),int(w,16)) for f,w in re.findall(r"^UR_NOGAP_GUEST frame=(\d+) word=([0-9a-fA-F]{8})$",log,re.M)]
-expected=list(range(entry+1,entry+len(words)+1))
-actual=[(f,w) for f,w in rows if entry<f<=follow]
-# Pinned upstream host GetActiveControllers() returns ctrl << 30;
-# scripted P1 sets bit 0. Prior full-host control run 49584308544
-# also observed the connection flag. Require the entire word, including
-# P1 connected, P2 disconnected and all reserved bits zero; do not mask.
-expected_full=[(f,0x40000000|word) for f,word in zip(expected,words)]
-assert all(0<=word<=0xfff for word in words)
-report={"entry":entry,"result":result,"follow":follow,"input_frames":len(actual),"expected_frames":len(words),"input_match":actual==expected_full,"first_input_mismatch":next(({"frame":f,"actual":w,"expected_frame":ef,"expected":ew} for (f,w),(ef,ew) in zip(actual,expected_full) if (f,w)!=(ef,ew)),None),"expected_connection_bits":"0x40000000","usa_course_credit":0,"scope":"trace-disabled authentic Linux host, diagnostic observer; not shipping PE or Modern result publication"}
-(out/"route-verdict.json").write_text(json.dumps(report,indent=2)+"\n")
-assert result-entry==duration and follow-result==tail,report
-assert actual==expected_full,report
-# Independent original trace run 48977815625 artifact 16618946071:
-# relative 5163 menu BC; relative 5195 menu F6, both original and native.
-# F6 is the actual post-result menu after source followthrough.
-for tag,menu in (("race-entered",None),("result-onset",0xBC),("original-follow-32",0xF6)):
+actual=[(int(f),int(w,16)) for f,w in re.findall(r"^UR_NOGAP_GUEST frame=(\d+) word=([0-9a-fA-F]{8})$",log,re.M) if entry<int(f)<=follow]
+assert result-entry==duration and follow-result==tail
+assert actual==[(entry+i+1,0x40000000|w) for i,w in enumerate(words)]
+for tag,menu in (("result-onset",0xBC),("original-follow-32",0xF6)):
     w=(dump/(tag+".wram.bin")).read_bytes()
-    assert len(w)==131072
-    if menu is not None:
-        assert w[0x9f]==menu and int.from_bytes(w[0xef1:0xef3],"little")==0,(tag,w[0x9f],w[0xef1:0xef3].hex())
+    assert w[0x9f]==menu and int.from_bytes(w[0xef1:0xef3],"little")==0
 baseline=p.decode_qa01_crawler_battery_sram(dump/"race-entered.sram.bin",1)
 earned=p.decode_qa01_crawler_battery_sram(dump/"original-follow-32.sram.bin",1)
-assert p.validate_zoo_cold_record(baseline,baseline,60000,16),baseline
-assert disk.is_file() and disk.stat().st_size==8192
-shutil.copyfile(disk,out/"host-exit.sram.bin")
-saved=p.decode_qa01_crawler_battery_sram(disk,1)
-report.update(baseline=baseline,earned=earned,saved=saved)
-(out/"route-verdict.json").write_text(json.dumps(report,indent=2)+"\n")
-assert p.validate_zoo_cold_record(earned,saved,2510,0),(earned,saved)
-assert sha(disk)!=sha(seed), "disk still contains initial seed"
-assert p.validate_zoo_cold_record(earned,earned,2510,0),earned
-assert not list(work.rglob("*.urrun"))
-# Actual second process, same user directory; no reseeding or snapshot restore.
+live=p.decode_qa01_crawler_battery_sram(out/"earned-live-disk.sram.bin",1)
+assert p.validate_zoo_cold_record(baseline,baseline,60000,16)
+assert p.validate_zoo_cold_record(earned,earned,2510,0)
+rank=live["crawler_record_three_ranks"][0]
+assert p.validate_zoo_cold_record(live,p.decode_qa01_crawler_battery_sram(disk,1),rank["value_word"],rank["holder_index"])
 coldlog,colddump=run("cold",p.stock_crawler_script(2)+"quit\n")
 loaded=p.decode_qa01_crawler_battery_sram(colddump/"race-entered.sram.bin",1)
+shutil.copyfile(disk,out/"cold-exit.sram.bin")
+after=p.decode_qa01_crawler_battery_sram(disk,1)
 assert (colddump/"race-entered.wram.bin").read_bytes()[0x313]==1
-assert sha(disk)==saved["sram_sha256"], "cold process mutated disk seed"
-report.update(cold=loaded,no_phantom_race_record=not list(work.rglob("*.urrun")))
-(out/"route-verdict.json").write_text(json.dumps(report,indent=2)+"\n")
-assert p.validate_zoo_cold_record(saved,loaded,2510,0)
+assert p.validate_zoo_cold_record(live,loaded,rank["value_word"],rank["holder_index"])
+assert p.validate_zoo_cold_record(live,after,rank["value_word"],rank["holder_index"])
+report={"entry":entry,"result":result,"follow":follow,"input_frames":len(actual),"input_match":True,"unearned":neg,"unearned_live_disk":negdisk,"baseline":baseline,"earned":earned,"live_disk":live,"cold":loaded,"cold_exit_disk":after,"earned_durable":p.validate_zoo_cold_record(earned,live,2510,0),"no_phantom_race_record":not list(work.rglob("*.urrun")),"scope":"trace-disabled Linux diagnostic; no shipping PE, no gate credit","usa_course_credit":0}
+(out/"cut-verdict.json").write_text(json.dumps(report,indent=2)+"\n")
 assert report["no_phantom_race_record"]
-print("Actual completed-frame source input, Circuit terminal laps, stock earned rank and normal-exit disk/cold guest passed; Linux authentic only, no gate credit.")
+assert report["earned_durable"],"actual earned rank was not durable before external process termination"

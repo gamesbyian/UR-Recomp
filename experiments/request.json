@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "owner": "fidelity",
-  "attempt": 19,
-  "question": "Do the 11 additional native rotation-table loop rows in the old 919..920 window reflect earlier reference entry or a real loop-count divergence before the SPC reset?",
-  "expected": "Retain actual PC/clock receipts at 819a5a, 819a67, 819e04, 819e11, 819e14 and 819e29 from frame 805, full prior path in 919..920, paired reset receipts and existing raw noninterference controls. Require earlier real entry and exit on both sides. Compare complete invocation counts and row phase; distinguish PC aliases, AOT blocks and reference instructions. No runtime change or credit."
+  "attempt": 20,
+  "question": "Which actual CPU caller or preceding common block accounts for the rotation invocation phase difference despite 189 equal row starts and near-identical execution duration?",
+  "expected": "Retain full original instruction/native block path in frames 912..914 and 919..920, sparse rotation anchors in between, with all existing source, raw control and SPC chronology checks. Compare actual common caller/block timestamps before first rotation entry. No guest timing changes, no acceptance credit."
 }

@@ -57,18 +57,20 @@ static int ParseExactWordHold(const char *line, uint32 *mask, int *duration) {
 static void LoadScript(const char *path) {""")
     s = once(s, "  int pending_wait = 0;\n  while (fgets(line, sizeof(line), f)) {",
         "  int pending_wait = 0;\n  unsigned exact_word_frames = 0;\n"
-        "  while (fgets(line, sizeof(line), f)) {\n"
+        "  while (memset(line, 0xff, sizeof(line)), fgets(line, sizeof(line), f)) {\n"
         "    size_t raw_len = strlen(line);\n"
+        "    bool embedded_nul = memchr(line+raw_len+1, 0, sizeof(line)-raw_len-1) != NULL;\n"
         "    bool truncated = raw_len == sizeof(line)-1 && line[raw_len-1] != '\\n';")
     s = once(s, '    if (sscanf(line, "%63s %63s %d", cmd, arg1, &n) < 1) continue;\n'
                 '    if (strcmp(cmd, "wait") == 0) {',
         r"""    if (sscanf(line, "%63s %63s", cmd, arg1) < 1) continue;
     if (strcmp(cmd, "holdword") == 0) {
       uint32 word = 0; int duration = 0;
-      if (truncated || !ParseExactWordHold(line, &word, &duration) ||
+      if (truncated || embedded_nul || !ParseExactWordHold(line, &word, &duration) ||
           (unsigned)duration > 36000u - exact_word_frames) {
         fprintf(stderr, "script: invalid or excessive holdword\n");
         g_script_failed = g_script_quit = 1;
+        g_script_count = 0; // no prefix can execute after a malformed word
         break;
       }
       exact_word_frames += (unsigned)duration;
@@ -131,7 +133,10 @@ DRIVER = r"""
 int main(int argc,char **argv) {
   if(argc!=2) return 99;
   LoadScript(argv[1]);
-  if(g_script_failed || g_script_quit) return 3;
+  if(g_script_failed || g_script_quit) {
+    if(TickScript()!=0 || g_ram[0x100]!=0) return 97;
+    return 3;
+  }
   printf("ports=%u\n",g_script_controllers);
   for(unsigned i=0;i<36020;i++) {
     uint32 word=TickScript();
@@ -190,6 +195,7 @@ def selftest(raw, cc="cc"):
             "holdword 01 1\n","holdword 001 36001\n","holdword 001 999999999999999999999\n",
             "holdword 001 36000\nholdword 002 1\n",
             "holdword 001 1"+" "*256+"extra\n",
+            "holdword 001 1\0extra\n",
         ]
         for line in invalid:
             assert run("candidate",line+"quit\n")== (3,[]),line
@@ -198,6 +204,7 @@ def selftest(raw, cc="cc"):
         # A malformed command after a valid hold must fail at load, not
         # partially execute the prefix.
         assert run("candidate","holdword 001 2\nholdword 000 0\nquit\n")==(3,[])
+        assert run("candidate","poke 100 ff\nholdword 000 0\nquit\n")==(3,[])
     print("actual pinned host parser/ticker: stock legacy exact, no-gap and explicit idle, bounds, fail-closed negatives passed")
     print("Scope: extracted actual functions, not full host/guest execution or shipping acceptance")
 

@@ -1,6 +1,7 @@
 #include "local_tournament_session_coordinator.hpp"
 #include "baldosa_native_tournament_host.hpp"
-#include "multiplayer_match_catalog.hpp"
+#include <iterator>
+#include <map>
 
 #include <chrono>
 #include <cstdio>
@@ -463,8 +464,27 @@ int main() {
     const auto exact_token = host.bind(np1, np2, nc);
     std::string native_pair;
     write_real_pair(*host.session(), catalog, 0, 0x400, &native_pair);
-    const auto pairs_before = load_valid_multiplayer_matches(
-        paths.multiplayer_runs_directory).size();
+    // Independent byte census, including any invalid/duplicate artifacts.
+    // No additional archive-catalog linker dependency in this fixture.
+    const auto record_bytes = [&] {
+        std::map<fs::path, std::string> bytes;
+        for (const auto& entry : fs::directory_iterator(records)) {
+            const auto ext = entry.path().extension();
+            if (ext != ".urrun" && ext != ".urmatch") continue;
+            std::ifstream input(entry.path(), std::ios::binary);
+            check(bool(input), "ordinary pair artifact must be readable");
+            bytes.emplace(entry.path(), std::string(
+                std::istreambuf_iterator<char>(input),
+                std::istreambuf_iterator<char>()));
+            check(!input.bad(), "ordinary pair artifact read succeeds");
+        }
+        return bytes;
+    };
+    const auto pairs_before = record_bytes();
+    check(pairs_before.count(fs::u8path(native_pair)) == 1 &&
+          pairs_before.count(fs::u8path(
+              multiplayer_match_record_path_for_run(native_pair))) == 1,
+          "committed pair is present in raw-byte census");
     const auto native_fixtures = tour / other_instance / "fixtures";
     const auto saved_fixtures = tour / other_instance / "fixtures-saved";
     fs::rename(native_fixtures, saved_fixtures);
@@ -486,8 +506,7 @@ int main() {
           !host.receipt_pending() && host.session()->results.results[0],
           "same committed path credited once after storage repair");
     check(host.retry_receipt() == Status::InvalidRequest &&
-          load_valid_multiplayer_matches(paths.multiplayer_runs_directory).size()
-              == pairs_before,
+          record_bytes() == pairs_before,
           "receipt retry cannot duplicate ordinary Records");
     const auto native_cold = restore_local_tournament_coordinator(paths, catalog);
     check(native_cold.usable() && native_cold.session->results.results[0],

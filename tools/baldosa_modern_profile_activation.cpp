@@ -370,13 +370,13 @@ extern "C" int ur_baldosa_modern_create_second_preset(unsigned index) {
     const auto user_root = native_user_data_root();
     if (!user_root) return 0;
     auto result = ur::product::create_baldosa_second_preset_for_next_boot(
-        *user_root, g_verified_native_profile_id, index);
+        *user_root, g_verified_native_profile_id, index, true);
     if (result.status == ur::product::BaldosaSecondRacerStatus::ExistingData) {
         // Resume ONLY a complete initial typed/raw P2 whose catalog append
         // was interrupted. Explicit user X/preset/A is required; no directory
         // scan, raw SRAM repair, hot swap or synthetic identity is permitted.
         result = ur::product::recover_baldosa_second_preset_for_next_boot(
-            *user_root, g_verified_native_profile_id, index);
+            *user_root, g_verified_native_profile_id, index, true);
     }
     if (result.status == ur::product::BaldosaSecondRacerStatus::Recovered)
         std::fprintf(stderr,

@@ -44,7 +44,7 @@ class NativeModernTitleTest(unittest.TestCase):
         self.assertIn('std::strcmp(fixture, "28") != 0', source)
         # Modes 35-37 are bounded real P1 Start demo-exit journeys, not
         # ordinary title controls or generic smoke routes.
-        self.assertIn("mode > 40", source)
+        self.assertIn("mode > 42", source)
         self.assertIn('std::strcmp(fixture, "35") != 0', source)
         self.assertIn('std::strcmp(fixture, "36") != 0', source)
         self.assertIn('std::strcmp(fixture, "37") != 0', source)
@@ -53,6 +53,11 @@ class NativeModernTitleTest(unittest.TestCase):
         for mode in (39, 40):
             self.assertIn(f'std::strcmp(fixture, "{mode}") != 0', source)
             self.assertIn(f'std::strcmp(opt, "{mode}") == 0', source)
+        # Additional-racer routes must also pass the bounded root dispatcher.
+        for mode in (41, 42):
+            self.assertIn(f'std::strcmp(opt, "{mode}") == 0', source)
+        self.assertIn("mode < 1 || mode > 42", source)
+        self.assertNotIn("mode < 1 || mode > 40", source)
         self.assertIn("mode == 34 || mode == 39", source)
         self.assertNotIn("mode == 39 || mode == 40", source)
         # Mode 38 adds only ordinary UI edges to the existing bounded CI route.

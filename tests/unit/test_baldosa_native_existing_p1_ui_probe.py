@@ -6,7 +6,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from baldosa_native_existing_p1_ui_probe import require_switch
+from baldosa_native_existing_p1_ui_probe import require_switch, require_third_creation
 
 
 def valid_switch(current: str = "mike", next_id: str = "andrew") -> str:
@@ -48,6 +48,36 @@ class ExistingP1ControllerSwitchTest(unittest.TestCase):
         ):
             with self.subTest(reason=invalid[-80:]), self.assertRaises(ValueError):
                 require_switch(invalid, "mike", "andrew")
+
+    def test_multi_entrant_requires_real_navigation_and_separate_add(self):
+        switched = valid_switch("mike", "martin").replace(
+            "existing_p1_opened=1 from=mike to=martin activation=next_process",
+            "existing_p1_opened=1 from=mike to=andrew activation=next_process\n"
+            "UR_BALDOSA_MODERN_ROOT existing_p1_highlighted=martin")
+        require_switch(switched, "mike", "martin", opened="andrew")
+        for invalid in (
+            switched.replace("existing_p1_highlighted=martin", "existing_p1_highlighted=andrew"),
+            switched.replace("existing_p1_highlighted=martin", ""),
+        ):
+            with self.assertRaises(ValueError):
+                require_switch(invalid, "mike", "martin", opened="andrew")
+        created = (
+            "UR_BALDOSA_NATIVE_PROFILE APPLIED profile=mike root=saves/profile-mike\n"
+            "UR_BALDOSA_MODERN_ROOT opened=1\n"
+            "UR_BALDOSA_MODERN_ROOT existing_p1_opened=1 from=mike to=andrew\n"
+            "UR_BALDOSA_MODERN_ROOT second_racer_opened=1 preset=2 activation=next_process\n"
+            "UR_BALDOSA_NATIVE_SECOND_RACER status=0 preset=2 id=martin activation=next_process\n"
+            "UR_BALDOSA_MODERN_ROOT second_racer_created=1 activation=next_process\n"
+        )
+        require_third_creation(created)
+        for invalid in (
+            created.replace("existing_p1_opened=1", "existing_p1_opened=0"),
+            created.replace("preset=2 id=martin", "preset=1 id=andrew"),
+            created + "UR_BALDOSA_NATIVE_PROFILE APPLIED profile=martin\n",
+            created + "UR_BALDOSA_NATIVE_MATCH CAPTURED=1\n",
+        ):
+            with self.assertRaises(ValueError):
+                require_third_creation(invalid)
 
     def test_ui_path_uses_existing_product_authority_and_sticky_reboot(self):
         root = (ROOT / "tools/baldosa_native_modern_root.cpp").read_text()

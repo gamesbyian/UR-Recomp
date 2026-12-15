@@ -11,7 +11,7 @@ ROM="$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc"
 python3 tools/verify_rom.py "$ROM" > "$OUT/rom-identity.txt"
 (
 sudo apt-get -o Acquire::Retries=3 update
-sudo apt-get install -y --no-install-recommends ninja-build pkg-config build-essential cmake libgl-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxfixes-dev libxss-dev libwayland-dev libxkbcommon-dev libegl-dev libgles2-mesa-dev libdrm-dev libgbm-dev libasound2-dev libpulse-dev libudev-dev libdbus-1-dev xvfb
+sudo apt-get install -y --no-install-recommends ninja-build pkg-config build-essential cmake libgl-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxfixes-dev libxtst-dev libxss-dev libwayland-dev libxkbcommon-dev libegl-dev libgles2-mesa-dev libdrm-dev libgbm-dev libasound2-dev libpulse-dev libudev-dev libdbus-1-dev xvfb
 git clone --no-checkout https://github.com/gamesbyian/uniracers-recomp.git baldosa
 git -C baldosa checkout --detach 10b864b9d14a7b7416dd909eb7b054c88faef101
 git -C baldosa submodule update --init --recursive

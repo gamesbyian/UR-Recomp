@@ -13,6 +13,7 @@ void BaldosaGuestResultObserver::reset() noexcept {
     race_course_index_ = 0;
     previous_line_ = {};
     p1_finish_ticks60_.reset();
+    tournament_capture_attempt_.reset();
     resolved_inputs_.reset();
     captured_input_frames_ = 0;
     ghost_frame_cursor_.reset();
@@ -24,7 +25,8 @@ std::optional<BaldosaSettledResult> BaldosaGuestResultObserver::observe(
     unsigned players, const std::uint8_t* wram, std::size_t wram_size,
     const std::uint8_t* sram, std::size_t sram_size,
     std::uint64_t host_frame,
-    std::uint32_t mapped_controller_word) {
+    std::uint32_t mapped_controller_word,
+    TwoPlayerAttemptBinder bind_attempt) {
     // Revoke presentation authority on every observation, before checking
     // ownership or any phase. Only a real eligible active frame renews it.
     ghost_frame_cursor_.reset();
@@ -53,6 +55,11 @@ std::optional<BaldosaSettledResult> BaldosaGuestResultObserver::observe(
                 ? (course.course_index - 1) % 5 + 1 : 0;
             race_course_index_ = (tour_slot == 1 || tour_slot == 4)
                 ? course.course_index : 0;
+            // A denied/missing binding is final for this race. Do not retry
+            // at subsequent active frames or after seeing the winner.
+            tournament_capture_attempt_.reset();
+            if (players == 2u && race_course_index_ != 0 && bind_attempt)
+                tournament_capture_attempt_ = bind_attempt(race_course_index_);
             p1_finish_ticks60_.reset();
             resolved_inputs_.reset();
             captured_input_frames_ = 0;
@@ -133,6 +140,7 @@ std::optional<BaldosaSettledResult> BaldosaGuestResultObserver::observe(
                 first_race_frame_, host_frame, 0u,
                 race_course_index_, result,
                 captured_input_frames_, resolved_inputs_.inputs(),
+                {}, std::move(tournament_capture_attempt_),
             };
         }
     }

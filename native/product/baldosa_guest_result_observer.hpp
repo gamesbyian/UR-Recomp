@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <vector>
 
 namespace ur::product {
@@ -41,6 +42,9 @@ struct BaldosaSettledResult {
     // Optional read-only samples from the same guest-frame timeline. Never
     // part of the result or input-replay authority.
     std::vector<CompletedRunGhostWorldSample> ghost_samples{};
+    // Host coordinator token retained from the first eligible 2P frame only.
+    // Never derive a fixture identity from the terminal result or Records.
+    std::optional<std::string> tournament_capture_attempt{};
 };
 
 // The active frame on the exact completed-run input timeline. The first
@@ -54,6 +58,9 @@ struct BaldosaGhostFrameCursor {
 class BaldosaGuestResultObserver {
 public:
     using GhostSampleReader = decltype(&read_completed_run_ghost_world_sample);
+    // The host supplies the already-armed coordinator and confirmed seats.
+    // Called once at source-identified 2P Race entry; null means no credit.
+    using TwoPlayerAttemptBinder = std::optional<std::string> (*)(int course_index);
     explicit BaldosaGuestResultObserver(GhostSampleReader reader = nullptr)
         : ghost_reader_(reader) {}
     void reset() noexcept;
@@ -64,7 +71,8 @@ public:
         unsigned players, const std::uint8_t* wram, std::size_t wram_size,
         const std::uint8_t* sram, std::size_t sram_size,
         std::uint64_t host_frame,
-        std::uint32_t mapped_controller_word = 0);
+        std::uint32_t mapped_controller_word = 0,
+        TwoPlayerAttemptBinder bind_attempt = nullptr);
 
     bool race_seen() const noexcept { return saw_race_; }
 
@@ -82,6 +90,7 @@ private:
     int race_course_index_ = 0;
     UrUniracersLineSnapshot previous_line_{};
     std::optional<std::uint64_t> p1_finish_ticks60_;
+    std::optional<std::string> tournament_capture_attempt_;
     CompletedRunRecorder resolved_inputs_;
     std::uint64_t captured_input_frames_ = 0;
     std::optional<BaldosaGhostFrameCursor> ghost_frame_cursor_;

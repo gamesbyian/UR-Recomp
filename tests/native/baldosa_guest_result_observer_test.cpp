@@ -9,6 +9,15 @@ using ur::product::BaldosaGuestResultObserver;
 using ur::product::BaldosaSettledResultKind;
 
 namespace {
+unsigned bind_calls = 0;
+int bound_course = 0;
+bool allow_binding = true;
+const std::string token = "0123456789abcdef0123456789abcdef";
+std::optional<std::string> bind_attempt(int course_index) {
+    ++bind_calls;
+    bound_course = course_index;
+    return allow_binding ? std::optional<std::string>{token} : std::nullopt;
+}
 void write16(std::array<std::uint8_t, 0x20000>& mem,
              std::size_t offset, unsigned n) {
     mem[offset] = static_cast<std::uint8_t>(n & 0xffu);
@@ -29,7 +38,7 @@ int main() {
     const auto poll = [&](unsigned players, std::uint64_t frame,
                           std::uint32_t word = 0) {
         return observer.observe(players, ram.data(), ram.size(),
-                                sram.data(), sram.size(), frame, word);
+                                sram.data(), sram.size(), frame, word, &bind_attempt);
     };
 
     // Canonical decoded USA Race course:01, source course signature.
@@ -93,6 +102,7 @@ int main() {
     assert(p1->p1_finish_ticks60 == 740u);
     assert(p1->course_index == 1);
     assert(!p1->two_player);
+    assert(!p1->tournament_capture_attempt && bind_calls == 0);
     assert(p1->captured_input_frames == 5);
     assert(p1->mapped_inputs.size() == 1);
     assert(p1->mapped_inputs[0].start_frame == 1);
@@ -117,6 +127,7 @@ int main() {
     // source-observed 2P stock handoff and active race are both present.
     ram[0x0313] = 1;
     assert(!poll(2, 30));
+    assert(bind_calls == 1 && bound_course == 1);
     assert(!observer.ghost_frame_cursor());
     // A separate observer verifies continuous 2P cannot admit presentation.
     BaldosaGuestResultObserver two_cursor;
@@ -138,6 +149,7 @@ int main() {
     assert(two->p1_finish_ticks60 == 0);
     assert(two->course_index == 1);
     assert(two->two_player);
+    assert(two->tournament_capture_attempt == token && bind_calls == 1);
     assert(two->two_player->player1_hundredths == 874);
     assert(two->two_player->player2_hundredths == 913);
     assert(two->two_player->outcome ==
@@ -149,6 +161,8 @@ int main() {
     assert(two->mapped_inputs[0].p1_mask == 2);
     assert(two->mapped_inputs[0].p2_mask == 0x10u);
     assert(!poll(2, 33));
+    assert(bind_calls == 1); // never bind again from F9
+
 
     // Missing host ownership, short guest memory and stock menu alone are
     // insufficient evidence, and no old result is carried between seats.
@@ -160,7 +174,12 @@ int main() {
     assert(!poll(2, 36));
     // A new 2P race invalidates the previous P1 result.
     ram[0x0313] = 1;
+    allow_binding = false; // wrong course/seats or absent armed fixture
     assert(!poll(2, 40));
+    assert(bind_calls == 2);
+    allow_binding = true;
+    assert(!poll(2, 40, 0x10u)); // later active frame cannot attach a fixture
+    assert(bind_calls == 2);
     ram[0x0313] = 0;
     ram[0x009f] = 0x99; // wrong 2P terminal, reject
     assert(!poll(2, 41));
@@ -168,12 +187,15 @@ int main() {
     ram[0x017f] = 255; // invalid rider, reject
     assert(!poll(2, 42));
     ram[0x017f] = 1;
-    assert(poll(2, 43));
+    const auto unbound = poll(2, 43);
+    assert(unbound && !unbound->tournament_capture_attempt);
+    assert(bind_calls == 2);
 
     // Unlike stale terminal screens, an entirely new genuine guest race
     // legitimately starts another single-result observation.
     ram[0x0313] = 1;
     assert(!poll(2, 44));
+    assert(bind_calls == 3);
     assert(!poll(0, 45)); // frontend reentry revokes prior authority
     // Source-identified course:02 is a Circuit, not a Race. Even valid
     // 0x99/0xF9 plus SRAM time is not ordinary Race evidence there.
@@ -195,6 +217,7 @@ int main() {
     assert(!poll(2, 48));
     ram[0x0313] = 0;
     assert(!poll(2, 49));
+    assert(bind_calls == 3); // unsupported courses never ask to bind
     // Fresh 1P attempt, including ownership loss and reset, cannot reuse
     // the previous attempt's cursor. Host frame gaps do not alter indices.
     write16(ram, 0x10000u + 0x03u, 68);

@@ -10,6 +10,7 @@ python3 -m unittest discover -s tests/unit -p test_probe_original_event_complete
 python3 -m unittest discover -s tests/unit -p test_qa01_rf095_event_pcm.py >> "$OUT/unit.log" 2>&1
 python3 experiments/zoo_raw_dac_patch.py selftest >> "$OUT/unit.log"
 python3 experiments/zoo_raw_dac_capture.py selftest >> "$OUT/unit.log"
+python3 -m py_compile experiments/zoo_kon_chronology_patch.py experiments/zoo_raw_dac_capture.py
 bash -n experiments/run.sh
 (
 sudo apt-get -o Acquire::Retries=3 update
@@ -170,13 +171,21 @@ PY
 # of the already accepted ENDX-only baseline. RF016 rate and v3 guard only.
 python3 experiments/zoo_pcm_capture.py --root "$TMP/baldosa" --side native
 python3 experiments/zoo_raw_dac_patch.py --core .tools/src/snes9x-libretro > "$OUT/original-dac-patch.txt"
+python3 experiments/zoo_kon_chronology_patch.py --native "$TMP/baldosa" > "$OUT/native-kon-patch.txt"
+python3 experiments/zoo_kon_chronology_patch.py --core .tools/src/snes9x-libretro > "$OUT/original-kon-patch.txt"
 # sdsp.cpp includes SPC_DSP.cpp; the pinned Makefile does not track that
 # include. Invalidate the exact stale object after the verified patch.
 DSP_OBJ=.tools/src/snes9x-libretro/apu/bapu/dsp/sdsp.o
+SMP_OBJ=.tools/src/snes9x-libretro/apu/bapu/smp/smp.o
 test -f "$DSP_OBJ"
-rm -- "$DSP_OBJ"
+test -f "$SMP_OBJ"
+rm -- "$DSP_OBJ" "$SMP_OBJ"
 make -C .tools/src/snes9x-libretro/libretro -j2 | tee "$OUT/reference-rebuild.log"
 test -s "$DSP_OBJ"
+test -s "$SMP_OBJ"
+grep -F -- '-o../apu/bapu/smp/smp.o ../apu/bapu/smp/smp.cpp' "$OUT/reference-rebuild.log"
+nm -C "$SMP_OBJ" | grep -F 'U SNES::ur_ch_ref_write(unsigned int, unsigned int)' > "$OUT/reference-kon-smp-symbol.txt"
+nm -C "$DSP_OBJ" | grep -F 'T SNES::ur_ch_ref_write(unsigned int, unsigned int)' > "$OUT/reference-kon-dsp-symbol.txt"
 grep -F -- '-o../apu/bapu/dsp/sdsp.o ../apu/bapu/dsp/sdsp.cpp' "$OUT/reference-rebuild.log"
 nm -C "$DSP_OBJ" | grep -F 'ur_dac_original_boundary()' > "$OUT/reference-dac-symbol.txt"
 grep -E ' [Tt] SNES::ur_dac_original_boundary\(\)$' "$OUT/reference-dac-symbol.txt"

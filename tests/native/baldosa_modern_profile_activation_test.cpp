@@ -30,6 +30,11 @@ extern "C" int ur_baldosa_modern_publish_settled_two_player_match(
     const ur::product::BaldosaSettledResult*,
     const ur::product::HostProfileCatalogEntry*,
     const ur::product::HostProfileCatalogEntry*);
+extern "C" int ur_baldosa_modern_publish_settled_two_player_match_with_path(
+    const ur::product::BaldosaSettledResult*,
+    const ur::product::HostProfileCatalogEntry*,
+    const ur::product::HostProfileCatalogEntry*,
+    std::string*);
 extern "C" int ur_baldosa_modern_profile_can_join_opponent(
     const ur::product::HostProfileCatalogEntry*);
 extern "C" int ur_baldosa_modern_profile_can_begin_race(void);
@@ -386,24 +391,36 @@ int main(int argc, char** argv) {
         assert(!ur_baldosa_modern_publish_settled_two_player_match(
             &observed_2p, &p1, &mismatch));
     }
+    std::string committed_run_path = "stale";
+    assert(!ur_baldosa_modern_publish_settled_two_player_match_with_path(
+        nullptr, &p1, &p2, &committed_run_path));
+    assert(committed_run_path.empty());
     const std::string selector_path = (dir / "host-state-v1.txt").string();
     {
         TournamentLaunchPathLock blocked(selector_path, true);
         assert(blocked.acquired());
-        assert(!ur_baldosa_modern_publish_settled_two_player_match(
-            &observed_2p, &p1, &p2));
+        committed_run_path = "stale";
+        assert(!ur_baldosa_modern_publish_settled_two_player_match_with_path(
+            &observed_2p, &p1, &p2, &committed_run_path));
+        assert(committed_run_path.empty());
         assert(!fs::exists(multiplayer_root));
     }
-    assert(ur_baldosa_modern_publish_settled_two_player_match(
-        &observed_2p, &p1, &p2));
+    assert(ur_baldosa_modern_publish_settled_two_player_match_with_path(
+        &observed_2p, &p1, &p2, &committed_run_path));
     auto pairs = load_valid_multiplayer_matches(multiplayer_root.string());
     assert(pairs.size() == 1);
+    assert(!committed_run_path.empty());
+    assert(fs::path(committed_run_path) == fs::path(pairs[0].run_path));
+    assert(fs::is_regular_file(fs::path(committed_run_path)));
     assert(pairs[0].match.context.match.player1.profile_id == "rider-1");
     assert(pairs[0].match.context.match.player2.profile_id == "rider-2");
     assert(pairs[0].run.provenance.mode == "race-2p");
     assert(pairs[0].run.provenance.course_id == "course:01");
     assert(pairs[0].run.inputs[0].p1_mask == 0x10u);
     assert(pairs[0].run.inputs[0].p2_mask == 0x20u);
+    assert(!ur_baldosa_modern_publish_settled_two_player_match_with_path(
+        &observed_2p, &p1, &p2, &committed_run_path));
+    assert(committed_run_path.empty());
     assert(!ur_baldosa_modern_publish_settled_two_player_match(
         &observed_2p, &p1, &p2));
     assert(load_valid_multiplayer_matches(multiplayer_root.string()).size() == 1);

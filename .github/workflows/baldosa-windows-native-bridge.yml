@@ -176,6 +176,8 @@ on:
       - "native/product/local_tournament_fixture_launch_codec.hpp"
       - "native/product/local_tournament_receipt_restore.hpp"
       - "native/product/local_tournament_round_robin.hpp"
+      - "native/product/local_tournament_panel.hpp"
+      - "native/product/local_tournament_tokens.hpp"
       - "native/product/modern_host_input_release_latch.hpp"
       - "native/product/modern_pause_input.*"
       - "native/product/modern_pause_menu.*"

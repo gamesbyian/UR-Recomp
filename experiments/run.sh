@@ -84,8 +84,27 @@ p.write_text(s.replace(old,new,1))
 PY_ENDX
 cc -std=c11 -O2 -ffunction-sections -fdata-sections -I "$DSP_DIR" -DCANDIDATE=1 "$TMP/endx-control.c" -Wl,--gc-sections -o "$TMP/endx-candidate"
 "$TMP/endx-candidate" >> "$OUT/endx-controls.log"
+python3 tools/baldosa_spc_reference_rate_patch.py --game "$TMP/baldosa"
+python3 - "$TMP/baldosa" <<'PY'
+from pathlib import Path
+import sys
+root=Path(sys.argv[1]); c=root/'snesrecomp/runner/src/common_rtl.c'; game=root/'src/game_rtl.c'
+def once(s,a,b):
+    assert s.count(a)==1,a
+    return s.replace(a,b,1)
+g=once(game.read_text(),'"ur-usa-native-exec-v2"','"ur-usa-native-exec-v3"')
+p=once(c.read_text(),'      return clock.start_guest<=clock.next_guest &&',r'''      /* RF016 serialized phase is derived from the master timeline.
+       * Reject inconsistent fields and arithmetic overflow before mutation. */
+      return clock.start_timeline <= clock.next_timeline &&
+          clock.next_timeline <= UINT64_MAX/2 &&
+          clock.last_master_duration == clock.next_timeline-clock.start_timeline &&
+          clock.start_guest == rtl_apu_cycles_of_master(clock.start_timeline) &&
+          clock.next_guest == rtl_apu_cycles_of_master(clock.next_timeline) &&
+          clock.start_guest<=clock.next_guest &&''')
+c.write_text(p);game.write_text(g)
+PY
 # The same original/native 64-frame capture is a new causal A/B, not a replay
-# of the already accepted baseline. No timing or gain changes are included.
+# of the already accepted ENDX-only baseline. RF016 rate and v3 guard only.
 python3 experiments/zoo_pcm_capture.py --root "$TMP/baldosa" --side native
 python3 experiments/zoo_raw_dac_patch.py --core .tools/src/snes9x-libretro > "$OUT/original-dac-patch.txt"
 # sdsp.cpp includes SPC_DSP.cpp; the pinned Makefile does not track that

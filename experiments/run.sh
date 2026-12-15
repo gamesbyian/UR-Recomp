@@ -178,14 +178,19 @@ python3 experiments/zoo_kon_chronology_patch.py --core .tools/src/snes9x-libretr
 DSP_OBJ=.tools/src/snes9x-libretro/apu/bapu/dsp/sdsp.o
 SMP_OBJ=.tools/src/snes9x-libretro/apu/bapu/smp/smp.o
 APU_OBJ=.tools/src/snes9x-libretro/apu/apu.o
+CPU_OBJ=.tools/src/snes9x-libretro/cpuexec.o
 test -f "$DSP_OBJ"
 test -f "$SMP_OBJ"
 test -f "$APU_OBJ"
-rm -- "$DSP_OBJ" "$SMP_OBJ" "$APU_OBJ"
+test -f "$CPU_OBJ"
+rm -- "$DSP_OBJ" "$SMP_OBJ" "$APU_OBJ" "$CPU_OBJ"
 make -C .tools/src/snes9x-libretro/libretro -j2 | tee "$OUT/reference-rebuild.log"
 test -s "$DSP_OBJ"
 test -s "$SMP_OBJ"
 test -s "$APU_OBJ"
+test -s "$CPU_OBJ"
+nm -C "$CPU_OBJ" | grep -F 'U SNES::ur_ch_cpu_path(int, int, int, int)' > "$OUT/reference-cpu-path-symbol.txt"
+nm -C "$DSP_OBJ" | grep -F 'T SNES::ur_ch_cpu_path(int, int, int, int)' >> "$OUT/reference-cpu-path-symbol.txt"
 grep -F -- '-o../apu/apu.o ../apu/apu.cpp' "$OUT/reference-rebuild.log"
 nm -C "$APU_OBJ" | grep -F 'U SNES::ur_ch_port(int, int, int, int, int, int)' > "$OUT/reference-port-apu-symbol.txt"
 nm -C "$SMP_OBJ" | grep -F 'U SNES::ur_ch_port(int, int, int, int, int, int)' > "$OUT/reference-port-smp-symbol.txt"
@@ -197,10 +202,11 @@ grep -F -- '-o../apu/bapu/dsp/sdsp.o ../apu/bapu/dsp/sdsp.cpp' "$OUT/reference-r
 nm -C "$DSP_OBJ" | grep -F 'ur_dac_original_boundary()' > "$OUT/reference-dac-symbol.txt"
 grep -E ' [Tt] SNES::ur_dac_original_boundary\(\)$' "$OUT/reference-dac-symbol.txt"
 if grep -E ' [Tt] ur_dac_original_boundary\(\)$' "$OUT/reference-dac-symbol.txt"; then exit 1; fi
-cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
+cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF -DSNESRECOMP_ENABLE_TRACE=ON
 python3 tools/baldosa_legacy_rgb565_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"
 cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
 ) > "$OUT/build.log" 2>&1
+grep -Fx 'SNESRECOMP_ENABLE_TRACE:BOOL=ON' "$TMP/baldosa/build/CMakeCache.txt" > "$OUT/native-trace-build.txt"
 CORE="$GITHUB_WORKSPACE/.tools/src/snes9x-libretro/libretro/snes9x_libretro.so"
 NATIVE="$TMP/baldosa/build/UniracersSNESRecomp"
 REF="$TMP/snesref/snesref"

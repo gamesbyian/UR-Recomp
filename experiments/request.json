@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "owner": "fidelity",
-  "attempt": 1,
-  "question": "Can an isolated explicit bounded P1 holdword command remove the stock implicit release while preserving legacy input semantics and failing closed on invalid input?",
-  "expected": "Compile and execute the actual pristine and patched pinned host parser and ticker source slices. Require legacy byte-for-byte controller output equality, exact adjacent nonzero and explicit idle output, duration and mask bounds, trailing token, overflow, truncated and embedded-NUL rejection and no prefix execution on malformed input. Retain exact host diff and hashes. No production build, full guest, shipping persistence, candidate nomination or gate credit."
+  "attempt": 2,
+  "question": "Does the isolated holdword transport survive the full pinned product host, actual post-filter guest execution and a TRACE=OFF build without changing legacy gap semantics?",
+  "expected": "Stage the existing Windows producer source patches on hosted Linux; compile complete native host, TRACE=OFF. Observe actual completed guest words through existing post-filter seam in authentic mode. Require legacy implicit gaps, exact adjacent words, explicit idle, mixed semantics and malformed prefix executing zero guest frames. No Windows PE, full Zoo route, persistence or course credit."
 }

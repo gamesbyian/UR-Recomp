@@ -69,15 +69,12 @@ jobs:
       - name: Advisory offline zizmor security scan of changed workflow files
         if: github.event_name == 'pull_request'
         continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
         shell: bash
         run: |
           set -euo pipefail
-          pr_files="$RUNNER_TEMP/zizmor-pr-files.txt"
-          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" \
-            --jq '.[].filename' > "$pr_files"
+          # Reuse the complete PR file census from the required actionlint step.
+          pr_files="$RUNNER_TEMP/actionlint-pr-files.txt"
+          test -f "$pr_files"
           mapfile -t discovered < <(
             grep -E '^\.github/workflows/[^/]+\.ya?ml$' "$pr_files" || true
           )

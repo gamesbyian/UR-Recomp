@@ -233,6 +233,13 @@ class CiTriggerPolicyTest(unittest.TestCase):
             encoding="utf-8")
         self.assertIn('source "$(dirname "${BASH_SOURCE[0]}")/assert_absent_grep.sh"', package)
 
+    def test_hygiene_lint_and_advisory_security_scan_share_file_census(self):
+        workflow = (WORKFLOWS / "repo-hygiene.yml").read_text()
+        self.assertEqual(workflow.count("gh api --paginate"), 1)
+        self.assertEqual(workflow.count('pr_files="$RUNNER_TEMP/actionlint-pr-files.txt"'), 2)
+        self.assertIn("zizmor", workflow)
+        self.assertIn("actionlint", workflow)
+
     def test_changed_workflow_actionlint_is_required_not_advisory(self):
         hygiene = (WORKFLOWS / "repo-hygiene.yml").read_text(encoding="utf-8")
         block = hygiene.split("      - name: Validate changed workflow files with actionlint", 1)[1]

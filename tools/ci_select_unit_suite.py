@@ -17,6 +17,11 @@ from urllib.request import Request, urlopen
 OPERATIONS_ONLY = frozenset({
     "tools/agent_control.py",
     "tools/agent_execution_checkpoint.py",
+    # Read-only navigation and reports; never award release credit or mutate product state.
+    "tools/agent_action_handoff.py",
+    "tools/agent_release_control.py",
+    "tools/build_agent_context.py",
+    "tools/select_three_project_reuse.py",
     "tools/ops_live_status.py",
     "tools/hp_compute_watch.py",
     # Read-only ROM-free science archive verification/reporting. Never alters
@@ -28,6 +33,12 @@ OPERATIONS_ONLY = frozenset({
     "tools/backup_main_history.py",
     "tests/unit/test_agent_control.py",
     "tests/unit/test_agent_execution_checkpoint.py",
+    "tests/unit/test_agent_action_handoff.py",
+    "tests/unit/test_agent_release_control.py",
+    "tests/unit/test_build_agent_context.py",
+    "tests/unit/test_agent_context.py",
+    "tests/unit/test_three_project_reuse.py",
+    "tests/unit/test_document_authority.py",
     "tests/unit/test_ops_live_status.py",
     "tests/unit/test_hp_compute_watch.py",
     "tests/unit/test_hp_science_archive_audit.py",
@@ -88,6 +99,12 @@ BOUNDED_RESEARCH_WORKFLOWS = frozenset({
 FOCUSED_TEST_MODULES = (
     "tests.unit.test_agent_control",
     "tests.unit.test_agent_execution_checkpoint",
+    "tests.unit.test_agent_action_handoff",
+    "tests.unit.test_agent_release_control",
+    "tests.unit.test_build_agent_context",
+    "tests.unit.test_agent_context",
+    "tests.unit.test_three_project_reuse",
+    "tests.unit.test_document_authority",
     "tests.unit.test_ops_live_status",
     "tests.unit.test_hp_compute_watch",
     "tests.unit.test_hp_science_archive_audit",

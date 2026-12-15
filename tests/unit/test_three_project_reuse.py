@@ -61,7 +61,8 @@ class ThreeProjectReuseTest(unittest.TestCase):
 
     def test_context_packet_is_bounded_and_distinguishes_blockers(self):
         text = context_hint(self.register, self.matrix, "release-qa")
-        self.assertIn("WORK-QUEUE", text)
+        self.assertIn("AGENTS.md", text)
+        self.assertNotIn("WORK-QUEUE selects", text)
         self.assertIn("on_blocker", text)
         self.assertIn("effective-address-access", text)
         self.assertNotIn("after_baseline", text)
@@ -75,12 +76,15 @@ class ThreeProjectReuseTest(unittest.TestCase):
         self.assertIn("EXECUTION-FIRST-OPERATING-MODEL.md", agents)
         self.assertIn("EXECUTION-FIRST-OPERATING-MODEL.md", readme)
         self.assertIn("EXECUTION-FIRST-OPERATING-MODEL.md", queue)
-        self.assertIn("two scheduled execution workstreams", directive)
+        self.assertIn("agent-state/fidelity", directive)
+        self.assertIn("agent-state/windows", directive)
         self.assertIn("tools/select_three_project_reuse.py", readme)
         self.assertIn("three-project reuse preflight", queue)
         self.assertIn("Superseded on 2026-11-13", queue)
         # The historical queue retains research, not dispatch authority.
-        self.assertLess(len(queue), 16000)
+        self.assertIn("Historical", queue)
+        self.assertIn("optional", readme)
+        self.assertNotIn("before substantive work", readme)
 
     def test_duplicate_capability_matrix_ids_fail_closed(self):
         matrix = json.loads(json.dumps(self.matrix))

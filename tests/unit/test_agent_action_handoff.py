@@ -26,8 +26,9 @@ class AgentActionHandoffTests(unittest.TestCase):
         (self.root / "docs").mkdir()
         (self.root / "analysis/agent-context-lanes.json").write_bytes(config_file.read_bytes())
         (self.root / "docs/RELEASE-QUALITY-LEDGER.json").write_bytes(ledger_file.read_bytes())
-        for source in ("WORK-QUEUE.md", "HOURLY-AGENT-LINES.md"):
-            (self.root / "docs" / source).write_text("test authority")
+        (self.root / "AGENTS.md").write_text("test authority")
+        (self.root / "docs/EXECUTION-FIRST-OPERATING-MODEL.md").write_text(
+            "test execution reference")
         self.patches = [
             patch.object(handoff, "ROOT", self.root),
             patch.object(handoff, "run_git", side_effect=self.fake_git),
@@ -93,9 +94,16 @@ class AgentActionHandoffTests(unittest.TestCase):
         )
         self.assertNotIn("accepted_gate_count", result["brief_delta"])
 
-    def test_rejects_wrong_lane_gate_and_incorrect_baseline(self):
-        with self.assertRaisesRegex(ValueError, "not assigned"):
-            handoff.build_handoff("racer-hd", gate="QA-02")
+    def test_lane_is_advisory_for_explicit_gate_navigation(self):
+        result = handoff.build_handoff("racer-hd", gate="QA-02")
+        self.assertEqual(result["next_step"]["gate"], "QA-02")
+        self.assertEqual(result["authority"], "read_only_navigation_zero_release_credit")
+        self.assertIn("AGENTS.md", result["authority_sha256"])
+        self.assertNotIn("docs/HOURLY-AGENT-LINES.md", result["authority_sha256"])
+
+    def test_rejects_invalid_gate_and_incorrect_baseline(self):
+        with self.assertRaisesRegex(ValueError, "invalid gate"):
+            handoff.build_handoff("racer-hd", gate="QA-99")
         with self.assertRaisesRegex(ValueError, "requires --since"):
             handoff.build_handoff("ci", previous_brief=self.make_old_brief())
         with self.assertRaisesRegex(ValueError, "match --since"):

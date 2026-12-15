@@ -7,6 +7,11 @@ class AgentContextTest(unittest.TestCase):
         self.assertEqual(matching_blocks(text, ["widescreen","viewport"]), ["Widescreen accepted +32.","viewport next gate."])
 
 
+    def test_large_excerpt_does_not_hide_later_relevant_reference(self):
+        text = "viewport " + ("x" * 100) + "\n\nviewport useful."
+        self.assertEqual(matching_blocks(text, ["viewport"], max_chars=40),
+                         ["viewport useful."])
+
     def test_release_lane_uses_exact_checkout_and_does_not_grant_credit(self):
         from unittest.mock import patch
         from tools import build_agent_context as module

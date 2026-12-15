@@ -32,8 +32,9 @@ Use a coherent development PR and targeted verification appropriate to the
 change. Separate development integration from release qualification. Windows
 maintains the nominated immutable release candidate, while main can continue
 to change. Reuse the same build and evidence across applicable checks;
-replace the candidate when justified by a material change and obey the
-ledger's exact-candidate evidence rules. Formal acceptance is independently
+nominate or replace a candidate when a coherent acceptance tranche, actual
+playtest or material candidate defect warrants it, not merely because main
+advanced. Obey the ledger's exact-candidate evidence rules. Formal acceptance is independently
 adjudicated; do not transfer claims to another candidate without evidence.
 
 ## Standing hosted experiment service

@@ -45,6 +45,19 @@ class UnitSuiteSelectorTests(unittest.TestCase):
         self.assertEqual(classify([*changes, f("native/product/example.cpp")]), "full")
         self.assertEqual(classify([*changes, f("docs/RELEASE-QUALITY-LEDGER.json")]), "full")
 
+    def test_read_only_navigation_changes_use_focused_regressions(self):
+        for name, test in (
+            ("agent_action_handoff", "agent_action_handoff"),
+            ("agent_release_control", "agent_release_control"),
+            ("build_agent_context", "build_agent_context"),
+            ("select_three_project_reuse", "three_project_reuse"),
+        ):
+            changes = [f("tools/" + name + ".py"), f("tests/unit/test_" + test + ".py")]
+            self.assertEqual(classify(changes), "ops")
+            self.assertIn("tests.unit.test_" + test, FOCUSED_TEST_MODULES)
+            self.assertEqual(classify([*changes, f("docs/RELEASE-QUALITY-LEDGER.json")]), "full")
+            self.assertEqual(classify([*changes, f("native/product/example.cpp")]), "full")
+
     def test_romfree_science_archive_audit_is_isolated_but_producer_is_full(self):
         pair = [f("tools/hp_science_archive_audit.py"),
                 f("tests/unit/test_hp_science_archive_audit.py")]

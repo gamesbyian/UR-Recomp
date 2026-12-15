@@ -4,7 +4,7 @@
     "widescreen": {
       "authorities": [
         "docs/PROJECT-PLAN.md",
-        "docs/WORK-QUEUE.md",
+        "AGENTS.md",
         "docs/SEMANTIC-SUFFICIENCY.md",
         "docs/WIDESCREEN-RECONNAISSANCE.md",
         "docs/DISPLAY-PRESENTATION-POLICY.md",
@@ -21,7 +21,7 @@
     "racer-hd": {
       "authorities": [
         "docs/PROJECT-PLAN.md",
-        "docs/WORK-QUEUE.md",
+        "AGENTS.md",
         "docs/SEMANTIC-SUFFICIENCY.md",
         "docs/HD-VISUAL-REFERENCE-PIPELINE.md",
         "docs/HD-ART-DIRECTION.md",
@@ -38,7 +38,7 @@
     "modern-product": {
       "authorities": [
         "docs/PROJECT-PLAN.md",
-        "docs/WORK-QUEUE.md",
+        "AGENTS.md",
         "docs/SEMANTIC-SUFFICIENCY.md",
         "docs/MODERN-PRODUCT-LAYER.md",
         "analysis/modern-product-settings.json"
@@ -56,7 +56,7 @@
       "authorities": [
         "docs/CI-WORKFLOW-BEST-PRACTICES.md",
         "docs/PERIODIC-REPOSITORY-HYGIENE.md",
-        "docs/WORK-QUEUE.md"
+        "AGENTS.md"
       ],
       "keywords": [
         "workflow",
@@ -68,7 +68,7 @@
     },
     "baldosa-integration": {
       "authorities": [
-        "docs/WORK-QUEUE.md",
+        "AGENTS.md",
         "docs/BALDOSA-FIRST-CORE-MIGRATION-20261009.md",
         "docs/BALDOSA-UR-RECOMP-REUSE-AUDIT-20261009.md",
         "docs/BALDOSA-NATIVE-EXECUTION-EXPERIMENT-20261009.md"
@@ -87,7 +87,7 @@
     },
     "release-qa": {
       "authorities": [
-        "docs/WORK-QUEUE.md",
+        "AGENTS.md",
         "docs/QA-BOUNDED-RELEASE-CAMPAIGN.md",
         "docs/QA-PLAYER-JOURNEYS.md",
         "docs/RELEASE-QUALITY-LEDGER.json"

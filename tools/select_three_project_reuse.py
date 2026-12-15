@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Inspect the source-grounded three-project reuse opportunities for a work lane.
 
-Advisory only: the live WORK-QUEUE selects tasks and the release ledger owns
+Advisory only: AGENTS.md defines development policy and the release ledger owns
 acceptance. This prints existing reuse choices before a new implementation.
 """
 from __future__ import annotations
@@ -164,9 +164,9 @@ def context_hint(register: dict, matrix: dict, lane: str) -> str:
     active = [x for x in selected if x["activation"] == "now" and x["id"] != "agent-work-packets"][:2]
     conditional = [x for x in selected if x["activation"] == "on_blocker"][:1]
     chosen = active + conditional
-    lines = ["## Three-project reuse before new implementation", "",
-             "Advisory: WORK-QUEUE selects the task; no upstream claim is release proof.",
-             "Inspect UR's implementation and pinned Baldosa/Malmazuke solutions first.",
+    lines = ["## Optional cross-project reuse references", "",
+             "Advisory: choose useful work under AGENTS.md; no upstream claim is release proof.",
+             "Consider existing local and pinned upstream solutions when useful.",
              "Only use a conditional pilot if its stated trigger actually occurs.",
              "Full, source-linked choices: python3 tools/select_three_project_reuse.py --lane " + lane + " --include-conditional"]
     for item in chosen:
@@ -214,7 +214,7 @@ def main() -> int:
         }, indent=2, ensure_ascii=False))
     else:
         print(f"Three-project reuse: {len(found)} matching choices, {len(shown)} shown.")
-        print("Advisory only: select actual work from docs/WORK-QUEUE.md; certify via QA ledger.")
+        print("Advisory only: choose useful work under AGENTS.md; certify via QA ledger.")
         for item in shown:
             print("\n" + render(item))
         if len(shown) < len(found):

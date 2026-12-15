@@ -309,11 +309,10 @@ def assess(snapshot, ledger, lane, gate=None, receipts=None, ci=None,
     main = snapshot.get("main_sha")
     require(isinstance(main, str) and bool(HEX40.fullmatch(main)), "invalid main SHA")
     require(lane in LANE_RELEASE_GATES, "unknown agent lane")
-    allowed = LANE_RELEASE_GATES[lane]
+    suggested = LANE_RELEASE_GATES[lane]
     require(gate is None or
-            (isinstance(gate, str) and re.fullmatch(r"QA-(0[1-9]|1[0-2])", gate)
-             and (allowed is None or gate in allowed)),
-            "gate outside lane scope")
+            (isinstance(gate, str) and re.fullmatch(r"QA-(0[1-9]|1[0-2])", gate)),
+            "invalid gate identifier")
     view = briefing(ledger, source_sha=main)
     status_delta = {"state": "no_previous_brief",
                     "tracked_gates_changed": None, "passed_status_change": None}
@@ -337,7 +336,7 @@ def assess(snapshot, ledger, lane, gate=None, receipts=None, ci=None,
             "changed_gate_ids": [row["id"] for row in delta["gate_changes"]],
         }
     relevant = [row for row in view["gates"]
-                if allowed is None or row["id"] in allowed]
+                if suggested is None or row["id"] in suggested or row["id"] == gate]
     prs = snapshot.get("open_prs")
     require(isinstance(prs, list) and len(prs) <= MAX_PRS, "invalid PR census")
     numbers = set()
@@ -431,7 +430,7 @@ def assess(snapshot, ledger, lane, gate=None, receipts=None, ci=None,
             "qualifier": "sampled PR flow is not feature completion",
         },
         "next": [
-            "Re-read hourly board and current PRs before selecting owner work",
+            "Consult current source and relevant PRs when selecting useful work",
             "Review exact-head green PRs; GitHub required checks and human QA are separate",
             "Reuse matching producer receipts only after verifying original evidence",
             "Dispatch one existing build-once Windows fan-out only if a new witness is needed",

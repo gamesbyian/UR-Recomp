@@ -61,6 +61,7 @@ int main() {
     assert(!pending.defer_failed_publication(incorrect, p1, p1, 200));
 
     auto witnessed = result(200);
+    witnessed.tournament_capture_attempt = "0123456789abcdef0123456789abcdef";
     assert(pending.defer_failed_publication(witnessed, p1, p2, 200));
     assert(!pending.defer_failed_publication(result(201), p1, p2, 201));
     auto live = *witnessed.two_player;
@@ -70,6 +71,7 @@ int main() {
                                                   &live, &p1, &p2);
     assert(attempt);
     assert(attempt->player1 == p1 && attempt->player2 == p2);
+    assert(attempt->result.tournament_capture_attempt == witnessed.tournament_capture_attempt);
     assert(attempt->result.mapped_inputs.size() == 2);
     assert(attempt->result.mapped_inputs[1].p2_mask == 0x21u);
     assert(pending.after_retry(true, 230) == BaldosaRunRetryOutcome::Saved);

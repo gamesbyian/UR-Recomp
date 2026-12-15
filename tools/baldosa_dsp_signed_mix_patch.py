@@ -5,6 +5,9 @@ The optional enhanced float shadow remains opt-in and unchanged; this is
 canonical integer mixing only, not an audio parity or course acceptance claim.
 ENDX source and raw DAC A/B: Actions 49342736638, exact
 58d5ae15a05fb25a1581701eb789555a90fe7365. PCM residual remains open.
+Accepted KON output diagnostic: Actions 49442700167, exact
+0fa092a1d9829bfd05444edfcb22efaee68b32d4. Only the accepted sample uses
+pre-KON gain; no rate, BRR initialization-delay or course acceptance claim.
 """
 import argparse
 import hashlib
@@ -162,12 +165,78 @@ def qualify_endx(source, header_dir, candidate):
                         "-Wl,--gc-sections", "-o", str(exe)], check=True)
         subprocess.run([str(exe)], check=True)
 
+
+def patch_kon_output(s):
+    # Reference V3c emits the interpolated sample with the existing envelope
+    # before accepting KON. Preserve the existing reset and KOFF behavior.
+    s=once(s, "  // Key-on/off is LATCHED and polled every other sample, KOF taking",
+           "  int acceptedKonPriorGain = -1;\n  // Key-on/off is LATCHED and polled every other sample, KOF taking")
+    s=once(s, "      dsp->channel[ch].keyOn = false;\n      dsp->ram[0x7c]",
+           "      acceptedKonPriorGain = dsp->channel[ch].gain;\n      dsp->channel[ch].keyOn = false;\n      dsp->ram[0x7c]")
+    return once(s, "  sample = (sample * dsp->channel[ch].gain) >> 11;",
+                "  sample = (sample * (acceptedKonPriorGain >= 0 && !dsp->reset ? acceptedKonPriorGain : dsp->channel[ch].gain)) >> 11;")
+
+KON_OUTPUT_HARNESS = r'''
+#include <assert.h>
+#include "dsp.c"
+void audio_trace_on_reg_write(uint8_t a, uint8_t v) {(void)a;(void)v;}
+static void test_voice(int prior, int accept, int koff) {
+    static uint8_t ram[65536];
+    Dsp d={0}; d.apu_ram=ram; dsp_reset(&d); d.reset=false;
+    int ch=3;
+    d.channel[ch].gain=prior;
+    d.channel[ch].useGain=true;
+    d.channel[ch].directGain=true;
+    d.channel[ch].gainValue=2032;
+    for(int i=0;i<19;i++) d.channel[ch].decodeBuffer[i]=4096;
+    int sample=dsp_getSample(&d,ch,0,0);
+    assert(sample>0);
+    d.evenCycle=true;
+    if(accept) dsp_write(&d,0x4c,8);
+    if(koff) dsp_write(&d,0x5c,8);
+    dsp_cycleChannel(&d,ch);
+    int expected_gain=koff?(prior>=8?prior-8:0):2032;
+    assert(d.channel[ch].gain==expected_gain);
+    int output_gain=(CANDIDATE && accept && !koff)?prior:expected_gain;
+    assert(d.channel[ch].sampleOut==((sample*output_gain)>>11));
+    assert(d.channel[ch].keyOn==(accept && koff));
+    if(accept && !koff) {
+      assert(d.ram[0x7c]==0xf7);
+      for(int i=0;i<19;i++) assert(d.channel[ch].decodeBuffer[i]==0);
+      dsp_cycleChannel(&d,ch);
+      assert(d.channel[ch].sampleOut==0);
+    }
+}
+int main(void) {
+    test_voice(0,1,0); test_voice(1024,1,0);
+    test_voice(0,0,0); test_voice(1024,0,0);
+    test_voice(1024,1,1);
+    printf("candidate=%d accepted KON old/new envelope output controls passed\n", CANDIDATE);
+}
+'''
+
+def qualify_kon_output(source, header_dir, candidate):
+    with tempfile.TemporaryDirectory() as tmp:
+        p = Path(tmp)
+        (p / "dsp.c").write_text(source, encoding="utf-8")
+        (p / "kon.c").write_text(KON_OUTPUT_HARNESS, encoding="utf-8")
+        exe = p / "kon"
+        subprocess.run(["cc", "-std=c11", "-O2", "-ffunction-sections",
+                        "-fdata-sections", "-I", str(header_dir.resolve()),
+                        f"-DCANDIDATE={int(candidate)}", str(p / "kon.c"),
+                        "-Wl,--gc-sections", "-o", str(exe)], check=True)
+        subprocess.run([str(exe)], check=True)
+
 def main(args):
     path=args.game/"snesrecomp/runner/src/snes/dsp.c"
     old=path.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
     mixed=patch(old)
-    new=patch_endx(mixed)
-    try: patch_endx(new)
+    endx=patch_endx(mixed)
+    new=patch_kon_output(endx)
+    try: patch_kon_output(new)
+    except ValueError: pass
+    else: raise AssertionError("reapplied KON output patch accepted")
+    try: patch_endx(endx)
     except ValueError: pass
     else: raise AssertionError("reapplied ENDX patch accepted")
     for bad in (new,old+"\n",old.replace(OLD_MASTER,"")):
@@ -190,9 +259,11 @@ def main(args):
         qualify(new,path.parent,True)
         qualify_endx(mixed,path.parent,False)
         qualify_endx(new,path.parent,True)
+        qualify_kon_output(endx,path.parent,False)
+        qualify_kon_output(new,path.parent,True)
     if args.apply:
         path.write_bytes(new.encode("utf-8"))
-    print("Canonical signed DSP term and accepted KON ENDX corrections verified; optional shadow unchanged.")
+    print("Canonical signed DSP term, accepted KON ENDX and output corrections verified; optional shadow unchanged.")
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()

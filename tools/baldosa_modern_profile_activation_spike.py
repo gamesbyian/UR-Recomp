@@ -169,6 +169,11 @@ def patch_cmake(source: str, root: Path) -> str:
         product / "multiplayer_match_summary.cpp",
         product / "multiplayer_match_record.cpp",
         product / "local_multiplayer_match_binding.cpp",
+        # Native tournament host must reuse the existing durable receipt authority.
+        product / "local_tournament_session_store.cpp",
+        product / "local_tournament_fixture_launch_store.cpp",
+        product / "local_tournament_result_link_store.cpp",
+        product / "local_tournament_session_coordinator.cpp",
     )
     selected = [bridge, *(product / s for s in SOURCES), *records_sources]
     for path in selected:

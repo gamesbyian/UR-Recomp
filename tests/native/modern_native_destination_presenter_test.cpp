@@ -610,6 +610,29 @@ int main() {
     clear();
 
     v.two_seat_join_open = false;
+    v.tournament_open = true;
+    v.tournament_page = "FIXTURES";
+    v.tournament_rows[0] = "R1 MIKE V MARTIN";
+    v.tournament_row_count = 1;
+    v.tournament_selected = 0;
+    v.tournament_detail = "DRAGSTER UNPLAYED";
+    v.tournament_help = "A ARM   L/R PAGE";
+    assert(modern_native_destination_is_open(v));
+    assert(std::string_view(modern_native_destination_stage(v)) == "local-tournament");
+    assert(render_modern_native_destination(painter,scratch,256,224,
+                                             1,240,original,v));
+    assert(has("TOURNAMENT") && has("FIXTURES"));
+    assert(has("> R1 MIKE V MARTIN") && has("DRAGSTER UNPLAYED"));
+    assert(has("A ARM   L/R PAGE"));
+    assert(!has("P1 A READY   B BACK"));
+    bounds(256,224);
+    clear();
+    assert(render_modern_native_destination(painter,scratch,342,224,
+                                             1,320,wide,v));
+    assert(has("LOCAL EVENT"));
+    bounds(342,224);
+    clear();
+    v.tournament_open = false;
     v.first_racer_open = true;
     v.first_racer_preset_name = "ANDREW";
     assert(render_modern_native_destination(painter,scratch,256,224,

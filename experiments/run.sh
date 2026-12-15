@@ -88,5 +88,5 @@ EXE="$TMP/build/UniracersSNESRecomp"
 test -x "$EXE"
 sha256sum "$EXE" "$GITHUB_WORKSPACE/baldosa/snesrecomp/runner/src/desktop/host_main.c" > "$OUT/binaries-source.sha256"
 python3 experiments/zoo_nogap_circuit.py "$EXE" "$ROM" "$TMP" "$OUT"
-printf 'Linux authentic host diagnostic; no shipping PE, external kill or course credit.\n' > "$OUT/scope.txt"
+printf 'Linux authentic host external child-process kill diagnostic; no shipping PE or course credit.\n' > "$OUT/scope.txt"
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

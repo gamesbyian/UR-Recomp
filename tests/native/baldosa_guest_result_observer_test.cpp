@@ -163,7 +163,6 @@ int main() {
     assert(!poll(2, 33));
     assert(bind_calls == 1); // never bind again from F9
 
-
     // Missing host ownership, short guest memory and stock menu alone are
     // insufficient evidence, and no old result is carried between seats.
     observer.reset();
@@ -175,7 +174,7 @@ int main() {
     // A new 2P race invalidates the previous P1 result.
     ram[0x0313] = 1;
     allow_binding = false; // wrong course/seats or absent armed fixture
-    assert(!poll(2, 40));
+    assert(!poll(2, 39));
     assert(bind_calls == 2);
     allow_binding = true;
     assert(!poll(2, 40, 0x10u)); // later active frame cannot attach a fixture
@@ -218,6 +217,22 @@ int main() {
     ram[0x0313] = 0;
     assert(!poll(2, 49));
     assert(bind_calls == 3); // unsupported courses never ask to bind
+    // Re-enter a valid ordinary 2P race with no coordinator at entry.
+    // The previously bound, cancelled token must not escape reset or be
+    // recreated merely because the callback becomes available at F9.
+    write16(ram, 0x10000u + 0x03u, 68);
+    write16(ram, 0x10000u + 0x05u, 50);
+    write16(ram, 0x10000u + 0x07u, 68);
+    write16(ram, 0x10000u + 0x09u, 50);
+    ram[0x10000u + 0x0Du] = 0;
+    ram[0x10000u + 0x0Eu] = 4;
+    observer.reset();
+    ram[0x0313] = 1;
+    assert(!observer.observe(2, ram.data(), ram.size(), sram.data(), sram.size(), 50));
+    ram[0x0313] = 0;
+    ram[0x009f] = 0xf9;
+    const auto ordinary = poll(2, 51);
+    assert(ordinary && !ordinary->tournament_capture_attempt && bind_calls == 3);
     // Fresh 1P attempt, including ownership loss and reset, cannot reuse
     // the previous attempt's cursor. Host frame gaps do not alter indices.
     write16(ram, 0x10000u + 0x03u, 68);
@@ -228,11 +243,11 @@ int main() {
     ram[0x10000u + 0x0Eu] = 4;
     ram[0x0313] = 1;
     observer.reset();
-    assert(!poll(1, 50));
+    assert(!poll(1, 52));
     assert(!observer.ghost_frame_cursor());
     assert(!poll(1, 90));
     assert(observer.ghost_frame_cursor()->race_frame == 0);
-    assert(observer.ghost_frame_cursor()->first_race_host_frame == 50);
+    assert(observer.ghost_frame_cursor()->first_race_host_frame == 52);
     assert(!poll(0, 91));
     assert(!observer.ghost_frame_cursor());
     assert(!poll(1, 92));

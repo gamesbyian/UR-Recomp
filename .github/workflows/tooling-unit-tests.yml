@@ -44,6 +44,8 @@ on:
       - "native/product/baldosa_guest_result_observer.*"
       - "native/product/baldosa_native_match_publish_retry.*"
       - "native/product/baldosa_native_tournament_host.hpp"
+      - "native/product/local_tournament_panel.hpp"
+      - "native/product/local_tournament_tokens.hpp"
       - "tests/native/local_tournament_session_coordinator_test.cpp"
       - "tests/native/baldosa_guest_result_observer_test.cpp"
       - "tests/native/baldosa_native_match_publish_retry_test.cpp"

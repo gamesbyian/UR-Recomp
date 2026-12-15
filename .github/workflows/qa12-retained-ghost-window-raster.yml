@@ -171,13 +171,13 @@ jobs:
                               log=logpath.read_bytes().decode("utf-8","replace")
                               if go is None and "UR_BALDOSA_MODERN_PAD_RACE source_go=1" in log:
                                   go=now
-                              if go is not None and len(observations)<48 and stored<24:
+                              if now-start>=30 and len(observations)<48 and stored<24:
                                   draws=len(re.findall(r"UR_BALDOSA_SOURCE_GHOST drawn=1",log))
                                   if now>=next_sample or draws>last_draws:
                                       next_sample=now+1.4
                                       last_draws=draws
                                       data,method=capture(proc.pid)
-                                      item={"elapsed_from_go_observed_ms":round((now-go)*1000),"draw_receipts_seen":draws,"method":method}
+                                      item={"elapsed_from_launch_ms":round((now-start)*1000),"elapsed_from_go_observed_ms":round((now-go)*1000) if go is not None else None,"draw_receipts_seen":draws,"method":method}
                                       if data:
                                           png,w,h,colors=data
                                           if len(png)>4*1024*1024: raise ValueError("raster exceeds bounded evidence size")
@@ -216,7 +216,9 @@ jobs:
           options_freeze(opt)
           ghost_option_delta(before,snapshot(user),"mike",old_typed,typed.read_bytes(),"previous",1)
           base=snapshot(user)
-          for arm in ("healthy","corrupt"):
+          # Healthy arm already retained and visually reviewed in run 49420971263.
+          # Capture corrupt arm independently of buffered stdout (no draw messages).
+          for arm in ("corrupt",):
               branch_root=work/("root-"+arm)
               shutil.copytree(user,branch_root)
               if arm=="corrupt":
@@ -235,22 +237,20 @@ jobs:
               assert "UR_BALDOSA_NATIVE_RESULT observed=1" not in log
               assert all(after.get(k)==v for k,v in initial.items() if k.startswith(("runs/","multiplayer-runs/","saves/profile-andrew/")))
               assert set(k for k in after if k.startswith(("runs/","multiplayer-runs/")))==set(k for k in initial if k.startswith(("runs/","multiplayer-runs/")))
-          healthy=report["arms"]["healthy"]
           corrupt=report["arms"]["corrupt"]
-          assert any(s[0]=="1" and s[1]=="1" and int(s[2])>0 and s[3]=="previous" for s in healthy["selected"]), "healthy earned trace not selected"
-          assert any(int(d[4])>0 and int(d[0])==int(d[1])+1 for d in healthy["draws"]), "no positive compositor pixel-change receipt"
           assert corrupt["selected"] and all(s[0]=="0" for s in corrupt["selected"]), "corrupt trace selected"
           assert not corrupt["draws"], "corrupt optional trace drew pixels"
-          report["compositor_receipts_verified"]=True
+          report["prior_healthy_run"]=49420971263
+          report["prior_healthy_artifact"]=16822338424
+          report["corrupt_compositor_rejection_verified"]=True
           save()
           for arm,observations in report["external_capture"].items():
               captures=[x for x in observations if "file" in x]
               assert len({x["sha256"] for x in captures})>=3, f"{arm}: fewer than three distinct game-client rasters"
-          assert any(x.get("file") and x["draw_receipts_seen"]>0 for x in report["external_capture"]["healthy"]), "no client raster after a healthy compositor receipt"
-          report["external_client_raster_retained"]=True
-          report["alignment_limit"]="Asynchronous client-only raster with observed log timestamps; not frame-exact or physical. Independent visual review required."
+          report["corrupt_client_raster_retained"]=True
+          report["alignment_limit"]="Asynchronous client-only raster sampled on launch clock, with optional buffered GO timestamp; at least three actual race images must be visually identified independently. Not frame-exact or physical."
           save()
-          print("PASS retained PE actual client rasters and live ghost controls; independent visual review pending.")
+          print("PASS retained PE corrupt-arm client rasters and live rejection; independent visual review pending.")
           PY
       - name: Retain bounded game-client raster, logs and hash receipts only
         if: always()

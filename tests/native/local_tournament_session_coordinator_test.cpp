@@ -1,4 +1,6 @@
 #include "local_tournament_session_coordinator.hpp"
+#include "baldosa_native_tournament_host.hpp"
+#include "multiplayer_match_catalog.hpp"
 
 #include <chrono>
 #include <cstdio>
@@ -431,6 +433,65 @@ int main() {
           "corrupt archive cannot receive retrospective standings credit");
     check(restore_local_tournament_coordinator(paths, catalog).usable(),
           "unrelated active tournament remains readable after archive damage");
+
+    // Native host receipt-only retry, using the actual coordinator and
+    // pair store. This is not a guest-play witness.
+    auto native = restore_local_tournament_coordinator(paths, catalog);
+    check(native.usable(), "native host restores active schedule");
+    const auto& nf = native.session->results.fixtures[0];
+    const auto np1 = native.session->results.entrants[nf.player1];
+    const auto np2 = native.session->results.entrants[nf.player2];
+    const int nc = (nf.course_id[7] - '0') * 10 + nf.course_id[8] - '0';
+    BaldosaNativeTournamentHost host;
+    check(!host.bind(np1, np2, nc), "ordinary 2P cannot auto-arm");
+    check(host.arm(*native.session, 0, token0, np1, np2) == Status::Armed,
+          "explicit native arm");
+    check(!host.bind(np1, np2, nc == 1 ? 4 : 1),
+          "wrong source course revokes attempt");
+    check(host.published(token0, stored0) == Status::InvalidRequest,
+          "wrong-course result cannot grant credit");
+    check(host.arm(*native.session, 0, token1, np1, np2) == Status::Armed,
+          "fresh explicit retry arm");
+    const auto native_token = host.bind(np1, np2, nc);
+    check(native_token && *native_token == token1 &&
+          !host.bind(np1, np2, nc), "bind only at first source race entry");
+    host.abandon_unsettled();
+    check(host.published(native_token, stored0) == Status::InvalidRequest,
+          "abandoned live result cannot credit");
+    check(host.arm(*native.session, 0, token2, np1, np2) == Status::Armed,
+          "next explicit arm");
+    const auto exact_token = host.bind(np1, np2, nc);
+    std::string native_pair;
+    write_real_pair(*host.session(), catalog, 0, 0x400, &native_pair);
+    const auto pairs_before = load_valid_multiplayer_matches(
+        paths.multiplayer_runs_directory).size();
+    const auto native_fixtures = tour / other_instance / "fixtures";
+    const auto saved_fixtures = tour / other_instance / "fixtures-saved";
+    fs::rename(native_fixtures, saved_fixtures);
+    { std::ofstream obstruction(native_fixtures); obstruction << "blocked"; }
+    check(host.published(token1, native_pair) == Status::InvalidRequest,
+          "stale token cannot attach pair");
+    check(host.published(exact_token, native_pair) == Status::StorageFailed &&
+          host.receipt_pending() && !host.session()->results.results[0],
+          "receipt refusal retains exact pair and no standings");
+    check(host.published(exact_token, stored0) == Status::InvalidRequest,
+          "receipt retry path cannot be substituted");
+    host.abandon_unsettled();
+    check(host.receipt_pending() &&
+          host.arm(*native.session, 0, token0, np1, np2) == Status::InvalidRequest,
+          "settled receipt remains retryable and blocks new arm");
+    fs::remove(native_fixtures);
+    fs::rename(saved_fixtures, native_fixtures);
+    check(host.retry_receipt() == Status::Committed &&
+          !host.receipt_pending() && host.session()->results.results[0],
+          "same committed path credited once after storage repair");
+    check(host.retry_receipt() == Status::InvalidRequest &&
+          load_valid_multiplayer_matches(paths.multiplayer_runs_directory).size()
+              == pairs_before,
+          "receipt retry cannot duplicate ordinary Records");
+    const auto native_cold = restore_local_tournament_coordinator(paths, catalog);
+    check(native_cold.usable() && native_cold.session->results.results[0],
+          "native receipt survives cold restore");
 
     fs::remove_all(root);
     std::puts("local_tournament_session_coordinator_test: ok");

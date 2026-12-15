@@ -73,10 +73,14 @@ unsigned ur_baldosa_modern_root_guest_players(void);
 int ur_baldosa_modern_root_source_bound_2p_profiles(
     ur::product::HostProfileCatalogEntry* p1,
     ur::product::HostProfileCatalogEntry* p2);
-int ur_baldosa_modern_publish_settled_two_player_match(
+int ur_baldosa_modern_publish_settled_two_player_match_with_path(
     const ur::product::BaldosaSettledResult* result,
     const ur::product::HostProfileCatalogEntry* p1,
-    const ur::product::HostProfileCatalogEntry* p2);
+    const ur::product::HostProfileCatalogEntry* p2,
+    std::string* committed_run_path);
+void ur_baldosa_modern_root_tournament_pair_published(
+    const std::optional<std::string>*, const std::string*);
+void ur_baldosa_modern_root_abandon_tournament_attempt(void);
 
 void ur_baldosa_modern_root_set_run_save_feedback(unsigned);
 const char* ur_baldosa_modern_profile_records_directory(void);
@@ -88,6 +92,8 @@ int ur_baldosa_modern_publish_settled_one_player_run(
 void ur_baldosa_guest_snapshot_after_run_frame(
     const SnesDesktopHostFrameStats* stats);
 }
+
+std::optional<std::string> ur_baldosa_modern_root_bind_tournament_attempt(int);
 
 extern "C" int ur_baldosa_source_obj_read(
     std::uint8_t bank, std::uint16_t addr, std::uint8_t* dst, std::size_t count);
@@ -291,6 +297,7 @@ void reconcile_after_native_restart() {
     // official line-write, result and mapped input timeline are revoked.
     // Pause/resume without Restart does not reset this observer.
     g_native_result_observer.reset();
+    ur_baldosa_modern_root_abandon_tournament_attempt();
     g_source_ghost = {};
     ur_baldosa_modern_root_replay_cancel();
     g_pending_one_player_run.reset();
@@ -1669,7 +1676,8 @@ extern "C" void ur_baldosa_product_after_run_frame(
         const auto terminal = g_native_result_observer.observe(
             rooted_players, g_ram, sizeof(g_ram), g_sram,
             g_sram_size > 0 ? static_cast<std::size_t>(g_sram_size) : 0u,
-            stats->frame, stats->resolved_controller_word);
+            stats->frame, stats->resolved_controller_word,
+            &ur_baldosa_modern_root_bind_tournament_attempt);
         witness_source_obj_runtime(g_native_result_observer.ghost_frame_cursor());
         source_ghost_observe(g_native_result_observer.ghost_frame_cursor());
         // A temporary Records lease/write failure must not silently lose
@@ -1736,16 +1744,24 @@ extern "C" void ur_baldosa_product_after_run_frame(
                 profiles_still_bound ? &current_p1 : nullptr,
                 profiles_still_bound ? &current_p2 : nullptr);
             if (!g_pending_two_player_match.pending()) {
+                ur_baldosa_modern_root_abandon_tournament_attempt();
                 ur_baldosa_modern_root_set_run_save_feedback(0);
                 std::fprintf(stderr,
                     "UR_BALDOSA_NATIVE_MATCH SAVE_ABANDONED=1 "
                     "reason=changed_source_or_profiles\n");
             } else if (retry) {
+                std::string committed_path;
                 const int saved =
-                    ur_baldosa_modern_publish_settled_two_player_match(
-                        &retry->result, &retry->player1, &retry->player2);
+                    ur_baldosa_modern_publish_settled_two_player_match_with_path(
+                        &retry->result, &retry->player1, &retry->player2,
+                        &committed_path);
+                if (saved == 1)
+                    ur_baldosa_modern_root_tournament_pair_published(
+                        &retry->result.tournament_capture_attempt, &committed_path);
                 const auto outcome = g_pending_two_player_match.after_retry(
                     saved == 1, stats->frame);
+                if (outcome == ur::product::BaldosaRunRetryOutcome::Exhausted)
+                    ur_baldosa_modern_root_abandon_tournament_attempt();
                 ur_baldosa_modern_root_set_run_save_feedback(
                     outcome == ur::product::BaldosaRunRetryOutcome::Saved ? 2u :
                     outcome == ur::product::BaldosaRunRetryOutcome::Pending ? 1u : 3u);
@@ -1806,8 +1822,12 @@ extern "C" void ur_baldosa_product_after_run_frame(
                     // The established native writer rechecks the selector,
                     // both profile states, roster, original rider result and
                     // real guest input trace under its canonical OS leases.
-                    published = ur_baldosa_modern_publish_settled_two_player_match(
-                        &*terminal, &p1, &p2);
+                    std::string committed_path;
+                    published = ur_baldosa_modern_publish_settled_two_player_match_with_path(
+                        &*terminal, &p1, &p2, &committed_path);
+                    if (published == 1)
+                        ur_baldosa_modern_root_tournament_pair_published(
+                            &terminal->tournament_capture_attempt, &committed_path);
                     if (published != 1 &&
                         g_pending_two_player_match.defer_failed_publication(
                             *terminal, p1, p2, stats->frame)) {
@@ -1816,6 +1836,8 @@ extern "C" void ur_baldosa_product_after_run_frame(
                             "retry_while_original_result_visible=1\n");
                     }
                 }
+                if (published != 1 && !g_pending_two_player_match.pending())
+                    ur_baldosa_modern_root_abandon_tournament_attempt();
                 // A badge is truthful only after the exact atomic
                 // .urrun + .urmatch publisher reports committed success.
                 // An unbound or exhausted result shows NOT SAVED, not PB.

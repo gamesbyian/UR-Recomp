@@ -193,6 +193,7 @@ on:
       # Windows executable, not inherit unrelated prior green journey checks.
       - "native/product/baldosa_native_existing_profile_next_boot.hpp"
       - "native/product/baldosa_native_match_publish_retry.hpp"
+      - "native/product/baldosa_native_tournament_host.hpp"
       - "native/product/baldosa_native_profile_path_guard.hpp"
       - "native/product/baldosa_native_profile_sram_checkpoint.hpp"
       - "native/product/baldosa_native_run_publish_retry.hpp"

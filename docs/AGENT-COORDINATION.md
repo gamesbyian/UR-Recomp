@@ -1,3 +1,5 @@
+> **2026-12-15:** [AGENTS.md](../AGENTS.md) is the active development policy. Historical dispatch, review, measurement, budget and testing prescriptions below are reference material; do not treat them as prerequisites for ordinary work. Actual product specifications, required checks and formal acceptance contracts remain authoritative.
+
 # Scheduled agents: shared-pool execution and recovery
 
 **Current contract, 2026-10-26.** The five hourly agents are interchangeable workers, using the [single ranked board](HOURLY-AGENT-LINES.md). All five choose from the same top-five eligible jobs; **no per-agent anchors, fixed specialties, Agent 5 merge monopoly, Agent 4 Vault monopoly, or mandatory five new changes**. The historic specialized model survives in [the October 26 archive](archive/AGENT-COORDINATION-FIXED-ANCHORS-20261026.md). Actual concurrent edits and separation of independent QA from implementation still matter.

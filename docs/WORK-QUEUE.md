@@ -1,3 +1,5 @@
+> **2026-12-15:** [AGENTS.md](../AGENTS.md) is the active development policy. Historical dispatch, review, measurement, budget and testing prescriptions below are reference material; do not treat them as prerequisites for ordinary work. Actual product specifications, required checks and formal acceptance contracts remain authoritative.
+
 # UR-Recomp: historical ranked work queue (superseded)
 
 **Superseded on 2026-11-13.** Active scheduled dispatch now uses the two execution workstreams and on-demand independent verification in [`EXECUTION-FIRST-OPERATING-MODEL.md`](EXECUTION-FIRST-OPERATING-MODEL.md). The machine-readable current work selection is [`EXECUTION-QUEUE.json`](EXECUTION-QUEUE.json). This document records research and former task priorities, but must not override current execution, launch duplicate agents or block a runnable experiment. Retain historical evidence links, not the five-agent selection policy.

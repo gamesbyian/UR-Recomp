@@ -36,14 +36,25 @@ class AgentExecutionCheckpointTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             checkpoint.parse_checkpoint(raw.encode(), "windows")
 
-    def test_stall_limit_requires_a_real_pivot(self):
-        for owner, count in (("windows", 1), ("fidelity", 2)):
+    def test_checkpoint_accepts_agent_chosen_attempt_count_and_concise_handoff(self):
+        for owner in ("windows", "fidelity"):
             data = self.load(owner)
-            data["no_progress_attempts"] = count
-            with self.subTest(owner=owner), self.assertRaisesRegex(ValueError, "pivot"):
-                checkpoint.parse_checkpoint(json.dumps(data).encode(), owner)
-            data["next"]["work_id"] = f"{owner.upper()}-OTHER-GAMEPLAY"
-            self.assertEqual(checkpoint.parse_checkpoint(json.dumps(data).encode(), owner)["owner"], owner)
+            data["no_progress_attempts"] = 8
+            data["next"]["first_move"] = "Inspect pending CI."
+            data["fallback"]["action"] = "Continue independent work."
+            # Continuity may include substantial retained result context;
+            # length and number of attempts are not execution authority.
+            data["notes"] = "evidence " * 3000
+            with self.subTest(owner=owner):
+                parsed = checkpoint.parse_checkpoint(json.dumps(data).encode(), owner)
+                self.assertEqual(parsed["next"]["work_id"], data["next"]["work_id"])
+                self.assertEqual(parsed["no_progress_attempts"], 8)
+
+    def test_empty_handoff_still_rejected(self):
+        data = self.load("windows")
+        data["next"]["first_move"] = "  "
+        with self.assertRaisesRegex(ValueError, "next first_move"):
+            checkpoint.parse_checkpoint(json.dumps(data).encode(), "windows")
 
     def test_invalid_evidence_cannot_grant_credit_by_accident(self):
         data = self.load("fidelity")

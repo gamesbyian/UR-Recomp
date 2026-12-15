@@ -1,6 +1,6 @@
 # Document map and source-of-truth policy
 
-**For agents (active 2026-11-13):** start at [AGENTS.md](../AGENTS.md), the [execution-first operating model](EXECUTION-FIRST-OPERATING-MODEL.md), and [EXECUTION-QUEUE.json](EXECUTION-QUEUE.json). Two scheduled execution workstreams and an on-demand verifier replace the five-agent ranked pool. The [old work queue](WORK-QUEUE.md) and [hourly board](HOURLY-AGENT-LINES.md) remain historical context, not dispatch authorities. The release-quality ledger still owns formal acceptance.
+**For agents (2026-12-15):** begin with [AGENTS.md](../AGENTS.md). Consult the [execution guide](EXECUTION-FIRST-OPERATING-MODEL.md) when resuming scheduled work or using hosted experiments. The live checkpoint branches supply continuity, and [EXECUTION-QUEUE.json](EXECUTION-QUEUE.json), the [old ranked queue](WORK-QUEUE.md) and [hourly board](HOURLY-AGENT-LINES.md) preserve historical context. Agents choose how to complete the work; consult only applicable specs. The release ledger alone owns formal acceptance.
 
 ## Contributor recruitment and response coordination
 
@@ -10,7 +10,7 @@ For the independently developed USA Uniracers recompilation `fselich/redcomp-dre
 
 ## Shared CI, compute, HP and five-agent implementation roadmap
 
-The [November 4 collective-qualification infrastructure plan](CI-COLLECTIVE-QUALIFICATION-INFRASTRUCTURE-PLAN-20261104.md) connects the existing hosted/HP runner architecture, cross-PR test batching, Android build-once lessons, rollout/rollback stages, evidence requirements, science cadence and operational recovery. The [November 6 HP delivery and host-recovery audit](HP-RESEARCH-RELIABILITY-AUDIT-20261106.md) records a complete four-day started-job census, an unexpected shutdown behind a long queue and the verified independent fallback recovery. Its figures distinguish actual job spans and availability from billed compute or product acceptance. The [verbatim snapshot of all five live task prompts](CI-COLLECTIVE-QUALIFICATION-AGENT-PROMPTS-20261104.md) is an archival readback with a proposed addendum, **not an update to the live tasks**. The shared board and release ledger retain authority.
+The [November 4 collective-qualification infrastructure plan](CI-COLLECTIVE-QUALIFICATION-INFRASTRUCTURE-PLAN-20261104.md) connects the existing hosted/HP runner architecture, cross-PR test batching, Android build-once lessons, rollout/rollback stages, evidence requirements, science cadence and operational recovery. The [November 6 HP delivery and host-recovery audit](HP-RESEARCH-RELIABILITY-AUDIT-20261106.md) records a complete four-day started-job census, an unexpected shutdown behind a long queue and the verified independent fallback recovery. Its figures distinguish actual job spans and availability from billed compute or product acceptance. The [verbatim snapshot of all five live task prompts](CI-COLLECTIVE-QUALIFICATION-AGENT-PROMPTS-20261104.md) is an archival readback with a proposed addendum, **not an update to the live tasks**. The shared board is historical; the release ledger retains acceptance authority.
 
 ## HD racer inverse-graphics and rig fitting
 
@@ -37,7 +37,7 @@ The same pinned archive's nine-frame **NMI sequence-gap** evidence is guarded by
 
 ## Future online multiplayer preservation contract
 
-[SELF-SUSTAINING-P2P-MULTIPLAYER-RESEARCH.md](SELF-SUSTAINING-P2P-MULTIPLAYER-RESEARCH.md) owns the **deferred** Windows/macOS online-multiplayer research charter: infrastructure-independent cold start and recovery, candidate networking stacks, NAT/volunteer-relay limits, deterministic guest input synchronization, security and bounded experiments. No networking work or release gate is activated by this document; follow the live WORK-QUEUE.
+[SELF-SUSTAINING-P2P-MULTIPLAYER-RESEARCH.md](SELF-SUSTAINING-P2P-MULTIPLAYER-RESEARCH.md) owns the **deferred** Windows/macOS online-multiplayer research charter: infrastructure-independent cold start and recovery, candidate networking stacks, NAT/volunteer-relay limits, deterministic guest input synchronization, security and bounded experiments. No networking work or release gate is activated by this document; follow current development policy.
 
 ## Regional presentation effect
 
@@ -64,9 +64,9 @@ For pinned research provenance and future material-delta checks, see [operationa
 | Current authority | Exclusive responsibility |
 |---|---|
 | [PROJECT-PLAN.md](PROJECT-PLAN.md) | Durable desired game, modernization, simulation/presentation/product ownership and long-term scope |
-| [WORK-QUEUE.md](WORK-QUEUE.md) | Current implementation and integration priority, concrete ownership, merge sequence and stop rules |
+| [AGENTS.md](../AGENTS.md) | Active development policy; agents choose priorities using current source and live workstream context |
 | [RELEASE-QUALITY-LEDGER.json](RELEASE-QUALITY-LEDGER.json) | Exact release gate status and accepted candidate/witness identity; only place to claim a QA pass |
-| [QA-BOUNDED-RELEASE-CAMPAIGN.md](QA-BOUNDED-RELEASE-CAMPAIGN.md) | Bounded QA effort, shared witness strategy, integration with active development and escalation |
+| [QA-BOUNDED-RELEASE-CAMPAIGN.md](QA-BOUNDED-RELEASE-CAMPAIGN.md) | Shared witness strategy and release QA context; historical effort allocations are advisory |
 
 **Supporting executable checks:** [QA-PLAYER-JOURNEYS.md](QA-PLAYER-JOURNEYS.md), [ORIGINAL-COURSE-EVENT-CENSUS.md](ORIGINAL-COURSE-EVENT-CENSUS.md), [VALIDATION.md](VALIDATION.md), [ADVERSARIAL-QA-AND-RELEASE-READINESS.md](ADVERSARIAL-QA-AND-RELEASE-READINESS.md). These define *how* claims are verified; they must not override the ledger.
 
@@ -106,4 +106,4 @@ For pinned research provenance and future material-delta checks, see [operationa
 
 `docs/archive/` contains **verbatim prior planning snapshots** from 2026-10-09, not competing sources of truth. Earlier archaeology, PR reconciliations, dated QA audits and one-off native measurements in other docs also remain provenance/evidence, not live instructions. Start from current code/PR/head, then consult these when a specific question requires their history. The previous giant project plan, queue and research plan are preserved; their obsolete next-step statements are intentionally not copied into the active short documents.
 
-Update one owner when reality changes, and link to it elsewhere. Do not append a new dated status banner to three different documents every time a PR merges. On merge, update **WORK-QUEUE** for priorities, **the owning specialist doc** for evidence/implementation, and **the release ledger only for accepted evidence**; edit PROJECT-PLAN only when the product or architecture decision changes.
+Update one owner when reality changes, and link to it elsewhere. Do not append a new dated status banner to three different documents every time a PR merges. For material changes, use the owning PR/issue or live checkpoint, update the applicable specification only when the contract changes, and update the release ledger only for accepted evidence. No duplicate progress record is required.

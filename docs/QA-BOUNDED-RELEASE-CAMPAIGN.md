@@ -1,4 +1,13 @@
-# Bounded, cross-productive release QA campaign
+# Integrated release QA campaign
+
+**2026-12-15 development policy:** [AGENTS.md](../AGENTS.md) supersedes
+historical research timeboxes, agent-hour allocations, checkpoint reviews,
+and procedural admission rules below. These are planning data, not authority
+to stop useful implementation or require a new budget/review before continuing.
+Retain all actual release acceptance thresholds, independent and physical
+witnesses, required test durations and candidate binding. Development can
+integrate narrowly verified functionality before comprehensive release
+qualification; consolidate the final campaign around shared real evidence.
 
 **October 17 clean stacked V0 Windows packaged candidate is source-bound, but visual QA remains held.** Independently downloaded [green Windows run 39006194921](https://github.com/gamesbyian/UR-Recomp/actions/runs/39006194921), actual tested synthetic source **`00a9ec1aea3a1be20bffe108caf70e20a1daf6fe`** for stacked graphics [draft #1760](https://github.com/gamesbyian/UR-Recomp/pull/1760), original portable artifact `12090874202` outer ZIP SHA256 **`b8690857f4b082a6ea48495a914967480fb1f6634961830e2e7ad4caa2ffd1fb`**, inner four-member ROM-free ZIP SHA256 **`1612ccf2b90f0133c990f6851956c9871f4c436f334b8b8a4036d7212e1d9c70`**. Original separate build binding `12091600413` agrees on tested SHA, ROMless ZIP, and PE32+ AMD64 EXE **`a79f04d830febce5c755dea43ddecd92f749c0eb48e8368b3ceb281778adae35`** (20,279,808 bytes); original extracted Windows launcher logs artifact `12091640189` retained. Independent QA made **48 zip CRC/path, manifest, hashed immutable member, tested source, actual PE-header and launcher assertions, zero failures**. The clean executable is *not* the instrumented V0 A/B pixel-captured PE and therefore inherits neither source RGB5 parity nor physical acceptance. Its launcher SHA **`da052f558f979e1645fcc5ddd11ffe89c51d004f3c613a64e5ff666d17b51416`** is the **pre-Modern P0** launcher and lacks #1713 R/T/S/Q and #1751 save-exit-8 warning; do not combine this graphic result with the draft Modern recovery and call it an integrated beta. Strict 263-frame source V0 A/B remains research support, not proof for this separately compiled clean PE. #1755/#1760 remain draft/hold, QA-08/10 and ledger **0/12**, USA events **0/45**.
 

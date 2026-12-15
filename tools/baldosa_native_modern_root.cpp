@@ -18,6 +18,8 @@
 #include "uniracers_two_player_result.hpp"
 #include "baldosa_native_two_seat_join.hpp"
 #include "baldosa_native_tournament_host.hpp"
+#include "local_tournament_panel.hpp"
+#include "local_tournament_tokens.hpp"
 #include "widescreen_output_composition.hpp"
 #include "baldosa_native_options.hpp"
 #include "modern_pause_overlay_presenter.hpp"
@@ -256,6 +258,27 @@ ur::product::ModernRootPhysicalEdges g_p2_join_edges{};
 ur::product::BaldosaNativeTwoSeatJoin g_two_seat_join{};
 // Owned by the existing root; explicit fixture selection will arm this host.
 ur::product::BaldosaNativeTournamentHost g_tournament_host;
+bool g_tournament_selected = false;
+bool g_tournament_panel_open = false;
+bool g_tournament_keyboard_confirm = false;
+long long g_tournament_p1_source = -1;
+ur::product::LocalTournamentPanelState g_tournament_panel;
+std::optional<ur::product::LocalTournamentCoordinator> g_tournament_session;
+ur::product::LocalTournamentCoordinatorPaths g_tournament_paths;
+std::vector<ur::product::HostProfileCatalogEntry> g_tournament_catalog;
+std::vector<std::string> g_tournament_history;
+std::string g_tournament_notice;
+std::size_t g_tournament_history_cursor = 0;
+void reset_tournament_panel() {
+    g_tournament_panel_open = false;
+    g_tournament_selected = false;
+    g_tournament_panel = {};
+    g_tournament_session.reset();
+    g_tournament_catalog.clear();
+    g_tournament_history.clear();
+    g_tournament_notice.clear();
+    g_tournament_p1_source = -1;
+}
 // Keyboard + one pad (#2225). The keyboard can only ever drive P1, so once
 // it has confirmed P1, the lone seat-0 pad's next Confirm moves it to seat 2
 // and it joins as P2. The device that confirmed P2 is remembered; if it
@@ -515,6 +538,7 @@ void practice_route_abort(const char* reason) {
 }
 void stock_route_abort(const char* reason) {
     g_tournament_host.abandon_unsettled();
+    reset_tournament_panel();
     ur_baldosa_product_cancel_stock_menu_input();
     g_two_seat_join.cancel();
     std::fprintf(stderr, "UR_BALDOSA_MODERN_ROOT stock_rejected=%s\n", reason);
@@ -545,6 +569,7 @@ bool reopen_on_observed_stock_main() {
     if (!restore_practice_session()) return false;
     cancel_private_replay("stock_main");
     g_tournament_host.abandon_unsettled();
+    reset_tournament_panel();
     g_menu = ur::product::modern_root_menu_reset();
     g_title = ur::product::modern_title_boot(false); // no intro on reentry
     g_visible = true;
@@ -733,6 +758,9 @@ void join_watch_seat_owners() {
 bool confirmed_join_still_admissible() {
     if (!g_two_seat_join.ready()) return false;
     if (!join_p2_owner_present()) return false;
+    if (g_tournament_selected && g_tournament_p1_source != -1 &&
+        snesrecomp_desktop_product_seat_source(0) != g_tournament_p1_source)
+        return false;
     const auto* first = g_two_seat_join.participant(0);
     const auto* second = g_two_seat_join.participant(1);
     const char* selected = ur_baldosa_modern_profile_selected_id();
@@ -747,15 +775,203 @@ bool confirmed_join_still_admissible() {
         g_two_seat_join.confirmed_profiles_match_catalog(*current) &&
         ur_baldosa_modern_profile_can_join_opponent(second);
 }
+// All player-visible tournament requests use the existing coordinator and
+// the same boot-admitted catalog and Records directory as ordinary 2P.
+bool refresh_tournament_catalog() {
+    const char* path = ur_baldosa_modern_profile_catalog_path();
+    const char* active = ur_baldosa_modern_profile_selected_id();
+    if (!path || !*path || !active || !*active) return false;
+    const auto catalog = ur::product::load_host_profile_catalog_file(path);
+    if (!catalog) return false;
+    g_tournament_catalog = *catalog;
+    g_tournament_catalog.erase(std::remove_if(g_tournament_catalog.begin(),
+        g_tournament_catalog.end(), [active](const auto& e) {
+            return e.profile_id != active &&
+                !ur_baldosa_modern_profile_can_join_opponent(&e);
+        }), g_tournament_catalog.end());
+    return true;
+}
+void tournament_overview() {
+    using namespace ur::product;
+    g_tournament_panel = {};
+    g_tournament_panel.page = LocalTournamentPanelPage::Standings;
+    if (!g_tournament_session) return;
+    const auto* p1 = g_two_seat_join.participant(0);
+    const auto* p2 = g_two_seat_join.participant(1);
+    if (p1 && p2) {
+        const auto fixture = local_tournament_seated_fixture(
+            g_tournament_session->results, p1->profile_id, p2->profile_id);
+        if (fixture) g_tournament_panel.fixture_cursor = *fixture;
+    }
+}
+bool tournament_setup() {
+    const auto* p1 = g_two_seat_join.participant(0);
+    const auto* p2 = g_two_seat_join.participant(1);
+    if (!p1 || !p2 || !refresh_tournament_catalog()) return false;
+    g_tournament_panel = ur::product::make_local_tournament_setup(
+        g_tournament_catalog, p1->profile_id, p2->profile_id);
+    return true;
+}
+bool restore_tournament_panel() {
+    using namespace ur::product;
+    if (!refresh_tournament_catalog()) return false;
+    const auto result = restore_local_tournament_coordinator(
+        g_tournament_paths, g_tournament_catalog);
+    if (result.usable()) {
+        g_tournament_session = *result.session;
+        tournament_overview();
+        return true;
+    }
+    g_tournament_session.reset();
+    return result.status == LocalTournamentCoordinatorStatus::Unavailable &&
+        tournament_setup();
+}
+bool open_tournament_panel() {
+    using namespace ur::product;
+    if (!confirmed_join_still_admissible()) return false;
+    const auto root = modern_user_data_root();
+    const char* records = ur_baldosa_modern_profile_multiplayer_records_directory();
+    const auto directory = root / "local-tournaments";
+    if (root.empty() || !root.is_absolute() || !records || !*records ||
+        !baldosa_native_real_directory_chain(root) ||
+        baldosa_native_archive_directory(directory) == BaldosaNativeArchiveDirectory::Unavailable ||
+        baldosa_native_archive_directory(std::filesystem::u8path(records)) ==
+            BaldosaNativeArchiveDirectory::Unavailable) return false;
+    std::error_code ec;
+    const auto active = directory / "active.urtournament";
+    const auto active_status = std::filesystem::symlink_status(active, ec);
+    if (active_status.type() != std::filesystem::file_type::not_found &&
+        (ec || !baldosa_native_real_file(active))) return false;
+    g_tournament_paths = {directory.u8string(), records};
+    g_tournament_notice.clear();
+    if (g_tournament_host.receipt_pending()) {
+        g_tournament_notice = "RECEIPT NOT SAVED";
+    } else if (!restore_tournament_panel()) {
+        return false;
+    }
+    g_tournament_panel_open = true;
+    std::fprintf(stderr, "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1\n");
+    return true;
+}
+void tournament_refresh_history() {
+    using namespace ur::product;
+    g_tournament_history.clear();
+    g_tournament_history_cursor = 0;
+    const auto history = load_completed_local_tournament_history(g_tournament_paths);
+    for (const auto& event : history.completed)
+        g_tournament_history.push_back(local_tournament_history_row(
+            event.results, g_tournament_catalog));
+    if (!history.scanned || history.truncated || history.unavailable_instances)
+        g_tournament_notice = "HISTORY INCOMPLETE";
+}
+void tournament_navigate(ur::product::LocalTournamentPanelNav nav) {
+    using namespace ur::product;
+    using Nav = LocalTournamentPanelNav;
+    using Page = LocalTournamentPanelPage;
+    using Status = LocalTournamentCoordinatorStatus;
+    using Request = LocalTournamentPanelRequestKind;
+    if (!g_tournament_panel_open || g_stock_target != -1) return;
+    if (!confirmed_join_still_admissible()) {
+        stock_route_abort("join_authority_changed");
+        return;
+    }
+    if (g_tournament_host.receipt_pending()) {
+        if (nav == Nav::Confirm) {
+            const auto status = g_tournament_host.retry_receipt();
+            if (status == Status::Committed) {
+                if (!restore_tournament_panel()) {
+                    stock_route_abort("tournament_restore_failed");
+                    return;
+                }
+                g_tournament_notice = "RECEIPT SAVED";
+            } else if (status == Status::StorageFailed) {
+                g_tournament_notice = "RECEIPT NOT SAVED";
+            } else stock_route_abort("tournament_receipt_rejected");
+        } else if (nav == Nav::Back) {
+            // Leave the exact committed pair available for later retry.
+            reset_tournament_panel();
+            g_two_seat_join.cancel();
+        }
+        return;
+    }
+    g_tournament_notice.clear();
+    const auto previous = g_tournament_panel.page;
+    if (previous == Page::History && !g_tournament_history.empty() &&
+        (nav == Nav::Up || nav == Nav::Down)) {
+        const auto n = g_tournament_history.size();
+        g_tournament_history_cursor = nav == Nav::Down
+            ? (g_tournament_history_cursor + 1) % n
+            : (g_tournament_history_cursor + n - 1) % n;
+        return;
+    }
+    const auto request = local_tournament_panel_navigate(g_tournament_panel,
+        nav, g_tournament_session ? g_tournament_session->results.fixtures.size() : 0);
+    if (g_tournament_panel.page == Page::History && previous != Page::History)
+        tournament_refresh_history();
+    if (request.kind == Request::Close) {
+        reset_tournament_panel();
+        g_two_seat_join.cancel();
+        return;
+    }
+    if (request.kind == Request::Create) {
+        if (!refresh_tournament_catalog()) {
+            g_tournament_notice = "RACER CATALOG CHANGED";
+            return;
+        }
+        const auto token = mint_local_tournament_token();
+        if (!token) { g_tournament_notice = "NO SECURE ID"; return; }
+        const auto created = create_local_tournament_coordinator(
+            g_tournament_paths, *token, request.roster, g_tournament_catalog,
+            request.courses, false, request.legs);
+        if (!created.usable()) {
+            g_tournament_notice = "EVENT NOT CREATED";
+            return;
+        }
+        g_tournament_session = *created.session;
+            tournament_overview();
+        g_tournament_panel.page = Page::Fixtures;
+        std::fprintf(stderr, "UR_BALDOSA_NATIVE_TOURNAMENT event_created=1\n");
+        return;
+    }
+    if (request.kind != Request::ArmFixture || !g_tournament_session) return;
+    const auto* p1 = g_two_seat_join.participant(0);
+    const auto* p2 = g_two_seat_join.participant(1);
+    if (!p1 || !p2 || !local_tournament_fixture_playable_by(
+            g_tournament_session->results, request.fixture_index,
+            p1->profile_id, p2->profile_id)) {
+        g_tournament_notice = "NOT YOUR UNPLAYED FIXTURE";
+        return;
+    }
+    const auto token = mint_local_tournament_token();
+    if (!token) { g_tournament_notice = "NO SECURE ID"; return; }
+    const auto status = g_tournament_host.arm(*g_tournament_session,
+        request.fixture_index, *token, p1->profile_id, p2->profile_id);
+    if (status != Status::Armed) {
+        g_tournament_notice = "FIXTURE NOT ARMED";
+        return;
+    }
+    g_tournament_panel_open = false;
+    g_tournament_session.reset();
+    std::fprintf(stderr, "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=%zu\n",
+        request.fixture_index);
+    // The player chooses the displayed fixture course in the original
+    // stock 2P menu; the guest observer rejects any other actual course.
+    request_stock_route(2);
+}
 void join_confirm(unsigned seat) {
     if (!g_two_seat_join.open()) return;
     join_watch_seat_owners();
+    const bool was_confirmed = g_two_seat_join.confirmed(seat);
+    if (g_tournament_selected && was_confirmed) return;
     if (!g_two_seat_join.confirm(seat)) {
         std::fprintf(stderr,
             "UR_BALDOSA_MODERN_ROOT join_rejected seat=%u\n", seat + 1u);
         return;
     }
     if (seat == 1) g_join_p2_source = snesrecomp_desktop_product_seat_source(1);
+    if (seat == 0 && !was_confirmed)
+        g_tournament_p1_source = g_tournament_keyboard_confirm ? -1 :
+            snesrecomp_desktop_product_seat_source(0);
     std::fprintf(stderr,
         "UR_BALDOSA_MODERN_ROOT join_confirmed seat=%u\n", seat + 1u);
     if (g_two_seat_join.ready()) {
@@ -763,10 +979,15 @@ void join_confirm(unsigned seat) {
             stock_route_abort("join_authority_changed");
             return;
         }
+        if (g_tournament_selected) {
+            if (!open_tournament_panel()) stock_route_abort("tournament_open_failed");
+            return;
+        }
         request_stock_route(2);
     }
 }
 void open_stock_racer_setup() {
+    if (g_tournament_panel_open) return;
     // No typed/catalog mutation from stock gameplay, stale authority, a
     // second seat's input, or while another root child owns focus.
     if (!g_visible || g_stock_target != -1 ||
@@ -961,6 +1182,10 @@ void choose() {
         request_stock_route(2);
         return;
     }
+    if (g_tournament_panel_open) {
+        tournament_navigate(ur::product::LocalTournamentPanelNav::Confirm);
+        return;
+    }
     if (g_two_seat_join.open()) {
         join_confirm(0);
         return;
@@ -1069,6 +1294,7 @@ void choose() {
                     "UR_BALDOSA_MODERN_ROOT unbound_2p_warning_open=1\n");
                 return;
             }
+            reset_tournament_panel();
             g_p2_join_edges.reset();
             g_join_p1_by_keyboard = false;
             g_join_p2_source = -1;
@@ -1137,6 +1363,11 @@ void navigate(int delta) {
             g_first_racer_preset);
         return;
     }
+    if (g_tournament_panel_open) {
+        tournament_navigate(delta > 0 ? ur::product::LocalTournamentPanelNav::Down :
+            ur::product::LocalTournamentPanelNav::Up);
+        return;
+    }
     if (g_two_seat_join.open()) {
         g_two_seat_join.move(0, delta);
         return;
@@ -1154,6 +1385,19 @@ void navigate(int delta) {
 // A/B retain their established archive navigation semantics.
 void adjust(int delta) {
     using namespace ur::product;
+    if (g_tournament_panel_open) {
+        tournament_navigate(delta > 0 ? LocalTournamentPanelNav::Right : LocalTournamentPanelNav::Left);
+        return;
+    }
+    if (g_two_seat_join.open() && g_stock_target == -1 && !g_two_seat_join.ready()) {
+        g_tournament_selected = delta > 0;
+        if (g_tournament_selected && g_two_seat_join.confirmed(0) &&
+            g_tournament_p1_source != -1 &&
+            snesrecomp_desktop_product_seat_source(0) != g_tournament_p1_source) {
+            stock_route_abort("join_authority_changed");
+        }
+        return;
+    }
     if (g_records_open && !g_records_two_player && delta > 0) {
         // Explicit replay intent is read-only even if admission is refused.
         // Keep the boot career baseline on exit unless real career input
@@ -1232,6 +1476,10 @@ void start_pending_records_replay() {
 }
 
 void back() {
+    if (g_tournament_panel_open) {
+        tournament_navigate(ur::product::LocalTournamentPanelNav::Back);
+        return;
+    }
     if (g_options.open) {
         ur::product::baldosa_options_close(g_options);
         log_options(g_options.open ? "options_help_closed"
@@ -1277,8 +1525,10 @@ void back() {
         // panel, rather than silently launching an unbound guest match.
         if (g_stock_target != -1)
             stock_route_abort("cancelled");
-        else
+        else {
+            reset_tournament_panel();
             g_two_seat_join.cancel();
+        }
         std::fprintf(stderr, "UR_BALDOSA_MODERN_ROOT join_closed=1\n");
         return;
     }
@@ -1356,6 +1606,7 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
     if (!restore_practice_session()) std::abort();
     cancel_private_replay("configuration");
     g_tournament_host.cancel();
+    reset_tournament_panel();
     g_menu = ur::product::modern_root_menu_reset();
     // Existing scripted journeys start directly at root. Mode 24 is the
     // explicit title journey; ordinary Modern launches display the title.
@@ -1376,6 +1627,8 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
         std::strcmp(fixture, "35") != 0 &&
         std::strcmp(fixture, "36") != 0 &&
         std::strcmp(fixture, "37") != 0 &&
+        std::strcmp(fixture, "39") != 0 &&
+        std::strcmp(fixture, "40") != 0 &&
         std::strcmp(fixture, "20") != 0 &&
         std::strcmp(fixture, "21") != 0 &&
         std::strcmp(fixture, "22") != 0 &&
@@ -1596,7 +1849,11 @@ extern "C" int ur_baldosa_modern_root_key(int key, int pressed) {
     g_root_notice.clear();
     const bool p1_was_confirmed =
         g_two_seat_join.open() && g_two_seat_join.confirmed(0);
-    if (action == 2) choose();
+    if (action == 2) {
+        g_tournament_keyboard_confirm = true;
+        choose();
+        g_tournament_keyboard_confirm = false;
+    }
     else if (action == 3) back();
     else if (action == 4) open_stock_racer_setup();
     else if (action == 5) adjust(-1);
@@ -1649,7 +1906,7 @@ extern "C" int ur_baldosa_modern_root_gamepad(
         }
         const bool edge = g_p2_join_edges.p1_gamepad(physical, pressed != 0);
         if (!edge) return 1;
-        if (g_stock_target != -1) return 1;
+        if (g_stock_target != -1 || g_tournament_panel_open) return 1;
         if (action == 2) join_confirm(1);
         else if (action == 3) g_two_seat_join.clear(1);
         else g_two_seat_join.move(1, action);
@@ -1880,6 +2137,9 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
     int width, int height, double) {
     if (g_visible) {
         join_watch_seat_owners();
+        if (g_tournament_panel_open && (!g_two_seat_join.ready() ||
+            (g_tournament_p1_source != -1 && snesrecomp_desktop_product_seat_source(0) != g_tournament_p1_source)))
+            stock_route_abort("join_authority_changed");
         join_return_moved_pad();
         promote_lone_seat2_pad();
     }
@@ -1987,7 +2247,8 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
         : g_second_racer_open ? g_second_racer_preset : g_first_racer_preset;
     if (chosen < presets.size())
         view.first_racer_preset_name = presets[chosen].name;
-    view.two_seat_join_open = g_two_seat_join.open();
+    view.two_seat_join_open = g_two_seat_join.open() && !g_tournament_panel_open;
+    view.join_tournament_mode = g_tournament_selected;
     if (view.two_seat_join_open) {
         const auto* p1 = g_two_seat_join.candidate(0);
         const auto* p2 = g_two_seat_join.candidate(1);
@@ -2001,6 +2262,69 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
         view.join_p2_stock = p2 ? stock[p2->identity.rider_index].name : "";
         view.join_p1_confirmed = g_two_seat_join.confirmed(0);
         view.join_p2_confirmed = g_two_seat_join.confirmed(1);
+    }
+    // Strings are owned until the native destination painter returns.
+    std::array<std::string, 8> tournament_rows{};
+    std::string tournament_detail, tournament_help;
+    if (g_tournament_panel_open) {
+        using namespace ur::product;
+        using Page = LocalTournamentPanelPage;
+        view.tournament_open = true;
+        const auto& state = g_tournament_panel;
+        auto add = [&](std::string row, bool selected = false) {
+            if (view.tournament_row_count >= tournament_rows.size()) return;
+            const auto i = view.tournament_row_count++;
+            tournament_rows[i] = std::move(row);
+            view.tournament_rows[i] = tournament_rows[i];
+            if (selected) view.tournament_selected = static_cast<int>(i);
+        };
+        if (g_tournament_host.receipt_pending()) {
+            view.tournament_page = "SAVE RESULT";
+            add("RETRY EXACT RACE RECEIPT");
+            tournament_help = "A RETRY   B BACK";
+        } else if (state.page == Page::Setup) {
+            view.tournament_page = "SETUP";
+            const auto n = local_tournament_setup_row_count(state);
+            const auto first = state.cursor >= 6 ? state.cursor - 5 : 0;
+            for (std::size_t i = first; i < n && i < first + 6; ++i) {
+                if (i < state.candidates.size())
+                    add(std::string(state.selected[i] ? "+ " : "- ") +
+                        local_tournament_entrant_label(state.candidates,
+                            state.candidates[i].profile_id, 18), i == state.cursor);
+                else if (i == local_tournament_setup_courses_row(state))
+                    add("COURSES " + local_tournament_course_preset_label(state.course_preset), i == state.cursor);
+                else if (i == local_tournament_setup_legs_row(state))
+                    add("MEET EACH " + std::to_string(state.legs) + "X", i == state.cursor);
+                else add("START " + std::to_string(local_tournament_setup_race_count(state)) + " RACES", i == state.cursor);
+            }
+            tournament_detail = std::to_string(local_tournament_setup_selected_count(state)) + " RACERS SELECTED";
+            tournament_help = "A SELECT   L/R CHANGE";
+        } else if (state.page == Page::History) {
+            view.tournament_page = "HISTORY";
+            const auto first = g_tournament_history_cursor >= 6 ? g_tournament_history_cursor - 5 : 0;
+            for (std::size_t i = first; i < g_tournament_history.size() && i < first + 6; ++i)
+                add(g_tournament_history[i], i == g_tournament_history_cursor);
+            if (g_tournament_history.empty()) add("NO COMPLETED EVENTS");
+            tournament_help = "UP/DN SCROLL  B BACK";
+        } else if (g_tournament_session) {
+            const auto& results = g_tournament_session->results;
+            if (state.page == Page::Standings) {
+                view.tournament_page = "STANDINGS";
+                for (const auto& standing : local_tournament_standings(results))
+                    add(local_tournament_standing_row(standing, g_tournament_catalog));
+                tournament_detail = local_tournament_result_notice(results, g_tournament_catalog);
+                tournament_help = "L/R PAGE  B BACK";
+            } else {
+                view.tournament_page = "FIXTURES";
+                const auto first = state.fixture_cursor >= 6 ? state.fixture_cursor - 5 : 0;
+                for (std::size_t i = first; i < results.fixtures.size() && i < first + 6; ++i)
+                    add(local_tournament_fixture_row(results, i, g_tournament_catalog, false), i == state.fixture_cursor);
+                tournament_detail = local_tournament_fixture_detail(results, state.fixture_cursor, g_tournament_catalog);
+                tournament_help = "A ARM   L/R PAGE";
+            }
+        }
+        view.tournament_detail = g_tournament_notice.empty() ? tournament_detail : g_tournament_notice;
+        view.tournament_help = tournament_help;
     }
     std::array<ur::product::BaldosaOptionsRowText,
                ur::product::kBaldosaOptionsRowCount> option_text{};
@@ -2018,6 +2342,7 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
     shell_view.options_open = false;
     shell_view.read_only_records_open = false;
     shell_view.two_seat_join_open = false;
+    shell_view.tournament_open = false;
     shell_view.first_racer_open = false;
     shell_view.unbound_two_player_warning_open = false;
     const bool drawn = ur::product::render_modern_root_overlay(
@@ -2045,7 +2370,7 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
         const bool root_focus_visible = !view.quit_confirm &&
             !view.practice_picker_open && !view.practice_launch_pending &&
             !view.options_open && !view.read_only_records_open &&
-            !view.two_seat_join_open && !view.first_racer_open &&
+            !view.two_seat_join_open && !view.tournament_open && !view.first_racer_open &&
             !view.unbound_two_player_warning_open;
         if (!root_focus_visible) g_native_menu_motion_root_presents = 0;
         const char* capture_advance =
@@ -2134,6 +2459,18 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
 #endif
         }
         ++g_paint_count;
+        // Observe the actual rendered child page, only for the cold witness.
+        if (view.tournament_open) {
+            const char* mode = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE");
+            if (mode && std::strcmp(mode, "40") == 0) {
+                static std::string previous_page;
+                if (previous_page != view.tournament_page) {
+                    previous_page = view.tournament_page;
+                    std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_COLD painted=%s\n",
+                        previous_page.c_str());
+                }
+            }
+        }
         // Source-bound observation from the actual authoritative product
         // view, after both shell and destination have been drawn. A return
         // to the root or a real 256↔342 change emits a new receipt.
@@ -2547,12 +2884,12 @@ static void drive_root_smoke(unsigned frame) {
         char* parse_end = nullptr;
         const long mode = opt && *opt ? std::strtol(opt, &parse_end, 10) : 0;
         const bool source_return_probe =
-            (mode == 30 || mode == 31 || mode == 32 || mode == 34) &&
+            (mode == 30 || mode == 31 || mode == 32 || mode == 34 || mode == 39) &&
             g_stock_handed_off && !g_visible;
         if ((!g_visible && !g_original_attract_visible &&
              !source_return_probe) ||
             !opt || !parse_end || *parse_end != '\0' ||
-            mode < 1 || mode > 38) return;
+            mode < 1 || mode > 40) return;
         // Test-only: stop scripted input after this frame so a human or a
         // screenshot harness can inspect the held screen.
         const char* last = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE_LAST_FRAME");
@@ -3719,7 +4056,8 @@ static void drive_root_smoke(unsigned frame) {
     // both destinations, and distinct P1/P2 SDL button edges confirm the
     // join before original stock guest 2P admission (menu 0x3d).
     // This is a native hosted journey, NOT physical two-pad certification.
-    if (std::strcmp(opt, "33") == 0 || std::strcmp(opt, "34") == 0) {
+    if (std::strcmp(opt, "33") == 0 || std::strcmp(opt, "34") == 0 ||
+        std::strcmp(opt, "39") == 0 || std::strcmp(opt, "40") == 0) {
 #if SNESRECOMP_SDL3
         static SDL_Joystick* pads[2] = {};
         if (frame == 50u || frame == 52u) {
@@ -3755,11 +4093,59 @@ static void drive_root_smoke(unsigned frame) {
                 std::abort();
             return;
         }
+        // Opt-in tournament witnesses: same two SDL seats, explicit Right
+        // before confirmation, then actual panel inputs. No guest state writes.
+        const bool tournament_play = std::strcmp(opt, "39") == 0;
+        const bool tournament_cold = std::strcmp(opt, "40") == 0;
+        if (tournament_play || tournament_cold) {
+            using Page = ur::product::LocalTournamentPanelPage;
+            if (tournament_cold && frame == 300u) {
+                if (!g_tournament_panel_open || !g_tournament_session ||
+                    g_tournament_panel.page != Page::Standings ||
+                    g_last_native_destination_stage != "local-tournament" ||
+                    !ur::product::local_tournament_complete(g_tournament_session->results))
+                    std::abort();
+                const auto notice = ur::product::local_tournament_result_notice(
+                    g_tournament_session->results, g_tournament_catalog);
+                std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_COLD standings=%s\n",
+                    notice.c_str());
+            }
+            if (tournament_cold && frame == 400u) {
+                if (!g_tournament_panel_open ||
+                    g_tournament_panel.page != Page::History ||
+                    g_last_native_destination_stage != "local-tournament" ||
+                    g_tournament_history.size() != 1u)
+                    std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_COLD history=%s\n",
+                    g_tournament_history.front().c_str());
+            }
+            // Up wraps to START, default two-profile roster and one leg.
+            static constexpr Step play[] = {
+                {196u, 0, SDL_GAMEPAD_BUTTON_DPAD_RIGHT},
+                {300u, 0, SDL_GAMEPAD_BUTTON_DPAD_UP},
+                {370u, 0, SDL_GAMEPAD_BUTTON_SOUTH},
+                {440u, 0, SDL_GAMEPAD_BUTTON_SOUTH},
+            };
+            static constexpr Step cold[] = {
+                {196u, 0, SDL_GAMEPAD_BUTTON_DPAD_RIGHT},
+                {320u, 0, SDL_GAMEPAD_BUTTON_DPAD_LEFT},
+                {420u, 0, SDL_GAMEPAD_BUTTON_EAST},
+                {500u, 0, SDL_GAMEPAD_BUTTON_EAST},
+            };
+            const auto& route = tournament_play ? play : cold;
+            for (const auto& step : route) {
+                if (frame != step.frame && frame != step.frame + 1u) continue;
+                if (!pads[step.seat] || !SDL_SetJoystickVirtualButton(
+                        pads[step.seat], step.button, frame == step.frame))
+                    std::abort();
+                return;
+            }
+        }
         // Mode 34 extends the *same two SDL seats* past stock admission.
         // Every stock-menu and race input remains a real host gamepad event.
         // The original source phase/ticker, not elapsed fixture time, gates GO.
         // This intentionally does not inject guest RAM or fabricate a result.
-        if (std::strcmp(opt, "34") == 0) {
+        if (std::strcmp(opt, "34") == 0 || tournament_play) {
             static unsigned two_stage = 0;
             static unsigned two_setup_start = 0;
             static unsigned two_go_frame = 0;

@@ -66,6 +66,25 @@ def ordered(log: str, stages: tuple[str, ...], label: str) -> None:
         raise ValueError(f"{label}: stages out of order")
 
 
+def verify_cold_tournament_pages(log: str, standings: str, history: str) -> None:
+    # Mode 40 returns from History to Standings before closing the panel.
+    # Require that exact navigation sequence, not global marker uniqueness.
+    # All other ordered() callers retain their strict single-line contract.
+    expected = [
+        "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
+        "UR_BALDOSA_TOURNAMENT_COLD painted=STANDINGS",
+        "UR_BALDOSA_TOURNAMENT_COLD standings=" + standings,
+        "UR_BALDOSA_TOURNAMENT_COLD painted=HISTORY",
+        "UR_BALDOSA_TOURNAMENT_COLD history=" + history,
+        "UR_BALDOSA_TOURNAMENT_COLD painted=STANDINGS",
+    ]
+    observed = [line for line in log.splitlines()
+                if "UR_BALDOSA_TOURNAMENT_COLD" in line
+                or "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened" in line]
+    if observed != expected:
+        raise ValueError(f"cold tournament: expected exact page sequence {expected!r}, got {observed!r}")
+
+
 def verify_keyboard_plus_pad(log: str) -> None:
     """Require the real guest's 2P stock admission, not merely a join request."""
     ordered(log, ("UR_BALDOSA_MODERN_ROOT join_opened=1 players=2",
@@ -1018,7 +1037,77 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
     if hashlib.sha256(earned_evidence.read_bytes()).hexdigest() != return_earned_sha256:
         raise ValueError("retained source-earned replay evidence not byte-identical")
 
+    # Independent disposable root; do not change the ordinary 2P evidence
+    # subsequently consumed by the separate native Unicode Records reader.
+    tournament_user = out / "tournament_user_漢字-🚲"
+    tournament_user.mkdir()
+    run_game(exe, rom, tournament_user, out / "tournament_create_p1",
+             "4", QUIET, video, timeout)
+    run_game(exe, rom, tournament_user, out / "tournament_create_p2",
+             "5", QUIET, video, timeout)
+    tournament_log = run_game(exe, rom, tournament_user, out / "tournament_play",
+                              "39", TWO_PAD_RACE, video, max(timeout, 360))
+    tournament_result = verify_controller_only_two_pad_race(tournament_log)
+    ordered(tournament_log, (
+        "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
+        "UR_BALDOSA_NATIVE_TOURNAMENT event_created=1",
+        "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=0",
+        "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d",
+        "UR_BALDOSA_NATIVE_TOURNAMENT receipt=committed",
+    ), "explicit tournament")
+    if "stage=local-tournament " not in tournament_log:
+        raise ValueError("Tournament panel was never painted")
+    if "receipt=rejected" in tournament_log or "receipt=pending" in tournament_log:
+        raise ValueError("Tournament receipt did not settle cleanly")
+    tournament_archive = tournament_user / "multiplayer-runs"
+    pair = set(tournament_archive.iterdir())
+    tournament_runs = [p for p in pair if p.name.endswith(".urrun")]
+    if (len(pair) != 2 or len(tournament_runs) != 1
+            or {p.name for p in pair} !=
+            {tournament_runs[0].name, tournament_runs[0].name + ".urmatch"}
+            or any(p.is_symlink() or not p.is_file() or p.stat().st_size == 0 for p in pair)):
+        raise ValueError("Tournament must publish exactly one new ordinary pair")
+    tournament_root = tournament_user / "local-tournaments"
+    links = list(tournament_root.rglob("*.urfixture"))
+    if len(links) != 1 or links[0].name != "fixture-0.urfixture":
+        raise ValueError("Tournament must commit exactly one fixture-zero receipt")
+    link = links[0].read_text(encoding="ascii").splitlines()
+    if (len(link) != 4 or link[0] != "UR-LOCAL-TOURNAMENT-RESULT-LINK/1"
+            or link[1] != "run " + tournament_runs[0].name.encode("ascii").hex()
+            or not link[2].startswith("receipt ") or not link[3].startswith("checksum ")):
+        raise ValueError("Tournament receipt does not identify the newly earned run")
+    # Retain only test-owned receipt and paired Records, not ROM/SRAM.
+    evidence = out / "tournament_play" / "earned_fixture"
+    evidence.mkdir()
+    for p in (*pair, links[0]):
+        (evidence / p.name).write_bytes(p.read_bytes())
+
+    def tournament_bytes():
+        return {str(p.relative_to(tournament_user)): hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in (*tournament_archive.iterdir(), *tournament_root.rglob("*.urfixture"))}
+
+    before_tournament_cold = tournament_bytes()
+    cold_tournament = run_game(exe, rom, tournament_user, out / "tournament_cold",
+                               "40", POSITIVE_JOIN, video, timeout)
+    winner = tournament_result["winner"]
+    expected_standings = {0: "EVENT TIED ON 1 PTS", 1: "CHAMPION: MIKE",
+                          2: "CHAMPION: ANDREW"}[winner]
+    expected_history = {0: "TIE  2 RACERS", 1: "MIKE WON  2 RACERS",
+                        2: "ANDREW WON  2 RACERS"}[winner]
+    verify_cold_tournament_pages(cold_tournament, expected_standings, expected_history)
+    reject_unexpected_stock_route(cold_tournament, "cold tournament")
+    if ("event_created=1" in cold_tournament or "fixture_armed=" in cold_tournament
+            or "receipt=committed" in cold_tournament
+            or tournament_bytes() != before_tournament_cold):
+        raise ValueError("Cold tournament mutated or republished credited evidence")
+    (evidence / "manifest.json").write_text(json.dumps({
+        "source_result": tournament_result,
+        "standing": expected_standings, "history": expected_history,
+        "sha256": before_tournament_cold, "release_gate_credit": 0,
+    }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
     receipt = {
+        "tournament_native_earned_fixture_cold_history": tournament_result,
         "five_destination_earned_race": "one_sdl_p1_real_original_go_source_settled_1p_record",
         "five_destination_earned_return": "one_sdl_p1_source_earned_1p_post_result_root_records",
         "earned_return_run_sha256": return_earned_sha256,

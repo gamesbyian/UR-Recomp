@@ -30,7 +30,11 @@ class ModernNativeDestinationPresenterTest(unittest.TestCase):
             self.assertIn(f"shell_view.{flag} = false;", source)
         self.assertIn("g_options.open) fill_options_view(view, option_text);", source)
         self.assertIn("view.records_detail = g_records_detail;", source)
-        self.assertIn("view.two_seat_join_open = g_two_seat_join.open();", source)
+        # Tournament owns the child destination while its panel is open.
+        # The ordinary join must not paint over it even if seat owners remain joined.
+        self.assertIn("view.two_seat_join_open = g_two_seat_join.open() && "
+                      "!g_tournament_panel_open;", source)
+        self.assertIn("shell_view.tournament_open = false;", source)
         self.assertIn("view.practice_course_name = preview.course_name;", source)
         self.assertIn("view.first_racer_preset_name = presets[chosen].name;", source)
         self.assertIn("(width != 256 && width != 342)", source)

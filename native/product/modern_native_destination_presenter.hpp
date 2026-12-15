@@ -10,6 +10,7 @@
 // host glyph painter is still provisional pending source-font art approval.
 #include "modern_root_overlay_presenter.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -56,7 +57,7 @@ inline bool modern_native_destination_is_open(
     const ModernRootOverlayView& v) noexcept {
     return v.practice_picker_open || v.practice_launch_pending ||
            v.options_open || v.read_only_records_open ||
-           v.two_seat_join_open || v.first_racer_open ||
+           v.two_seat_join_open || v.tournament_open || v.first_racer_open ||
            v.unbound_two_player_warning_open;
 }
 
@@ -75,6 +76,7 @@ inline const char* modern_native_destination_stage(
     if (v.practice_picker_open) return "practice-picker";
     if (v.read_only_records_open)
         return v.read_only_records_two_player ? "records-2p" : "records-1p";
+    if (v.tournament_open) return "local-tournament";
     if (v.two_seat_join_open)
         return v.join_p1_confirmed && v.join_p2_confirmed
             ? "multiplayer-both-ready"
@@ -251,6 +253,7 @@ inline bool render_modern_native_destination(
         (v.practice_picker_open || v.practice_launch_pending) ? "PRACTICE" :
         v.read_only_records_open ? "RECORDS" :
         v.first_racer_open ? "RACERS" :
+        v.tournament_open ? "TOURNAMENT" :
         v.two_seat_join_open ? "TWO PLAYER" : "MULTIPLAYER";
     modern_native_destination_line(
         p, pixels, stride, surface_height, c, 7,
@@ -269,6 +272,7 @@ inline bool render_modern_native_destination(
             : (v.practice_picker_open || v.practice_launch_pending) ? "COURSES"
             : v.read_only_records_open ? "ARCHIVE"
             : v.first_racer_open ? "PROFILE"
+            : v.tournament_open ? "LOCAL EVENT"
             : v.two_seat_join_open ? "P1 + P2" : "LOCAL 2P";
         const int tag_x = c.w / c.scale - 10 -
             static_cast<int>(tag.size()) * kModernOverlayCellPixels;
@@ -441,6 +445,23 @@ inline bool render_modern_native_destination(
             v.read_only_records_pages_available
                 ? "UP/DOWN PAGE  B BACK"
                 : "B BACK  /  READ ONLY", col.cursor_blue);
+    } else if (v.tournament_open) {
+        modern_native_destination_line(p, pixels, stride, surface_height,
+            c, 31, v.tournament_page, col.title_yellow);
+        const auto n = std::min(v.tournament_row_count, v.tournament_rows.size());
+        for (std::size_t i = 0; i < n; ++i) {
+            const int y = 43 + static_cast<int>(i) * (n > 6 ? 9 : 12);
+            if (v.tournament_selected == static_cast<int>(i))
+                modern_native_destination_row(p, pixels, stride, surface_height,
+                    c, y, true, v.tournament_rows[i]);
+            else
+                modern_native_destination_line(p, pixels, stride, surface_height,
+                    c, y, v.tournament_rows[i], 0xFFFFFFFFu);
+        }
+        modern_native_destination_line(p, pixels, stride, surface_height,
+            c, 116, v.tournament_detail, col.title_yellow);
+        modern_native_destination_line(p, pixels, stride, surface_height,
+            c, 134, v.tournament_help, col.cursor_blue);
     } else if (v.two_seat_join_open) {
         // P1 is fixed to the active loaded profile and may confirm readiness,
         // while P2 alone moves the candidate cursor. Never paint two identical
@@ -465,6 +486,10 @@ inline bool render_modern_native_destination(
             p, pixels, stride, surface_height, c, 84,
             std::string("RACE AS: ") + std::string(v.join_p1_stock) +
             " / " + std::string(v.join_p2_stock), kModernMenuCheckerLegibleGrey);
+        modern_native_destination_line(
+            p, pixels, stride, surface_height, c, 97,
+            v.join_tournament_mode ? "TOURNAMENT LEFT MATCH" : "MATCH RIGHT TOURNAMENT",
+            col.title_yellow);
         modern_native_destination_line(
             p, pixels, stride, surface_height, c, 108,
             "P1 A READY   B BACK", 0xFFFFFFFFu);

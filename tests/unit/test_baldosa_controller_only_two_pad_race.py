@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from run_baldosa_keyboard_pad_join_acceptance import (
     verify_controller_only_two_pad_race,
     retain_two_pad_ci_pair,
+    verify_cold_tournament_pages,
 )
 # Self-contained source fixtures: unittest discovery does not require
 # tests/ to be an importable package on every runner.
@@ -60,7 +61,7 @@ SOURCE = [
 class TwoPadSourceRaceAcceptance(unittest.TestCase):
     def test_native_mode_and_ci_route_are_real_sdl_pads(self):
         source = (ROOT / "tools/baldosa_native_modern_root.cpp").read_text(encoding="utf-8")
-        mode = source.split('if (std::strcmp(opt, "33") == 0 || std::strcmp(opt, "34") == 0) {', 1)[1].split(
+        mode = source.split('if (std::strcmp(opt, "33") == 0 || std::strcmp(opt, "34") == 0 ||\n        std::strcmp(opt, "39") == 0 || std::strcmp(opt, "40") == 0) {', 1)[1].split(
             "    // CI-only mode 19:", 1
         )[0]
         runner = (ROOT / "tools/run_baldosa_keyboard_pad_join_acceptance.py").read_text(encoding="utf-8")
@@ -82,6 +83,29 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
         self.assertIn("controller_only_two_pad_race/earned_pair/source.urrun", workflow)
         self.assertIn("controller_only_two_pad_race/earned_pair/source.urrun.urmatch", workflow)
         self.assertIn("controller_only_two_pad_race/earned_pair/manifest.json", workflow)
+
+    def test_cold_tournament_requires_exact_return_navigation(self):
+        standings, history = "CHAMPION: ANDREW", "ANDREW WON  2 RACERS"
+        stages = [
+            "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
+            "UR_BALDOSA_TOURNAMENT_COLD painted=STANDINGS",
+            "UR_BALDOSA_TOURNAMENT_COLD standings=" + standings,
+            "UR_BALDOSA_TOURNAMENT_COLD painted=HISTORY",
+            "UR_BALDOSA_TOURNAMENT_COLD history=" + history,
+            "UR_BALDOSA_TOURNAMENT_COLD painted=STANDINGS",
+        ]
+        verify_cold_tournament_pages("\n".join(stages), standings, history)
+        mutants = {
+            "missing return": stages[:-1],
+            "extra paint": [*stages, stages[-1]],
+            "wrong order": [*stages[:3], stages[4], stages[3], stages[5]],
+            "wrong winner": [x.replace("ANDREW", "MIKE") for x in stages],
+            "partial marker": [*stages[:5], stages[5] + "_FAKE"],
+            "duplicate history": [*stages[:5], stages[4], stages[5]],
+        }
+        for label, body in mutants.items():
+            with self.subTest(label=label), self.assertRaises(ValueError):
+                verify_cold_tournament_pages("\n".join(body), standings, history)
 
     def test_retained_pair_bytes_match_manifest_and_receipt(self):
         with tempfile.TemporaryDirectory() as root:

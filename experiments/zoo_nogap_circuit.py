@@ -30,10 +30,23 @@ meta=json.loads(movie.METADATA.read_text())
 duration=5163
 tail=32
 window=movie.window(data,meta,3190,duration+tail)
-words=[]
+# The canonical runs() intentionally omits zero-valued spans. Recover
+# those spans at their original offsets, including the leading/trailing gap.
+words=[0]*(duration+tail)
+end=0
 for seg in window["relative_input_segments"]:
-    assert seg["start"]==len(words)
-    words.extend([int(seg["mask"],16)]*seg["duration"])
+    start,count,mask=seg["start"],seg["duration"],int(seg["mask"],16)
+    assert end<=start and count>0 and start+count<=len(words) and mask!=0
+    words[start:start+count]=[mask]*count
+    end=start+count
+# Independently decode every raw movie sample, including implicit zeros.
+off=meta["controller_data_offset"]+3190*2
+raw_window=data[off:off+2*len(words)]
+assert hashlib.sha256(raw_window).hexdigest()==window["raw_controller_window_sha256"]
+raw_words=[movie.translate_mask(v[0]) for v in struct.iter_unpack("<H",raw_window)]
+assert len(raw_words)==len(words) and raw_words==words
+window["zero_input_frames"]=words.count(0)
+window["translated_words_sha256"]=hashlib.sha256(struct.pack("<"+"H"*len(words),*words)).hexdigest()
 assert len(words)==duration+tail
 assert sum(a!=b and a!=0 and b!=0 for a,b in zip(words,words[1:]))>300
 assert sha(rom)==p.entry.USA_ROM_SHA256

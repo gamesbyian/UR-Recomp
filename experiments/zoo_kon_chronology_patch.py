@@ -15,13 +15,13 @@ COMMON=r'''
 /* Observation clock is DAC pairs completed since boundary 805. It is NOT
  * an assertion that reference voice phases equal the native whole-sample
  * execution order. Record order is actual execution order on each side. */
-static int32_t ur_ch_rows[650000][9];
+static int32_t ur_ch_rows[800000][9];
 static unsigned ur_ch_n, ur_ch_tick_count;
 static int ur_ch_frame, ur_ch_state;
 static void ur_ch_event(int kind,int voice,int kon,int koff,int decision,int phase,int extra) {
     if (ur_ch_state!=1) return;
     if (ur_ch_frame<990 && (kind==2 || kind==3)) return;
-    if (ur_ch_n>=650000) { ur_ch_state=3; return; }
+    if (ur_ch_n>=800000) { ur_ch_state=3; return; }
     int32_t *r=ur_ch_rows[ur_ch_n++];
     r[0]=kind; r[1]=ur_ch_frame; r[2]=ur_ch_tick_count;
     r[3]=voice; r[4]=kon; r[5]=koff; r[6]=decision; r[7]=phase; r[8]=extra;
@@ -56,7 +56,7 @@ void ur_ch_cpu_path(int pc,int tag,int a,int b) {
     /* Earlier fields retain only rotation-table entry/row/exit anchors.
      * Near the reset retain the full actual path as before. */
     unsigned low=(unsigned)pc & 0x7fffffU;
-    if (ur_ch_frame<919 && !(low==0x019a5aU || low==0x019a67U || low==0x019e04U || low==0x019e11U || low==0x019e14U || low==0x019e29U)) return;
+    if (ur_ch_frame<919 && !(ur_ch_frame>=912 && ur_ch_frame<=914) && !(low==0x019a5aU || low==0x019a67U || low==0x019e04U || low==0x019e11U || low==0x019e14U || low==0x019e29U)) return;
     ur_ch_last_pc=pc; ur_ch_last_frame=ur_ch_frame; ur_ch_last_tag=tag;
     ur_ch_event(11,pc,tag,a,b,0,0);
 }

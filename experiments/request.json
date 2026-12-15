@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "owner": "fidelity",
-  "attempt": 4,
+  "attempt": 5,
   "question": "Does an authentically earned Zoo Circuit rank reach actual disk before external termination of its own Linux host, and survive an independent cold process?",
-  "expected": "Full exact 5195-frame route, earned rank 2510, live disk while actual ELF stopped, SIGKILL without session-end, cold record unchanged and unearned negative; fail if earned rank not durable. No shipping or course credit."
+  "expected": "Registered raw seed negative, genuine cold default table, exact 5195-frame earned route, live disk and externally killed ELF, cold rank and final disk. Preserve raw/invalid disk as failure evidence; no shipping credit."
 }

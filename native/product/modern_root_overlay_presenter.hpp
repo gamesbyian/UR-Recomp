@@ -112,6 +112,15 @@ struct ModernRootOverlayView {
     std::array<ModernRootOptionRowView, kModernRootOptionRows> options_rows{};
     std::string_view options_status{};
     std::string_view options_notice{};
+    // Native-only explicit tournament view. Older hosts retain defaults.
+    bool join_tournament_mode = false;
+    bool tournament_open = false;
+    std::string_view tournament_page{};
+    std::array<std::string_view, 8> tournament_rows{};
+    std::size_t tournament_row_count = 0;
+    int tournament_selected = -1;
+    std::string_view tournament_detail{};
+    std::string_view tournament_help{};
 };
 
 // The shared native OPTIONS modal (root and in-race pause). Origin and scale

@@ -106,28 +106,41 @@ follow=p.observed_dump_frame(log,"original-follow-32")
 rows=[(int(f),int(w,16)) for f,w in re.findall(r"^UR_NOGAP_GUEST frame=(\d+) word=([0-9a-fA-F]{8})$",log,re.M)]
 expected=list(range(entry+1,entry+len(words)+1))
 actual=[(f,w) for f,w in rows if entry<f<=follow]
-report={"entry":entry,"result":result,"follow":follow,"input_frames":len(actual),"expected_frames":len(words),"input_match":actual==list(zip(expected,words)),"first_input_mismatch":next(({"frame":f,"actual":w,"expected":word} for (f,w),word in zip(actual,words) if w!=word),None),"usa_course_credit":0,"scope":"trace-disabled authentic Linux host, diagnostic observer; not shipping PE or Modern result publication"}
+# Pinned upstream host GetActiveControllers() returns ctrl << 30;
+# scripted P1 sets bit 0. Prior full-host control run 49584308544
+# also observed the connection flag. Require the entire word, including
+# P1 connected, P2 disconnected and all reserved bits zero; do not mask.
+expected_full=[(f,0x40000000|word) for f,word in zip(expected,words)]
+assert all(0<=word<=0xfff for word in words)
+report={"entry":entry,"result":result,"follow":follow,"input_frames":len(actual),"expected_frames":len(words),"input_match":actual==expected_full,"first_input_mismatch":next(({"frame":f,"actual":w,"expected_frame":ef,"expected":ew} for (f,w),(ef,ew) in zip(actual,expected_full) if (f,w)!=(ef,ew)),None),"expected_connection_bits":"0x40000000","usa_course_credit":0,"scope":"trace-disabled authentic Linux host, diagnostic observer; not shipping PE or Modern result publication"}
 (out/"route-verdict.json").write_text(json.dumps(report,indent=2)+"\n")
 assert result-entry==duration and follow-result==tail,report
-assert actual==list(zip(expected,words)),report
-for tag,menu in (("race-entered",None),("result-onset",0xBC),("original-follow-32",0xBC)):
+assert actual==expected_full,report
+# Independent original trace run 48977815625 artifact 16618946071:
+# relative 5163 menu BC; relative 5195 menu F6, both original and native.
+# F6 is the actual post-result menu after source followthrough.
+for tag,menu in (("race-entered",None),("result-onset",0xBC),("original-follow-32",0xF6)):
     w=(dump/(tag+".wram.bin")).read_bytes()
     assert len(w)==131072
     if menu is not None:
         assert w[0x9f]==menu and int.from_bytes(w[0xef1:0xef3],"little")==0,(tag,w[0x9f],w[0xef1:0xef3].hex())
 baseline=p.decode_qa01_crawler_battery_sram(dump/"race-entered.sram.bin",1)
 earned=p.decode_qa01_crawler_battery_sram(dump/"original-follow-32.sram.bin",1)
-assert baseline["crawler_record_three_ranks"][0]["value_word"]!=2510,baseline
+assert p.validate_zoo_cold_record(baseline,baseline,60000,16),baseline
 assert disk.is_file() and disk.stat().st_size==8192
 shutil.copyfile(disk,out/"host-exit.sram.bin")
 saved=p.decode_qa01_crawler_battery_sram(disk,1)
 report.update(baseline=baseline,earned=earned,saved=saved)
 (out/"route-verdict.json").write_text(json.dumps(report,indent=2)+"\n")
 assert p.validate_zoo_cold_record(earned,saved,2510,0),(earned,saved)
+assert sha(disk)!=sha(seed), "disk still contains initial seed"
+assert p.validate_zoo_cold_record(earned,earned,2510,0),earned
 assert not list(work.rglob("*.urrun"))
 # Actual second process, same user directory; no reseeding or snapshot restore.
 coldlog,colddump=run("cold",p.stock_crawler_script(2)+"quit\n")
 loaded=p.decode_qa01_crawler_battery_sram(colddump/"race-entered.sram.bin",1)
+assert (colddump/"race-entered.wram.bin").read_bytes()[0x313]==1
+assert sha(disk)==saved["sram_sha256"], "cold process mutated disk seed"
 report.update(cold=loaded,no_phantom_race_record=not list(work.rglob("*.urrun")))
 (out/"route-verdict.json").write_text(json.dumps(report,indent=2)+"\n")
 assert p.validate_zoo_cold_record(saved,loaded,2510,0)

@@ -198,6 +198,7 @@ on:
       - "native/product/baldosa_native_tournament_host.hpp"
       - "native/product/baldosa_native_profile_path_guard.hpp"
       - "native/product/baldosa_native_profile_sram_checkpoint.hpp"
+      - "native/product/baldosa_stock_circuit_rank_observer.hpp"
       - "native/product/baldosa_native_run_publish_retry.hpp"
       - "native/product/baldosa_physical_pause_input.hpp"
       - "native/title/uniracers_practice_tour_unlock.hpp"

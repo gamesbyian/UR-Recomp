@@ -93,8 +93,17 @@ class NativePracticeProbeTests(unittest.TestCase):
         ):
             self.assertIn(token, source)
         self.assertIn("ur_baldosa_modern_root_practice_active() ||", activation)
-        before_save = activation.index(
-            'extern "C" int ur_baldosa_modern_profile_before_native_save(void)')
+        before_save = activation.index("static int before_native_save(bool live)")
+        live_branch = activation.index("if (live) {", before_save)
+        live_practice_guard = activation.index(
+            "ur_baldosa_modern_root_practice_active()", live_branch)
+        live_refusal = activation.index('reject("live_save_no_career_authority")', live_practice_guard)
+        ordinary_branch = activation.index("} else if (!ur_baldosa_modern_root_restore_practice_on_shutdown())", live_refusal)
+        self.assertLess(live_branch, live_practice_guard)
+        self.assertLess(live_practice_guard, live_refusal)
+        self.assertLess(live_refusal, ordinary_branch)
+        self.assertIn("return before_native_save(false);", activation)
+        self.assertIn("before_native_save(true) != 1", activation)
         restore = activation.index(
             "ur_baldosa_modern_root_restore_practice_on_shutdown()", before_save)
         save_guard = activation.index(

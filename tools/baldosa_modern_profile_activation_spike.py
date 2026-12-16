@@ -143,7 +143,11 @@ def patch_framework_save(source: str) -> str:
         "    }\n"
         "  }"
     )
-    return declaration + source.replace(FRAMEWORK_SAVE, replacement, 1)
+    return (declaration + source.replace(FRAMEWORK_SAVE, replacement, 1) +
+            "\n/* Live ranked SRAM is local-only, like the existing shutdown write. */\n"
+            "int ur_baldosa_native_live_rank_save_allowed(void) {\n"
+            "  return !g_netplay_session;\n"
+            "}\n")
 
 
 def patch_cmake(source: str, root: Path) -> str:

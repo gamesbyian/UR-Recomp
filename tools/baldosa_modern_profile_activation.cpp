@@ -58,6 +58,8 @@ extern "C" int ur_baldosa_modern_root_records_only_session(void);
 extern "C" void RtlSetSaveRoot(const char*);
 extern "C" const char* RtlSaveRoot(void);
 extern "C" void RtlEnsureSaveDir(void);
+extern "C" int RtlWriteSram(void);
+extern "C" int ur_baldosa_native_live_rank_save_allowed(void);
 extern "C" unsigned char* g_sram;
 extern "C" int g_sram_size;
 
@@ -840,14 +842,25 @@ extern "C" void ur_baldosa_modern_profile_before_run_frame(void) {
 // Successful preflight keeps the existing selector OS lock through the native
 // write and the one typed post-save publication. No save or metadata mutation
 // happens when selection/profile/catalog authority has been lost.
-extern "C" int ur_baldosa_modern_profile_before_native_save(void) {
+static int before_native_save(bool live) {
     // The first-party Quick Practice contract owns a temporary SRAM image
     // and scratch save root. BEFORE any ordinary native RtlWriteSram, return
     // to the exact active P1/anonymous original SRAM and save-root bytes.
     // A failed restore rejects the write instead of committing practice
     // medals to the player's actual profile.
-    if (!ur_baldosa_modern_root_restore_practice_on_shutdown())
+    if (live) {
+        if (!ur_baldosa_native_live_rank_save_allowed() ||
+            ur_baldosa_modern_root_practice_active() ||
+            ur_baldosa_modern_root_replay_only_session() ||
+            ur_baldosa_modern_root_records_only_session() ||
+            ur_baldosa_modern_root_ghost_options_only_session() ||
+            ur_baldosa_modern_root_switch_only_session() ||
+            ur_baldosa_modern_root_revoked_join_only_session() ||
+            g_owned_next_boot_profile_id)
+            return reject("live_save_no_career_authority");
+    } else if (!ur_baldosa_modern_root_restore_practice_on_shutdown()) {
         return reject("practice_sram_restore_failed");
+    }
     if (!activated() || g_verified_native_profile_id.empty()) return 1;
     if (g_native_shutdown_selector_lock || g_native_shutdown_catalog_lock ||
         g_native_shutdown_profile_lock)
@@ -859,7 +872,9 @@ extern "C" int ur_baldosa_modern_profile_before_native_save(void) {
 
     const auto profile_root = ur::product::resolve_host_profile_save_root(
         ur::product::ExecutionMode::Modern, g_verified_native_profile_id);
-    if (!profile_root.isolated())
+    if (!profile_root.isolated() ||
+        (live && (!RtlSaveRoot() ||
+                  std::string_view(RtlSaveRoot()) != profile_root.save_root)))
         return reject("save_profile_root_invalid");
     if (!ur::product::baldosa_native_selected_profile_paths_are_real(
             g_native_user_root, profile_root.save_root))
@@ -983,7 +998,7 @@ extern "C" int ur_baldosa_modern_profile_before_native_save(void) {
     // death switch. Production never skips a changed-SRAM intent.
     const char* legacy = std::getenv("UR_BALDOSA_QA_LEGACY_UNJOURNALED_CRASH");
     const char* fault = std::getenv("UR_BALDOSA_QA_CRASH_AFTER_NATIVE_SRAM_WRITE");
-    const bool legacy_qa_crash = legacy && std::strcmp(legacy, "1") == 0 &&
+    const bool legacy_qa_crash = !live && legacy && std::strcmp(legacy, "1") == 0 &&
         fault && std::strcmp(fault, "1") == 0;
     if (!legacy_qa_crash) {
         const auto intent =
@@ -998,7 +1013,7 @@ extern "C" int ur_baldosa_modern_profile_before_native_save(void) {
         // while keeping the old typed/raw authoritative. No auto-promotion.
         const char* pre_raw_cut =
             std::getenv("UR_BALDOSA_QA_CRASH_AFTER_INTENT_BEFORE_RAW");
-        if (intent == ur::product::BaldosaSramIntentStatus::Prepared &&
+        if (!live && intent == ur::product::BaldosaSramIntentStatus::Prepared &&
             pre_raw_cut && std::strcmp(pre_raw_cut, "1") == 0) {
             std::fprintf(stderr,
                 "UR_BALDOSA_NATIVE_PROFILE QA_CRASH_PRE_RAW "
@@ -1014,11 +1029,11 @@ extern "C" int ur_baldosa_modern_profile_before_native_save(void) {
 }
 
 
-// Invoked ONLY by the pinned native host immediately after a successful
-// RtlWriteSram(), not from a frame, a guest result guess, or a destructor.
+// Invoked only after the existing native RtlWriteSram, whether at shutdown
+// or after a source-observed, settled stock Circuit result.
 // The existing typed Modern CAS/selector lock remains the only publication
 // authority. This cannot manufacture Records, a run, or a progression medal.
-extern "C" int ur_baldosa_modern_profile_finish_native_save(int saved) {
+static int finish_native_save(int saved, bool live) {
     if (!activated() || g_verified_native_profile_id.empty()) return saved ? 1 : 0;
     // Release on EVERY path, including native write failure. This local RAII
     // owner holds the selector lease through the typed CAS below.
@@ -1045,7 +1060,7 @@ extern "C" int ur_baldosa_modern_profile_finish_native_save(int saved) {
     // CAS tests the actual operating-system failure, not a fake status.
     const char* post_raw_gate =
         std::getenv("UR_BALDOSA_QA_POSTRAW_TYPED_DENIAL_GATE");
-    if (post_raw_gate && *post_raw_gate) {
+    if (!live && post_raw_gate && *post_raw_gate) {
         const std::filesystem::path gate =
             ur::product::host_native_path_from_utf8(std::string(post_raw_gate));
         if (!gate.is_absolute() || std::filesystem::exists(gate))
@@ -1133,7 +1148,7 @@ extern "C" int ur_baldosa_modern_profile_finish_native_save(int saved) {
     if (result == ur::product::BaldosaSramCheckpointStatus::Committed) {
         const char* typed_cut =
             std::getenv("UR_BALDOSA_QA_CRASH_AFTER_TYPED_PROFILE_COMMIT");
-        if (typed_cut && std::strcmp(typed_cut, "1") == 0) {
+        if (!live && typed_cut && std::strcmp(typed_cut, "1") == 0) {
             std::fprintf(stderr,
                 "UR_BALDOSA_NATIVE_PROFILE QA_CRASH_AFTER_TYPED_COMMIT "
                 "exit=87 intent_retained=1\n");
@@ -1143,6 +1158,21 @@ extern "C" int ur_baldosa_modern_profile_finish_native_save(int saved) {
     }
     if (!ur::product::finish_baldosa_sram_intent_under_lock(request))
         return reject("native_sram_intent_cleanup_failed");
+    if (live) {
+        // Adopt only the exact new baseline already committed by the same
+        // typed CAS, under the original leases. Later career checks and
+        // shutdown must compare against OUR live commit, not launch bytes.
+        if (result == ur::product::BaldosaSramCheckpointStatus::Committed) {
+            auto next = request.expected_profile;
+            if (ur::product::capture_stock_sram_for_profile(
+                    ur::product::ExecutionMode::Modern, next,
+                    request.guest_sram, request.guest_sram_size) !=
+                ur::product::HostProfileTransferStatus::Applied)
+                return reject("live_save_baseline_capture_failed");
+            g_launch_profile = std::move(next);
+        }
+        return 1; // never enact a deferred next-boot selection mid-game
+    }
     if (g_owned_next_boot_profile_id) {
         // Strict lock handoff: after the REAL native SRAM write and typed
         // checkpoint are both complete, RELEASE current triplet in reverse
@@ -1200,4 +1230,21 @@ extern "C" int ur_baldosa_modern_profile_finish_native_save(int saved) {
         g_owned_next_boot_profile_id.reset();
     }
     return 1;
+}
+
+// Preserve the established shutdown ABI and its deterministic fault witnesses.
+extern "C" int ur_baldosa_modern_profile_before_native_save(void) {
+    return before_native_save(false);
+}
+extern "C" int ur_baldosa_modern_profile_finish_native_save(int saved) {
+    return finish_native_save(saved, false);
+}
+
+// Called solely by the completed guest-frame Circuit rank observer. The
+// existing cartridge writer owns the raw save; named Modern profiles use
+// the very same selector/catalog/profile transaction and intent.
+extern "C" int ur_baldosa_modern_profile_checkpoint_live_circuit(void) {
+    if (!g_sram || g_sram_size != static_cast<int>(ur::product::kStockSramBytes) ||
+        before_native_save(true) != 1) return 0;
+    return finish_native_save(RtlWriteSram(), true) == 1 ? 1 : 0;
 }

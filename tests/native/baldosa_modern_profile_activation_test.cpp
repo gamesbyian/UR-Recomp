@@ -39,6 +39,7 @@ extern "C" int ur_baldosa_modern_profile_can_join_opponent(
     const ur::product::HostProfileCatalogEntry*);
 extern "C" int ur_baldosa_modern_profile_can_begin_race(void);
 extern "C" int ur_baldosa_modern_profile_finish_native_save(int);
+extern "C" int ur_baldosa_modern_profile_checkpoint_live_circuit(void);
 extern "C" const char* ur_baldosa_modern_profile_records_directory(void);
 extern "C" const char* ur_baldosa_modern_profile_multiplayer_records_directory(void);
 extern "C" const char* ur_baldosa_modern_profile_catalog_path(void);
@@ -63,7 +64,8 @@ extern "C" void ur_baldosa_modern_root_set_racer_name(const char* name) {
 // This standalone codec/profile admission fixture deliberately has NO
 // Practice/renderer/SDL root. Its inert stubs represent an ordinary guest
 // and exercise the actual activation/save/record authority unchanged.
-extern "C" int ur_baldosa_modern_root_practice_active(void) { return 0; }
+static bool practice_session = false;
+extern "C" int ur_baldosa_modern_root_practice_active(void) { return practice_session ? 1 : 0; }
 static bool replay_only_session = false;
 extern "C" int ur_baldosa_modern_root_replay_only_session(void) {
     return replay_only_session ? 1 : 0;
@@ -84,7 +86,9 @@ static bool records_only_session = false;
 extern "C" int ur_baldosa_modern_root_records_only_session(void) {
     return records_only_session ? 1 : 0;
 }
+static unsigned shutdown_restores = 0;
 extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void) {
+    ++shutdown_restores;
     return 1;
 }
 
@@ -94,6 +98,35 @@ extern "C" void RtlSetSaveRoot(const char* value) {
 extern "C" const char* RtlSaveRoot(void) { return root.c_str(); }
 extern "C" void RtlEnsureSaveDir(void) {
     std::filesystem::create_directories(root);
+}
+
+// This is the existing isolated unit fixture, NOT a native host or earned
+// game witness. Exercise the production transaction around a controlled raw
+// writer, retaining its actual on-disk raw/typed/CAS and lock assertions.
+static bool local_session = true;
+static bool fail_raw_write = false;
+static unsigned raw_write_calls = 0;
+extern "C" int ur_baldosa_native_live_rank_save_allowed(void) {
+    return local_session ? 1 : 0;
+}
+extern "C" int RtlWriteSram(void) {
+    ++raw_write_calls;
+    using namespace ur::product;
+    namespace fs = std::filesystem;
+    assert(g_sram && g_sram_size == static_cast<int>(kStockSramBytes));
+    if (root == "saves/profile-rider-1") {
+        const auto user = fs::current_path();
+        TournamentLaunchPathLock selector(user / "host-state-v1.txt", true);
+        TournamentLaunchPathLock catalog(user / "profiles-v1.txt", true);
+        TournamentLaunchPathLock profile(user / root / "host-profile.txt", true);
+        assert(!selector.acquired() && !catalog.acquired() && !profile.acquired());
+        assert(fs::is_regular_file(user / root / "native-sram-checkpoint.pending"));
+    }
+    if (fail_raw_write) return 0;
+    std::ofstream file(fs::path(root) / "save.srm", std::ios::binary | std::ios::trunc);
+    file.write(reinterpret_cast<const char*>(g_sram), g_sram_size);
+    file.close();
+    return file ? 1 : 0;
 }
 
 int main(int argc, char** argv) {
@@ -844,6 +877,107 @@ int main(int argc, char** argv) {
     assert(after_real_save.state->stock_sram &&
            *after_real_save.state->stock_sram == advanced);
     assert(fs::file_size(selected_raw) == original_raw_size);
+
+    // The live transaction is not the shutdown path. Exercise successive
+    // real typed CAS/intent commits using the fixture raw writer, and make
+    // sure live changes adopt a fresh exact baseline for the same process.
+    assert(ur_baldosa_modern_try_activate_profile() == 1);
+    auto live = advanced;
+    live[0x0749] ^= 0xA9u;
+    g_sram = live.data();
+    const unsigned restores_before_live = shutdown_restores;
+    const unsigned calls_before_live = raw_write_calls;
+    const auto pending_intent = selected_raw.parent_path() / "native-sram-checkpoint.pending";
+    const auto assert_denied_live = [&] {
+        assert(!ur_baldosa_modern_profile_checkpoint_live_circuit());
+        assert(raw_write_calls == calls_before_live);
+        assert(shutdown_restores == restores_before_live);
+        assert(!fs::exists(pending_intent));
+        assert(baldosa_sram_file_matches_exact(selected_raw, advanced.data(), advanced.size()));
+        assert(live[0x0749] != advanced[0x0749]);
+    };
+    for (bool* denied : {&practice_session, &replay_only_session,
+                        &ghost_options_only_session, &switch_only_session,
+                        &revoked_join_only_session, &records_only_session}) {
+        *denied = true;
+        assert_denied_live();
+        *denied = false;
+    }
+    local_session = false;
+    assert_denied_live();
+    local_session = true;
+    RtlSetSaveRoot("saves");
+    assert_denied_live();
+    RtlSetSaveRoot("saves/profile-rider-1");
+    {
+        TournamentLaunchPathLock contender(global_path, true);
+        assert(contender.acquired());
+        assert_denied_live();
+    }
+    assert(save_host_product_state_file(global_path, different_selector) ==
+           HostProductSaveStatus::Saved);
+    assert_denied_live();
+    assert(save_host_product_state_file(global_path, state) ==
+           HostProductSaveStatus::Saved);
+
+    assert(ur_baldosa_modern_profile_checkpoint_live_circuit() == 1);
+    assert(raw_write_calls == calls_before_live + 1);
+    assert(shutdown_restores == restores_before_live);
+    assert(!fs::exists(pending_intent));
+    assert(ur_baldosa_modern_profile_can_begin_race());
+    auto saved_live = load_host_profile_state_file(
+        ExecutionMode::Modern, typed_profile_path, "rider-1");
+    assert(saved_live.loaded() && saved_live.state->stock_sram &&
+           *saved_live.state->stock_sram == live);
+    assert(saved_live.state->autosave_generation ==
+           after_real_save.state->autosave_generation + 1);
+    assert(baldosa_sram_file_matches_exact(selected_raw, live.data(), live.size()));
+
+    live[0x074A] ^= 0x5Bu;
+    assert(ur_baldosa_modern_profile_checkpoint_live_circuit() == 1);
+    assert(raw_write_calls == calls_before_live + 2);
+    assert(shutdown_restores == restores_before_live);
+    assert(!fs::exists(pending_intent));
+    assert(ur_baldosa_modern_profile_can_begin_race());
+    auto saved_again = load_host_profile_state_file(
+        ExecutionMode::Modern, typed_profile_path, "rider-1");
+    assert(saved_again.loaded() && saved_again.state->stock_sram &&
+           *saved_again.state->stock_sram == live);
+    assert(saved_again.state->autosave_generation == saved_live.state->autosave_generation + 1);
+
+    // A subsequent unchanged normal shutdown must still admit the saved
+    // baseline, retire no new intent, and avoid another typed generation.
+    assert(ur_baldosa_modern_profile_before_native_save() == 1);
+    assert(ur_baldosa_modern_profile_finish_native_save(1) == 1);
+    assert(shutdown_restores == restores_before_live + 1);
+    assert(!fs::exists(pending_intent));
+    const auto unchanged = load_host_profile_state_file(
+        ExecutionMode::Modern, typed_profile_path, "rider-1");
+    assert(unchanged.loaded() && *unchanged.state == *saved_again.state);
+
+    // Failed actual-writer seam: retain intent, release all leases, never
+    // promote the uncommitted new guest bytes. Cold activation reconciles
+    // the exact old/raw+old/typed pair using the established recovery path.
+    const auto durable = live;
+    live[0x074B] ^= 0xD3u;
+    fail_raw_write = true;
+    assert(!ur_baldosa_modern_profile_checkpoint_live_circuit());
+    fail_raw_write = false;
+    assert(raw_write_calls == calls_before_live + 3);
+    assert(fs::is_regular_file(pending_intent));
+    assert(baldosa_sram_file_matches_exact(selected_raw, durable.data(), durable.size()));
+    {
+        TournamentLaunchPathLock selector(global_path, true);
+        TournamentLaunchPathLock catalog(catalog_path, true);
+        TournamentLaunchPathLock profile_lock(typed_profile_path, true);
+        assert(selector.acquired() && catalog.acquired() && profile_lock.acquired());
+    }
+    assert(ur_baldosa_modern_try_activate_profile() == 1);
+    assert(!fs::exists(pending_intent));
+    const auto recovered_live = load_host_profile_state_file(
+        ExecutionMode::Modern, typed_profile_path, "rider-1");
+    assert(recovered_live.loaded() && *recovered_live.state == *saved_again.state);
+    assert(baldosa_sram_file_matches_exact(selected_raw, durable.data(), durable.size()));
 
     // An invalid loaded selector must NEVER downgrade to default saves.
     state.active_profile_id = "../other-player";

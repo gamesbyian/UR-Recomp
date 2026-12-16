@@ -112,7 +112,11 @@ class BaldosaNativeTwoPlayerPublicationTests(unittest.TestCase):
                         panel.index("request_stock_route(2)"))
         self.assertIn("g_tournament_host.retry_receipt()", panel)
         self.assertNotIn("append_multiplayer_match_pair(", panel)
-        self.assertIn("request.courses, false, request.legs", panel)
+        self.assertIn("request.courses, !incumbent.empty(), request.legs, incumbent", panel)
+        self.assertIn("local_tournament_coordinator_complete(*g_tournament_session)", panel)
+        self.assertIn("Request::NewEvent", panel)
+        self.assertLess(panel.index("Request::NewEvent"), panel.index("Request::Create"))
+        self.assertIn("g_tournament_session->definition.instance_id", panel)
         self.assertIn("g_stock_target != -1 || g_tournament_panel_open", root)
         self.assertIn("g_tournament_p1_source != -1", root)
 

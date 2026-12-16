@@ -76,7 +76,7 @@ def execute(exe, rom, root, out, fixture):
     assert sha(rom)==p.entry.USA_ROM_SHA256
     # Existing reset-anchored SRAM extractor, not a savestate transplant.
     seed=root/"seed.srm"
-    subprocess.run([sys.executable,str(p.ROOT/"tools/extract_smv_input.py"),str(archive),"--input-out",str(root/"movie.input"),"--sram-out",str(seed),"--sram-size","8192","--json-out",str(root/"movie-meta.json")],check=True)
+    subprocess.run([sys.executable,str(p.ROOT/"tools/extract_smv_input.py"),str(archive),"--input-out",str(root/"movie.input"),"--sram-out",str(seed),"--sram-size","8192","--json-out",str(root/"movie-meta.json")],check=True,capture_output=True,timeout=30)
     assert sha(seed)==meta["emitted_sram_sha256"]
     window["archive_sha256"]=sha(archive)
     window["movie_sha256"]=hashlib.sha256(data).hexdigest()
@@ -115,7 +115,7 @@ def execute(exe, rom, root, out, fixture):
     def init_named(work):
         work.mkdir()
         user=work/"user";user.mkdir()
-        subprocess.run([str(fixture),str(user),str(seed)],check=True,timeout=30)
+        subprocess.run([str(fixture),str(user),str(seed)],check=True,capture_output=True,timeout=30)
         save=user/"saves"/("profile-"+profile)
         disk=save/"save.srm"
         assert sha(disk)==sha(seed)
@@ -286,7 +286,11 @@ def main():
         parser.add_argument("--"+name,type=Path,required=True)
     for name in ("source-sha","zip-sha256","exe-sha256","fixture-sha256"):
         parser.add_argument("--"+name,required=True)
+    for name in ("candidate-run-id","package-artifact-id","binding-artifact-id","fixture-artifact-id"):
+        parser.add_argument("--"+name,type=int,required=True)
     args=parser.parse_args()
+    if min(args.candidate_run_id,args.package_artifact_id,args.binding_artifact_id,args.fixture_artifact_id)<1:
+        raise ValueError("invalid candidate artifact locator")
     for value,length in ((args.source_sha,40),(args.zip_sha256,64),(args.exe_sha256,64),(args.fixture_sha256,64)):
         if not re.fullmatch(r"[0-9a-f]{"+str(length)+r"}",value):
             raise ValueError("invalid immutable candidate identity")
@@ -307,11 +311,14 @@ def main():
         image=z.read(PREFIX+EXE)
     assert manifest["project_revision"]==args.source_sha
     listed={i["path"]:i["sha256"] for i in manifest["immutable_files"]}
+    assert len(listed)==len(manifest["immutable_files"])
     assert listed==receipt["manifest_immutable_files"]
     assert listed[EXE]==digest(image)==args.exe_sha256
     assert image[:2]==b"MZ" and image[struct.unpack_from("<I",image,0x3c)[0]:][:6]==b"PE\0\0\x64\x86"
     args.out.mkdir(parents=True,exist_ok=False)
     public={"source_sha":args.source_sha,"zip_sha256":args.zip_sha256,
+            "candidate_run_id":args.candidate_run_id,"package_artifact_id":args.package_artifact_id,
+            "binding_artifact_id":args.binding_artifact_id,"fixture_artifact_id":args.fixture_artifact_id,
             "exe_sha256":args.exe_sha256,"fixture_sha256":args.fixture_sha256,
             "binding_sha256":digest(args.binding.read_bytes()),
             "usa_course_credit":0,"physical":False,"passed":False,

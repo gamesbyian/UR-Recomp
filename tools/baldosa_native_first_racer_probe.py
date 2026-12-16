@@ -45,7 +45,9 @@ def run_game(exe: Path, rom: Path, user: Path, work: Path, smoke: str,
            "SDL_AUDIODRIVER": "dummy"}
     env.pop("UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT", None)
     if tournament_variant is not None:
-        if smoke != "40" or tournament_variant not in ("successor", "restore-three"):
+        if (smoke, tournament_variant) not in (
+                ("40", "successor"), ("40", "restore-three"),
+                ("39", "score-three"), ("40", "restore-three-scored")):
             raise ValueError("Invalid cold tournament variant")
         env["UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT"] = tournament_variant
     if smoke == "4" and preset == 1:

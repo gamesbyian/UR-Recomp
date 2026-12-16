@@ -21,6 +21,7 @@
 #include "modern_pause_input.h"
 #include "modern_pause_overlay_presenter.hpp"
 #include "baldosa_guest_result_observer.hpp"
+#include "baldosa_stock_circuit_rank_observer.hpp"
 #include "../native/presentation/source_obj_ghost_provider.hpp"
 #include "completed_run_ghost_trace.hpp"
 #include "baldosa_native_profile_path_guard.hpp"
@@ -85,6 +86,8 @@ void ur_baldosa_modern_root_abandon_tournament_attempt(void);
 void ur_baldosa_modern_root_set_run_save_feedback(unsigned);
 const char* ur_baldosa_modern_profile_records_directory(void);
 int ur_baldosa_modern_profile_get_ghost_target(void);
+int ur_baldosa_modern_profile_checkpoint_live_circuit(void);
+int ur_baldosa_native_live_rank_save_allowed(void);
 int ur_baldosa_modern_root_practice_active(void);
 int ur_baldosa_modern_root_replay_only_session(void);
 int ur_baldosa_modern_publish_settled_one_player_run(
@@ -224,6 +227,7 @@ std::optional<std::pair<int,int>> source_ghost_project(std::uint16_t wx, std::ui
 }
 
 bool g_smoke_initialized;
+ur::product::BaldosaStockCircuitRankObserver g_stock_circuit_rank_observer;
 ur::product::BaldosaGuestResultObserver g_native_result_observer{
     &ur::product::read_completed_run_ghost_world_sample};
 ur::product::BaldosaPendingOnePlayerRun g_pending_one_player_run;
@@ -297,6 +301,7 @@ void reconcile_after_native_restart() {
     // official line-write, result and mapped input timeline are revoked.
     // Pause/resume without Restart does not reset this observer.
     g_native_result_observer.reset();
+    g_stock_circuit_rank_observer.reset();
     ur_baldosa_modern_root_abandon_tournament_attempt();
     g_source_ghost = {};
     ur_baldosa_modern_root_replay_cancel();
@@ -1673,6 +1678,26 @@ extern "C" void ur_baldosa_product_after_run_frame(
         // provide provenance/inputs and a committed settlement separately.
         const unsigned rooted_players =
             ur_baldosa_modern_root_guest_players();
+        const char* execution_mode = std::getenv("UR_EXECUTION_MODE");
+        const bool authentic = execution_mode &&
+            std::strcmp(execution_mode, "authentic") == 0;
+        const bool circuit_owned = (authentic || rooted_players == 1u) &&
+            !ur_baldosa_modern_root_practice_active() &&
+            ur_baldosa_native_live_rank_save_allowed();
+        const auto circuit_course = ur_uniracers_identify_course(
+            g_ram + 0x10000u, 0x10000u);
+        if (g_stock_circuit_rank_observer.observe(
+                circuit_owned, stats->frame, g_ram[0x009fu],
+                g_ram[0x0313u] == 1u,
+                ur_uniracers_read_laps_remaining(g_ram, sizeof(g_ram), 0),
+                circuit_course.valid ? circuit_course.course_index : 0,
+                g_sram, g_sram_size > 0 ? static_cast<std::size_t>(g_sram_size) : 0u)) {
+            const int saved = ur_baldosa_modern_profile_checkpoint_live_circuit();
+            std::fprintf(stderr,
+                "UR_BALDOSA_LIVE_CIRCUIT_SAVE status=%s host_frame=%u\n",
+                saved ? "committed" : "refused", stats->frame);
+            std::fflush(stderr);
+        }
         const auto terminal = g_native_result_observer.observe(
             rooted_players, g_ram, sizeof(g_ram), g_sram,
             g_sram_size > 0 ? static_cast<std::size_t>(g_sram_size) : 0u,

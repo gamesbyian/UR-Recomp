@@ -68,7 +68,10 @@ LocalTournamentCoordinatorResult create_local_tournament_coordinator(
     const std::vector<HostProfileCatalogEntry>& authoritative_catalog,
     const std::vector<std::string>& ordinary_race_course_pool,
     bool replace_existing_tournament = false,
-    std::size_t legs = 1);
+    std::size_t legs = 1,
+    // Native successor setup pins the exact completed incumbent. Existing
+    // explicit replacement callers may omit this stricter precondition.
+    std::string_view completed_incumbent = {});
 
 // Restore only the current durable session and fixture-indexed validated
 // receipts. An interrupted previous process's pending race is never resumed;

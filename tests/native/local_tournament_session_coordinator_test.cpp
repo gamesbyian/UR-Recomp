@@ -369,7 +369,7 @@ int main() {
     // requested one even when it uses the same roster and ordinary courses.
     auto replacement = create_local_tournament_coordinator(
         paths, other_instance, {"alpha", "beta", "gamma"}, catalog,
-        {"course:01", "course:04"}, true);
+        {"course:01", "course:04"}, true, 1, instance);
     check(replacement.usable() &&
           replacement.session->definition.instance_id == other_instance &&
           !replacement.session->results.results[0],
@@ -380,6 +380,18 @@ int main() {
           !replaced_reload.session->results.results[0],
           "old completed tournament never grants new-instance standings");
 
+    // Stale UI must never replace the new active event; even its exact ID
+    // is insufficient while its own fixtures are still unplayed.
+    const auto stale_successor = create_local_tournament_coordinator(
+        paths, instance, {"alpha", "beta", "gamma"}, catalog,
+        {"course:01", "course:04"}, true, 1, instance);
+    check(stale_successor.status == Status::InvalidRequest,
+          "stale completed incumbent cannot replace a different active event");
+    const auto premature_successor = create_local_tournament_coordinator(
+        paths, instance, {"alpha", "beta", "gamma"}, catalog,
+        {"course:01", "course:04"}, true, 1, other_instance);
+    check(premature_successor.status == Status::InvalidRequest,
+          "unfinished active event cannot be replaced via completed-event UI");
     const auto after_replacement =
         load_completed_local_tournament_history(paths);
     check(after_replacement.scanned && !after_replacement.truncated &&

@@ -74,17 +74,17 @@ class ThreeProjectReuseTest(unittest.TestCase):
         queue = (ROOT / "docs/WORK-QUEUE.md").read_text(encoding="utf-8")
         directive = (ROOT / "docs/EXECUTION-FIRST-OPERATING-MODEL.md").read_text(encoding="utf-8")
         self.assertIn("EXECUTION-FIRST-OPERATING-MODEL.md", agents)
-        self.assertIn("EXECUTION-FIRST-OPERATING-MODEL.md", readme)
+        self.assertIn("[AGENTS.md](AGENTS.md)", readme)
         self.assertIn("EXECUTION-FIRST-OPERATING-MODEL.md", queue)
         self.assertIn("agent-state/fidelity", directive)
         self.assertIn("agent-state/windows", directive)
-        self.assertIn("tools/select_three_project_reuse.py", readme)
-        self.assertIn("three-project reuse preflight", queue)
+        # Reuse remains available through the historical reference, not a
+        # mandatory or prominently advertised onboarding procedure.
+        self.assertIn("tools/select_three_project_reuse.py", queue)
         self.assertIn("Superseded on 2026-11-13", queue)
-        # The historical queue retains research, not dispatch authority.
-        self.assertIn("Historical", queue)
-        self.assertIn("optional", readme)
-        self.assertNotIn("before substantive work", readme)
+        self.assertIn("do not treat them as prerequisites", queue)
+        self.assertIn("Use existing code, tools and established implementations when advantageous", agents)
+        self.assertNotIn("before substantive work", readme.lower())
 
     def test_duplicate_capability_matrix_ids_fail_closed(self):
         matrix = json.loads(json.dumps(self.matrix))

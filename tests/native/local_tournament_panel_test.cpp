@@ -186,6 +186,11 @@ void test_overview_and_fixtures() {
     local_tournament_panel_navigate(panel, LocalTournamentPanelNav::Right, 3);
     check(panel.page == LocalTournamentPanelPage::Standings,
         "history returns to standings");
+    check(local_tournament_panel_navigate(panel, LocalTournamentPanelNav::Confirm, 3).kind ==
+        LocalTournamentPanelRequestKind::None, "unfinished event cannot start successor");
+    panel.completed_event = true;
+    check(local_tournament_panel_navigate(panel, LocalTournamentPanelNav::Confirm, 3).kind ==
+        LocalTournamentPanelRequestKind::NewEvent, "completed event explicitly requests successor setup");
     panel.page = LocalTournamentPanelPage::Fixtures;
     local_tournament_panel_navigate(panel, LocalTournamentPanelNav::Up, 3);
     check(panel.fixture_cursor == 2, "fixture cursor wraps up");
@@ -217,6 +222,14 @@ void test_overview_and_fixtures() {
         played, 0, played.entrants[f.player1], played.entrants[f.player2]),
         "played fixture is not playable");
 
+    LocalTournamentStanding maximum{};
+    maximum.profile_id = "alpha";
+    maximum.rank = 1;
+    maximum.wins = 21;
+    maximum.points = 63;
+    const auto maximum_row = local_tournament_standing_row(maximum, catalog());
+    check(maximum_row.size() <= 24 && maximum_row.find("21  0  0 63") != std::string::npos,
+        "eight-entrant three-leg standings retain two-digit win counts");
     const auto standings = local_tournament_standings(played);
     for (const auto& standing : standings) {
         check(local_tournament_standing_row(standing, catalog()).size() <= 24,

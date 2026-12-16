@@ -797,6 +797,7 @@ void tournament_overview() {
     g_tournament_panel = {};
     g_tournament_panel.page = LocalTournamentPanelPage::Standings;
     if (!g_tournament_session) return;
+    g_tournament_panel.completed_event = local_tournament_coordinator_complete(*g_tournament_session);
     const auto* p1 = g_two_seat_join.participant(0);
     const auto* p2 = g_two_seat_join.participant(1);
     if (p1 && p2) {
@@ -914,6 +915,16 @@ void tournament_navigate(ur::product::LocalTournamentPanelNav nav) {
         g_two_seat_join.cancel();
         return;
     }
+    if (request.kind == Request::NewEvent) {
+        // Keep the restored incumbent until the explicit START action. Back
+        // or History browsing must not replace any durable session.
+        if (!g_tournament_session ||
+            !local_tournament_coordinator_complete(*g_tournament_session) ||
+            !tournament_setup()) {
+            g_tournament_notice = "EVENT SETUP UNAVAILABLE";
+        }
+        return;
+    }
     if (request.kind == Request::Create) {
         if (!refresh_tournament_catalog()) {
             g_tournament_notice = "RACER CATALOG CHANGED";
@@ -921,9 +932,11 @@ void tournament_navigate(ur::product::LocalTournamentPanelNav nav) {
         }
         const auto token = mint_local_tournament_token();
         if (!token) { g_tournament_notice = "NO SECURE ID"; return; }
+        const std::string incumbent = g_tournament_session
+            ? g_tournament_session->definition.instance_id : std::string{};
         const auto created = create_local_tournament_coordinator(
             g_tournament_paths, *token, request.roster, g_tournament_catalog,
-            request.courses, false, request.legs);
+            request.courses, !incumbent.empty(), request.legs, incumbent);
         if (!created.usable()) {
             g_tournament_notice = "EVENT NOT CREATED";
             return;
@@ -2366,7 +2379,8 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
                 for (const auto& standing : local_tournament_standings(results))
                     add(local_tournament_standing_row(standing, g_tournament_catalog));
                 tournament_detail = local_tournament_result_notice(results, g_tournament_catalog);
-                tournament_help = "L/R PAGE  B BACK";
+                tournament_help = state.completed_event
+                    ? "A NEW EVENT  L/R PAGE" : "L/R PAGE  B BACK";
             } else {
                 view.tournament_page = "FIXTURES";
                 const auto first = state.fixture_cursor >= 6 ? state.fixture_cursor - 5 : 0;

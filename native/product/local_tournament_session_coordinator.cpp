@@ -66,7 +66,8 @@ LocalTournamentCoordinatorResult create_local_tournament_coordinator(
     const std::vector<HostProfileCatalogEntry>& authoritative_catalog,
     const std::vector<std::string>& ordinary_race_course_pool,
     bool replace_existing_tournament,
-    std::size_t legs) {
+    std::size_t legs,
+    std::string_view completed_incumbent) {
     if (!valid_paths(paths)) {
         return error(Status::InvalidRequest, "missing host-owned storage roots");
     }
@@ -96,6 +97,12 @@ LocalTournamentCoordinatorResult create_local_tournament_coordinator(
         }
         expected_active = *prior.session;
     }
+    if (!completed_incumbent.empty() &&
+        (!replace_existing_tournament || !expected_active ||
+         expected_active->instance_id != completed_incumbent)) {
+        return error(Status::InvalidRequest,
+                     "completed incumbent changed; reopen tournament");
+    }
     // A CAS on active.urtournament serializes pointer updates, but does not
     // protect a live guest race. If the incumbent owns a live fixture, a
     // second game must not explicitly replace its active event underneath
@@ -115,6 +122,31 @@ LocalTournamentCoordinatorResult create_local_tournament_coordinator(
                          incumbent_lease->busy()
                              ? "active tournament fixture is in use"
                              : "cannot lock active tournament for replacement");
+        }
+    }
+    if (!completed_incumbent.empty()) {
+        // Recheck actual receipt-backed completion while holding the exact
+        // incumbent's fixture lease. The active-pointer CAS below still
+        // rejects a concurrent replacement. Never trust a stale UI summary.
+        LocalTournamentCoordinator incumbent{
+            *expected_active, expected_active->empty_schedule, {}, paths};
+        const auto archived = load_historical_local_tournament_session_definition(
+            archived_session_path(incumbent));
+        if (!archived.loaded() ||
+            encode_local_tournament_session_definition(*archived.session) !=
+                encode_local_tournament_session_definition(*expected_active)) {
+            return error(Status::EvidenceRejected,
+                         "completed incumbent archive no longer matches");
+        }
+        const auto restored = restore_saved_local_tournament_fixtures(
+            receipts_directory(incumbent), paths.multiplayer_runs_directory,
+            incumbent.definition.instance_id, incumbent.definition.empty_schedule);
+        if (!restored.restored()) {
+            return error(Status::EvidenceRejected, "incumbent receipts unavailable");
+        }
+        incumbent.results = *restored.state;
+        if (!local_tournament_coordinator_complete(incumbent)) {
+            return error(Status::InvalidRequest, "incumbent is not complete");
         }
     }
     // A reused instance ID would silently inherit old fixture receipts even

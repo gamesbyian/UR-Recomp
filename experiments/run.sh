@@ -84,12 +84,12 @@ PY
 python3 tools/bootstrap_toolchain.py --offline --tool sdl3 --clone-only
 test -f .tools/src/sdl3/SDL3-3.4.10/CMakeLists.txt
 cmake -S baldosa -B "$TMP/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_ENABLE_TRACE=OFF -DSNESRECOMP_SDL_BACKEND=SDL3 -DSNESRECOMP_SDL3_FETCH=ON -DSNESRECOMP_SDL3_SOURCE_DIR="$GITHUB_WORKSPACE/.tools/src/sdl3/SDL3-3.4.10" -DRECOMP_UI_SDL3=OFF
-cmake --build "$TMP/build" --target UniracersSNESRecomp -j3
+cmake --build "$TMP/build" --target UniracersSNESRecomp ur-baldosa-modern-profile-fixture -j3
 ) > "$OUT/build.log" 2>&1
 grep -Fx 'SNESRECOMP_ENABLE_TRACE:BOOL=OFF' "$TMP/build/CMakeCache.txt" > "$OUT/trace-disabled.txt"
 EXE="$TMP/build/UniracersSNESRecomp"
 test -x "$EXE"
 sha256sum "$EXE" "$GITHUB_WORKSPACE/baldosa/snesrecomp/runner/src/desktop/host_main.c" > "$OUT/binaries-source.sha256"
-python3 experiments/zoo_nogap_circuit.py "$EXE" "$ROM" "$TMP" "$OUT"
-printf 'Linux authentic host external child-process kill diagnostic; no shipping PE or course credit.\n' > "$OUT/scope.txt"
+python3 experiments/zoo_named_live_circuit.py "$EXE" "$ROM" "$TMP" "$OUT"
+printf 'Linux named Modern host external child-process kill diagnostic; no shipping PE or course credit.\n' > "$OUT/scope.txt"
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

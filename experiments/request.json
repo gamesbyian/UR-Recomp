@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "owner": "fidelity",
+  "attempt": 1,
+  "question": "Does PR3472 durably publish the actual earned Zoo Circuit rank before external process termination without publishing an unearned table?",
+  "expected": "Source observer and profile CAS controls, exact 5195-frame movie route on trace-off Linux host, one real live-save receipt before cut, genuine SIGKILL and cold earned rank, unearned no write and no phantom Race archive. No Windows or acceptance credit."
 }

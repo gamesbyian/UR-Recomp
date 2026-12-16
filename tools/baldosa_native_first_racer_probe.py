@@ -26,7 +26,7 @@ STOCK_TEST_PRESETS = ("mike", "andrew", "martin")
 
 def run_game(exe: Path, rom: Path, user: Path, work: Path, smoke: str,
              script: str, video: str, timeout: int,
-             *, preset: int = 0) -> str:
+             *, preset: int = 0, tournament_variant: str | None = None) -> str:
     work.mkdir(parents=True, exist_ok=False)
     route = work / "stock-route.txt"
     route.write_text(script, encoding="ascii")
@@ -43,6 +43,11 @@ def run_game(exe: Path, rom: Path, user: Path, work: Path, smoke: str,
            "UR_BALDOSA_PAUSE_SMOKE": "0",
            "SDL_VIDEODRIVER": video,
            "SDL_AUDIODRIVER": "dummy"}
+    env.pop("UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT", None)
+    if tournament_variant is not None:
+        if smoke != "40" or tournament_variant not in ("successor", "restore-three"):
+            raise ValueError("Invalid cold tournament variant")
+        env["UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT"] = tournament_variant
     if smoke == "4" and preset == 1:
         env["UR_BALDOSA_FIRST_RACER_TEST_PRESET"] = "1"
     if smoke == "5" and preset == 2:

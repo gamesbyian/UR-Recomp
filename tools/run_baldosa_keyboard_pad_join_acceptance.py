@@ -1106,7 +1106,68 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
         "sha256": before_tournament_cold, "release_gate_credit": 0,
     }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
+    # A third genuine native profile is added before the completed event is
+    # replaced. The previous cold journey remains a separate unchanged control.
+    from baldosa_native_existing_p1_ui_probe import require_third_creation
+    third = run_game(exe, rom, tournament_user, out / "tournament_add_third",
+                     "41", QUIET, video, timeout)
+    require_third_creation(third)
+    active = tournament_root / "active.urtournament"
+    old_active = active.read_bytes()
+    old_id = old_active.decode("ascii").splitlines()[1].removeprefix("instance ")
+    if not re.fullmatch(r"[0-9a-f]{32}", old_id):
+        raise ValueError("Invalid original active tournament identity")
+    old_session = tournament_root / old_id / "session.urtournament"
+    if old_session.read_bytes() != old_active:
+        raise ValueError("Original active and immutable definition disagree")
+    old_hashes = tournament_bytes()
+    successor = run_game(exe, rom, tournament_user, out / "tournament_successor",
+                         "40", POSITIVE_JOIN, video, timeout,
+                         tournament_variant="successor")
+    ordered(successor, (
+        "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
+        "UR_BALDOSA_TOURNAMENT_COLD standings=" + expected_standings,
+        "UR_BALDOSA_TOURNAMENT_COLD history=" + expected_history,
+        "UR_BALDOSA_TOURNAMENT_SUCCESSOR setup=1 incumbent_complete=1",
+        "UR_BALDOSA_NATIVE_TOURNAMENT event_created=1",
+        "UR_BALDOSA_TOURNAMENT_SUCCESSOR fixtures=6 entrants=3 legs=2 credited=0",
+    ), "native three-entrant successor")
+    reject_unexpected_stock_route(successor, "successor setup")
+    new_active = active.read_bytes()
+    definition = new_active.decode("ascii").splitlines()
+    new_id = definition[1].removeprefix("instance ")
+    if (definition[0] != "UR-LOCAL-TOURNAMENT-SESSION/2" or
+            not re.fullmatch(r"[0-9a-f]{32}", new_id) or new_id == old_id or
+            definition[2] != "legs 2" or
+            sorted(bytes.fromhex(row[8:]).decode("ascii") for row in definition
+                   if row.startswith("entrant ")) != ["andrew", "martin", "mike"] or
+            [row for row in definition if row.startswith("course ")] !=
+            ["course course:01", "course course:04"] or
+            (tournament_root / new_id / "session.urtournament").read_bytes() != new_active):
+        raise ValueError("Native successor did not persist the selected three-racer two-leg schedule")
+    if (old_session.read_bytes() != old_active or tournament_bytes() != old_hashes or
+            list((tournament_root / new_id).rglob("*.urfixture"))):
+        raise ValueError("Successor mutated previous history or credited an unplayed fixture")
+    restored = run_game(exe, rom, tournament_user, out / "tournament_three_cold",
+                        "40", POSITIVE_JOIN, video, timeout,
+                        tournament_variant="restore-three")
+    verify_cold_tournament_pages(restored, "LEAD SHARED 0 PTS 0/6", expected_history)
+    reject_unexpected_stock_route(restored, "three-racer cold restore")
+    if ("event_created=1" in restored or "fixture_armed=" in restored or
+            "receipt=committed" in restored or active.read_bytes() != new_active or
+            old_session.read_bytes() != old_active or tournament_bytes() != old_hashes):
+        raise ValueError("Cold successor changed receipt or schedule authority")
+    (evidence / "successor-manifest.json").write_text(json.dumps({
+        "old_definition_sha256": hashlib.sha256(old_active).hexdigest(),
+        "new_definition_sha256": hashlib.sha256(new_active).hexdigest(),
+        "prior_receipts_and_records_sha256": old_hashes,
+        "entrants": ["andrew", "martin", "mike"], "legs": 2,
+        "fixtures": 6, "credited": 0, "prior_history": expected_history,
+        "release_gate_credit": 0,
+    }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
     receipt = {
+        "tournament_native_three_entrant_successor": "six unplayed fixtures cold-restored; prior history unchanged",
         "tournament_native_earned_fixture_cold_history": tournament_result,
         "five_destination_earned_race": "one_sdl_p1_real_original_go_source_settled_1p_record",
         "five_destination_earned_return": "one_sdl_p1_source_earned_1p_post_result_root_records",

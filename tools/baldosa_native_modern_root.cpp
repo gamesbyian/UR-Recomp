@@ -4190,14 +4190,27 @@ static void drive_root_smoke(unsigned frame) {
         // before confirmation, then actual panel inputs. No guest state writes.
         const bool tournament_play = std::strcmp(opt, "39") == 0;
         const bool tournament_cold = std::strcmp(opt, "40") == 0;
+        const char* variant = std::getenv("UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT");
+        const bool successor = tournament_cold && variant &&
+            std::strcmp(variant, "successor") == 0;
+        const bool restore_three = tournament_cold && variant &&
+            std::strcmp(variant, "restore-three") == 0;
         if (tournament_play || tournament_cold) {
             using Page = ur::product::LocalTournamentPanelPage;
             if (tournament_cold && frame == 300u) {
                 if (!g_tournament_panel_open || !g_tournament_session ||
                     g_tournament_panel.page != Page::Standings ||
                     g_last_native_destination_stage != "local-tournament" ||
-                    !ur::product::local_tournament_complete(g_tournament_session->results))
+                    ur::product::local_tournament_complete(g_tournament_session->results) == restore_three)
                     std::abort();
+                if (restore_three) {
+                    const auto& state = g_tournament_session->results;
+                    if (state.entrants.size() != 3 || state.legs != 2 ||
+                        state.fixtures.size() != 6 ||
+                        std::any_of(state.results.begin(), state.results.end(),
+                            [](const auto& result) { return result.has_value(); }))
+                        std::abort();
+                }
                 const auto notice = ur::product::local_tournament_result_notice(
                     g_tournament_session->results, g_tournament_catalog);
                 std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_COLD standings=%s\n",
@@ -4225,6 +4238,63 @@ static void drive_root_smoke(unsigned frame) {
                 {420u, 0, SDL_GAMEPAD_BUTTON_EAST},
                 {500u, 0, SDL_GAMEPAD_BUTTON_EAST},
             };
+            // Same genuine completed-event route, then A instead of B.
+            // Every setup edit is a normal SDL edge; state is read only to
+            // select the unselected third racer irrespective of catalog order.
+            if (successor && (frame == 500u || frame == 501u)) {
+                if (!SDL_SetJoystickVirtualButton(pads[0],
+                        SDL_GAMEPAD_BUTTON_SOUTH, frame == 500u)) std::abort();
+                return;
+            }
+            if (successor && frame == 520u) {
+                if (!g_tournament_panel_open || !g_tournament_session ||
+                    g_tournament_panel.page != Page::Setup ||
+                    !ur::product::local_tournament_complete(g_tournament_session->results) ||
+                    g_tournament_panel.candidates.size() != 3 ||
+                    ur::product::local_tournament_setup_selected_count(g_tournament_panel) != 2)
+                    std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_SUCCESSOR setup=1 incumbent_complete=1\n");
+            }
+            if (successor && frame >= 540u && frame < 780u) {
+                static SDL_GamepadButton pressed = SDL_GAMEPAD_BUTTON_INVALID;
+                const unsigned offset = frame - 540u;
+                if (offset % 12u == 1u && pressed != SDL_GAMEPAD_BUTTON_INVALID) {
+                    if (!SDL_SetJoystickVirtualButton(pads[0], pressed, false))
+                        std::abort();
+                    pressed = SDL_GAMEPAD_BUTTON_INVALID;
+                    return;
+                }
+                if (offset % 12u == 0u && g_tournament_panel.page == Page::Setup) {
+                    const auto& state = g_tournament_panel;
+                    const bool select_racer = state.cursor < state.selected.size() &&
+                        !state.selected[state.cursor];
+                    const bool add_leg = state.cursor ==
+                        ur::product::local_tournament_setup_legs_row(state) &&
+                        state.legs == 1;
+                    const bool start = state.cursor ==
+                        ur::product::local_tournament_setup_start_row(state);
+                    if (start && (state.legs != 2 ||
+                            ur::product::local_tournament_setup_selected_count(state) != 3))
+                        std::abort();
+                    pressed = select_racer || add_leg || start
+                        ? SDL_GAMEPAD_BUTTON_SOUTH : SDL_GAMEPAD_BUTTON_DPAD_DOWN;
+                    if (!SDL_SetJoystickVirtualButton(pads[0], pressed, true))
+                        std::abort();
+                    return;
+                }
+            }
+            if (successor && frame == 800u) {
+                if (!g_tournament_panel_open || !g_tournament_session ||
+                    g_tournament_panel.page != Page::Fixtures ||
+                    g_tournament_session->results.entrants.size() != 3 ||
+                    g_tournament_session->results.legs != 2 ||
+                    g_tournament_session->results.fixtures.size() != 6 ||
+                    std::any_of(g_tournament_session->results.results.begin(),
+                        g_tournament_session->results.results.end(),
+                        [](const auto& result) { return result.has_value(); }))
+                    std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_SUCCESSOR fixtures=6 entrants=3 legs=2 credited=0\n");
+            }
             const auto& route = tournament_play ? play : cold;
             for (const auto& step : route) {
                 if (frame != step.frame && frame != step.frame + 1u) continue;

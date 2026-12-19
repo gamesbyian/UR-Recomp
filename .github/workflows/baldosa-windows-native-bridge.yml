@@ -12,6 +12,8 @@ on:
       - "tests/unit/test_baldosa_beam_execution_state_patch.py"
       - "tools/baldosa_apu_rollback_clock_patch.py"
       - "tools/baldosa_persistent_execution_patch.py"
+      - "tools/baldosa_nogap_script_candidate.py"
+      - "tools/run_baldosa_nogap_script_acceptance.py"
       - "tools/baldosa_joy_word_timing_patch.py"
       - "tools/baldosa_hvbjoy_operand_patch.py"
       - "tools/baldosa_legacy_rgb565_patch.py"
@@ -394,6 +396,8 @@ jobs:
       - name: Stage only the verified UR native boundary
         run: |
           set -euo pipefail
+          # Exact bounded movie input, staged before other pinned host edits.
+          python tools/baldosa_nogap_script_candidate.py --host baldosa/snesrecomp/runner/src/desktop/host_main.c --apply
           # RF-015: source-qualified DRAM-refresh beam correction.
           python tools/baldosa_dram_refresh_beam_rate_patch.py --game baldosa
           # RF-017: source-qualified in-order CPU I/O clocks.
@@ -432,6 +436,8 @@ jobs:
           # After the display seam: exit-time saves also on session end / console close.
           python tools/baldosa_session_end_spike.py --game baldosa
           python tools/baldosa_session_end_spike.py --game baldosa
+          # Observe the existing completed-frame word only for explicit opt-in scripts.
+          python tools/baldosa_nogap_script_candidate.py --host baldosa/snesrecomp/runner/src/desktop/host_main.c --witness
           # No second native core, ROM or alternate product frontend.
           test -s baldosa/src/main.c
           test -s baldosa/snesrecomp/runner/src/desktop/host_main.c
@@ -507,6 +513,22 @@ jobs:
             --exe "baldosa/build-ur-win/UniracersSNESRecomp.exe" \
             --source-epoch "$SOURCE_DATE_EPOCH"
           echo "PASS: original linked AMD64 PE COFF/debug timestamps are exact source epoch; no post-link mutation, no release QA credit." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Exercise exact-word script transport on native Win32 PE
+        if: ${{ github.event_name == 'pull_request' && startsWith(github.head_ref, 'fidelity/nogap-transport-') }}
+        run: |
+          python tools/run_baldosa_nogap_script_acceptance.py \
+            --exe "baldosa/build-ur-win/UniracersSNESRecomp.exe" \
+            --rom "reference/roms/retail/Uniracers_USA.sfc" \
+            --out "$RUNNER_TEMP/ur-nogap-transport"
+      - name: Retain exact-word synthetic controls
+        if: ${{ always() && github.event_name == 'pull_request' && startsWith(github.head_ref, 'fidelity/nogap-transport-') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-nogap-transport
+          path: ${{ runner.temp }}/ur-nogap-transport/transport.json
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Verify native P2 Start isolation across Restart and Resume
         run: |

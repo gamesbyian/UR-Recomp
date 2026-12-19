@@ -76,6 +76,8 @@ jobs:
       - name: Stage only the verified UR native boundary
         run: |
           set -euo pipefail
+          # Exact bounded movie input, staged before other pinned host edits.
+          python tools/baldosa_nogap_script_candidate.py --host baldosa/snesrecomp/runner/src/desktop/host_main.c --apply
           # RF-015: source-qualified DRAM-refresh beam correction.
           python tools/baldosa_dram_refresh_beam_rate_patch.py --game baldosa
           # RF-017: source-qualified in-order CPU I/O clocks.
@@ -114,6 +116,8 @@ jobs:
           # After the display seam: exit-time saves also on session end / console close.
           python tools/baldosa_session_end_spike.py --game baldosa
           python tools/baldosa_session_end_spike.py --game baldosa
+          # Observe the existing completed-frame word only for explicit opt-in scripts.
+          python tools/baldosa_nogap_script_candidate.py --host baldosa/snesrecomp/runner/src/desktop/host_main.c --witness
           # No second native core, ROM or alternate product frontend.
           test -s baldosa/src/main.c
           test -s baldosa/snesrecomp/runner/src/desktop/host_main.c

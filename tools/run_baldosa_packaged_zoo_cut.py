@@ -19,7 +19,7 @@ import traceback
 import zipfile
 import time
 
-from assemble_baldosa_windows_candidate import EXE, PREFIX, MANIFEST
+from assemble_baldosa_windows_candidate import EXE, PREFIX, MANIFEST, LAUNCHER, README
 import probe_original_event_complete as p
 import extract_historical_smv_scene_window as movie
 from baldosa_windows_native_pause_route import verify_named_profile_boot_bytes
@@ -204,8 +204,12 @@ def execute(exe, rom, root, out, fixture):
                 assert receipt["live_disk_sha256"]==receipt["postkill_disk_sha256"],receipt
                 assert receipt["postkill_metadata"]==live_meta
                 assert live_meta["selector"]==initial["selector"] and live_meta["catalog"]==initial["catalog"]
-                if name=="unearned": assert live_meta["typed"]==initial["typed"]
-                else: assert live_meta["typed"]!=initial["typed"]
+                # An unchanged earned typed record is the demonstrated loss
+                # signature, not a reason to suppress the cold-process witness.
+                # Authority, identity and post-kill immutability still fail closed.
+                receipt["typed_changed"]=live_meta["typed"]!=initial["typed"]
+                (out/(name+"-cut.json")).write_text(json.dumps(receipt,indent=2)+"\n")
+                if name=="unearned": assert not receipt["typed_changed"]
             finally:
                 if child.poll() is None:
                     child.kill()
@@ -251,7 +255,6 @@ def execute(exe, rom, root, out, fixture):
     # Raw disk may still be the uninitialized seed: that is evidence of
     # nondurability, not a reason to abort before the cold-process witness.
     assert sha(disk)==sha(out/"earned-live-disk.sram.bin")
-    rank=live["crawler_record_three_ranks"][0]
     coldlog,colddump=run("cold",modern_crawler_script()+"quit\n")
     loaded=p.decode_qa01_crawler_battery_sram(colddump/"race-entered.sram.bin",1)
     shutil.copyfile(disk,out/"cold-exit.sram.bin")
@@ -261,6 +264,13 @@ def execute(exe, rom, root, out, fixture):
     cold_earned=p.validate_zoo_cold_record(earned,loaded,2510,0)
     cold_exit_earned=p.validate_zoo_cold_record(earned,after,2510,0)
     cold_default=p.validate_zoo_cold_record(baseline,loaded,60000,16)
+    # Verify that the genuine guest changed only the expected rank, rather
+    # than silently accepting collateral record/holder changes across courses.
+    before_bytes=(dump/"race-entered.sram.bin").read_bytes()
+    earned_bytes=(dump/"original-follow-32.sram.bin").read_bytes()
+    changed_words=[i for i in range(150) if before_bytes[0x422+2*i:0x424+2*i]!=earned_bytes[0x422+2*i:0x424+2*i]]
+    changed_holders=[i for i in range(150) if before_bytes[0x550+i]!=earned_bytes[0x550+i]]
+    typed_changed=json.loads((out/"earned-cut.json").read_text())["typed_changed"]
     # Preserve raw evidence and classify only after the cold process completed.
     # A checksum-invalid or unexpected disk must never become a passing witness.
     report={"entry":entry,"result":result,"follow":follow,"input_frames":len(actual),"input_match":True,"unearned":neg,"unearned_live_disk":negdisk,"unearned_cold":negcold,"baseline":baseline,"earned":earned,"live_disk":live,"cold":loaded,"cold_exit_disk":after,"earned_durable":durable,"cold_earned":cold_earned,"cold_exit_earned":cold_exit_earned,"cold_default":cold_default,"live_is_raw_seed":sha(out/"earned-live-disk.sram.bin")==sha(seed),"no_phantom_race_record":not list(work.rglob("*.urrun")),"scope":"trace-disabled actual packaged Win32 PE; named Modern diagnostic, native root handoff, raw/typed authority; no physical or gate credit","usa_course_credit":0}
@@ -271,11 +281,15 @@ def execute(exe, rom, root, out, fixture):
     assert not re.search(r"^UR_BALDOSA_LIVE_CIRCUIT_SAVE ",neglog,re.M)
     assert not re.search(r"^UR_BALDOSA_LIVE_CIRCUIT_SAVE ",negcoldlog,re.M)
     assert not re.search(r"^UR_BALDOSA_LIVE_CIRCUIT_SAVE ",coldlog,re.M)
+    report["changed_rank_word_indices"]=changed_words
+    report["changed_rank_holder_indices"]=changed_holders
+    report["earned_typed_changed"]=typed_changed
     report["actual_live_save_witness"]=writes
     report["live_raw_exact_guest"]=earned["sram_sha256"]==live["sram_sha256"]
     (out/"cut-verdict.json").write_text(json.dumps(report,indent=2)+"\n")
     assert len(writes)==1 and writes[0][0]=="committed" and result<int(writes[0][1])<=follow,writes
-    assert durable and cold_earned and cold_exit_earned and report["live_raw_exact_guest"],"actual earned rank not durable through external termination and cold recovery"
+    assert changed_words==[1] and changed_holders==[1],"unexpected ranked table mutation"
+    assert typed_changed and durable and cold_earned and cold_exit_earned and report["live_raw_exact_guest"],"actual earned rank not durable through external termination and cold recovery"
 
 
 def main():
@@ -308,11 +322,19 @@ def main():
         assert z.testzip() is None
         assert len(z.namelist())==len(set(z.namelist()))
         manifest=json.loads(z.read(PREFIX+MANIFEST))
+        assert manifest["format"]=="ur-recomp-baldosa-windows-x64-romless-candidate-v1"
+        assert manifest["project_revision"]==args.source_sha
+        assert manifest["rom_bundled"] is False and manifest["profile_data_bundled"] is False
+        assert manifest["rom_sha256_required"]==p.entry.USA_ROM_SHA256
+        listed={i["path"]:i["sha256"] for i in manifest["immutable_files"]}
+        assert len(listed)==len(manifest["immutable_files"])
+        assert set(listed)=={EXE,LAUNCHER,README}
+        assert set(z.namelist())=={PREFIX+n for n in (*listed,MANIFEST)}
+        assert listed==receipt["manifest_immutable_files"]
+        for item in manifest["immutable_files"]:
+            payload=z.read(PREFIX+item["path"])
+            assert len(payload)==item["bytes"] and digest(payload)==item["sha256"]
         image=z.read(PREFIX+EXE)
-    assert manifest["project_revision"]==args.source_sha
-    listed={i["path"]:i["sha256"] for i in manifest["immutable_files"]}
-    assert len(listed)==len(manifest["immutable_files"])
-    assert listed==receipt["manifest_immutable_files"]
     assert listed[EXE]==digest(image)==args.exe_sha256
     assert image[:2]==b"MZ" and image[struct.unpack_from("<I",image,0x3c)[0]:][:6]==b"PE\0\0\x64\x86"
     args.out.mkdir(parents=True,exist_ok=False)

@@ -392,7 +392,7 @@ def verify_controller_only_two_pad_root(log: str) -> None:
             raise ValueError(f"controller-only 2P root: unexpected {forbidden}")
 
 
-def verify_controller_only_two_pad_race(log: str) -> dict:
+def verify_controller_only_two_pad_race(log: str, *, course: str = "course:01") -> dict:
     """Same two SDL pads: painted title/2P join -> stock GO -> earned match.
 
     Original 2P result and canonical match publication remain separate
@@ -420,6 +420,7 @@ def verify_controller_only_two_pad_race(log: str) -> dict:
     from baldosa_native_2p_records_probe import source_match_published
     result = source_match_published(
         log, p1_profile="mike", p2_profile="andrew", p1_rider=0, p2_rider=1,
+        course=course,
     )
     if log.index("UR_BALDOSA_NATIVE_RESULT observed=1 mode=race-2p") <= positions[3]:
         raise ValueError("two-pad race: result preceded source GO")
@@ -1166,7 +1167,70 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
         "release_gate_credit": 0,
     }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
+    # Score the first seated pair of the existing three-entrant event in a
+    # separate native process. Compute the expected fixture independently
+    # from the immutable entrant order, not the producer's selected cursor.
+    entrants = [bytes.fromhex(row[8:]).decode("ascii") for row in definition
+                if row.startswith("entrant ")]
+    pair_order = [(1, 2), (0, 2), (0, 1)]
+    fixture_index = next(i for i, (a, b) in enumerate(pair_order)
+                         if {entrants[a], entrants[b]} == {"mike", "andrew"})
+    course = ("course:01", "course:04")[fixture_index % 2]
+    scored = run_game(exe, rom, tournament_user, out / "tournament_three_score",
+                      "39", TWO_PAD_RACE, video, max(timeout, 360),
+                      tournament_variant="score-three")
+    score_result = verify_controller_only_two_pad_race(scored, course=course)
+    ordered(scored, (
+        "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
+        f"UR_BALDOSA_TOURNAMENT_SUCCESSOR playing={fixture_index} course={course} p1=mike p2=andrew",
+        f"UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed={fixture_index}",
+        "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d",
+        "UR_BALDOSA_NATIVE_TOURNAMENT receipt=committed",
+    ), "native three-entrant first scored fixture")
+    if any(token in scored for token in ("event_created=1", "receipt=rejected", "receipt=pending")):
+        raise ValueError("Scored successor was replaced or receipt did not settle")
+    new_links = list((tournament_root / new_id).rglob("*.urfixture"))
+    after_score = tournament_bytes()
+    added = set(after_score) - set(old_hashes)
+    new_pair = [p for p in tournament_archive.glob("*.urrun")
+                if str(p.relative_to(tournament_user)) in added]
+    if (len(new_links) != 1 or new_links[0].name != f"fixture-{fixture_index}.urfixture"
+            or len(new_pair) != 1 or len(added) != 3
+            or any(after_score.get(k) != v for k, v in old_hashes.items())
+            or active.read_bytes() != new_active or old_session.read_bytes() != old_active
+            or (tournament_root / new_id / "session.urtournament").read_bytes() != new_active):
+        raise ValueError("Successor score changed old results or credited the wrong fixture")
+    match_path = new_pair[0].with_name(new_pair[0].name + ".urmatch")
+    if added != {str(p.relative_to(tournament_user)) for p in (new_pair[0], match_path, new_links[0])}:
+        raise ValueError("Successor did not retain one complete new ordinary pair and receipt")
+    score_link = new_links[0].read_text(encoding="ascii").splitlines()
+    if (len(score_link) != 4 or score_link[0] != "UR-LOCAL-TOURNAMENT-RESULT-LINK/1"
+            or score_link[1] != "run " + new_pair[0].name.encode("ascii").hex()
+            or not score_link[2].startswith("receipt ") or not score_link[3].startswith("checksum ")):
+        raise ValueError("Successor receipt did not identify its actual source-earned run")
+    for p in (new_pair[0], match_path, new_links[0]):
+        if p.is_symlink() or not p.is_file() or not p.stat().st_size:
+            raise ValueError("Missing successor result bytes")
+        (evidence / ("successor-" + p.name)).write_bytes(p.read_bytes())
+    score_standings = {0: "LEAD SHARED 1 PTS 1/6",
+                       1: "LEADS: MIKE 3 PTS 1/6",
+                       2: "LEADS: ANDREW 3 PTS 1/6"}[score_result["winner"]]
+    score_cold = run_game(exe, rom, tournament_user, out / "tournament_three_score_cold",
+                          "40", POSITIVE_JOIN, video, timeout,
+                          tournament_variant="restore-three-scored")
+    verify_cold_tournament_pages(score_cold, score_standings, expected_history)
+    reject_unexpected_stock_route(score_cold, "scored successor cold restore")
+    if (any(token in score_cold for token in ("event_created=1", "fixture_armed=", "receipt=committed"))
+            or tournament_bytes() != after_score or active.read_bytes() != new_active):
+        raise ValueError("Cold scored successor mutated receipt authority")
+    (evidence / "successor-score-manifest.json").write_text(json.dumps({
+        "fixture_index": fixture_index, "course": course, "p1": "mike", "p2": "andrew",
+        "source_result": score_result, "standings": score_standings, "history": expected_history,
+        "sha256": after_score, "release_gate_credit": 0,
+    }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
     receipt = {
+        "tournament_native_three_entrant_first_score": score_result,
         "tournament_native_three_entrant_successor": "six unplayed fixtures cold-restored; prior history unchanged",
         "tournament_native_earned_fixture_cold_history": tournament_result,
         "five_destination_earned_race": "one_sdl_p1_real_original_go_source_settled_1p_record",

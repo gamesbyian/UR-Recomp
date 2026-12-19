@@ -58,7 +58,7 @@ def source_match_script() -> str:
 
 def source_match_published(
     log: str, *, p1_profile: str = P1, p2_profile: str = P2,
-    p1_rider: int = 0, p2_rider: int = 2,
+    p1_rider: int = 0, p2_rider: int = 2, course: str = "course:01",
 ) -> dict[str, int]:
     stages = (
         f"UR_BALDOSA_NATIVE_PROFILE APPLIED profile={p1_profile} ",
@@ -67,7 +67,7 @@ def source_match_published(
         "UR_BALDOSA_MODERN_ROOT join_confirmed seat=2",
         "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d",
         "UR_BALDOSA_NATIVE_MATCH CAPTURED=1 "
-        f"profile1={p1_profile} profile2={p2_profile} course=course:01 ",
+        f"profile1={p1_profile} profile2={p2_profile} course={course} ",
         "UR_BALDOSA_NATIVE_RESULT observed=1 mode=race-2p ",
     )
     positions = []

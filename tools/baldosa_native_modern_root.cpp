@@ -4193,8 +4193,13 @@ static void drive_root_smoke(unsigned frame) {
         const char* variant = std::getenv("UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT");
         const bool successor = tournament_cold && variant &&
             std::strcmp(variant, "successor") == 0;
+        const bool restore_three_scored = tournament_cold && variant &&
+            std::strcmp(variant, "restore-three-scored") == 0;
         const bool restore_three = tournament_cold && variant &&
-            std::strcmp(variant, "restore-three") == 0;
+            (std::strcmp(variant, "restore-three") == 0 || restore_three_scored);
+        const bool score_three = tournament_play && variant &&
+            std::strcmp(variant, "score-three") == 0;
+        static bool score_switcher = false;
         if (tournament_play || tournament_cold) {
             using Page = ur::product::LocalTournamentPanelPage;
             if (tournament_cold && frame == 300u) {
@@ -4207,8 +4212,9 @@ static void drive_root_smoke(unsigned frame) {
                     const auto& state = g_tournament_session->results;
                     if (state.entrants.size() != 3 || state.legs != 2 ||
                         state.fixtures.size() != 6 ||
-                        std::any_of(state.results.begin(), state.results.end(),
-                            [](const auto& result) { return result.has_value(); }))
+                        std::count_if(state.results.begin(), state.results.end(),
+                            [](const auto& result) { return result.has_value(); }) !=
+                            (restore_three_scored ? 1 : 0))
                         std::abort();
                 }
                 const auto notice = ur::product::local_tournament_result_notice(
@@ -4295,6 +4301,40 @@ static void drive_root_smoke(unsigned frame) {
                     std::abort();
                 std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_SUCCESSOR fixtures=6 entrants=3 legs=2 credited=0\n");
             }
+            // A cold successor already owns its six-fixture schedule.
+            // Navigate to the actual seated fixture; do not create a new event
+            // or inject a fixture result. The existing guest route below earns it.
+            if (score_three) {
+                if (frame == 300u || frame == 301u) {
+                    if (!SDL_SetJoystickVirtualButton(pads[0],
+                            SDL_GAMEPAD_BUTTON_DPAD_RIGHT, frame == 300u))
+                        std::abort();
+                    return;
+                }
+                if (frame == 370u || frame == 371u) return;
+                if (frame == 400u) {
+                    if (!g_tournament_panel_open || !g_tournament_session ||
+                        g_tournament_panel.page != Page::Fixtures) std::abort();
+                    const auto& state = g_tournament_session->results;
+                    const auto cursor = g_tournament_panel.fixture_cursor;
+                    const auto* p1 = g_two_seat_join.participant(0);
+                    const auto* p2 = g_two_seat_join.participant(1);
+                    if (!p1 || !p2 || p1->profile_id != "mike" ||
+                        p2->profile_id != "andrew" || state.entrants.size() != 3 ||
+                        state.legs != 2 || state.fixtures.size() != 6 ||
+                        std::any_of(state.results.begin(), state.results.end(),
+                            [](const auto& result) { return result.has_value(); }) ||
+                        !ur::product::local_tournament_fixture_playable_by(
+                            state, cursor, p1->profile_id, p2->profile_id))
+                        std::abort();
+                    const auto& course = state.fixtures[cursor].course_id;
+                    if (course != "course:01" && course != "course:04") std::abort();
+                    score_switcher = course == "course:04";
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TOURNAMENT_SUCCESSOR playing=%zu course=%s p1=mike p2=andrew\n",
+                        cursor, course.c_str());
+                }
+            }
             const auto& route = tournament_play ? play : cold;
             for (const auto& step : route) {
                 if (frame != step.frame && frame != step.frame + 1u) continue;
@@ -4345,6 +4385,19 @@ static void drive_root_smoke(unsigned frame) {
                         std::fprintf(stderr,
                             "UR_BALDOSA_MODERN_TWO_PAD_RACE source_p2_picker=right seat=2\n");
                     return;
+                }
+                // First-tour Switcher is three Down edges from Dragster.
+                // Use ordinary guest controls between the tour and track
+                // confirmations, as in the proven packaged course:04 route.
+                if (score_three && score_switcher) {
+                    for (unsigned offset : {480u, 520u, 560u}) {
+                        if (frame != two_setup_start + offset &&
+                            frame != two_setup_start + offset + 2u) continue;
+                        if (!SDL_SetJoystickVirtualButton(pads[0],
+                                SDL_GAMEPAD_BUTTON_DPAD_DOWN,
+                                frame == two_setup_start + offset)) std::abort();
+                        return;
+                    }
                 }
                 struct TwoStep { unsigned offset; int seat; };
                 static constexpr TwoStep start_steps[] = {

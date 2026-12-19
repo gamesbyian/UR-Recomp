@@ -928,6 +928,8 @@ jobs:
             ${{ runner.temp }}/ur-keyboard-pad-join/tournament_add_third/log.txt
             ${{ runner.temp }}/ur-keyboard-pad-join/tournament_successor/log.txt
             ${{ runner.temp }}/ur-keyboard-pad-join/tournament_three_cold/log.txt
+            ${{ runner.temp }}/ur-keyboard-pad-join/tournament_three_score/log.txt
+            ${{ runner.temp }}/ur-keyboard-pad-join/tournament_three_score_cold/log.txt
             ${{ runner.temp }}/ur-keyboard-pad-join/tournament_play/earned_fixture/*
             ${{ runner.temp }}/ur-keyboard-pad-join/controller_only_two_pad_race/earned_pair/source.urrun
             ${{ runner.temp }}/ur-keyboard-pad-join/controller_only_two_pad_race/earned_pair/source.urrun.urmatch

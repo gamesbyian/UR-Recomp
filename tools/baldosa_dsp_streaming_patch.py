@@ -1,0 +1,291 @@
+"""Source-pinned DSP streaming KON/BRR repair.
+
+The incremental decoder and shadow transforms are derived from the actual
+bounded source comparisons 50583843925, 50589152239, 50593917063 and
+50599740642. No full waveform, guest or release acceptance is implied.
+Apply after signed-mixer/poll transforms, and after persistent/rollback
+execution-state transforms for the host version change.
+"""
+import argparse
+from pathlib import Path
+from baldosa_dsp_signed_mix_patch import once, git_blob
+
+class p:
+    once = staticmethod(once)
+    git_blob = staticmethod(git_blob)
+
+def patch_dsp(patched, header, shadow, shadow_h):
+    if git_blob(header.encode()) != "5088a31fdb237ecc6b30d7c3131efa5be6d96876":
+        raise ValueError("DSP header source pin mismatch")
+    candidate_header=p.once(header,"  bool pitchModulation;\n","  bool pitchModulation;\n  uint8_t konDelay; // former padding\n")
+    candidate_header=p.once(candidate_header,"  uint8_t srcn;\n","  uint8_t srcn;\n  uint8_t brrByte; // 0 = legacy block representation; 1,3,5,7 = stream\n")
+    candidate_header=p.once(candidate_header,"  uint8_t previousFlags; // from last sample\n","  uint8_t previousFlags; // from last sample\n  uint8_t brrPos; // physical 12-sample ring position\n")
+    candidate=p.once(patched,"    dsp->channel[i].pitchModulation = false;",
+    "    dsp->channel[i].pitchModulation = false;\n    dsp->channel[i].konDelay = dsp->channel[i].brrByte = dsp->channel[i].brrPos = 0;")
+    # Reuse native gain stage implementation, not reference code in candidate.
+    start=patched.index("  bool releasing = dsp->channel[ch].adsrState == 4;")
+    end=patched.index("  // set outputs",start)
+    gain=patched[start:end]
+    stream=r'''
+/* Streaming representation: first 12 samples are the physical
+ * ring; first seven are mirrored into slots 12..18 for native interpolation.
+ * Old states use the untouched block path until the next accepted KON. */
+static void ur_stream_decode(Dsp *dsp,int ch,uint8_t header) {
+  DspChannel *v=&dsp->channel[ch];
+  int shift=header>>4, filter=(header>>2)&3;
+  for(int i=0;i<4;i++) {
+    unsigned b=dsp->apu_ram[(uint16_t)(v->decodeOffset+v->brrByte+i/2)];
+    int s=(i&1)?(b&15):(b>>4);
+    if(s>=8)s-=16;
+    if(shift<=12)s=(s*(1<<shift))>>1;
+    else s &= ~0x7ff;
+    int pos=(v->brrPos+i)%12;
+    int old=v->decodeBuffer[(pos+11)%12], older=v->decodeBuffer[(pos+10)%12];
+    switch(filter) {
+      case 1:s+=old+(-old>>4);break;
+      case 2:s+=2*old+((3*-old)>>5)-older+(older>>4);break;
+      case 3:s+=2*old+((13*-old)>>6)-older+((3*older)>>4);break;
+    }
+    s=s<-32768?-32768:s>32767?32767:s;
+    s=(int16_t)((s&0x7fff)<<1)>>1;
+    v->decodeBuffer[pos]=s;
+    if(pos<7)v->decodeBuffer[pos+12]=s;
+  }
+  v->brrPos=(v->brrPos+4)%12;
+  v->brrByte+=2;
+  if(v->brrByte==9){
+    v->decodeOffset+=9;
+    if(header&1){
+      uint16_t pointer=dsp->dirPage+4*v->srcn+2;
+      v->decodeOffset=dsp->apu_ram[pointer]|(dsp->apu_ram[(uint16_t)(pointer+1)]<<8);
+      dsp->ram[0x7c]|=1<<ch;
+    }
+    v->brrByte=1;
+  }
+}
+static void ur_stream_cycle(Dsp *dsp,int ch) {
+  DspChannel *v=&dsp->channel[ch];
+  int pitch=v->pitch;
+  if(ch>0&&v->pitchModulation)
+    pitch+=((dsp->channel[ch-1].sampleOut>>4)*pitch)>>10;
+  uint8_t header=v->brrByte?dsp->apu_ram[v->decodeOffset]:0;
+  if(v->konDelay){
+    if(v->konDelay==5){
+      uint16_t pointer=dsp->dirPage+4*v->srcn;
+      v->decodeOffset=dsp->apu_ram[pointer]|(dsp->apu_ram[(uint16_t)(pointer+1)]<<8);
+      if(!v->brrByte)memset(v->decodeBuffer,0,sizeof(v->decodeBuffer));
+      v->brrByte=1;v->brrPos=0;header=0;
+    }
+    v->gain=0;pitch=0;
+    v->pitchCounter=(--v->konDelay&3)?0x4000:0;
+  }
+  int index=(v->pitchCounter>>12)+(v->brrByte?v->brrPos:0);
+  int16_t sample=v->useNoise?dsp->noiseSample:dsp_getSample(dsp,ch,index,(v->pitchCounter>>4)&255);
+  sample=(sample*v->gain)>>11;
+  dsp->ram[(ch<<4)|8]=v->gain>>4;
+  if(dsp->reset||(header&3)==1){v->adsrState=4;v->gain=0;}
+  bool accepted=dsp->evenCycle&&v->keyOn;
+  if(dsp->evenCycle&&v->keyOff)v->adsrState=4;
+  if(accepted){v->keyOn=false;v->konDelay=5;v->adsrState=0;}
+  if(!v->konDelay){
+''' + gain + r'''
+  }
+  if(v->brrByte&&v->pitchCounter>=0x4000)ur_stream_decode(dsp,ch,header);
+  if(v->brrByte){
+    int next=(v->pitchCounter&0x3fff)+pitch;
+    v->pitchCounter=next>0x7fff?0x7fff:next;
+  }
+  if(accepted)dsp->ram[0x7c]&=(uint8_t)~(1u<<ch);
+  dsp->ram[(ch<<4)|9]=sample>>7;
+  v->sampleOut=sample;
+}
+'''
+    candidate=p.once(candidate,"static void dsp_cycleChannel(Dsp* dsp, int ch) {\n",stream+"\nstatic void dsp_cycleChannel(Dsp* dsp, int ch) {\n  if(dsp->channel[ch].brrByte || dsp->channel[ch].konDelay || (dsp->evenCycle && dsp->channel[ch].keyOn)) { ur_stream_cycle(dsp,ch); return; }\n")
+    
+    candidate=p.once(candidate,"void dsp_saveload(Dsp *dsp, SaveLoadInfo *sli) {\n  sli->func(sli, &dsp->ram, sizeof(Dsp) - offsetof(Dsp, ram));\n}",
+    """extern uint32_t snes_saveload_get_version(void);
+void dsp_saveload(Dsp *dsp, SaveLoadInfo *sli) {
+  sli->func(sli, &dsp->ram, sizeof(Dsp) - offsetof(Dsp, ram));
+  if (snes_saveload_get_version() < 11) {
+    for (int ch=0; ch<8; ++ch) {
+      dsp->channel[ch].konDelay=0;
+      dsp->channel[ch].brrByte=0;
+      dsp->channel[ch].brrPos=0;
+    }
+  }
+}""")
+    # Adapt the real shadow consumers and retain incremental BRR forensics.
+    if p.git_blob(shadow.encode())!="8830db085ce115dcbd842ec0535110e4992273f7":
+        raise ValueError("DSP shadow source pin mismatch")
+    shadow_h=p.once(shadow_h,"  int enabled;","  int enabled;\n  float stream_voice[8]; // transient pre-envelope-update dry voice")
+    decl=r'''
+void dsp_shadow_capture_voice(DspShadow* sh, Dsp* dsp, int ch,
+                              int sampleNum, int offset, int sample);
+void dsp_shadow_verify_brr_range(const uint8_t* aram, uint16_t blockStart,
+    uint8_t header, int first, int count, int oldSeed, int olderSeed,
+    const int16_t* canonOut);
+'''
+    shadow_h=p.once(shadow_h,"void dsp_shadow_free(DspShadow* sh);","void dsp_shadow_free(DspShadow* sh);\n"+decl)
+    shadow=p.once(shadow,"    float s;\n    if (c->useNoise)", """    if (c->brrByte || c->konDelay) {
+      float voice = sh->stream_voice[ch];
+      dryL += voice * ((float)c->volumeL / 64.0f);
+      dryR += voice * ((float)c->volumeR / 64.0f);
+      continue;
+    }
+    float s;
+    if (c->useNoise)""")
+    shadow=p.once(shadow,"    if (c->useNoise || c->gain == 0) continue;",
+        "    if (c->brrByte || c->konDelay || c->useNoise || c->gain == 0) continue;")
+    capture=r'''
+/* Streaming V3 emits before envelope and V4 decode/advance. Capture the
+ * actual interpolation window while it exists; no serialized shadow state. */
+void dsp_shadow_capture_voice(DspShadow* sh, Dsp* dsp, int ch,
+                              int sampleNum, int offset, int sample) {
+  DspChannel* c=&dsp->channel[ch];
+  float s=(float)dsp->noiseSample;
+  if (!c->useNoise) {
+    const int16_t* buf=&c->decodeBuffer[sampleNum];
+    s=cubic((float)buf[1],(float)buf[2],(float)buf[3],(float)buf[3],
+            (float)offset/256.0f)*0.5f;
+#if SNESRECOMP_DSP_FORENSICS
+    if (c->gain)
+      audio_trace_on_faithful_div((double)(sample-ref_gauss(c->decodeBuffer,sampleNum,offset))/32768.0);
+#else
+    (void)sample;
+#endif
+  }
+  sh->stream_voice[ch]=s*((float)c->gain/2048.0f);
+}
+'''
+    shadow=p.once(shadow,"// Faithful BRR reference",capture+"\n// Faithful BRR reference")
+    # Reuse the independent existing full-scale decoder, retaining block offsets
+    # and passing the header actually read by the streaming engine.
+    sig="""void dsp_shadow_verify_brr(const uint8_t* aram, uint16_t blockStart,
+                           int oldSeed, int olderSeed, const int16_t* canonOut16) {"""
+    new_sig="""void dsp_shadow_verify_brr_range(const uint8_t* aram, uint16_t blockStart,
+    uint8_t header, int first, int count, int oldSeed, int olderSeed,
+    const int16_t* canonOut) {"""
+    assert shadow.count(sig)==2
+    shadow=shadow.replace(sig,new_sig)
+    shadow=p.once(shadow,"  int header = aram[blockStart];\n","")
+    shadow=p.once(shadow,"  for (int i = 0; i < 16; i++) {","  for (int i = first; i < first+count; i++) {")
+    shadow=p.once(shadow,"(int)canonOut16[i] * 2","(int)canonOut[i-first] * 2")
+    shadow=p.once(shadow,"  (void)aram; (void)blockStart; (void)oldSeed; (void)olderSeed; (void)canonOut16;",
+      "  (void)aram; (void)blockStart; (void)header; (void)first; (void)count;\n  (void)oldSeed; (void)olderSeed; (void)canonOut;")
+    shadow=p.once(shadow,"// Faithful echo-FIR reference",sig+r'''
+  dsp_shadow_verify_brr_range(aram,blockStart,aram[blockStart],0,16,
+                             oldSeed,olderSeed,canonOut16);
+}
+// Faithful echo-FIR reference''')
+    candidate=p.once(candidate,"  int shift=header>>4, filter=(header>>2)&3;",
+    """#if SNESRECOMP_DSP_FORENSICS
+  int oldSeed=v->decodeBuffer[(v->brrPos+11)%12];
+  int olderSeed=v->decodeBuffer[(v->brrPos+10)%12];
+#endif
+  int shift=header>>4, filter=(header>>2)&3;""")
+    candidate=p.once(candidate,"  v->brrPos=(v->brrPos+4)%12;",
+    """#if SNESRECOMP_DSP_FORENSICS
+  dsp_shadow_verify_brr_range(dsp->apu_ram,v->decodeOffset,header,
+      2*(v->brrByte-1),4,oldSeed,olderSeed,&v->decodeBuffer[v->brrPos]);
+#endif
+  v->brrPos=(v->brrPos+4)%12;""")
+    candidate=p.once(candidate,"  sample=(sample*v->gain)>>11;",
+    """  if(dsp->shadow)
+    dsp_shadow_capture_voice((DspShadow*)dsp->shadow,dsp,ch,index,
+                             (v->pitchCounter>>4)&255,sample);
+  sample=(sample*v->gain)>>11;""")
+    
+    candidate=p.once(candidate, "extern uint32_t snes_saveload_get_version(void);", DSP_PREFLIGHT + "\nextern uint32_t snes_saveload_get_version(void);")
+    candidate_header=p.once(candidate_header, "void dsp_saveload(Dsp *dsp, SaveLoadInfo *sli);",
+        "bool dsp_snapshot_preflight(const void *data, size_t size);\nvoid dsp_saveload(Dsp *dsp, SaveLoadInfo *sli);")
+    return candidate,candidate_header,shadow,shadow_h
+
+DSP_PREFLIGHT=r'''
+/* These three bytes were padding in RTLS v10. Their positions, and the
+ * serialized region size, are part of the versioned compatibility contract. */
+_Static_assert(sizeof(DspChannel)==86 && offsetof(DspChannel,konDelay)==5 &&
+    offsetof(DspChannel,brrByte)==45 && offsetof(DspChannel,brrPos)==49,
+    "DSP streaming state ABI changed");
+_Static_assert(sizeof(Dsp)-offsetof(Dsp,ram)==33664, "DSP snapshot ABI changed");
+bool dsp_snapshot_preflight(const void *data, size_t size) {
+  if (!data || size < sizeof(Dsp)-offsetof(Dsp,ram)) return false;
+  const uint8_t *p=(const uint8_t*)data+offsetof(Dsp,channel)-offsetof(Dsp,ram);
+  for (int ch=0;ch<8;++ch) {
+    DspChannel v;
+    memcpy(&v,p+ch*sizeof(v),sizeof(v));
+    if (v.konDelay>5) return false;
+    if (!v.brrByte) {
+      if (v.brrPos || (v.konDelay && v.konDelay!=5)) return false;
+      continue;
+    }
+    if (v.brrByte>7 || !(v.brrByte&1) ||
+        (v.brrPos!=0 && v.brrPos!=4 && v.brrPos!=8) ||
+        v.pitchCounter>0x7fff) return false;
+    for (int i=0;i<7;++i)
+      if (v.decodeBuffer[i]!=v.decodeBuffer[i+12]) return false;
+  }
+  return true;
+}
+'''
+
+HOST_PREFLIGHT=r'''
+/* The guest stream begins with the RTLS header, cpu_saveload's raw range,
+ * then apu_saveload's RAM range and DSP blob. These offsets are computed
+ * from the very same native ABI used by the actual serializers. */
+static bool RtlDspSnapshotPreflight(const void *data, size_t size) {
+  const size_t offset=sizeof(uint32)*2 +
+      sizeof(Cpu)-offsetof(Cpu,a) +
+      offsetof(Apu,pad)+6-offsetof(Apu,ram);
+  if (!data || size<offset) return false;
+  return dsp_snapshot_preflight((const uint8*)data+offset,size-offset);
+}
+'''
+
+def patch_host(common, snes, game):
+    # Must follow the pinned rollback and title execution transforms.
+    if "RTL_RB_CLOCK_MAGIC" not in common or "GameSnapshotPreflight" not in game:
+        raise ValueError("apply rollback and persistent execution patches first")
+    if common.count("snes_saveload_set_version(hdr[1]);")!=2 or common.count("snes_saveload_set_version(RTL_SAV_VERSION);")!=3:
+        raise ValueError("RTLS version flow drift")
+    common=once(common,"#define RTL_SAV_VERSION 10u /* RDNMI pending latch; v9 added Super FX state. */",
+        "#define RTL_SAV_VERSION 11u /* Versioned streaming DSP fields in former padding. */")
+    # An unguarded v11 disk save also requires the memory loader's
+    # streaming preflight before any guest byte is changed.
+    common=once(common,"  if (guarded || (g_rtl_game_info &&",
+        """  uint32 probe_header[2]={0,0};
+  if (probed==sizeof(probe_header)) memcpy(probe_header,probe,sizeof(probe_header));
+  bool stream_version=probe_header[0]==RTL_SAV_MAGIC && probe_header[1]>=11;
+  if (guarded || stream_version || (g_rtl_game_info &&""")
+    common=once(common,"bool RtlLoadSnapshotFromMemory(const void *data, size_t size) {",
+        HOST_PREFLIGHT+"\nbool RtlLoadSnapshotFromMemory(const void *data, size_t size) {")
+    common=once(common,"  if (g_rtl_game_info && g_rtl_game_info->snapshot_preflight &&\n      !g_rtl_game_info->snapshot_preflight(data,size)) return false;",
+        "  if (hdr[1]>=11 && !RtlDspSnapshotPreflight(data,size)) return false;\n"
+        "  if (g_rtl_game_info && g_rtl_game_info->snapshot_preflight &&\n      !g_rtl_game_info->snapshot_preflight(data,size)) return false;")
+    snes=once(snes,"s_saveload_version = 10;","s_saveload_version = 11;")
+    snes=once(snes,"version ? version : 10;","version ? version : 11;")
+    # v10 guarded snapshots have the identical byte layout, but old padding
+    # is ignored on load. The guard identity and execution payload still apply.
+    game=once(game,"if (stored_version!=version) return false;",
+        "if (stored_version!=version && !(version==11 && stored_version==10)) return false;")
+    return common,snes,game
+
+def read(path):
+    return path.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
+
+
+def apply(game):
+    native=game/"snesrecomp/runner/src/snes"
+    dsp_paths=[native/name for name in ("dsp.c","dsp.h","dsp_shadow.c","dsp_shadow.h")]
+    host_paths=[native.parent/"common_rtl.c",native/"snes.c",game/"src/game_rtl.c"]
+    # Resolve all pinned transformations before writing any of the seven files.
+    dsp=patch_dsp(*(read(path) for path in dsp_paths))
+    host=patch_host(*(read(path) for path in host_paths))
+    for path,content in zip(dsp_paths+host_paths,dsp+host):
+        path.write_bytes(content.encode("utf-8"))
+    print("Applied streaming KON/BRR, shadow and RTLS v11 transforms.")
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--game",type=Path,required=True)
+    apply(parser.parse_args().game)

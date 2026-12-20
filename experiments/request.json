@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does the exact production streaming DSP transform preserve actual guarded v10 file/memory migration and v11 mid-KON file/memory/rollback continuation through the complete native host?",
+  "expected": "Build actual pre-streaming and transformed native hosts in one isolated checkout; test real historical saves, poisoned padding, 64 DSP ticks per restored path, ring/generation continuity and CRC-valid malformed state refusal before mutation. No save or ROM retained.",
+  "owner": "fidelity",
+  "attempt": 1
 }

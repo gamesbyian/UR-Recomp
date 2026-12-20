@@ -4,5 +4,5 @@
   "question": "Does the exact production streaming DSP transform preserve actual guarded v10 file/memory migration and v11 mid-KON file/memory/rollback continuation through the complete native host?",
   "expected": "Build actual pre-streaming and transformed native hosts in one isolated checkout; test real historical saves, poisoned padding, 64 DSP ticks per restored path, ring/generation continuity and CRC-valid malformed state refusal before mutation. No save or ROM retained.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

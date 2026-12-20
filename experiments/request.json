@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does the current patched native DSP omit the five silent samples and BRR prefill of the pinned reference after accepted KON, independent of pitch and Gaussian interpolation?",
-  "expected": "Compare exact compiled V3c/V4, envelope and BRR blocks with actual native DSP across eight voices, three pitches and two prior gains plus no-KON controls; retain per-sample output and decoder schedule. No full PCM or gameplay acceptance.",
+  "question": "Can incremental four-sample BRR decoding and exact five-sample KON delay reproduce source Gaussian onset while retaining native DSP structure size and save/load offsets?",
+  "expected": "Compare actual reference V3c/V4 and Gaussian with native counterfactual across eight voices, three pitches, four filters and late RAM mutation; preserve exact rows and same-build save/load roundtrip. No integration or acceptance.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

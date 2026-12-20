@@ -185,6 +185,27 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
                 verify_controller_only_two_pad_race(
                     good.replace(old, new), opponent="martin", p1_profile="andrew")
 
+    def test_fifth_fixture_requires_martin_and_mike(self):
+        fifth = [
+            line.replace("APPLIED profile=mike", "APPLIED profile=martin")
+                .replace("profile1=mike profile2=andrew", "profile1=martin profile2=mike")
+                .replace("source_p2_picker=right", "source_p2_picker=up")
+                .replace("riders=0,1", "riders=2,0")
+            for line in SOURCE
+        ]
+        good = "\n".join([*HOST, *fifth]) + "\n"
+        self.assertEqual(verify_controller_only_two_pad_race(
+            good, opponent="mike", p1_profile="martin")["winner"], 1)
+        for old, new in (
+            ("riders=2,0", "riders=0,2"),
+            ("profile2=mike", "profile2=andrew"),
+            ("APPLIED profile=martin", "APPLIED profile=mike"),
+            ("source_p2_picker=up", "source_p2_picker=left"),
+        ):
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                verify_controller_only_two_pad_race(
+                    good.replace(old, new), opponent="mike", p1_profile="martin")
+
     def test_retained_pair_bytes_match_manifest_and_receipt(self):
         with tempfile.TemporaryDirectory() as root:
             root = Path(root)

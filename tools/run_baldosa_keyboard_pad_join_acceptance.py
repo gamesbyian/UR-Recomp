@@ -405,6 +405,8 @@ def verify_controller_only_two_pad_race(log: str, *, course: str = "course:01",
     rider, picker = {"andrew": (1, "right"), "martin": (2, "down"),
                      "mike": (0, "left")}[opponent]
     p1_rider = {"mike": 0, "andrew": 1, "martin": 2}[p1_profile]
+    if p1_profile == "martin" and opponent == "mike":
+        picker = "up"
     drive_frames = 6000 if course == "course:04" else 3190
     patterns = (
         r"^UR_BALDOSA_MODERN_TWO_PAD_RACE source_stock_setup=1 menu=3d phase=f60c\r?$",
@@ -1534,7 +1536,94 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
         "sha256": after_fourth, "release_gate_credit": 0,
     }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
+    # Reverse the Mike/Martin fixture after activating Martin normally.
+    selector_before_martin = selector.read_bytes()
+    andrew_before_switch = (tournament_user / "saves" / "profile-andrew" / "save.srm").read_bytes()
+    switch_martin = run_game(exe, rom, tournament_user, out / "tournament_select_martin",
+                             "42", QUIET, video, timeout)
+    verify_boot_sram(switch_martin, andrew_before_switch, profile="andrew")
+    require_switch(switch_martin, "andrew", "martin", opened="mike")
+    if (selector.read_bytes() == selector_before_martin or catalog.read_bytes() != before_catalog
+            or tournament_bytes() != after_fourth or active.read_bytes() != new_active
+            or old_session.read_bytes() != old_active):
+        raise ValueError("Martin P1 switch changed tournament or catalog authority")
+    fifth_index = alternate_index + len(pair_order)
+    fifth_course = ("course:01", "course:04")[fifth_index % 2]
+    martin_before = (tournament_user / "saves" / "profile-martin" / "save.srm").read_bytes()
+    fifth = run_game(exe, rom, tournament_user, out / "tournament_three_fifth",
+                      "39", TWO_PAD_RACE, video, max(timeout, 360),
+                      tournament_variant="score-three-martin-mike")
+    verify_boot_sram(fifth, martin_before, profile="martin")
+    fifth_result = verify_controller_only_two_pad_race(
+        fifth, course=fifth_course, opponent="mike", p1_profile="martin")
+    verify_successor_finish_chronology(fifth, fifth_result)
+    ordered(fifth, (
+        "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
+        f"UR_BALDOSA_TOURNAMENT_SUCCESSOR playing={fifth_index} course={fifth_course} p1=martin p2=mike",
+        f"UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed={fifth_index}",
+        "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d",
+        "UR_BALDOSA_NATIVE_TOURNAMENT receipt=committed",
+    ), "native successor fifth fixture")
+    if any(token in fifth for token in ("event_created=1", "receipt=rejected", "receipt=pending")):
+        raise ValueError("Fifth fixture replaced the event or did not settle")
+    fifth_links = list((tournament_root / new_id).rglob("*.urfixture"))
+    after_fifth = tournament_bytes()
+    added = set(after_fifth) - set(after_fourth)
+    fifth_runs = [p for p in tournament_archive.glob("*.urrun")
+                   if str(p.relative_to(tournament_user)) in added]
+    if ({p.name for p in fifth_links} !=
+            {f"fixture-{i}.urfixture" for i in
+             (fixture_index, alternate_index, reverse_index, fourth_index, fifth_index)}
+            or len(fifth_links) != 5 or len(fifth_runs) != 1 or len(added) != 3
+            or any(after_fifth.get(k) != v for k, v in after_fourth.items())
+            or active.read_bytes() != new_active or old_session.read_bytes() != old_active
+            or (tournament_root / new_id / "session.urtournament").read_bytes() != new_active
+            or catalog.read_bytes() != before_catalog):
+        raise ValueError("Fifth fixture changed previous results or schedule")
+    fifth_run = fifth_runs[0]
+    fifth_match = fifth_run.with_name(fifth_run.name + ".urmatch")
+    fifth_link = next(p for p in fifth_links if p.name == f"fixture-{fifth_index}.urfixture")
+    if added != {str(p.relative_to(tournament_user))
+                 for p in (fifth_run, fifth_match, fifth_link)}:
+        raise ValueError("Fifth fixture did not publish exactly one pair and receipt")
+    link_rows = fifth_link.read_text(encoding="ascii").splitlines()
+    if (len(link_rows) != 4 or link_rows[0] != "UR-LOCAL-TOURNAMENT-RESULT-LINK/1"
+            or link_rows[1] != "run " + fifth_run.name.encode("ascii").hex()
+            or not link_rows[2].startswith("receipt ") or not link_rows[3].startswith("checksum ")):
+        raise ValueError("Fifth receipt did not bind the new run")
+    for p in (fifth_run, fifth_match, fifth_link):
+        if p.is_symlink() or not p.is_file() or not p.stat().st_size:
+            raise ValueError("Missing fifth result bytes")
+        (evidence / ("fifth-" + p.name)).write_bytes(p.read_bytes())
+    if fifth_result["winner"] == 0:
+        points["martin"] += 1
+        points["mike"] += 1
+    else:
+        name = ("martin", "mike")[fifth_result["winner"] - 1]
+        points[name] += 3
+        wins[name] += 1
+    top = max((points[name], wins[name]) for name in entrants)
+    leaders = [name for name in entrants if (points[name], wins[name]) == top]
+    fifth_standings = (f"LEADS: {leaders[0].upper()}" if len(leaders) == 1
+                        else "LEAD SHARED") + f" {top[0]} PTS 5/6"
+    fifth_cold = run_game(exe, rom, tournament_user, out / "tournament_three_fifth_cold",
+                           "40", POSITIVE_JOIN, video, timeout,
+                           tournament_variant="restore-three-five")
+    verify_cold_tournament_pages(fifth_cold, fifth_standings, expected_history)
+    reject_unexpected_stock_route(fifth_cold, "fifth successor cold restore")
+    if (any(token in fifth_cold for token in ("event_created=1", "fixture_armed=", "receipt=committed"))
+            or tournament_bytes() != after_fifth or active.read_bytes() != new_active
+            or old_session.read_bytes() != old_active or catalog.read_bytes() != before_catalog):
+        raise ValueError("Cold fifth successor mutated authority")
+    (evidence / "successor-fifth-manifest.json").write_text(json.dumps({
+        "fixture_index": fifth_index, "course": fifth_course,
+        "p1": "martin", "p2": "mike", "source_result": fifth_result,
+        "standings": fifth_standings, "history": expected_history,
+        "sha256": after_fifth, "release_gate_credit": 0,
+    }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
     receipt = {
+        "tournament_native_three_entrant_fifth_score": fifth_result,
         "tournament_native_three_entrant_fourth_score": fourth_result,
         "tournament_native_three_entrant_reversed_score": reverse_result,
         "tournament_native_three_entrant_alternate_score": alternate_result,

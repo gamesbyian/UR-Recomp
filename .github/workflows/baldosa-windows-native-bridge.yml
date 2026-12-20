@@ -939,6 +939,9 @@ jobs:
             ${{ runner.temp }}/ur-keyboard-pad-join/tournament_three_reversed_cold/log.txt
             ${{ runner.temp }}/ur-keyboard-pad-join/tournament_three_fourth/log.txt
             ${{ runner.temp }}/ur-keyboard-pad-join/tournament_three_fourth_cold/log.txt
+            ${{ runner.temp }}/ur-keyboard-pad-join/tournament_select_martin/log.txt
+            ${{ runner.temp }}/ur-keyboard-pad-join/tournament_three_fifth/log.txt
+            ${{ runner.temp }}/ur-keyboard-pad-join/tournament_three_fifth_cold/log.txt
             ${{ runner.temp }}/ur-keyboard-pad-join/tournament_play/earned_fixture/*
             ${{ runner.temp }}/ur-keyboard-pad-join/controller_only_two_pad_race/earned_pair/source.urrun
             ${{ runner.temp }}/ur-keyboard-pad-join/controller_only_two_pad_race/earned_pair/source.urrun.urmatch

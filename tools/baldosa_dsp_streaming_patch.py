@@ -246,6 +246,13 @@ def patch_host(common, snes, game):
         raise ValueError("RTLS version flow drift")
     common=once(common,"#define RTL_SAV_VERSION 10u /* RDNMI pending latch; v9 added Super FX state. */",
         "#define RTL_SAV_VERSION 11u /* Versioned streaming DSP fields in former padding. */")
+    # An unguarded v11 disk save also requires the memory loader's
+    # streaming preflight before any guest byte is changed.
+    common=once(common,"  if (guarded || (g_rtl_game_info &&",
+        """  uint32 probe_header[2]={0,0};
+  if (probed==sizeof(probe_header)) memcpy(probe_header,probe,sizeof(probe_header));
+  bool stream_version=probe_header[0]==RTL_SAV_MAGIC && probe_header[1]>=11;
+  if (guarded || stream_version || (g_rtl_game_info &&""")
     common=once(common,"bool RtlLoadSnapshotFromMemory(const void *data, size_t size) {",
         HOST_PREFLIGHT+"\nbool RtlLoadSnapshotFromMemory(const void *data, size_t size) {")
     common=once(common,"  if (g_rtl_game_info && g_rtl_game_info->snapshot_preflight &&\n      !g_rtl_game_info->snapshot_preflight(data,size)) return false;",

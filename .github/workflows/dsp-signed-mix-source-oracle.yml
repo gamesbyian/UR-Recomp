@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'tools/baldosa_dsp_signed_mix_patch.py'
+      - 'tools/baldosa_dsp_streaming_patch.py'
+      - 'tools/qualify_baldosa_dsp_streaming.py'
       - '.github/workflows/dsp-signed-mix-source-oracle.yml'
   workflow_dispatch:
 permissions:
@@ -31,3 +33,5 @@ jobs:
           test "$(git -C baldosa rev-parse HEAD)" = 10b864b9d14a7b7416dd909eb7b054c88faef101
           test "$(git -C baldosa/snesrecomp rev-parse HEAD)" = 075fbe4c8e0d97b0013be541795c39cb644a9709
           python3 tools/baldosa_dsp_signed_mix_patch.py --game baldosa --reference third_party/src/snes9x-libretro --qualify --apply
+      - name: Compare production streaming transform against pinned source
+        run: python3 tools/qualify_baldosa_dsp_streaming.py baldosa/snesrecomp/runner/src/snes "$RUNNER_TEMP/dsp-streaming"

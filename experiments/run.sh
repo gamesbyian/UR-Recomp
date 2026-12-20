@@ -269,15 +269,54 @@ harness2=harness2.replace("assert(!d.channel[ch].keyOn);",r'''
     d=resumed;
    }
 ''')
-a=run2("reference_gaussian",oracle2)
-b=run2("candidate_gaussian",harness2,candidate,candidate_header)
-assert len(a)==len(b)==4608
-assert all(x[:5]==y[:5] for x,y in zip(a,b))
-# Reference and candidate initial old stream states differ at accepted sample,
-# so compare all post-accept samples, including silent and audible onset.
-differences=[(x,y) for x,y in zip(a,b) if x[4]>0 and x[5:]!=y[5:]]
-outdiff=[(x,y) for x,y in differences if x[5]!=y[5]]
-report={"source_sha":os.environ["UR_EXPERIMENT_SOURCE_SHA"],"reference_blob":p.git_blob(ref.encode()),"native_blob":p.git_blob(src.encode()),"candidate_sha256":hashlib.sha256(candidate.encode()).hexdigest(),"candidate_header_sha256":hashlib.sha256(candidate_header.encode()).hexdigest(),"rows":len(a),"post_accept_rows":len(a)-192,"output_mismatches":len(outdiff),"state_mismatches":len(differences),"first_differences":differences[:12],"layout":old_layout,"layout_scope":"Same native struct sizes, selected field offsets and same-build mid-delay saveload roundtrip on Linux. Former padding semantic compatibility with arbitrary historical state bytes not established.","scope":"Eight voices, three pitches, four BRR filters, static vs late RAM pair mutation, source Gaussian+V3c/V4 and BRR, no reference clock-phase, modulation, KOFF/retrigger/loop/reset or whole game claim. Counterfactual not for integration yet."}
+
+# New falsifiable cases: dynamic events after accepted KON, with the same
+# pinned source functions and candidate. Do not rerun the prior static matrix.
+oracle3=oracle2.replace("kind<8","kind<28").replace("t<24","t<40")
+harness3=harness2.replace("kind<8","kind<28").replace("t<24","t<40")
+oracle3=oracle3.replace("if(t==3&&(kind&4))m.ram[0x2005]=0x8e;","")
+harness3=harness3.replace("if(t==3&&(kind&4))ram[0x2005]=0x8e;","")
+# Seven cases, each at four filters: KOFF during delay; KOFF after onset;
+# retrigger during delay; retrigger active voice; soft reset; loop; end-only.
+oracle3=oracle3.replace("for(int t=0;t<40;t++){",r'''
+  int scenario=kind>>2,endx=255;
+  if(scenario>=5)m.ram[0x2000]|=scenario==5?3:1;
+  for(int t=0;t<40;t++){
+''')
+harness3=harness3.replace("for(int t=0;t<40;t++){",r'''
+  int scenario=kind>>2;
+  ram[2]=0x09;ram[3]=0x20;
+  if(scenario>=5)ram[0x2000]|=scenario==5?3:1;
+  for(int t=0;t<40;t++){
+''')
+oracle3=oracle3.replace("m.kon=t==0&&kon?v.vbit:0;m.t_pitch=pitch;",
+r'''m.kon=(t==0||(scenario==2&&t==4)||(scenario==3&&t==12))?v.vbit:0;
+   m.t_koff=((scenario==0&&t>=2&&t<6)||(scenario==1&&t>=10&&t<16))?v.vbit:0;
+   m.reg[flg]=(scenario==4&&t==10)?0x80:0;
+   m.t_brr_next_addr=v.kon_delay?0x2000:0x2009;
+   m.t_pitch=pitch;''')
+harness3=harness3.replace("if(t==0&&kon)dsp_write(&d,0x4c,1<<ch);",
+r'''if(t==0||(scenario==2&&t==4)||(scenario==3&&t==12))dsp_write(&d,0x4c,1<<ch);
+   dsp_write(&d,0x5c,((scenario==0&&t>=2&&t<6)||(scenario==1&&t>=10&&t<16))?1<<ch:0);
+   d.reset=(scenario==4&&t==10);''')
+oracle3=oracle3.replace("voice3(&v);voice4(&v);","voice3(&v);voice4(&v);\n   endx|=m.t_looped;if(v.kon_delay==5)endx&=~v.vbit;")
+oracle3=oracle3.replace("v.buf_pos,v.t_envx_out);","v.buf_pos,v.t_envx_out,v.kon_delay,endx);")
+harness3=harness3.replace("d.channel[ch].brrPos,d.ram[(ch<<4)|8]);","d.channel[ch].brrPos,d.ram[(ch<<4)|8],d.channel[ch].konDelay,d.ram[0x7c]);")
+oldfmt=r'printf("%d %d %d %d %d %d %d %d %d %d %d %d\n",'
+newfmt=r'printf("%d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",'
+assert oldfmt in oracle3 and oldfmt in harness3
+oracle3=oracle3.replace(oldfmt,newfmt)
+harness3=harness3.replace(oldfmt,newfmt)
+a=run2("reference_dynamic",oracle3)
+b=run2("candidate_dynamic",harness3,candidate,candidate_header)
+assert len(a)==len(b)==26880
+assert all(len(x)==len(y)==14 and x[:5]==y[:5] for x,y in zip(a,b))
+summary={}
+for scenario in range(7):
+ pairs=[(x,y) for x,y in zip(a,b) if x[2]//4==scenario and x[4]>0]
+ differences=[(x,y) for x,y in pairs if x[5:]!=y[5:]]
+ summary[scenario]={"rows":len(pairs),"output_mismatches":sum(x[5]!=y[5] for x,y in pairs),"state_mismatches":len(differences),"first_differences":differences[:3]}
+report={"source_sha":os.environ["UR_EXPERIMENT_SOURCE_SHA"],"reference_blob":p.git_blob(ref.encode()),"native_blob":p.git_blob(src.encode()),"candidate_sha256":hashlib.sha256(candidate.encode()).hexdigest(),"rows":len(a),"scenarios":summary,"scope":"Source V3c/V4/BRR/Gaussian with V2 pointer selection and V5 ENDX accumulation modeled at voice tick boundary; direct GAIN; no exact register-write timing, modulation, global counter, shadow or save migration qualification."}
 (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
 print(json.dumps(report,indent=2))
 PY

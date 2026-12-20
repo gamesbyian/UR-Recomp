@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "question": "At the first isolated and sustained post-streaming Zoo onset residuals, which actual raw DAC, normalized V3c/stream voice, interpolation ring, BRR, register and echo stages differ?",
-  "expected": "Recompute same-stage raw DAC onset, retain per-voice and actual BRR read and dry/echo terms around relative 152 and 376 with separate DAC ordinals; require traced/untraced raw PCM and guest anchors identical; no clock adjustment or gate credit.",
+  "expected": "Recompute same-stage raw DAC onset, retain per-voice and actual BRR read and dry/echo terms around relative 152 and 376 with separate DAC ordinals; require traced/untraced raw PCM and guest anchors identical; no clock adjustment or gate credit. Stock calibration on both engines actually reached race entry 1017 in attempt 1: capture exactly 1017..1081 on both, retain strict observed phase and map checks.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

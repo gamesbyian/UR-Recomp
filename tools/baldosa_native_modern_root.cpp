@@ -4188,9 +4188,11 @@ static void drive_root_smoke(unsigned frame) {
         const bool score_andrew_martin = std::strcmp(opt, "39") == 0 && variant &&
             std::strcmp(variant, "score-three-andrew-martin") == 0;
         const bool score_andrew = score_reversed || score_andrew_martin;
+        const bool score_martin_mike = std::strcmp(opt, "39") == 0 && variant &&
+            std::strcmp(variant, "score-three-martin-mike") == 0;
         // A real next-process P1 selection precedes this route. P2 chooses
         // Mike on its own SDL cursor, not by modifying the catalog or guest.
-        if (score_andrew) {
+        if (score_andrew || score_martin_mike) {
             const char* opponent = score_andrew_martin ? "martin" : "mike";
             static bool pressed = false;
             if (frame >= 204u && frame < 220u) {
@@ -4214,8 +4216,8 @@ static void drive_root_smoke(unsigned frame) {
             if (frame == 220u) {
                 const auto* p1 = g_two_seat_join.candidate(0);
                 const auto* p2 = g_two_seat_join.candidate(1);
-                if (!p1 || !p2 || p1->profile_id != "andrew" ||
-                    p1->identity.rider_index != 1 || p2->profile_id != opponent ||
+                if (!p1 || !p2 || p1->profile_id != (score_martin_mike ? "martin" : "andrew") ||
+                    p1->identity.rider_index != (score_martin_mike ? 2 : 1) || p2->profile_id != opponent ||
                     p2->identity.rider_index != (score_andrew_martin ? 2 : 0)) std::abort();
             }
         }
@@ -4265,11 +4267,13 @@ static void drive_root_smoke(unsigned frame) {
             std::strcmp(variant, "restore-three-thrice") == 0;
         const bool restore_three_four = tournament_cold && variant &&
             std::strcmp(variant, "restore-three-four") == 0;
+        const bool restore_three_five = tournament_cold && variant &&
+            std::strcmp(variant, "restore-three-five") == 0;
         const bool restore_three = tournament_cold && variant &&
             (std::strcmp(variant, "restore-three") == 0 || restore_three_scored ||
-             restore_three_twice || restore_three_thrice || restore_three_four);
+             restore_three_twice || restore_three_thrice || restore_three_four || restore_three_five);
         const bool score_three = tournament_play && variant &&
-            (std::strcmp(variant, "score-three") == 0 || score_martin || score_andrew);
+            (std::strcmp(variant, "score-three") == 0 || score_martin || score_andrew || score_martin_mike);
         static bool score_switcher = false;
         if (tournament_play || tournament_cold) {
             using Page = ur::product::LocalTournamentPanelPage;
@@ -4285,7 +4289,7 @@ static void drive_root_smoke(unsigned frame) {
                         state.fixtures.size() != 6 ||
                         std::count_if(state.results.begin(), state.results.end(),
                             [](const auto& result) { return result.has_value(); }) !=
-                            (restore_three_four ? 4 : restore_three_thrice ? 3 : restore_three_twice ? 2 : restore_three_scored ? 1 : 0))
+                            (restore_three_five ? 5 : restore_three_four ? 4 : restore_three_thrice ? 3 : restore_three_twice ? 2 : restore_three_scored ? 1 : 0))
                         std::abort();
                 }
                 const auto notice = ur::product::local_tournament_result_notice(
@@ -4390,13 +4394,13 @@ static void drive_root_smoke(unsigned frame) {
                     const auto cursor = g_tournament_panel.fixture_cursor;
                     const auto* p1 = g_two_seat_join.participant(0);
                     const auto* p2 = g_two_seat_join.participant(1);
-                    if (!p1 || !p2 || p1->profile_id != (score_andrew ? "andrew" : "mike") ||
-                        p2->profile_id != (score_reversed ? "mike" : (score_martin || score_andrew_martin) ? "martin" : "andrew") ||
+                    if (!p1 || !p2 || p1->profile_id != (score_martin_mike ? "martin" : score_andrew ? "andrew" : "mike") ||
+                        p2->profile_id != ((score_reversed || score_martin_mike) ? "mike" : (score_martin || score_andrew_martin) ? "martin" : "andrew") ||
                         state.entrants.size() != 3 ||
                         state.legs != 2 || state.fixtures.size() != 6 ||
                         std::count_if(state.results.begin(), state.results.end(),
                             [](const auto& result) { return result.has_value(); }) !=
-                            (score_andrew_martin ? 3 : score_reversed ? 2 : score_martin ? 1 : 0) ||
+                            (score_martin_mike ? 4 : score_andrew_martin ? 3 : score_reversed ? 2 : score_martin ? 1 : 0) ||
                         !ur::product::local_tournament_fixture_playable_by(
                             state, cursor, p1->profile_id, p2->profile_id))
                         std::abort();
@@ -4481,16 +4485,17 @@ static void drive_root_smoke(unsigned frame) {
             // Mike on P2 while P1 is still Mike cannot confirm the pair.
             // Preserve the actual rider/result assertions; the proposed
             // input route must still be verified by native execution.
-            if (score_andrew && two_stage == 1 &&
+            if ((score_andrew || score_martin_mike) && two_stage == 1 &&
                     (frame + 40u == two_setup_start ||
                      frame + 38u == two_setup_start)) {
                 if (!pads[0] || !SDL_SetJoystickVirtualButton(
-                        pads[0], SDL_GAMEPAD_BUTTON_DPAD_RIGHT,
+                        pads[0], score_martin_mike ? SDL_GAMEPAD_BUTTON_DPAD_DOWN : SDL_GAMEPAD_BUTTON_DPAD_RIGHT,
                         frame + 40u == two_setup_start))
                     std::abort();
                 if (frame + 38u == two_setup_start)
                     std::fprintf(stderr,
-                        "UR_BALDOSA_TWO_PAD_REVERSED source_p1_picker=right seat=1\n");
+                        "UR_BALDOSA_TWO_PAD_REVERSED source_p1_picker=%s seat=1\n",
+                        score_martin_mike ? "down" : "right");
                 return;
             }
             // Compare the two successful successor pickers with the failing
@@ -4554,7 +4559,8 @@ static void drive_root_smoke(unsigned frame) {
                 }
                 if (frame == two_setup_start + 202u ||
                     frame == two_setup_start + 204u) {
-                    const auto button = score_reversed ? SDL_GAMEPAD_BUTTON_DPAD_LEFT :
+                    const auto button = score_martin_mike ? SDL_GAMEPAD_BUTTON_DPAD_UP :
+                        score_reversed ? SDL_GAMEPAD_BUTTON_DPAD_LEFT :
                         (score_martin || score_andrew_martin) ? SDL_GAMEPAD_BUTTON_DPAD_DOWN :
                         SDL_GAMEPAD_BUTTON_DPAD_RIGHT;
                     if (!pads[1] || !SDL_SetJoystickVirtualButton(
@@ -4563,7 +4569,7 @@ static void drive_root_smoke(unsigned frame) {
                     if (frame == two_setup_start + 204u)
                         std::fprintf(stderr,
                             "UR_BALDOSA_MODERN_TWO_PAD_RACE source_p2_picker=%s seat=2\n",
-                            score_reversed ? "left" : (score_martin || score_andrew_martin) ? "down" : "right");
+                            score_martin_mike ? "up" : score_reversed ? "left" : (score_martin || score_andrew_martin) ? "down" : "right");
                     return;
                 }
                 // First-tour Switcher is three Down edges from Dragster.

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "At the first isolated and sustained post-streaming Zoo onset residuals, which actual raw DAC, normalized V3c/stream voice, interpolation ring, BRR, register and echo stages differ?",
-  "expected": "Recompute same-stage raw DAC onset, retain per-voice and actual BRR read and dry/echo terms around relative 152 and 376 with separate DAC ordinals; require traced/untraced raw PCM and guest anchors identical; no clock adjustment or gate credit. Stock calibration on both engines actually reached race entry 1017 in attempt 1: capture exactly 1017..1081 on both, retain strict observed phase and map checks.",
+  "question": "Which actual SPC timer reads, CPU-port reads and DSP MMIO write chronology account for the isolated voice3 GAIN timing and subsequent voice5 KON delay in the independently verified Zoo raw DAC trace?",
+  "expected": "Use exact existing paired gameplay and trace/control equality, add actual source-pinned MMIO read/write observation with post-fetch PC, local SPC cycle count, pending reference DSP clocks/native subcycle and timer phase. Require nonvacuous timer/DSP I/O evidence and monotonic local SPC clocks. Reference DAC ordinal may lag between DSP syncs, do not force phase or alter runtime timing. Retain raw evidence and compare driver sequences before proposing repair.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

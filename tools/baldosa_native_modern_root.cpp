@@ -4480,35 +4480,27 @@ static void drive_root_smoke(unsigned frame) {
                 // The established ordinary 2P Mike/Andrew source route uses
                 // P2 Right, then P2 Start; Down selects a different rider.
                 // Keep both actions on the actual SDL P2 device.
-                // Reversed-seat probe: enter the P2 picker with Right,
-                // then return Left to Mike before the ordinary P2 Start.
-                // The native result verifier must prove both actual rider
-                // identities; this proposed stock route is not evidence.
-                if (score_reversed) {
-                    for (unsigned offset : {202u, 218u}) {
-                        if (frame != two_setup_start + offset &&
-                            frame != two_setup_start + offset + 2u) continue;
-                        const auto button = offset == 202u
-                            ? SDL_GAMEPAD_BUTTON_DPAD_RIGHT : SDL_GAMEPAD_BUTTON_DPAD_LEFT;
-                        if (!SDL_SetJoystickVirtualButton(pads[1], button,
-                                frame == two_setup_start + offset)) std::abort();
-                        if (offset == 218u && frame == two_setup_start + offset + 2u)
-                            std::fprintf(stderr,
-                                "UR_BALDOSA_MODERN_TWO_PAD_RACE source_p2_picker=right-left seat=2\n");
-                        return;
-                    }
-                }
-                if (!score_reversed && (frame == two_setup_start + 202u ||
-                    frame == two_setup_start + 204u)) {
+                // The cold P1 profile is Andrew, not Mike. The previous
+                // Right/Left round trip never left stock setup (50597405902).
+                // Try a single Left edge relative to the saved rider; the
+                // actual stock result must still identify Andrew/Mike.
+                if (score_reversed && frame == two_setup_start &&
+                        g_sram && g_sram_size >= 0x0749u)
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TWO_PAD_REVERSED saved_rider=%u\n",
+                        static_cast<unsigned>(g_sram[0x0748u]));
+                if (frame == two_setup_start + 202u ||
+                    frame == two_setup_start + 204u) {
+                    const auto button = score_reversed ? SDL_GAMEPAD_BUTTON_DPAD_LEFT :
+                        score_martin ? SDL_GAMEPAD_BUTTON_DPAD_DOWN :
+                        SDL_GAMEPAD_BUTTON_DPAD_RIGHT;
                     if (!pads[1] || !SDL_SetJoystickVirtualButton(
-                            pads[1], score_martin ? SDL_GAMEPAD_BUTTON_DPAD_DOWN :
-                                SDL_GAMEPAD_BUTTON_DPAD_RIGHT,
-                            frame == two_setup_start + 202u))
+                            pads[1], button, frame == two_setup_start + 202u))
                         std::abort();
                     if (frame == two_setup_start + 204u)
                         std::fprintf(stderr,
                             "UR_BALDOSA_MODERN_TWO_PAD_RACE source_p2_picker=%s seat=2\n",
-                            score_martin ? "down" : "right");
+                            score_reversed ? "left" : score_martin ? "down" : "right");
                     return;
                 }
                 // First-tour Switcher is three Down edges from Dragster.

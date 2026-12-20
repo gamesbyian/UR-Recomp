@@ -403,7 +403,7 @@ def verify_controller_only_two_pad_race(log: str, *, course: str = "course:01",
     verify_controller_only_two_pad_root(log)
     stock = log.index("UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d")
     rider, picker = {"andrew": (1, "right"), "martin": (2, "down"),
-                     "mike": (0, "right-left")}[opponent]
+                     "mike": (0, "left")}[opponent]
     p1_rider = {"mike": 0, "andrew": 1, "martin": 2}[p1_profile]
     drive_frames = 6000 if course == "course:04" else 3190
     patterns = (

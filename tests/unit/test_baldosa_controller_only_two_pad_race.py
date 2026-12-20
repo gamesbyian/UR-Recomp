@@ -141,7 +141,7 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
         reverse = [
             line.replace("APPLIED profile=mike", "APPLIED profile=andrew")
                 .replace("profile1=mike profile2=andrew", "profile1=andrew profile2=mike")
-                .replace("source_p2_picker=right", "source_p2_picker=right-left")
+                .replace("source_p2_picker=right", "source_p2_picker=left")
                 .replace("riders=0,1", "riders=1,0")
                 .replace("course=course:01", "course=course:04")
                 .replace("source_input_completed=1 frames=3190",
@@ -155,7 +155,7 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
         for old, new in (
             ("riders=1,0", "riders=0,1"),
             ("profile1=andrew profile2=mike", "profile1=mike profile2=andrew"),
-            ("source_p2_picker=right-left", "source_p2_picker=right"),
+            ("source_p2_picker=left", "source_p2_picker=right"),
             ("APPLIED profile=andrew", "APPLIED profile=mike"),
         ):
             with self.subTest(old=old), self.assertRaises(ValueError):

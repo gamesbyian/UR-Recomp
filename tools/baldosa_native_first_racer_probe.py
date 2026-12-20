@@ -48,7 +48,8 @@ def run_game(exe: Path, rom: Path, user: Path, work: Path, smoke: str,
         if (smoke, tournament_variant) not in (
                 ("40", "successor"), ("40", "restore-three"),
                 ("39", "score-three"), ("40", "restore-three-scored"),
-                ("39", "score-three-martin"), ("40", "restore-three-twice")):
+                ("39", "score-three-martin"), ("40", "restore-three-twice"),
+                ("39", "score-three-reversed"), ("40", "restore-three-thrice")):
             raise ValueError("Invalid cold tournament variant")
         env["UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT"] = tournament_variant
     if smoke == "4" and preset == 1:

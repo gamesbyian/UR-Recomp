@@ -4183,6 +4183,38 @@ static void drive_root_smoke(unsigned frame) {
         const char* variant = std::getenv("UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT");
         const bool score_martin = std::strcmp(opt, "39") == 0 && variant &&
             std::strcmp(variant, "score-three-martin") == 0;
+        const bool score_reversed = std::strcmp(opt, "39") == 0 && variant &&
+            std::strcmp(variant, "score-three-reversed") == 0;
+        // A real next-process P1 selection precedes this route. P2 chooses
+        // Mike on its own SDL cursor, not by modifying the catalog or guest.
+        if (score_reversed) {
+            static bool pressed = false;
+            if (frame >= 204u && frame < 220u) {
+                if ((frame - 204u) % 4u == 0u) {
+                    const auto* candidate = g_two_seat_join.candidate(1);
+                    if (!candidate) std::abort();
+                    if (candidate->profile_id != "mike") {
+                        if (!SDL_SetJoystickVirtualButton(pads[1],
+                                SDL_GAMEPAD_BUTTON_DPAD_DOWN, true)) std::abort();
+                        pressed = true;
+                    }
+                    return;
+                }
+                if ((frame - 204u) % 4u == 1u && pressed) {
+                    if (!SDL_SetJoystickVirtualButton(pads[1],
+                            SDL_GAMEPAD_BUTTON_DPAD_DOWN, false)) std::abort();
+                    pressed = false;
+                    return;
+                }
+            }
+            if (frame == 220u) {
+                const auto* p1 = g_two_seat_join.candidate(0);
+                const auto* p2 = g_two_seat_join.candidate(1);
+                if (!p1 || !p2 || p1->profile_id != "andrew" ||
+                    p1->identity.rider_index != 1 || p2->profile_id != "mike" ||
+                    p2->identity.rider_index != 0) std::abort();
+            }
+        }
         // P1 is still Mike's cold-booted profile. Select Martin using the
         // second controller's ordinary join cursor, before either confirms.
         if (score_martin) {
@@ -4225,11 +4257,13 @@ static void drive_root_smoke(unsigned frame) {
             std::strcmp(variant, "restore-three-scored") == 0;
         const bool restore_three_twice = tournament_cold && variant &&
             std::strcmp(variant, "restore-three-twice") == 0;
+        const bool restore_three_thrice = tournament_cold && variant &&
+            std::strcmp(variant, "restore-three-thrice") == 0;
         const bool restore_three = tournament_cold && variant &&
             (std::strcmp(variant, "restore-three") == 0 || restore_three_scored ||
-             restore_three_twice);
+             restore_three_twice || restore_three_thrice);
         const bool score_three = tournament_play && variant &&
-            (std::strcmp(variant, "score-three") == 0 || score_martin);
+            (std::strcmp(variant, "score-three") == 0 || score_martin || score_reversed);
         static bool score_switcher = false;
         if (tournament_play || tournament_cold) {
             using Page = ur::product::LocalTournamentPanelPage;
@@ -4245,7 +4279,7 @@ static void drive_root_smoke(unsigned frame) {
                         state.fixtures.size() != 6 ||
                         std::count_if(state.results.begin(), state.results.end(),
                             [](const auto& result) { return result.has_value(); }) !=
-                            (restore_three_twice ? 2 : restore_three_scored ? 1 : 0))
+                            (restore_three_thrice ? 3 : restore_three_twice ? 2 : restore_three_scored ? 1 : 0))
                         std::abort();
                 }
                 const auto notice = ur::product::local_tournament_result_notice(
@@ -4350,13 +4384,13 @@ static void drive_root_smoke(unsigned frame) {
                     const auto cursor = g_tournament_panel.fixture_cursor;
                     const auto* p1 = g_two_seat_join.participant(0);
                     const auto* p2 = g_two_seat_join.participant(1);
-                    if (!p1 || !p2 || p1->profile_id != "mike" ||
-                        p2->profile_id != (score_martin ? "martin" : "andrew") ||
+                    if (!p1 || !p2 || p1->profile_id != (score_reversed ? "andrew" : "mike") ||
+                        p2->profile_id != (score_reversed ? "mike" : score_martin ? "martin" : "andrew") ||
                         state.entrants.size() != 3 ||
                         state.legs != 2 || state.fixtures.size() != 6 ||
                         std::count_if(state.results.begin(), state.results.end(),
                             [](const auto& result) { return result.has_value(); }) !=
-                            (score_martin ? 1 : 0) ||
+                            (score_reversed ? 2 : score_martin ? 1 : 0) ||
                         !ur::product::local_tournament_fixture_playable_by(
                             state, cursor, p1->profile_id, p2->profile_id))
                         std::abort();
@@ -4364,8 +4398,8 @@ static void drive_root_smoke(unsigned frame) {
                     if (course != "course:01" && course != "course:04") std::abort();
                     score_switcher = course == "course:04";
                     std::fprintf(stderr,
-                        "UR_BALDOSA_TOURNAMENT_SUCCESSOR playing=%zu course=%s p1=mike p2=%s\n",
-                        cursor, course.c_str(), p2->profile_id.c_str());
+                        "UR_BALDOSA_TOURNAMENT_SUCCESSOR playing=%zu course=%s p1=%s p2=%s\n",
+                        cursor, course.c_str(), p1->profile_id.c_str(), p2->profile_id.c_str());
                 }
             }
             const auto& route = tournament_play ? play : cold;
@@ -4434,6 +4468,55 @@ static void drive_root_smoke(unsigned frame) {
                 std::fprintf(stderr,
                     "UR_BALDOSA_MODERN_TWO_PAD_RACE source_stock_setup=1 menu=3d phase=f60c\n");
             }
+            // The retained 50608111760 trace shows the cold Andrew save
+            // does not preselect Andrew in the stock picker: cursor and live
+            // riders are zero, and the first Start hands ownership to P2.
+            // Explicitly choose Andrew on P1 before that Start. Selecting
+            // Mike on P2 while P1 is still Mike cannot confirm the pair.
+            // Preserve the actual rider/result assertions; the proposed
+            // input route must still be verified by native execution.
+            if (score_reversed && two_stage == 1 &&
+                    (frame + 40u == two_setup_start ||
+                     frame + 38u == two_setup_start)) {
+                if (!pads[0] || !SDL_SetJoystickVirtualButton(
+                        pads[0], SDL_GAMEPAD_BUTTON_DPAD_RIGHT,
+                        frame + 40u == two_setup_start))
+                    std::abort();
+                if (frame + 38u == two_setup_start)
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TWO_PAD_REVERSED source_p1_picker=right seat=1\n");
+                return;
+            }
+            // Compare the two successful successor pickers with the failing
+            // reversed seats. Sample before and after each ordinary SDL
+            // edge, including settled values before the next confirmation.
+            // 009B is the stock cursor; 0FEF and SRAM 0743 are historical
+            // ownership leads (analysis/ui-state-map.yml), not assertions.
+            // SRAM 0748/0749 are original executed rider selectors
+            // (analysis/data/qa08-original-executed-racer-selectors-1781.json).
+            // 017D/017F are the independently checked result rider bytes.
+            // No writes, no new inputs and no raw memory artifact.
+            if (score_three && (two_stage == 1 || two_stage == 2) &&
+                    frame >= two_setup_start && frame - two_setup_start <= 856u &&
+                    g_sram && g_sram_size >= 0x074au) {
+                const unsigned elapsed = frame - two_setup_start;
+                for (unsigned edge : {0u, 202u, 234u, 436u, 480u, 520u, 560u, 638u, 840u}) {
+                    if (elapsed != edge && elapsed != edge + 4u &&
+                        elapsed != edge + 16u) continue;
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TWO_PAD_PICKER offset=%u phase=%04x menu=%02x cursor=%02x selector=%02x owner=%02x saved=%u,%u live=%u,%u\n",
+                        elapsed, source_phase,
+                        static_cast<unsigned>(g_ram[0x009fu]),
+                        static_cast<unsigned>(g_ram[0x009bu]),
+                        static_cast<unsigned>(g_ram[0x0fefu]),
+                        static_cast<unsigned>(g_sram[0x0743u]),
+                        static_cast<unsigned>(g_sram[0x0748u]),
+                        static_cast<unsigned>(g_sram[0x0749u]),
+                        static_cast<unsigned>(g_ram[0x017du]),
+                        static_cast<unsigned>(g_ram[0x017fu]));
+                    break;
+                }
+            }
             if (two_stage == 1 && frame >= two_setup_start) {
                 // Source-backed stock path: P1 racer, P2's default Andrew
                 // racer, then tour, track and NOW PLAYING. Distinct SDL
@@ -4446,17 +4529,26 @@ static void drive_root_smoke(unsigned frame) {
                 // The established ordinary 2P Mike/Andrew source route uses
                 // P2 Right, then P2 Start; Down selects a different rider.
                 // Keep both actions on the actual SDL P2 device.
+                // P1 is explicitly moved to Andrew before its Start.
+                // P2 then moves Left to Mike from the P1 picker position;
+                // actual stock result identities remain mandatory.
+                if (score_reversed && frame == two_setup_start &&
+                        g_sram && g_sram_size >= 0x0749u)
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TWO_PAD_REVERSED saved_rider=%u\n",
+                        static_cast<unsigned>(g_sram[0x0748u]));
                 if (frame == two_setup_start + 202u ||
                     frame == two_setup_start + 204u) {
+                    const auto button = score_reversed ? SDL_GAMEPAD_BUTTON_DPAD_LEFT :
+                        score_martin ? SDL_GAMEPAD_BUTTON_DPAD_DOWN :
+                        SDL_GAMEPAD_BUTTON_DPAD_RIGHT;
                     if (!pads[1] || !SDL_SetJoystickVirtualButton(
-                            pads[1], score_martin ? SDL_GAMEPAD_BUTTON_DPAD_DOWN :
-                                SDL_GAMEPAD_BUTTON_DPAD_RIGHT,
-                            frame == two_setup_start + 202u))
+                            pads[1], button, frame == two_setup_start + 202u))
                         std::abort();
                     if (frame == two_setup_start + 204u)
                         std::fprintf(stderr,
                             "UR_BALDOSA_MODERN_TWO_PAD_RACE source_p2_picker=%s seat=2\n",
-                            score_martin ? "down" : "right");
+                            score_reversed ? "left" : score_martin ? "down" : "right");
                     return;
                 }
                 // First-tour Switcher is three Down edges from Dragster.

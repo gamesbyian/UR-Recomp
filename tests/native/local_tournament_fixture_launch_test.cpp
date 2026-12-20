@@ -41,7 +41,7 @@ static StoredMultiplayerMatch match_for(
     std::string checksum = "0011223344556677", bool reversed = false) {
     const auto& fixture = tour.fixtures.at(index);
     StoredMultiplayerMatch m;
-    m.run_path = "run.urrun";
+    m.run_path = checksum + ".urrun";
     m.run.provenance.mode = "race-2p";
     m.run.provenance.course_id = fixture.course_id;
     m.match.schema_version = kMultiplayerMatchRecordSchemaVersion;

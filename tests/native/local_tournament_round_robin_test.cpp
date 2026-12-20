@@ -214,12 +214,35 @@ int main() {
                 LocalTournamentRecordStatus::AlreadyRecorded,
             "same fixture cannot be overwritten");
 
-    // The same completed run must never be counted for two fixtures.
+    // The same published basename must never be counted for two fixtures,
+    // even if a different sidecar is presented.
     auto dup = admitted(*odd, ac, "checksum-ab", Outcome::Player1Win);
     require(record_local_tournament_result(*odd, ac, dup) ==
                 LocalTournamentRecordStatus::DuplicateArtifact,
-            "duplicate run checksum cannot count twice");
+            "same published basename cannot count twice");
     require(!odd->results[ac], "rejected result leaves state unchanged");
+    // Actual Windows Switcher produced equal deterministic run bytes with
+    // distinct saved basenames and different ordered source profiles.
+    auto equal_content = dup;
+    equal_content.run_path = "independent-race.urrun";
+    auto probe = *odd;
+    require(record_local_tournament_result(probe, ac, equal_content) ==
+                LocalTournamentRecordStatus::Applied,
+            "distinct admitted pair with equal raw run content is valid");
+    dup.run_path = "C:\\Records\\CHECKSUM-AB.urrun";
+    require(record_local_tournament_result(*odd, ac, dup) ==
+                LocalTournamentRecordStatus::DuplicateArtifact,
+            "case and directory alias cannot reuse a published basename");
+    auto repeated = make_local_round_robin({"a", "b"}, {"course:01"}, 3);
+    auto first_leg = admitted(*repeated, 0, "identical", Outcome::Draw);
+    require(record_local_tournament_result(*repeated, 0, first_leg) ==
+                LocalTournamentRecordStatus::Applied,
+            "first identical-content match recorded");
+    auto copied = admitted(*repeated, 2, "identical", Outcome::Draw);
+    copied.run_path = "renamed-copy.urrun";
+    require(record_local_tournament_result(*repeated, 2, copied) ==
+                LocalTournamentRecordStatus::DuplicateArtifact,
+            "renamed same-seat pair cannot replay content");
 
     auto wrong_mode = admitted(*odd, ac, "checksum-ac", Outcome::Draw);
     wrong_mode.run.provenance.mode = "race-1p";

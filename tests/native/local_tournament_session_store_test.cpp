@@ -139,7 +139,7 @@ int main() {
 
     auto finished = *session;
     finished.empty_schedule.results[0] = LocalTournamentRecordedResult{
-        "1111111111111111", ur::title::OrdinaryTwoPlayerRaceOutcome::Draw, false};
+        "1111111111111111", ur::title::OrdinaryTwoPlayerRaceOutcome::Draw, false, "1111111111111111.urrun", "a", "b"};
     require(encode_local_tournament_session_definition(finished).empty(),
             "completed results cannot be smuggled into immutable session");
     auto drifted = *session;

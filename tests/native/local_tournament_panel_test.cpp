@@ -207,7 +207,7 @@ void test_overview_and_fixtures() {
 
     auto played = state;
     played.results[0] = LocalTournamentRecordedResult{
-        "sum", ur::title::OrdinaryTwoPlayerRaceOutcome::Player2Win, true};
+        "sum", ur::title::OrdinaryTwoPlayerRaceOutcome::Player2Win, true, "sum.urrun", "a", "b"};
     const auto& f = played.fixtures[0];
     // Seats swapped: the race's P2 was the scheduled first entrant.
     const auto winner = local_tournament_entrant_label(
@@ -248,9 +248,9 @@ void test_overview_and_fixtures() {
         "LEAD SHARED 0 PTS 0/3", "nothing played is a shared lead");
     auto finished = played;
     finished.results[1] = LocalTournamentRecordedResult{
-        "b", ur::title::OrdinaryTwoPlayerRaceOutcome::Draw, false};
+        "b", ur::title::OrdinaryTwoPlayerRaceOutcome::Draw, false, "b.urrun", "a", "b"};
     finished.results[2] = LocalTournamentRecordedResult{
-        "c", ur::title::OrdinaryTwoPlayerRaceOutcome::Draw, false};
+        "c", ur::title::OrdinaryTwoPlayerRaceOutcome::Draw, false, "c.urrun", "a", "b"};
     const auto final_notice = local_tournament_result_notice(finished, catalog());
     check(final_notice.rfind("CHAMPION: ", 0) == 0 ||
         final_notice.rfind("EVENT TIED ON ", 0) == 0, "complete event notice");

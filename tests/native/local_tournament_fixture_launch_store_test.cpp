@@ -104,7 +104,7 @@ int main() {
     changed = *model;
     changed.results[0] = LocalTournamentRecordedResult{
         "0011223344556677",
-        ur::title::OrdinaryTwoPlayerRaceOutcome::Draw, false};
+        ur::title::OrdinaryTwoPlayerRaceOutcome::Draw, false, "0011223344556677.urrun", "a", "b"};
     require(load_local_tournament_launch_file(
                 filename, changed, instance).status == Status::Rejected,
             "already-completed selected fixture cannot restore");
@@ -155,7 +155,7 @@ int main() {
     auto finished = *model;
     finished.results[0] = LocalTournamentRecordedResult{
         "0011223344556677",
-        ur::title::OrdinaryTwoPlayerRaceOutcome::Draw, false};
+        ur::title::OrdinaryTwoPlayerRaceOutcome::Draw, false, "0011223344556677.urrun", "a", "b"};
     require(load_local_tournament_launch_file(
                 filename, finished, instance).status == Status::Rejected,
             "completed fixture is not eligible to resume");

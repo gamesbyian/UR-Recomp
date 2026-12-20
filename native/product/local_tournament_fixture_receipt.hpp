@@ -221,6 +221,10 @@ make_local_tournament_receipt(
         !probe.results[fixture_index] ||
         probe.results[fixture_index]->run_artifact_checksum !=
             completed.run_artifact_checksum ||
+        probe.results[fixture_index]->run_filename_key !=
+            completed.run_filename_key ||
+        probe.results[fixture_index]->source_p1_key != completed.source_p1_key ||
+        probe.results[fixture_index]->source_p2_key != completed.source_p2_key ||
         probe.results[fixture_index]->outcome != completed.outcome ||
         probe.results[fixture_index]->seats_swapped != completed.seats_swapped) {
         return std::nullopt;

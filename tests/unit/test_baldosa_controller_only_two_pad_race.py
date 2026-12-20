@@ -21,6 +21,7 @@ from run_baldosa_keyboard_pad_join_acceptance import (
     retain_two_pad_ci_pair,
     verify_cold_tournament_pages,
     verify_completed_tournament,
+    verify_tournament_freeze,
 )
 # Self-contained source fixtures: unittest discovery does not require
 # tests/ to be an importable package on every runner.
@@ -88,6 +89,22 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
         self.assertIn("controller_only_two_pad_race/earned_pair/source.urrun", workflow)
         self.assertIn("controller_only_two_pad_race/earned_pair/source.urrun.urmatch", workflow)
         self.assertIn("controller_only_two_pad_race/earned_pair/manifest.json", workflow)
+
+    def test_tournament_freeze_requires_stable_guest_and_visible_pause(self):
+        opened = "UR_BALDOSA_TOURNAMENT_FREEZE opened=1 frame=240"
+        closed = ("UR_BALDOSA_TOURNAMENT_FREEZE closed=1 frame=240 "
+                  "ticks=200 paints=199 pages=0 wram_equal=1")
+        verify_tournament_freeze(opened + "\n" + closed)
+        for bad in (
+            closed.replace("frame=240", "frame=241"),
+            closed.replace("ticks=200", "ticks=63"),
+            closed.replace("paints=199", "paints=0"),
+            closed.replace("wram_equal=1", "wram_equal=0"),
+            closed + "\nUR_BALDOSA_TOURNAMENT_FREEZE fault=guest_callback",
+            "",
+        ):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                verify_tournament_freeze(opened + "\n" + bad)
 
     def test_cold_tournament_requires_exact_return_navigation(self):
         standings, history = "CHAMPION: ANDREW", "ANDREW WON  2 RACERS"

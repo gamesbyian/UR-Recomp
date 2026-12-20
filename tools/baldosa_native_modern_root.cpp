@@ -295,11 +295,13 @@ std::string g_racer_name = "STOCK RACER - NO PROFILE";
 bool g_visible = false;
 bool g_confirm_quit = false;
 bool g_records_open = false;
-// Root Records and Options share an acknowledged guest freeze, separate
+// Root Records, Options and Tournament share an acknowledged guest freeze, separate
 // from the in-race pause owner. Releasing it retains Modern host focus.
 bool g_records_modal_paused = false;
 bool g_options_modal_frozen = false;
+bool g_tournament_modal_frozen = false;
 const char* root_freeze_log() {
+    if (g_tournament_modal_frozen) return "UR_BALDOSA_TOURNAMENT_FREEZE";
     return g_options_modal_frozen ? "UR_BALDOSA_OPTIONS_FREEZE" : "UR_BALDOSA_RECORDS_FREEZE";
 }
 bool g_records_replay_pending = false;
@@ -1706,6 +1708,7 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
     g_replay_source_main_stable = 0;
     g_records_modal_paused = false;
     g_options_modal_frozen = false;
+    g_tournament_modal_frozen = false;
     g_records_replay_pending = false;
     g_records_script_ticks = 0;
     g_records_backdrop_width = 0;
@@ -4481,7 +4484,7 @@ static void drive_root_smoke(unsigned frame) {
                     previous = sample;
                     std::fprintf(stderr,
                         "UR_BALDOSA_TWO_PAD_RESULT_CHRONOLOGY frame=%u phase=%04x menu=%02x active=%d sram=%d,%d laps=%d,%d line=%d,%d\n",
-                        frame, source_phase, static_cast<unsigned>(sample[0]),
+                        g_title_guest_frame, source_phase, static_cast<unsigned>(sample[0]),
                         sample[1], sample[2], sample[3], sample[4], sample[5],
                         sample[6], sample[7]);
                 }
@@ -4904,7 +4907,8 @@ static void drive_root_smoke(unsigned frame) {
 extern "C" void ur_baldosa_modern_root_host_tick(void) {
     const bool options_wanted = configured() && g_visible && g_options.open && !g_pause_options_open;
     const bool records_wanted = configured() && g_visible && g_records_open;
-    const bool wanted = options_wanted || records_wanted;
+    const bool tournament_wanted = configured() && g_visible && g_tournament_panel_open;
+    const bool wanted = options_wanted || records_wanted || tournament_wanted;
     if (g_records_modal_paused) {
         if (!snesrecomp_desktop_product_is_paused() ||
             g_title_guest_frame != g_records_frozen_frame ||
@@ -4913,7 +4917,10 @@ extern "C" void ur_baldosa_modern_root_host_tick(void) {
             if (snesrecomp_desktop_product_is_paused())
                 snesrecomp_desktop_product_set_paused(0);
             g_records_modal_paused = false;
-            if (g_options_modal_frozen) {
+            if (g_tournament_modal_frozen) {
+                stock_route_abort("tournament_pause_lost");
+                g_root_notice = "TOURNAMENT PAUSE LOST - RETRY";
+            } else if (g_options_modal_frozen) {
                 g_options.open = false;
                 g_options.controls_help = false;
                 g_root_notice = "OPTIONS PAUSE LOST - RETRY";
@@ -4922,9 +4929,11 @@ extern "C" void ur_baldosa_modern_root_host_tick(void) {
                 g_root_notice = "RECORDS PAUSE LOST - RETRY";
             }
             g_options_modal_frozen = false;
+            g_tournament_modal_frozen = false;
             return;
         }
-        if (g_options_modal_frozen ? !options_wanted : !records_wanted) {
+        if (g_tournament_modal_frozen ? !tournament_wanted :
+            g_options_modal_frozen ? !options_wanted : !records_wanted) {
             if (!snesrecomp_desktop_product_set_paused(0)) {
                 std::fprintf(stderr, "%s fault=resume_refused\n", root_freeze_log());
                 return;
@@ -4935,6 +4944,7 @@ extern "C" void ur_baldosa_modern_root_host_tick(void) {
                 root_freeze_log(), g_records_frozen_frame, g_records_frozen_ticks,
                 g_records_frozen_paints, g_records_frozen_pages);
             g_options_modal_frozen = false;
+            g_tournament_modal_frozen = false;
             return;
         }
     } else {
@@ -4943,6 +4953,7 @@ extern "C" void ur_baldosa_modern_root_host_tick(void) {
         if (!snesrecomp_desktop_product_set_paused(1)) return;
         g_records_modal_paused = true;
         g_options_modal_frozen = options_wanted;
+        g_tournament_modal_frozen = tournament_wanted;
         g_records_frozen_frame = g_title_guest_frame;
         g_records_frozen_ticks = g_records_frozen_paints = g_records_frozen_pages = 0;
         g_records_frozen_page = g_records_two_player;
@@ -4950,7 +4961,8 @@ extern "C" void ur_baldosa_modern_root_host_tick(void) {
         std::fprintf(stderr, "%s opened=1 frame=%u\n",
                      root_freeze_log(), g_records_frozen_frame);
     }
-    if (!g_options_modal_frozen && g_records_frozen_page != g_records_two_player) {
+    if (!g_options_modal_frozen && !g_tournament_modal_frozen &&
+        g_records_frozen_page != g_records_two_player) {
         g_records_frozen_page = g_records_two_player;
         ++g_records_frozen_pages;
     }
@@ -4965,7 +4977,8 @@ extern "C" void ur_baldosa_modern_root_host_tick(void) {
 extern "C" int ur_baldosa_modern_root_frozen_draw(
     std::uint8_t* pixels, std::size_t pitch, int width, int height) {
     if (!g_records_modal_paused ||
-        !(g_options_modal_frozen ? g_options.open : g_records_open) || !pixels ||
+        !(g_tournament_modal_frozen ? g_tournament_panel_open :
+          g_options_modal_frozen ? g_options.open : g_records_open) || !pixels ||
         width <= 0 || height <= 0 || pitch < static_cast<std::size_t>(width) * 4 ||
         pitch % 4 != 0 || !g_records_backdrop_width) return 0;
     const int w = g_records_backdrop_width;

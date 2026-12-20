@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does the staged v11 guard compile with consistent patched headers, and does the actual CPU/APU/DSP/SPC serializer stream place DSP at the preflight offset?",
+  "question": "Does the staged v11 guard agree with the actual CPU/APU/DSP/SPC callback stream when the unused generated title include is supplied in the isolated compile?",
   "expected": "Exhaustively verify streaming field and truncation controls, actual callback-derived DSP position and invalid stream refusal, and unguarded v11 disk routing anchor.",
   "owner": "fidelity",
-  "attempt": 8
+  "attempt": 9
 }

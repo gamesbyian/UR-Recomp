@@ -43,6 +43,7 @@
 #include "quick_practice_available_selection.hpp"
 #include "quick_practice_selection_view.hpp"
 #include "uniracers_course_identity.h"
+#include "uniracers_run_data.h"
 #include "uniracers_practice_tour_unlock.hpp"
 
 extern "C" {
@@ -4387,6 +4388,44 @@ static void drive_root_smoke(unsigned frame) {
             const unsigned source_phase =
                 static_cast<unsigned>(g_ram[0x0053u]) |
                 (static_cast<unsigned>(g_ram[0x0054u]) << 8);
+            // The stock F9 menu can precede the SRAM writer. Preserve
+            // the prior pair and the actual per-rider finish snapshots
+            // through that boundary, including after the host publishes.
+            // This is read-only, bounded to the opt-in successor smoke.
+            if (score_three && (two_stage != 0 ||
+                    (g_stock_handed_off && !g_visible)) &&
+                    g_sram && g_sram_size >= 0x061cu) {
+                const auto sram_word = [](unsigned offset) {
+                    return static_cast<int>(g_sram[offset]) |
+                        (static_cast<int>(g_sram[offset + 1u]) << 8);
+                };
+                const auto finish = [](int player) {
+                    const auto line = ur_uniracers_read_line_snapshot(
+                        g_ram, sizeof(g_ram), player);
+                    if (!line.valid) return -1;
+                    return (line.minutes * 60 + line.tens_seconds * 10 +
+                            line.seconds) * 100 +
+                        line.tenths * 10 + line.hundredths;
+                };
+                const std::array<int, 8> sample = {{
+                    g_ram[0x009fu], g_ram[0x0313u],
+                    sram_word(0x0618u), sram_word(0x061au),
+                    ur_uniracers_read_laps_remaining(g_ram, sizeof(g_ram), 0),
+                    ur_uniracers_read_laps_remaining(g_ram, sizeof(g_ram), 1),
+                    finish(0), finish(1),
+                }};
+                static bool sampled = false;
+                static std::array<int, 8> previous{};
+                if (!sampled || sample != previous) {
+                    sampled = true;
+                    previous = sample;
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TWO_PAD_RESULT_CHRONOLOGY frame=%u phase=%04x menu=%02x active=%d sram=%d,%d laps=%d,%d line=%d,%d\n",
+                        frame, source_phase, static_cast<unsigned>(sample[0]),
+                        sample[1], sample[2], sample[3], sample[4], sample[5],
+                        sample[6], sample[7]);
+                }
+            }
             if (two_stage == 0 && g_stock_handed_off && !g_visible &&
                 g_ram[0x009fu] == 0x3du && g_ram[0x0313u] != 1u &&
                 source_phase == 0xf60cu) {

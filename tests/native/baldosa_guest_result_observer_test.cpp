@@ -138,14 +138,20 @@ int main() {
     ram[0x009f] = 0xf9;
     ram[0x017d] = 0; // Mike
     ram[0x017f] = 1; // Andrew
-    assert(!poll(2, 31, 0x010002u)); // 0/0 SRAM is transient, not a draw.
+    // Exact native failure: first F9 is visible with a valid prior pair.
+    write_sram16(sram, 0x0618, 2761);
+    write_sram16(sram, 0x061a, 2758);
+    assert(!poll(2, 31, 0x010002u));
+    // Also refuse a transient incomplete pair.
     write_sram16(sram, 0x0618, 874);
+    write_sram16(sram, 0x061a, 0);
+    assert(!poll(2, 32, 0x010002u));
     write_sram16(sram, 0x061a, 913);
-    const auto two = poll(2, 32, 0x010002u);
+    const auto two = poll(2, 33, 0x010002u);
     assert(two && two->kind ==
         BaldosaSettledResultKind::OrdinaryTwoPlayerRace);
     assert(two->first_race_host_frame == 30);
-    assert(two->observed_result_host_frame == 32);
+    assert(two->observed_result_host_frame == 33);
     assert(two->p1_finish_ticks60 == 0);
     assert(two->course_index == 1);
     assert(two->two_player);
@@ -154,13 +160,13 @@ int main() {
     assert(two->two_player->player2_hundredths == 913);
     assert(two->two_player->outcome ==
         ur::title::OrdinaryTwoPlayerRaceOutcome::Player1Win);
-    assert(two->captured_input_frames == 2);
+    assert(two->captured_input_frames == 3);
     assert(two->ghost_samples.empty());
     assert(two->mapped_inputs.size() == 1);
-    assert(two->mapped_inputs[0].duration == 2);
+    assert(two->mapped_inputs[0].duration == 3);
     assert(two->mapped_inputs[0].p1_mask == 2);
     assert(two->mapped_inputs[0].p2_mask == 0x10u);
-    assert(!poll(2, 33));
+    assert(!poll(2, 34));
     assert(bind_calls == 1); // never bind again from F9
 
     // Missing host ownership, short guest memory and stock menu alone are
@@ -186,6 +192,7 @@ int main() {
     ram[0x017f] = 255; // invalid rider, reject
     assert(!poll(2, 42));
     ram[0x017f] = 1;
+    // Identical successive results are valid after the writer boundary.
     const auto unbound = poll(2, 43);
     assert(unbound && !unbound->tournament_capture_attempt);
     assert(bind_calls == 2);
@@ -231,8 +238,19 @@ int main() {
     assert(!observer.observe(2, ram.data(), ram.size(), sram.data(), sram.size(), 50));
     ram[0x0313] = 0;
     ram[0x009f] = 0xf9;
-    const auto ordinary = poll(2, 51);
+    assert(!poll(2, 51));
+    // A non-F9 frame revokes the boundary observation.
+    ram[0x009f] = 0x84;
+    assert(!poll(2, 52));
+    ram[0x009f] = 0xf9;
+    assert(!poll(2, 53));
+    write_sram16(sram, 0x0618, 60000);
+    write_sram16(sram, 0x061a, 913);
+    const auto ordinary = poll(2, 54);
     assert(ordinary && !ordinary->tournament_capture_attempt && bind_calls == 3);
+    assert(ordinary->two_player->player1_hundredths == 60000);
+    assert(ordinary->two_player->outcome ==
+        ur::title::OrdinaryTwoPlayerRaceOutcome::Player2Win);
     // Fresh 1P attempt, including ownership loss and reset, cannot reuse
     // the previous attempt's cursor. Host frame gaps do not alter indices.
     write16(ram, 0x10000u + 0x03u, 68);
@@ -243,11 +261,11 @@ int main() {
     ram[0x10000u + 0x0Eu] = 4;
     ram[0x0313] = 1;
     observer.reset();
-    assert(!poll(1, 52));
+    assert(!poll(1, 55));
     assert(!observer.ghost_frame_cursor());
     assert(!poll(1, 90));
     assert(observer.ghost_frame_cursor()->race_frame == 0);
-    assert(observer.ghost_frame_cursor()->first_race_host_frame == 52);
+    assert(observer.ghost_frame_cursor()->first_race_host_frame == 55);
     assert(!poll(0, 91));
     assert(!observer.ghost_frame_cursor());
     assert(!poll(1, 92));

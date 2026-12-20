@@ -86,6 +86,7 @@ private:
     unsigned players_ = 0;
     bool saw_race_ = false;
     bool emitted_ = false;
+    bool saw_two_player_result_menu_ = false;
     std::uint64_t first_race_frame_ = 0;
     int race_course_index_ = 0;
     UrUniracersLineSnapshot previous_line_{};

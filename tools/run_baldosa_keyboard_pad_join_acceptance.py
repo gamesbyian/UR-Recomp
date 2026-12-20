@@ -430,6 +430,23 @@ def verify_controller_only_two_pad_race(log: str, *, course: str = "course:01",
     return result
 
 
+def verify_successor_finish_chronology(log: str, result: dict) -> None:
+    """Independent stock line snapshots must agree with the published pair."""
+    samples = [tuple(map(int, m.groups())) for m in re.finditer(
+        r"(?m)^UR_BALDOSA_TWO_PAD_RESULT_CHRONOLOGY frame=(\d+) "
+        r"phase=f60c menu=f9 active=0 sram=(\d+),(\d+) "
+        r"laps=(\d+),(\d+) line=(-?\d+),(-?\d+)\r?$", log)]
+    host = result["source_result_host"]
+    samples = [sample for sample in samples if sample[0] <= host]
+    if not samples or host <= samples[0][0]:
+        raise ValueError("Successor published before stock F9 writer frame")
+    _, s1, s2, laps1, laps2, line1, line2 = samples[-1]
+    if (laps1 != 0 or laps2 != 0 or min(line1, line2) <= 0 or
+            (s1, s2) != (line1, line2) or
+            (s1, s2) != (result["p1_hundredths"], result["p2_hundredths"])):
+        raise ValueError("Successor published stale or mismatched stock finish times")
+
+
 def verify_five_destination_pad_return(log: str) -> None:
     """Require the same SDL pad to back out of genuine stock 1P into Modern.
 
@@ -1183,6 +1200,7 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
                       "39", TWO_PAD_RACE, video, max(timeout, 360),
                       tournament_variant="score-three")
     score_result = verify_controller_only_two_pad_race(scored, course=course)
+    verify_successor_finish_chronology(scored, score_result)
     ordered(scored, (
         "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
         f"UR_BALDOSA_TOURNAMENT_SUCCESSOR playing={fixture_index} course={course} p1=mike p2=andrew",
@@ -1242,6 +1260,7 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
                          tournament_variant="score-three-martin")
     alternate_result = verify_controller_only_two_pad_race(
         alternate, course=alternate_course, opponent="martin")
+    verify_successor_finish_chronology(alternate, alternate_result)
     ordered(alternate, (
         "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
         f"UR_BALDOSA_TOURNAMENT_SUCCESSOR playing={alternate_index} course={alternate_course} p1=mike p2=martin",

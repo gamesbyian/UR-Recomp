@@ -9,6 +9,7 @@ void BaldosaGuestResultObserver::reset() noexcept {
     players_ = 0;
     saw_race_ = false;
     emitted_ = false;
+    saw_two_player_result_menu_ = false;
     first_race_frame_ = 0;
     race_course_index_ = 0;
     previous_line_ = {};
@@ -45,6 +46,7 @@ std::optional<BaldosaSettledResult> BaldosaGuestResultObserver::observe(
     const bool active = wram[0x0313u] == 0x01u;
     const std::uint8_t menu = wram[0x009fu];
     if (active) {
+        saw_two_player_result_menu_ = false;
         if (!saw_race_ || emitted_) {
             saw_race_ = true;
             emitted_ = false;
@@ -131,9 +133,18 @@ std::optional<BaldosaSettledResult> BaldosaGuestResultObserver::observe(
     }
     if (players == 2u &&
         menu == ur::title::kOrdinaryTwoPlayerRaceResultMenu) {
+        // In the stock guest, the first inactive F9 frame still contains
+        // the previous race's SRAM pair. The next actual guest frame writes
+        // both words (observed on Dragster/Switcher). Do not require a change
+        // in values: an identical finish or NO TIME can be legitimate.
+        if (!saw_two_player_result_menu_) {
+            saw_two_player_result_menu_ = true;
+            return std::nullopt;
+        }
         auto result = ur::title::observe_ordinary_two_player_race_result(
             true, wram, wram_size, sram, sram_size);
-        if (result) {
+        if (result && result->player1_hundredths != 0u &&
+            result->player2_hundredths != 0u) {
             emitted_ = true;
             return BaldosaSettledResult{
                 BaldosaSettledResultKind::OrdinaryTwoPlayerRace,
@@ -143,6 +154,8 @@ std::optional<BaldosaSettledResult> BaldosaGuestResultObserver::observe(
                 {}, std::move(tournament_capture_attempt_),
             };
         }
+    } else {
+        saw_two_player_result_menu_ = false;
     }
     // Interstitial phases are not terminal results. The stock 2P result
     // surface can also precede settled result words in SRAM: keep waiting.

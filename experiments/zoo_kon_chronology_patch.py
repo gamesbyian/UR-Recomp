@@ -63,7 +63,7 @@ static void ur_ch_boundary(int frame) {
 '''
 def native(s):
     anchor="static void ur_rf095_native_stereo_sample(Dsp* dsp, int16_t left, int16_t right) {"
-    s=once(s,anchor,'#define UR_CH_NATIVE 1\n#define UR_CH_PATH "UR_KON_NATIVE"\n#define UR_CH_END 1082\n'+COMMON+"\n"+anchor+"\n  ur_ch_tick();")
+    s=once(s,anchor,'#define UR_CH_NATIVE 1\n#define UR_CH_PATH "UR_KON_NATIVE"\n#define UR_CH_END 1081\n'+COMMON+"\n"+anchor+"\n  ur_ch_tick();")
     s=once(s,"void ur_rf095_native_frame_boundary(int frame) {","void ur_rf095_native_frame_boundary(int frame) {\n  ur_ch_boundary(frame);")
     s="static void ur_ch_event(int,int,int,int,int,int,int);\nstatic void ur_ch_detail(int,int,int,int,int,int,int);\n"+s
     s=once(s,"void dsp_write(Dsp* dsp, uint8_t adr, uint8_t val) {","void dsp_write(Dsp* dsp, uint8_t adr, uint8_t val) {\n  if (adr==0x4c || adr==0x5c) ur_ch_event(1,adr,val,0,0,-1,dsp->evenCycle);\n  else ur_ch_detail(9,adr,val,0,0,-1,0);")

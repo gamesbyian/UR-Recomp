@@ -61,9 +61,52 @@ static void ur_ch_boundary(int frame) {
     }
 }
 '''
+def native_apu_io(s):
+    if blob(s.encode())!="d3b14790708d775bf89103adf332f5b3ff1b6d28":
+        raise ValueError("native APU I/O source drift")
+    s=once(s,"uint8_t apu_cpuRead(Apu* apu, uint16_t adr) {",
+        "static uint8_t ur_ch_native_read(Apu* apu, uint16_t adr) {")
+    s=once(s,"  return apu->ram[adr];\n}",r'''  return apu->ram[adr];
+}
+extern void ur_ch_native_io(int,int,int,int,int,int,int);
+static void ur_ch_apu_io(Apu *apu,int kind,uint16_t adr,uint8_t val) {
+  if(adr>=0xf0 && adr<=0xff)
+    ur_ch_native_io(kind,adr,val,apu->spc->pc,(int)apu->cycles,
+                    apu->cycles&31,adr>=0xfd?apu->timer[adr-0xfd].cycles:-1);
+}
+uint8_t apu_cpuRead(Apu* apu,uint16_t adr) {
+  uint8_t val=ur_ch_native_read(apu,adr);
+  ur_ch_apu_io(apu,12,adr,val);
+  return val;
+}''')
+    return once(s,"  apu->ram[adr] = val;\n}","  apu->ram[adr] = val;\n  ur_ch_apu_io(apu,13,adr,val);\n}")
+
+def reference_smp_io(s):
+    if blob(s.encode())!="f5c2e6e6fe5cc086977adb9f1452f3b85148db15":
+        raise ValueError("reference SMP core source drift")
+    s=once(s,"void SMP::tick() {",r'''static unsigned ur_ch_spc_cycles;
+extern void ur_ch_ref_io(int,int,int,int,int,int,int);
+void SMP::tick() {
+  ++ur_ch_spc_cycles;''')
+    s=once(s,"void SMP::tick(unsigned clocks) {","void SMP::tick(unsigned clocks) {\n  ur_ch_spc_cycles+=clocks;")
+    s=once(s,"  if((addr & 0xfff0) == 0x00f0) return mmio_read(addr);",r'''  if((addr & 0xfff0) == 0x00f0) {
+    uint8 value=mmio_read(addr);
+    int timer_phase=addr==0xfd?timer0.stage1_ticks:addr==0xfe?timer1.stage1_ticks:addr==0xff?timer2.stage1_ticks:-1;
+    ur_ch_ref_io(12,addr,value,regs.pc,(int)ur_ch_spc_cycles,(int)dsp.clock,timer_phase);
+    return value;
+  }''')
+    return once(s,"  if((addr & 0xfff0) == 0x00f0) mmio_write(addr, data);",r'''  if((addr & 0xfff0) == 0x00f0) {
+    mmio_write(addr, data);
+    ur_ch_ref_io(13,addr,data,regs.pc,(int)ur_ch_spc_cycles,(int)dsp.clock,-1);
+  }''')
+
 def native(s):
     anchor="static void ur_rf095_native_stereo_sample(Dsp* dsp, int16_t left, int16_t right) {"
-    s=once(s,anchor,'#define UR_CH_NATIVE 1\n#define UR_CH_PATH "UR_KON_NATIVE"\n#define UR_CH_END 1081\n'+COMMON+"\n"+anchor+"\n  ur_ch_tick();")
+    s=once(s,anchor,'#define UR_CH_NATIVE 1\n#define UR_CH_PATH "UR_KON_NATIVE"\n#define UR_CH_END 1081\n'+COMMON+r'''
+void ur_ch_native_io(int kind,int addr,int val,int pc,int cycle,int subcycle,int timer_phase) {
+    ur_ch_detail(kind,addr,val,pc,cycle,subcycle,timer_phase);
+}
+'''+"\n"+anchor+"\n  ur_ch_tick();")
     s=once(s,"void ur_rf095_native_frame_boundary(int frame) {","void ur_rf095_native_frame_boundary(int frame) {\n  ur_ch_boundary(frame);")
     s="static void ur_ch_event(int,int,int,int,int,int,int);\nstatic void ur_ch_detail(int,int,int,int,int,int,int);\n"+s
     s=once(s,"void dsp_write(Dsp* dsp, uint8_t adr, uint8_t val) {","void dsp_write(Dsp* dsp, uint8_t adr, uint8_t val) {\n  if (adr==0x4c || adr==0x5c) ur_ch_event(1,adr,val,0,0,-1,dsp->evenCycle);\n  else ur_ch_detail(9,adr,val,0,0,-1,0);")
@@ -91,6 +134,9 @@ def native(s):
 def reference(s):
     anchor="void ur_dac_original_boundary() {"
     s=once(s,anchor,'#define UR_CH_PATH "UR_KON_ORIGINAL"\n#define UR_CH_END 1081\n'+COMMON+r'''
+void ur_ch_ref_io(int kind,int addr,int val,int pc,int cycle,int pending,int timer_phase) {
+    ur_ch_detail(kind,addr,val,pc,cycle,pending,timer_phase);
+}
 void ur_ch_ref_write(unsigned addr,unsigned data) {
     if (addr==0x4c || addr==0x5c) ur_ch_event(1,addr,data,0,0,-1,0);
     else ur_ch_detail(9,addr,data,0,0,-1,0);
@@ -132,20 +178,24 @@ def main():
     if bool(a.native)==bool(a.core): p.error("select one side")
     if a.native:
         f=a.native/"snesrecomp/runner/src/snes/dsp.c"
-        s=f.read_text(); f.write_text(native(s))
+        apu=f.with_name("apu.c")
+        s=f.read_text(); ap=native_apu_io(apu.read_text())
+        f.write_text(native(s)); apu.write_text(ap)
     else:
         f=a.core/"apu/bapu/dsp/SPC_DSP.cpp"
         m=a.core/"apu/bapu/smp/memory.cpp"
         smp=a.core/"apu/bapu/smp/smp.cpp"
         if blob(m.read_bytes())!="3df43b15bd81cdee0ce4c8b9ab2523e9103f8794" or blob(smp.read_bytes())!="2cf58afdcced34ff63a7e1907f198852ed81ca50":
             raise ValueError("reference SMP source identity differs")
+        smp_core=m.with_name("core.cpp")
+        core=reference_smp_io(smp_core.read_text())
         s=f.read_text(); t=m.read_text()
         s=reference(s)
         t=once(t,"    dsp.write(status.dsp_addr, data);",r'''    dsp.write(status.dsp_addr, data);
     // DSP::write synchronizes before committing the register.
     extern void ur_ch_ref_write(unsigned, unsigned);
     ur_ch_ref_write(status.dsp_addr,data);''')
-        f.write_text(s); m.write_text(t)
+        f.write_text(s); m.write_text(t); smp_core.write_text(core)
     print("bounded write/poll/voice trace installed; no guest state mutation")
 
 if __name__=="__main__": main()

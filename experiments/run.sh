@@ -4,6 +4,7 @@ OUT="$UR_EXPERIMENT_OUTPUT_DIR"
 TMP="$(mktemp -d)"
 trap 'rm -rf -- "$TMP"' EXIT
 ROM="$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc"
+COMMON="$TMP/baldosa/snesrecomp/runner/src/common_rtl.c"
 python3 tools/verify_rom.py "$ROM" > "$OUT/rom-identity.txt"
 (
 sudo apt-get -o Acquire::Retries=3 update
@@ -37,7 +38,6 @@ p.write_text(s.replace(a,'''    NoteStateFrame();
     }
     g_audio_producer_active = false;'''))
 PY
-COMMON="$TMP/baldosa/snesrecomp/runner/src/common_rtl.c"
 cp "$COMMON" "$TMP/common-before-witness.c"
 cat experiments/stream-host-witness.c >> "$COMMON"
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF

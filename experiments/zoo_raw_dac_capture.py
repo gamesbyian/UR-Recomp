@@ -148,7 +148,7 @@ def main():
             accepted_kon=sum(bool(x[6]&1) for x in voices),accepted_koff=sum(bool(x[6]&2) for x in voices),
             simultaneous=sum(x[4] and x[5] for x in voices),
             first_writes=writes[:20],first_voice_events=voices[:20],sample_boundary_1017=bm[1017], detail_counts={str(k):sum(x[0]==k for x in ev) for k in range(4,12)})
-        if not all(chronology[side]["detail_counts"][str(k)]>0 for k in (4,5,6,7,8,10)):
+        if not all(chronology[side]["detail_counts"][str(k)]>0 for k in (4,5,6,7,8,10,11)):
             raise ValueError("missing early detailed stage witness "+side)
     (out/"chronology-review.json").write_text(json.dumps(dict(sides=chronology,
         columns=["kind","last_completed_frame","dac_pairs_since_990","voice_or_write_address","kon_or_write_value","koff","decision_bits","reference_voice_or_poll_phase","stage_specific_extra"],
@@ -182,7 +182,7 @@ def main():
                       "7":"post-envelope output signed15, envelope, KON delay",
                       "8":"dry mixer total L/R before master term",
                       "9":"DSP register write", "10":"actual consumed BRR header/first/second byte/address",
-                      "11":"reference FIR echo L/R before echo volume"},
+                      "11":"FIR echo sum and signed volume by channel before volume term"},
             "notes":"Reference phase30 voice0 and phases1..19 voices1..7 are between DAC outputs. Native entire tick executes together; native detailed voice rows cover streaming only. Compare local ordinals; do not force absolute clock or callback equivalence.",
             "neighborhoods":[]}
     for delta in (152,376):

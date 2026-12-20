@@ -137,6 +137,32 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
                 verify_controller_only_two_pad_race(
                     good.replace(old, new), course="course:04", opponent="martin")
 
+    def test_reversed_seats_require_matching_source_riders_and_profiles(self):
+        reverse = [
+            line.replace("APPLIED profile=mike", "APPLIED profile=andrew")
+                .replace("profile1=mike profile2=andrew", "profile1=andrew profile2=mike")
+                .replace("source_p2_picker=right", "source_p2_picker=right-left")
+                .replace("riders=0,1", "riders=1,0")
+                .replace("course=course:01", "course=course:04")
+                .replace("source_input_completed=1 frames=3190",
+                         "source_input_completed=1 frames=6000")
+            for line in SOURCE
+        ]
+        good = "\n".join([*HOST, *reverse]) + "\n"
+        result = verify_controller_only_two_pad_race(
+            good, course="course:04", opponent="mike", p1_profile="andrew")
+        self.assertEqual(result["winner"], 1)
+        for old, new in (
+            ("riders=1,0", "riders=0,1"),
+            ("profile1=andrew profile2=mike", "profile1=mike profile2=andrew"),
+            ("source_p2_picker=right-left", "source_p2_picker=right"),
+            ("APPLIED profile=andrew", "APPLIED profile=mike"),
+        ):
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                verify_controller_only_two_pad_race(
+                    good.replace(old, new), course="course:04",
+                    opponent="mike", p1_profile="andrew")
+
     def test_retained_pair_bytes_match_manifest_and_receipt(self):
         with tempfile.TemporaryDirectory() as root:
             root = Path(root)

@@ -393,7 +393,8 @@ def verify_controller_only_two_pad_root(log: str) -> None:
 
 
 def verify_controller_only_two_pad_race(log: str, *, course: str = "course:01",
-                                        opponent: str = "andrew") -> dict:
+                                        opponent: str = "andrew",
+                                        p1_profile: str = "mike") -> dict:
     """Same two SDL pads: painted title/2P join -> stock GO -> earned match.
 
     Original 2P result and canonical match publication remain separate
@@ -401,7 +402,9 @@ def verify_controller_only_two_pad_race(log: str, *, course: str = "course:01",
     """
     verify_controller_only_two_pad_root(log)
     stock = log.index("UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d")
-    rider, picker = {"andrew": (1, "right"), "martin": (2, "down")}[opponent]
+    rider, picker = {"andrew": (1, "right"), "martin": (2, "down"),
+                     "mike": (0, "right-left")}[opponent]
+    p1_rider = {"mike": 0, "andrew": 1, "martin": 2}[p1_profile]
     drive_frames = 6000 if course == "course:04" else 3190
     patterns = (
         r"^UR_BALDOSA_MODERN_TWO_PAD_RACE source_stock_setup=1 menu=3d phase=f60c\r?$",
@@ -422,7 +425,7 @@ def verify_controller_only_two_pad_race(log: str, *, course: str = "course:01",
     # P1/P2 rider identity, input history and actual paired publication.
     from baldosa_native_2p_records_probe import source_match_published
     result = source_match_published(
-        log, p1_profile="mike", p2_profile=opponent, p1_rider=0, p2_rider=rider,
+        log, p1_profile=p1_profile, p2_profile=opponent, p1_rider=p1_rider, p2_rider=rider,
         course=course,
     )
     if log.index("UR_BALDOSA_NATIVE_RESULT observed=1 mode=race-2p") <= positions[3]:
@@ -1332,7 +1335,99 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
         "sha256": after_alternate, "release_gate_credit": 0,
     }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
+    # Reverse the actual seats via the supported next-process profile
+    # selector, then the second pad chooses Mike in the ordinary join.
+    # No manual selector/save edits or fabricated results.
+    from baldosa_native_existing_p1_ui_probe import require_switch
+    from baldosa_native_first_racer_probe import verify_boot_sram
+    selector = tournament_user / "host-state-v1.txt"
+    catalog = tournament_user / "profiles-v1.txt"
+    before_selector, before_catalog = selector.read_bytes(), catalog.read_bytes()
+    andrew_sram = (tournament_user / "saves" / "profile-andrew" / "save.srm").read_bytes()
+    switch = run_game(exe, rom, tournament_user, out / "tournament_select_andrew",
+                      "7", QUIET, video, timeout)
+    require_switch(switch, "mike", "andrew")
+    if (selector.read_bytes() == before_selector or catalog.read_bytes() != before_catalog
+            or tournament_bytes() != after_alternate or active.read_bytes() != new_active):
+        raise ValueError("P1 switch changed tournament or catalog authority")
+    # The second leg repeats the circle order with swapped seats; the
+    # course pool continues cycling across legs.
+    reverse_index = fixture_index + len(pair_order)
+    reverse_course = ("course:01", "course:04")[reverse_index % 2]
+    reverse = run_game(exe, rom, tournament_user, out / "tournament_three_reversed",
+                       "39", TWO_PAD_RACE, video, max(timeout, 360),
+                       tournament_variant="score-three-reversed")
+    verify_boot_sram(reverse, andrew_sram, profile="andrew")
+    reverse_result = verify_controller_only_two_pad_race(
+        reverse, course=reverse_course, opponent="mike", p1_profile="andrew")
+    verify_successor_finish_chronology(reverse, reverse_result)
+    ordered(reverse, (
+        "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
+        f"UR_BALDOSA_TOURNAMENT_SUCCESSOR playing={reverse_index} course={reverse_course} p1=andrew p2=mike",
+        f"UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed={reverse_index}",
+        "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d",
+        "UR_BALDOSA_NATIVE_TOURNAMENT receipt=committed",
+    ), "native successor reversed seats")
+    if any(token in reverse for token in ("event_created=1", "receipt=rejected", "receipt=pending")):
+        raise ValueError("Reversed fixture replaced the event or did not settle")
+    reverse_links = list((tournament_root / new_id).rglob("*.urfixture"))
+    after_reverse = tournament_bytes()
+    added = set(after_reverse) - set(after_alternate)
+    reverse_runs = [p for p in tournament_archive.glob("*.urrun")
+                    if str(p.relative_to(tournament_user)) in added]
+    if ({p.name for p in reverse_links} !=
+            {f"fixture-{i}.urfixture" for i in (fixture_index, alternate_index, reverse_index)}
+            or len(reverse_links) != 3 or len(reverse_runs) != 1 or len(added) != 3
+            or any(after_reverse.get(k) != v for k, v in after_alternate.items())
+            or active.read_bytes() != new_active or old_session.read_bytes() != old_active
+            or (tournament_root / new_id / "session.urtournament").read_bytes() != new_active):
+        raise ValueError("Reversed fixture changed previous results or schedule")
+    reverse_run = reverse_runs[0]
+    reverse_match = reverse_run.with_name(reverse_run.name + ".urmatch")
+    reverse_link = next(p for p in reverse_links if p.name == f"fixture-{reverse_index}.urfixture")
+    if added != {str(p.relative_to(tournament_user))
+                 for p in (reverse_run, reverse_match, reverse_link)}:
+        raise ValueError("Reversed fixture did not publish exactly one pair and receipt")
+    link_rows = reverse_link.read_text(encoding="ascii").splitlines()
+    if (len(link_rows) != 4 or link_rows[0] != "UR-LOCAL-TOURNAMENT-RESULT-LINK/1"
+            or link_rows[1] != "run " + reverse_run.name.encode("ascii").hex()
+            or not link_rows[2].startswith("receipt ") or not link_rows[3].startswith("checksum ")):
+        raise ValueError("Reversed receipt did not bind the new run")
+    for p in (reverse_run, reverse_match, reverse_link):
+        if p.is_symlink() or not p.is_file() or not p.stat().st_size:
+            raise ValueError("Missing reversed result bytes")
+        (evidence / ("reversed-" + p.name)).write_bytes(p.read_bytes())
+
+    # Accumulate independently by actual seat identity, not fixture position.
+    if reverse_result["winner"] == 0:
+        points["andrew"] += 1
+        points["mike"] += 1
+    else:
+        name = ("andrew", "mike")[reverse_result["winner"] - 1]
+        points[name] += 3
+        wins[name] += 1
+    top = max((points[name], wins[name]) for name in entrants)
+    leaders = [name for name in entrants if (points[name], wins[name]) == top]
+    reverse_standings = (f"LEADS: {leaders[0].upper()}" if len(leaders) == 1
+                         else "LEAD SHARED") + f" {top[0]} PTS 3/6"
+    reverse_cold = run_game(exe, rom, tournament_user, out / "tournament_three_reversed_cold",
+                            "40", POSITIVE_JOIN, video, timeout,
+                            tournament_variant="restore-three-thrice")
+    verify_cold_tournament_pages(reverse_cold, reverse_standings, expected_history)
+    reject_unexpected_stock_route(reverse_cold, "reversed successor cold restore")
+    if (any(token in reverse_cold for token in ("event_created=1", "fixture_armed=", "receipt=committed"))
+            or tournament_bytes() != after_reverse or active.read_bytes() != new_active
+            or old_session.read_bytes() != old_active or catalog.read_bytes() != before_catalog):
+        raise ValueError("Cold reversed successor mutated authority")
+    (evidence / "successor-reversed-manifest.json").write_text(json.dumps({
+        "fixture_index": reverse_index, "course": reverse_course,
+        "p1": "andrew", "p2": "mike", "source_result": reverse_result,
+        "standings": reverse_standings, "history": expected_history,
+        "sha256": after_reverse, "release_gate_credit": 0,
+    }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
     receipt = {
+        "tournament_native_three_entrant_reversed_score": reverse_result,
         "tournament_native_three_entrant_alternate_score": alternate_result,
         "tournament_native_three_entrant_first_score": score_result,
         "tournament_native_three_entrant_successor": "six unplayed fixtures cold-restored; prior history unchanged",

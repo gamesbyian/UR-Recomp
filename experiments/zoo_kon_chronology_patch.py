@@ -80,6 +80,10 @@ def native(s):
     s=once(s,"  int shift=header>>4, filter=(header>>2)&3;",r'''  ur_ch_detail(10,ch,header,dsp->apu_ram[(uint16_t)(v->decodeOffset+v->brrByte)],
       dsp->apu_ram[(uint16_t)(v->decodeOffset+v->brrByte+1)],-1,v->decodeOffset);
   int shift=header>>4, filter=(header>>2)&3;''')
+    s=once(s,"ur_dsp_signed_term(sumL, dsp->echoVolumeL)",
+        "(ur_ch_detail(11,0,sumL,dsp->echoVolumeL,0,-1,0), ur_dsp_signed_term(sumL, dsp->echoVolumeL))")
+    s=once(s,"ur_dsp_signed_term(sumR, dsp->echoVolumeR)",
+        "(ur_ch_detail(11,1,sumR,dsp->echoVolumeR,0,-1,0), ur_dsp_signed_term(sumR, dsp->echoVolumeR))")
     s=once(s,"  totalL = ur_dsp_signed_term(totalL, dsp->masterVolumeL);",r'''  ur_ch_detail(8,-1,totalL,totalR,dsp->masterVolumeL,-1,dsp->masterVolumeR);
   totalL = ur_dsp_signed_term(totalL, dsp->masterVolumeL);''')
     return s
@@ -115,7 +119,8 @@ void ur_ch_ref_write(unsigned addr,unsigned data) {
         m.ram[(v->brr_addr+v->brr_offset+1)&0xffff],
         v->voice_number?3*v->voice_number-1:31,v->brr_addr);''')
     s=once(s,"\tm.t_main_out [0] = echo_output( 0 );",r'''    ur_ch_detail(8,-1,m.t_main_out[0],m.t_main_out[1],(int8_t)REG(mvoll),26,(int8_t)REG(mvoll+0x10));
-    ur_ch_detail(11,-1,m.t_echo_in[0],m.t_echo_in[1],(int8_t)REG(evoll),26,(int8_t)REG(evoll+0x10));
+    ur_ch_detail(11,0,m.t_echo_in[0],(int8_t)REG(evoll),0,26,0);
+    ur_ch_detail(11,1,m.t_echo_in[1],(int8_t)REG(evoll+0x10),0,26,0);
     m.t_main_out [0] = echo_output( 0 );''')
     return s
 

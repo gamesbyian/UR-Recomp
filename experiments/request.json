@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Can incremental four-sample BRR decoding and exact five-sample KON delay reproduce source Gaussian onset while retaining native DSP structure size and save/load offsets?",
-  "expected": "Compare actual reference V3c/V4 and Gaussian with native counterfactual across eight voices, three pitches, four filters and late RAM mutation; preserve exact rows and same-build save/load roundtrip. No integration or acceptance.",
+  "question": "Does the incremental KON/BRR decoder preserve pinned source voice behavior through held KOFF, retrigger, soft reset, looping and end-only blocks?",
+  "expected": "Compare 26880 actual native and pinned source sample rows across eight voices, three pitches, four filters and seven dynamic scenarios; retain mismatches by scenario with ENDX and delay state. V2 pointer and V5 ENDX modeled at tick boundaries, no phase or save migration claim.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

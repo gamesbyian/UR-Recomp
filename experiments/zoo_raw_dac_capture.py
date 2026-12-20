@@ -136,7 +136,7 @@ def main():
             raise ValueError("chronology DAC clock disagrees with independent map "+side)
         if any(a[2]>b[2] or a[1]>b[1] for a,b in zip(ev,ev[1:])):
             raise ValueError("chronology order "+side)
-        if ev[-1][0]!=0 or any(x[0] not in range(12) for x in ev):
+        if ev[-1][0]!=0 or any(x[0] not in range(14) for x in ev):
             raise ValueError("chronology event type/end "+side)
         receipt=f"UR_KON_CHRONOLOGY rows={len(ev)} samples={boundaries[-1][1]} failed=0"
         if receipt not in (out/("trace-"+logside+".log")).read_text(): raise ValueError("missing chronology receipt "+side)
@@ -147,13 +147,22 @@ def main():
         chronology[side]=dict(rows=len(ev),writes=len(writes),voice_events=len(voices),
             accepted_kon=sum(bool(x[6]&1) for x in voices),accepted_koff=sum(bool(x[6]&2) for x in voices),
             simultaneous=sum(x[4] and x[5] for x in voices),
-            first_writes=writes[:20],first_voice_events=voices[:20],sample_boundary_1017=bm[1017], detail_counts={str(k):sum(x[0]==k for x in ev) for k in range(4,12)})
-        if not all(chronology[side]["detail_counts"][str(k)]>0 for k in (4,5,6,7,8,10,11)):
+            first_writes=writes[:20],first_voice_events=voices[:20],sample_boundary_1017=bm[1017], detail_counts={str(k):sum(x[0]==k for x in ev) for k in range(4,14)})
+        io=[x for x in ev if x[0] in (12,13)]
+        if any(x[3] not in range(0xf0,0x100) or x[4] not in range(256) for x in io):
+            raise ValueError("invalid SPC I/O witness "+side)
+        if any(x[6]>y[6] for x,y in zip(io,io[1:])):
+            raise ValueError("SPC I/O cycle order "+side)
+        if not any(x[0]==12 and x[3] in range(0xfd,0x100) for x in io) or not any(x[0]==13 and x[3]==0xf3 for x in io):
+            raise ValueError("missing timer read/DSP write witness "+side)
+        chronology[side]["spc_io_counts"]={f"{kind}:{addr:02x}":sum(x[0]==kind and x[3]==addr for x in io) for kind in (12,13) for addr in range(0xf0,0x100)}
+        if not all(chronology[side]["detail_counts"][str(k)]>0 for k in (4,5,6,7,8,10,11,12,13)):
             raise ValueError("missing early detailed stage witness "+side)
     (out/"chronology-review.json").write_text(json.dumps(dict(sides=chronology,
         columns=["kind","last_completed_frame","dac_pairs_since_990","voice_or_write_address","kon_or_write_value","koff","decision_bits","reference_voice_or_poll_phase","stage_specific_extra"],
         decision="1=KON,2=KOFF; reference may accept both in order; native independent poll for streaming voices",
-        phase="Reference V3c source phase; native whole-sample implementation; write clock phase unavailable, actual event order retained",
+        phase="Reference V3c source phase; native whole-sample implementation; actual event order retained",
+        spc_io_fields="Kinds 12/13: MMIO read/write; address, value, post-fetch PC, local executed SPC cycle counter, reference pending DSP clocks or native cycles modulo32, timer read phase (reference elapsed vs native countdown). Reference DAC ordinal may lag SMP accesses until DSP sync; neither local cycle origin nor phase is cross-engine aligned.",
         raw_control_trace_exact=True,course_credit=0),indent=2))
     rows=[]
     for f in range(START+1,END+1):
@@ -182,7 +191,9 @@ def main():
                       "7":"post-envelope output signed15, envelope, KON delay",
                       "8":"dry mixer total L/R before master term",
                       "9":"DSP register write", "10":"actual consumed BRR header/first/second byte/address",
-                      "11":"FIR echo sum and signed volume by channel before volume term"},
+                      "11":"FIR echo sum and signed volume by channel before volume term",
+                      "12":"SPC MMIO read; address, value, post-fetch PC, local cycles, DSP pending/native subcycle, timer phase",
+                      "13":"SPC MMIO write; same address/value/PC/cycle/subcycle fields"},
             "notes":"Reference phase30 voice0 and phases1..19 voices1..7 are between DAC outputs. Native entire tick executes together; native detailed voice rows cover streaming only. Compare local ordinals; do not force absolute clock or callback equivalence.",
             "neighborhoods":[]}
     for delta in (152,376):

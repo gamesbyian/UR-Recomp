@@ -8,6 +8,9 @@ ENDX source and raw DAC A/B: Actions 49342736638, exact
 Accepted KON output diagnostic: Actions 49442700167, exact
 0fa092a1d9829bfd05444edfcb22efaee68b32d4. Only the accepted sample uses
 pre-KON gain; no rate, BRR initialization-delay or course acceptance claim.
+Simultaneous KON/KOFF poll: Actions 50562827814, exact
+5757d25a364776151e60fcb16e7d59de0e1fc152. Eight of 64 baseline polls
+mismatch the pinned V3c block; independent polling removes all eight.
 """
 import argparse
 import hashlib
@@ -134,8 +137,8 @@ int main(void) {
     d.evenCycle=true;
     dsp_write(&d,0x5c,0x10);
     dsp_cycleChannel(&d,3); dsp_cycleChannel(&d,4);
-    assert(dsp_read(&d,0x7c)==(CANDIDATE?0xf7:0xff));
-    assert(!d.channel[3].keyOn && d.channel[4].keyOn);
+    assert(dsp_read(&d,0x7c)==(CANDIDATE?0xe7:0xff));
+    assert(!d.channel[3].keyOn && d.channel[4].keyOn==(!CANDIDATE));
     dsp_write(&d,0x5c,0);
     dsp_cycleChannel(&d,4);
     assert(dsp_read(&d,0x7c)==(CANDIDATE?0xe7:0xff));
@@ -147,7 +150,7 @@ int main(void) {
     assert(dsp_read(&d,0x7c)==(CANDIDATE?0xef:0xff));
     dsp_write(&d,0x7c,0xff); assert(dsp_read(&d,0x7c)==0);
     dsp_reset(&d); assert(dsp_read(&d,0x7c)==255);
-    printf("candidate=%d actual DSP ENDX accepted KON, KOF priority, deferred poll, BRR completion, explicit write and reset passed\n",CANDIDATE);
+    printf("candidate=%d actual DSP ENDX accepted KON, simultaneous poll, BRR completion, explicit write and reset passed\n",CANDIDATE);
 }
 '''
 
@@ -195,12 +198,13 @@ static void test_voice(int prior, int accept, int koff) {
     if(accept) dsp_write(&d,0x4c,8);
     if(koff) dsp_write(&d,0x5c,8);
     dsp_cycleChannel(&d,ch);
-    int expected_gain=koff?(prior>=8?prior-8:0):2032;
+    int accepted=accept && (CANDIDATE || !koff);
+    int expected_gain=koff && !accepted?(prior>=8?prior-8:0):2032;
     assert(d.channel[ch].gain==expected_gain);
-    int output_gain=(CANDIDATE && accept && !koff)?prior:expected_gain;
+    int output_gain=(CANDIDATE && accepted)?prior:expected_gain;
     assert(d.channel[ch].sampleOut==((sample*output_gain)>>11));
-    assert(d.channel[ch].keyOn==(accept && koff));
-    if(accept && !koff) {
+    assert(d.channel[ch].keyOn==(accept && !accepted));
+    if(accepted) {
       assert(d.ram[0x7c]==0xf7);
       for(int i=0;i<19;i++) assert(d.channel[ch].decodeBuffer[i]==0);
       dsp_cycleChannel(&d,ch);
@@ -210,7 +214,7 @@ static void test_voice(int prior, int accept, int koff) {
 int main(void) {
     test_voice(0,1,0); test_voice(1024,1,0);
     test_voice(0,0,0); test_voice(1024,0,0);
-    test_voice(1024,1,1);
+    test_voice(1024,1,1); test_voice(1024,0,1); test_voice(0,1,1);
     printf("candidate=%d accepted KON old/new envelope output controls passed\n", CANDIDATE);
 }
 '''
@@ -227,13 +231,78 @@ def qualify_kon_output(source, header_dir, candidate):
                         "-Wl,--gc-sections", "-o", str(exe)], check=True)
         subprocess.run([str(exe)], check=True)
 
+def patch_kon_koff_poll(s):
+    # Match pinned V3c: KOFF is handled first, then KON independently.
+    # A held KOFF releases on a later poll; it must not defer a fresh KON.
+    start = s.index("  // Key-on/off is LATCHED and polled every other sample, KOF taking")
+    end = s.index("  if(dsp->evenCycle) {", start)
+    s = s[:start] + (
+        "  // Poll the latched KOFF then KON independently, as in reference V3c.\n"
+        "  // A simultaneous KON is consumed now; held KOFF releases on a later poll.\n"
+    ) + s[end:]
+    return once(s, "} else if(dsp->channel[ch].keyOn) {",
+                   "}\n    if(dsp->channel[ch].keyOn) {")
+
+
+POLL_HARNESS = r'''
+#include <assert.h>
+#include "dsp.c"
+void audio_trace_on_reg_write(uint8_t a,uint8_t v){(void)a;(void)v;}
+int main(void) {
+ static uint8_t ram[65536];
+ for(int ch=0;ch<8;ch++) for(int poll=0;poll<2;poll++)
+ for(int kon=0;kon<2;kon++) for(int koff=0;koff<2;koff++) {
+  Dsp d={0}; memset(ram,0,sizeof(ram)); d.apu_ram=ram; dsp_reset(&d); d.reset=false;
+  d.channel[ch].adsrState=2; d.channel[ch].gain=1024;
+  d.channel[ch].useGain=true; d.channel[ch].directGain=true; d.channel[ch].gainValue=2032;
+  for(int i=0;i<19;i++) d.channel[ch].decodeBuffer[i]=4096;
+  int bit=1<<ch, sample=dsp_getSample(&d,ch,0,0);
+  assert(sample>0);
+  dsp_write(&d,0x4c,kon?bit:0); dsp_write(&d,0x5c,koff?bit:0);
+  d.evenCycle=poll; dsp_cycleChannel(&d,ch);
+  int accepted=kon&&poll;
+  assert(d.channel[ch].keyOn==(kon&&!poll));
+  assert(d.channel[ch].adsrState==(accepted?0:(poll&&koff?4:2)));
+  assert(d.ram[0x7c]==(accepted?(255^bit):255));
+  assert(d.channel[ch].keyOff==koff);
+  for(int i=0;i<19;i++) assert(d.channel[ch].decodeBuffer[i]==(accepted?0:4096));
+  if(accepted) assert(d.channel[ch].sampleOut==((sample*1024)>>11));
+  if(poll && kon && koff) {
+   d.evenCycle=false; dsp_cycleChannel(&d,ch);
+   d.evenCycle=true; dsp_cycleChannel(&d,ch);
+   assert(d.channel[ch].adsrState==4);
+   dsp_write(&d,0x5c,0); dsp_cycleChannel(&d,ch);
+   assert(!d.channel[ch].keyOn && d.channel[ch].adsrState==4);
+  }
+ }
+ puts("64 KON/KOFF poll controls across eight voices passed");
+}
+'''
+
+
+def qualify_poll(source, header_dir):
+    with tempfile.TemporaryDirectory() as tmp:
+        p = Path(tmp)
+        (p / "dsp.c").write_text(source, encoding="utf-8")
+        (p / "poll.c").write_text(POLL_HARNESS, encoding="utf-8")
+        exe = p / "poll"
+        subprocess.run(["cc", "-std=c11", "-O2", "-ffunction-sections",
+                        "-fdata-sections", "-I", str(header_dir.resolve()),
+                        str(p / "poll.c"), "-Wl,--gc-sections", "-o", str(exe)], check=True)
+        subprocess.run([str(exe)], check=True)
+
+
 def main(args):
     path=args.game/"snesrecomp/runner/src/snes/dsp.c"
     old=path.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
     mixed=patch(old)
     endx=patch_endx(mixed)
-    new=patch_kon_output(endx)
-    try: patch_kon_output(new)
+    output=patch_kon_output(endx)
+    new=patch_kon_koff_poll(output)
+    try: patch_kon_koff_poll(new)
+    except (ValueError, IndexError): pass
+    else: raise AssertionError("reapplied KON/KOFF poll patch accepted")
+    try: patch_kon_output(output)
     except ValueError: pass
     else: raise AssertionError("reapplied KON output patch accepted")
     try: patch_endx(endx)
@@ -261,9 +330,10 @@ def main(args):
         qualify_endx(new,path.parent,True)
         qualify_kon_output(endx,path.parent,False)
         qualify_kon_output(new,path.parent,True)
+        qualify_poll(new,path.parent)
     if args.apply:
         path.write_bytes(new.encode("utf-8"))
-    print("Canonical signed DSP term, accepted KON ENDX and output corrections verified; optional shadow unchanged.")
+    print("Canonical signed DSP term, accepted KON ENDX, output and independent KON/KOFF poll corrections verified; optional shadow unchanged.")
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()

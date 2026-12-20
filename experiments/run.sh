@@ -201,122 +201,131 @@ static void ur_stream_cycle(Dsp *dsp,int ch) {
 }
 '''
 candidate=p.once(candidate,"static void dsp_cycleChannel(Dsp* dsp, int ch) {\n",stream+"\nstatic void dsp_cycleChannel(Dsp* dsp, int ch) {\n  if(dsp->channel[ch].brrByte || dsp->channel[ch].konDelay || (dsp->evenCycle && dsp->channel[ch].keyOn)) { ur_stream_cycle(dsp,ch); return; }\n")
-# Exact Gaussian branch, using the native table (already byte-pinned equal).
-gauss=patched[patched.index("const uint16_t gaussValues[512] = {"):].split("};",1)[0]+"};"
-gbody=ref.split("case 2: // Original gaussian filter",1)[1].split("break;",1)[0].split("{",1)[1]
-gbody=gbody.replace("short const*","uint16_t const*").replace("gauss +","gaussValues +").replace("gauss       +","gaussValues       +")
-ginterp=gauss+"\nstatic int interpolate(voice_t*v){int out; int const* in=&v->buf[(v->interp_pos>>12)+v->buf_pos];"+gbody+"\nreturn out;\n}"
-# Use deterministic nonconstant signed BRR data, all four filters, optionally
-# modify one not-yet-consumed pair at tick 3. Static register path only.
-oracle2=oracle.replace("static int interpolate(voice_t*v){assert(m.t_non & v->vbit);return 0;}",ginterp)
-oracle2=oracle2.replace("for(int kind=0;kind<3;kind++)","for(int kind=0;kind<8;kind++)")
-oracle2=oracle2.replace("prior=(int[]){0,1024,2032}[kind], kon=kind!=2","prior=0, kon=1")
-oracle2=oracle2.replace("m.t_non=v.vbit;","m.t_non=0;")
-oracle2=oracle2.replace("for(int a=0x2000;a<0x2009;a++)m.ram[a]=a==0x2000?0x70:0x11;","for(int a=0x2000;a<0x2063;a++)m.ram[a]=(a-0x2000)%9==0?(0x70|((kind&3)<<2)):(uint8_t)(a*37+19);")
-oracle2=oracle2.replace("for(int t=0;t<8;t++){","for(int t=0;t<24;t++){\n   if(t==3&&(kind&4))m.ram[0x2005]=0x8e;")
-oracle2=oracle2.replace('printf("%d %d %d %d %d %d %d %d %d %d %d\\n",ch,pitch,prior,kon,t,m.t_output/2,v.env,v.interp_pos,v.brr_addr,v.brr_offset,decodes);','printf("%d %d %d %d %d %d %d %d %d %d %d %d\\n",ch,pitch,kind,kon,t,m.t_output/2,v.env,v.interp_pos,v.brr_addr,v.brr_offset,v.buf_pos,v.t_envx_out);')
-harness2=harness.replace("for(int kind=0;kind<3;kind++)","for(int kind=0;kind<8;kind++)")
-harness2=harness2.replace("prior=(int[]){0,1024,2032}[kind],kon=kind!=2","prior=0,kon=1")
-harness2=harness2.replace("d.channel[ch].useNoise=true;","d.channel[ch].useNoise=false;")
-harness2=harness2.replace("for(int a=0x2000;a<0x2009;a++)ram[a]=a==0x2000?0x70:0x11;","for(int a=0x2000;a<0x2063;a++)ram[a]=(a-0x2000)%9==0?(0x70|((kind&3)<<2)):(uint8_t)(a*37+19);")
-harness2=harness2.replace("for(int t=0;t<8;t++){","for(int t=0;t<24;t++){\n   if(t==3&&(kind&4))ram[0x2005]=0x8e;")
-harness2=harness2.replace('printf("%d %d %d %d %d %d %d %d %d\\n",ch,pitch,prior,kon,t,d.channel[ch].sampleOut,d.channel[ch].gain,d.channel[ch].pitchCounter,d.channel[ch].decodeOffset);','printf("%d %d %d %d %d %d %d %d %d %d %d %d\\n",ch,pitch,kind,kon,t,d.channel[ch].sampleOut,d.channel[ch].gain,d.channel[ch].pitchCounter,d.channel[ch].decodeOffset,d.channel[ch].brrByte,d.channel[ch].brrPos,d.ram[(ch<<4)|8]);')
-# Build baseline/candidate layouts and candidate save/load mid-delay via the
-# actual dsp_saveload callback, not a parallel serialization model.
-layout=r'''
-#include <stddef.h>
-#include "dsp.h"
-int main(void){
- printf("%zu %zu %zu %zu %zu %zu %zu %zu %zu %zu %zu %zu\n",
- sizeof(Dsp),sizeof(DspChannel),offsetof(Dsp,ram),offsetof(Dsp,channel),
- offsetof(Dsp,dirPage),offsetof(Dsp,sampleBuffer),offsetof(Dsp,sampleRead),
- offsetof(DspChannel,decodeBuffer),offsetof(DspChannel,decodeOffset),
- offsetof(DspChannel,adsrRates),offsetof(DspChannel,gain),offsetof(DspChannel,sampleOut));
+
+# Versioned padding migration: real old DSP writes a synthetic legacy blob;
+# the candidate reads it with the real version getter and actual DSP callback.
+snes=(native/"snes.c").read_text()
+common=(native.parent/"common_rtl.c").read_text()
+version=snes[snes.index("static uint32_t s_saveload_version = 10;"):snes.index("void snes_saveload(Snes *snes")]
+version=p.once(version,"s_saveload_version = 10;","s_saveload_version = 11;")
+version=p.once(version,"version ? version : 10;","version ? version : 11;")
+assert "#define RTL_SAV_VERSION 10u" in common
+assert common.count("snes_saveload_set_version(hdr[1]);")==2
+assert common.count("snes_saveload_set_version(RTL_SAV_VERSION);")==3
+candidate=p.once(candidate,"void dsp_saveload(Dsp *dsp, SaveLoadInfo *sli) {\n  sli->func(sli, &dsp->ram, sizeof(Dsp) - offsetof(Dsp, ram));\n}",
+"""extern uint32_t snes_saveload_get_version(void);
+void dsp_saveload(Dsp *dsp, SaveLoadInfo *sli) {
+  sli->func(sli, &dsp->ram, sizeof(Dsp) - offsetof(Dsp, ram));
+  if (snes_saveload_get_version() < 11) {
+    for (int ch=0; ch<8; ++ch) {
+      dsp->channel[ch].konDelay=0;
+      dsp->channel[ch].brrByte=0;
+      dsp->channel[ch].brrPos=0;
+    }
+  }
+}""")
+writer=r'''
+#include <assert.h>
+#include "dsp.c"
+void audio_trace_on_reg_write(uint8_t a,uint8_t v){(void)a;(void)v;}
+static FILE *f;
+static void save(SaveLoadInfo*s,void*data,size_t n){(void)s;assert(fwrite(data,1,n,f)==n);}
+int main(int argc,char**argv){
+ assert(argc==2);
+ static uint8_t ram[65536];
+ Dsp d={0};d.apu_ram=ram;dsp_reset(&d);d.reset=false;
+ for(int ch=0;ch<8;++ch){
+  DspChannel*v=&d.channel[ch];
+  v->pitch=0x1000+ch*17;v->pitchCounter=ch*0x1000;
+  v->decodeOffset=0x2000;v->gain=1000;v->adsrState=2;
+  v->useGain=true;v->directGain=true;v->gainValue=2032;
+  for(int i=0;i<19;++i)v->decodeBuffer[i]=100+ch*41+i*23;
+  /* Actual former padding, not fields in the old build. */
+  unsigned char*b=(unsigned char*)v;
+  b[offsetof(DspChannel,pitchModulation)+sizeof(v->pitchModulation)]=5;
+  b[offsetof(DspChannel,srcn)+sizeof(v->srcn)]=255;
+  b[offsetof(DspChannel,previousFlags)+sizeof(v->previousFlags)]=255;
+ }
+ f=fopen(argv[1],"wb");assert(f);
+ SaveLoadInfo s={.func=save};dsp_saveload(&d,&s);assert(!fclose(f));
+ puts("old DSP wrote 8 active voices with deliberately nonzero former padding");
 }
 '''
-def run2(name,h,source=None,hd=None):
- with tempfile.TemporaryDirectory() as t:
-  root=Path(t)
-  if source is not None:(root/"dsp.c").write_text(source)
-  if hd is not None:(root/"dsp.h").write_text(hd)
-  (root/"test.c").write_text(h)
-  exe=root/"test"
-  subprocess.run(["cc","-std=c11","-O2","-ffunction-sections","-fdata-sections","-I",str(native),str(root/"test.c"),"-Wl,--gc-sections","-o",str(exe)],check=True)
-  result=subprocess.check_output([str(exe)],text=True)
-  (out/(name+".txt")).write_text(result)
-  return [tuple(map(int,l.split())) for l in result.splitlines()]
-old_layout=run2("old_layout",layout)
-new_layout=run2("new_layout",layout,hd=candidate_header)
-assert old_layout==new_layout
-# Test actual same-format save/load at tick 2 for every candidate case.
-harness2=harness2.replace("int main(void){",r'''
+reader=r'''
+#include <assert.h>
+#include "dsp.c"
+void audio_trace_on_reg_write(uint8_t a,uint8_t v){(void)a;(void)v;}
+''' + version + r'''
 static unsigned char snapshot[sizeof(Dsp)];
-static size_t snap_len;
-static void save(SaveLoadInfo*s,void*data,size_t n){(void)s;memcpy(snapshot,data,n);snap_len=n;}
-static void load(SaveLoadInfo*s,void*data,size_t n){(void)s;assert(n==snap_len);memcpy(data,snapshot,n);}
-int main(void){
-''')
-harness2=harness2.replace("assert(!d.channel[ch].keyOn);",r'''
-   assert(!d.channel[ch].keyOn);
-   if(t==2){
-    SaveLoadInfo writer={.func=save},reader={.func=load};
-    Dsp resumed={0};resumed.apu_ram=ram;
-    dsp_saveload(&d,&writer);dsp_saveload(&resumed,&reader);
-    assert(resumed.channel[ch].konDelay==d.channel[ch].konDelay);
-    assert(resumed.channel[ch].brrByte==d.channel[ch].brrByte);
-    assert(resumed.channel[ch].brrPos==d.channel[ch].brrPos);
-    assert(!memcmp(&d.ram,&resumed.ram,snap_len));
-    d=resumed;
-   }
-''')
-
-# New falsifiable cases: dynamic events after accepted KON, with the same
-# pinned source functions and candidate. Do not rerun the prior static matrix.
-oracle3=oracle2.replace("kind<8","kind<28").replace("t<24","t<40")
-harness3=harness2.replace("kind<8","kind<28").replace("t<24","t<40")
-oracle3=oracle3.replace("if(t==3&&(kind&4))m.ram[0x2005]=0x8e;","")
-harness3=harness3.replace("if(t==3&&(kind&4))ram[0x2005]=0x8e;","")
-# Seven cases, each at four filters: KOFF during delay; KOFF after onset;
-# retrigger during delay; retrigger active voice; soft reset; loop; end-only.
-oracle3=oracle3.replace("for(int t=0;t<40;t++){",r'''
-  int scenario=kind>>2,endx=255;
-  if(scenario>=5)m.ram[0x2000]|=scenario==5?3:1;
-  for(int t=0;t<40;t++){
-''')
-harness3=harness3.replace("for(int t=0;t<40;t++){",r'''
-  int scenario=kind>>2;
-  ram[2]=0x09;ram[3]=0x20;
-  if(scenario>=5)ram[0x2000]|=scenario==5?3:1;
-  for(int t=0;t<40;t++){
-''')
-oracle3=oracle3.replace("m.kon=t==0&&kon?v.vbit:0;m.t_pitch=pitch;",
-r'''m.kon=(t==0||(scenario==2&&t==4)||(scenario==3&&t==12))?v.vbit:0;
-   m.t_koff=((scenario==0&&t>=2&&t<6)||(scenario==1&&t>=10&&t<16))?v.vbit:0;
-   m.reg[flg]=(scenario==4&&t==10)?0x80:0;
-   m.t_brr_next_addr=v.kon_delay?0x2000:0x2009;
-   m.t_pitch=pitch;''')
-harness3=harness3.replace("if(t==0&&kon)dsp_write(&d,0x4c,1<<ch);",
-r'''if(t==0||(scenario==2&&t==4)||(scenario==3&&t==12))dsp_write(&d,0x4c,1<<ch);
-   dsp_write(&d,0x5c,((scenario==0&&t>=2&&t<6)||(scenario==1&&t>=10&&t<16))?1<<ch:0);
-   d.reset=(scenario==4&&t==10);''')
-oracle3=oracle3.replace("voice3(&v);voice4(&v);","voice3(&v);voice4(&v);\n   endx|=m.t_looped;if(v.kon_delay==5)endx&=~v.vbit;")
-oracle3=oracle3.replace("v.buf_pos,v.t_envx_out);","v.buf_pos,v.t_envx_out,v.kon_delay,endx);")
-harness3=harness3.replace("d.channel[ch].brrPos,d.ram[(ch<<4)|8]);","d.channel[ch].brrPos,d.ram[(ch<<4)|8],d.channel[ch].konDelay,d.ram[0x7c]);")
-oldfmt=r'printf("%d %d %d %d %d %d %d %d %d %d %d %d\n",'
-newfmt=r'printf("%d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",'
-assert oldfmt in oracle3 and oldfmt in harness3
-oracle3=oracle3.replace(oldfmt,newfmt)
-harness3=harness3.replace(oldfmt,newfmt)
-a=run2("reference_dynamic",oracle3)
-b=run2("candidate_dynamic",harness3,candidate,candidate_header)
-assert len(a)==len(b)==26880
-assert all(len(x)==len(y)==14 and x[:5]==y[:5] for x,y in zip(a,b))
-summary={}
-for scenario in range(7):
- pairs=[(x,y) for x,y in zip(a,b) if x[2]//4==scenario and x[4]>0]
- differences=[(x,y) for x,y in pairs if x[5:]!=y[5:]]
- summary[scenario]={"rows":len(pairs),"output_mismatches":sum(x[5]!=y[5] for x,y in pairs),"state_mismatches":len(differences),"first_differences":differences[:3]}
-report={"source_sha":os.environ["UR_EXPERIMENT_SOURCE_SHA"],"reference_blob":p.git_blob(ref.encode()),"native_blob":p.git_blob(src.encode()),"candidate_sha256":hashlib.sha256(candidate.encode()).hexdigest(),"rows":len(a),"scenarios":summary,"scope":"Source V3c/V4/BRR/Gaussian with V2 pointer selection and V5 ENDX accumulation modeled at voice tick boundary; direct GAIN; no exact register-write timing, modulation, global counter, shadow or save migration qualification."}
-(out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
-print(json.dumps(report,indent=2))
+static size_t len;
+static void save(SaveLoadInfo*s,void*data,size_t n){(void)s;assert(n<=sizeof snapshot);memcpy(snapshot,data,n);len=n;}
+static void load(SaveLoadInfo*s,void*data,size_t n){(void)s;assert(n==len);memcpy(data,snapshot,n);}
+int main(int argc,char**argv){
+ assert(argc==2);
+ static uint8_t ram[65536];
+ Dsp d={0};d.apu_ram=ram;
+ FILE*f=fopen(argv[1],"rb");assert(f);len=fread(snapshot,1,sizeof snapshot,f);assert(feof(f));assert(!fclose(f));
+ assert(len==sizeof(Dsp)-offsetof(Dsp,ram));
+ unsigned char clean[sizeof snapshot];memcpy(clean,snapshot,len);
+ for(int ch=0;ch<8;ch++){
+  size_t base=offsetof(Dsp,channel)-offsetof(Dsp,ram)+ch*sizeof(DspChannel);
+  assert(snapshot[base+offsetof(DspChannel,konDelay)]==5);
+  assert(snapshot[base+offsetof(DspChannel,brrByte)]==255);
+  assert(snapshot[base+offsetof(DspChannel,brrPos)]==255);
+  clean[base+offsetof(DspChannel,konDelay)]=0;
+  clean[base+offsetof(DspChannel,brrByte)]=0;
+  clean[base+offsetof(DspChannel,brrPos)]=0;
+ }
+ SaveLoadInfo rd={.func=load},wr={.func=save};
+ assert(snes_saveload_get_version()==11);
+ for(unsigned v=6;v<=10;v++){
+  snes_saveload_set_version(v);dsp_saveload(&d,&rd);
+  assert(!memcmp(&d.ram,clean,len));
+ }
+ /* Compare migrated legacy path with the exact same bytes and clean padding. */
+ Dsp control={0};control.apu_ram=ram;memcpy(&control.ram,clean,len);
+ for(int t=0;t<32;t++){
+  d.evenCycle=control.evenCycle=!(t&1);
+  for(int ch=0;ch<8;ch++){dsp_cycleChannel(&d,ch);dsp_cycleChannel(&control,ch);}
+  assert(!memcmp(&d.ram,&control.ram,len));
+ }
+ /* New version: roundtrip actual post-KON stream in mid-delay; preserve every
+  * byte, then compare continued voice execution with the unpaused control. */
+ snes_saveload_set_version(11);
+ ram[0]=0;ram[1]=0x20;ram[2]=0;ram[3]=0x20;
+ for(int i=0;i<99;i++)ram[0x2000+i]=i%9==0?0x78:(uint8_t)(i*13);
+ d.evenCycle=true;dsp_write(&d,0x4c,255);
+ for(int ch=0;ch<8;ch++)dsp_cycleChannel(&d,ch);
+ d.evenCycle=false;for(int ch=0;ch<8;ch++)dsp_cycleChannel(&d,ch);
+ d.evenCycle=true;for(int ch=0;ch<8;ch++)dsp_cycleChannel(&d,ch);
+ assert(d.channel[0].konDelay==3 && d.channel[0].brrByte==3);
+ dsp_saveload(&d,&wr);
+ Dsp resumed={0};resumed.apu_ram=ram;dsp_saveload(&resumed,&rd);
+ assert(!memcmp(&d.ram,&resumed.ram,len));
+ for(int t=0;t<64;t++){
+  d.evenCycle=resumed.evenCycle=!(t&1);
+  for(int ch=0;ch<8;ch++){dsp_cycleChannel(&d,ch);dsp_cycleChannel(&resumed,ch);}
+  assert(!memcmp(&d.ram,&resumed.ram,len));
+ }
+ puts("5 historical version tags: 24 padding bytes cleaned and all other bytes preserved; 256 legacy voice ticks and 512 v11 resumed voice ticks agree");
+}
+'''
+def compile_case(root,name,h,source,header):
+ folder=root/name;folder.mkdir()
+ (folder/"dsp.c").write_text(source)
+ (folder/"dsp.h").write_text(header)
+ (folder/"test.c").write_text(h)
+ exe=folder/"test"
+ subprocess.run(["cc","-std=c11","-O2","-ffunction-sections","-fdata-sections","-I",str(native),str(folder/"test.c"),"-Wl,--gc-sections","-o",str(exe)],check=True)
+ return exe
+with tempfile.TemporaryDirectory() as tmp:
+ root=Path(tmp)
+ a=compile_case(root,"legacy",writer,patched,header)
+ b=compile_case(root,"new",reader,candidate,candidate_header)
+ blob=root/"legacy.bin"
+ lines=subprocess.check_output([str(a),str(blob)],text=True)+subprocess.check_output([str(b),str(blob)],text=True)
+ print(lines,end="")
+ report={"source_sha":os.environ["UR_EXPERIMENT_SOURCE_SHA"],"legacy_blob_sha256":hashlib.sha256(blob.read_bytes()).hexdigest(),"legacy_blob_size":blob.stat().st_size,"candidate_sha256":hashlib.sha256(candidate.encode()).hexdigest(),"controls":lines.splitlines(),"scope":"Actual DSP old and new raw callbacks, version getter/setter extracted from pinned snes.c with proposed v11 bump. Not whole RTLS file, host preflight, rollback, shadow, or native Windows qualification."}
+ (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
+ print(json.dumps(report,indent=2))
 PY

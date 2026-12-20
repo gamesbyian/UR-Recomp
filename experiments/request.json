@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Which actual SPC driver opcode path or timer/DSP read diverges before the first Zoo KON?",
+  "expected": "Capture paired opcode starts, fetched opcode, registers/flags and DSP address plus post-MMIO timer stages from frames 1016-1021. Require actual timer enable and driver PCs, monotonic opcode starts, strict trace/control raw PCM and guest anchors; compare local cycles relative to F1 enable. No runtime edit or gate credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Which actual SPC timer reads, CPU-port reads and DSP MMIO write chronology account for the isolated voice3 GAIN timing and subsequent voice5 KON delay in the independently verified Zoo raw DAC trace?",
-  "expected": "Use exact existing paired gameplay and trace/control equality, add actual source-pinned MMIO read/write observation with post-fetch PC, local SPC cycle count, pending reference DSP clocks/native subcycle and timer phase. Require nonvacuous timer/DSP I/O evidence and monotonic local SPC clocks. Reference DAC ordinal may lag between DSP syncs, do not force phase or alter runtime timing. Retain raw evidence and compare driver sequences before proposing repair.",
+  "question": "Does correcting the premature native timer divider pulse at the first rather than last cycle of each period improve the demonstrated Zoo timer-read and KON chronology?",
+  "expected": "Directly link actual pristine and candidate APU source to a bounded harness; require baseline premature pulse, candidate wrap/count/read-clear and cycle accounting over 786432 per-cycle timer checks. Then build both actual engines, retain exact existing paired trace/control capture, compare timer read totals and KON/PCM onset against independently verified run50673860874. Only divider pulse placement changes; instruction-atomic reads/writes and DSP timing remain unresolved. No clock shifts, formal credit or shipping change.",
   "owner": "fidelity",
-  "attempt": 3
+  "attempt": 4
 }

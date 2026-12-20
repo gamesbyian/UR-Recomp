@@ -64,6 +64,19 @@ static void ur_ch_boundary(int frame) {
 def native_apu_io(s):
     if blob(s.encode())!="d3b14790708d775bf89103adf332f5b3ff1b6d28":
         raise ValueError("native APU I/O source drift")
+    # Candidate only: advance divider at countdown wrap rather than at
+    # reload. Both engines start phase zero, but the pristine native
+    # implementation counts a pulse on the first cycle, not the 16th/128th.
+    # Retain the serialized countdown range and leave SPC opcode and DSP
+    # order, CPU-port scheduling, target and enable semantics unchanged.
+    s=once(s, """    if(apu->timer[i].cycles == 0) {
+      apu->timer[i].cycles = i == 2 ? 16 : 128;
+      if(apu->timer[i].enabled) {""", """    if(apu->timer[i].cycles == 0) {
+      apu->timer[i].cycles = i == 2 ? 16 : 128;
+    }
+    if(--apu->timer[i].cycles == 0) {
+      if(apu->timer[i].enabled) {""")
+    s=once(s,"    apu->timer[i].cycles--;\\n  }","  }")
     s=once(s,"uint8_t apu_cpuRead(Apu* apu, uint16_t adr) {",
         "static uint8_t ur_ch_native_read(Apu* apu, uint16_t adr) {")
     s=once(s,"  return apu->ram[adr];\n}",r'''  return apu->ram[adr];

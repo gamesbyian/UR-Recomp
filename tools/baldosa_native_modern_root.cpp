@@ -4475,7 +4475,24 @@ static void drive_root_smoke(unsigned frame) {
                 const unsigned elapsed = frame - two_go_frame;
                 // Established genuine 2P result drive, expressed as SDL
                 // button holds rather than the old guest-input script.
-                const bool right = elapsed < 3190u;
+                // Switcher is a different, longer course. The Dragster
+                // input budget ended without a settled guest result in
+                // Windows run 50560343611. Continue ordinary acceleration
+                // for a bounded additional interval, and expose actual
+                // source course/phase so an unresolved route can be localized.
+                const unsigned drive_frames = score_switcher ? 6000u : 3190u;
+                const bool right = elapsed < drive_frames;
+                if (score_switcher && (elapsed % 600u == 0u || elapsed == 3190u)) {
+                    const auto identity = ur_uniracers_identify_course(
+                        g_ram + 0x10000u, 0x10000u);
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TWO_PAD_SWITCHER elapsed=%u course_valid=%d course_index=%d menu=%02x phase=%04x active=%u ticker=%u\n",
+                        elapsed, identity.valid ? 1 : 0,
+                        static_cast<int>(identity.course_index),
+                        static_cast<unsigned>(g_ram[0x009fu]), source_phase,
+                        static_cast<unsigned>(g_ram[0x0313u]),
+                        static_cast<unsigned>(g_ram[0x0e1fu]));
+                }
                 const bool stunt = elapsed >= 800u && elapsed < 830u;
                 const bool turn = elapsed >= 1630u && elapsed < 1690u;
                 if (!SDL_SetJoystickVirtualButton(
@@ -4491,10 +4508,11 @@ static void drive_root_smoke(unsigned frame) {
                     !SDL_SetJoystickVirtualButton(
                         pads[1], SDL_GAMEPAD_BUTTON_DPAD_DOWN, turn))
                     std::abort();
-                if (elapsed == 3190u) {
+                if (elapsed == drive_frames) {
                     two_stage = 4;
                     std::fprintf(stderr,
-                        "UR_BALDOSA_MODERN_TWO_PAD_RACE source_input_completed=1 frames=3190\n");
+                        "UR_BALDOSA_MODERN_TWO_PAD_RACE source_input_completed=1 frames=%u\n",
+                        drive_frames);
                 }
             }
         }

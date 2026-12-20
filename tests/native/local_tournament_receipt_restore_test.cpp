@@ -167,7 +167,7 @@ int main() {
 
     auto already_played = *empty;
     already_played.results[1] = LocalTournamentRecordedResult{
-        "2222222222222222", kWin2, true};
+        "2222222222222222", kWin2, true, "2222222222222222.urrun", "a", "b"};
     rejected(already_played, instance, {a},
         LocalTournamentRestoreStatus::InvalidPlan,
         "restore never silently merges with preexisting results");

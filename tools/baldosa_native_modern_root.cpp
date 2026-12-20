@@ -4468,6 +4468,25 @@ static void drive_root_smoke(unsigned frame) {
                 std::fprintf(stderr,
                     "UR_BALDOSA_MODERN_TWO_PAD_RACE source_stock_setup=1 menu=3d phase=f60c\n");
             }
+            // The retained 50608111760 trace shows the cold Andrew save
+            // does not preselect Andrew in the stock picker: cursor and live
+            // riders are zero, and the first Start hands ownership to P2.
+            // Explicitly choose Andrew on P1 before that Start. Selecting
+            // Mike on P2 while P1 is still Mike cannot confirm the pair.
+            // Preserve the actual rider/result assertions; the proposed
+            // input route must still be verified by native execution.
+            if (score_reversed && two_stage == 1 &&
+                    (frame + 40u == two_setup_start ||
+                     frame + 38u == two_setup_start)) {
+                if (!pads[0] || !SDL_SetJoystickVirtualButton(
+                        pads[0], SDL_GAMEPAD_BUTTON_DPAD_RIGHT,
+                        frame + 40u == two_setup_start))
+                    std::abort();
+                if (frame + 38u == two_setup_start)
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TWO_PAD_REVERSED source_p1_picker=right seat=1\n");
+                return;
+            }
             // Compare the two successful successor pickers with the failing
             // reversed seats. Sample before and after each ordinary SDL
             // edge, including settled values before the next confirmation.
@@ -4510,10 +4529,9 @@ static void drive_root_smoke(unsigned frame) {
                 // The established ordinary 2P Mike/Andrew source route uses
                 // P2 Right, then P2 Start; Down selects a different rider.
                 // Keep both actions on the actual SDL P2 device.
-                // The cold P1 profile is Andrew, not Mike. The previous
-                // Right/Left round trip never left stock setup (50597405902).
-                // Try a single Left edge relative to the saved rider; the
-                // actual stock result must still identify Andrew/Mike.
+                // P1 is explicitly moved to Andrew before its Start.
+                // P2 then moves Left to Mike from the P1 picker position;
+                // actual stock result identities remain mandatory.
                 if (score_reversed && frame == two_setup_start &&
                         g_sram && g_sram_size >= 0x0749u)
                     std::fprintf(stderr,

@@ -73,7 +73,8 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
         self.assertIn("SDL_GAMEPAD_BUTTON_DPAD_RIGHT", mode)
         self.assertIn("SDL_GAMEPAD_BUTTON_DPAD_DOWN", mode)
         self.assertIn("source_p2_picker=%s seat=2", mode)
-        self.assertIn('score_martin ? "down" : "right"', mode)
+        self.assertIn('score_reversed ? "left" : (score_martin || score_andrew_martin) ? "down" : "right"', mode)
+        self.assertIn("(score_martin || score_andrew_martin) ? SDL_GAMEPAD_BUTTON_DPAD_DOWN", mode)
         self.assertLess(mode.index("source_p2_picker=%s seat=2"),
                         mode.index("source_start_pulses=5 seats=1,2"))
         self.assertIn("source_input_completed=1 frames=%u", mode)

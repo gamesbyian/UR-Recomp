@@ -71,10 +71,13 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
         self.assertIn("SDL_SetJoystickVirtualButton(", mode)
         self.assertIn("source_phase == 0x8610u", mode)
         self.assertIn("SDL_GAMEPAD_BUTTON_DPAD_RIGHT", mode)
-        self.assertIn("source_p2_picker=right seat=2", mode)
-        self.assertLess(mode.index("source_p2_picker=right seat=2"),
+        self.assertIn("SDL_GAMEPAD_BUTTON_DPAD_DOWN", mode)
+        self.assertIn("source_p2_picker=%s seat=2", mode)
+        self.assertIn('score_martin ? "down" : "right"', mode)
+        self.assertLess(mode.index("source_p2_picker=%s seat=2"),
                         mode.index("source_start_pulses=5 seats=1,2"))
-        self.assertIn("source_input_completed=1 frames=3190", mode)
+        self.assertIn("source_input_completed=1 frames=%u", mode)
+        self.assertIn("score_switcher ? 6000u : 3190u", mode)
         self.assertNotIn("SDL_KEYDOWN", mode)
         self.assertNotIn("ur_baldosa_modern_root_gamepad(", mode)
         self.assertIn('"controller_only_two_pad_race", "34"', runner)
@@ -106,6 +109,33 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
         for label, body in mutants.items():
             with self.subTest(label=label), self.assertRaises(ValueError):
                 verify_cold_tournament_pages("\n".join(body), standings, history)
+
+    def test_alternate_course_requires_real_result_and_picker(self):
+        alternate = [
+            line.replace("source_p2_picker=right", "source_p2_picker=down")
+                .replace("source_input_completed=1 frames=3190",
+                         "source_input_completed=1 frames=6000")
+                .replace("profile2=andrew course=course:01",
+                         "profile2=martin course=course:04")
+                .replace("riders=0,1", "riders=0,2")
+            for line in SOURCE
+        ]
+        good = "\n".join([*HOST, *alternate]) + "\n"
+        result = verify_controller_only_two_pad_race(
+            good, course="course:04", opponent="martin")
+        self.assertEqual(result["winner"], 1)
+        for old, new in (
+            ("source_p2_picker=down", "source_p2_picker=right"),
+            ("source_input_completed=1 frames=6000",
+             "source_input_completed=1 frames=3190"),
+            ("profile2=martin", "profile2=andrew"),
+            ("course=course:04", "course=course:01"),
+            ("riders=0,2", "riders=0,1"),
+            ("published=1", "published=0"),
+        ):
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                verify_controller_only_two_pad_race(
+                    good.replace(old, new), course="course:04", opponent="martin")
 
     def test_retained_pair_bytes_match_manifest_and_receipt(self):
         with tempfile.TemporaryDirectory() as root:

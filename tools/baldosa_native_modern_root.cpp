@@ -4179,6 +4179,34 @@ static void drive_root_smoke(unsigned frame) {
             {228u, 0, SDL_GAMEPAD_BUTTON_SOUTH},      // Confirm P1
             {232u, 1, SDL_GAMEPAD_BUTTON_SOUTH},      // Confirm P2
         };
+        const char* variant = std::getenv("UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT");
+        const bool score_martin = std::strcmp(opt, "39") == 0 && variant &&
+            std::strcmp(variant, "score-three-martin") == 0;
+        // P1 is still Mike's cold-booted profile. Select Martin using the
+        // second controller's ordinary join cursor, before either confirms.
+        if (score_martin) {
+            static bool moved = false;
+            if (frame == 210u) {
+                const auto* candidate = g_two_seat_join.candidate(1);
+                if (!candidate) std::abort();
+                if (candidate->profile_id != "martin") {
+                    moved = true;
+                    if (!SDL_SetJoystickVirtualButton(pads[1],
+                            SDL_GAMEPAD_BUTTON_DPAD_DOWN, true)) std::abort();
+                }
+                return;
+            }
+            if (frame == 211u && moved) {
+                if (!SDL_SetJoystickVirtualButton(pads[1],
+                        SDL_GAMEPAD_BUTTON_DPAD_DOWN, false)) std::abort();
+                return;
+            }
+            if (frame == 220u) {
+                const auto* candidate = g_two_seat_join.candidate(1);
+                if (!candidate || candidate->profile_id != "martin" ||
+                    candidate->identity.rider_index != 2) std::abort();
+            }
+        }
         for (const auto& step : steps) {
             if (frame != step.frame && frame != step.frame + 1u) continue;
             if (!pads[step.seat] || !SDL_SetJoystickVirtualButton(
@@ -4190,15 +4218,17 @@ static void drive_root_smoke(unsigned frame) {
         // before confirmation, then actual panel inputs. No guest state writes.
         const bool tournament_play = std::strcmp(opt, "39") == 0;
         const bool tournament_cold = std::strcmp(opt, "40") == 0;
-        const char* variant = std::getenv("UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT");
         const bool successor = tournament_cold && variant &&
             std::strcmp(variant, "successor") == 0;
         const bool restore_three_scored = tournament_cold && variant &&
             std::strcmp(variant, "restore-three-scored") == 0;
+        const bool restore_three_twice = tournament_cold && variant &&
+            std::strcmp(variant, "restore-three-twice") == 0;
         const bool restore_three = tournament_cold && variant &&
-            (std::strcmp(variant, "restore-three") == 0 || restore_three_scored);
+            (std::strcmp(variant, "restore-three") == 0 || restore_three_scored ||
+             restore_three_twice);
         const bool score_three = tournament_play && variant &&
-            std::strcmp(variant, "score-three") == 0;
+            (std::strcmp(variant, "score-three") == 0 || score_martin);
         static bool score_switcher = false;
         if (tournament_play || tournament_cold) {
             using Page = ur::product::LocalTournamentPanelPage;
@@ -4214,7 +4244,7 @@ static void drive_root_smoke(unsigned frame) {
                         state.fixtures.size() != 6 ||
                         std::count_if(state.results.begin(), state.results.end(),
                             [](const auto& result) { return result.has_value(); }) !=
-                            (restore_three_scored ? 1 : 0))
+                            (restore_three_twice ? 2 : restore_three_scored ? 1 : 0))
                         std::abort();
                 }
                 const auto notice = ur::product::local_tournament_result_notice(
@@ -4320,10 +4350,12 @@ static void drive_root_smoke(unsigned frame) {
                     const auto* p1 = g_two_seat_join.participant(0);
                     const auto* p2 = g_two_seat_join.participant(1);
                     if (!p1 || !p2 || p1->profile_id != "mike" ||
-                        p2->profile_id != "andrew" || state.entrants.size() != 3 ||
+                        p2->profile_id != (score_martin ? "martin" : "andrew") ||
+                        state.entrants.size() != 3 ||
                         state.legs != 2 || state.fixtures.size() != 6 ||
-                        std::any_of(state.results.begin(), state.results.end(),
-                            [](const auto& result) { return result.has_value(); }) ||
+                        std::count_if(state.results.begin(), state.results.end(),
+                            [](const auto& result) { return result.has_value(); }) !=
+                            (score_martin ? 1 : 0) ||
                         !ur::product::local_tournament_fixture_playable_by(
                             state, cursor, p1->profile_id, p2->profile_id))
                         std::abort();
@@ -4331,8 +4363,8 @@ static void drive_root_smoke(unsigned frame) {
                     if (course != "course:01" && course != "course:04") std::abort();
                     score_switcher = course == "course:04";
                     std::fprintf(stderr,
-                        "UR_BALDOSA_TOURNAMENT_SUCCESSOR playing=%zu course=%s p1=mike p2=andrew\n",
-                        cursor, course.c_str());
+                        "UR_BALDOSA_TOURNAMENT_SUCCESSOR playing=%zu course=%s p1=mike p2=%s\n",
+                        cursor, course.c_str(), p2->profile_id.c_str());
                 }
             }
             const auto& route = tournament_play ? play : cold;
@@ -4378,12 +4410,14 @@ static void drive_root_smoke(unsigned frame) {
                 if (frame == two_setup_start + 202u ||
                     frame == two_setup_start + 204u) {
                     if (!pads[1] || !SDL_SetJoystickVirtualButton(
-                            pads[1], SDL_GAMEPAD_BUTTON_DPAD_RIGHT,
+                            pads[1], score_martin ? SDL_GAMEPAD_BUTTON_DPAD_DOWN :
+                                SDL_GAMEPAD_BUTTON_DPAD_RIGHT,
                             frame == two_setup_start + 202u))
                         std::abort();
                     if (frame == two_setup_start + 204u)
                         std::fprintf(stderr,
-                            "UR_BALDOSA_MODERN_TWO_PAD_RACE source_p2_picker=right seat=2\n");
+                            "UR_BALDOSA_MODERN_TWO_PAD_RACE source_p2_picker=%s seat=2\n",
+                            score_martin ? "down" : "right");
                     return;
                 }
                 // First-tour Switcher is three Down edges from Dragster.
@@ -4441,7 +4475,24 @@ static void drive_root_smoke(unsigned frame) {
                 const unsigned elapsed = frame - two_go_frame;
                 // Established genuine 2P result drive, expressed as SDL
                 // button holds rather than the old guest-input script.
-                const bool right = elapsed < 3190u;
+                // Switcher is a different, longer course. The Dragster
+                // input budget ended without a settled guest result in
+                // Windows run 50560343611. Continue ordinary acceleration
+                // for a bounded additional interval, and expose actual
+                // source course/phase so an unresolved route can be localized.
+                const unsigned drive_frames = score_switcher ? 6000u : 3190u;
+                const bool right = elapsed < drive_frames;
+                if (score_switcher && (elapsed % 600u == 0u || elapsed == 3190u)) {
+                    const auto identity = ur_uniracers_identify_course(
+                        g_ram + 0x10000u, 0x10000u);
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TWO_PAD_SWITCHER elapsed=%u course_valid=%d course_index=%d menu=%02x phase=%04x active=%u ticker=%u\n",
+                        elapsed, identity.valid ? 1 : 0,
+                        static_cast<int>(identity.course_index),
+                        static_cast<unsigned>(g_ram[0x009fu]), source_phase,
+                        static_cast<unsigned>(g_ram[0x0313u]),
+                        static_cast<unsigned>(g_ram[0x0e1fu]));
+                }
                 const bool stunt = elapsed >= 800u && elapsed < 830u;
                 const bool turn = elapsed >= 1630u && elapsed < 1690u;
                 if (!SDL_SetJoystickVirtualButton(
@@ -4457,10 +4508,11 @@ static void drive_root_smoke(unsigned frame) {
                     !SDL_SetJoystickVirtualButton(
                         pads[1], SDL_GAMEPAD_BUTTON_DPAD_DOWN, turn))
                     std::abort();
-                if (elapsed == 3190u) {
+                if (elapsed == drive_frames) {
                     two_stage = 4;
                     std::fprintf(stderr,
-                        "UR_BALDOSA_MODERN_TWO_PAD_RACE source_input_completed=1 frames=3190\n");
+                        "UR_BALDOSA_MODERN_TWO_PAD_RACE source_input_completed=1 frames=%u\n",
+                        drive_frames);
                 }
             }
         }

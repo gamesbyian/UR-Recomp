@@ -85,6 +85,53 @@ def verify_cold_tournament_pages(log: str, standings: str, history: str) -> None
         raise ValueError(f"cold tournament: expected exact page sequence {expected!r}, got {observed!r}")
 
 
+def verify_completed_tournament(log: str, races: list[tuple[str, str, dict]],
+                                prior_history: str) -> tuple[str, str, list[str]]:
+    # Independently derive every W/D/L/points/rank row from the six source
+    # results, rather than using the reducer or reading the displayed winner.
+    stats = {name: [0, 0, 0, 0] for name in ("andrew", "martin", "mike")}
+    pairs = {(a, b) for a, b, _ in races}
+    if len(races) != 6 or pairs != {(a, b) for a in stats for b in stats if a != b}:
+        raise ValueError("Completed event lacks all six ordered participant pairs")
+    for a, b, result in races:
+        winner = result["winner"]
+        if winner == 0:
+            for name in (a, b):
+                stats[name][1] += 1
+                stats[name][3] += 1
+        elif winner in (1, 2):
+            win, loss = (a, b) if winner == 1 else (b, a)
+            stats[win][0] += 1
+            stats[win][3] += 3
+            stats[loss][2] += 1
+        else:
+            raise ValueError("Invalid source winner")
+    order = sorted(stats, key=lambda n: (-stats[n][3], -stats[n][0], n))
+    top = (stats[order[0]][3], stats[order[0]][0])
+    leaders = [n for n in order if (stats[n][3], stats[n][0]) == top]
+    standings = (f"CHAMPION: {leaders[0].upper()}" if len(leaders) == 1
+                 else f"EVENT TIED ON {top[0]} PTS")
+    new_history = (f"{leaders[0].upper()} WON" if len(leaders) == 1 else "TIE") + "  3 RACERS"
+    history = " | ".join(sorted((prior_history, new_history)))
+    rows = []
+    previous = None
+    rank = 0
+    for i, name in enumerate(order, 1):
+        wins, draws, losses, points = stats[name]
+        key = (points, wins)
+        if key != previous:
+            rank = i
+        previous = key
+        rows.append(f"{rank} {name.upper():10}{wins:2} {draws:2} {losses:2} {points:2}")
+    verify_cold_tournament_pages(log, standings, history)
+    observed = [line.removeprefix("UR_BALDOSA_TOURNAMENT_FINAL row=")
+                for line in log.splitlines()
+                if line.startswith("UR_BALDOSA_TOURNAMENT_FINAL row=")]
+    if observed != rows:
+        raise ValueError(f"Completed standings: expected {rows!r}, got {observed!r}")
+    return standings, history, rows
+
+
 def verify_keyboard_plus_pad(log: str) -> None:
     """Require the real guest's 2P stock admission, not merely a join request."""
     ordered(log, ("UR_BALDOSA_MODERN_ROOT join_opened=1 players=2",
@@ -1622,7 +1669,78 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
         "sha256": after_fifth, "release_gate_credit": 0,
     }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
+    sixth_index = fourth_index + len(pair_order)
+    sixth_course = ("course:01", "course:04")[sixth_index % 2]
+    martin_before = (tournament_user / "saves" / "profile-martin" / "save.srm").read_bytes()
+    sixth = run_game(exe, rom, tournament_user, out / "tournament_three_sixth",
+                      "39", TWO_PAD_RACE, video, max(timeout, 360),
+                      tournament_variant="score-three-martin-andrew")
+    verify_boot_sram(sixth, martin_before, profile="martin")
+    sixth_result = verify_controller_only_two_pad_race(
+        sixth, course=sixth_course, opponent="andrew", p1_profile="martin")
+    verify_successor_finish_chronology(sixth, sixth_result)
+    ordered(sixth, (
+        "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
+        f"UR_BALDOSA_TOURNAMENT_SUCCESSOR playing={sixth_index} course={sixth_course} p1=martin p2=andrew",
+        f"UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed={sixth_index}",
+        "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d",
+        "UR_BALDOSA_NATIVE_TOURNAMENT receipt=committed",
+    ), "native successor sixth fixture")
+    if any(token in sixth for token in ("event_created=1", "receipt=rejected", "receipt=pending")):
+        raise ValueError("Sixth fixture replaced the event or did not settle")
+    sixth_links = list((tournament_root / new_id).rglob("*.urfixture"))
+    after_sixth = tournament_bytes()
+    added = set(after_sixth) - set(after_fifth)
+    sixth_runs = [p for p in tournament_archive.glob("*.urrun")
+                   if str(p.relative_to(tournament_user)) in added]
+    if ({p.name for p in sixth_links} !=
+            {f"fixture-{i}.urfixture" for i in
+             (fixture_index, alternate_index, reverse_index, fourth_index, fifth_index, sixth_index)}
+            or len(sixth_links) != 6 or len(sixth_runs) != 1 or len(added) != 3
+            or any(after_sixth.get(k) != v for k, v in after_fifth.items())
+            or active.read_bytes() != new_active or old_session.read_bytes() != old_active
+            or (tournament_root / new_id / "session.urtournament").read_bytes() != new_active
+            or catalog.read_bytes() != before_catalog):
+        raise ValueError("Sixth fixture changed previous results or schedule")
+    sixth_run = sixth_runs[0]
+    sixth_match = sixth_run.with_name(sixth_run.name + ".urmatch")
+    sixth_link = next(p for p in sixth_links if p.name == f"fixture-{sixth_index}.urfixture")
+    if added != {str(p.relative_to(tournament_user))
+                 for p in (sixth_run, sixth_match, sixth_link)}:
+        raise ValueError("Sixth fixture did not publish exactly one pair and receipt")
+    link_rows = sixth_link.read_text(encoding="ascii").splitlines()
+    if (len(link_rows) != 4 or link_rows[0] != "UR-LOCAL-TOURNAMENT-RESULT-LINK/1"
+            or link_rows[1] != "run " + sixth_run.name.encode("ascii").hex()
+            or not link_rows[2].startswith("receipt ") or not link_rows[3].startswith("checksum ")):
+        raise ValueError("Sixth receipt did not bind the new run")
+    for p in (sixth_run, sixth_match, sixth_link):
+        if p.is_symlink() or not p.is_file() or not p.stat().st_size:
+            raise ValueError("Missing sixth result bytes")
+        (evidence / ("sixth-" + p.name)).write_bytes(p.read_bytes())
+    sixth_cold = run_game(exe, rom, tournament_user, out / "tournament_three_sixth_cold",
+                           "40", POSITIVE_JOIN, video, timeout,
+                           tournament_variant="restore-three-complete")
+    sixth_standings, final_history, final_rows = verify_completed_tournament(
+        sixth_cold, [
+            ("mike", "andrew", score_result), ("mike", "martin", alternate_result),
+            ("andrew", "mike", reverse_result), ("andrew", "martin", fourth_result),
+            ("martin", "mike", fifth_result), ("martin", "andrew", sixth_result),
+        ], expected_history)
+    reject_unexpected_stock_route(sixth_cold, "sixth successor cold restore")
+    if (any(token in sixth_cold for token in ("event_created=1", "fixture_armed=", "receipt=committed"))
+            or tournament_bytes() != after_sixth or active.read_bytes() != new_active
+            or old_session.read_bytes() != old_active or catalog.read_bytes() != before_catalog):
+        raise ValueError("Cold sixth successor mutated authority")
+    (evidence / "successor-sixth-manifest.json").write_text(json.dumps({
+        "fixture_index": sixth_index, "course": sixth_course,
+        "p1": "martin", "p2": "andrew", "source_result": sixth_result,
+        "standings": sixth_standings, "history": final_history, "rows": final_rows,
+        "sha256": after_sixth, "release_gate_credit": 0,
+    }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
     receipt = {
+        "tournament_native_three_entrant_sixth_score": sixth_result,
+        "tournament_native_three_entrant_completed_standings": final_rows,
         "tournament_native_three_entrant_fifth_score": fifth_result,
         "tournament_native_three_entrant_fourth_score": fourth_result,
         "tournament_native_three_entrant_reversed_score": reverse_result,

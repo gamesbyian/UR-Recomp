@@ -1455,7 +1455,87 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
         "sha256": after_reverse, "release_gate_credit": 0,
     }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
+    # Fourth distinct fixture: cold Andrew, ordinary P2 join selects Martin.
+    # Select its first unplayed meeting from the immutable schedule, not the
+    # reported native cursor. Retain all previously credited evidence.
+    fourth_index = next(i for i, (a, b) in enumerate(pair_order)
+                        if {entrants[a], entrants[b]} == {"andrew", "martin"})
+    fourth_course = ("course:01", "course:04")[fourth_index % 2]
+    andrew_before = (tournament_user / "saves" / "profile-andrew" / "save.srm").read_bytes()
+    fourth = run_game(exe, rom, tournament_user, out / "tournament_three_fourth",
+                      "39", TWO_PAD_RACE, video, max(timeout, 360),
+                      tournament_variant="score-three-andrew-martin")
+    verify_boot_sram(fourth, andrew_before, profile="andrew")
+    fourth_result = verify_controller_only_two_pad_race(
+        fourth, course=fourth_course, opponent="martin", p1_profile="andrew")
+    verify_successor_finish_chronology(fourth, fourth_result)
+    ordered(fourth, (
+        "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
+        f"UR_BALDOSA_TOURNAMENT_SUCCESSOR playing={fourth_index} course={fourth_course} p1=andrew p2=martin",
+        f"UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed={fourth_index}",
+        "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d",
+        "UR_BALDOSA_NATIVE_TOURNAMENT receipt=committed",
+    ), "native successor fourth fixture")
+    if any(token in fourth for token in ("event_created=1", "receipt=rejected", "receipt=pending")):
+        raise ValueError("Fourth fixture replaced the event or did not settle")
+    fourth_links = list((tournament_root / new_id).rglob("*.urfixture"))
+    after_fourth = tournament_bytes()
+    added = set(after_fourth) - set(after_reverse)
+    fourth_runs = [p for p in tournament_archive.glob("*.urrun")
+                   if str(p.relative_to(tournament_user)) in added]
+    if ({p.name for p in fourth_links} !=
+            {f"fixture-{i}.urfixture" for i in
+             (fixture_index, alternate_index, reverse_index, fourth_index)}
+            or len(fourth_links) != 4 or len(fourth_runs) != 1 or len(added) != 3
+            or any(after_fourth.get(k) != v for k, v in after_reverse.items())
+            or active.read_bytes() != new_active or old_session.read_bytes() != old_active
+            or (tournament_root / new_id / "session.urtournament").read_bytes() != new_active
+            or catalog.read_bytes() != before_catalog):
+        raise ValueError("Fourth fixture changed previous results or schedule")
+    fourth_run = fourth_runs[0]
+    fourth_match = fourth_run.with_name(fourth_run.name + ".urmatch")
+    fourth_link = next(p for p in fourth_links if p.name == f"fixture-{fourth_index}.urfixture")
+    if added != {str(p.relative_to(tournament_user))
+                 for p in (fourth_run, fourth_match, fourth_link)}:
+        raise ValueError("Fourth fixture did not publish exactly one pair and receipt")
+    link_rows = fourth_link.read_text(encoding="ascii").splitlines()
+    if (len(link_rows) != 4 or link_rows[0] != "UR-LOCAL-TOURNAMENT-RESULT-LINK/1"
+            or link_rows[1] != "run " + fourth_run.name.encode("ascii").hex()
+            or not link_rows[2].startswith("receipt ") or not link_rows[3].startswith("checksum ")):
+        raise ValueError("Fourth receipt did not bind the new run")
+    for p in (fourth_run, fourth_match, fourth_link):
+        if p.is_symlink() or not p.is_file() or not p.stat().st_size:
+            raise ValueError("Missing fourth result bytes")
+        (evidence / ("fourth-" + p.name)).write_bytes(p.read_bytes())
+    if fourth_result["winner"] == 0:
+        points["andrew"] += 1
+        points["martin"] += 1
+    else:
+        name = ("andrew", "martin")[fourth_result["winner"] - 1]
+        points[name] += 3
+        wins[name] += 1
+    top = max((points[name], wins[name]) for name in entrants)
+    leaders = [name for name in entrants if (points[name], wins[name]) == top]
+    fourth_standings = (f"LEADS: {leaders[0].upper()}" if len(leaders) == 1
+                        else "LEAD SHARED") + f" {top[0]} PTS 4/6"
+    fourth_cold = run_game(exe, rom, tournament_user, out / "tournament_three_fourth_cold",
+                           "40", POSITIVE_JOIN, video, timeout,
+                           tournament_variant="restore-three-four")
+    verify_cold_tournament_pages(fourth_cold, fourth_standings, expected_history)
+    reject_unexpected_stock_route(fourth_cold, "fourth successor cold restore")
+    if (any(token in fourth_cold for token in ("event_created=1", "fixture_armed=", "receipt=committed"))
+            or tournament_bytes() != after_fourth or active.read_bytes() != new_active
+            or old_session.read_bytes() != old_active or catalog.read_bytes() != before_catalog):
+        raise ValueError("Cold fourth successor mutated authority")
+    (evidence / "successor-fourth-manifest.json").write_text(json.dumps({
+        "fixture_index": fourth_index, "course": fourth_course,
+        "p1": "andrew", "p2": "martin", "source_result": fourth_result,
+        "standings": fourth_standings, "history": expected_history,
+        "sha256": after_fourth, "release_gate_credit": 0,
+    }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
     receipt = {
+        "tournament_native_three_entrant_fourth_score": fourth_result,
         "tournament_native_three_entrant_reversed_score": reverse_result,
         "tournament_native_three_entrant_alternate_score": alternate_result,
         "tournament_native_three_entrant_first_score": score_result,

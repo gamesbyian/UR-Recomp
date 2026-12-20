@@ -25,143 +25,143 @@ def patch_dsp(patched, header, shadow, shadow_h):
     end=patched.index("  // set outputs",start)
     gain=patched[start:end]
     stream=r'''
-    /* Experimental streaming representation: first 12 samples are the physical
-     * ring; first seven are mirrored into slots 12..18 for native interpolation.
-     * Old states use the untouched block path until the next accepted KON. */
-    static void ur_stream_decode(Dsp *dsp,int ch,uint8_t header) {
-      DspChannel *v=&dsp->channel[ch];
-      int shift=header>>4, filter=(header>>2)&3;
-      for(int i=0;i<4;i++) {
-        unsigned b=dsp->apu_ram[(uint16_t)(v->decodeOffset+v->brrByte+i/2)];
-        int s=(i&1)?(b&15):(b>>4);
-        if(s>=8)s-=16;
-        if(shift<=12)s=(s*(1<<shift))>>1;
-        else s &= ~0x7ff;
-        int pos=(v->brrPos+i)%12;
-        int old=v->decodeBuffer[(pos+11)%12], older=v->decodeBuffer[(pos+10)%12];
-        switch(filter) {
-          case 1:s+=old+(-old>>4);break;
-          case 2:s+=2*old+((3*-old)>>5)-older+(older>>4);break;
-          case 3:s+=2*old+((13*-old)>>6)-older+((3*older)>>4);break;
-        }
-        s=s<-32768?-32768:s>32767?32767:s;
-        s=(int16_t)((s&0x7fff)<<1)>>1;
-        v->decodeBuffer[pos]=s;
-        if(pos<7)v->decodeBuffer[pos+12]=s;
-      }
-      v->brrPos=(v->brrPos+4)%12;
-      v->brrByte+=2;
-      if(v->brrByte==9){
-        v->decodeOffset+=9;
-        if(header&1){
-          uint16_t pointer=dsp->dirPage+4*v->srcn+2;
-          v->decodeOffset=dsp->apu_ram[pointer]|(dsp->apu_ram[(uint16_t)(pointer+1)]<<8);
-          dsp->ram[0x7c]|=1<<ch;
-        }
-        v->brrByte=1;
-      }
+/* Experimental streaming representation: first 12 samples are the physical
+ * ring; first seven are mirrored into slots 12..18 for native interpolation.
+ * Old states use the untouched block path until the next accepted KON. */
+static void ur_stream_decode(Dsp *dsp,int ch,uint8_t header) {
+  DspChannel *v=&dsp->channel[ch];
+  int shift=header>>4, filter=(header>>2)&3;
+  for(int i=0;i<4;i++) {
+    unsigned b=dsp->apu_ram[(uint16_t)(v->decodeOffset+v->brrByte+i/2)];
+    int s=(i&1)?(b&15):(b>>4);
+    if(s>=8)s-=16;
+    if(shift<=12)s=(s*(1<<shift))>>1;
+    else s &= ~0x7ff;
+    int pos=(v->brrPos+i)%12;
+    int old=v->decodeBuffer[(pos+11)%12], older=v->decodeBuffer[(pos+10)%12];
+    switch(filter) {
+      case 1:s+=old+(-old>>4);break;
+      case 2:s+=2*old+((3*-old)>>5)-older+(older>>4);break;
+      case 3:s+=2*old+((13*-old)>>6)-older+((3*older)>>4);break;
     }
-    static void ur_stream_cycle(Dsp *dsp,int ch) {
-      DspChannel *v=&dsp->channel[ch];
-      int pitch=v->pitch;
-      if(ch>0&&v->pitchModulation)
-        pitch+=((dsp->channel[ch-1].sampleOut>>4)*pitch)>>10;
-      uint8_t header=v->brrByte?dsp->apu_ram[v->decodeOffset]:0;
-      if(v->konDelay){
-        if(v->konDelay==5){
-          uint16_t pointer=dsp->dirPage+4*v->srcn;
-          v->decodeOffset=dsp->apu_ram[pointer]|(dsp->apu_ram[(uint16_t)(pointer+1)]<<8);
-          if(!v->brrByte)memset(v->decodeBuffer,0,sizeof(v->decodeBuffer));
-          v->brrByte=1;v->brrPos=0;header=0;
-        }
-        v->gain=0;pitch=0;
-        v->pitchCounter=(--v->konDelay&3)?0x4000:0;
-      }
-      int index=(v->pitchCounter>>12)+(v->brrByte?v->brrPos:0);
-      int16_t sample=v->useNoise?dsp->noiseSample:dsp_getSample(dsp,ch,index,(v->pitchCounter>>4)&255);
-      sample=(sample*v->gain)>>11;
-      dsp->ram[(ch<<4)|8]=v->gain>>4;
-      if(dsp->reset||(header&3)==1){v->adsrState=4;v->gain=0;}
-      bool accepted=dsp->evenCycle&&v->keyOn;
-      if(dsp->evenCycle&&v->keyOff)v->adsrState=4;
-      if(accepted){v->keyOn=false;v->konDelay=5;v->adsrState=0;}
-      if(!v->konDelay){
-    ''' + gain + r'''
-      }
-      if(v->brrByte&&v->pitchCounter>=0x4000)ur_stream_decode(dsp,ch,header);
-      if(v->brrByte){
-        int next=(v->pitchCounter&0x3fff)+pitch;
-        v->pitchCounter=next>0x7fff?0x7fff:next;
-      }
-      if(accepted)dsp->ram[0x7c]&=(uint8_t)~(1u<<ch);
-      dsp->ram[(ch<<4)|9]=sample>>7;
-      v->sampleOut=sample;
+    s=s<-32768?-32768:s>32767?32767:s;
+    s=(int16_t)((s&0x7fff)<<1)>>1;
+    v->decodeBuffer[pos]=s;
+    if(pos<7)v->decodeBuffer[pos+12]=s;
+  }
+  v->brrPos=(v->brrPos+4)%12;
+  v->brrByte+=2;
+  if(v->brrByte==9){
+    v->decodeOffset+=9;
+    if(header&1){
+      uint16_t pointer=dsp->dirPage+4*v->srcn+2;
+      v->decodeOffset=dsp->apu_ram[pointer]|(dsp->apu_ram[(uint16_t)(pointer+1)]<<8);
+      dsp->ram[0x7c]|=1<<ch;
     }
-    '''
+    v->brrByte=1;
+  }
+}
+static void ur_stream_cycle(Dsp *dsp,int ch) {
+  DspChannel *v=&dsp->channel[ch];
+  int pitch=v->pitch;
+  if(ch>0&&v->pitchModulation)
+    pitch+=((dsp->channel[ch-1].sampleOut>>4)*pitch)>>10;
+  uint8_t header=v->brrByte?dsp->apu_ram[v->decodeOffset]:0;
+  if(v->konDelay){
+    if(v->konDelay==5){
+      uint16_t pointer=dsp->dirPage+4*v->srcn;
+      v->decodeOffset=dsp->apu_ram[pointer]|(dsp->apu_ram[(uint16_t)(pointer+1)]<<8);
+      if(!v->brrByte)memset(v->decodeBuffer,0,sizeof(v->decodeBuffer));
+      v->brrByte=1;v->brrPos=0;header=0;
+    }
+    v->gain=0;pitch=0;
+    v->pitchCounter=(--v->konDelay&3)?0x4000:0;
+  }
+  int index=(v->pitchCounter>>12)+(v->brrByte?v->brrPos:0);
+  int16_t sample=v->useNoise?dsp->noiseSample:dsp_getSample(dsp,ch,index,(v->pitchCounter>>4)&255);
+  sample=(sample*v->gain)>>11;
+  dsp->ram[(ch<<4)|8]=v->gain>>4;
+  if(dsp->reset||(header&3)==1){v->adsrState=4;v->gain=0;}
+  bool accepted=dsp->evenCycle&&v->keyOn;
+  if(dsp->evenCycle&&v->keyOff)v->adsrState=4;
+  if(accepted){v->keyOn=false;v->konDelay=5;v->adsrState=0;}
+  if(!v->konDelay){
+''' + gain + r'''
+  }
+  if(v->brrByte&&v->pitchCounter>=0x4000)ur_stream_decode(dsp,ch,header);
+  if(v->brrByte){
+    int next=(v->pitchCounter&0x3fff)+pitch;
+    v->pitchCounter=next>0x7fff?0x7fff:next;
+  }
+  if(accepted)dsp->ram[0x7c]&=(uint8_t)~(1u<<ch);
+  dsp->ram[(ch<<4)|9]=sample>>7;
+  v->sampleOut=sample;
+}
+'''
     candidate=p.once(candidate,"static void dsp_cycleChannel(Dsp* dsp, int ch) {\n",stream+"\nstatic void dsp_cycleChannel(Dsp* dsp, int ch) {\n  if(dsp->channel[ch].brrByte || dsp->channel[ch].konDelay || (dsp->evenCycle && dsp->channel[ch].keyOn)) { ur_stream_cycle(dsp,ch); return; }\n")
     
     candidate=p.once(candidate,"void dsp_saveload(Dsp *dsp, SaveLoadInfo *sli) {\n  sli->func(sli, &dsp->ram, sizeof(Dsp) - offsetof(Dsp, ram));\n}",
     """extern uint32_t snes_saveload_get_version(void);
-    void dsp_saveload(Dsp *dsp, SaveLoadInfo *sli) {
-      sli->func(sli, &dsp->ram, sizeof(Dsp) - offsetof(Dsp, ram));
-      if (snes_saveload_get_version() < 11) {
-        for (int ch=0; ch<8; ++ch) {
-          dsp->channel[ch].konDelay=0;
-          dsp->channel[ch].brrByte=0;
-          dsp->channel[ch].brrPos=0;
-        }
-      }
-    }""")
+void dsp_saveload(Dsp *dsp, SaveLoadInfo *sli) {
+  sli->func(sli, &dsp->ram, sizeof(Dsp) - offsetof(Dsp, ram));
+  if (snes_saveload_get_version() < 11) {
+    for (int ch=0; ch<8; ++ch) {
+      dsp->channel[ch].konDelay=0;
+      dsp->channel[ch].brrByte=0;
+      dsp->channel[ch].brrPos=0;
+    }
+  }
+}""")
     # Adapt the real shadow consumers and retain incremental BRR forensics.
     assert p.git_blob(shadow.encode())=="8830db085ce115dcbd842ec0535110e4992273f7"
     shadow_h=p.once(shadow_h,"  int enabled;","  int enabled;\n  float stream_voice[8]; // transient pre-envelope-update dry voice")
     decl=r'''
-    void dsp_shadow_capture_voice(DspShadow* sh, Dsp* dsp, int ch,
-                                  int sampleNum, int offset, int sample);
-    void dsp_shadow_verify_brr_range(const uint8_t* aram, uint16_t blockStart,
-        uint8_t header, int first, int count, int oldSeed, int olderSeed,
-        const int16_t* canonOut);
-    '''
+void dsp_shadow_capture_voice(DspShadow* sh, Dsp* dsp, int ch,
+                              int sampleNum, int offset, int sample);
+void dsp_shadow_verify_brr_range(const uint8_t* aram, uint16_t blockStart,
+    uint8_t header, int first, int count, int oldSeed, int olderSeed,
+    const int16_t* canonOut);
+'''
     shadow_h=p.once(shadow_h,"void dsp_shadow_free(DspShadow* sh);","void dsp_shadow_free(DspShadow* sh);\n"+decl)
     shadow=p.once(shadow,"    float s;\n    if (c->useNoise)", """    if (c->brrByte || c->konDelay) {
-          float voice = sh->stream_voice[ch];
-          dryL += voice * ((float)c->volumeL / 64.0f);
-          dryR += voice * ((float)c->volumeR / 64.0f);
-          continue;
-        }
-        float s;
-        if (c->useNoise)""")
+      float voice = sh->stream_voice[ch];
+      dryL += voice * ((float)c->volumeL / 64.0f);
+      dryR += voice * ((float)c->volumeR / 64.0f);
+      continue;
+    }
+    float s;
+    if (c->useNoise)""")
     shadow=p.once(shadow,"    if (c->useNoise || c->gain == 0) continue;",
         "    if (c->brrByte || c->konDelay || c->useNoise || c->gain == 0) continue;")
     capture=r'''
-    /* Streaming V3 emits before envelope and V4 decode/advance. Capture the
-     * actual interpolation window while it exists; no serialized shadow state. */
-    void dsp_shadow_capture_voice(DspShadow* sh, Dsp* dsp, int ch,
-                                  int sampleNum, int offset, int sample) {
-      DspChannel* c=&dsp->channel[ch];
-      float s=(float)dsp->noiseSample;
-      if (!c->useNoise) {
-        const int16_t* buf=&c->decodeBuffer[sampleNum];
-        s=cubic((float)buf[1],(float)buf[2],(float)buf[3],(float)buf[3],
-                (float)offset/256.0f)*0.5f;
-    #if SNESRECOMP_DSP_FORENSICS
-        if (c->gain)
-          audio_trace_on_faithful_div((double)(sample-ref_gauss(c->decodeBuffer,sampleNum,offset))/32768.0);
-    #else
-        (void)sample;
-    #endif
-      }
-      sh->stream_voice[ch]=s*((float)c->gain/2048.0f);
-    }
-    '''
+/* Streaming V3 emits before envelope and V4 decode/advance. Capture the
+ * actual interpolation window while it exists; no serialized shadow state. */
+void dsp_shadow_capture_voice(DspShadow* sh, Dsp* dsp, int ch,
+                              int sampleNum, int offset, int sample) {
+  DspChannel* c=&dsp->channel[ch];
+  float s=(float)dsp->noiseSample;
+  if (!c->useNoise) {
+    const int16_t* buf=&c->decodeBuffer[sampleNum];
+    s=cubic((float)buf[1],(float)buf[2],(float)buf[3],(float)buf[3],
+            (float)offset/256.0f)*0.5f;
+#if SNESRECOMP_DSP_FORENSICS
+    if (c->gain)
+      audio_trace_on_faithful_div((double)(sample-ref_gauss(c->decodeBuffer,sampleNum,offset))/32768.0);
+#else
+    (void)sample;
+#endif
+  }
+  sh->stream_voice[ch]=s*((float)c->gain/2048.0f);
+}
+'''
     shadow=p.once(shadow,"// Faithful BRR reference",capture+"\n// Faithful BRR reference")
     # Reuse the independent existing full-scale decoder, retaining block offsets
     # and passing the header actually read by the streaming engine.
     sig="""void dsp_shadow_verify_brr(const uint8_t* aram, uint16_t blockStart,
-                               int oldSeed, int olderSeed, const int16_t* canonOut16) {"""
+                           int oldSeed, int olderSeed, const int16_t* canonOut16) {"""
     new_sig="""void dsp_shadow_verify_brr_range(const uint8_t* aram, uint16_t blockStart,
-        uint8_t header, int first, int count, int oldSeed, int olderSeed,
-        const int16_t* canonOut) {"""
+    uint8_t header, int first, int count, int oldSeed, int olderSeed,
+    const int16_t* canonOut) {"""
     assert shadow.count(sig)==2
     shadow=shadow.replace(sig,new_sig)
     shadow=p.once(shadow,"  int header = aram[blockStart];\n","")
@@ -170,27 +170,27 @@ def patch_dsp(patched, header, shadow, shadow_h):
     shadow=p.once(shadow,"  (void)aram; (void)blockStart; (void)oldSeed; (void)olderSeed; (void)canonOut16;",
       "  (void)aram; (void)blockStart; (void)header; (void)first; (void)count;\n  (void)oldSeed; (void)olderSeed; (void)canonOut;")
     shadow=p.once(shadow,"// Faithful echo-FIR reference",sig+r'''
-      dsp_shadow_verify_brr_range(aram,blockStart,aram[blockStart],0,16,
-                                 oldSeed,olderSeed,canonOut16);
-    }
-    // Faithful echo-FIR reference''')
+  dsp_shadow_verify_brr_range(aram,blockStart,aram[blockStart],0,16,
+                             oldSeed,olderSeed,canonOut16);
+}
+// Faithful echo-FIR reference''')
     candidate=p.once(candidate,"  int shift=header>>4, filter=(header>>2)&3;",
     """#if SNESRECOMP_DSP_FORENSICS
-      int oldSeed=v->decodeBuffer[(v->brrPos+11)%12];
-      int olderSeed=v->decodeBuffer[(v->brrPos+10)%12];
-    #endif
-      int shift=header>>4, filter=(header>>2)&3;""")
+  int oldSeed=v->decodeBuffer[(v->brrPos+11)%12];
+  int olderSeed=v->decodeBuffer[(v->brrPos+10)%12];
+#endif
+  int shift=header>>4, filter=(header>>2)&3;""")
     candidate=p.once(candidate,"  v->brrPos=(v->brrPos+4)%12;",
     """#if SNESRECOMP_DSP_FORENSICS
-      dsp_shadow_verify_brr_range(dsp->apu_ram,v->decodeOffset,header,
-          2*(v->brrByte-1),4,oldSeed,olderSeed,&v->decodeBuffer[v->brrPos]);
-    #endif
-      v->brrPos=(v->brrPos+4)%12;""")
+  dsp_shadow_verify_brr_range(dsp->apu_ram,v->decodeOffset,header,
+      2*(v->brrByte-1),4,oldSeed,olderSeed,&v->decodeBuffer[v->brrPos]);
+#endif
+  v->brrPos=(v->brrPos+4)%12;""")
     candidate=p.once(candidate,"  sample=(sample*v->gain)>>11;",
     """  if(dsp->shadow)
-        dsp_shadow_capture_voice((DspShadow*)dsp->shadow,dsp,ch,index,
-                                 (v->pitchCounter>>4)&255,sample);
-      sample=(sample*v->gain)>>11;""")
+    dsp_shadow_capture_voice((DspShadow*)dsp->shadow,dsp,ch,index,
+                             (v->pitchCounter>>4)&255,sample);
+  sample=(sample*v->gain)>>11;""")
     
     candidate=p.once(candidate, "extern uint32_t snes_saveload_get_version(void);", DSP_PREFLIGHT + "\nextern uint32_t snes_saveload_get_version(void);")
     candidate_header=p.once(candidate_header, "void dsp_saveload(Dsp *dsp, SaveLoadInfo *sli);",

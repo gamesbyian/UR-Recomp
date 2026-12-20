@@ -1357,6 +1357,35 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
     reverse = run_game(exe, rom, tournament_user, out / "tournament_three_reversed",
                        "39", TWO_PAD_RACE, video, max(timeout, 360),
                        tournament_variant="score-three-reversed")
+    # A rejected tournament receipt can still leave a genuine ordinary Records
+    # pair. Retain that exact pair before any success-only assertions, so a
+    # checksum collision with another fixture can be distinguished from a
+    # participant, course, checkpoint or storage rejection.
+    if "UR_BALDOSA_NATIVE_TOURNAMENT receipt=rejected" in reverse:
+        rejected_snapshot = tournament_bytes()
+        rejected_added = set(rejected_snapshot) - set(after_alternate)
+        rejected_runs = [p for p in tournament_archive.glob("*.urrun")
+                         if str(p.relative_to(tournament_user)) in rejected_added]
+        if len(rejected_runs) == 1:
+            rejected_run = rejected_runs[0]
+            rejected_match = rejected_run.with_name(rejected_run.name + ".urmatch")
+            rejected_pair = (rejected_run, rejected_match)
+            if all(not p.is_symlink() and p.is_file()
+                   and str(p.relative_to(tournament_user)) in rejected_added
+                   for p in rejected_pair):
+                for p in rejected_pair:
+                    (evidence / ("rejected-reversed-" + p.name)).write_bytes(p.read_bytes())
+                (evidence / "successor-rejected-reversed-manifest.json").write_text(
+                    json.dumps({
+                        "fixture_index": reverse_index,
+                        "course": reverse_course,
+                        "sha256": {k: rejected_snapshot[k] for k in sorted(rejected_added)},
+                        "prior_bytes_unchanged": all(rejected_snapshot.get(k) == v
+                                                     for k, v in after_alternate.items()),
+                        "same_run_bytes_as_alternate": rejected_run.read_bytes() == alternate_run.read_bytes(),
+                        "same_match_bytes_as_alternate": rejected_match.read_bytes() == alternate_match.read_bytes(),
+                        "release_gate_credit": 0,
+                    }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     verify_boot_sram(reverse, andrew_sram, profile="andrew")
     reverse_result = verify_controller_only_two_pad_race(
         reverse, course=reverse_course, opponent="mike", p1_profile="andrew")

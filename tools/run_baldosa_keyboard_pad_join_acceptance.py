@@ -1213,6 +1213,7 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
     successor = run_game(exe, rom, tournament_user, out / "tournament_successor",
                          "40", POSITIVE_JOIN, video, timeout,
                          tournament_variant="successor")
+    verify_tournament_freeze(successor)
     ordered(successor, (
         "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
         "UR_BALDOSA_TOURNAMENT_COLD standings=" + expected_standings,

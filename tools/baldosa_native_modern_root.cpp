@@ -4395,6 +4395,27 @@ static void drive_root_smoke(unsigned frame) {
                     std::abort();
                 std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_SUCCESSOR fixtures=6 entrants=3 legs=2 credited=0\n");
             }
+            // A frozen panel cannot reach the guest-frame quit script until
+            // the player exits. After witnessing the successor schedule,
+            // return by ordinary P1 Back (Fixtures may return via Standings).
+            if (successor) {
+                static bool back_pressed = false;
+                if (frame == 820u || frame == 840u) {
+                    if (g_tournament_panel_open) {
+                        if (!SDL_SetJoystickVirtualButton(pads[0],
+                                SDL_GAMEPAD_BUTTON_EAST, true)) std::abort();
+                        back_pressed = true;
+                    }
+                    return;
+                }
+                if (frame == 821u || frame == 841u) {
+                    if (back_pressed && !SDL_SetJoystickVirtualButton(pads[0],
+                            SDL_GAMEPAD_BUTTON_EAST, false)) std::abort();
+                    back_pressed = false;
+                    return;
+                }
+                if (frame == 860u && g_tournament_panel_open) std::abort();
+            }
             // A cold successor already owns its six-fixture schedule.
             // Navigate to the actual seated fixture; do not create a new event
             // or inject a fixture result. The existing guest route below earns it.

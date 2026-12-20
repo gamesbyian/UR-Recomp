@@ -59,14 +59,23 @@ def run_game(exe: Path, rom: Path, user: Path, work: Path, smoke: str,
         env["UR_BALDOSA_FIRST_RACER_TEST_PRESET"] = "1"
     if smoke == "5" and preset == 2:
         env["UR_BALDOSA_SECOND_RACER_TEST_PRESET"] = "2"
-    proc = subprocess.run(
-        [str(exe), "--no-launcher", "--config", str(ini),
-         "--script", str(route), str(rom)],
-        cwd=work, env=env, capture_output=True,
-        # Native path receipts are emitted as UTF-8 bytes on every host.
-        # Windows' default text codec is its ANSI codepage, which previously
-        # mangled genuine non-ACP 漢字/🚲 saved-run path diagnostics.
-        text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    try:
+        proc = subprocess.run(
+            [str(exe), "--no-launcher", "--config", str(ini),
+             "--script", str(route), str(rom)],
+            cwd=work, env=env, capture_output=True,
+            # Native path receipts are emitted as UTF-8 bytes on every host.
+            # Windows' default text codec is its ANSI codepage, which previously
+            # mangled genuine non-ACP 漢字/🚲 saved-run path diagnostics.
+            text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        # TimeoutExpired may carry bytes even with text=True. Keep the actual
+        # failing native prefix; never convert a timeout into a passing run.
+        def captured(value):
+            return value.decode("utf-8", errors="replace") if isinstance(value, bytes) else (value or "")
+        (work / "log.txt").write_text(
+            captured(exc.stdout) + "\n" + captured(exc.stderr), encoding="utf-8")
+        raise
     log = proc.stdout + "\n" + proc.stderr
     (work / "log.txt").write_text(log, encoding="utf-8")
     if proc.returncode != 0:

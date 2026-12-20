@@ -42,7 +42,15 @@ python3 tools/baldosa_dsp_streaming_patch.py --game "$TMP/baldosa"
 sha256sum tools/baldosa_dsp_streaming_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/dsp.c" "$TMP/baldosa/snesrecomp/runner/src/snes/dsp.h" "$TMP/baldosa/snesrecomp/runner/src/snes/dsp_shadow.c" "$TMP/baldosa/snesrecomp/runner/src/snes/dsp_shadow.h" "$TMP/baldosa/snesrecomp/runner/src/common_rtl.c" "$TMP/baldosa/snesrecomp/runner/src/snes/snes.c" "$TMP/baldosa/src/game_rtl.c" > "$OUT/streaming-source.sha256"
 python3 experiments/zoo_pcm_capture.py --root "$TMP/baldosa" --side native
 python3 experiments/zoo_raw_dac_patch.py --core .tools/src/snes9x-libretro > "$OUT/original-dac-patch.txt"
+APU_DIR="$TMP/baldosa/snesrecomp/runner/src/snes"
+cp "$APU_DIR/apu.c" "$TMP/phase-baseline.c"
 python3 experiments/zoo_kon_chronology_patch.py --native "$TMP/baldosa" > "$OUT/native-kon-patch.txt"
+for phase in baseline candidate; do
+  if [ "$phase" = baseline ]; then source="$TMP/phase-baseline.c"; else source="$APU_DIR/apu.c"; fi
+  cc -std=c11 -O2 -ffunction-sections -fdata-sections -I"$APU_DIR" -I"$APU_DIR/.." experiments/zoo_timer_wrap_probe.c "$source" -Wl,--gc-sections -o "$TMP/timer-$phase"
+  if [ "$phase" = baseline ]; then "$TMP/timer-$phase" baseline; else "$TMP/timer-$phase"; fi
+done > "$OUT/timer-wrap-probe.log" 2>&1
+sha256sum "$TMP/phase-baseline.c" "$APU_DIR/apu.c" experiments/zoo_timer_wrap_probe.c > "$OUT/timer-wrap-source.sha256"
 python3 experiments/zoo_kon_chronology_patch.py --core .tools/src/snes9x-libretro > "$OUT/original-kon-patch.txt"
 rm -- .tools/src/snes9x-libretro/apu/bapu/dsp/sdsp.o .tools/src/snes9x-libretro/apu/bapu/smp/smp.o
 make -C .tools/src/snes9x-libretro/libretro -j2

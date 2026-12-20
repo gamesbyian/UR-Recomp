@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does the current patched native DSP omit the five silent samples and BRR prefill of the pinned reference after accepted KON, independent of pitch and Gaussian interpolation?",
+  "expected": "Compare exact compiled V3c/V4, envelope and BRR blocks with actual native DSP across eight voices, three pitches and two prior gains plus no-KON controls; retain per-sample output and decoder schedule. No full PCM or gameplay acceptance.",
+  "owner": "fidelity",
+  "attempt": 1
 }

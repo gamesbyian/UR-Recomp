@@ -147,7 +147,7 @@ int main() {
         LocalTournamentRestoreStatus::UnboundEvidence,
         "changed run checksum invalidates whole batch");
 
-    // Individually valid receipts may refer to one reused run checksum.
+    // Individually valid receipts may refer to one reused published basename.
     // Batch restore must reject even when the fixture indices differ.
     const auto duplicate_run = admitted(
         *empty, 1, "1111111111111111", kWin2, true);
@@ -155,6 +155,15 @@ int main() {
     rejected(*empty, instance, {a, replayed},
         LocalTournamentRestoreStatus::DuplicateArtifact,
         "one saved match cannot count for two fixtures");
+    auto different_pair = duplicate_run;
+    different_pair.run_path = "independent-match.urrun";
+    const auto distinct = seal(*empty, instance, 1, different_pair);
+    const auto equal_content_restore =
+        restore_local_tournament_receipts(*empty, instance, {distinct, a});
+    check(equal_content_restore.restored() &&
+          equal_content_restore.state->results[0] &&
+          equal_content_restore.state->results[1],
+          "distinct receipt-linked pairs with equal raw bytes restore");
 
     auto already_played = *empty;
     already_played.results[1] = LocalTournamentRecordedResult{

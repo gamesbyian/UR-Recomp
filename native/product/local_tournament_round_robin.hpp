@@ -34,6 +34,11 @@ struct LocalTournamentRecordedResult {
     ur::title::OrdinaryTwoPlayerRaceOutcome outcome =
         ur::title::OrdinaryTwoPlayerRaceOutcome::Draw;
     bool seats_swapped = false;
+    // Raw run content is deterministic and excludes the player identities.
+    // Keep the exact pair basename and ordered, normalized source seats.
+    std::string run_filename_key;
+    std::string source_p1_key;
+    std::string source_p2_key;
 };
 
 struct LocalTournamentState {
@@ -199,9 +204,20 @@ inline LocalTournamentRecordStatus record_local_tournament_result(
     if (!same && !reversed) {
         return LocalTournamentRecordStatus::ParticipantsMismatch;
     }
+    // All admitted tournament pairs live in one immutable Records root.
+    // Normalize the basename on both Windows and POSIX; case aliases must
+    // never allow the same published pair to earn a second fixture.
+    const auto slash = stored.run_path.find_last_of("/\\");
+    const auto filename_key = local_tournament_storage_key(
+        stored.run_path.substr(slash == std::string::npos ? 0 : slash + 1));
+    if (filename_key.empty()) {
+        return LocalTournamentRecordStatus::EvidenceNotAdmitted;
+    }
     for (const auto& previous : state.results) {
-        if (previous &&
-            previous->run_artifact_checksum == m.run_artifact_checksum) {
+        if (!previous) continue;
+        if (previous->run_filename_key == filename_key ||
+            (previous->run_artifact_checksum == m.run_artifact_checksum &&
+             previous->source_p1_key == p1 && previous->source_p2_key == p2)) {
             return LocalTournamentRecordStatus::DuplicateArtifact;
         }
     }
@@ -213,7 +229,7 @@ inline LocalTournamentRecordStatus record_local_tournament_result(
         return LocalTournamentRecordStatus::EvidenceNotAdmitted;
     }
     state.results[fixture_index] = LocalTournamentRecordedResult{
-        m.run_artifact_checksum, outcome, reversed};
+        m.run_artifact_checksum, outcome, reversed, filename_key, p1, p2};
     return LocalTournamentRecordStatus::Applied;
 }
 

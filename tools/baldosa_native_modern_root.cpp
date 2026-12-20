@@ -4468,6 +4468,36 @@ static void drive_root_smoke(unsigned frame) {
                 std::fprintf(stderr,
                     "UR_BALDOSA_MODERN_TWO_PAD_RACE source_stock_setup=1 menu=3d phase=f60c\n");
             }
+            // Compare the two successful successor pickers with the failing
+            // reversed seats. Sample before and after each ordinary SDL
+            // edge, including settled values before the next confirmation.
+            // 009B is the stock cursor; 0FEF and SRAM 0743 are historical
+            // ownership leads (analysis/ui-state-map.yml), not assertions.
+            // SRAM 0748/0749 are original executed rider selectors
+            // (analysis/data/qa08-original-executed-racer-selectors-1781.json).
+            // 017D/017F are the independently checked result rider bytes.
+            // No writes, no new inputs and no raw memory artifact.
+            if (score_three && (two_stage == 1 || two_stage == 2) &&
+                    frame >= two_setup_start && frame - two_setup_start <= 856u &&
+                    g_sram && g_sram_size >= 0x074au) {
+                const unsigned elapsed = frame - two_setup_start;
+                for (unsigned edge : {0u, 202u, 234u, 436u, 480u, 520u, 560u, 638u, 840u}) {
+                    if (elapsed != edge && elapsed != edge + 4u &&
+                        elapsed != edge + 16u) continue;
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TWO_PAD_PICKER offset=%u phase=%04x menu=%02x cursor=%02x selector=%02x owner=%02x saved=%u,%u live=%u,%u\n",
+                        elapsed, source_phase,
+                        static_cast<unsigned>(g_ram[0x009fu]),
+                        static_cast<unsigned>(g_ram[0x009bu]),
+                        static_cast<unsigned>(g_ram[0x0fefu]),
+                        static_cast<unsigned>(g_sram[0x0743u]),
+                        static_cast<unsigned>(g_sram[0x0748u]),
+                        static_cast<unsigned>(g_sram[0x0749u]),
+                        static_cast<unsigned>(g_ram[0x017du]),
+                        static_cast<unsigned>(g_ram[0x017fu]));
+                    break;
+                }
+            }
             if (two_stage == 1 && frame >= two_setup_start) {
                 // Source-backed stock path: P1 racer, P2's default Andrew
                 // racer, then tour, track and NOW PLAYING. Distinct SDL

@@ -20,6 +20,7 @@ from run_baldosa_keyboard_pad_join_acceptance import (
     verify_controller_only_two_pad_race,
     retain_two_pad_ci_pair,
     verify_cold_tournament_pages,
+    verify_completed_tournament,
 )
 # Self-contained source fixtures: unittest discovery does not require
 # tests/ to be an importable package on every runner.
@@ -205,6 +206,57 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
             with self.subTest(old=old), self.assertRaises(ValueError):
                 verify_controller_only_two_pad_race(
                     good.replace(old, new), opponent="mike", p1_profile="martin")
+
+    def test_sixth_fixture_requires_martin_and_andrew(self):
+        sixth = [
+            line.replace("APPLIED profile=mike", "APPLIED profile=martin")
+                .replace("profile1=mike profile2=andrew", "profile1=martin profile2=andrew")
+                .replace("riders=0,1", "riders=2,1")
+            for line in SOURCE
+        ]
+        good = "\n".join([*HOST, *sixth]) + "\n"
+        self.assertEqual(verify_controller_only_two_pad_race(
+            good, opponent="andrew", p1_profile="martin")["winner"], 1)
+        for old, new in (
+            ("riders=2,1", "riders=1,2"),
+            ("profile2=andrew", "profile2=mike"),
+            ("APPLIED profile=martin", "APPLIED profile=mike"),
+            ("source_p2_picker=right", "source_p2_picker=up"),
+        ):
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                verify_controller_only_two_pad_race(
+                    good.replace(old, new), opponent="andrew", p1_profile="martin")
+
+    def test_completed_tournament_requires_all_rows_and_both_history_entries(self):
+        races = [(a, b, {"winner": w}) for a, b, w in (
+            ("mike", "andrew", 2), ("mike", "martin", 0),
+            ("andrew", "mike", 0), ("andrew", "martin", 2),
+            ("martin", "mike", 2), ("martin", "andrew", 0),
+        )]
+        lines = [
+            "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
+            "UR_BALDOSA_TOURNAMENT_COLD painted=STANDINGS",
+            "UR_BALDOSA_TOURNAMENT_COLD standings=CHAMPION: MIKE",
+            "UR_BALDOSA_TOURNAMENT_FINAL row=1 MIKE       1  2  1  5",
+            "UR_BALDOSA_TOURNAMENT_FINAL row=1 ANDREW     1  2  1  5",
+            "UR_BALDOSA_TOURNAMENT_FINAL row=1 MARTIN     1  2  1  5",
+            "UR_BALDOSA_TOURNAMENT_COLD painted=HISTORY",
+            "UR_BALDOSA_TOURNAMENT_COLD history=ANDREW WON  2 RACERS | TIE  3 RACERS",
+            "UR_BALDOSA_TOURNAMENT_COLD painted=STANDINGS",
+        ]
+        lines[2] = "UR_BALDOSA_TOURNAMENT_COLD standings=EVENT TIED ON 5 PTS"
+        lines[3], lines[4], lines[5] = lines[4], lines[5], lines[3]
+        log = "\n".join(lines)
+        prior = "ANDREW WON  2 RACERS"
+        self.assertEqual(verify_completed_tournament(log, races, prior)[0],
+                         "EVENT TIED ON 5 PTS")
+        for bad in (log.replace(" | TIE  3 RACERS", ""),
+                    log.replace("  2  1  5", "  2  1  6", 1),
+                    log.replace(lines[4] + "\n", "")):
+            with self.assertRaises(ValueError):
+                verify_completed_tournament(bad, races, prior)
+        with self.assertRaises(ValueError):
+            verify_completed_tournament(log, races[:-1], prior)
 
     def test_retained_pair_bytes_match_manifest_and_receipt(self):
         with tempfile.TemporaryDirectory() as root:

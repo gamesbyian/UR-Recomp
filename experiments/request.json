@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "question": "Does correcting the premature native timer divider pulse at the first rather than last cycle of each period improve the demonstrated Zoo timer-read and KON chronology?",
-  "expected": "Directly link actual pristine and candidate APU source to a bounded harness; require baseline premature pulse, candidate wrap/count/read-clear and cycle accounting over 786432 per-cycle timer checks. Then build both actual engines, retain exact existing paired trace/control capture, compare timer read totals and KON/PCM onset against independently verified run50673860874. Only divider pulse placement changes; instruction-atomic reads/writes and DSP timing remain unresolved. No clock shifts, formal credit or shipping change. Correct the escaped newline in the source anchor from attempt4; no change in candidate behavior or controls.",
+  "expected": "Link actual pristine and candidate APU source; require baseline premature pulse and candidate phase, divider, counter, read-clear and clock accounting across 786432 checks. Build both actual engines; retain paired trace/control captures and compare timer counts, KON and PCM onset against run50673860874. Only divider pulse placement changes. Instruction-atomic MMIO, absolute clock phase and save compatibility remain unresolved. No shipping or formal credit.",
   "owner": "fidelity",
-  "attempt": 5
+  "attempt": 6
 }

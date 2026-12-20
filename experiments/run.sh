@@ -107,8 +107,13 @@ with tempfile.TemporaryDirectory() as t:
  for name,data in (("dsp.c",candidate),("dsp.h",hdr),("dsp_shadow.c",shadow),("dsp_shadow.h",shadow_h)):
   (native/name).write_text(data)
  (root/"test.c").write_text(h)
+ # cpu.c includes a title-generated variables.h but its entire pinned body
+ # only uses framework Cpu fields. Supply an empty header for this ROM-free
+ # isolated translation unit; no serializer body is replaced or mocked.
+ assert not (native/"variables.h").exists()
+ (root/"variables.h").write_text("/* No title variables used by pinned cpu.c. */\n")
  exe=root/"test"
- subprocess.run(["cc","-std=c11","-O2","-ffunction-sections","-fdata-sections","-I",str(native),str(root/"test.c"),*[str(native/name) for name in ("cpu.c","apu.c","spc.c")],"-Wl,--gc-sections","-o",str(exe)],check=True)
+ subprocess.run(["cc","-std=c11","-O2","-ffunction-sections","-fdata-sections","-I",str(native),"-I",str(root),str(root/"test.c"),*[str(native/name) for name in ("cpu.c","apu.c","spc.c")],"-Wl,--gc-sections","-o",str(exe)],check=True)
  result=subprocess.check_output([str(exe)],text=True).strip();print(result)
  (out/"report.json").write_text(json.dumps({"source_sha":os.environ["UR_EXPERIMENT_SOURCE_SHA"],"control":result,"candidate_sha256":hashlib.sha256(candidate.encode()).hexdigest(),"scope":"Actual CPU/APU/DSP/SPC callback stream and new preflight, pinned loader anchors and version transform; no full host/rollback or Windows execution."},indent=2)+"\n")
 PY

@@ -76,7 +76,7 @@ def native_apu_io(s):
     }
     if(--apu->timer[i].cycles == 0) {
       if(apu->timer[i].enabled) {""")
-    s=once(s,"    apu->timer[i].cycles--;\\n  }","  }")
+    s=once(s,"    apu->timer[i].cycles--;\n  }","  }")
     s=once(s,"uint8_t apu_cpuRead(Apu* apu, uint16_t adr) {",
         "static uint8_t ur_ch_native_read(Apu* apu, uint16_t adr) {")
     s=once(s,"  return apu->ram[adr];\n}",r'''  return apu->ram[adr];

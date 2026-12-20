@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Can the staged v11 streaming DSP representation be bounded before guarded guest mutation, using the actual pinned native serializer ABI?",
+  "question": "Does the corrected exact-anchor staged v11 DSP transform reject invalid streaming state before guarded guest mutation?",
   "expected": "Compile the staged production transform and native offset preflight; exhaustively accept only valid new-field combinations and reject malformed or truncated v11 DSP ranges, preserving v10 title compatibility anchors.",
   "owner": "fidelity",
-  "attempt": 6
+  "attempt": 7
 }

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does the incremental KON/BRR decoder preserve pinned source voice behavior through held KOFF, retrigger, soft reset, looping and end-only blocks?",
-  "expected": "Compare 26880 actual native and pinned source sample rows across eight voices, three pitches, four filters and seven dynamic scenarios; retain mismatches by scenario with ENDX and delay state. V2 pointer and V5 ENDX modeled at tick boundaries, no phase or save migration claim.",
+  "question": "Can a versioned DSP decoder representation safely load historical raw DSP blobs with arbitrary padding and resume new streaming states without changing layout?",
+  "expected": "Actual old/new callback migration, exact unrelated byte preservation, legacy voice continuation and version-11 mid-KON resumed output/state equality.",
   "owner": "fidelity",
-  "attempt": 3
+  "attempt": 4
 }

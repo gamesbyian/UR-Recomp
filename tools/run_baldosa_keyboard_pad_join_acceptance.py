@@ -392,7 +392,8 @@ def verify_controller_only_two_pad_root(log: str) -> None:
             raise ValueError(f"controller-only 2P root: unexpected {forbidden}")
 
 
-def verify_controller_only_two_pad_race(log: str, *, course: str = "course:01") -> dict:
+def verify_controller_only_two_pad_race(log: str, *, course: str = "course:01",
+                                        opponent: str = "andrew") -> dict:
     """Same two SDL pads: painted title/2P join -> stock GO -> earned match.
 
     Original 2P result and canonical match publication remain separate
@@ -400,9 +401,10 @@ def verify_controller_only_two_pad_race(log: str, *, course: str = "course:01") 
     """
     verify_controller_only_two_pad_root(log)
     stock = log.index("UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d")
+    rider, picker = {"andrew": (1, "right"), "martin": (2, "down")}[opponent]
     patterns = (
         r"^UR_BALDOSA_MODERN_TWO_PAD_RACE source_stock_setup=1 menu=3d phase=f60c\r?$",
-        r"^UR_BALDOSA_MODERN_TWO_PAD_RACE source_p2_picker=right seat=2\r?$",
+        rf"^UR_BALDOSA_MODERN_TWO_PAD_RACE source_p2_picker={picker} seat=2\r?$",
         r"^UR_BALDOSA_MODERN_TWO_PAD_RACE source_start_pulses=5 seats=1,2\r?$",
         r"^UR_BALDOSA_MODERN_TWO_PAD_RACE source_go=1 phase=8610 ticker=[1-9][0-9]*\r?$",
         r"^UR_BALDOSA_MODERN_TWO_PAD_RACE source_input_completed=1 frames=3190\r?$",
@@ -419,7 +421,7 @@ def verify_controller_only_two_pad_race(log: str, *, course: str = "course:01") 
     # P1/P2 rider identity, input history and actual paired publication.
     from baldosa_native_2p_records_probe import source_match_published
     result = source_match_published(
-        log, p1_profile="mike", p2_profile="andrew", p1_rider=0, p2_rider=1,
+        log, p1_profile="mike", p2_profile=opponent, p1_rider=0, p2_rider=rider,
         course=course,
     )
     if log.index("UR_BALDOSA_NATIVE_RESULT observed=1 mode=race-2p") <= positions[3]:
@@ -1229,7 +1231,89 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
         "sha256": after_score, "release_gate_credit": 0,
     }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
+    # A different opponent in the same persisted event, chosen by P2's
+    # own join cursor. Independently identify its first-leg fixture.
+    alternate_index = next(i for i, (a, b) in enumerate(pair_order)
+                           if {entrants[a], entrants[b]} == {"mike", "martin"})
+    alternate_course = ("course:01", "course:04")[alternate_index % 2]
+    alternate = run_game(exe, rom, tournament_user, out / "tournament_three_alternate",
+                         "39", TWO_PAD_RACE, video, max(timeout, 360),
+                         tournament_variant="score-three-martin")
+    alternate_result = verify_controller_only_two_pad_race(
+        alternate, course=alternate_course, opponent="martin")
+    ordered(alternate, (
+        "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
+        f"UR_BALDOSA_TOURNAMENT_SUCCESSOR playing={alternate_index} course={alternate_course} p1=mike p2=martin",
+        f"UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed={alternate_index}",
+        "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d",
+        "UR_BALDOSA_NATIVE_TOURNAMENT receipt=committed",
+    ), "native three-entrant alternate scored fixture")
+    if any(token in alternate for token in ("event_created=1", "receipt=rejected", "receipt=pending")):
+        raise ValueError("Alternate fixture replaced the event or did not settle")
+    alternate_links = list((tournament_root / new_id).rglob("*.urfixture"))
+    after_alternate = tournament_bytes()
+    added = set(after_alternate) - set(after_score)
+    alternate_runs = [p for p in tournament_archive.glob("*.urrun")
+                      if str(p.relative_to(tournament_user)) in added]
+    if ({p.name for p in alternate_links} !=
+            {f"fixture-{fixture_index}.urfixture", f"fixture-{alternate_index}.urfixture"}
+            or len(alternate_links) != 2 or len(alternate_runs) != 1 or len(added) != 3
+            or any(after_alternate.get(k) != v for k, v in after_score.items())
+            or active.read_bytes() != new_active or old_session.read_bytes() != old_active
+            or (tournament_root / new_id / "session.urtournament").read_bytes() != new_active):
+        raise ValueError("Alternate fixture changed previous results or schedule")
+    alternate_run = alternate_runs[0]
+    alternate_match = alternate_run.with_name(alternate_run.name + ".urmatch")
+    alternate_link = next(p for p in alternate_links
+                          if p.name == f"fixture-{alternate_index}.urfixture")
+    if added != {str(p.relative_to(tournament_user))
+                 for p in (alternate_run, alternate_match, alternate_link)}:
+        raise ValueError("Alternate fixture did not publish exactly one ordinary pair and receipt")
+    link_rows = alternate_link.read_text(encoding="ascii").splitlines()
+    if (len(link_rows) != 4 or link_rows[0] != "UR-LOCAL-TOURNAMENT-RESULT-LINK/1"
+            or link_rows[1] != "run " + alternate_run.name.encode("ascii").hex()
+            or not link_rows[2].startswith("receipt ") or not link_rows[3].startswith("checksum ")):
+        raise ValueError("Alternate receipt did not bind the newly earned run")
+    for p in (alternate_run, alternate_match, alternate_link):
+        if p.is_symlink() or not p.is_file() or not p.stat().st_size:
+            raise ValueError("Missing alternate result bytes")
+        (evidence / ("alternate-" + p.name)).write_bytes(p.read_bytes())
+
+    # Independent standings calculation: 3 points per win, 1 per draw;
+    # equal points and wins share rank. No use of the native notice as oracle.
+    points = dict.fromkeys(entrants, 0)
+    wins = dict.fromkeys(entrants, 0)
+    for opponent, result in (("andrew", score_result), ("martin", alternate_result)):
+        if result["winner"] == 0:
+            points["mike"] += 1
+            points[opponent] += 1
+        else:
+            name = "mike" if result["winner"] == 1 else opponent
+            points[name] += 3
+            wins[name] += 1
+    top = max((points[name], wins[name]) for name in entrants)
+    leaders = [name for name in entrants if (points[name], wins[name]) == top]
+    alternate_standings = (f"LEADS: {leaders[0].upper()}" if len(leaders) == 1
+                           else "LEAD SHARED") + f" {top[0]} PTS 2/6"
+    alternate_cold = run_game(exe, rom, tournament_user,
+                              out / "tournament_three_alternate_cold",
+                              "40", POSITIVE_JOIN, video, timeout,
+                              tournament_variant="restore-three-twice")
+    verify_cold_tournament_pages(alternate_cold, alternate_standings, expected_history)
+    reject_unexpected_stock_route(alternate_cold, "alternate successor cold restore")
+    if (any(token in alternate_cold for token in ("event_created=1", "fixture_armed=", "receipt=committed"))
+            or tournament_bytes() != after_alternate or active.read_bytes() != new_active
+            or old_session.read_bytes() != old_active):
+        raise ValueError("Cold alternate successor mutated receipt authority")
+    (evidence / "successor-alternate-manifest.json").write_text(json.dumps({
+        "fixture_index": alternate_index, "course": alternate_course,
+        "p1": "mike", "p2": "martin", "source_result": alternate_result,
+        "standings": alternate_standings, "history": expected_history,
+        "sha256": after_alternate, "release_gate_credit": 0,
+    }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
     receipt = {
+        "tournament_native_three_entrant_alternate_score": alternate_result,
         "tournament_native_three_entrant_first_score": score_result,
         "tournament_native_three_entrant_successor": "six unplayed fixtures cold-restored; prior history unchanged",
         "tournament_native_earned_fixture_cold_history": tournament_result,

@@ -14,7 +14,7 @@ import wave
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 import probe_original_event_complete as p
 START, END = 1017,1081
-NATIVE_SHIFT = 1  # independently observed candidate calibration, not a runtime adjustment
+NATIVE_SHIFT = 0  # both actual stock calibration logs reached race entry at 1017 (50661086025)
 KEYS=("UR_QA_DAC_ORIGINAL_PCM","UR_QA_DAC_ORIGINAL_MAP","UR_QA_DAC_ORIGINAL_STATE",
       "UR_QA01_RF095_NATIVE_PCM","UR_QA01_RF095_NATIVE_MAP","UR_QA_DAC_NATIVE_STATE",
       "SNESREF_PCM_FRAME_MAP","UR_KON_NATIVE","UR_KON_ORIGINAL")

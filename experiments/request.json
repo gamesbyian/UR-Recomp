@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Do the actual enhanced/forensic DSP consumers use the emitted streaming voice's pre-update sample, and retain independent four-sample BRR comparisons?",
-  "expected": "Trace-on/off compiled controls: accepted prior gain, silent KON window, distinct ring position, all filter/shift/pair positions and wrapped ARAM with latched header; preserve full-scale independent comparisons.",
+  "question": "Can the staged v11 streaming DSP representation be bounded before guarded guest mutation, using the actual pinned native serializer ABI?",
+  "expected": "Compile the staged production transform and native offset preflight; exhaustively accept only valid new-field combinations and reject malformed or truncated v11 DSP ranges, preserving v10 title compatibility anchors.",
   "owner": "fidelity",
-  "attempt": 5
+  "attempt": 6
 }

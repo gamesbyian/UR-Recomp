@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 292,
+  "revision": 293,
   "status": "running",
-  "updated_utc": "2026-12-21T08:02:00Z",
+  "updated_utc": "2026-12-21T08:55:48Z",
   "last_confirmed": {
     "kind": "cpu_handshake_actual_producer_suffix",
     "result": "same_read_values_and_write_suffix_gap_localized",
@@ -381,7 +381,7 @@
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Check single coordinated Windows nomination/export and run exact shipping route when available. Do not repeat broad CPU/SPC traces: final handshake values/counts and producer suffix agree; one inter-poll interval accounts for the gap, inherited absolute beam phase remains HOLD. For independent runtime progress, audit actual reference DSP envelope register sampling and native APU instruction/voice phase at isolated +152 GAIN37 write using retained raw rows, then use a direct compiled-source oracle only if a concrete phase-independent repair or correct staged-clock implementation is identified. Otherwise select independent demonstrated source-consumer defect or prepare shipping witness; no global timing/byte-order adjustment.",
+    "first_move": "Check coordinated Windows nomination/export and exact shipping route when available. Inspect run50765112036 exact receipt and actual baseline/candidate rows; if predicted direct GAIN stage mismatch and complete candidate agreement hold, assess narrow production patch and applicable regressions (including reachable KON->decay->direct GAIN->ADSR sequence and legacy layout), integrate proportionately. Do not attribute GAIN37=125 one-tick residual or inherited CPU phase gap to this distinct defect. No repeated broad trace or global timing tweak.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -430,7 +430,7 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows rev389: #3487 integrated b0392ed0597d8e0a433730e99a74adb81ad32913; #3488 held-word verification in progress. Nomination remains 2d97873e7cc5a4521e32a3ae577c563726591f66. No coordinated replacement export/fixture yet; retain nomination and avoid duplicate shipping build.",
+    "status": "Windows rev390: #3488 held-word controls followup 9b359fac pending; same nominated source 2d97873e7cc5a4521e32a3ae577c563726591f66. No coordinated replacement export/fixture yet; retain nomination and avoid duplicate shipping build.",
     "next": "Await single coordinated candidate export/nomination. Use revised harness fd0d6af1 with exact PE/ZIP and matching fixture; authorize private evidence retention or controlled independent execution. No frozen candidate change.",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
@@ -595,10 +595,10 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "cpu_handshake_independent_review",
-    "source_sha": "2620b8ec3faad8091c8b78ce1643d9dbcc7bfc29",
-    "run_id": 50747656138,
-    "observed": "Read live main AGENTS and Windows rev389; current frozen nominee unchanged. Verified retained archive, exact receipt, 16 anchors, decoded raw CPU and SPC rows. Localized gap to third/fourth poll interval, no word-read or changed poll values; no repair proven. Prior absolute phase HOLD maintained. No new shipping build or formal credit."
+    "kind": "direct_gain_stage_source_audit_and_dispatch",
+    "source_sha": "ed2efc0cd169df169723b8dbdfd84526f17fc1c0",
+    "run_id": 50765112036,
+    "observed": "Read live main AGENTS and Windows rev390. No new nominee. Audited actual pinned reference V3c/run_envelope and native direct GAIN consumer, identified independent stage mismatch (GAIN 0..15 while in decay); dispatched direct compiled-source counterfactual. No broad trace, production merge or qualification credit."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1027,5 +1027,15 @@
     "artifact_sha256": "69ddbf43e916ccf0053a6540a39d19a21064d20c33762191f2c3cac383538cc0",
     "request_artifact_id": 17414674953,
     "observed": "Both jobs completed success. Independently downloaded ZIP and SHA256 matched; exact receipt source2620b8ec3faad8091c8b78ce1643d9dbcc7bfc29 success/unreviewed. Raw <9i records ref270663/native252997; all16 retained trace/control guest anchors byte identical; raw PCM/map/state controls reported pass. Independently matched the entire reference CPU-write suffix separately by port: all1150 port2 and1148 port3 values equal native suffix, native has64 extra earlier writes per port at capture start. Dense upload timing from first matched port2 write to final command48 differs only1088 master clocks across638252 ref clocks (nominal1364/line; minor short-line uncertainty). Last upload completion 0x80 to command48 takes4268/4274 master clocks. Final command48/87/41 ref instruction PC82806d, native block828050; reads ref82803c/native828035, byte-width markers only, same read sequence 80,80,80,80,40 then80. Native writes high then low same master timestamp, ref low then high separated6 clocks; no word-read rows among these polls. Actual SPC-visible command48/87/41 cycles ref17326822/17339712/17347896, native16771152/16782458/16790653 exactly unchanged from prior timer-unfixed experiment. Native all observed queue target/application rows match (verify each before broad claim). Reference command48->87 nominal270014 master clocks, native236282 (33732 difference); third->fourth intervening poll interval alone is82468 vs48740 (33728 difference); first two poll-to-poll intervals460/460 both, fourth->fifth185722 nominal vs185718. Final writes same command frames1015/1016/1017. Ref first command V169 H326, fourth poll V230 H954; native recorded cached beam V193 H1252 and V226 H1154, stale beam not exact access position; compatible with inherited phase displacement but cannot prove missing cycles or exact NMI path. This rules against changed poll values/count or word-read atomicity as explanation for observed gap; no speculative lane reorder or phase edit. Remaining isolated onset+152 PCM discrepancy verified again: voice3 interpolated -4805 identical, ref gain2000 native2016, outputs-4693/-4730; GAIN37=125 written ref preceding DAC ordinal15604, native current15562; reference write phase0, native subcycle14; adjacent aligned samples agree, sustained mismatch still begins+376. Do not use offset tweaks or gain edits to mask phase issue."
+  },
+  "pending_direct_gain_stage": {
+    "status": "Dispatched; compilation and results unverified",
+    "branch": "experiments/fidelity-dsp-direct-gain-stage-20261221",
+    "base_sha": "b0392ed0597d8e0a433730e99a74adb81ad32913",
+    "source_sha": "ed2efc0cd169df169723b8dbdfd84526f17fc1c0",
+    "run_id": 50765112036,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50765112036",
+    "observed_source": "Pinned reference SPC_DSP.cpp blob495f4a6dce5c30fbbfd44e22d597df9b6704e702 run_envelope uses raw GAIN as env_data, even in direct mode, and changes decay to sustain when (env>>8)==(env_data>>5), independently of rate; direct GAIN sets env=16*reg and rate31. Native dsp.c blob17304fd566d23d60ff69a2072eaed9f109f1a1a1 direct branch assigns gainValue but bypasses dsp_handleGain stage changes, including in integrated stream transform blob2eed66f6d9e156d62ac4f1e0ba46b6d4fccf8e7c. For direct GAIN 0..15 during decay, reference enters sustain; native stays decay, even if phase is held fixed. A later ADSR switch with sustain rate31 and decay rate16 at an explicitly nonfiring reference phase should diverge in gain. This is independent of the unresolved one-sample GAIN37 write at 125, which is outside this transition range; no claim of resolving Zoo residual.",
+    "scope": "Actual pinned native complete DSP and shadow with current signed/poll and streaming transforms, reference compiled envelope excerpt with rate31 always firing and explicit rate16 nonfiring test phase. 4096 rows (8 voices x4 stages x128 direct registers) and 120 two-tick positive GAIN->ADSR cases, compare reference/baseline/candidate exact rows. Candidate only adds direct-mode decay->sustain test to the two copied gain blocks, no global clock, serialization or DSP phase change. Predicted 128 baseline direct-stage mismatches, 120 switch mismatches, zero candidate mismatches. Test uses seeded states and actual native register/channel functions; no full reference timing, host/PCM, or qualification claim. Review actual results before production integration; scope additional envelope changes separately."
   }
 }

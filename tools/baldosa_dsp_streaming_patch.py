@@ -232,6 +232,11 @@ HOST_PREFLIGHT=r'''
 /* The guest stream begins with the RTLS header, cpu_saveload's raw range,
  * then apu_saveload's RAM range and DSP blob. These offsets are computed
  * from the very same native ABI used by the actual serializers. */
+static bool RtlApuTimerSnapshotPreflight(const void *data, size_t size) {
+  const size_t offset=sizeof(uint32)*2 + sizeof(Cpu)-offsetof(Cpu,a);
+  if (!data || size<offset) return false;
+  return apu_timer_snapshot_preflight((const uint8*)data+offset,size-offset);
+}
 static bool RtlDspSnapshotPreflight(const void *data, size_t size) {
   const size_t offset=sizeof(uint32)*2 +
       sizeof(Cpu)-offsetof(Cpu,a) +
@@ -241,6 +246,52 @@ static bool RtlDspSnapshotPreflight(const void *data, size_t size) {
 }
 '''
 
+def patch_apu(apu, header):
+    """Correct the reload pulse and preserve historical next-pulse distance.
+
+    Run 50718530368 compared actual compiled APU continuation across every
+    phase, target and enable mask. The serialized byte layout is unchanged.
+    """
+    if git_blob(apu.encode()) != "d3b14790708d775bf89103adf332f5b3ff1b6d28":
+        raise ValueError("APU timer source pin mismatch")
+    if git_blob(header.encode()) != "d70f92ec75c1bfccdf2d5df8e3e665647ae51553":
+        raise ValueError("APU header source pin mismatch")
+    apu=once(apu,"""    if(apu->timer[i].cycles == 0) {
+      apu->timer[i].cycles = i == 2 ? 16 : 128;
+      if(apu->timer[i].enabled) {""","""    if(apu->timer[i].cycles == 0) {
+      apu->timer[i].cycles = i == 2 ? 16 : 128;
+    }
+    if(--apu->timer[i].cycles == 0) {
+      if(apu->timer[i].enabled) {""")
+    apu=once(apu,"    apu->timer[i].cycles--;\n  }","  }")
+    apu=once(apu,"  sli->func(sli, apu->ram, offsetof(Apu, pad) + 6 - offsetof(Apu, ram));",
+        """  sli->func(sli, apu->ram, offsetof(Apu, pad) + 6 - offsetof(Apu, ram));
+  /* Historical reload-pulse states have their next pulse in c+1 cycles.
+   * Translate the phase, not the already-observed divider or counter. */
+  if(snes_saveload_get_version()<12) {
+    for(int i=0;i<3;i++) {
+      unsigned period=i==2 ? 16 : 128;
+      if(apu->timer[i].cycles<period)
+        apu->timer[i].cycles=(apu->timer[i].cycles+1)%period;
+    }
+  }""")
+    apu=once(apu,"void apu_saveload(Apu *apu, SaveLoadInfo *sli) {",
+        """/* Validate timer countdown coordinates before the raw load callback. */
+bool apu_timer_snapshot_preflight(const void *data, size_t size) {
+  if (!data || size < offsetof(Apu,pad)+6- offsetof(Apu,ram)) return false;
+  const uint8_t *p=(const uint8_t*)data+offsetof(Apu,timer)-offsetof(Apu,ram);
+  for (int i=0;i<3;i++) {
+    if (p[i*sizeof(Timer)+offsetof(Timer,cycles)] >= (i==2?16:128))
+      return false;
+  }
+  return true;
+}
+void apu_saveload(Apu *apu, SaveLoadInfo *sli) {""")
+    header=once(header,"void apu_saveload(Apu *apu, SaveLoadInfo *sli);",
+        "bool apu_timer_snapshot_preflight(const void *data, size_t size);\nvoid apu_saveload(Apu *apu, SaveLoadInfo *sli);")
+    return apu,header
+
+
 def patch_host(common, snes, game):
     # Must follow the pinned rollback and title execution transforms.
     if "RTL_RB_CLOCK_MAGIC" not in common or "GameSnapshotPreflight" not in game:
@@ -248,25 +299,26 @@ def patch_host(common, snes, game):
     if common.count("snes_saveload_set_version(hdr[1]);")!=2 or common.count("snes_saveload_set_version(RTL_SAV_VERSION);")!=3:
         raise ValueError("RTLS version flow drift")
     common=once(common,"#define RTL_SAV_VERSION 10u /* RDNMI pending latch; v9 added Super FX state. */",
-        "#define RTL_SAV_VERSION 11u /* Versioned streaming DSP fields in former padding. */")
-    # An unguarded v11 disk save also requires the memory loader's
-    # streaming preflight before any guest byte is changed.
+        "#define RTL_SAV_VERSION 12u /* Timer countdown phase; v11 streaming DSP. */")
+    # Unguarded v10+ disk saves also require the memory loader preflight
+    # before any guest byte is changed.
     common=once(common,"  if (guarded || (g_rtl_game_info &&",
         """  uint32 probe_header[2]={0,0};
   if (probed==sizeof(probe_header)) memcpy(probe_header,probe,sizeof(probe_header));
-  bool stream_version=probe_header[0]==RTL_SAV_MAGIC && probe_header[1]>=11;
-  if (guarded || stream_version || (g_rtl_game_info &&""")
+  bool phase_version=probe_header[0]==RTL_SAV_MAGIC && probe_header[1]>=10;
+  if (guarded || phase_version || (g_rtl_game_info &&""")
     common=once(common,"bool RtlLoadSnapshotFromMemory(const void *data, size_t size) {",
         HOST_PREFLIGHT+"\nbool RtlLoadSnapshotFromMemory(const void *data, size_t size) {")
     common=once(common,"  if (g_rtl_game_info && g_rtl_game_info->snapshot_preflight &&\n      !g_rtl_game_info->snapshot_preflight(data,size)) return false;",
+        "  if (hdr[1]>=10 && !RtlApuTimerSnapshotPreflight(data,size)) return false;\n"
         "  if (hdr[1]>=11 && !RtlDspSnapshotPreflight(data,size)) return false;\n"
         "  if (g_rtl_game_info && g_rtl_game_info->snapshot_preflight &&\n      !g_rtl_game_info->snapshot_preflight(data,size)) return false;")
-    snes=once(snes,"s_saveload_version = 10;","s_saveload_version = 11;")
-    snes=once(snes,"version ? version : 10;","version ? version : 11;")
-    # v10 guarded snapshots have the identical byte layout, but old padding
-    # is ignored on load. The guard identity and execution payload still apply.
+    snes=once(snes,"s_saveload_version = 10;","s_saveload_version = 12;")
+    snes=once(snes,"version ? version : 10;","version ? version : 12;")
+    # v10/v11 guarded snapshots have the identical byte layout. APU phase
+    # migration applies to both; DSP padding migration applies only to v10.
     game=once(game,"if (stored_version!=version) return false;",
-        "if (stored_version!=version && !(version==11 && stored_version==10)) return false;")
+        "if (stored_version!=version && !(version==12 && (stored_version==10 || stored_version==11))) return false;")
     return common,snes,game
 
 def read(path):
@@ -277,12 +329,14 @@ def apply(game):
     native=game/"snesrecomp/runner/src/snes"
     dsp_paths=[native/name for name in ("dsp.c","dsp.h","dsp_shadow.c","dsp_shadow.h")]
     host_paths=[native.parent/"common_rtl.c",native/"snes.c",game/"src/game_rtl.c"]
-    # Resolve all pinned transformations before writing any of the seven files.
+    apu_paths=[native/name for name in ("apu.c","apu.h")]
+    # Resolve all pinned transformations before writing any files.
     dsp=patch_dsp(*(read(path) for path in dsp_paths))
+    apu=patch_apu(*(read(path) for path in apu_paths))
     host=patch_host(*(read(path) for path in host_paths))
-    for path,content in zip(dsp_paths+host_paths,dsp+host):
+    for path,content in zip(dsp_paths+apu_paths+host_paths,dsp+apu+host):
         path.write_bytes(content.encode("utf-8"))
-    print("Applied streaming KON/BRR, shadow and RTLS v11 transforms.")
+    print("Applied streaming KON/BRR, shadow, timer wrap and RTLS v12 transforms.")
 
 
 if __name__=="__main__":

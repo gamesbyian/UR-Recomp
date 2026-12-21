@@ -306,12 +306,7 @@ def run_native_live_lease(exe, rom, out, video, timeout):
     cold = run_game(exe, rom, user, out / "lease_cold", "40", POSITIVE_JOIN, video, timeout,
                     tournament_variant="lease-completed-rearm")
     verify_tournament_freeze(cold)
-    verify_cold_tournament_pages(cold, standing, history)
-    ordered(cold, (
-        "UR_BALDOSA_TOURNAMENT_COLD standings=" + standing,
-        "UR_BALDOSA_TOURNAMENT_COMPLETED rearm_denied=1 stock_denied=1",
-        "UR_BALDOSA_TOURNAMENT_COLD history=" + history,
-    ), "C15 completed fixture rearm")
+    verify_cold_tournament_pages(cold, standing, history, completed_rearm=True)
     reject_unexpected_stock_route(cold, "native live lease cold")
     if (any(token in cold for token in ("event_created=1", "fixture_armed=", "receipt=committed"))
             or credited() != hashes or active.read_bytes() != definition
@@ -427,7 +422,8 @@ def verify_tournament_p2_modal_input(log: str) -> None:
         raise ValueError("Tournament P2 fresh SNES A race edge missing or contaminated")
 
 
-def verify_cold_tournament_pages(log: str, standings: str, history: str) -> None:
+def verify_cold_tournament_pages(log: str, standings: str, history: str, *,
+                                 completed_rearm: bool = False) -> None:
     # Mode 40 returns from History to Standings before closing the panel.
     # Require that exact navigation sequence, not global marker uniqueness.
     # All other ordered() callers retain their strict single-line contract.
@@ -435,12 +431,17 @@ def verify_cold_tournament_pages(log: str, standings: str, history: str) -> None
         "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
         "UR_BALDOSA_TOURNAMENT_COLD painted=STANDINGS",
         "UR_BALDOSA_TOURNAMENT_COLD standings=" + standings,
+        *([
+            "UR_BALDOSA_TOURNAMENT_COLD painted=FIXTURES",
+            "UR_BALDOSA_TOURNAMENT_COMPLETED rearm_denied=1 stock_denied=1",
+        ] if completed_rearm else []),
         "UR_BALDOSA_TOURNAMENT_COLD painted=HISTORY",
         "UR_BALDOSA_TOURNAMENT_COLD history=" + history,
         "UR_BALDOSA_TOURNAMENT_COLD painted=STANDINGS",
     ]
     observed = [line for line in log.splitlines()
                 if "UR_BALDOSA_TOURNAMENT_COLD" in line
+                or "UR_BALDOSA_TOURNAMENT_COMPLETED" in line
                 or "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened" in line]
     if observed != expected:
         raise ValueError(f"cold tournament: expected exact page sequence {expected!r}, got {observed!r}")

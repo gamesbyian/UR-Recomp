@@ -65,6 +65,7 @@ void ur_baldosa_product_attract_source_demo_observed(int active);
 void ur_baldosa_product_cancel_stock_menu_input(void);
 void ur_baldosa_product_j06_input_snapshot(unsigned*, unsigned*, unsigned*,
     unsigned*, unsigned*, unsigned*);
+void ur_baldosa_product_j06_freeze_boundary(unsigned);
 extern std::uint8_t g_ram[0x20000];
 const char* ur_baldosa_modern_profile_records_directory(void);
 const char* ur_baldosa_modern_profile_multiplayer_records_directory(void);
@@ -4254,12 +4255,31 @@ static void drive_root_smoke(unsigned frame) {
                     candidate->identity.rider_index != 2) std::abort();
             }
         }
+        // Native Modern opens the tournament on P2's join confirmation,
+        // not F4. Right is held before confirmation; Start and South are
+        // asserted together at the actual opening edge (either confirms).
+        const bool initial_j06 = std::strcmp(opt, "39") == 0 && !variant;
+        if (initial_j06 && frame == 224u) {
+            if (!g_two_seat_join.open() || !g_tournament_selected ||
+                g_tournament_panel_open ||
+                !SDL_SetJoystickVirtualButton(pads[1],
+                    SDL_GAMEPAD_BUTTON_DPAD_RIGHT, true)) std::abort();
+            return;
+        }
+        if (initial_j06 && frame == 232u) {
+            if (!g_two_seat_join.confirmed(0) || g_two_seat_join.confirmed(1) ||
+                g_tournament_panel_open ||
+                !SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_DPAD_RIGHT) ||
+                !SDL_SetJoystickVirtualButton(pads[1], SDL_GAMEPAD_BUTTON_START, true) ||
+                !SDL_SetJoystickVirtualButton(pads[1], SDL_GAMEPAD_BUTTON_SOUTH, true))
+                std::abort();
+            std::fprintf(stderr,
+                "UR_BALDOSA_TOURNAMENT_P2_BOUNDARY preopen_right=1 confirmation_south_start=1\n");
+            return;
+        }
         for (const auto& step : steps) {
             if (frame != step.frame && frame != step.frame + 1u) continue;
-            // Initial J06 route: P2's ordinary A confirmation opens the
-            // native panel. Keep the physical A down through stock handoff.
-            if (std::strcmp(opt, "39") == 0 && !variant &&
-                    step.frame == 232u && frame == 233u) return;
+            if (initial_j06 && step.frame == 232u && frame == 233u) return;
             if (!pads[step.seat] || !SDL_SetJoystickVirtualButton(
                     pads[step.seat], step.button, frame == step.frame))
                 std::abort();
@@ -4468,16 +4488,15 @@ static void drive_root_smoke(unsigned frame) {
                     std::fprintf(stderr,
                         "UR_BALDOSA_TOURNAMENT_P2 modal_back_repress_ignored=1\n");
                 }
-                // Hold P2 Start while P1 arms the actual fixture. Its held
-                // state must not become stock input when the guest resumes.
+                // All three controls must remain held from the opening
+                // edge through the frozen panel and the stock handoff.
                 if (frame == 400u) {
                     held_baseline = p2_mapped();
                     if (!g_tournament_panel_open || g_tournament_panel.page != Page::Fixtures ||
                         !SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_SOUTH) ||
-                        !SDL_SetJoystickVirtualButton(pads[1],
-                            SDL_GAMEPAD_BUTTON_START, true) ||
-                        !SDL_SetJoystickVirtualButton(pads[1],
-                            SDL_GAMEPAD_BUTTON_DPAD_RIGHT, true)) std::abort();
+                        !p2_physical_start() ||
+                        !SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_DPAD_RIGHT))
+                        std::abort();
                     return;
                 }
                 if (frame == 420u) {
@@ -4492,7 +4511,7 @@ static void drive_root_smoke(unsigned frame) {
                     std::fprintf(stderr,
                         "UR_BALDOSA_TOURNAMENT_P2 modal_start_held_ignored=1\n");
                     std::fprintf(stderr,
-                        "UR_BALDOSA_TOURNAMENT_P2_MULTIBIT held_confirmation_south_modal_start_right=1\n");
+                        "UR_BALDOSA_TOURNAMENT_P2_MULTIBIT held_preopen_right_confirmation_south_start=1\n");
                 }
             }
             // Up wraps to START, default two-profile roster and one leg.
@@ -5275,6 +5294,8 @@ extern "C" void ur_baldosa_modern_root_host_tick(void) {
         g_options_modal_frozen = options_wanted;
         g_tournament_modal_frozen = tournament_wanted;
         g_records_frozen_frame = g_title_guest_frame;
+        if (tournament_wanted)
+            ur_baldosa_product_j06_freeze_boundary(g_records_frozen_frame);
         g_records_frozen_ticks = g_records_frozen_paints = g_records_frozen_pages = 0;
         g_records_frozen_page = g_records_two_player;
         std::memcpy(g_records_frozen_ram.data(), g_ram, g_records_frozen_ram.size());

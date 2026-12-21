@@ -129,7 +129,7 @@ def verify_tournament_p2_modal_input(log: str) -> None:
         raise ValueError("Tournament P2 fresh press did not reach and release guest input")
     multi = "UR_BALDOSA_TOURNAMENT_P2_MULTIBIT "
     expected_multi = [multi + stage for stage in (
-        "held_confirmation_south_modal_start_right=1",
+        "held_preopen_right_confirmation_south_start=1",
         "resumed_all_held_neutral=1",
         "fresh_south=0001 other_held_neutral=1",
         "right_released_start_held_neutral=1",
@@ -137,6 +137,16 @@ def verify_tournament_p2_modal_input(log: str) -> None:
     )]
     if [line for line in log.splitlines() if line.startswith(multi)] != expected_multi:
         raise ValueError("Tournament P2 independent A/Right/Start evidence missing or unordered")
+    boundary = "UR_BALDOSA_TOURNAMENT_P2_BOUNDARY "
+    edges = [line[len(boundary):] for line in log.splitlines() if line.startswith(boundary)]
+    if len(edges) != 4 or edges[0] != "preopen_right=1 confirmation_south_start=1":
+        raise ValueError("Tournament P2 opening-edge evidence missing")
+    last = re.fullmatch(r"last_active frame=(\d+) frozen=(\d+) host_owns=1 p2=0000", edges[1])
+    resumed = re.fullmatch(r"first_resumed frame=(\d+) host_owns=[01] p2=0000", edges[2])
+    guest = re.fullmatch(r"first_guest_owned frame=(\d+) p2=0000", edges[3])
+    if not last or not resumed or not guest or not (
+            int(last[1]) < int(resumed[1]) <= int(guest[1])):
+        raise ValueError("Tournament P2 last-active/first-resumed boundary not neutral or ordered")
 
 
 def verify_cold_tournament_pages(log: str, standings: str, history: str) -> None:

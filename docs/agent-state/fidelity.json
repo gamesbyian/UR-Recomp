@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 300,
+  "revision": 301,
   "status": "running",
-  "updated_utc": "2026-12-21T16:00:00Z",
+  "updated_utc": "2026-12-21T17:00:00Z",
   "last_confirmed": {
     "kind": "programmed_envelope_rtls13_integrated",
     "result": "merged_verified_actual_host_and_all_four_production_checks",
@@ -397,7 +397,7 @@
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "PR3493 integrated; Windows rev397 frozen candidate still lacks integrated repairs. Coordination #978 comment7918167956 requests next exact-source package/fixture. Inspect live nomination and matching fixture before prepared fd0d6af1 Zoo cut/cold. If unavailable, advance independent source-consumer gaps from retained AV evidence; no redundant broad CPU/SPC retrace or speculative clock edits. Consider DSP rate counter phase-independent defects or targeted falsifiable questions rather than repeating completed envelope experiments.",
+    "first_move": "Inspect run50853200995 exact source95aabb3a and verify raw shared-rate experiment. If confirmed, advance coherent shared counter/noise fix with actual full DSP cycle and serialization compatibility, not absolute CPU clock changes. Windows rev398 retains old frozen nomination 2d97873e; pending #3494 unrelated. Check for coordinated exact-source package/fixture before fd0d6af1 Win32 Zoo cut/cold, no redundant shipping build. No change to formal acceptance.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -611,11 +611,10 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "status": "PR3493 open, candidate compiled results verified, production source oracle/hygiene success, actual four-host run queued",
-    "date": "2026-12-21",
-    "source_sha": "43dae049ac165e8d52ba60005fb88478a9c4a1d8",
-    "run_id": 50829628755,
-    "notes": "No production merge or acceptance change; unresolved Zoo phase gaps remain."
+    "kind": "shared_dsp_rate_epoch_diagnostic",
+    "source_sha": "95aabb3aca46eba47ded69d994cb4e2af23f1480",
+    "run_id": 50853200995,
+    "observed": "Current main 194a40b6 AGENTS read; Windows rev398 nomination unchanged. New falsifiable relative voice timing experiment queued; no production edit or merge."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1157,5 +1156,18 @@
       },
       "merge_sha": "194a40b67da075ec8eb24b6001be9d2186fc3a39"
     }
+  },
+  "pending_shared_dsp_rate": {
+    "status": "Queued; no compiled results yet",
+    "branch": "experiments/fidelity-dsp-shared-rate-20261221",
+    "base_sha": "194a40b67da075ec8eb24b6001be9d2186fc3a39",
+    "recipe_commit": "7ca2a00432f08e0bd5f29aea9f9e4d0a674a71c0",
+    "recipe_blob": "bebc9affbb0b3599a179068ff82163ded3b0bfc7",
+    "source_sha": "95aabb3aca46eba47ded69d994cb4e2af23f1480",
+    "run_id": 50853200995,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50853200995",
+    "observed_source": "Pinned reference SPC_DSP.cpp blob495f4a6dce5c30fbbfd44e22d597df9b6704e702 uses one modulo30720 descending counter, per-rate offsets, misc_30 update; V3c voice0 after misc_30, voices1..7 before next misc_30. Native integrated transform blob6af0cfab23b3ca50b8f68c3156aaeb488a8a64ef still increments each voice's own rateCounter only during non-direct nonzero rates and resets on firing. Native pinned dsp.c also separately counts noiseRate; not tested here. Identical programmed rates on staggered voice starts should therefore fire on identical reference counter epochs and different native epochs independent of absolute CPU/SPC phase. No claim this explains Zoo GAIN37 or command timing.",
+    "scope": "Compile actual pinned reference counter/envelope excerpts and both integrated native channel paths. Seed sustain stage, initialize via actual direct GAIN writes, then stagger linear increase GAIN activation by half-period. Three pairs (0/1,3/4,6/7), 32 rates, two arbitrary reference phases; 192 scenarios per path, 180 finite nontrivial rates with four pulses per voice in common observation window. Predicted reference 720 coincident events and zero noncoincident vs native 1440 noncoincident and zero coincident for finite nontrivial subset; rate0 never and rate31 always controls must match. Raw events and counts retained. Native phases not varied because per-channel counters are reset, deliberately compare phase-independent coincidence; reference epochs indexed relative to misc30, not PCM frame. Seeded channel ticks, not full host.",
+    "follow_up": "Inspect exact run and independently verify ZIP/raw event rows. If confirmed, design shared counter/noise phase correction with explicit initialization, sample epoch mapping and RTLS migration; test actual full DSP cycle, voice0/1 boundary and all eight voices, rate changes and noise, before production. No speculative offset adjustment or absolute Zoo phase claim."
   }
 }

@@ -198,6 +198,19 @@ void dsp_shadow_capture_voice(DspShadow* sh, Dsp* dsp, int ch,
     candidate=p.once(candidate, "extern uint32_t snes_saveload_get_version(void);", DSP_PREFLIGHT + "\nextern uint32_t snes_saveload_get_version(void);")
     candidate_header=p.once(candidate_header, "void dsp_saveload(Dsp *dsp, SaveLoadInfo *sli);",
         "bool dsp_snapshot_preflight(const void *data, size_t size);\nvoid dsp_saveload(Dsp *dsp, SaveLoadInfo *sli);")
+    # Direct GAIN has rate 31. Hardware compares decay against the GAIN
+    # register's upper bits (not ADSR2); preserve stage for a later ADSR switch.
+    # Apply to both streaming and historical block paths (run 50765112036).
+    direct = "  if(doingDirectGain) dsp->channel[ch].gain = dsp->channel[ch].gainValue;"
+    fixed = """  if(doingDirectGain) {
+    dsp->channel[ch].gain = dsp->channel[ch].gainValue;
+    if(dsp->channel[ch].adsrState == 1 &&
+       (dsp->channel[ch].gain >> 8) == (dsp->channel[ch].gainValue >> 9))
+      dsp->channel[ch].adsrState = 2;
+  }"""
+    if candidate.count(direct) != 2:
+        raise ValueError("Direct GAIN source anchor mismatch")
+    candidate = candidate.replace(direct, fixed)
     return candidate,candidate_header,shadow,shadow_h
 
 DSP_PREFLIGHT=r'''

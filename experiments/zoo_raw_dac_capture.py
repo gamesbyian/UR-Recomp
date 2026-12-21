@@ -136,7 +136,7 @@ def main():
             raise ValueError("chronology DAC clock disagrees with independent map "+side)
         if any(a[2]>b[2] or a[1]>b[1] for a,b in zip(ev,ev[1:])):
             raise ValueError("chronology order "+side)
-        if ev[-1][0]!=0 or any(x[0] not in range(16) for x in ev):
+        if ev[-1][0]!=0 or any(x[0] not in range(18) for x in ev):
             raise ValueError("chronology event type/end "+side)
         receipt=f"UR_KON_CHRONOLOGY rows={len(ev)} samples={boundaries[-1][1]} failed=0"
         if receipt not in (out/("trace-"+logside+".log")).read_text(): raise ValueError("missing chronology receipt "+side)
@@ -165,6 +165,16 @@ def main():
             raise ValueError("invalid timer witness "+side)
         if not any(0x400<=x[3]<0x700 for x in ops) or not any(x[5]==0xf1 and x[8]==13 for x in timers):
             raise ValueError("missing driver or timer-enable witness "+side)
+        producer=[x for x in ev if x[0] in (16,17)]
+        applied=[x for x in producer if x[0]==16]
+        if not applied or not any(x[3]==2 and x[4]==0x41 for x in applied):
+            raise ValueError("missing actual CPU-to-SPC command 41 producer "+side)
+        if any(x[3] not in range(4) or x[4] not in range(256) for x in producer):
+            raise ValueError("invalid CPU port producer "+side)
+        if any(a[6]>b[6] for a,b in zip(producer,producer[1:])):
+            raise ValueError("CPU port producer local order "+side)
+        chronology[side]["port_producer"]=dict(applied=len(applied),queued=len(producer)-len(applied),
+            events=producer,fields="16: port/value, native SPC PC or reference CPU.Cycles, local SPC cycle, native remaining opcode cycles or reference SMP clock, native portClock or zero; 17 native queue: port/value, guest target cycle, local SPC cycle, scheduled portClock target, queue depth")
         chronology[side]["driver_fields"]="14: PC, fetched opcode, packed A/X/Y/SP, local cycle before fetch, PSW, DSPADDR; 15: timer index, packed divider/target/output/enabled, accessed MMIO, cycle, raw phase, read/write kind (post-access)"
         chronology[side]["spc_io_counts"]={f"{kind}:{addr:02x}":sum(x[0]==kind and x[3]==addr for x in io) for kind in (12,13) for addr in range(0xf0,0x100)}
         if not all(chronology[side]["detail_counts"][str(k)]>0 for k in (4,5,6,7,8,10,11,12,13,14,15)):

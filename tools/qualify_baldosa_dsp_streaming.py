@@ -471,7 +471,7 @@ for path,mode in (("stream",1),("legacy",0)):
 # experiments 50876281801 and 50886466259. Seeded envelope/noise state,
 # not absolute CPU/SPC phase, subcycle register timing or PCM acceptance.
 refdir=Path("third_party/src/snes9x-libretro/apu/bapu/dsp").resolve()
-def run_full(name,code,src=None,h=None,version=13,streaming=0):
+def run_full(tmp,name,code,src=None,h=None,version=14,streaming=0):
  root=Path(tmp)/name;root.mkdir()
  if src is not None:
   for n,v in (("dsp.c",src),("dsp.h",h),("dsp_shadow.c",shadow),("dsp_shadow.h",shadow_header)):
@@ -485,14 +485,12 @@ def run_full(name,code,src=None,h=None,version=13,streaming=0):
 
 def compare_full(label,nh,rh):
  with tempfile.TemporaryDirectory() as tmp_dir:
-  global tmp
-  tmp=tmp_dir
-  run_full(label+"_reference",rh)
+  run_full(tmp_dir,label+"_reference",rh)
   rr=(out/(label+"_reference.txt")).read_bytes()
   assert len(rr.splitlines())==65536
   for mode in (0,1):
    name=label+"_candidate"+str(mode)
-   run_full(name,nh,candidate,candidate_header,14,mode)
+   run_full(tmp_dir,name,nh,candidate,candidate_header,14,mode)
    assert (out/(name+".txt")).read_bytes()==rr
    print(f"65536 grouped DSP {label} comparisons, raw roundtrip and 256 historical epoch controls passed: {mode}")
 

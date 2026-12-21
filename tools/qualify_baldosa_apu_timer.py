@@ -1,0 +1,148 @@
+"""Actual pinned APU timer wrap, legacy phase migration and raw preflight."""
+import hashlib
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+import baldosa_dsp_streaming_patch as streaming
+
+native=Path(sys.argv[1]).resolve()
+candidate, header=streaming.patch_apu(*(streaming.read(native/name) for name in ("apu.c","apu.h")))
+probe=r'''
+#include "apu.h"
+#include <assert.h>
+#include <stdio.h>
+#include <stddef.h>
+#include <stdint.h>
+uint64_t g_apu_timer0_total_ticks;
+static uint32_t version=12;
+uint32_t snes_saveload_get_version(void) {return version;}
+int spc_runOpcode(Spc *s) {(void)s;return 1;}
+void spc_reset(Spc *s) {(void)s;}
+void dsp_reset(Dsp *d) {(void)d;}
+void dsp_cycle(Dsp *d) {(void)d;}
+uint8_t dsp_read(Dsp *d,uint8_t a) {(void)d;(void)a;return 0;}
+void dsp_write(Dsp *d,uint8_t a,uint8_t v) {(void)d;(void)a;(void)v;}
+void dsp_saveload(Dsp *d,SaveLoadInfo *s) {(void)d;(void)s;}
+void spc_saveload(Spc *d,SaveLoadInfo *s) {(void)d;(void)s;}
+void audio_trace_on_cpu_port_apply(uint8_t p,uint8_t v) {(void)p;(void)v;}
+void audio_trace_on_spc_port_read(uint8_t p,uint8_t v) {(void)p;(void)v;}
+void audio_trace_on_spc_port_write(uint8_t p,uint8_t v) {(void)p;(void)v;}
+typedef struct {
+  SaveLoadInfo base;
+  unsigned char bytes[offsetof(Apu,pad)+6-offsetof(Apu,ram)];
+  int read;
+  size_t count;
+} Stream;
+static void transfer(SaveLoadInfo *s,void *data,size_t n) {
+  Stream *f=(Stream *)s;
+  assert(n==sizeof(f->bytes)&&f->count==0);
+  if(f->read)memcpy(data,f->bytes,n);else memcpy(f->bytes,data,n);
+  f->count=n;
+}
+static void stream(Apu *a,Stream *s,int load,unsigned v) {
+  s->base.func=transfer;s->read=load;s->count=0;version=v;
+  apu_saveload(a,&s->base);
+  assert(s->count==sizeof(s->bytes));version=12;
+}
+static unsigned period(unsigned i) {return i==2?16:128;}
+static uint64_t hash=UINT64_C(14695981039346656037);
+static void feed(unsigned x) {hash=(hash^x)*UINT64_C(1099511628211);}
+static void snapshot(Apu *a) {
+  Stream s={0};Apu copy={0};
+  stream(a,&s,0,12);stream(&copy,&s,1,12);
+#ifdef UR_TIMER_CANDIDATE
+  assert(apu_timer_snapshot_preflight(s.bytes,sizeof(s.bytes)));
+#endif
+  assert(!memcmp(copy.timer,a->timer,sizeof(a->timer)));
+  assert(copy.cycles==a->cycles&&copy.cpuCyclesLeft==a->cpuCyclesLeft);
+}
+int main(int argc,char **argv) {
+  int candidate=argc==2&&!strcmp(argv[1],"candidate");
+  Apu a={0};Spc s={0};a.spc=&s;apu_reset(&a);
+  a.timer[2].enabled=true;a.timer[2].target=1;
+  apu_cycle(&a);
+  assert(a.timer[2].counter==(candidate?0:1));
+  if(candidate) {
+    for(unsigned i=1;i<16;i++)apu_cycle(&a);
+    assert(a.timer[2].counter==1);
+  }
+  const unsigned targets[]={0,1,20,230};
+  unsigned checks=0,loads=0;
+  for(unsigned v=10;v<=11;v++)for(unsigned k=0;k<4;k++)for(unsigned phase=0;phase<128;phase++)
+  for(unsigned mask=0;mask<8;mask++) {
+    Apu old={0};Stream f={0};
+    old.cpuCyclesLeft=1;old.cycles=phase+256;
+    for(unsigned i=0;i<3;i++) {
+      old.timer[i].cycles=phase%period(i);
+      old.timer[i].enabled=(mask>>i)&1;
+      old.timer[i].target=targets[k];
+      old.timer[i].divider=(phase*3+i*7)&255;
+      old.timer[i].counter=(phase+i)&15;
+    }
+    stream(&old,&f,0,12);
+#ifdef UR_TIMER_CANDIDATE
+    assert(apu_timer_snapshot_preflight(f.bytes,sizeof(f.bytes)));
+    assert(!apu_timer_snapshot_preflight(f.bytes,sizeof(f.bytes)-1));
+    assert(!apu_timer_snapshot_preflight(NULL,sizeof(f.bytes)));
+    for(unsigned i=0;i<3;i++){
+      size_t off=offsetof(Apu,timer)-offsetof(Apu,ram)+i*sizeof(Timer)+offsetof(Timer,cycles);
+      unsigned char before=f.bytes[off];
+      for(unsigned bad=period(i);bad<256;bad++){
+        f.bytes[off]=bad;
+        assert(!apu_timer_snapshot_preflight(f.bytes,sizeof(f.bytes)));
+      }
+      f.bytes[off]=before;
+    }
+#endif
+    memset(&a,0,sizeof(a));a.spc=&s;
+    stream(&a,&f,1,v);loads++;
+    for(unsigned i=0;i<3;i++) {
+      assert(a.timer[i].divider==old.timer[i].divider);
+      assert(a.timer[i].counter==old.timer[i].counter);
+      assert(a.timer[i].cycles==(old.timer[i].cycles+(candidate?1:0))%period(i));
+    }
+    for(unsigned c=0;c<521;c++) {
+      if(c==23)apu_cpuWrite(&a,0xf1,mask^5);
+      if(c==61)apu_cpuWrite(&a,0xf1,mask);
+      if(c==137)apu_cpuWrite(&a,0xfa+(phase%3),targets[(k+1)%4]);
+      if(c==211)apu_cpuWrite(&a,0xf1,7);
+      if(c==381)apu_cpuWrite(&a,0xf1,0);
+      apu_cycle(&a);
+      for(unsigned i=0;i<3;i++) {
+        feed((a.timer[i].cycles+period(i)-(candidate?1:0))%period(i));
+        feed(a.timer[i].divider);feed(a.timer[i].counter);
+        feed(a.timer[i].target);feed(a.timer[i].enabled);
+        if(c%31==0)feed(apu_cpuRead(&a,0xfd+i));
+        checks++;
+      }
+      if(c==19||c==255||c==520)snapshot(&a);
+    }
+  }
+  printf("legacy_loads=%u dynamic_timer_checks=%u state_roundtrips=%u normalized_state_hash=%016llx\n",loads,checks,3*loads,(unsigned long long)hash);
+  return 0;
+}
+'''
+with tempfile.TemporaryDirectory() as temp:
+    root=Path(temp)
+    shutil.copytree(native.parent, root/"candidate")
+    fixed=root/"candidate/snes"
+    (fixed/"apu.c").write_text(candidate,encoding="utf-8")
+    (fixed/"apu.h").write_text(header,encoding="utf-8")
+    (root/"probe.c").write_text(probe,encoding="utf-8")
+    results=[]
+    for side,source in (("baseline",native),("candidate",fixed)):
+        executable=root/(side+"-probe")
+        flags=["-DUR_TIMER_CANDIDATE"] if side=="candidate" else []
+        subprocess.run(["cc","-std=c11","-O2","-ffunction-sections","-fdata-sections",
+                        *flags,"-I",str(source),"-I",str(source.parent),
+                        str(root/"probe.c"),str(source/"apu.c"),
+                        "-Wl,--gc-sections","-o",str(executable)],check=True)
+        results.append(subprocess.check_output([str(executable),side],text=True).strip())
+    assert results[0]==results[1],results
+    assert "legacy_loads=8192 dynamic_timer_checks=12804096 state_roundtrips=24576 " in results[0]
+    print(results[1])
+    print("Timer phase preflight: invalid countdowns, null and short raw buffers rejected.")
+    print("Candidate APU SHA256:",hashlib.sha256(candidate.encode()).hexdigest())

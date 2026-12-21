@@ -28,14 +28,19 @@ bool g_attract_source_demo_observed = false;
 unsigned g_j06_samples = 0;
 unsigned g_j06_nonzero = 0;
 unsigned g_j06_start_only = 0;
+unsigned g_j06_a_only = 0;
+unsigned g_j06_right_only = 0;
 unsigned g_j06_last = 0;
 }
 
 extern "C" void ur_baldosa_product_j06_input_snapshot(unsigned* samples,
-    unsigned* nonzero, unsigned* start_only, unsigned* last) {
+    unsigned* nonzero, unsigned* start_only, unsigned* a_only,
+    unsigned* right_only, unsigned* last) {
     *samples = g_j06_samples;
     *nonzero = g_j06_nonzero;
     *start_only = g_j06_start_only;
+    *a_only = g_j06_a_only;
+    *right_only = g_j06_right_only;
     *last = g_j06_last;
 }
 
@@ -109,6 +114,8 @@ extern "C" std::uint32_t ur_baldosa_product_filter_human_frame_inputs(
             ++g_j06_samples;
             g_j06_nonzero += p2_out != 0u;
             g_j06_start_only += p2_out == 0x008u;
+            g_j06_a_only += p2_out == 0x100u;
+            g_j06_right_only += p2_out == 0x080u;
             g_j06_last = p2_out;
         }
         if (samples < 80u && (host_owned != previous_owned ||

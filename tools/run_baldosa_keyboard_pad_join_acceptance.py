@@ -127,6 +127,16 @@ def verify_tournament_p2_modal_input(log: str) -> None:
         raise ValueError("Tournament P2 modal/held/release evidence missing or unordered")
     if receipts[4] != prefix + "fresh_mapped=0008 final_mapped=0000":
         raise ValueError("Tournament P2 fresh press did not reach and release guest input")
+    multi = "UR_BALDOSA_TOURNAMENT_P2_MULTIBIT "
+    expected_multi = [multi + stage for stage in (
+        "held_confirmation_a_modal_start_right=1",
+        "resumed_all_held_neutral=1",
+        "fresh_a=0100 other_held_neutral=1",
+        "right_released_start_held_neutral=1",
+        "fresh_right=0080 final_neutral=1",
+    )]
+    if [line for line in log.splitlines() if line.startswith(multi)] != expected_multi:
+        raise ValueError("Tournament P2 independent A/Right/Start evidence missing or unordered")
 
 
 def verify_cold_tournament_pages(log: str, standings: str, history: str) -> None:

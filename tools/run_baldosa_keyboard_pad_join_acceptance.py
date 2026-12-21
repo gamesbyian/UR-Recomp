@@ -95,6 +95,29 @@ def verify_live_lease_busy(log: str) -> None:
         raise ValueError("Busy contender changed event or admitted stock")
 
 
+C14_CUT = "UR_BALDOSA_TOURNAMENT_C14 pair_published=1 receipt_not_started=1"
+
+
+def verify_c14_cut(log: str) -> None:
+    verify_tournament_freeze(log)
+    ordered(log, (
+        "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=0",
+        "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d",
+        C14_CUT,
+    ), "native C14")
+    captures = list(re.finditer(
+        r"(?m)^UR_BALDOSA_NATIVE_MATCH CAPTURED=1 profile1=mike profile2=andrew course=course:01 .+$", log))
+    go = list(re.finditer(
+        r"(?m)^UR_BALDOSA_MODERN_TWO_PAD_RACE source_go=1 phase=8610 ticker=[1-9][0-9]*$", log))
+    if (len(captures) != 1 or len(go) != 1 or
+            not log.index("stock_entered players=2 menu=3d") < go[0].start() <
+                captures[0].start() < log.index(C14_CUT) or
+            any(token in log for token in ("event_created=1", "receipt=committed",
+                "receipt=rejected", "receipt=pending", "SAVE_PENDING=1",
+                "PUBLISH_REJECTED"))):
+        raise ValueError("C14 did not stop after the genuine pair and before receipt")
+
+
 def run_native_live_lease(exe, rom, out, video, timeout):
     # Disposable shared root, not an owner save. Ordinary native processes
     # are the only writers; the harness observes and externally kills A.
@@ -150,6 +173,64 @@ def run_native_live_lease(exe, rom, out, video, timeout):
             owner.wait(timeout=30)
     if pending[0].read_bytes() != checkpoint or credited():
         raise ValueError("Abrupt native owner death changed persisted attempt or credit")
+    # C14: another actual game earns an ordinary pair, then stops at
+    # the exact pre-receipt boundary. No staged or synthetic record injection.
+    cut_work = out / "lease_cut_c14"
+    command, env = game_invocation(exe, rom, user, cut_work, "39",
+                                   TWO_PAD_RACE, video,
+                                   tournament_variant="lease-cut-c14")
+    cut_log = cut_work / "log.txt"
+    with cut_log.open("wb") as stream:
+        cut = subprocess.Popen(command, cwd=cut_work, env=env,
+                               stdout=stream, stderr=subprocess.STDOUT)
+        try:
+            deadline = time.monotonic() + max(timeout, 360)
+            while time.monotonic() < deadline:
+                if cut.poll() is not None:
+                    raise ValueError("C14 process exited before external termination")
+                if C14_CUT in cut_log.read_text(
+                        encoding="utf-8", errors="replace").splitlines():
+                    break
+                time.sleep(0.1)
+            else:
+                raise ValueError("C14 process never reached the publication cut")
+            verify_c14_cut(cut_log.read_text(encoding="utf-8", errors="replace"))
+            old_runs = list(records.glob("*.urrun"))
+            if len(old_runs) != 1:
+                raise ValueError("C14 must retain exactly one source-earned ordinary run")
+            old_pair = (old_runs[0], old_runs[0].with_name(old_runs[0].name + ".urmatch"))
+            old_hashes = credited()
+            cut_pending = pending[0].read_bytes()
+            if (set(old_hashes) != {str(p.relative_to(user)) for p in old_pair}
+                    or any(p.is_symlink() or not p.is_file() or not p.stat().st_size for p in old_pair)
+                    or not cut_pending or cut_pending == checkpoint
+                    or active.read_bytes() != definition or session.read_bytes() != definition
+                    or cut.poll() is not None):
+                raise ValueError("C14 did not retain a new exact pending attempt and only ordinary evidence")
+        finally:
+            if cut.poll() is None:
+                cut.kill()
+            cut.wait(timeout=30)
+    if (cut.returncode == 0 or credited() != old_hashes or
+            pending[0].read_bytes() != cut_pending):
+        raise ValueError("C14 external death changed ordinary evidence or pending")
+    uncredited = run_game(exe, rom, user, out / "lease_c14_cold", "40",
+                          POSITIVE_JOIN, video, timeout,
+                          tournament_variant="lease-uncredited")
+    verify_tournament_freeze(uncredited)
+    verify_cold_tournament_pages(uncredited, "LEAD SHARED 0 PTS 0/1", "NO COMPLETED EVENTS")
+    reject_unexpected_stock_route(uncredited, "C14 cold uncredited")
+    if (any(token in uncredited for token in ("event_created=1", "fixture_armed=", "receipt=committed"))
+            or credited() != old_hashes or pending[0].read_bytes() != cut_pending
+            or active.read_bytes() != definition or session.read_bytes() != definition):
+        raise ValueError("C14 cold restore credited an abandoned attempt or changed authority")
+    cut_evidence = cut_work / "evidence"
+    cut_evidence.mkdir()
+    for file in old_pair:
+        (cut_evidence / file.name).write_bytes(file.read_bytes())
+    (cut_evidence / "pending.urlaunch").write_bytes(cut_pending)
+    (cut_evidence / "active.urtournament").write_bytes(definition)
+
     retry = run_game(exe, rom, user, out / "lease_retry", "39",
                      TWO_PAD_RACE, video, max(timeout, 360),
                      tournament_variant="lease-retry")
@@ -162,14 +243,15 @@ def run_native_live_lease(exe, rom, out, video, timeout):
     ), "native live lease retry")
     if any(token in retry for token in ("event_created=1", "receipt=rejected", "receipt=pending")):
         raise ValueError("Retry replaced event or failed to settle")
-    runs = list(records.glob("*.urrun"))
+    runs = [p for p in records.glob("*.urrun") if p != old_pair[0]]
     receipts = list(root.rglob("*.urfixture"))
     if len(runs) != 1 or len(receipts) != 1 or receipts[0].name != "fixture-0.urfixture":
-        raise ValueError("Retry must credit exactly one actual race")
+        raise ValueError("Retry must credit exactly one new actual race")
     match = runs[0].with_name(runs[0].name + ".urmatch")
-    proof = (runs[0], match, receipts[0])
+    proof = (*old_pair, runs[0], match, receipts[0])
     hashes = credited()
-    if (set(hashes) != {str(p.relative_to(user)) for p in proof}
+    if (any(hashes.get(key) != value for key, value in old_hashes.items())
+            or set(hashes) != {str(p.relative_to(user)) for p in proof}
             or pending[0].exists() or active.read_bytes() != definition
             or session.read_bytes() != definition
             or any(p.is_symlink() or not p.is_file() or not p.stat().st_size for p in proof)):
@@ -197,6 +279,9 @@ def run_native_live_lease(exe, rom, out, video, timeout):
         "source_result": result, "standing": standing, "history": history,
         "sha256": hashes, "owner_pending_sha256": hashlib.sha256(checkpoint).hexdigest(),
         "definition_sha256": hashlib.sha256(definition).hexdigest(),
+        "c14_abandoned_pair_sha256": old_hashes,
+        "c14_pending_sha256": hashlib.sha256(cut_pending).hexdigest(),
+        "c14_external_exit_code": cut.returncode,
         "release_gate_credit": 0,
     }, sort_keys=True, indent=2) + "\n", encoding="utf-8")
 

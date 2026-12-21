@@ -1644,6 +1644,18 @@ ur_baldosa_modern_root_bind_tournament_attempt(int course_index) {
 extern "C" void ur_baldosa_modern_root_tournament_pair_published(
     const std::optional<std::string>* token, const std::string* path) {
     if (!token || !*token || !path || path->empty()) return;
+    // Explicit native smoke route only: the ordinary writer has returned
+    // success, but the coordinator has not yet attempted the fixture claim.
+    // The harness must terminate this disposable process externally.
+    const char* mode = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE");
+    const char* variant = std::getenv("UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT");
+    if (mode && std::strcmp(mode, "39") == 0 &&
+            variant && std::strcmp(variant, "lease-cut-c14") == 0) {
+        std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_C14 pair_published=1 receipt_not_started=1\n");
+        std::fflush(stderr);
+        SDL_Delay(60000);
+        std::abort(); // Never proceed to receipt if the harness missed the cut.
+    }
     const auto status = g_tournament_host.published(*token, *path);
     using Status = ur::product::LocalTournamentCoordinatorStatus;
     std::fprintf(stderr, "UR_BALDOSA_NATIVE_TOURNAMENT receipt=%s\n",
@@ -4422,7 +4434,10 @@ static void drive_root_smoke(unsigned frame) {
         const bool lease_busy = tournament_play && variant &&
             std::strcmp(variant, "lease-busy") == 0;
         const bool lease_retry = tournament_play && variant &&
-            std::strcmp(variant, "lease-retry") == 0;
+            (std::strcmp(variant, "lease-retry") == 0 ||
+             std::strcmp(variant, "lease-cut-c14") == 0);
+        const bool lease_uncredited = tournament_cold && variant &&
+            std::strcmp(variant, "lease-uncredited") == 0;
         struct J06Input { unsigned samples, nonzero, start_only, south_only, right_only, last; };
         const auto p2_mapped = []() {
             J06Input result{};
@@ -4441,7 +4456,13 @@ static void drive_root_smoke(unsigned frame) {
                 if (!g_tournament_panel_open || !g_tournament_session ||
                     g_tournament_panel.page != Page::Standings ||
                     g_last_native_destination_stage != "local-tournament" ||
-                    ur::product::local_tournament_complete(g_tournament_session->results) == restore_three)
+                    ur::product::local_tournament_complete(g_tournament_session->results) ==
+                        (restore_three || lease_uncredited))
+                    std::abort();
+                if (lease_uncredited &&
+                    (g_tournament_session->results.fixtures.size() != 1 ||
+                     g_tournament_session->results.results.size() != 1 ||
+                     g_tournament_session->results.results[0]))
                     std::abort();
                 if (restore_three || restore_three_complete) {
                     const auto& state = g_tournament_session->results;
@@ -4469,11 +4490,13 @@ static void drive_root_smoke(unsigned frame) {
                 if (!g_tournament_panel_open ||
                     g_tournament_panel.page != Page::History ||
                     g_last_native_destination_stage != "local-tournament" ||
-                    g_tournament_history.size() != (restore_three_complete ? 2u : 1u))
+                    g_tournament_history.size() !=
+                        (lease_uncredited ? 0u : restore_three_complete ? 2u : 1u))
                     std::abort();
                 auto rows = g_tournament_history;
                 std::sort(rows.begin(), rows.end());
-                const auto history = restore_three_complete ? rows[0] + " | " + rows[1] : rows[0];
+                const auto history = lease_uncredited ? std::string("NO COMPLETED EVENTS") :
+                    restore_three_complete ? rows[0] + " | " + rows[1] : rows[0];
                 std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_COLD history=%s\n",
                     history.c_str());
             }

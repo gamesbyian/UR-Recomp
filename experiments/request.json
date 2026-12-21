@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does the current native DSP programmed envelope diverge from the pinned reference even at phase-independent rates?",
+  "expected": "Compare 22272 seeded rate-31 rows and 40 targeted rows per path; isolate stage and hidden-envelope effects without changing global clocks.",
+  "owner": "fidelity",
+  "attempt": 1
 }

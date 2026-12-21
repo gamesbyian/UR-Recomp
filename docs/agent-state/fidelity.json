@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 286,
+  "revision": 287,
   "status": "running",
-  "updated_utc": "2026-12-21T03:00:00Z",
+  "updated_utc": "2026-12-21T03:04:00Z",
   "last_confirmed": {
     "kind": "cpu_to_spc_earliest_command_cadence",
     "result": "all_native_queue_deliveries_exact_and_first_spc_ack_delay_agrees_producer_interval_differs",
@@ -374,7 +374,7 @@
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Prepare version-aware timer-wrap source candidate and actual APU serializer/phase compatibility controls. Historical countdown c represents next pulse in c+1 cycles; corrected wrap representation (c+1)%period preserves exact future pulse schedule for old states without subtracting any divider/counter; fresh reset uses zero. Validate actual legacy load, new-save replay, dynamic writes before integration. For producer gap investigate exact 65C816 48/87 source caller/beam path only with a concrete test. Windows rev384 still no coordinated candidate.",
+    "first_move": "Review exact run50718530368 and independently verify evidence. If phase migration matches historical continuation, implement source-pinned timer-wrap + actual host RTLS version12 transition, preserve guarded v10/v11 acceptance, audit every version consumer/rollback and existing snapshot preflight, qualify proportionately and integrate. Do not conflate this with early Zoo waveform repair. Producer gap remains 1584 SPC cycles; pursue only concrete caller/beam hypothesis. Windows rev384 no replacement candidate.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -588,11 +588,11 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "earliest_cpu_to_spc_command_evidence",
-    "source_sha": "7dfa1bfac300c6285ec471eac4e78a85cdfa210d",
-    "run_id": 50710993347,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50710993347",
-    "result": "Completed independent raw analysis; isolated producer interval, not queue/first SPC service. Chose timer compatibility candidate rather than additional broad traces. No production merge or credit."
+    "kind": "timer_phase_legacy_compatibility_candidate",
+    "source_sha": "3f818e8037a9b24b3c952920e7b9f698c263fac7",
+    "run_id": 50718530368,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50718530368",
+    "result": "Independently verified actual command producer gap; staged version-aware candidate and dispatched narrow compiled legacy timer-state migration comparison. No production merge or credit."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -955,5 +955,14 @@
     "artifact_sha256": "54fe76ff40ce1b60b0239b7cfefaa5a4bc531c732e2faea56c0e81d7fadef6af",
     "request_artifact_id": 17400710492,
     "observed": "Both validate and script_linux completed success; independent SHA256 exact 54fe76ff40ce1b60b0239b7cfefaa5a4bc531c732e2faea56c0e81d7fadef6af, receipt exact source7dfa1bfac300c6285ec471eac4e78a85cdfa210d success/unreviewed. Raw <9i rows original292800/native306079, actual CPU->SPC producer rows33485/33661, native queue rows33661, all 33661 applied exactly at recorded target. All 16 retained control/trace guest anchor files equal, strict raw control/trace PCM/map/state equality reported. Distinguish final actual 0x48 command from many earlier data bytes of same value: last 48/ff pair ref17326822, native16771152, both frame1015, native queued16771125 target16771152. First F6 read +8089/+8089, ack +8139/+8138, same SPC instruction path through the long initialization. 0x87 delivery at ref17339712/native16782458: elapsed since 48 =12890 vs11306 (1584-cycle gap), while 0x41 follows 8184/8195 later. Native producer guest timestamps17361010/17372316/17380511 differ11306/8195 exactly matching application intervals. Thus native queue and initial SPC service delay are not the cause of this gap; discrepancy is already present in native producer timing relative to the first command. Do not alter queue or driver timing. Reference H position326/268 on the 48/87 writes; scanline/CPU producer root not established. No further broad trace until a precise CPU producer hypothesis; pivot to independently proven timer-wrap defect, compatibility via phase-coordinate conversion of historical countdown rather than guessed divider/counter correction."
+  },
+  "pending_timer_legacy_phase": {
+    "status": "In progress; actual result unverified",
+    "branch": "experiments/fidelity-timer-legacy-phase-20261221",
+    "source_sha": "3f818e8037a9b24b3c952920e7b9f698c263fac7",
+    "run_id": 50718530368,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50718530368",
+    "recipe_commit": "cb7a8ae8d5aa9f40b3e0951ae1e403bf82cb294f",
+    "scope": "Direct compiled pinned APU baseline and wrap candidate plus version<12 migration after actual apu_saveload raw region callback, (old_countdown+1)%period. For all128 phases, four targets and eight enable masks: 4096 historical loads, 6402048 planned dynamic per-timer checks and 12288 new-layout state roundtrips per binary. Compare normalized continuation hashes, require fresh reset timer2 target1 pulse at16 (baseline1). Dynamic F1 enable/disable, target changes, counter read-clear. No ROM, no full host build; unrelated callbacks stubbed. Three actual pinned APU source anchors unique. Host RTLS version12 integration not yet implemented, no claims for complete RTLS, invalid-state preflight, or rollback. Production integration follows if controls pass and actual host load/version paths verified."
   }
 }

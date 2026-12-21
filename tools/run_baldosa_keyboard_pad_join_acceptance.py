@@ -80,6 +80,39 @@ def verify_tournament_freeze(log: str) -> None:
         raise ValueError("Tournament freeze: missing stable guest or visible pause")
 
 
+def verify_tournament_p2_hotplug(log: str) -> None:
+    """Require two real freezes separated by a revoked join and fresh P2 edge."""
+    freeze = "UR_BALDOSA_TOURNAMENT_FREEZE "
+    hot = "UR_BALDOSA_TOURNAMENT_HOTPLUG "
+    root = "UR_BALDOSA_MODERN_ROOT "
+    opened = "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1"
+    receipts = [line for line in log.splitlines() if line.startswith(freeze)]
+    if len(receipts) != 4:
+        raise ValueError("Tournament hotplug: expected two complete freezes")
+    verify_tournament_freeze("\n".join(receipts[:2]))
+    verify_tournament_freeze("\n".join(receipts[2:]))
+    milestones = [line for line in log.splitlines() if
+                  line.startswith((freeze, hot, opened, root + "join_opened=",
+                                   root + "join_confirmed ", root + "join_seat_left ",
+                                   root + "stock_rejected="))]
+    join = [root + "join_opened=1 players=2", root + "join_confirmed seat=1"]
+    expected = [
+        *join, root + "join_confirmed seat=2", opened, receipts[0],
+        hot + "original_frozen=1", hot + "detached=1",
+        root + "join_seat_left seat=2 confirmation_cleared=1",
+        root + "stock_rejected=join_authority_changed", receipts[1],
+        hot + "revoked_resumed_root=1", hot + "replacement_unconfirmed=1",
+        *join, hot + "fresh_p2_required=1",
+        root + "join_confirmed seat=2", opened, receipts[2],
+        hot + "replacement_confirmed_frozen=1", receipts[3], hot + "closed_root=1",
+    ]
+    if milestones != expected:
+        raise ValueError("Tournament hotplug: incomplete or unordered fresh-join evidence")
+    reject_unexpected_stock_route(log, "tournament hotplug")
+    if any(token in log for token in ("event_created=1", "fixture_armed=", "receipt=committed")):
+        raise ValueError("Tournament hotplug: unexpected event or receipt publication")
+
+
 def verify_tournament_p2_modal_input(log: str) -> None:
     """Require actual modal isolation and actual mapped guest-input release/repress evidence."""
     prefix = "UR_BALDOSA_TOURNAMENT_P2 "
@@ -1211,6 +1244,20 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
         "standing": expected_standings, "history": expected_history,
         "sha256": before_tournament_cold, "release_gate_credit": 0,
     }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    # Independently exercise hotplug on the completed, read-only incumbent.
+    # Check definitions as well as the raw/typed run and immutable receipt.
+    def hotplug_bytes():
+        return (tournament_bytes(), {
+            str(p.relative_to(tournament_user)): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in tournament_root.rglob("*") if p.is_file()})
+    before_hotplug = hotplug_bytes()
+    hotplug_log = run_game(exe, rom, tournament_user, out / "tournament_p2_hotplug",
+                          "40", POSITIVE_JOIN, video, timeout,
+                          tournament_variant="p2-hotplug")
+    verify_tournament_p2_hotplug(hotplug_log)
+    if hotplug_bytes() != before_hotplug:
+        raise ValueError("Tournament hotplug mutated incumbent evidence")
 
     # A third genuine native profile is added before the completed event is
     # replaced. The previous cold journey remains a separate unchanged control.

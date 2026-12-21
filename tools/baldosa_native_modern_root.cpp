@@ -4264,6 +4264,110 @@ static void drive_root_smoke(unsigned frame) {
         // before confirmation, then actual panel inputs. No guest state writes.
         const bool tournament_play = std::strcmp(opt, "39") == 0;
         const bool tournament_cold = std::strcmp(opt, "40") == 0;
+        // Independent cold, read-only tournament journey: actual device removal
+        // while frozen, replacement, fresh join, then ordinary Back.
+        if (tournament_cold && variant && std::strcmp(variant, "p2-hotplug") == 0) {
+            using Page = ur::product::LocalTournamentPanelPage;
+            static long long original_p1 = -1, original_p2 = -1, replacement_p2 = -1;
+            static std::string p1_id, p2_id;
+            const auto press = [&](int seat, SDL_GamepadButton button, bool down) {
+                if (!pads[seat] || !SDL_SetJoystickVirtualButton(pads[seat], button, down))
+                    std::abort();
+            };
+            if (frame == 196u || frame == 197u)
+                press(0, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, frame == 196u);
+            if (frame == 320u) {
+                original_p1 = snesrecomp_desktop_product_seat_source(0);
+                original_p2 = snesrecomp_desktop_product_seat_source(1);
+                const auto* p1 = g_two_seat_join.participant(0);
+                const auto* p2 = g_two_seat_join.participant(1);
+                if (original_p1 == -1 || original_p2 == -1 || !p1 || !p2 ||
+                    g_join_p2_source != original_p2 || !confirmed_join_still_admissible() ||
+                    !g_tournament_panel_open || !g_tournament_modal_frozen ||
+                    g_tournament_panel.page != Page::Standings || !g_tournament_session ||
+                    !ur::product::local_tournament_complete(g_tournament_session->results) ||
+                    g_stock_target != -1) std::abort();
+                p1_id = p1->profile_id;
+                p2_id = p2->profile_id;
+                std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_HOTPLUG original_frozen=1\n");
+            }
+            if (frame == 340u) {
+                const auto id = SDL_GetJoystickID(pads[1]);
+                SDL_CloseJoystick(pads[1]);
+                pads[1] = nullptr;
+                if (!id || !SDL_DetachVirtualJoystick(id)) std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_HOTPLUG detached=1\n");
+            }
+            if (frame == 380u) {
+                if (snesrecomp_desktop_product_seat_source(0) != original_p1 ||
+                    snesrecomp_desktop_product_seat_source(1) != -1 ||
+                    g_tournament_panel_open || g_tournament_modal_frozen ||
+                    g_two_seat_join.open() || g_two_seat_join.confirmed(1) ||
+                    g_stock_target != -1 || g_stock_handed_off || !g_visible)
+                    std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_HOTPLUG revoked_resumed_root=1\n");
+            }
+            if (frame == 400u) {
+                SDL_VirtualJoystickDesc desc;
+                SDL_INIT_INTERFACE(&desc);
+                desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+                desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
+                desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+                desc.vendor_id = 0x1209;
+                desc.product_id = 0x5573;
+                desc.name = "UR root 2P replacement";
+                const auto id = SDL_AttachVirtualJoystick(&desc);
+                pads[1] = id ? SDL_OpenJoystick(id) : nullptr;
+                if (!pads[1]) std::abort();
+            }
+            if (frame == 430u) {
+                replacement_p2 = snesrecomp_desktop_product_seat_source(1);
+                if (replacement_p2 == -1 || replacement_p2 == original_p2 ||
+                    snesrecomp_desktop_product_seat_source(0) != original_p1 ||
+                    g_two_seat_join.open() || g_tournament_panel_open ||
+                    g_stock_target != -1 || g_stock_handed_off) std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_HOTPLUG replacement_unconfirmed=1\n");
+            }
+            // The aborted join leaves the root's Multiplayer selection intact.
+            if (frame == 440u || frame == 441u)
+                press(0, SDL_GAMEPAD_BUTTON_SOUTH, frame == 440u);
+            if (frame == 456u || frame == 457u)
+                press(0, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, frame == 456u);
+            if (frame == 480u || frame == 481u)
+                press(0, SDL_GAMEPAD_BUTTON_SOUTH, frame == 480u);
+            if (frame == 510u) {
+                if (!g_two_seat_join.open() || !g_tournament_selected ||
+                    !g_two_seat_join.confirmed(0) || g_two_seat_join.confirmed(1) ||
+                    g_two_seat_join.ready() || g_tournament_panel_open ||
+                    g_stock_target != -1 || g_stock_handed_off ||
+                    snesrecomp_desktop_product_seat_source(1) != replacement_p2)
+                    std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_HOTPLUG fresh_p2_required=1\n");
+            }
+            if (frame == 520u || frame == 521u)
+                press(1, SDL_GAMEPAD_BUTTON_SOUTH, frame == 520u);
+            if (frame == 560u) {
+                const auto* p1 = g_two_seat_join.participant(0);
+                const auto* p2 = g_two_seat_join.participant(1);
+                if (!p1 || !p2 || p1->profile_id != p1_id || p2->profile_id != p2_id ||
+                    g_join_p2_source != replacement_p2 ||
+                    !confirmed_join_still_admissible() || !g_tournament_panel_open ||
+                    !g_tournament_modal_frozen || g_tournament_panel.page != Page::Standings ||
+                    !g_tournament_session ||
+                    !ur::product::local_tournament_complete(g_tournament_session->results) ||
+                    g_stock_target != -1 || g_stock_handed_off) std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_HOTPLUG replacement_confirmed_frozen=1\n");
+            }
+            if (frame == 640u || frame == 641u)
+                press(0, SDL_GAMEPAD_BUTTON_EAST, frame == 640u);
+            if (frame == 680u) {
+                if (!g_visible || g_tournament_panel_open || g_tournament_modal_frozen ||
+                    g_two_seat_join.open() || g_stock_target != -1 || g_stock_handed_off)
+                    std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_HOTPLUG closed_root=1\n");
+            }
+            return;
+        }
         const bool successor = tournament_cold && variant &&
             std::strcmp(variant, "successor") == 0;
         const bool restore_three_scored = tournament_cold && variant &&

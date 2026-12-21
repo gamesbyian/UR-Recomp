@@ -21,7 +21,7 @@ source,header,shadow,shadow_h=stream.patch_dsp(p.patch_kon_koff_poll(p.patch_kon
 # Grouped native V3 traversal corresponds to reference phase30..29.
 # Retire the independent noise countdown; its slot holds the shared epoch.
 hdr=p.once(header,"  uint16_t noiseCounter;","  uint16_t sharedRateCounter; // 30720: historical unknown")
-s=p.once(source,"  dsp->noiseCounter = 0;","  dsp->sharedRateCounter = 0;")
+s=p.once(source,"  dsp->noiseCounter = 0;\n  dsp->echoWrites","  dsp->sharedRateCounter = 0;\n  dsp->echoWrites")
 s=p.once(s,"void dsp_cycle(Dsp* dsp) {",r"""
 /* Existing native period table; hardware phase offsets per SNESdev
  * DSP envelopes. Rate zero never fires. */

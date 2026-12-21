@@ -23,6 +23,7 @@ from run_baldosa_keyboard_pad_join_acceptance import (
     verify_completed_tournament,
     verify_tournament_freeze,
     verify_tournament_p2_modal_input,
+    verify_tournament_p2_hotplug,
 )
 # Self-contained source fixtures: unittest discovery does not require
 # tests/ to be an importable package on every runner.
@@ -106,6 +107,38 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
         ):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 verify_tournament_freeze(opened + "\n" + bad)
+
+    def test_tournament_hotplug_requires_revocation_and_fresh_confirmation(self):
+        root = "UR_BALDOSA_MODERN_ROOT "
+        hot = "UR_BALDOSA_TOURNAMENT_HOTPLUG "
+        freeze = "UR_BALDOSA_TOURNAMENT_FREEZE "
+        join = [root + "join_opened=1 players=2", root + "join_confirmed seat=1"]
+        confirm = [root + "join_confirmed seat=2",
+                   "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1"]
+        stages = [
+            *join, *confirm, freeze + "opened=1 frame=232",
+            hot + "original_frozen=1", hot + "detached=1",
+            root + "join_seat_left seat=2 confirmation_cleared=1",
+            root + "stock_rejected=join_authority_changed",
+            freeze + "closed=1 frame=232 ticks=108 paints=108 pages=0 wram_equal=1",
+            hot + "revoked_resumed_root=1", hot + "replacement_unconfirmed=1",
+            *join, hot + "fresh_p2_required=1", *confirm,
+            freeze + "opened=1 frame=412", hot + "replacement_confirmed_frozen=1",
+            freeze + "closed=1 frame=412 ticks=120 paints=120 pages=0 wram_equal=1",
+            hot + "closed_root=1",
+        ]
+        verify_tournament_p2_hotplug("\n".join(stages))
+        for bad in (
+            stages[:7] + stages[8:],
+            [s for s in stages if s != hot + "fresh_p2_required=1"],
+            stages[:-1],
+            [*stages, root + "stock_requested players=2"],
+            [*stages, "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=0"],
+            [s.replace("ticks=108", "ticks=63") for s in stages],
+            [s.replace("wram_equal=1", "wram_equal=0") for s in stages],
+        ):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                verify_tournament_p2_hotplug("\n".join(bad))
 
     def test_tournament_p2_modal_input_requires_actual_fresh_mapped_start(self):
         prefix = "UR_BALDOSA_TOURNAMENT_P2 "

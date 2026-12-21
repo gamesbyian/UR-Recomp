@@ -192,7 +192,7 @@ static void continuity(void){
    assert(d.channel[ch].envelopeBend==2);step(0,31,255);
    assert(gain_out()==1552&&d.channel[ch].envelopeBend==1);
   }
-  init(ch,0,0);dsp_write(&d,ch*16+7,95);d.channel[ch].keyOn=true;
+  init(ch,0,0);dsp_write(&d,ch*16+5,0);dsp_write(&d,ch*16+7,95);d.channel[ch].keyOn=true;
   d.evenCycle=true;dsp_cycleChannel(&d,ch);
   for(int i=0;i<5;i++)dsp_cycleChannel(&d,ch);
   assert(gain_out()==1520&&d.channel[ch].envelopeBend==0);

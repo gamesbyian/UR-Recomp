@@ -10,16 +10,16 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 298,
+  "revision": 299,
   "status": "running",
-  "updated_utc": "2026-12-21T14:00:00Z",
+  "updated_utc": "2026-12-21T15:06:00Z",
   "last_confirmed": {
-    "kind": "programmed_envelope_counterexamples",
-    "result": "all_four_compiled_reference_defects_confirmed",
-    "source_sha": "17d35fdc4a40f46ced75cbc32c05d1851a1fd6a3",
-    "run_id": 50806189423,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50806189423",
-    "observed": "Both validate and script_linux completed successfully. Independently SHA256-verified ZIP17440066843 (6f95b689a7deb5af43c3591f35301ff9712cbd362b52f41b8b14e6eafd040fbb); exact receipt source17d35fdc4a40f46ced75cbc32c05d1851a1fd6a3 success/unreviewed. Independently parsed all 22312 rows per path; legacy and streaming byte-identical, 4824 stage-only mismatches across 22272 matrix cases (1216/1128/1120/1360 by programmed mode), 32/40 targeted mismatches (8 each wrong programmed sustain threshold, premature attack, nonfiring stage, and second bent-GAIN committed gain 1552 vs reference1528). No full timing or acceptance credit."
+    "kind": "programmed_envelope_candidate_and_production_oracle",
+    "result": "compiled_both_paths_match_and_production_source_oracle_pass",
+    "source_sha": "43dae049ac165e8d52ba60005fb88478a9c4a1d8",
+    "run_id": 50829205177,
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3493",
+    "observed": "Independent candidate artifact verification 50818078877, 91912/91912 exact each path, plus actual production oracle 50829205177 succeeded with new and existing regression controls. Host 50829628755 pending; not merged."
   },
   "completed_run_ids": [
     45293798231,
@@ -386,12 +386,15 @@
     50786730222,
     50786730256,
     50786730276,
-    50806189423
+    50806189423,
+    50818078877,
+    50829205177,
+    50829205196
   ],
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Review candidate run50818078877 exact source4d6c312a logs and raw artifact; repair cause if failed. If confirmed advance coherent production stage/bend repair and explicit RTLS13 migration/preflight with actual host verification, keeping rate scheduling unchanged. Windows rev395 and issue978 show unchanged immutable nominee; check live coordination for replacement package and same-run fixture, then execute prepared fd0d6af1 Zoo cut/cold harness. No broad CPU/SPC retracing or speculative phase changes.",
+    "first_move": "Review PR3493 exact head43dae049 remaining checks and actual host run50829628755 exact source ccdf8898; audit raw ZIP and logs, repair cause if failed, integrate only when verified. Preserve v13 unknown sentinel and old migrations. Windows rev396 advances #3492 separate lease work, no coordinated replacement; check live #978/Windows nomination and matching fixture before prepared fd0d6af1 Zoo cut/cold. No broad CPU/SPC retracing or speculative phase changes.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -440,7 +443,7 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows live rev394 still freezes immutable nominee 2d97873e7cc5a4521e32a3ae577c563726591f66; latest #978 comment7911382750 is the existing request to include #3489 with #3486/#3474/#3472. No coordinated replacement package/fixture or redundant dispatch.",
+    "status": "Windows live rev396 advances #3492 storage lease work, no replacement candidate/fixture identified. Existing #978 coordination to include merged #3486/#3489/#3474/#3472 remains; notify about #3493 only after integration. No duplicate shipping dispatch.",
     "next": "Await single coordinated candidate export/nomination. Use revised harness fd0d6af1 with exact PE/ZIP and matching fixture; authorize private evidence retention or controlled independent execution. No frozen candidate change.",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
@@ -605,10 +608,11 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "confirmed_programmed_envelope_and_candidate_dispatch",
-    "source_sha": "4d6c312a4c49f1c5dec9d6bc08977ff1ce480e19",
-    "run_id": 50818078877,
-    "observed": "Prior run independently confirmed all four defects. Candidate experiment queued. Windows checkpoint rev395 and #978 latest coordination show no replacement exact candidate; no shipping build or acceptance changes."
+    "status": "PR3493 open, candidate compiled results verified, production source oracle/hygiene success, actual four-host run queued",
+    "date": "2026-12-21",
+    "source_sha": "43dae049ac165e8d52ba60005fb88478a9c4a1d8",
+    "run_id": 50829628755,
+    "notes": "No production merge or acceptance change; unresolved Zoo phase gaps remain."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1083,7 +1087,7 @@
     }
   },
   "pending_programmed_envelope": {
-    "status": "Confirmed actual compiled discrepancies; candidate experiment queued",
+    "status": "Candidate independently verified; production PR3493 and actual host experiment underway",
     "branch": "experiments/fidelity-dsp-programmed-envelope-20261221",
     "base_sha": "0c14cad7d1a4126c6bbae0484916cc9c568795b4",
     "source_sha": "17d35fdc4a40f46ced75cbc32c05d1851a1fd6a3",
@@ -1100,7 +1104,7 @@
     "artifact_sha256": "6f95b689a7deb5af43c3591f35301ff9712cbd362b52f41b8b14e6eafd040fbb",
     "observed": "Both validate and script_linux completed successfully. Independently SHA256-verified ZIP17440066843 (6f95b689a7deb5af43c3591f35301ff9712cbd362b52f41b8b14e6eafd040fbb); exact receipt source17d35fdc4a40f46ced75cbc32c05d1851a1fd6a3 success/unreviewed. Independently parsed all 22312 rows per path; legacy and streaming byte-identical, 4824 stage-only mismatches across 22272 matrix cases (1216/1128/1120/1360 by programmed mode), 32/40 targeted mismatches (8 each wrong programmed sustain threshold, premature attack, nonfiring stage, and second bent-GAIN committed gain 1552 vs reference1528). No full timing or acceptance credit.",
     "candidate": {
-      "status": "Queued, compilation and outcomes unverified",
+      "status": "Completed; both compiled paths match the reference; independent raw archive verification",
       "branch": "experiments/fidelity-dsp-envelope-candidate-20261221",
       "base_sha": "7ca5b37b92078e9e4e71c097f3beb45b4e377dc3",
       "source_sha": "4d6c312a4c49f1c5dec9d6bc08977ff1ce480e19",
@@ -1110,7 +1114,39 @@
       "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50818078877",
       "design": "Native shared envelope helper computes signed tentative level and stage every tick, independently gates visible gain by existing rateCounter behavior. Uses active raw GAIN or ADSR2 threshold, overflow/underflow transition, and records only the predicate of tentative hidden envelope used by reference bent GAIN (unsigned >=0x600 including negatives). Release retains predicate; reset/KON delay initializes it. Proposed serialized field envelopeBend at former tail padding byte85, DspChannel size86 and raw DSP size33664 asserted unchanged. 0/1 known, 2 unknown for old RTLS<13; first bent tick with unknown uses historical committed-gain rule, never claims reconstructed hidden state; next nonrelease calculation establishes exact predicate. Raw migration tested only; actual host version/preflight and all version consumers must be updated before production. No global rate/phase or scheduling edits.",
       "scope": "Existing 22312 phase-independent rows + 69600 two-tick register-mode sequences per native path; actual KON to direct gain1520, nonfiring bent tentative1552, raw save/load then firing1528 on eight voices; 2048 poisoned historical padding controls per path with legacy first-step behavior1552. Candidate source and header hashes retained; full host and existing full source-oracle regressions not yet run. No production files changed.",
-      "follow_up": "Review exact experiment logs/raw archive including any failures; verify compiled anchor and row results. If successful, integrate proportionate production transform and tests, explicit RTLS13 header/default/setter/guarded compatibility and version-aware predicate preflight (allow 0/1 and migrated unknown 2; reject other bytes only for v13+). Audit all host version consumers and prove actual file/memory/rollback with unknown compatibility explicitly bounded, before merge. Existing source oracles may encode old attack assumptions; investigate rather than relax coverage."
+      "follow_up": "Review exact experiment logs/raw archive including any failures; verify compiled anchor and row results. If successful, integrate proportionate production transform and tests, explicit RTLS13 header/default/setter/guarded compatibility and version-aware predicate preflight (allow 0/1 and migrated unknown 2; reject other bytes only for v13+). Audit all host version consumers and prove actual file/memory/rollback with unknown compatibility explicitly bounded, before merge. Existing source oracles may encode old attack assumptions; investigate rather than relax coverage.",
+      "job_id": 156833472002,
+      "validate_job_id": 156833178695,
+      "artifact_id": 17444812758,
+      "artifact_sha256": "bd18303cec3faf115ff775319c41e547133a85080feb0ef49be83e0f38385995",
+      "observed": "Both validate and script_linux succeeded. Independently downloaded ZIP 17444812758 and verified SHA256; receipt exact source4d6c312a4c49f1c5dec9d6bc08977ff1ce480e19, success/unreviewed. Compared all 91912 raw rows per path against reference (22312 one-tick/target rows, 69600 two-tick rows); zero differences, identical legacy/stream rows. Log and summary confirm 8 reachable KON roundtrips and 2048 historical padding controls per path. Candidate C SHA256 a45afcbb5f40030dbe893a79a6536b1c1a4f52d2f0d19b93514ff805ff4a0473, header 4c831489643b3057e6ffa38b93aed4f53d9613b994311412c1775efddcead0b2. Rate0/31 only; raw DSP not whole-host, no phase or acceptance claim."
+    },
+    "production": {
+      "status": "Open; source oracle and hygiene pass; actual host and other production checks pending",
+      "pr_number": 3493,
+      "url": "https://github.com/gamesbyian/UR-Recomp/pull/3493",
+      "base_sha": "7ca5b37b92078e9e4e71c097f3beb45b4e377dc3",
+      "head_sha": "43dae049ac165e8d52ba60005fb88478a9c4a1d8",
+      "branch": "fidelity/dsp-envelope-rtls13-20261221",
+      "transform_blob": "6af0cfab23b3ca50b8f68c3156aaeb488a8a64ef",
+      "oracle_blob": "a660081671198be77e49b488e8008c31212cf58f",
+      "scope": "Shared tested envelope helper; existing layout size unchanged, byte85 envelopeBend, explicit 0/1 known and 2 unknown. Host v13 header/default/setter, guard v10-v12, version-aware DSP preflight rejects >2 for v13+ while older padding ignored; historical timer/stream translations unchanged. Actual pinned common header min/max and setter consumers reviewed. Existing raw same-format oracle uses v13. New source oracle compares 91912 rows/path, all256 historical byte values on each of eight voices per path and v13 preflight validity; retains all prior coverage.",
+      "checks": {
+        "source_oracle": 50829205177,
+        "source_oracle_job": 156871742586,
+        "hygiene": 50829205196,
+        "tooling": 50829205216,
+        "windows": 50829205327,
+        "observed": "Source oracle actual logs confirm 4416 static comparisons, zero dynamic output/state mismatches, 4216 direct GAIN/ADSR rows per path, 120 reachable KON/ADSR transitions, 91912 envelope rows and 8 reachable roundtrips and 2048 historical padding/preflight controls each path. Timer 8192 legacy loads,12804096 dynamic checks,24576 roundtrips normalized fc38dce59a3ab3cd. Hygiene success, Windows/tooling still in progress at inspection."
+      },
+      "host": {
+        "status": "Queued; no build or runtime outcome inferred",
+        "branch": "experiments/fidelity-rtls13-host-20261221",
+        "source_sha": "ccdf889833b4b90042f801a85dcd2e35a40db34b",
+        "run_id": 50829628755,
+        "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50829628755",
+        "scope": "Reuse actual host recipe 524f6b5a; four builds from pinned upstream and exact v11/v12/v13 transform copies. At frame600 actual guarded v10/v11/v12 files and memory; old timer/stream migration and poisoned v12 former padding; v13 unknown roundtrip first bend1552, known tentative predicate first bend1528 after nonfiring tick, compare subsequent PCM/core/ARAM and 521 timer cycles after file/memory/rollback. Nonzero PCM control; 40 guarded rejection checks for timer, stream and every invalid envelope predicate. Logs and snapshot digests only, no snapshot/ROM upload. Recipe not yet executed; host harness deliberately seeds known register/channel state rather than claiming whole game phase or exact gameplay."
+      }
     }
   }
 }

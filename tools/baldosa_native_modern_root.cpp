@@ -4435,7 +4435,8 @@ static void drive_root_smoke(unsigned frame) {
             std::strcmp(variant, "lease-busy") == 0;
         const bool lease_retry = tournament_play && variant &&
             (std::strcmp(variant, "lease-retry") == 0 ||
-             std::strcmp(variant, "lease-cut-c14") == 0);
+             std::strcmp(variant, "lease-cut-c14") == 0 ||
+             std::strcmp(variant, "lease-cut-c15") == 0);
         const bool lease_uncredited = tournament_cold && variant &&
             std::strcmp(variant, "lease-uncredited") == 0;
         struct J06Input { unsigned samples, nonzero, start_only, south_only, right_only, last; };

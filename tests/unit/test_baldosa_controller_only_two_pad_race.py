@@ -25,6 +25,8 @@ from run_baldosa_keyboard_pad_join_acceptance import (
     verify_tournament_p2_modal_input,
     verify_tournament_p2_hotplug,
     verify_live_lease_busy,
+    verify_c14_cut,
+    C14_CUT,
 )
 # Self-contained source fixtures: unittest discovery does not require
 # tests/ to be an importable package on every runner.
@@ -79,6 +81,24 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
                     stages[:2] + [stages[4], stages[3], stages[2]]):
             with self.assertRaises(ValueError):
                 verify_live_lease_busy("\n".join(bad))
+
+    def test_c14_requires_real_pair_before_cut_and_no_receipt(self):
+        stages = [
+            "UR_BALDOSA_TOURNAMENT_FREEZE opened=1 frame=232",
+            "UR_BALDOSA_TOURNAMENT_FREEZE closed=1 frame=232 ticks=208 paints=208 pages=3 wram_equal=1",
+            "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=0",
+            "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d",
+            "UR_BALDOSA_MODERN_TWO_PAD_RACE source_go=1 phase=8610 ticker=1",
+            "UR_BALDOSA_NATIVE_MATCH CAPTURED=1 profile1=mike profile2=andrew course=course:01 source=guest",
+            C14_CUT,
+        ]
+        verify_c14_cut("\n".join(stages))
+        for bad in (stages[:5] + stages[6:], stages[:-1],
+                    stages[:5] + [stages[6], stages[5]],
+                    stages + ["UR_BALDOSA_NATIVE_TOURNAMENT receipt=committed"],
+                    stages + [C14_CUT]):
+            with self.assertRaises(ValueError):
+                verify_c14_cut("\n".join(bad))
 
     def test_native_mode_and_ci_route_are_real_sdl_pads(self):
         source = (ROOT / "tools/baldosa_native_modern_root.cpp").read_text(encoding="utf-8")

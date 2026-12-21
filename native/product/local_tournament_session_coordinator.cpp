@@ -3,6 +3,11 @@
 #include "local_tournament_utf8_path.hpp"
 
 #include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <thread>
 #include <filesystem>
 #include <string>
 #include <string_view>
@@ -476,6 +481,17 @@ LocalTournamentCoordinatorStatus commit_local_tournament_capture(
     }
     // The durable receipt is now the authority. Retirement acquires the
     // same mutex separately; an intervening newer attempt cannot be unlinked.
+    // Explicit disposable native smoke route: stop after the receipt is
+    // durable but before retiring its persisted launch authority.
+    const char* mode = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE");
+    const char* variant = std::getenv("UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT");
+    if (mode && std::strcmp(mode, "39") == 0 &&
+            variant && std::strcmp(variant, "lease-cut-c15") == 0) {
+        std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_C15 receipt_published=1 launch_not_retired=1\n");
+        std::fflush(stderr);
+        std::this_thread::sleep_for(std::chrono::seconds(60));
+        std::abort();
+    }
     (void)retire_local_tournament_launch_file(checkpoint, pending);
     // The immutable receipt is committed. Drop the OS live lease even if
     // exact checkpoint retirement failed; a later explicit retry must

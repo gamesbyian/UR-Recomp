@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 294,
+  "revision": 295,
   "status": "running",
-  "updated_utc": "2026-12-21T10:04:30Z",
+  "updated_utc": "2026-12-21T11:05:02Z",
   "last_confirmed": {
     "kind": "direct_gain_stage_counterfactual",
     "result": "actual_compiled_reference_rows_match_corrected_native",
@@ -377,12 +377,16 @@
     50725353129,
     50732446804,
     50747656138,
-    50765112036
+    50765112036,
+    50776281480,
+    50776281214,
+    50776281337,
+    50776281842
   ],
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Check PR3489 exact head and applicable automatic checks, especially new direct legacy and reachable sequence tests; fix at cause if needed, integrate proportionately and verify merged blobs. No full host version change needed unless layout compatibility defect discovered. Check coordinated Windows nomination/export; do not dispatch redundant shipping candidate. Distinct Zoo producer and GAIN37 phase differences remain HOLD.",
+    "first_move": "Check revised PR3489 head ad863181 and four automatic workflows; inspect source oracle actual 120 reachable rows and timer continuation step, merge exact head if passed and verify merged blobs; if fail fix at cause. Windows rev392 frozen nominee 2d97873e still unchanged, no matching repair+transport export. Do not dispatch redundant shipping candidate. Distinct Zoo producer and GAIN37 phase differences remain HOLD.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -1047,11 +1051,26 @@
       "pr_number": 3489,
       "url": "https://github.com/gamesbyian/UR-Recomp/pull/3489",
       "base_sha": "b1223141d12622ee22fb8944d99443627e08c313",
-      "head_sha": "7f039417eaaf1e93efda2dd7eacaec05bc32f458",
+      "head_sha": "ad8631812c32a629f4e2f4d9386b18ca3f82e478",
       "branch": "fidelity/dsp-direct-gain-stage-20261221",
       "transform_blob": "b29ebbb703bc3ba5f0f4e4e0520faa9e801c004b",
-      "oracle_blob": "c351563f62273d1d3243f3bab2b89523cf51d936",
-      "scope": "Exact tested two-anchor direct GAIN repair; existing production source oracle extended with 4216 rows each for streaming and legacy block paths and 120 reachable actual KON -> fast attack -> decay -> direct GAIN -> raw DSP save/load -> ADSR sustain steps. No layout or version changes. Newly added tests not yet executed. PR automatic checks pending."
+      "oracle_blob": "61e4ce346abc76699185bb5ff9b87be7605550ec",
+      "scope": "Exact tested two-anchor direct GAIN repair; existing production source oracle extended with 4216 rows each for streaming and legacy block paths and 120 reachable actual KON -> fast attack -> decay -> direct GAIN -> raw DSP save/load -> ADSR sustain steps. No layout or version changes. Newly added tests not yet executed. PR automatic checks pending.",
+      "previous_head_sha": "7f039417eaaf1e93efda2dd7eacaec05bc32f458",
+      "checks": {
+        "original_head": "7f039417eaaf1e93efda2dd7eacaec05bc32f458",
+        "source_oracle": 50776281480,
+        "source_oracle_job": 156691117496,
+        "hygiene": 50776281214,
+        "tooling": 50776281337,
+        "windows": 50776281842,
+        "observed": "Three checks passed. Exact merge checkout 58ab7726a11371f9eb77439f1ae3af55c31893e0: old signed mixer, ENDX, KON and poll controls passed; 4416 static comparisons and 26880 streaming rows with zero output/state mismatches; transformed candidate SHA256 5d964d32dc182f71224b336fcae8847bc5c6557ec04bb18a6bc833e87cabedb3 matches experiment. All 4216 direct GAIN/ADSR rows agree for each streaming and legacy path. Reachable binary exited successfully but raw C printf had double-escaped newline; parser failed on literal 2\\n0, skipping timer oracle. Fixed exactly that delimiter, no assertion or production changes. New automatic checks underway.",
+        "revised_head": "ad8631812c32a629f4e2f4d9386b18ca3f82e478",
+        "revised_source_oracle": 50786730222,
+        "revised_hygiene": 50786730150,
+        "revised_tooling": 50786730256,
+        "revised_windows": 50786730276
+      }
     }
   }
 }

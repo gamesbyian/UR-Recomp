@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 302,
+  "revision": 303,
   "status": "running",
   "updated_utc": "2026-12-21T18:00:00Z",
   "last_confirmed": {
@@ -398,7 +398,7 @@
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Continue shared-rate candidate on experiments/fidelity-dsp-shared-rate-candidate-20261221 (base8540ed93); update preexisting experiments/run.sh using current blob SHA, then request.json to dispatch. Compare actual full grouped reference and native DSP cycles, noise state, rate changes and raw migration. Do not claim absolute phase. Windows rev399 #3494 integrated unrelated lease repair; no coordinated replacement nomination reported. Continue exact-candidate route when available; no redundant shipping build.",
+    "first_move": "Inspect initial run50865156653 exact sourceba3ee0b7. If duplicate-anchor failure confirmed, dispatch already corrected recipe1289a1d4 by updating experiments/request.json attempt2 (no overlapping run). Independently audit raw full-cycle rows, repair harness or product at cause; then source oracle and actual host RTLS14 compatibility before integration. Windows rev399 #3494 integrated unrelated lease; no coordinated package reported.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -612,9 +612,9 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "shared_rate_evidence_and_candidate_design",
-    "observed": "Both applicable jobs completed success; independently downloaded ZIP17460251679 and verified SHA256, CRC and receipt source95aabb3aca46eba47ded69d994cb4e2af23f1480. Parsed all raw event rows and checked against per-scenario summaries. In each of 180 nontrivial-rate scenarios reference has four coincident firings, zero noncoincident; native streaming and legacy rows byte-identical, zero coincident and eight noncoincident. Totals: reference 720 coincident and zero noncoincident; each native path 1440 noncoincident. Six rate0 controls have zero events; six rate31 controls nine coincident each. Seeded channel-tick experiment only, no absolute timing or qualification.",
-    "next": "Continue shared-rate candidate on experiments/fidelity-dsp-shared-rate-candidate-20261221 (base8540ed93); update preexisting experiments/run.sh using current blob SHA, then request.json to dispatch. Compare actual full grouped reference and native DSP cycles, noise state, rate changes and raw migration. Do not claim absolute phase. Windows rev399 #3494 integrated unrelated lease repair; no coordinated replacement nomination reported. Continue exact-candidate route when available; no redundant shipping build."
+    "kind": "shared_rate_candidate_dispatch",
+    "observed": "Run50865156653 exact sourceba3ee0b7 validate passed, script_linux job156997426434 in progress. Review revealed original reset replacement substring matches two source locations (reset and noise handler); corrected anchor with following echoWrites field at commit1289a1d4. No new request until original run concludes.",
+    "next": "Inspect initial run50865156653 exact sourceba3ee0b7. If duplicate-anchor failure confirmed, dispatch already corrected recipe1289a1d4 by updating experiments/request.json attempt2 (no overlapping run). Independently audit raw full-cycle rows, repair harness or product at cause; then source oracle and actual host RTLS14 compatibility before integration. Windows rev399 #3494 integrated unrelated lease; no coordinated package reported."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1175,10 +1175,19 @@
     "artifact_sha256": "bcae3c5a63ee071100bc496a900024ddb3c7dc4c0ccf373102e5dd42c1f8c7ef",
     "observed": "Both applicable jobs completed success; independently downloaded ZIP17460251679 and verified SHA256, CRC and receipt source95aabb3aca46eba47ded69d994cb4e2af23f1480. Parsed all raw event rows and checked against per-scenario summaries. In each of 180 nontrivial-rate scenarios reference has four coincident firings, zero noncoincident; native streaming and legacy rows byte-identical, zero coincident and eight noncoincident. Totals: reference 720 coincident and zero noncoincident; each native path 1440 noncoincident. Six rate0 controls have zero events; six rate31 controls nine coincident each. Seeded channel-tick experiment only, no absolute timing or qualification.",
     "candidate": {
-      "status": "Branch created; recipe not yet committed",
+      "status": "Initial full-cycle experiment executing; known ambiguous source anchor corrected on branch, request for corrected revision not yet pushed",
       "branch": "experiments/fidelity-dsp-shared-rate-candidate-20261221",
       "base_sha": "8540ed9319aecbf56ba9fcaa349c0cf16580cb4f",
-      "design": "Reference actual GEN_DSP_TIMING has misc30 then V3c0 at phase30, V3 voices1..7 at phases1,4,7,10,13,16,19 before next misc30. Map grouped native dsp_cycle to phase30..29; decrement shared modulo30720 once before all voices and update noise before their output. Use retired uint16 noiseCounter slot for shared epoch; RTLS14 preflight validates 0..30719 and explicit 30720 historical unknown sentinel; older saves reanchor on first cycle, not reconstruct phase. Rate index derived from actual GAIN/ADSR registers, use hardware offsets. Test complete pinned reference run(32) and native dsp_cycle in both paths, all voices, two phases spanning wrap, noise and rate changes; then actual host migration and source-oracle adaptations before production. Branch creation succeeded; create_file on preexisting experiments/run.sh failed 422; use update_file with blob SHA."
+      "design": "Reference actual GEN_DSP_TIMING has misc30 then V3c0 at phase30, V3 voices1..7 at phases1,4,7,10,13,16,19 before next misc30. Map grouped native dsp_cycle to phase30..29; decrement shared modulo30720 once before all voices and update noise before their output. Use retired uint16 noiseCounter slot for shared epoch; RTLS14 preflight validates 0..30719 and explicit 30720 historical unknown sentinel; older saves reanchor on first cycle, not reconstruct phase. Rate index derived from actual GAIN/ADSR registers, use hardware offsets. Test complete pinned reference run(32) and native dsp_cycle in both paths, all voices, two phases spanning wrap, noise and rate changes; then actual host migration and source-oracle adaptations before production. Branch creation succeeded; create_file on preexisting experiments/run.sh failed 422; use update_file with blob SHA.",
+      "recipe_commit": "2ee320a394a3b761893b6c52ed1ff05c25cb1d6c",
+      "recipe_blob": "0ddf24a40f2b772178981b299268b98b9cbf9a77",
+      "source_sha": "ba3ee0b720d7b5ba9eb3f1c98e6f9a4ef49ae776",
+      "run_id": 50865156653,
+      "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50865156653",
+      "corrected_recipe_commit": "1289a1d4f962b48850a221884c03f5cab30f0695",
+      "corrected_recipe_blob": "8c53244db1e866cd8d3738aaa1b8ff7f1a726be2",
+      "scope": "Pinned full reference DSP run(32) (frontend settings/output stub only), grouped phase30..29, actual native dsp_cycle, seeded sustain voices, two phase starts0/12345 each32768 ticks, rate changes at 1024 tick intervals and direct GAIN resets every257 ticks. Compare shared epoch, all eight committed envelopes and noise LFSR state; baseline/native streaming/legacy raw rows. Candidate uses retired noiseCounter slot, version14 raw DSP migration sentinel30720, raw roundtrip and 256 historical slot controls/path. No actual host compatibility, ADSR full-cycle mode switching, PCM or absolute phase claim.",
+      "observed": "Run50865156653 exact sourceba3ee0b7 validate passed, script_linux job156997426434 in progress. Review revealed original reset replacement substring matches two source locations (reset and noise handler); corrected anchor with following echoWrites field at commit1289a1d4. No new request until original run concludes."
     }
   }
 }

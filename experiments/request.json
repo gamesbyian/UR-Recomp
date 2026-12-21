@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Can the SPC timer wrap repair preserve the future timer behavior of historical savestates via phase conversion?",
+  "expected": "Compile actual pinned APU baseline and candidate. Require fresh timer2 pulse at cycle16, not cycle1; compare normalized legacy continuation across every timer phase, four targets, all enable masks, dynamic control writes and read-clear. Verify new-version APU timer state roundtrips. No guest or release acceptance.",
+  "owner": "fidelity",
+  "attempt": 1
 }

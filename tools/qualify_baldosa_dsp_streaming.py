@@ -79,7 +79,7 @@ harness=r'''
 #include <assert.h>
 #include "dsp.c"
 #include "dsp_shadow.c"
-uint32_t snes_saveload_get_version(void){return 13;}
+uint32_t snes_saveload_get_version(void){return 14;}
 void audio_trace_on_reg_write(uint8_t a,uint8_t v){(void)a;(void)v;}
 int main(void){
  static uint8_t ram[65536];
@@ -267,7 +267,7 @@ direct_harness=r'''
 #include <assert.h>
 #include "dsp.c"
 #include "dsp_shadow.c"
-uint32_t snes_saveload_get_version(void){return 13;}
+uint32_t snes_saveload_get_version(void){return 14;}
 void audio_trace_on_reg_write(uint8_t a,uint8_t v){(void)a;(void)v;}
 static uint8_t ram[65536];
 static void init(Dsp *d,int ch,int state,int env){
@@ -410,7 +410,7 @@ envelope_harness=r'''
 #include <assert.h>
 #include "dsp.c"
 #include "dsp_shadow.c"
-static uint32_t version=13;
+static uint32_t version=14;
 uint32_t snes_saveload_get_version(void){return version;}
 void audio_trace_on_reg_write(uint8_t a,uint8_t v){(void)a;(void)v;}
 static uint8_t ram[65536];
@@ -447,7 +447,7 @@ static void continuity(void){
    snapshot[off]=poison;
    assert(dsp_snapshot_preflight(snapshot,sizeof(snapshot),12));
    assert(dsp_snapshot_preflight(snapshot,sizeof(snapshot),13)==(poison<=2));
-   version=12;dsp_saveload(&d,&load);version=13;
+   version=12;dsp_saveload(&d,&load);version=14;
    assert(d.channel[ch].envelopeBend==2);step(0,31,255);
    assert(gain_out()==1552&&d.channel[ch].envelopeBend==1);
   }
@@ -466,3 +466,290 @@ for path,mode in (("stream",1),("legacy",0)):
     rows=run2("envelope_"+path,envelope_harness.replace("STREAMING",str(mode)),candidate,candidate_header)
     assert len(rows)==91912 and rows==envelope_ref
     print(f"91912 envelope rows, 8 reachable voice roundtrips and 2048 historical padding/preflight controls passed: {path}")
+
+# Full grouped DSP phase30..29, exact pinned reference, verified in
+# experiments 50876281801 and 50886466259. Seeded envelope/noise state,
+# not absolute CPU/SPC phase, subcycle register timing or PCM acceptance.
+refdir=Path("third_party/src/snes9x-libretro/apu/bapu/dsp").resolve()
+def run_full(name,code,src=None,h=None,version=13,streaming=0):
+ root=Path(tmp)/name;root.mkdir()
+ if src is not None:
+  for n,v in (("dsp.c",src),("dsp.h",h),("dsp_shadow.c",shadow),("dsp_shadow.h",shadow_header)):
+   (root/n).write_text(v)
+ f=root/("probe.c" if src is not None else "probe.cpp");f.write_text(code);exe=root/"probe"
+ args=["cc","-std=c11",f"-DVERSION={version}",f"-DSTREAMING={streaming}","-I",str(native)] if src is not None else ["c++","-std=c++11","-D_DEBUG","-I",str(refdir)]
+ # Full-cycle native probe reaches the real shadow mixer; link its pinned verifier.
+ subprocess.run(args+["-O2","-ffunction-sections","-fdata-sections",str(f)]+([str(native/"audio_shadow.c")] if src is not None else [])+["-Wl,--gc-sections","-lm","-o",str(exe)],check=True)
+ with (out/(name+".txt")).open("w") as f,(out/(name+".log")).open("w") as log:
+  subprocess.run([str(exe)],stdout=f,stderr=log,check=True)
+
+def compare_full(label,nh,rh):
+ with tempfile.TemporaryDirectory() as tmp_dir:
+  global tmp
+  tmp=tmp_dir
+  run_full(label+"_reference",rh)
+  rr=(out/(label+"_reference.txt")).read_bytes()
+  assert len(rr.splitlines())==65536
+  for mode in (0,1):
+   name=label+"_candidate"+str(mode)
+   run_full(name,nh,candidate,candidate_header,14,mode)
+   assert (out/(name+".txt")).read_bytes()==rr
+   print(f"65536 grouped DSP {label} comparisons, raw roundtrip and 256 historical epoch controls passed: {mode}")
+
+common=r'''
+static int gain_reg(int t,int ch){
+ if(t%257==0)return 64;
+ int rate=(t/1024+ch*5)%32;
+ return ((t/257+ch)&1?128:192)|rate;
+}
+static int noise_reg(int t){return 32|((t/1024+11)%32);}
+static int phase_for(int p){return p?12345:0;}
+'''
+nh=r'''
+#include <assert.h>
+#include "dsp.c"
+#include "dsp_shadow.c"
+static uint32_t ver=VERSION;
+uint32_t snes_saveload_get_version(void){return ver;}
+void audio_trace_on_reg_write(uint8_t a,uint8_t v){(void)a;(void)v;}
+void audio_trace_on_sample(int16_t l,int16_t r,int dropped,uint32_t fill){(void)l;(void)r;(void)dropped;(void)fill;}
+static uint8_t ram[65536];
+static Dsp d;
+static void init(int phase){
+ memset(&d,0,sizeof(d));memset(ram,0,sizeof(ram));d.apu_ram=ram;dsp_reset(&d);
+ dsp_write(&d,0x6c,32);dsp_write(&d,0x3d,255);
+ for(int ch=0;ch<8;ch++){
+  DspChannel*v=&d.channel[ch];v->adsrState=2;v->brrByte=STREAMING;
+  dsp_write(&d,ch*16+5,0);dsp_write(&d,ch*16+7,64);v->gain=1024;
+ }
+#if VERSION==14
+ d.sharedRateCounter=phase;
+#else
+ (void)phase;
+#endif
+}
+''' + common + r'''
+#if VERSION==14
+static unsigned char blob[33664],after[33664];
+static int load_blob;
+static void io(SaveLoadInfo*i,void*p,size_t n){
+ (void)i;assert(n==sizeof(blob));if(load_blob)memcpy(p,blob,n);else memcpy(blob,p,n);
+}
+static void roundtrip(void){
+ SaveLoadInfo sl={io,0};init(12345);
+ for(int t=0;t<130;t++){dsp_write(&d,0x6c,noise_reg(t));for(int ch=0;ch<8;ch++)dsp_write(&d,ch*16+7,gain_reg(t,ch));dsp_cycle(&d);}
+ load_blob=0;dsp_saveload(&d,&sl);assert(dsp_snapshot_preflight(blob,sizeof(blob),14));
+ for(int t=0;t<64;t++)dsp_cycle(&d);
+ memcpy(after,&d.ram,sizeof(after));
+ load_blob=1;dsp_saveload(&d,&sl);
+ for(int t=0;t<64;t++)dsp_cycle(&d);
+ assert(!memcmp(after,&d.ram,sizeof(after)));
+ size_t off=offsetof(Dsp,sharedRateCounter)-offsetof(Dsp,ram);
+ for(unsigned x=0;x<65536;x+=257){
+  uint16_t val=x;memcpy(blob+off,&val,2);
+  assert(dsp_snapshot_preflight(blob,sizeof(blob),13));
+  assert(dsp_snapshot_preflight(blob,sizeof(blob),14)==(x<=30720));
+  ver=13;load_blob=1;dsp_saveload(&d,&sl);assert(d.sharedRateCounter==30720);
+  ver=14;dsp_cycle(&d);assert(d.sharedRateCounter==30719);
+ }
+ fprintf(stderr,"raw DSP roundtrip and 256 historical epoch controls passed\n");
+}
+#endif
+int main(void){
+ for(int p=0;p<2;p++){
+  init(phase_for(p));
+  for(int t=0;t<32768;t++){
+   dsp_write(&d,0x6c,noise_reg(t));
+   for(int ch=0;ch<8;ch++)dsp_write(&d,ch*16+7,gain_reg(t,ch));
+   dsp_cycle(&d);
+   printf("%d %d %u",p,t,(uint16_t)d.noiseSample&0x7fff);
+   for(int ch=0;ch<8;ch++)printf(" %u",d.channel[ch].gain);
+#if VERSION==14
+   printf(" %u",d.sharedRateCounter);
+#else
+   printf(" -1");
+#endif
+   printf("\n");d.sampleRead=d.sampleWrite;
+  }
+ }
+#if VERSION==14
+ roundtrip();
+#endif
+}
+'''
+# Use full pinned reference, with only front-end settings/output stubs.
+# No timing, envelope, noise or voice routines replaced.
+rh=r'''
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+struct Resampler { void push_sample(int,int){} };
+static struct { int InterpolationMethod; bool SeparateEchoBuffer; bool MSU1; } Settings={2,false,false};
+static void S9xMSU1Generate(int){}
+#define private public
+''' + ref.replace('#include "../../../snes9x.h"','') + r'''
+#undef private
+''' + common + r'''
+static unsigned char ram[65536];
+static Resampler sink;
+static SPC_DSP d;
+int main(){
+ for(int p=0;p<2;p++){
+  memset(ram,0,sizeof(ram));d.init(ram);d.set_output(&sink);
+  unsigned char regs[128]={0};d.load(regs);d.write(0x6c,32);d.write(0x3d,255);
+  d.m.phase=30;d.m.counter=phase_for(p);d.m.t_non=255;
+  d.m.t_adsr0=0;d.m.t_brr_header=0;
+  for(int ch=0;ch<8;ch++){
+   d.write(ch*16+5,0);d.write(ch*16+7,64);
+   d.m.voices[ch].env_mode=SPC_DSP::env_sustain;
+   d.m.voices[ch].env=d.m.voices[ch].hidden_env=1024;
+  }
+  for(int t=0;t<32768;t++){
+   d.write(0x6c,noise_reg(t));
+   for(int ch=0;ch<8;ch++)d.write(ch*16+7,gain_reg(t,ch));
+   d.run(32);
+   printf("%d %d %d",p,t,d.m.noise);
+   for(int ch=0;ch<8;ch++)printf(" %d",d.m.voices[ch].env);
+   printf(" %d\n",d.m.counter);
+  }
+ }
+}
+'''
+
+compare_full("gain_noise",nh,rh)
+
+common=r'''
+static int gain_reg(int t,int ch){
+ if(t%257==0)return 64;
+ int rate=(t/1024+ch*5)%32;
+ return ((t/257+ch)&1?128:192)|rate;
+}
+static int noise_reg(int t){return 32|((t/1024+11)%32);}
+static int phase_for(int p){return p%2?12345:0;}
+static int adsr0(int p,int ch){return 128|(((p+ch)%8)<<4)|p;}
+static int adsr1(int t,int p,int ch){return (((ch+p)%8)<<5)|((t/128+ch*5+p)%32);}
+static int stage(int ch){return ch%4==3?4:ch%4;}
+static int level(int ch){return stage(ch)==0?1984:1800;}
+'''
+nh=r'''
+#include <assert.h>
+#include "dsp.c"
+#include "dsp_shadow.c"
+static uint32_t ver=VERSION;
+uint32_t snes_saveload_get_version(void){return ver;}
+void audio_trace_on_reg_write(uint8_t a,uint8_t v){(void)a;(void)v;}
+void audio_trace_on_sample(int16_t l,int16_t r,int dropped,uint32_t fill){(void)l;(void)r;(void)dropped;(void)fill;}
+static uint8_t ram[65536];
+static Dsp d;
+static void init(int phase){
+ memset(&d,0,sizeof(d));memset(ram,0,sizeof(ram));d.apu_ram=ram;dsp_reset(&d);
+ dsp_write(&d,0x6c,32);dsp_write(&d,0x3d,255);
+ for(int ch=0;ch<8;ch++){
+  DspChannel*v=&d.channel[ch];v->adsrState=2;v->brrByte=STREAMING;
+  dsp_write(&d,ch*16+5,0);dsp_write(&d,ch*16+7,64);v->gain=1024;
+ }
+#if VERSION==14
+ d.sharedRateCounter=phase;
+#else
+ (void)phase;
+#endif
+}
+''' + common + r'''
+#if VERSION==14
+static unsigned char blob[33664],after[33664];
+static int load_blob;
+static void io(SaveLoadInfo*i,void*p,size_t n){
+ (void)i;assert(n==sizeof(blob));if(load_blob)memcpy(p,blob,n);else memcpy(blob,p,n);
+}
+static void roundtrip(void){
+ SaveLoadInfo sl={io,0};init(12345);
+ for(int t=0;t<130;t++){dsp_write(&d,0x6c,noise_reg(t));for(int ch=0;ch<8;ch++)dsp_write(&d,ch*16+7,gain_reg(t,ch));dsp_cycle(&d);}
+ load_blob=0;dsp_saveload(&d,&sl);assert(dsp_snapshot_preflight(blob,sizeof(blob),14));
+ for(int t=0;t<64;t++)dsp_cycle(&d);
+ memcpy(after,&d.ram,sizeof(after));
+ load_blob=1;dsp_saveload(&d,&sl);
+ for(int t=0;t<64;t++)dsp_cycle(&d);
+ assert(!memcmp(after,&d.ram,sizeof(after)));
+ size_t off=offsetof(Dsp,sharedRateCounter)-offsetof(Dsp,ram);
+ for(unsigned x=0;x<65536;x+=257){
+  uint16_t val=x;memcpy(blob+off,&val,2);
+  assert(dsp_snapshot_preflight(blob,sizeof(blob),13));
+  assert(dsp_snapshot_preflight(blob,sizeof(blob),14)==(x<=30720));
+  ver=13;load_blob=1;dsp_saveload(&d,&sl);assert(d.sharedRateCounter==30720);
+  ver=14;dsp_cycle(&d);assert(d.sharedRateCounter==30719);
+ }
+ fprintf(stderr,"raw DSP roundtrip and 256 historical epoch controls passed\n");
+}
+#endif
+int main(void){
+ for(int p=0;p<16;p++){
+  init(phase_for(p));
+  for(int ch=0;ch<8;ch++){
+   dsp_write(&d,ch*16+5,adsr0(p,ch));
+   dsp_write(&d,ch*16+6,adsr1(0,p,ch));
+   d.channel[ch].adsrState=stage(ch);d.channel[ch].gain=level(ch);
+   d.channel[ch].envelopeBend=level(ch)>=0x600;
+  }
+  for(int t=0;t<4096;t++){
+   dsp_write(&d,0x6c,noise_reg(t));
+   for(int ch=0;ch<8;ch++)dsp_write(&d,ch*16+6,adsr1(t,p,ch));
+   dsp_cycle(&d);
+   printf("%d %d %u",p,t,(uint16_t)d.noiseSample&0x7fff);
+   for(int ch=0;ch<8;ch++)printf(" %u",d.channel[ch].gain);
+   for(int ch=0;ch<8;ch++)printf(" %u",d.channel[ch].adsrState);
+#if VERSION==14
+   printf(" %u",d.sharedRateCounter);
+#else
+   printf(" -1");
+#endif
+   printf("\n");d.sampleRead=d.sampleWrite;
+  }
+ }
+#if VERSION==14
+ roundtrip();
+#endif
+}
+'''
+# Use full pinned reference, with only front-end settings/output stubs.
+# No timing, envelope, noise or voice routines replaced.
+rh=r'''
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+struct Resampler { void push_sample(int,int){} };
+static struct { int InterpolationMethod; bool SeparateEchoBuffer; bool MSU1; } Settings={2,false,false};
+static void S9xMSU1Generate(int){}
+#define private public
+''' + ref.replace('#include "../../../snes9x.h"','') + r'''
+#undef private
+''' + common + r'''
+static unsigned char ram[65536];
+static Resampler sink;
+static SPC_DSP d;
+int main(){
+ for(int p=0;p<16;p++){
+  memset(ram,0,sizeof(ram));d.init(ram);d.set_output(&sink);
+  unsigned char regs[128]={0};d.load(regs);d.write(0x6c,32);d.write(0x3d,255);
+  d.m.phase=30;d.m.counter=phase_for(p);d.m.t_non=255;
+  // V2 for voice0 precedes the grouped phase30..29 interval.
+  // Preload the stable ADSR0 latch once; no per-cycle latch overrides.
+  d.m.t_adsr0=adsr0(p,0);d.m.t_brr_header=0;
+  for(int ch=0;ch<8;ch++){
+   d.write(ch*16+5,adsr0(p,ch));d.write(ch*16+6,adsr1(0,p,ch));
+   d.m.voices[ch].env_mode=(SPC_DSP::env_mode_t)(stage(ch)==4?0:stage(ch)+1);
+   d.m.voices[ch].env=d.m.voices[ch].hidden_env=level(ch);
+  }
+  for(int t=0;t<4096;t++){
+   d.write(0x6c,noise_reg(t));
+   for(int ch=0;ch<8;ch++)d.write(ch*16+6,adsr1(t,p,ch));
+   d.run(32);
+   printf("%d %d %d",p,t,d.m.noise);
+   for(int ch=0;ch<8;ch++)printf(" %d",d.m.voices[ch].env);
+   for(int ch=0;ch<8;ch++)printf(" %d",d.m.voices[ch].env_mode==0?4:d.m.voices[ch].env_mode-1);
+   printf(" %d\n",d.m.counter);
+  }
+ }
+}
+'''
+
+compare_full("adsr_noise",nh,rh)

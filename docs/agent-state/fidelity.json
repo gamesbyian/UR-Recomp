@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 308,
+  "revision": 309,
   "status": "running",
-  "updated_utc": "2026-12-21T21:01:25Z",
+  "updated_utc": "2026-12-21T22:02:00Z",
   "last_confirmed": {
     "kind": "shared_dsp_rate_candidate",
     "result": "full_grouped_gain_adsr_and_noise_candidate_independently_verified",
@@ -402,7 +402,7 @@
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Inspect PR3497 exact-head automatic checks (especially source oracle); fix actual failures. Extend actual host recipe ccdf889833b4b90042f801a85dcd2e35a40db34b (v13 previous witness) to build v10-v14, preserve previous migration controls, seed nontrivial shared phase/noise and envelope state, demonstrate v13 old-slot poisoning and unknown epoch sentinel, v14 known/unknown file/memory/rollback continuity across wrap, invalid epoch rejection unchanged. Use PR exact transform blob, inspect evidence before merge. No redundant grouped experiment or shipping build.",
+    "first_move": "Inspect exact host run50909902041 jobs and independent ZIP evidence; repair any demonstrated harness/production defects. All four PR3497 exact-head checks passed; if host passes, recheck mergeability/head/current main, integrate with expected head and verify changed blobs; notify Windows #978 for coordinated replacement. Preserve previous candidate and no redundant grouped experiment. No full PCM or acceptance claim.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -1226,7 +1226,7 @@
       }
     },
     "production": {
-      "status": "Open production PR; actual host migration and automatic checks pending",
+      "status": "All four exact-head automatic workflows succeeded; actual v14 host experiment executing; not merged",
       "pr_number": 3497,
       "url": "https://github.com/gamesbyian/UR-Recomp/pull/3497",
       "branch": "fidelity/dsp-shared-rate-rtls14-20261221",
@@ -1234,7 +1234,25 @@
       "head_sha": "d29a6f083986053a21f9e624ab3cb51ad2259593",
       "transform_blob": "169d13e507f99148f42aff211f3e3c31c80e9b0b",
       "oracle_blob": "22cf44dda080e45c6e09134b11b45d1850648d51",
-      "scope": "Exact experimentally verified source transform, shared epoch in former noiseCounter slot, RTLS14 header/default/setter/guard compatibility for v10-v13, preflight bound including 30720 historical unknown. Existing source oracle same-format versions updated to 14, retains prior coverage and adds both full-cycle grouped GAIN/ADSR/noise raw row comparisons and roundtrip/historical epoch controls using pinned actual reference/native code. New production source not yet compiled; checks triggered by PR. No absolute phase, full PCM or host acceptance."
+      "scope": "Exact experimentally verified source transform, shared epoch in former noiseCounter slot, RTLS14 header/default/setter/guard compatibility for v10-v13, preflight bound including 30720 historical unknown. Existing source oracle same-format versions updated to 14, retains prior coverage and adds both full-cycle grouped GAIN/ADSR/noise raw row comparisons and roundtrip/historical epoch controls using pinned actual reference/native code. New production source not yet compiled; checks triggered by PR. No absolute phase, full PCM or host acceptance.",
+      "checks": {
+        "hygiene": 50898148459,
+        "source_oracle": 50898148461,
+        "source_oracle_job": 157111397322,
+        "tooling": 50898148629,
+        "windows": 50898148357,
+        "observed": "All four completed success on d29a6f083986053a21f9e624ab3cb51ad2259593. Actual source-oracle logs: 65536 grouped GAIN/noise and 65536 ADSR/noise comparisons per path, raw roundtrip and 256 historical epoch controls for each suite/path; 91912 envelope rows, 8 reachable roundtrips and 2048 historical padding/preflight controls each path; 4416 static comparisons, zero streaming output/state mismatches, 12804096 timer checks and 24576 state roundtrips. REST PR mergeable=true clean, compare main intervening #3496 2893d2d9 touches five unrelated tournament files; recheck before merge."
+      },
+      "host": {
+        "status": "Dispatched; evidence not yet verified",
+        "branch": "experiments/fidelity-rtls14-host-20261221",
+        "source_sha": "7727f814af21d663f9e3587aed8245ef1cbad8f6",
+        "recipe_commit": "03690a3167cd83e07504379667745dd24643511e",
+        "recipe_blob": "6bbde42f84d40e45aeb255c4d4f31bee8eb4641f",
+        "run_id": 50909902041,
+        "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50909902041",
+        "scope": "Reuse actual host witness ccdf8898, five pinned builds v10-v14 using exact PR transform 169d13e507f99148f42aff211f3e3c31c80e9b0b. Preserve timer/BRR/bend migration controls; v13 seeded known bend and retired noiseCounter, poison old slot 65535 and verify historical unknown epoch 30720 while preserving bend. Unknown v14 file/memory/rollback deterministic reanchor with 64 DSP ticks and 521 APU cycles; known epoch=1 then tick to zero, save, wrap to30719 on rate31 bend with active noise; compare PCM, core, ARAM, timers and rollback ring. 44 guarded rejection calls including epoch30721 and65535. No actual host claims until independently verified. Only logs and snapshot digests retained."
+      }
     }
   }
 }

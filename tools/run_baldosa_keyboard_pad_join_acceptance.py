@@ -98,24 +98,36 @@ def verify_live_lease_busy(log: str) -> None:
 C14_CUT = "UR_BALDOSA_TOURNAMENT_C14 pair_published=1 receipt_not_started=1"
 
 
+C15_CUT = "UR_BALDOSA_TOURNAMENT_C15 receipt_published=1 launch_not_retired=1"
+
+
 def verify_c14_cut(log: str) -> None:
+    verify_publication_cut(log, C14_CUT)
+
+
+def verify_c15_cut(log: str) -> None:
+    verify_publication_cut(log, C15_CUT)
+
+
+def verify_publication_cut(log: str, marker: str) -> None:
     verify_tournament_freeze(log)
     ordered(log, (
         "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=0",
         "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d",
-        C14_CUT,
-    ), "native C14")
+        marker,
+    ), "native publication cut")
     captures = list(re.finditer(
         r"(?m)^UR_BALDOSA_NATIVE_MATCH CAPTURED=1 profile1=mike profile2=andrew course=course:01 .+$", log))
     go = list(re.finditer(
         r"(?m)^UR_BALDOSA_MODERN_TWO_PAD_RACE source_go=1 phase=8610 ticker=[1-9][0-9]*$", log))
     if (len(captures) != 1 or len(go) != 1 or
             not log.index("stock_entered players=2 menu=3d") < go[0].start() <
-                captures[0].start() < log.index(C14_CUT) or
+                captures[0].start() < log.index(marker) or
+            (C14_CUT if marker == C15_CUT else C15_CUT) in log or
             any(token in log for token in ("event_created=1", "receipt=committed",
                 "receipt=rejected", "receipt=pending", "SAVE_PENDING=1",
                 "PUBLISH_REJECTED"))):
-        raise ValueError("C14 did not stop after the genuine pair and before receipt")
+        raise ValueError("Native publication cut did not stop at its exact boundary")
 
 
 def run_native_live_lease(exe, rom, out, video, timeout):
@@ -231,18 +243,44 @@ def run_native_live_lease(exe, rom, out, video, timeout):
     (cut_evidence / "pending.urlaunch").write_bytes(cut_pending)
     (cut_evidence / "active.urtournament").write_bytes(definition)
 
-    retry = run_game(exe, rom, user, out / "lease_retry", "39",
-                     TWO_PAD_RACE, video, max(timeout, 360),
-                     tournament_variant="lease-retry")
-    result = verify_controller_only_two_pad_race(retry)
-    ordered(retry, (
-        "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
-        "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=0",
-        "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d",
-        "UR_BALDOSA_NATIVE_TOURNAMENT receipt=committed",
-    ), "native live lease retry")
-    if any(token in retry for token in ("event_created=1", "receipt=rejected", "receipt=pending")):
-        raise ValueError("Retry replaced event or failed to settle")
+    # Explicit C14 retry earns a second ordinary pair and publishes its
+    # receipt, then stops before pending retirement. Require both durable
+    # authorities to coexist while the native process is still alive.
+    retry_work = out / "lease_retry"
+    command, env = game_invocation(exe, rom, user, retry_work, "39",
+                                   TWO_PAD_RACE, video,
+                                   tournament_variant="lease-cut-c15")
+    retry_log = retry_work / "log.txt"
+    with retry_log.open("wb") as stream:
+        retry_process = subprocess.Popen(command, cwd=retry_work, env=env,
+                                         stdout=stream, stderr=subprocess.STDOUT)
+        try:
+            deadline = time.monotonic() + max(timeout, 360)
+            while time.monotonic() < deadline:
+                if retry_process.poll() is not None:
+                    raise ValueError("C15 process exited before external termination")
+                if C15_CUT in retry_log.read_text(
+                        encoding="utf-8", errors="replace").splitlines():
+                    break
+                time.sleep(0.1)
+            else:
+                raise ValueError("C15 process never reached the receipt cut")
+            verify_c15_cut(retry_log.read_text(encoding="utf-8", errors="replace"))
+            c15_hashes = credited()
+            c15_pending = pending[0].read_bytes()
+            if (not c15_pending or c15_pending == cut_pending
+                    or len(c15_hashes) != 5
+                    or len(list(root.rglob("*.urfixture"))) != 1
+                    or active.read_bytes() != definition or session.read_bytes() != definition
+                    or retry_process.poll() is not None):
+                raise ValueError("C15 did not retain committed receipt and new pending launch")
+        finally:
+            if retry_process.poll() is None:
+                retry_process.kill()
+            retry_process.wait(timeout=30)
+    if (retry_process.returncode == 0 or credited() != c15_hashes
+            or pending[0].read_bytes() != c15_pending):
+        raise ValueError("C15 external death changed receipt or pending authority")
     runs = [p for p in records.glob("*.urrun") if p != old_pair[0]]
     receipts = list(root.rglob("*.urfixture"))
     if len(runs) != 1 or len(receipts) != 1 or receipts[0].name != "fixture-0.urfixture":
@@ -252,31 +290,36 @@ def run_native_live_lease(exe, rom, out, video, timeout):
     hashes = credited()
     if (any(hashes.get(key) != value for key, value in old_hashes.items())
             or set(hashes) != {str(p.relative_to(user)) for p in proof}
-            or pending[0].exists() or active.read_bytes() != definition
+            or pending[0].read_bytes() != c15_pending or active.read_bytes() != definition
             or session.read_bytes() != definition
             or any(p.is_symlink() or not p.is_file() or not p.stat().st_size for p in proof)):
-        raise ValueError("Retry changed definition or failed to retire one pending attempt")
+        raise ValueError("Retry changed definition or failed to retain exact pending at C15")
     rows = receipts[0].read_text(encoding="ascii").splitlines()
     if (len(rows) != 4 or rows[0] != "UR-LOCAL-TOURNAMENT-RESULT-LINK/1"
             or rows[1] != "run " + runs[0].name.encode("ascii").hex()
             or not rows[2].startswith("receipt ") or not rows[3].startswith("checksum ")):
         raise ValueError("Retry receipt does not bind the source-earned run")
-    standing = {0: "EVENT TIED ON 1 PTS", 1: "CHAMPION: MIKE", 2: "CHAMPION: ANDREW"}[result["winner"]]
-    history = {0: "TIE  2 RACERS", 1: "MIKE WON  2 RACERS", 2: "ANDREW WON  2 RACERS"}[result["winner"]]
+    # Prior integrated deterministic route yielded Andrew. C15 stops
+    # before the post-callback source summary; require actual cold UI outcome.
+    standing = "CHAMPION: ANDREW"
+    history = "ANDREW WON  2 RACERS"
     cold = run_game(exe, rom, user, out / "lease_cold", "40", POSITIVE_JOIN, video, timeout)
     verify_tournament_freeze(cold)
     verify_cold_tournament_pages(cold, standing, history)
     reject_unexpected_stock_route(cold, "native live lease cold")
     if (any(token in cold for token in ("event_created=1", "fixture_armed=", "receipt=committed"))
             or credited() != hashes or active.read_bytes() != definition
-            or session.read_bytes() != definition or pending[0].exists()):
-        raise ValueError("Cold restore changed credited evidence")
+            or session.read_bytes() != definition or pending[0].read_bytes() != c15_pending):
+        raise ValueError("Cold restore changed credited evidence or stale pending")
     evidence = out / "lease_retry" / "earned_fixture"
     evidence.mkdir()
     for file in proof:
         (evidence / file.name).write_bytes(file.read_bytes())
+    (evidence / "pending.urlaunch").write_bytes(c15_pending)
     (evidence / "manifest.json").write_text(json.dumps({
-        "source_result": result, "standing": standing, "history": history,
+        "standing": standing, "history": history,
+        "c15_pending_sha256": hashlib.sha256(c15_pending).hexdigest(),
+        "c15_external_exit_code": retry_process.returncode,
         "sha256": hashes, "owner_pending_sha256": hashlib.sha256(checkpoint).hexdigest(),
         "definition_sha256": hashlib.sha256(definition).hexdigest(),
         "c14_abandoned_pair_sha256": old_hashes,

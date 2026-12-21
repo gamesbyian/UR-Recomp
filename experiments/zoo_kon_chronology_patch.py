@@ -26,7 +26,7 @@ static void ur_ch_event(int kind,int voice,int kon,int koff,int decision,int pha
     r[3]=voice; r[4]=kon; r[5]=koff; r[6]=decision; r[7]=phase; r[8]=extra;
 }
 static void ur_ch_detail(int kind,int voice,int a,int b,int c,int phase,int d) {
-    if (ur_ch_frame>=(kind>=12?1016:1017) && ur_ch_frame<1022)
+    if (ur_ch_frame>=(kind>=16?990:kind>=12?1008:1017) && ur_ch_frame<1022)
         ur_ch_event(kind,voice,a,b,c,phase,d);
 }
 static void ur_ch_tick(void) { if (ur_ch_state==1) ++ur_ch_tick_count; }

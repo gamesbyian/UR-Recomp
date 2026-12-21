@@ -331,7 +331,7 @@ int main(void){
   dsp_write(&resumed,ch*16+6,31);dsp_write(&resumed,ch*16+5,0x80);
   resumed.evenCycle=!(t&1);dsp_cycleChannel(&resumed,ch);
   assert(resumed.channel[ch].gain==reg*16-1&&resumed.channel[ch].adsrState==2);
-  printf("%d %d %d %d\\n",ch,reg,resumed.channel[ch].gain,resumed.channel[ch].adsrState);
+  printf("%d %d %d %d\n",ch,reg,resumed.channel[ch].gain,resumed.channel[ch].adsrState);
  }
 }
 '''

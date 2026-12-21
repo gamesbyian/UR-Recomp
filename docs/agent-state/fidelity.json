@@ -10,16 +10,16 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 299,
+  "revision": 300,
   "status": "running",
-  "updated_utc": "2026-12-21T15:06:00Z",
+  "updated_utc": "2026-12-21T16:00:00Z",
   "last_confirmed": {
-    "kind": "programmed_envelope_candidate_and_production_oracle",
-    "result": "compiled_both_paths_match_and_production_source_oracle_pass",
-    "source_sha": "43dae049ac165e8d52ba60005fb88478a9c4a1d8",
-    "run_id": 50829205177,
+    "kind": "programmed_envelope_rtls13_integrated",
+    "result": "merged_verified_actual_host_and_all_four_production_checks",
+    "source_sha": "194a40b67da075ec8eb24b6001be9d2186fc3a39",
+    "run_id": 50829628755,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3493",
-    "observed": "Independent candidate artifact verification 50818078877, 91912/91912 exact each path, plus actual production oracle 50829205177 succeeded with new and existing regression controls. Host 50829628755 pending; not merged."
+    "observed": "Exact tested production transform and oracle blobs verified on PR, merge and main. Independently SHA256-verified actual four-version Linux host artifact 17449903093; v10/v11/v12 historical migrations, v13 known/unknown bend, file/memory/rollback deterministic continuation and 40 rejection calls passed. No full gameplay equivalence or gate credit."
   },
   "completed_run_ids": [
     45293798231,
@@ -389,12 +389,15 @@
     50806189423,
     50818078877,
     50829205177,
-    50829205196
+    50829205196,
+    50829205216,
+    50829205327,
+    50829628755
   ],
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Review PR3493 exact head43dae049 remaining checks and actual host run50829628755 exact source ccdf8898; audit raw ZIP and logs, repair cause if failed, integrate only when verified. Preserve v13 unknown sentinel and old migrations. Windows rev396 advances #3492 separate lease work, no coordinated replacement; check live #978/Windows nomination and matching fixture before prepared fd0d6af1 Zoo cut/cold. No broad CPU/SPC retracing or speculative phase changes.",
+    "first_move": "PR3493 integrated; Windows rev397 frozen candidate still lacks integrated repairs. Coordination #978 comment7918167956 requests next exact-source package/fixture. Inspect live nomination and matching fixture before prepared fd0d6af1 Zoo cut/cold. If unavailable, advance independent source-consumer gaps from retained AV evidence; no redundant broad CPU/SPC retrace or speculative clock edits. Consider DSP rate counter phase-independent defects or targeted falsifiable questions rather than repeating completed envelope experiments.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -404,11 +407,11 @@
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
-    "type": "merged_runtime_dsp_direct_gain_stage",
-    "pr_number": 3489,
-    "commit_sha": "0c14cad7d1a4126c6bbae0484916cc9c568795b4",
-    "source_sha": "ad8631812c32a629f4e2f4d9386b18ca3f82e478",
-    "gameplay_scope": "Correct direct GAIN decay->sustain transition in both DSP paths; 120 reachable raw DSP save/load cases pass; no format changes or full Zoo PCM/phase credit."
+    "type": "merged_runtime_dsp_programmed_envelope_rtls13",
+    "pr_number": 3493,
+    "commit_sha": "194a40b67da075ec8eb24b6001be9d2186fc3a39",
+    "source_sha": "43dae049ac165e8d52ba60005fb88478a9c4a1d8",
+    "gameplay_scope": "Four independent envelope-stage/bend discrepancies corrected in legacy and streaming paths. RTLS13 saves tentative bend predicate; old snapshots preserve explicit unknown. 91912 source comparisons each path and actual Linux host migrations and continuity pass. No Zoo PCM or phase acceptance."
   },
   "first_course": {
     "course": "USA Zoom Zoo Circuit",
@@ -419,7 +422,7 @@
       "source_and_input": "48864181114 20148 instruction-bound returns and 397 equal inputs; 48875466656/48884893512 timing attempts exhausted, absolute phase HOLD. Full details rev171.",
       "course_and_result": "48977815625 full 5444 ACKs each, result +5163 absolute6180, next Bowl +267 absolute6447 equal. Acceptance still pending.",
       "runtime_state": "PR3437 held, PR3449 merged. NMI 49203113502: 9 BIT/BPL exits match, 4 first PCs differ; 49210178611 validator rejected valid receipts. Absolute phase HOLD. AV WRAM3290/5441, first mismatch stack1018; SRAM6345. Raw 19/19 raster/VRAM/OAM/SRAM, 18/19 CGRAM; colors108..111 differ6175 resolve6180. Full archive identities rev196.",
-      "audio_visual": "Full causal audio evidence archived in rev239 blob 1fd2452e0b0d980d1b0f8229b0f07145a98d3a89; merged KON repair, full PCM and absolute phase HOLD. No clock edit. PR3480 integrated 09db663f2969339b63fae2093dfa2867e4206cd6; actual source and host RTLS controls pass, full guest PCM and phase HOLD. Post-streaming actual full Zoo 50647507633 independently compared raw ZIPs: unchanged 5441/5441 raster and 26/5440 PCM frame matches, +4883 native samples. New onset aligned 375/376 exact pairs, isolated difference at152 and sustained from376; distinct stages, absolute phase and full PCM HOLD. Raw DAC per-voice run50667343764 independently verified rev279: isolated 152 exact same interpolation/BRR with one-tick gain update discrepancy, sustained 376..447 dry difference entirely reference voice5 72-pair earlier KON. SPC/driver chronology HOLD. Run50673860874 independently decoded timer and DSP MMIO: reference FE4 vs native3, FF3 vs2, F7 notification increment/KON20 delayed72 samples. Source timer reload pulse premature; isolated correction under test; full PCM and absolute phase HOLD. Run50685253161 direct timer wrap candidate passes786432 checks but early waveform residual and key-on discrepancy unchanged; 134 later changed stereo pairs. F1-relative first KON native2118 cycles earlier, subsequent KON20 only161 cycles later; source-consumer investigation redirected. Production timer repair HOLD. Run50697763444 raw independent decode: different command cadence and driver nesting before timer enable (4 vs3 notifications, F6 first ack interval4816 vs3226 cycles), no production repair inferred. Producer trace run50705235796 in progress. Run50710993347 independently verified: all33661 native deliveries on target; first command acknowledgment latency agrees to 1 cycle; 1584-cycle discrepancy originates before 0x87 in producer cadence, not initial SPC service. Full PCM and absolute phase HOLD. PR3486 merged 1a3ee709dd676ad6b8febfd090eb544a3ec573d1 after actual v10/v11/v12 host run50732446804 and four applicable checks; timer-wrap repaired, early producer cadence gap remains1584 cycles; no full PCM or phase credit. Run50747656138 independently verified after integrated timer repair; all2298 reference CPU writes match native per-port suffix and poll values/count identical. Gap33728 master clocks concentrated between third/fourth poll before next ack, absolute CPU phase HOLD; one-tick GAIN37 residual reverified. No word read involved in final command polls; byte-order difference not established causal. PR3489 merged 0c14cad7d1a4126c6bbae0484916cc9c568795b4; independent experiment 50765112036 and revised source oracle 50786730222, direct GAIN stage defect corrected in both paths, 120 reachable transition controls passed; separate GAIN37 and producer phase residuals remain HOLD.",
+      "audio_visual": "Full causal audio evidence archived in rev239 blob 1fd2452e0b0d980d1b0f8229b0f07145a98d3a89; merged KON repair, full PCM and absolute phase HOLD. No clock edit. PR3480 integrated 09db663f2969339b63fae2093dfa2867e4206cd6; actual source and host RTLS controls pass, full guest PCM and phase HOLD. Post-streaming actual full Zoo 50647507633 independently compared raw ZIPs: unchanged 5441/5441 raster and 26/5440 PCM frame matches, +4883 native samples. New onset aligned 375/376 exact pairs, isolated difference at152 and sustained from376; distinct stages, absolute phase and full PCM HOLD. Raw DAC per-voice run50667343764 independently verified rev279: isolated 152 exact same interpolation/BRR with one-tick gain update discrepancy, sustained 376..447 dry difference entirely reference voice5 72-pair earlier KON. SPC/driver chronology HOLD. Run50673860874 independently decoded timer and DSP MMIO: reference FE4 vs native3, FF3 vs2, F7 notification increment/KON20 delayed72 samples. Source timer reload pulse premature; isolated correction under test; full PCM and absolute phase HOLD. Run50685253161 direct timer wrap candidate passes786432 checks but early waveform residual and key-on discrepancy unchanged; 134 later changed stereo pairs. F1-relative first KON native2118 cycles earlier, subsequent KON20 only161 cycles later; source-consumer investigation redirected. Production timer repair HOLD. Run50697763444 raw independent decode: different command cadence and driver nesting before timer enable (4 vs3 notifications, F6 first ack interval4816 vs3226 cycles), no production repair inferred. Producer trace run50705235796 in progress. Run50710993347 independently verified: all33661 native deliveries on target; first command acknowledgment latency agrees to 1 cycle; 1584-cycle discrepancy originates before 0x87 in producer cadence, not initial SPC service. Full PCM and absolute phase HOLD. PR3486 merged 1a3ee709dd676ad6b8febfd090eb544a3ec573d1 after actual v10/v11/v12 host run50732446804 and four applicable checks; timer-wrap repaired, early producer cadence gap remains1584 cycles; no full PCM or phase credit. Run50747656138 independently verified after integrated timer repair; all2298 reference CPU writes match native per-port suffix and poll values/count identical. Gap33728 master clocks concentrated between third/fourth poll before next ack, absolute CPU phase HOLD; one-tick GAIN37 residual reverified. No word read involved in final command polls; byte-order difference not established causal. PR3489 merged 0c14cad7d1a4126c6bbae0484916cc9c568795b4; independent experiment 50765112036 and revised source oracle 50786730222, direct GAIN stage defect corrected in both paths, 120 reachable transition controls passed; separate GAIN37 and producer phase residuals remain HOLD. PR3493 integrated 194a40b67da075ec8eb24b6001be9d2186fc3a39 after both-path 91912 comparisons and independently verified actual v10-v13 host experiment 50829628755; four programmed envelope defects repaired, historical predicate unknown explicitly retained. Separate GAIN37 timing and CPU polling phase HOLD.",
       "persistence_and_shipping": "PR3442 bounded Records;49101438797 consumer,49157327040 cold.49216148327 reciprocal SRAM10b1 verified;16 paired SRAM exact.49224835333/49231320685 preguest fail.PR3453 historical nomination;49272054081 negative cut pass;49292156996 no positive cut. Stock script cannot express338 transitions; old harness wrongly demands Race-only .urrun for Circuit. Stock ranked SRAM/disk/cold result and exact route HOLD. Review #978 comment7729360557. Evidence rev196/214/216. Run49622762943 exact full host route and earned rank independently confirmed, diagnostic failed on wrong connection-bit comparison before disk capture; source follow F6 not BC. Rev240. Run49634371439 bounded normal-exit disk and cold guest rank confirmed; external cut run49646932221 pending. Run49646932221 real unearned external cut retained raw uninitialized seed; corrected negative/cold evidence run49659174806 pending. No earned durability result yet. Run49659174806 proves earned loss on abrupt cut, cold default. Repair required; no exact Windows evidence. Run49679871137 proves repaired live earned rank before cut and cold recovery; no shipping PE credit. PR3472 ready after seam/diagnostic passes. Run49689502937 independently authenticated actual named Modern earned raw/typed persistence through external cut and cold reload, unearned negative. Windows exact candidate still HOLD; PR3472 verification-only repair 90a97b79 pending checks. PR3472 integrated 7cbf23b9a38c91c6523dd5b71fe560d4f85a8b41 after five revised checks. Shipping positive cut remains HOLD. Windows rev353 frozen old PE lacks repair; PR3474 stages exact no-gap transport and bounded actual completed-word witness, Windows controls queued. No candidate replacement. PR3474 integrated b764cb5ce884b1b3a329c2faf4e21887fa18dda9; actual Win32 transport six controls independently audited, PE bound to PR merge-test ZIP, no same-run exported fixture. Shipping Zoo cut/cold HOLD pending one coordinated candidate.",
       "independent_admission": "Matrix and readiness source rechecked; continuous source/consumer, CPU/APU/audio, same shipping PE/controller route, cold record and final independent adjudication remain HOLD."
     }
@@ -1087,7 +1090,7 @@
     }
   },
   "pending_programmed_envelope": {
-    "status": "Candidate independently verified; production PR3493 and actual host experiment underway",
+    "status": "Completed and integrated; source and actual host verification passed",
     "branch": "experiments/fidelity-dsp-programmed-envelope-20261221",
     "base_sha": "0c14cad7d1a4126c6bbae0484916cc9c568795b4",
     "source_sha": "17d35fdc4a40f46ced75cbc32c05d1851a1fd6a3",
@@ -1122,7 +1125,7 @@
       "observed": "Both validate and script_linux succeeded. Independently downloaded ZIP 17444812758 and verified SHA256; receipt exact source4d6c312a4c49f1c5dec9d6bc08977ff1ce480e19, success/unreviewed. Compared all 91912 raw rows per path against reference (22312 one-tick/target rows, 69600 two-tick rows); zero differences, identical legacy/stream rows. Log and summary confirm 8 reachable KON roundtrips and 2048 historical padding controls per path. Candidate C SHA256 a45afcbb5f40030dbe893a79a6536b1c1a4f52d2f0d19b93514ff805ff4a0473, header 4c831489643b3057e6ffa38b93aed4f53d9613b994311412c1775efddcead0b2. Rate0/31 only; raw DSP not whole-host, no phase or acceptance claim."
     },
     "production": {
-      "status": "Open; source oracle and hygiene pass; actual host and other production checks pending",
+      "status": "Merged; all four automatic checks passed and both changed blobs match main",
       "pr_number": 3493,
       "url": "https://github.com/gamesbyian/UR-Recomp/pull/3493",
       "base_sha": "7ca5b37b92078e9e4e71c097f3beb45b4e377dc3",
@@ -1137,16 +1140,22 @@
         "hygiene": 50829205196,
         "tooling": 50829205216,
         "windows": 50829205327,
-        "observed": "Source oracle actual logs confirm 4416 static comparisons, zero dynamic output/state mismatches, 4216 direct GAIN/ADSR rows per path, 120 reachable KON/ADSR transitions, 91912 envelope rows and 8 reachable roundtrips and 2048 historical padding/preflight controls each path. Timer 8192 legacy loads,12804096 dynamic checks,24576 roundtrips normalized fc38dce59a3ab3cd. Hygiene success, Windows/tooling still in progress at inspection."
+        "observed": "Source oracle actual logs confirm 4416 static comparisons, zero dynamic output/state mismatches, 4216 direct GAIN/ADSR rows per path, 120 reachable KON/ADSR transitions, 91912 envelope rows and 8 reachable roundtrips and 2048 historical padding/preflight controls each path. Timer 8192 legacy loads,12804096 dynamic checks,24576 roundtrips normalized fc38dce59a3ab3cd. Hygiene success, Windows/tooling still in progress at inspection. All four completed success on exact head43dae049. Intervening main #3492 modifies only three tournament test/workflow files; mergeable, no reviews. Squash merged with expected head, exact blobs verified."
       },
       "host": {
-        "status": "Queued; no build or runtime outcome inferred",
+        "status": "Completed; independent ZIP and exact transform identity verified",
         "branch": "experiments/fidelity-rtls13-host-20261221",
         "source_sha": "ccdf889833b4b90042f801a85dcd2e35a40db34b",
         "run_id": 50829628755,
         "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50829628755",
-        "scope": "Reuse actual host recipe 524f6b5a; four builds from pinned upstream and exact v11/v12/v13 transform copies. At frame600 actual guarded v10/v11/v12 files and memory; old timer/stream migration and poisoned v12 former padding; v13 unknown roundtrip first bend1552, known tentative predicate first bend1528 after nonfiring tick, compare subsequent PCM/core/ARAM and 521 timer cycles after file/memory/rollback. Nonzero PCM control; 40 guarded rejection checks for timer, stream and every invalid envelope predicate. Logs and snapshot digests only, no snapshot/ROM upload. Recipe not yet executed; host harness deliberately seeds known register/channel state rather than claiming whole game phase or exact gameplay."
-      }
+        "scope": "Reuse actual host recipe 524f6b5a; four builds from pinned upstream and exact v11/v12/v13 transform copies. At frame600 actual guarded v10/v11/v12 files and memory; old timer/stream migration and poisoned v12 former padding; v13 unknown roundtrip first bend1552, known tentative predicate first bend1528 after nonfiring tick, compare subsequent PCM/core/ARAM and 521 timer cycles after file/memory/rollback. Nonzero PCM control; 40 guarded rejection checks for timer, stream and every invalid envelope predicate. Logs and snapshot digests only, no snapshot/ROM upload. Recipe not yet executed; host harness deliberately seeds known register/channel state rather than claiming whole game phase or exact gameplay.",
+        "job_id": 156873478456,
+        "validate_job_id": 156873189301,
+        "artifact_id": 17449903093,
+        "artifact_sha256": "00a272558e2d18ee020d02ccc65244b5102cc0adeb23bd375214ddc70c14cec0",
+        "observed": "Both applicable jobs succeeded. Independently downloaded ZIP, verified SHA256 and CRC, exact source ccdf889833b4b90042f801a85dcd2e35a40db34b success/unreviewed receipt; actual run script uses experiments/streaming-v13.py whose blob 6af0cfab23b3ca50b8f68c3156aaeb488a8a64ef equals production. Independently read raw candidate/baseline/legacy logs and witness source: v10/v11/v12 actual file/memory loads, poisoned historical padding, version migrations, known 1528 and unknown 1552 bend continuations. Actual file/memory/rollback reproduce 64 PCM and DSP core ticks after initial bend tick, ARAM and 521 APU cycles, nonzero PCM; rollback ring preserved. 20 malformed snapshot cases each rejected by file and memory (40 calls), state bytes and generation unchanged. Seeded actual Linux host diagnostic only; no full game or Windows qualification."
+      },
+      "merge_sha": "194a40b67da075ec8eb24b6001be9d2186fc3a39"
     }
   }
 }

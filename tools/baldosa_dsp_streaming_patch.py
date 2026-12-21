@@ -197,7 +197,7 @@ void dsp_shadow_capture_voice(DspShadow* sh, Dsp* dsp, int ch,
     
     candidate=p.once(candidate, "extern uint32_t snes_saveload_get_version(void);", DSP_PREFLIGHT + "\nextern uint32_t snes_saveload_get_version(void);")
     candidate_header=p.once(candidate_header, "void dsp_saveload(Dsp *dsp, SaveLoadInfo *sli);",
-        "bool dsp_snapshot_preflight(const void *data, size_t size);\nvoid dsp_saveload(Dsp *dsp, SaveLoadInfo *sli);")
+        "bool dsp_snapshot_preflight(const void *data, size_t size, uint32_t version);\nvoid dsp_saveload(Dsp *dsp, SaveLoadInfo *sli);")
     # Direct GAIN has rate 31. Hardware compares decay against the GAIN
     # register's upper bits (not ADSR2); preserve stage for a later ADSR switch.
     # Apply to both streaming and historical block paths (run 50765112036).
@@ -211,21 +211,77 @@ void dsp_shadow_capture_voice(DspShadow* sh, Dsp* dsp, int ch,
     if candidate.count(direct) != 2:
         raise ValueError("Direct GAIN source anchor mismatch")
     candidate = candidate.replace(direct, fixed)
+    # Shared envelope calculation verified in experiment 50818078877.
+    # Keep the native rate counters; stage and tentative bend state progress
+    # independently of the committed gain. RTLS 13 records the bend predicate.
+    candidate_header=p.once(candidate_header,"  bool echoEnable;\n","  bool echoEnable;\n  uint8_t envelopeBend; // 0/1 known, 2 historical unknown\n")
+    candidate=p.once(candidate,"    dsp->channel[i].gain = 0;","    dsp->channel[i].gain = 0;\n    dsp->channel[i].envelopeBend = 0;")
+    candidate=p.once(candidate,"    v->gain=0;pitch=0;","    v->gain=0;v->envelopeBend=0;pitch=0;")
+    candidate=p.once(candidate,"static void dsp_handleGain(Dsp* dsp, int ch, bool liveGain);","static void dsp_handleGain(Dsp* dsp, int ch);")
+    for _ in range(2):
+     start=candidate.index("  bool releasing = dsp->channel[ch].adsrState == 4;")
+     end=candidate.index("\n  }",candidate.index("  if(doingDirectGain) {",start))+len("\n  }")
+     candidate=candidate[:start]+"  dsp_handleGain(dsp,ch);"+candidate[end:]
+    start=candidate.index("static void dsp_handleGain(Dsp* dsp, int ch, bool liveGain) {")
+    end=candidate.index("\nint16_t dsp_getSample",start)
+    candidate=candidate[:start]+r'''
+static void dsp_handleGain(Dsp* dsp,int ch) {
+  DspChannel *v=&dsp->channel[ch];
+  int next=v->gain;
+  if(v->adsrState==4){
+    v->gain=next<8?0:next-8;
+    return;
+  }
+  int reg=dsp->ram[ch*16+(v->useGain?7:6)];
+  uint16_t rate=0;
+  bool direct=v->useGain&&v->directGain;
+  if(v->useGain){
+    rate=v->adsrRates[3];
+    if(direct)next=v->gainValue;
+    else switch(v->gainMode){
+      case 0:next-=32;break;
+      case 1:next-=(next+255)/256;break;
+      case 2:next+=32;break;
+      case 3:next+=((v->envelopeBend==2?v->gain>=0x600:v->envelopeBend==1)?8:32);break;
+    }
+  }else{
+    int stage=v->adsrState>2?2:v->adsrState;
+    rate=v->adsrRates[stage];
+    if(stage==0)next+=rate==1?1024:32;
+    else next-=(next+255)/256;
+  }
+  bool fire=direct;
+  if(!direct&&rate){
+    if(++v->rateCounter>=rate){v->rateCounter=0;fire=true;}
+  }
+  if(v->adsrState==1 && next>=0 && next/256==reg/32)v->adsrState=2;
+  v->envelopeBend=(next<0||next>=0x600)?1:0;
+  if(next<0||next>0x7ff){
+    if(v->adsrState==0)v->adsrState=1;
+    next=next<0?0:0x7ff;
+  }
+  if(fire)v->gain=next;
+}
+'''+candidate[end:]
+    candidate=p.once(candidate,"  if (snes_saveload_get_version() < 11) {","  if (snes_saveload_get_version() < 13) {\n    // Old snapshots cannot recover the preceding tentative envelope.\n    for(int ch=0;ch<8;++ch) dsp->channel[ch].envelopeBend=2;\n  }\n  if (snes_saveload_get_version() < 11) {")
     return candidate,candidate_header,shadow,shadow_h
 
 DSP_PREFLIGHT=r'''
-/* These three bytes were padding in RTLS v10. Their positions, and the
+/* Streaming bytes were padding in RTLS v10; envelopeBend in v12.
+ * Their positions, and the
  * serialized region size, are part of the versioned compatibility contract. */
 _Static_assert(sizeof(DspChannel)==86 && offsetof(DspChannel,konDelay)==5 &&
-    offsetof(DspChannel,brrByte)==45 && offsetof(DspChannel,brrPos)==49,
+    offsetof(DspChannel,brrByte)==45 && offsetof(DspChannel,brrPos)==49 &&
+    offsetof(DspChannel,envelopeBend)==85,
     "DSP streaming state ABI changed");
 _Static_assert(sizeof(Dsp)-offsetof(Dsp,ram)==33664, "DSP snapshot ABI changed");
-bool dsp_snapshot_preflight(const void *data, size_t size) {
+bool dsp_snapshot_preflight(const void *data, size_t size, uint32_t version) {
   if (!data || size < sizeof(Dsp)-offsetof(Dsp,ram)) return false;
   const uint8_t *p=(const uint8_t*)data+offsetof(Dsp,channel)-offsetof(Dsp,ram);
   for (int ch=0;ch<8;++ch) {
     DspChannel v;
     memcpy(&v,p+ch*sizeof(v),sizeof(v));
+    if (version>=13 && v.envelopeBend>2) return false;
     if (v.konDelay>5) return false;
     if (!v.brrByte) {
       if (v.brrPos || (v.konDelay && v.konDelay!=5)) return false;
@@ -250,12 +306,12 @@ static bool RtlApuTimerSnapshotPreflight(const void *data, size_t size) {
   if (!data || size<offset) return false;
   return apu_timer_snapshot_preflight((const uint8*)data+offset,size-offset);
 }
-static bool RtlDspSnapshotPreflight(const void *data, size_t size) {
+static bool RtlDspSnapshotPreflight(const void *data, size_t size, uint32_t version) {
   const size_t offset=sizeof(uint32)*2 +
       sizeof(Cpu)-offsetof(Cpu,a) +
       offsetof(Apu,pad)+6-offsetof(Apu,ram);
   if (!data || size<offset) return false;
-  return dsp_snapshot_preflight((const uint8*)data+offset,size-offset);
+  return dsp_snapshot_preflight((const uint8*)data+offset,size-offset,version);
 }
 '''
 
@@ -312,7 +368,7 @@ def patch_host(common, snes, game):
     if common.count("snes_saveload_set_version(hdr[1]);")!=2 or common.count("snes_saveload_set_version(RTL_SAV_VERSION);")!=3:
         raise ValueError("RTLS version flow drift")
     common=once(common,"#define RTL_SAV_VERSION 10u /* RDNMI pending latch; v9 added Super FX state. */",
-        "#define RTL_SAV_VERSION 12u /* Timer countdown phase; v11 streaming DSP. */")
+        "#define RTL_SAV_VERSION 13u /* DSP tentative bend predicate; v12 timer phase. */")
     # Unguarded v10+ disk saves also require the memory loader preflight
     # before any guest byte is changed.
     common=once(common,"  if (guarded || (g_rtl_game_info &&",
@@ -324,14 +380,14 @@ def patch_host(common, snes, game):
         HOST_PREFLIGHT+"\nbool RtlLoadSnapshotFromMemory(const void *data, size_t size) {")
     common=once(common,"  if (g_rtl_game_info && g_rtl_game_info->snapshot_preflight &&\n      !g_rtl_game_info->snapshot_preflight(data,size)) return false;",
         "  if (hdr[1]>=10 && !RtlApuTimerSnapshotPreflight(data,size)) return false;\n"
-        "  if (hdr[1]>=11 && !RtlDspSnapshotPreflight(data,size)) return false;\n"
+        "  if (hdr[1]>=11 && !RtlDspSnapshotPreflight(data,size,hdr[1])) return false;\n"
         "  if (g_rtl_game_info && g_rtl_game_info->snapshot_preflight &&\n      !g_rtl_game_info->snapshot_preflight(data,size)) return false;")
-    snes=once(snes,"s_saveload_version = 10;","s_saveload_version = 12;")
-    snes=once(snes,"version ? version : 10;","version ? version : 12;")
-    # v10/v11 guarded snapshots have the identical byte layout. APU phase
-    # migration applies to both; DSP padding migration applies only to v10.
+    snes=once(snes,"s_saveload_version = 10;","s_saveload_version = 13;")
+    snes=once(snes,"version ? version : 10;","version ? version : 13;")
+    # v10-v12 guarded snapshots have the identical byte layout. Preserve
+    # version-specific timer/stream migrations; historical bend is unknown.
     game=once(game,"if (stored_version!=version) return false;",
-        "if (stored_version!=version && !(version==12 && (stored_version==10 || stored_version==11))) return false;")
+        "if (stored_version!=version && !(version==13 && stored_version>=10 && stored_version<=12)) return false;")
     return common,snes,game
 
 def read(path):
@@ -349,7 +405,7 @@ def apply(game):
     host=patch_host(*(read(path) for path in host_paths))
     for path,content in zip(dsp_paths+apu_paths+host_paths,dsp+apu+host):
         path.write_bytes(content.encode("utf-8"))
-    print("Applied streaming KON/BRR, shadow, timer wrap and RTLS v12 transforms.")
+    print("Applied streaming KON/BRR, shadow, timer wrap, envelope progression and RTLS v13 transforms.")
 
 
 if __name__=="__main__":

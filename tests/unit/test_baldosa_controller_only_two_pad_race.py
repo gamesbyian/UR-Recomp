@@ -24,6 +24,7 @@ from run_baldosa_keyboard_pad_join_acceptance import (
     verify_tournament_freeze,
     verify_tournament_p2_modal_input,
     verify_tournament_p2_hotplug,
+    verify_live_lease_busy,
 )
 # Self-contained source fixtures: unittest discovery does not require
 # tests/ to be an importable package on every runner.
@@ -63,6 +64,22 @@ SOURCE = [
 
 
 class TwoPadSourceRaceAcceptance(unittest.TestCase):
+    def test_live_lease_busy_requires_ordered_visible_denial(self):
+        stages = [
+            "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
+            "UR_BALDOSA_TOURNAMENT_FREEZE opened=1 frame=232",
+            "UR_BALDOSA_TOURNAMENT_LEASE busy_visible=1 stock_denied=1",
+            "UR_BALDOSA_TOURNAMENT_FREEZE closed=1 frame=232 ticks=248 paints=248 pages=3 wram_equal=1",
+            "UR_BALDOSA_TOURNAMENT_LEASE closed_root=1",
+        ]
+        verify_live_lease_busy("\n".join(stages))
+        for bad in (stages[:2] + stages[3:],
+                    stages + ["UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=0"],
+                    stages + ["UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d"],
+                    stages[:2] + [stages[4], stages[3], stages[2]]):
+            with self.assertRaises(ValueError):
+                verify_live_lease_busy("\n".join(bad))
+
     def test_native_mode_and_ci_route_are_real_sdl_pads(self):
         source = (ROOT / "tools/baldosa_native_modern_root.cpp").read_text(encoding="utf-8")
         mode = source.split('if (std::strcmp(opt, "33") == 0 || std::strcmp(opt, "34") == 0 ||\n        std::strcmp(opt, "39") == 0 || std::strcmp(opt, "40") == 0) {', 1)[1].split(

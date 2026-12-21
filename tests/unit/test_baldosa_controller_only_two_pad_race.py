@@ -27,6 +27,8 @@ from run_baldosa_keyboard_pad_join_acceptance import (
     verify_live_lease_busy,
     verify_c14_cut,
     C14_CUT,
+    C15_CUT,
+    verify_c15_cut,
 )
 # Self-contained source fixtures: unittest discovery does not require
 # tests/ to be an importable package on every runner.
@@ -93,6 +95,12 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
             C14_CUT,
         ]
         verify_c14_cut("\n".join(stages))
+        c15 = stages[:-1] + [C15_CUT]
+        verify_c15_cut("\n".join(c15))
+        for bad in (stages, c15 + [C14_CUT], c15[:-1], c15 + [C15_CUT],
+                    c15 + ["UR_BALDOSA_NATIVE_TOURNAMENT receipt=committed"]):
+            with self.assertRaises(ValueError):
+                verify_c15_cut("\n".join(bad))
         for bad in (stages[:5] + stages[6:], stages[:-1],
                     stages[:5] + [stages[6], stages[5]],
                     stages + ["UR_BALDOSA_NATIVE_TOURNAMENT receipt=committed"],

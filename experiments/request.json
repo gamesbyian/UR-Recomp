@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does CPU-to-SPC command delivery cadence cause the observed pre-KON driver nesting and notification divergence?",
-  "expected": "Record actual CPU port writes at reference visibility and native apply, plus native scheduled target/guest cycle and queue depth. Require real port 2 command 41 in both traces, valid ordered producer rows, existing strict PCM/guest controls. Compare command 48/87/41 delivery intervals with SPC service and acknowledgements, not absolute clocks. No timing edit or gate credit.",
+  "question": "Where does the 48-to-87 CPU/SPC command cadence diverge before the Zoo audio driver enters different service routines?",
+  "expected": "Capture actual port deliveries and native queue targets from frame 990, SPC opcodes and MMIO from 1008, existing voice detail from 1017. Require ordered actual port2 commands 48/87/41 on both sides and preserve strict raw PCM and guest trace/control equality. Compare first command and acknowledgment cadence before the previously observed divergence; no runtime timing adjustment or gate credit.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

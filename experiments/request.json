@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Which actual SPC driver opcode path or timer/DSP read diverges before the first Zoo KON?",
-  "expected": "Capture paired opcode starts, fetched opcode, registers/flags and DSP address plus post-MMIO timer stages from frames 1016-1021. Require actual timer enable and driver PCs, monotonic opcode starts, strict trace/control raw PCM and guest anchors; compare local cycles relative to F1 enable. No runtime edit or gate credit.",
+  "question": "Does CPU-to-SPC command delivery cadence cause the observed pre-KON driver nesting and notification divergence?",
+  "expected": "Record actual CPU port writes at reference visibility and native apply, plus native scheduled target/guest cycle and queue depth. Require real port 2 command 41 in both traces, valid ordered producer rows, existing strict PCM/guest controls. Compare command 48/87/41 delivery intervals with SPC service and acknowledgements, not absolute clocks. No timing edit or gate credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

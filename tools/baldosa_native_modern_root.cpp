@@ -4396,15 +4396,15 @@ static void drive_root_smoke(unsigned frame) {
         // Exercise only the initial tournament; preserve the six-fixture
         // regression routes. P2 must not operate the P1-owned frozen panel.
         const bool p2_modal_probe = tournament_play && !variant;
-        struct J06Input { unsigned samples, nonzero, start_only, a_only, right_only, last; };
+        struct J06Input { unsigned samples, nonzero, start_only, south_only, right_only, last; };
         const auto p2_mapped = []() {
             J06Input result{};
             ur_baldosa_product_j06_input_snapshot(&result.samples,
-                &result.nonzero, &result.start_only, &result.a_only,
+                &result.nonzero, &result.start_only, &result.south_only,
                 &result.right_only, &result.last);
             return result;
         };
-        static J06Input held_baseline{}, fresh_baseline{}, a_baseline{}, right_baseline{};
+        static J06Input held_baseline{}, fresh_baseline{}, south_baseline{}, right_baseline{};
         const auto p2_physical_start = [&]() {
             return pads[1] && SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_START);
         };
@@ -4492,7 +4492,7 @@ static void drive_root_smoke(unsigned frame) {
                     std::fprintf(stderr,
                         "UR_BALDOSA_TOURNAMENT_P2 modal_start_held_ignored=1\n");
                     std::fprintf(stderr,
-                        "UR_BALDOSA_TOURNAMENT_P2_MULTIBIT held_confirmation_a_modal_start_right=1\n");
+                        "UR_BALDOSA_TOURNAMENT_P2_MULTIBIT held_confirmation_south_modal_start_right=1\n");
                 }
             }
             // Up wraps to START, default two-profile roster and one leg.
@@ -4767,8 +4767,10 @@ static void drive_root_smoke(unsigned frame) {
                     std::fprintf(stderr,
                         "UR_BALDOSA_TOURNAMENT_P2_MULTIBIT resumed_all_held_neutral=1\n");
                 }
-                // Release A independently, then repress A while Start and
-                // Right are still physically held. Neither held bit may leak.
+                // Release the SDL South (confirmation) button independently,
+                // then repress while Start and Right remain physically held.
+                // Native run 50752451017 observed mapped word 0001 (SNES B),
+                // not 0100 (SNES A); neither other held bit may leak.
                 if (frame + 740u == two_setup_start) {
                     if (mapped.nonzero != held_baseline.nonzero ||
                         !SDL_SetJoystickVirtualButton(pads[1],
@@ -4781,7 +4783,7 @@ static void drive_root_smoke(unsigned frame) {
                         !p2_physical_start() ||
                         !SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_DPAD_RIGHT))
                         std::abort();
-                    a_baseline = mapped;
+                    south_baseline = mapped;
                     if (!SDL_SetJoystickVirtualButton(pads[1],
                             SDL_GAMEPAD_BUTTON_SOUTH, true)) std::abort();
                     return;
@@ -4792,14 +4794,21 @@ static void drive_root_smoke(unsigned frame) {
                     return;
                 }
                 if (frame + 690u == two_setup_start) {
-                    if (mapped.a_only <= a_baseline.a_only ||
-                        mapped.nonzero - a_baseline.nonzero != mapped.a_only - a_baseline.a_only ||
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TOURNAMENT_P2_DIAG south samples=%u nonzero=%u south_only=%u mapped=%04x physical_start=%d physical_right=%d\n",
+                        mapped.samples - south_baseline.samples,
+                        mapped.nonzero - south_baseline.nonzero,
+                        mapped.south_only - south_baseline.south_only, mapped.last,
+                        p2_physical_start() ? 1 : 0,
+                        SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_DPAD_RIGHT) ? 1 : 0);
+                    if (mapped.south_only <= south_baseline.south_only ||
+                        mapped.nonzero - south_baseline.nonzero != mapped.south_only - south_baseline.south_only ||
                         mapped.last != 0u || !p2_physical_start() ||
                         !SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_DPAD_RIGHT))
                         std::abort();
                     held_baseline = mapped;
                     std::fprintf(stderr,
-                        "UR_BALDOSA_TOURNAMENT_P2_MULTIBIT fresh_a=0100 other_held_neutral=1\n");
+                        "UR_BALDOSA_TOURNAMENT_P2_MULTIBIT fresh_south=0001 other_held_neutral=1\n");
                 }
                 if (frame + 120u == two_setup_start) {
                     if (mapped.nonzero != held_baseline.nonzero ||

@@ -151,9 +151,9 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
         )]
         multi = "UR_BALDOSA_TOURNAMENT_P2_MULTIBIT "
         extra = [multi + stage for stage in (
-            "held_confirmation_a_modal_start_right=1",
+            "held_confirmation_south_modal_start_right=1",
             "resumed_all_held_neutral=1",
-            "fresh_a=0100 other_held_neutral=1",
+            "fresh_south=0001 other_held_neutral=1",
             "right_released_start_held_neutral=1",
             "fresh_right=0080 final_neutral=1",
         )]
@@ -169,7 +169,8 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 verify_tournament_p2_modal_input("\n".join(bad + extra))
         for bad in (extra[:-1], [extra[1], extra[0], *extra[2:]],
-                    [*extra[:2], multi + "fresh_a=0108 other_held_neutral=1", *extra[3:]],
+                    [*extra[:2], multi + "fresh_south=0009 other_held_neutral=1", *extra[3:]],
+                    [*extra[:2], multi + "fresh_south=0100 other_held_neutral=1", *extra[3:]],
                     [*extra[:-1], multi + "fresh_right=0000 final_neutral=1"]):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 verify_tournament_p2_modal_input("\n".join(stages + bad))

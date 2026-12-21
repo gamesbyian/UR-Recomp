@@ -129,9 +129,9 @@ def verify_tournament_p2_modal_input(log: str) -> None:
         raise ValueError("Tournament P2 fresh press did not reach and release guest input")
     multi = "UR_BALDOSA_TOURNAMENT_P2_MULTIBIT "
     expected_multi = [multi + stage for stage in (
-        "held_confirmation_a_modal_start_right=1",
+        "held_confirmation_south_modal_start_right=1",
         "resumed_all_held_neutral=1",
-        "fresh_a=0100 other_held_neutral=1",
+        "fresh_south=0001 other_held_neutral=1",
         "right_released_start_held_neutral=1",
         "fresh_right=0080 final_neutral=1",
     )]

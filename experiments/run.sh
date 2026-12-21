@@ -188,7 +188,8 @@ def run(name,code,src=None,h=None,version=13,streaming=0):
    (root/n).write_text(v)
  f=root/("probe.c" if src is not None else "probe.cpp");f.write_text(code);exe=root/"probe"
  args=["cc","-std=c11",f"-DVERSION={version}",f"-DSTREAMING={streaming}","-I",str(native)] if src is not None else ["c++","-std=c++11","-D_DEBUG","-I",str(refdir)]
- subprocess.run(args+["-O2","-ffunction-sections","-fdata-sections",str(f),"-Wl,--gc-sections","-lm","-o",str(exe)],check=True)
+ # Full-cycle native probe reaches the real shadow mixer; link its pinned verifier.
+ subprocess.run(args+["-O2","-ffunction-sections","-fdata-sections",str(f)]+([str(native/"audio_shadow.c")] if src is not None else [])+["-Wl,--gc-sections","-lm","-o",str(exe)],check=True)
  with (out/(name+".txt")).open("w") as f,(out/(name+".log")).open("w") as log:
   subprocess.run([str(exe)],stdout=f,stderr=log,check=True)
 run("reference",rh)

@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 307,
+  "revision": 308,
   "status": "running",
-  "updated_utc": "2026-12-21T20:01:10.119Z",
+  "updated_utc": "2026-12-21T21:01:25Z",
   "last_confirmed": {
     "kind": "shared_dsp_rate_candidate",
     "result": "full_grouped_gain_adsr_and_noise_candidate_independently_verified",
@@ -402,7 +402,7 @@
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Advance exact shared-rate production transform from verified GAIN/ADSR experiments, preserve source-oracle coverage with phase-aware assertions, version14 host header/default/setter and preflight, actual v10-v13 host migration and v14 file/memory/rollback deterministic continuation. Candidate C/header hashes identical in both runs; no further duplicate GAIN/ADSR experiment. Windows rev400 frozen nominee unchanged; no absolute CPU/SPC phase claim.",
+    "first_move": "Inspect PR3497 exact-head automatic checks (especially source oracle); fix actual failures. Extend actual host recipe ccdf889833b4b90042f801a85dcd2e35a40db34b (v13 previous witness) to build v10-v14, preserve previous migration controls, seed nontrivial shared phase/noise and envelope state, demonstrate v13 old-slot poisoning and unknown epoch sentinel, v14 known/unknown file/memory/rollback continuity across wrap, invalid epoch rejection unchanged. Use PR exact transform blob, inspect evidence before merge. No redundant grouped experiment or shipping build.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -616,9 +616,10 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "shared_rate_candidate_corrected_dispatch",
-    "observed": "Initial validation succeeded, script_linux failed before compile with exact ValueError pinned anchor changed: dsp->noiseCounter = 0; logs independently inspected. Fixed anchor includes following echoWrites field; after initial run completed, pushed request attempt2. Exact-source push run50865422794 queued. No candidate result yet.",
-    "next": "Inspect corrected run50865422794 exact source d9f16942 (recipe1289a1d4). Independently verify raw full-cycle rows; resolve any compile/harness/product defect at cause. Before production, verify ADSR rate transitions, actual host RTLS14 compatibility and existing source-oracle regressions; no absolute CPU/SPC phase claim. Windows rev399 #3494 integrated unrelated lease; no coordinated replacement package reported."
+    "kind": "shared_rate_production_pr",
+    "pr_number": 3497,
+    "head_sha": "d29a6f083986053a21f9e624ab3cb51ad2259593",
+    "result": "Created production PR from current main with verified algorithm and source oracle; no merge."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1223,6 +1224,17 @@
         "artifact_sha256": "6e5770b87f01ad3b06edf812bb81a8c8ee9b5a1e0d78c1e8ec91d470948f3f9c",
         "observed": "Both applicable jobs success. Independently downloaded ZIP and verified SHA256/CRC; exact source3cacfac181f6704d20cf326cadf2fc063a533bd5, success/unreviewed receipt. All65536 unique keyed rows per path compared against pinned reference; both candidate paths zero gain, stage, noise and epoch mismatches. Baselines each 37784 noise mismatches, 265127 summed gain mismatches, 6193 stage mismatches. Reference stage changes between successive rows within scenarios: 25,8,0,0,25,8,0,0. Candidate C/header SHA256 identical to preceding GAIN run; raw roundtrip and256 historical slot controls per path logged again. Stable ADSR0 with initial voice0 latch explicitly set once; no subcycle write equivalence, PCM or actual host acceptance."
       }
+    },
+    "production": {
+      "status": "Open production PR; actual host migration and automatic checks pending",
+      "pr_number": 3497,
+      "url": "https://github.com/gamesbyian/UR-Recomp/pull/3497",
+      "branch": "fidelity/dsp-shared-rate-rtls14-20261221",
+      "base_sha": "58bed51be04f59b90308e6e724e7a124be5d6472",
+      "head_sha": "d29a6f083986053a21f9e624ab3cb51ad2259593",
+      "transform_blob": "169d13e507f99148f42aff211f3e3c31c80e9b0b",
+      "oracle_blob": "22cf44dda080e45c6e09134b11b45d1850648d51",
+      "scope": "Exact experimentally verified source transform, shared epoch in former noiseCounter slot, RTLS14 header/default/setter/guard compatibility for v10-v13, preflight bound including 30720 historical unknown. Existing source oracle same-format versions updated to 14, retains prior coverage and adds both full-cycle grouped GAIN/ADSR/noise raw row comparisons and roundtrip/historical epoch controls using pinned actual reference/native code. New production source not yet compiled; checks triggered by PR. No absolute phase, full PCM or host acceptance."
     }
   }
 }

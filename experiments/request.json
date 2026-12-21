@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does exact PR3486 RTLS v12 preserve actual v10/v11 host snapshots and v12 file, memory and rollback continuation?",
+  "expected": "Build actual v10, v11 and proposed v12 host using pinned transforms. Generate real guarded saves, verify historical timer coordinate and DSP fields, compare 64 DSP ticks and 521 APU timer cycles across v12 loads, reject CRC-valid bad phase for v10/v11/v12 and bad DSP fields without mutation. Retain only logs and digests.",
+  "owner": "fidelity",
+  "attempt": 1
 }

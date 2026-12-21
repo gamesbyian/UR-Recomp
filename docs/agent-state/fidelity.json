@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 290,
+  "revision": 291,
   "status": "running",
-  "updated_utc": "2026-12-21T06:01:25.458Z",
+  "updated_utc": "2026-12-21T07:01:12Z",
   "last_confirmed": {
     "kind": "apu_timer_production_host_compatibility",
     "result": "actual_host_controls_passed_and_PR3486_merged",
@@ -380,7 +380,7 @@
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Check Windows coordination for exact replacement candidate and matching fixture; no redundant shipping build. If not available, audit precise CPU producer hypothesis around 48->87 command interval (1584 SPC cycles; initial SPC acknowledgement and native queue delivery agree). Compare actual CPU-side timing and access order against retained raw trace and pinned generated sources; avoid broad trace or guessed clock edits. Verify integrated timer source on future candidate; full Zoo PCM and absolute phase remain HOLD.",
+    "first_move": "Inspect exact run50747656138 jobs/artifact and independently verify raw source-bound receipt and trace/control equality. Identify final command48/87/41 caller PC, intervening CPU reads, word lane pairing and wait behavior; map native block to regenerated source and reference instruction addresses. Compare timer-corrected producer gap before proposing any repair. If recipe fails, repair precise cause. Check single coordinated Windows candidate; do not duplicate build. Full Zoo PCM and absolute phase HOLD.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -429,7 +429,7 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows rev387: #3485 integrated, #3487 hotplug route under test; nomination unchanged. Fidelity PR3486 merged after host compatibility. Single replacement must include persistence repair, no-gap transport and latest DSP/timer repairs; no redundant build.",
+    "status": "Windows rev388: #3487 integrated b0392ed0597d8e0a433730e99a74adb81ad32913, nomination remains 2d97873e7cc5a4521e32a3ae577c563726591f66. No coordinated replacement export/fixture yet; retain nomination and avoid duplicate shipping build.",
     "next": "Await single coordinated candidate export/nomination. Use revised harness fd0d6af1 with exact PE/ZIP and matching fixture; authorize private evidence retention or controlled independent execution. No frozen candidate change.",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
@@ -594,13 +594,10 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "timer_production_integrated",
-    "pr": 3486,
-    "head_sha": "03fe0779d44645349c5220137a03d1a74070da82",
-    "merge_sha": "1a3ee709dd676ad6b8febfd090eb544a3ec573d1",
-    "source_sha": "524f6b5aa0145f020c279967412ff962197270c4",
-    "run_id": 50732446804,
-    "observed": "Both validate and script_linux success. Independently downloaded evidence archive 17408904357 SHA256 2dce9c0b1dab8a0a7eaeec1a2b2030c20068bab909339e7999b0d0693eb77927 matched. Receipt exact source 524f6b5aa0145f020c279967412ff962197270c4, success/unreviewed. Read actual witness source and checked candidate transform blob matches PR. Three actual Linux hosts at frame600: v10/v11 guarded file/memory migration, seeded timer phase and counter/divider preserved; v10 poisoned DSP padding ignored, v11 active KON/BRR retained. v12 file/memory/rollback equal 64 DSP ticks, PCM, core and ARAM plus 521 APU-cycle timer-state trajectory; 24 guarded file/memory rejection controls preserve serialized state and generation. No snapshots retained. Four PR workflows success, no review objections/threads; main drift confined to #3485 controller files. Squash merged with exact expected head, all three changed blobs verified identical on merge commit and main. No full Zoo PCM, shipping PE or acceptance claim."
+    "kind": "cpu_handshake_observation_dispatched",
+    "source_sha": "2620b8ec3faad8091c8b78ce1643d9dbcc7bfc29",
+    "run_id": 50747656138,
+    "observed": "Read current main policy and Windows rev388, current nomination unchanged. Audited pinned paced accessors and atomic APU word read/write special case; staged bounded actual CPU port handshake witness on current main, including merged timer repair. Exact push-triggered run confirmed in progress. No production change, no shipping build or gate credit."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1012,5 +1009,16 @@
       "observed": "Both validate and script_linux success. Independently downloaded evidence archive 17408904357 SHA256 2dce9c0b1dab8a0a7eaeec1a2b2030c20068bab909339e7999b0d0693eb77927 matched. Receipt exact source 524f6b5aa0145f020c279967412ff962197270c4, success/unreviewed. Read actual witness source and checked candidate transform blob matches PR. Three actual Linux hosts at frame600: v10/v11 guarded file/memory migration, seeded timer phase and counter/divider preserved; v10 poisoned DSP padding ignored, v11 active KON/BRR retained. v12 file/memory/rollback equal 64 DSP ticks, PCM, core and ARAM plus 521 APU-cycle timer-state trajectory; 24 guarded file/memory rejection controls preserve serialized state and generation. No snapshots retained. Four PR workflows success, no review objections/threads; main drift confined to #3485 controller files. Squash merged with exact expected head, all three changed blobs verified identical on merge commit and main. No full Zoo PCM, shipping PE or acceptance claim."
     },
     "merge_sha": "1a3ee709dd676ad6b8febfd090eb544a3ec573d1"
+  },
+  "pending_cpu_handshake": {
+    "status": "Dispatched; exact push-triggered run in progress, compilation and evidence not yet verified",
+    "branch": "experiments/fidelity-zoo-cpu-handshake-20261221",
+    "base_sha": "b0392ed0597d8e0a433730e99a74adb81ad32913",
+    "source_sha": "2620b8ec3faad8091c8b78ce1643d9dbcc7bfc29",
+    "run_id": 50747656138,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50747656138",
+    "hypothesis": "Native pinned cpu_state.c blob8432b16e86598ee3ce3ebafe207cf24e3bc43779 charges both 16-bit access bytes before executing the word accessor; common_rtl.c blobf47a42b5df4293a9936b7b68726bfe0861a9dd7d ReadRegWord uses a single synchronized APU output snapshot and WriteRegWord deliberately sends high then low for all $2140..217f (IPL workaround). Prior actual paired 48/87/41 writes had opposite lane order on the two engines. This is a concrete timing-model difference, not proof of 1584-cycle cause. Determine if differing CPU read values/poll cadence or caller path precedes 87; no speculative reorder or global clock edits.",
+    "scope": "Reuse proven raw PCM and SPC observation recipe from 7dfa1bfac300c6285ec471eac4e78a85cdfa210d on current main with production RTLS12 timer correction (transform blob2eed66f6d9e156d62ac4f1e0ba46b6d4fccf8e7c; exact expected transformed APU SHA256 90ce667b13b88b5ae4a151fc9dd893564a055d825b38e7fda4b9661f4111a509). New rows18/19 only frames1014..1018: actual port read/write value, last executed reference dispatch PC or latest native AOT block PC, native master/beam or reference H/V, native word-read lane marker. No extra guest accesses or clock sync. Existing queue rows restricted to1014..1021; existing opcode/MMIO/voice details retained. Require both engines nonvacuous reads and ordered actual CPU and SPC-visible 48/87/41, valid PC, strict traced/control raw PCM/map/guest identity; no qualification credit.",
+    "preflight": "Pinned native trace blob b4decb805ceb2c6ec58339f156d0090f6bb3c27c and reference dispatch blob ae00a5f3ad1e3c0edc97f5a65356b86459e8c4e0, all observed CPU native source anchors unique on pristine source; reference APU blob3d0efb5aa92b4fce4c9f8e288cbd841a04d60ade. Explicit APU and CPU object invalidation, native trace build enabled, request six fields expected275 chars. Actual transformed hook anchors, compiled linkage, capture capacity and result unverified. CPU PC native is block-level, not exact instruction; static source mapping necessary."
   }
 }

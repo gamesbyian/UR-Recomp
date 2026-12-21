@@ -80,6 +80,23 @@ def verify_tournament_freeze(log: str) -> None:
         raise ValueError("Tournament freeze: missing stable guest or visible pause")
 
 
+def verify_tournament_p2_modal_input(log: str) -> None:
+    """Require actual modal isolation and source-word release/repress evidence."""
+    prefix = "UR_BALDOSA_TOURNAMENT_P2 "
+    receipts = [line for line in log.splitlines() if line.startswith(prefix)]
+    expected = [
+        prefix + "modal_back_repress_ignored=1",
+        prefix + "modal_start_held_ignored=1",
+        prefix + "resumed_held_word=0000",
+        prefix + "released_word=0000",
+    ]
+    if len(receipts) != 5 or receipts[:4] != expected:
+        raise ValueError("Tournament P2 modal/held/release evidence missing or unordered")
+    fresh = re.fullmatch(prefix + r"fresh_word=([0-9a-f]{4}) final_word=0000", receipts[4])
+    if not fresh or int(fresh[1], 16) == 0:
+        raise ValueError("Tournament P2 fresh press did not reach and release guest input")
+
+
 def verify_cold_tournament_pages(log: str, standings: str, history: str) -> None:
     # Mode 40 returns from History to Standings before closing the panel.
     # Require that exact navigation sequence, not global marker uniqueness.
@@ -1135,6 +1152,7 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
     tournament_log = run_game(exe, rom, tournament_user, out / "tournament_play",
                               "39", TWO_PAD_RACE, video, max(timeout, 360))
     verify_tournament_freeze(tournament_log)
+    verify_tournament_p2_modal_input(tournament_log)
     tournament_result = verify_controller_only_two_pad_race(tournament_log)
     ordered(tournament_log, (
         "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",

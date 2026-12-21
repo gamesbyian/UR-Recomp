@@ -4283,6 +4283,13 @@ static void drive_root_smoke(unsigned frame) {
         const bool score_three = tournament_play && variant &&
             (std::strcmp(variant, "score-three") == 0 || score_martin || score_andrew || score_martin_p1);
         static bool score_switcher = false;
+        // Exercise only the initial tournament; preserve the six-fixture
+        // regression routes. P2 must not operate the P1-owned frozen panel.
+        const bool p2_modal_probe = tournament_play && !variant;
+        const auto p2_guest_word = []() {
+            return static_cast<unsigned>(g_ram[0x030fu]) |
+                (static_cast<unsigned>(g_ram[0x0310u]) << 8);
+        };
         if (tournament_play || tournament_cold) {
             using Page = ur::product::LocalTournamentPanelPage;
             if (tournament_cold && frame == 300u) {
@@ -4324,6 +4331,41 @@ static void drive_root_smoke(unsigned frame) {
                 const auto history = restore_three_complete ? rows[0] + " | " + rows[1] : rows[0];
                 std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_COLD history=%s\n",
                     history.c_str());
+            }
+            if (p2_modal_probe) {
+                // Two genuine P2 Back presses, including a release/repress,
+                // must neither close Setup nor revoke P2's confirmed seat.
+                if (frame == 260u || frame == 262u ||
+                    frame == 270u || frame == 272u) {
+                    if (!SDL_SetJoystickVirtualButton(pads[1],
+                            SDL_GAMEPAD_BUTTON_EAST,
+                            frame == 260u || frame == 270u)) std::abort();
+                    return;
+                }
+                if (frame == 280u) {
+                    if (!g_tournament_panel_open || !g_tournament_modal_frozen ||
+                        g_tournament_panel.page != Page::Setup ||
+                        !confirmed_join_still_admissible() || g_stock_target != -1)
+                        std::abort();
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TOURNAMENT_P2 modal_back_repress_ignored=1\n");
+                }
+                // Hold P2 Start while P1 arms the actual fixture. Its held
+                // state must not become stock input when the guest resumes.
+                if (frame == 400u) {
+                    if (!g_tournament_panel_open || g_tournament_panel.page != Page::Fixtures ||
+                        !SDL_SetJoystickVirtualButton(pads[1],
+                            SDL_GAMEPAD_BUTTON_START, true)) std::abort();
+                    return;
+                }
+                if (frame == 420u) {
+                    if (!g_tournament_panel_open || !g_tournament_modal_frozen ||
+                        g_tournament_panel.page != Page::Fixtures ||
+                        !confirmed_join_still_admissible() || g_stock_target != -1)
+                        std::abort();
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TOURNAMENT_P2 modal_start_held_ignored=1\n");
+                }
             }
             // Up wraps to START, default two-profile roster and one leg.
             static constexpr Step play[] = {
@@ -4566,6 +4608,37 @@ static void drive_root_smoke(unsigned frame) {
                         static_cast<unsigned>(g_ram[0x017du]),
                         static_cast<unsigned>(g_ram[0x017fu]));
                     break;
+                }
+            }
+            if (p2_modal_probe && two_stage == 1) {
+                static unsigned fresh_word = 0;
+                // Sample original guest P2 input after actual stock handoff,
+                // while the physical Start is still down, then after release.
+                if (frame + 800u == two_setup_start) {
+                    if (p2_guest_word() != 0u) std::abort();
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TOURNAMENT_P2 resumed_held_word=0000\n");
+                }
+                if (frame + 100u == two_setup_start) {
+                    if (!SDL_SetJoystickVirtualButton(pads[1],
+                            SDL_GAMEPAD_BUTTON_START, false)) std::abort();
+                    return;
+                }
+                if (frame + 90u == two_setup_start) {
+                    if (p2_guest_word() != 0u) std::abort();
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TOURNAMENT_P2 released_word=0000\n");
+                }
+                // The existing P2 Start pulse at offset 234 is the fresh
+                // repress. Read the source word over its bounded event window.
+                if (frame >= two_setup_start + 235u &&
+                    frame <= two_setup_start + 237u)
+                    fresh_word |= p2_guest_word();
+                if (frame == two_setup_start + 240u) {
+                    if (fresh_word == 0u || p2_guest_word() != 0u) std::abort();
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TOURNAMENT_P2 fresh_word=%04x final_word=0000\n",
+                        fresh_word);
                 }
             }
             if (two_stage == 1 && frame >= two_setup_start) {

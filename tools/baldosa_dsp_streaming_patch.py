@@ -214,8 +214,8 @@ void dsp_shadow_capture_voice(DspShadow* sh, Dsp* dsp, int ch,
     # Shared envelope calculation verified in experiment 50818078877.
     # Keep the native rate counters; stage and tentative bend state progress
     # independently of the committed gain. RTLS 13 records the bend predicate.
-    candidate_header=p.once(candidate_header,"  bool echoEnable;\n","  bool echoEnable;\n  uint8_t envelopeBend;\n")
-    candidate=p.once(source,"    dsp->channel[i].gain = 0;","    dsp->channel[i].gain = 0;\n    dsp->channel[i].envelopeBend = 0;")
+    candidate_header=p.once(candidate_header,"  bool echoEnable;\n","  bool echoEnable;\n  uint8_t envelopeBend; // 0/1 known, 2 historical unknown\n")
+    candidate=p.once(candidate,"    dsp->channel[i].gain = 0;","    dsp->channel[i].gain = 0;\n    dsp->channel[i].envelopeBend = 0;")
     candidate=p.once(candidate,"    v->gain=0;pitch=0;","    v->gain=0;v->envelopeBend=0;pitch=0;")
     candidate=p.once(candidate,"static void dsp_handleGain(Dsp* dsp, int ch, bool liveGain);","static void dsp_handleGain(Dsp* dsp, int ch);")
     for _ in range(2):
@@ -263,7 +263,7 @@ static void dsp_handleGain(Dsp* dsp,int ch) {
   if(fire)v->gain=next;
 }
 '''+candidate[end:]
-    candidate=p.once(candidate,"  if (snes_saveload_get_version() < 11) {","  if (snes_saveload_get_version() < 13) {\n    for(int ch=0;ch<8;++ch) dsp->channel[ch].envelopeBend=2;\n  }\n  if (snes_saveload_get_version() < 11) {")
+    candidate=p.once(candidate,"  if (snes_saveload_get_version() < 11) {","  if (snes_saveload_get_version() < 13) {\n    // Old snapshots cannot recover the preceding tentative envelope.\n    for(int ch=0;ch<8;++ch) dsp->channel[ch].envelopeBend=2;\n  }\n  if (snes_saveload_get_version() < 11) {")
     return candidate,candidate_header,shadow,shadow_h
 
 DSP_PREFLIGHT=r'''

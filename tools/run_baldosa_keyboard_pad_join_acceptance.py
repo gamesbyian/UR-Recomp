@@ -66,6 +66,20 @@ def ordered(log: str, stages: tuple[str, ...], label: str) -> None:
         raise ValueError(f"{label}: stages out of order")
 
 
+def verify_tournament_freeze(log: str) -> None:
+    """Require an acknowledged, painted modal and unchanged guest on release."""
+    prefix = "UR_BALDOSA_TOURNAMENT_FREEZE "
+    receipts = [line for line in log.splitlines() if line.startswith(prefix)]
+    if len(receipts) != 2:
+        raise ValueError("Tournament freeze: expected one open/close without faults")
+    opened = re.fullmatch(prefix + r"opened=1 frame=(\d+)", receipts[0])
+    closed = re.fullmatch(prefix + r"closed=1 frame=(\d+) ticks=(\d+) paints=(\d+) pages=(\d+) wram_equal=1",
+                          receipts[1])
+    if (not opened or not closed or opened[1] != closed[1]
+            or int(closed[2]) < 64 or int(closed[3]) < 1):
+        raise ValueError("Tournament freeze: missing stable guest or visible pause")
+
+
 def verify_cold_tournament_pages(log: str, standings: str, history: str) -> None:
     # Mode 40 returns from History to Standings before closing the panel.
     # Require that exact navigation sequence, not global marker uniqueness.
@@ -1120,6 +1134,7 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
              "5", QUIET, video, timeout)
     tournament_log = run_game(exe, rom, tournament_user, out / "tournament_play",
                               "39", TWO_PAD_RACE, video, max(timeout, 360))
+    verify_tournament_freeze(tournament_log)
     tournament_result = verify_controller_only_two_pad_race(tournament_log)
     ordered(tournament_log, (
         "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
@@ -1162,6 +1177,7 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
     before_tournament_cold = tournament_bytes()
     cold_tournament = run_game(exe, rom, tournament_user, out / "tournament_cold",
                                "40", POSITIVE_JOIN, video, timeout)
+    verify_tournament_freeze(cold_tournament)
     winner = tournament_result["winner"]
     expected_standings = {0: "EVENT TIED ON 1 PTS", 1: "CHAMPION: MIKE",
                           2: "CHAMPION: ANDREW"}[winner]
@@ -1197,6 +1213,7 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
     successor = run_game(exe, rom, tournament_user, out / "tournament_successor",
                          "40", POSITIVE_JOIN, video, timeout,
                          tournament_variant="successor")
+    verify_tournament_freeze(successor)
     ordered(successor, (
         "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
         "UR_BALDOSA_TOURNAMENT_COLD standings=" + expected_standings,
@@ -1720,6 +1737,7 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
     sixth_cold = run_game(exe, rom, tournament_user, out / "tournament_three_sixth_cold",
                            "40", POSITIVE_JOIN, video, timeout,
                            tournament_variant="restore-three-complete")
+    verify_tournament_freeze(sixth_cold)
     sixth_standings, final_history, final_rows = verify_completed_tournament(
         sixth_cold, [
             ("mike", "andrew", score_result), ("mike", "martin", alternate_result),

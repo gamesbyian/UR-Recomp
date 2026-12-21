@@ -167,8 +167,12 @@ def main():
             raise ValueError("missing driver or timer-enable witness "+side)
         producer=[x for x in ev if x[0] in (16,17)]
         applied=[x for x in producer if x[0]==16]
-        if not applied or not any(x[3]==2 and x[4]==0x41 for x in applied):
-            raise ValueError("missing actual CPU-to-SPC command 41 producer "+side)
+        command_values=[x[4] for x in applied if x[3]==2]
+        matched=0
+        for value in command_values:
+            if matched<3 and value==(0x48,0x87,0x41)[matched]: matched+=1
+        if matched!=3:
+            raise ValueError("missing ordered actual CPU-to-SPC command 48/87/41 producer "+side)
         if any(x[3] not in range(4) or x[4] not in range(256) for x in producer):
             raise ValueError("invalid CPU port producer "+side)
         if any(a[6]>b[6] for a,b in zip(producer,producer[1:])):

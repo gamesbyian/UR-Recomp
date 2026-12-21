@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does the early Zoo 48-to-87 command gap originate in CPU polling or a different producer path, after integrated timer repair?",
+  "expected": "Record actual reference instruction and native AOT block PC at port reads/writes, clocks, values and word-read lanes around 48/87/41 only. Compare handshake and issue cadence; retain strict control/traced raw PCM, map and guest equality. No speculative reorder or clock edit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

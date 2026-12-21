@@ -264,7 +264,53 @@ static void dsp_handleGain(Dsp* dsp,int ch) {
 }
 '''+candidate[end:]
     candidate=p.once(candidate,"  if (snes_saveload_get_version() < 11) {","  if (snes_saveload_get_version() < 13) {\n    // Old snapshots cannot recover the preceding tentative envelope.\n    for(int ch=0;ch<8;++ch) dsp->channel[ch].envelopeBend=2;\n  }\n  if (snes_saveload_get_version() < 11) {")
-    return candidate,candidate_header,shadow,shadow_h
+    # Full grouped cycle comparisons: 50876281801 and 50886466259.
+    source,header=candidate,candidate_header
+    # Grouped native V3 traversal corresponds to reference phase30..29.
+    # Retire the independent noise countdown; its slot holds the shared epoch.
+    hdr=p.once(header,"  uint16_t noiseCounter;","  uint16_t sharedRateCounter; // 30720: historical unknown")
+    s=p.once(source,"  dsp->noiseCounter = 0;\n  dsp->echoWrites","  dsp->sharedRateCounter = 0;\n  dsp->echoWrites")
+    s=p.once(s,"void dsp_cycle(Dsp* dsp) {",r"""
+/* Existing native period table; hardware phase offsets per SNESdev
+ * DSP envelopes. Rate zero never fires. */
+static bool ur_rate_fires(const Dsp *dsp,unsigned index) {
+  if(!index)return false;
+  unsigned offset=index>=30?0:index%3==2?1040:index%3==0?536:0;
+  return ((unsigned)dsp->sharedRateCounter+offset)%rateValues[index]==0;
+}
+void dsp_cycle(Dsp* dsp) {
+  if(dsp->sharedRateCounter>=30720)dsp->sharedRateCounter=0;
+  dsp->sharedRateCounter=dsp->sharedRateCounter?dsp->sharedRateCounter-1:30719;
+  dsp_handleNoise(dsp);""")
+    s=p.once(s,"  dsp_handleNoise(dsp);\n  // Write into the output ring.","  // Write into the output ring.")
+    s=p.once(s,"""  bool fire=direct;
+  if(!direct&&rate){
+    if(++v->rateCounter>=rate){v->rateCounter=0;fire=true;}
+  }""","""  unsigned index;
+  if(v->useGain)index=direct?31:(reg&31);
+  else if(v->adsrState==0)index=(dsp->ram[ch*16+5]&15)*2+1;
+  else if(v->adsrState==1)index=((dsp->ram[ch*16+5]>>4)&7)*2+16;
+  else index=reg&31;
+  bool fire=ur_rate_fires(dsp,index);""")
+    a=s.index("static void dsp_handleNoise(Dsp* dsp) {")
+    b=s.index("\nuint8_t dsp_read",a)
+    s=s[:a]+r"""static void dsp_handleNoise(Dsp* dsp) {
+  if(ur_rate_fires(dsp,dsp->ram[0x6c]&31)){
+    unsigned n=(uint16_t)dsp->noiseSample&0x7fff;
+    n=(n>>1)|(((n^(n>>1))&1)<<14);
+    dsp->noiseSample=(int16_t)(n<<1)>>1;
+  }
+}
+"""+s[b:]
+    s=p.once(s,"  if (snes_saveload_get_version() < 13) {","  if (snes_saveload_get_version() < 14) dsp->sharedRateCounter=30720;\n  if (snes_saveload_get_version() < 13) {")
+    s=p.once(s,"  const uint8_t *p=(const uint8_t*)data+offsetof(Dsp,channel)-offsetof(Dsp,ram);",r"""  if(version>=14){
+    uint16_t epoch;
+    memcpy(&epoch,(const uint8_t*)data+offsetof(Dsp,sharedRateCounter)-offsetof(Dsp,ram),sizeof(epoch));
+    if(epoch>30720)return false;
+  }
+  const uint8_t *p=(const uint8_t*)data+offsetof(Dsp,channel)-offsetof(Dsp,ram);""")
+    assert "noiseCounter" not in s
+    return s,hdr,shadow,shadow_h
 
 DSP_PREFLIGHT=r'''
 /* Streaming bytes were padding in RTLS v10; envelopeBend in v12.
@@ -368,7 +414,7 @@ def patch_host(common, snes, game):
     if common.count("snes_saveload_set_version(hdr[1]);")!=2 or common.count("snes_saveload_set_version(RTL_SAV_VERSION);")!=3:
         raise ValueError("RTLS version flow drift")
     common=once(common,"#define RTL_SAV_VERSION 10u /* RDNMI pending latch; v9 added Super FX state. */",
-        "#define RTL_SAV_VERSION 13u /* DSP tentative bend predicate; v12 timer phase. */")
+        "#define RTL_SAV_VERSION 14u /* DSP shared rate epoch; v13 tentative bend predicate. */")
     # Unguarded v10+ disk saves also require the memory loader preflight
     # before any guest byte is changed.
     common=once(common,"  if (guarded || (g_rtl_game_info &&",
@@ -382,12 +428,12 @@ def patch_host(common, snes, game):
         "  if (hdr[1]>=10 && !RtlApuTimerSnapshotPreflight(data,size)) return false;\n"
         "  if (hdr[1]>=11 && !RtlDspSnapshotPreflight(data,size,hdr[1])) return false;\n"
         "  if (g_rtl_game_info && g_rtl_game_info->snapshot_preflight &&\n      !g_rtl_game_info->snapshot_preflight(data,size)) return false;")
-    snes=once(snes,"s_saveload_version = 10;","s_saveload_version = 13;")
-    snes=once(snes,"version ? version : 10;","version ? version : 13;")
-    # v10-v12 guarded snapshots have the identical byte layout. Preserve
-    # version-specific timer/stream migrations; historical bend is unknown.
+    snes=once(snes,"s_saveload_version = 10;","s_saveload_version = 14;")
+    snes=once(snes,"version ? version : 10;","version ? version : 14;")
+    # v10-v13 guarded snapshots have the identical byte layout. Preserve
+    # version-specific migrations; historical bend and rate epoch may be unknown.
     game=once(game,"if (stored_version!=version) return false;",
-        "if (stored_version!=version && !(version==13 && stored_version>=10 && stored_version<=12)) return false;")
+        "if (stored_version!=version && !(version==14 && stored_version>=10 && stored_version<=13)) return false;")
     return common,snes,game
 
 def read(path):
@@ -405,7 +451,7 @@ def apply(game):
     host=patch_host(*(read(path) for path in host_paths))
     for path,content in zip(dsp_paths+apu_paths+host_paths,dsp+apu+host):
         path.write_bytes(content.encode("utf-8"))
-    print("Applied streaming KON/BRR, shadow, timer wrap, envelope progression and RTLS v13 transforms.")
+    print("Applied streaming KON/BRR, shadow, timer wrap, envelope progression, shared rate epoch and RTLS v14 transforms.")
 
 
 if __name__=="__main__":

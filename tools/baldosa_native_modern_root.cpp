@@ -967,7 +967,8 @@ void tournament_navigate(ur::product::LocalTournamentPanelNav nav) {
     const auto status = g_tournament_host.arm(*g_tournament_session,
         request.fixture_index, *token, p1->profile_id, p2->profile_id);
     if (status != Status::Armed) {
-        g_tournament_notice = "FIXTURE NOT ARMED";
+        g_tournament_notice = status == Status::Busy
+            ? "FIXTURE BUSY - RETRY" : "FIXTURE NOT ARMED";
         return;
     }
     g_tournament_panel_open = false;
@@ -4416,6 +4417,12 @@ static void drive_root_smoke(unsigned frame) {
         // Exercise only the initial tournament; preserve the six-fixture
         // regression routes. P2 must not operate the P1-owned frozen panel.
         const bool p2_modal_probe = tournament_play && !variant;
+        const bool lease_owner = tournament_play && variant &&
+            std::strcmp(variant, "lease-owner") == 0;
+        const bool lease_busy = tournament_play && variant &&
+            std::strcmp(variant, "lease-busy") == 0;
+        const bool lease_retry = tournament_play && variant &&
+            std::strcmp(variant, "lease-retry") == 0;
         struct J06Input { unsigned samples, nonzero, start_only, south_only, right_only, last; };
         const auto p2_mapped = []() {
             J06Input result{};
@@ -4655,6 +4662,58 @@ static void drive_root_smoke(unsigned frame) {
                         "UR_BALDOSA_TOURNAMENT_SUCCESSOR playing=%zu course=%s p1=%s p2=%s\n",
                         cursor, course.c_str(), p1->profile_id.c_str(), p2->profile_id.c_str());
                 }
+            }
+            // J07: use ordinary SDL navigation on the same existing
+            // two-racer event. The first process retains the real lease;
+            // a separate process must see Busy rather than enter stock.
+            if (lease_busy || lease_retry) {
+                if (frame == 300u || frame == 301u) {
+                    if (!SDL_SetJoystickVirtualButton(pads[0],
+                            SDL_GAMEPAD_BUTTON_DPAD_RIGHT, frame == 300u))
+                        std::abort();
+                    return;
+                }
+                if (frame == 370u || frame == 371u) return;
+                if (frame == 400u) {
+                    if (!g_tournament_panel_open || !g_tournament_modal_frozen ||
+                        !g_tournament_session || g_tournament_panel.page != Page::Fixtures ||
+                        g_tournament_session->results.fixtures.size() != 1 ||
+                        g_tournament_session->results.results[0] ||
+                        g_tournament_panel.fixture_cursor != 0 ||
+                        !confirmed_join_still_admissible()) std::abort();
+                }
+            }
+            if (lease_owner && frame >= 442u) return;
+            if (lease_busy && frame >= 442u) {
+                if (frame == 460u) {
+                    if (!g_tournament_panel_open || !g_tournament_modal_frozen ||
+                        g_tournament_panel.page != Page::Fixtures ||
+                        g_last_native_destination_stage != "local-tournament" ||
+                        g_tournament_notice != "FIXTURE BUSY - RETRY" ||
+                        g_stock_target != -1 || g_stock_handed_off ||
+                        g_tournament_host.awaiting_capture()) std::abort();
+                    std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_LEASE busy_visible=1 stock_denied=1\n");
+                }
+                static bool back_pressed = false;
+                if (frame == 480u || frame == 500u) {
+                    if (g_tournament_panel_open) {
+                        if (!SDL_SetJoystickVirtualButton(pads[0],
+                                SDL_GAMEPAD_BUTTON_EAST, true)) std::abort();
+                        back_pressed = true;
+                    }
+                }
+                if (frame == 481u || frame == 501u) {
+                    if (back_pressed && !SDL_SetJoystickVirtualButton(pads[0],
+                            SDL_GAMEPAD_BUTTON_EAST, false)) std::abort();
+                    back_pressed = false;
+                }
+                if (frame == 540u) {
+                    if (g_tournament_panel_open || g_tournament_modal_frozen ||
+                        !g_visible || g_stock_target != -1 || g_stock_handed_off)
+                        std::abort();
+                    std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_LEASE closed_root=1\n");
+                }
+                return;
             }
             const auto& route = tournament_play ? play : cold;
             for (const auto& step : route) {

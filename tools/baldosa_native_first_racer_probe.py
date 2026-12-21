@@ -24,9 +24,9 @@ P1 = "mike"  # Historical first-user default; existing full 1P journey imports t
 STOCK_TEST_PRESETS = ("mike", "andrew", "martin")
 
 
-def run_game(exe: Path, rom: Path, user: Path, work: Path, smoke: str,
-             script: str, video: str, timeout: int,
-             *, preset: int = 0, tournament_variant: str | None = None) -> str:
+def game_invocation(exe: Path, rom: Path, user: Path, work: Path, smoke: str,
+                    script: str, video: str,
+                    *, preset: int = 0, tournament_variant: str | None = None):
     work.mkdir(parents=True, exist_ok=False)
     route = work / "stock-route.txt"
     route.write_text(script, encoding="ascii")
@@ -53,18 +53,26 @@ def run_game(exe: Path, rom: Path, user: Path, work: Path, smoke: str,
                 ("39", "score-three-andrew-martin"), ("40", "restore-three-four"),
                 ("39", "score-three-martin-mike"), ("40", "restore-three-five"),
                 ("39", "score-three-martin-andrew"), ("40", "restore-three-complete"),
-                ("40", "p2-hotplug")):
+                ("40", "p2-hotplug"), ("39", "lease-owner"),
+                ("39", "lease-busy"), ("39", "lease-retry")):
             raise ValueError("Invalid cold tournament variant")
         env["UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT"] = tournament_variant
     if smoke == "4" and preset == 1:
         env["UR_BALDOSA_FIRST_RACER_TEST_PRESET"] = "1"
     if smoke == "5" and preset == 2:
         env["UR_BALDOSA_SECOND_RACER_TEST_PRESET"] = "2"
+    return [str(exe), "--no-launcher", "--config", str(ini),
+            "--script", str(route), str(rom)], env
+
+
+def run_game(exe: Path, rom: Path, user: Path, work: Path, smoke: str,
+             script: str, video: str, timeout: int,
+             *, preset: int = 0, tournament_variant: str | None = None) -> str:
+    command, env = game_invocation(exe, rom, user, work, smoke, script, video,
+                                   preset=preset, tournament_variant=tournament_variant)
     try:
         proc = subprocess.run(
-            [str(exe), "--no-launcher", "--config", str(ini),
-             "--script", str(route), str(rom)],
-            cwd=work, env=env, capture_output=True,
+            command, cwd=work, env=env, capture_output=True,
             # Native path receipts are emitted as UTF-8 bytes on every host.
             # Windows' default text codec is its ANSI codepage, which previously
             # mangled genuine non-ACP 漢字/🚲 saved-run path diagnostics.

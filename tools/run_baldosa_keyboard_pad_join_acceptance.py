@@ -28,9 +28,11 @@ import hashlib
 import json
 import os
 import re
+import subprocess
+import time
 from pathlib import Path
 
-from baldosa_native_first_racer_probe import run_game
+from baldosa_native_first_racer_probe import game_invocation, run_game
 from baldosa_native_2p_records_probe import source_paired_records_reopened
 
 QUIET = "turbo on\nwait 900\nquit\n"
@@ -78,6 +80,125 @@ def verify_tournament_freeze(log: str) -> None:
     if (not opened or not closed or opened[1] != closed[1]
             or int(closed[2]) < 64 or int(closed[3]) < 1):
         raise ValueError("Tournament freeze: missing stable guest or visible pause")
+
+
+def verify_live_lease_busy(log: str) -> None:
+    verify_tournament_freeze(log)
+    ordered(log, (
+        "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
+        "UR_BALDOSA_TOURNAMENT_LEASE busy_visible=1 stock_denied=1",
+        "UR_BALDOSA_TOURNAMENT_LEASE closed_root=1",
+    ), "native live lease contender")
+    if any(token in log for token in ("fixture_armed=", "event_created=1",
+            "stock_requested players=2", "stock_entered players=2",
+            "receipt=committed", "UR_BALDOSA_NATIVE_MATCH CAPTURED=1")):
+        raise ValueError("Busy contender changed event or admitted stock")
+
+
+def run_native_live_lease(exe, rom, out, video, timeout):
+    # Disposable shared root, not an owner save. Ordinary native processes
+    # are the only writers; the harness observes and externally kills A.
+    user = out / "lease-user-漢字"
+    user.mkdir()
+    run_game(exe, rom, user, out / "lease_create_p1", "4", QUIET, video, timeout)
+    run_game(exe, rom, user, out / "lease_create_p2", "5", QUIET, video, timeout)
+    work = out / "lease_owner"
+    command, env = game_invocation(exe, rom, user, work, "39",
+                                   "wait 30000\nquit\n", video,
+                                   tournament_variant="lease-owner")
+    log_path = work / "log.txt"
+    root = user / "local-tournaments"
+    records = user / "multiplayer-runs"
+    active = root / "active.urtournament"
+    def credited():
+        return {str(p.relative_to(user)): hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in (*records.glob("*.urrun"), *records.glob("*.urmatch"),
+                          *root.rglob("*.urfixture"))}
+    with log_path.open("wb") as stream:
+        owner = subprocess.Popen(command, cwd=work, env=env,
+                                 stdout=stream, stderr=subprocess.STDOUT)
+        try:
+            deadline = time.monotonic() + timeout
+            while time.monotonic() < deadline:
+                if owner.poll() is not None:
+                    raise ValueError("Live lease owner exited before contention")
+                if "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=0" in log_path.read_text(
+                        encoding="utf-8", errors="replace").splitlines():
+                    break
+                time.sleep(0.1)
+            else:
+                raise ValueError("Live lease owner never armed the native fixture")
+            pending = list(root.rglob("pending.urlaunch"))
+            if len(pending) != 1 or credited():
+                raise ValueError("Owner must have one pending attempt and no credit")
+            checkpoint = pending[0].read_bytes()
+            definition = active.read_bytes()
+            session = pending[0].with_name("session.urtournament")
+            if not checkpoint or session.read_bytes() != definition:
+                raise ValueError("Owner's persisted authority is incomplete")
+            busy = run_game(exe, rom, user, out / "lease_busy", "39",
+                            POSITIVE_JOIN, video, timeout,
+                            tournament_variant="lease-busy")
+            verify_live_lease_busy(busy)
+            if (owner.poll() is not None or pending[0].read_bytes() != checkpoint
+                    or active.read_bytes() != definition or session.read_bytes() != definition
+                    or credited()):
+                raise ValueError("Contender displaced live owner or changed its authority")
+        finally:
+            if owner.poll() is None:
+                owner.kill()
+            owner.wait(timeout=30)
+    if pending[0].read_bytes() != checkpoint or credited():
+        raise ValueError("Abrupt native owner death changed persisted attempt or credit")
+    retry = run_game(exe, rom, user, out / "lease_retry", "39",
+                     TWO_PAD_RACE, video, max(timeout, 360),
+                     tournament_variant="lease-retry")
+    result = verify_controller_only_two_pad_race(retry)
+    ordered(retry, (
+        "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
+        "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=0",
+        "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d",
+        "UR_BALDOSA_NATIVE_TOURNAMENT receipt=committed",
+    ), "native live lease retry")
+    if any(token in retry for token in ("event_created=1", "receipt=rejected", "receipt=pending")):
+        raise ValueError("Retry replaced event or failed to settle")
+    runs = list(records.glob("*.urrun"))
+    receipts = list(root.rglob("*.urfixture"))
+    if len(runs) != 1 or len(receipts) != 1 or receipts[0].name != "fixture-0.urfixture":
+        raise ValueError("Retry must credit exactly one actual race")
+    match = runs[0].with_name(runs[0].name + ".urmatch")
+    proof = (runs[0], match, receipts[0])
+    hashes = credited()
+    if (set(hashes) != {str(p.relative_to(user)) for p in proof}
+            or pending[0].exists() or active.read_bytes() != definition
+            or session.read_bytes() != definition
+            or any(p.is_symlink() or not p.is_file() or not p.stat().st_size for p in proof)):
+        raise ValueError("Retry changed definition or failed to retire one pending attempt")
+    rows = receipts[0].read_text(encoding="ascii").splitlines()
+    if (len(rows) != 4 or rows[0] != "UR-LOCAL-TOURNAMENT-RESULT-LINK/1"
+            or rows[1] != "run " + runs[0].name.encode("ascii").hex()
+            or not rows[2].startswith("receipt ") or not rows[3].startswith("checksum ")):
+        raise ValueError("Retry receipt does not bind the source-earned run")
+    standing = {0: "EVENT TIED ON 1 PTS", 1: "CHAMPION: MIKE", 2: "CHAMPION: ANDREW"}[result["winner"]]
+    history = {0: "TIE  2 RACERS", 1: "MIKE WON  2 RACERS", 2: "ANDREW WON  2 RACERS"}[result["winner"]]
+    cold = run_game(exe, rom, user, out / "lease_cold", "40", POSITIVE_JOIN, video, timeout)
+    verify_tournament_freeze(cold)
+    verify_cold_tournament_pages(cold, standing, history)
+    reject_unexpected_stock_route(cold, "native live lease cold")
+    if (any(token in cold for token in ("event_created=1", "fixture_armed=", "receipt=committed"))
+            or credited() != hashes or active.read_bytes() != definition
+            or session.read_bytes() != definition or pending[0].exists()):
+        raise ValueError("Cold restore changed credited evidence")
+    evidence = out / "lease_retry" / "earned_fixture"
+    evidence.mkdir()
+    for file in proof:
+        (evidence / file.name).write_bytes(file.read_bytes())
+    (evidence / "manifest.json").write_text(json.dumps({
+        "source_result": result, "standing": standing, "history": history,
+        "sha256": hashes, "owner_pending_sha256": hashlib.sha256(checkpoint).hexdigest(),
+        "definition_sha256": hashlib.sha256(definition).hexdigest(),
+        "release_gate_credit": 0,
+    }, sort_keys=True, indent=2) + "\n", encoding="utf-8")
 
 
 def verify_tournament_p2_hotplug(log: str) -> None:
@@ -1214,6 +1335,8 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
     earned_evidence.write_bytes(earned_bytes)
     if hashlib.sha256(earned_evidence.read_bytes()).hexdigest() != return_earned_sha256:
         raise ValueError("retained source-earned replay evidence not byte-identical")
+
+    run_native_live_lease(exe, rom, out, video, timeout)
 
     # Independent disposable root; do not change the ordinary 2P evidence
     # subsequently consumed by the separate native Unicode Records reader.

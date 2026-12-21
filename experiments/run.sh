@@ -69,7 +69,11 @@ static int gain_reg(int t,int ch){
  return ((t/257+ch)&1?128:192)|rate;
 }
 static int noise_reg(int t){return 32|((t/1024+11)%32);}
-static int phase_for(int p){return p?12345:0;}
+static int phase_for(int p){return p%2?12345:0;}
+static int adsr0(int p,int ch){return 128|(((p+ch)%8)<<4)|p;}
+static int adsr1(int t,int p,int ch){return (((ch+p)%8)<<5)|((t/128+ch*5+p)%32);}
+static int stage(int ch){return ch%4==3?4:ch%4;}
+static int level(int ch){return stage(ch)==0?1984:1800;}
 '''
 nh=r'''
 #include <assert.h>
@@ -122,14 +126,21 @@ static void roundtrip(void){
 }
 #endif
 int main(void){
- for(int p=0;p<2;p++){
+ for(int p=0;p<16;p++){
   init(phase_for(p));
-  for(int t=0;t<32768;t++){
+  for(int ch=0;ch<8;ch++){
+   dsp_write(&d,ch*16+5,adsr0(p,ch));
+   dsp_write(&d,ch*16+6,adsr1(0,p,ch));
+   d.channel[ch].adsrState=stage(ch);d.channel[ch].gain=level(ch);
+   d.channel[ch].envelopeBend=level(ch)>=0x600;
+  }
+  for(int t=0;t<4096;t++){
    dsp_write(&d,0x6c,noise_reg(t));
-   for(int ch=0;ch<8;ch++)dsp_write(&d,ch*16+7,gain_reg(t,ch));
+   for(int ch=0;ch<8;ch++)dsp_write(&d,ch*16+6,adsr1(t,p,ch));
    dsp_cycle(&d);
    printf("%d %d %u",p,t,(uint16_t)d.noiseSample&0x7fff);
    for(int ch=0;ch<8;ch++)printf(" %u",d.channel[ch].gain);
+   for(int ch=0;ch<8;ch++)printf(" %u",d.channel[ch].adsrState);
 #if VERSION==14
    printf(" %u",d.sharedRateCounter);
 #else
@@ -160,22 +171,25 @@ static unsigned char ram[65536];
 static Resampler sink;
 static SPC_DSP d;
 int main(){
- for(int p=0;p<2;p++){
+ for(int p=0;p<16;p++){
   memset(ram,0,sizeof(ram));d.init(ram);d.set_output(&sink);
   unsigned char regs[128]={0};d.load(regs);d.write(0x6c,32);d.write(0x3d,255);
   d.m.phase=30;d.m.counter=phase_for(p);d.m.t_non=255;
-  d.m.t_adsr0=0;d.m.t_brr_header=0;
+  // V2 for voice0 precedes the grouped phase30..29 interval.
+  // Preload the stable ADSR0 latch once; no per-cycle latch overrides.
+  d.m.t_adsr0=adsr0(p,0);d.m.t_brr_header=0;
   for(int ch=0;ch<8;ch++){
-   d.write(ch*16+5,0);d.write(ch*16+7,64);
-   d.m.voices[ch].env_mode=SPC_DSP::env_sustain;
-   d.m.voices[ch].env=d.m.voices[ch].hidden_env=1024;
+   d.write(ch*16+5,adsr0(p,ch));d.write(ch*16+6,adsr1(0,p,ch));
+   d.m.voices[ch].env_mode=(SPC_DSP::env_mode_t)(stage(ch)==4?0:stage(ch)+1);
+   d.m.voices[ch].env=d.m.voices[ch].hidden_env=level(ch);
   }
-  for(int t=0;t<32768;t++){
+  for(int t=0;t<4096;t++){
    d.write(0x6c,noise_reg(t));
-   for(int ch=0;ch<8;ch++)d.write(ch*16+7,gain_reg(t,ch));
+   for(int ch=0;ch<8;ch++)d.write(ch*16+6,adsr1(t,p,ch));
    d.run(32);
    printf("%d %d %d",p,t,d.m.noise);
    for(int ch=0;ch<8;ch++)printf(" %d",d.m.voices[ch].env);
+   for(int ch=0;ch<8;ch++)printf(" %d",d.m.voices[ch].env_mode==0?4:d.m.voices[ch].env_mode-1);
    printf(" %d\n",d.m.counter);
   }
  }
@@ -203,12 +217,12 @@ for path in (0,1):
  for kind in ("baseline","candidate"):
   name=kind+str(path);v=rows(name)
   assert len(v)==len(rr) and all(a[:2]==b[:2] for a,b in zip(rr,v))
-  report[name]={"rows":len(v),"noise_mismatches":sum(a[2]!=b[2] for a,b in zip(rr,v)),"voice_mismatches":[sum(a[3+i]!=b[3+i] for a,b in zip(rr,v)) for i in range(8)],"epoch_mismatches":sum(a[-1]!=b[-1] for a,b in zip(rr,v))}
+  report[name]={"rows":len(v),"noise_mismatches":sum(a[2]!=b[2] for a,b in zip(rr,v)),"voice_mismatches":[sum(a[3+i]!=b[3+i] for a,b in zip(rr,v)) for i in range(8)],"stage_mismatches":[sum(a[11+i]!=b[11+i] for a,b in zip(rr,v)) for i in range(8)],"epoch_mismatches":sum(a[-1]!=b[-1] for a,b in zip(rr,v))}
 report["source_sha256"]={k:hashlib.sha256(v.encode()).hexdigest() for k,v in (("candidate",s),("candidate_header",hdr),("baseline",source),("reference",ref),("native_harness",nh),("reference_harness",rh))}
-report["scope"]="Seeded actual full DSP grouped phase30..29; envelope and noise state only, not absolute CPU/SPC phase, subcycle register timing, PCM or host acceptance."
+report["scope"]="Seeded actual full DSP grouped phase30..29; stable per-scenario ADSR0, dynamic ADSR1, all 16 attack settings, eight decay settings and all sustain rates; compares gain, stage, noise and epoch. Initial voice0 ADSR0 latch explicitly preloaded, no per-cycle overrides; not subcycle register timing, PCM or host acceptance."
 (out/"summary.json").write_text(json.dumps(report,indent=2)+"\n");print(json.dumps(report,indent=2))
 for path in (0,1):
  assert report["baseline"+str(path)]["noise_mismatches"]>0
  c=report["candidate"+str(path)]
- assert c["noise_mismatches"]==c["epoch_mismatches"]==0 and not any(c["voice_mismatches"]),c
+ assert c["noise_mismatches"]==c["epoch_mismatches"]==0 and not any(c["voice_mismatches"]) and not any(c["stage_mismatches"]),c
 PY

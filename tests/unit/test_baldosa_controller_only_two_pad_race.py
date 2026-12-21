@@ -149,7 +149,15 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
             "released_mapped=0000",
             "fresh_mapped=0008 final_mapped=0000",
         )]
-        verify_tournament_p2_modal_input("\n".join(stages))
+        multi = "UR_BALDOSA_TOURNAMENT_P2_MULTIBIT "
+        extra = [multi + stage for stage in (
+            "held_confirmation_south_modal_start_right=1",
+            "resumed_all_held_neutral=1",
+            "fresh_south=0001 other_held_neutral=1",
+            "right_released_start_held_neutral=1",
+            "fresh_right=0080 final_neutral=1",
+        )]
+        verify_tournament_p2_modal_input("\n".join(stages + extra))
         for bad in (
             stages[:-1], stages + [stages[-1]],
             [stages[1], stages[0], *stages[2:]],
@@ -159,7 +167,13 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
             [*stages[:-1], prefix + "fresh_mapped=0008 final_mapped=1000"],
         ):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
-                verify_tournament_p2_modal_input("\n".join(bad))
+                verify_tournament_p2_modal_input("\n".join(bad + extra))
+        for bad in (extra[:-1], [extra[1], extra[0], *extra[2:]],
+                    [*extra[:2], multi + "fresh_south=0009 other_held_neutral=1", *extra[3:]],
+                    [*extra[:2], multi + "fresh_south=0100 other_held_neutral=1", *extra[3:]],
+                    [*extra[:-1], multi + "fresh_right=0000 final_neutral=1"]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                verify_tournament_p2_modal_input("\n".join(stages + bad))
 
     def test_cold_tournament_requires_exact_return_navigation(self):
         standings, history = "CHAMPION: ANDREW", "ANDREW WON  2 RACERS"

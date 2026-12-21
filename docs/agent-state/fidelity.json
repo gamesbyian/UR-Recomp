@@ -10,16 +10,16 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 301,
+  "revision": 302,
   "status": "running",
-  "updated_utc": "2026-12-21T17:00:00Z",
+  "updated_utc": "2026-12-21T18:00:00Z",
   "last_confirmed": {
-    "kind": "programmed_envelope_rtls13_integrated",
-    "result": "merged_verified_actual_host_and_all_four_production_checks",
-    "source_sha": "194a40b67da075ec8eb24b6001be9d2186fc3a39",
-    "run_id": 50829628755,
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3493",
-    "observed": "Exact tested production transform and oracle blobs verified on PR, merge and main. Independently SHA256-verified actual four-version Linux host artifact 17449903093; v10/v11/v12 historical migrations, v13 known/unknown bend, file/memory/rollback deterministic continuation and 40 rejection calls passed. No full gameplay equivalence or gate credit."
+    "kind": "shared_dsp_rate_defect",
+    "result": "compiled_reference_relative_timing_defect_independently_verified",
+    "source_sha": "95aabb3aca46eba47ded69d994cb4e2af23f1480",
+    "run_id": 50853200995,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50853200995",
+    "observed": "Both applicable jobs completed success; independently downloaded ZIP17460251679 and verified SHA256, CRC and receipt source95aabb3aca46eba47ded69d994cb4e2af23f1480. Parsed all raw event rows and checked against per-scenario summaries. In each of 180 nontrivial-rate scenarios reference has four coincident firings, zero noncoincident; native streaming and legacy rows byte-identical, zero coincident and eight noncoincident. Totals: reference 720 coincident and zero noncoincident; each native path 1440 noncoincident. Six rate0 controls have zero events; six rate31 controls nine coincident each. Seeded channel-tick experiment only, no absolute timing or qualification."
   },
   "completed_run_ids": [
     45293798231,
@@ -392,12 +392,13 @@
     50829205196,
     50829205216,
     50829205327,
-    50829628755
+    50829628755,
+    50853200995
   ],
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Inspect run50853200995 exact source95aabb3a and verify raw shared-rate experiment. If confirmed, advance coherent shared counter/noise fix with actual full DSP cycle and serialization compatibility, not absolute CPU clock changes. Windows rev398 retains old frozen nomination 2d97873e; pending #3494 unrelated. Check for coordinated exact-source package/fixture before fd0d6af1 Win32 Zoo cut/cold, no redundant shipping build. No change to formal acceptance.",
+    "first_move": "Continue shared-rate candidate on experiments/fidelity-dsp-shared-rate-candidate-20261221 (base8540ed93); update preexisting experiments/run.sh using current blob SHA, then request.json to dispatch. Compare actual full grouped reference and native DSP cycles, noise state, rate changes and raw migration. Do not claim absolute phase. Windows rev399 #3494 integrated unrelated lease repair; no coordinated replacement nomination reported. Continue exact-candidate route when available; no redundant shipping build.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -611,10 +612,9 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "shared_dsp_rate_epoch_diagnostic",
-    "source_sha": "95aabb3aca46eba47ded69d994cb4e2af23f1480",
-    "run_id": 50853200995,
-    "observed": "Current main 194a40b6 AGENTS read; Windows rev398 nomination unchanged. New falsifiable relative voice timing experiment queued; no production edit or merge."
+    "kind": "shared_rate_evidence_and_candidate_design",
+    "observed": "Both applicable jobs completed success; independently downloaded ZIP17460251679 and verified SHA256, CRC and receipt source95aabb3aca46eba47ded69d994cb4e2af23f1480. Parsed all raw event rows and checked against per-scenario summaries. In each of 180 nontrivial-rate scenarios reference has four coincident firings, zero noncoincident; native streaming and legacy rows byte-identical, zero coincident and eight noncoincident. Totals: reference 720 coincident and zero noncoincident; each native path 1440 noncoincident. Six rate0 controls have zero events; six rate31 controls nine coincident each. Seeded channel-tick experiment only, no absolute timing or qualification.",
+    "next": "Continue shared-rate candidate on experiments/fidelity-dsp-shared-rate-candidate-20261221 (base8540ed93); update preexisting experiments/run.sh using current blob SHA, then request.json to dispatch. Compare actual full grouped reference and native DSP cycles, noise state, rate changes and raw migration. Do not claim absolute phase. Windows rev399 #3494 integrated unrelated lease repair; no coordinated replacement nomination reported. Continue exact-candidate route when available; no redundant shipping build."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1158,7 +1158,7 @@
     }
   },
   "pending_shared_dsp_rate": {
-    "status": "Queued; no compiled results yet",
+    "status": "Completed; relative shared-rate defect independently confirmed in both paths",
     "branch": "experiments/fidelity-dsp-shared-rate-20261221",
     "base_sha": "194a40b67da075ec8eb24b6001be9d2186fc3a39",
     "recipe_commit": "7ca2a00432f08e0bd5f29aea9f9e4d0a674a71c0",
@@ -1168,6 +1168,17 @@
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50853200995",
     "observed_source": "Pinned reference SPC_DSP.cpp blob495f4a6dce5c30fbbfd44e22d597df9b6704e702 uses one modulo30720 descending counter, per-rate offsets, misc_30 update; V3c voice0 after misc_30, voices1..7 before next misc_30. Native integrated transform blob6af0cfab23b3ca50b8f68c3156aaeb488a8a64ef still increments each voice's own rateCounter only during non-direct nonzero rates and resets on firing. Native pinned dsp.c also separately counts noiseRate; not tested here. Identical programmed rates on staggered voice starts should therefore fire on identical reference counter epochs and different native epochs independent of absolute CPU/SPC phase. No claim this explains Zoo GAIN37 or command timing.",
     "scope": "Compile actual pinned reference counter/envelope excerpts and both integrated native channel paths. Seed sustain stage, initialize via actual direct GAIN writes, then stagger linear increase GAIN activation by half-period. Three pairs (0/1,3/4,6/7), 32 rates, two arbitrary reference phases; 192 scenarios per path, 180 finite nontrivial rates with four pulses per voice in common observation window. Predicted reference 720 coincident events and zero noncoincident vs native 1440 noncoincident and zero coincident for finite nontrivial subset; rate0 never and rate31 always controls must match. Raw events and counts retained. Native phases not varied because per-channel counters are reset, deliberately compare phase-independent coincidence; reference epochs indexed relative to misc30, not PCM frame. Seeded channel ticks, not full host.",
-    "follow_up": "Inspect exact run and independently verify ZIP/raw event rows. If confirmed, design shared counter/noise phase correction with explicit initialization, sample epoch mapping and RTLS migration; test actual full DSP cycle, voice0/1 boundary and all eight voices, rate changes and noise, before production. No speculative offset adjustment or absolute Zoo phase claim."
+    "follow_up": "Inspect exact run and independently verify ZIP/raw event rows. If confirmed, design shared counter/noise phase correction with explicit initialization, sample epoch mapping and RTLS migration; test actual full DSP cycle, voice0/1 boundary and all eight voices, rate changes and noise, before production. No speculative offset adjustment or absolute Zoo phase claim.",
+    "job_id": 156955697504,
+    "validate_job_id": 156955361934,
+    "artifact_id": 17460251679,
+    "artifact_sha256": "bcae3c5a63ee071100bc496a900024ddb3c7dc4c0ccf373102e5dd42c1f8c7ef",
+    "observed": "Both applicable jobs completed success; independently downloaded ZIP17460251679 and verified SHA256, CRC and receipt source95aabb3aca46eba47ded69d994cb4e2af23f1480. Parsed all raw event rows and checked against per-scenario summaries. In each of 180 nontrivial-rate scenarios reference has four coincident firings, zero noncoincident; native streaming and legacy rows byte-identical, zero coincident and eight noncoincident. Totals: reference 720 coincident and zero noncoincident; each native path 1440 noncoincident. Six rate0 controls have zero events; six rate31 controls nine coincident each. Seeded channel-tick experiment only, no absolute timing or qualification.",
+    "candidate": {
+      "status": "Branch created; recipe not yet committed",
+      "branch": "experiments/fidelity-dsp-shared-rate-candidate-20261221",
+      "base_sha": "8540ed9319aecbf56ba9fcaa349c0cf16580cb4f",
+      "design": "Reference actual GEN_DSP_TIMING has misc30 then V3c0 at phase30, V3 voices1..7 at phases1,4,7,10,13,16,19 before next misc30. Map grouped native dsp_cycle to phase30..29; decrement shared modulo30720 once before all voices and update noise before their output. Use retired uint16 noiseCounter slot for shared epoch; RTLS14 preflight validates 0..30719 and explicit 30720 historical unknown sentinel; older saves reanchor on first cycle, not reconstruct phase. Rate index derived from actual GAIN/ADSR registers, use hardware offsets. Test complete pinned reference run(32) and native dsp_cycle in both paths, all voices, two phases spanning wrap, noise and rate changes; then actual host migration and source-oracle adaptations before production. Branch creation succeeded; create_file on preexisting experiments/run.sh failed 422; use update_file with blob SHA."
+    }
   }
 }

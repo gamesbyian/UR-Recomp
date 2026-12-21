@@ -164,7 +164,14 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
             "first_resumed frame=232 host_owns=1 p2=0000",
             "first_guest_owned frame=559 p2=0000",
         )]
-        verify_tournament_p2_modal_input("\n".join(stages + extra + edges))
+        east = "UR_BALDOSA_TOURNAMENT_P2_EAST "
+        modal = [east + stage for stage in (
+            "pressed_only_in_modal=1", "resumed_held_neutral=1", "released_neutral=1",
+        )]
+        filt = "UR_BALDOSA_TOURNAMENT_P2_FILTER "
+        race = [filt + f"frame={frame} host_owns=0 incoming={word} filtered={word} accepted={word}"
+                for frame, word in ((2659, "080"), (3459, "180"), (3489, "080"))]
+        verify_tournament_p2_modal_input("\n".join(stages + extra + edges + modal + race))
         for bad in (
             stages[:-1], stages + [stages[-1]],
             [stages[1], stages[0], *stages[2:]],
@@ -174,18 +181,27 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
             [*stages[:-1], prefix + "fresh_mapped=0008 final_mapped=1000"],
         ):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
-                verify_tournament_p2_modal_input("\n".join(bad + extra + edges))
+                verify_tournament_p2_modal_input("\n".join(bad + extra + edges + modal + race))
         for bad in (extra[:-1], [extra[1], extra[0], *extra[2:]],
                     [*extra[:2], multi + "fresh_south=0009 other_held_neutral=1", *extra[3:]],
                     [*extra[:2], multi + "fresh_south=0100 other_held_neutral=1", *extra[3:]],
                     [*extra[:-1], multi + "fresh_right=0000 final_neutral=1"]):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
-                verify_tournament_p2_modal_input("\n".join(stages + bad + edges))
+                verify_tournament_p2_modal_input("\n".join(stages + bad + edges + modal + race))
         for bad in (edges[:-1], [*edges[:2], boundary + "first_resumed frame=232 host_owns=1 p2=0080", edges[3]],
                     [*edges[:3], boundary + "first_guest_owned frame=559 p2=0008"],
-                    [*edges[:2], boundary + "first_resumed frame=230 host_owns=1 p2=0000", edges[3]]):
+                    [*edges[:2], boundary + "first_resumed frame=230 host_owns=1 p2=0000", edges[3]],
+                    [edges[0], boundary + "last_active frame=231 frozen=233 host_owns=1 p2=0000", *edges[2:]]):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
-                verify_tournament_p2_modal_input("\n".join(stages + extra + bad))
+                verify_tournament_p2_modal_input("\n".join(stages + extra + bad + modal + race))
+        for bad in (modal[:-1], [modal[1], modal[0], modal[2]], modal + [modal[2]]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                verify_tournament_p2_modal_input("\n".join(stages + extra + edges + bad + race))
+        for bad in (race[:-1], [race[0], race[1].replace("180", "181"), race[2]],
+                    [race[0], race[1].replace("accepted=180", "accepted=080"), race[2]],
+                    [*race[:2], race[2].replace("3489", "3490")]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                verify_tournament_p2_modal_input("\n".join(stages + extra + edges + modal + bad))
 
     def test_cold_tournament_requires_exact_return_navigation(self):
         standings, history = "CHAMPION: ANDREW", "ANDREW WON  2 RACERS"

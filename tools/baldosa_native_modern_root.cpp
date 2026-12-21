@@ -4488,11 +4488,25 @@ static void drive_root_smoke(unsigned frame) {
                     std::fprintf(stderr,
                         "UR_BALDOSA_TOURNAMENT_P2 modal_back_repress_ignored=1\n");
                 }
-                // All three controls must remain held from the opening
-                // edge through the frozen panel and the stock handoff.
+                // East is also the original game's SNES A/stunt bit.
+                // A new press wholly inside the frozen Fixtures page must
+                // remain latched out when the guest resumes.
+                if (frame == 390u) {
+                    if (!g_tournament_panel_open || !g_tournament_modal_frozen ||
+                        g_tournament_panel.page != Page::Fixtures ||
+                        SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_EAST) ||
+                        !SDL_SetJoystickVirtualButton(pads[1],
+                            SDL_GAMEPAD_BUTTON_EAST, true)) std::abort();
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TOURNAMENT_P2_EAST pressed_only_in_modal=1\n");
+                    return;
+                }
+                // All opening controls and the modal-only East must remain
+                // held through the frozen panel and the stock handoff.
                 if (frame == 400u) {
                     held_baseline = p2_mapped();
                     if (!g_tournament_panel_open || g_tournament_panel.page != Page::Fixtures ||
+                        !SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_EAST) ||
                         !SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_SOUTH) ||
                         !p2_physical_start() ||
                         !SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_DPAD_RIGHT))
@@ -4504,7 +4518,8 @@ static void drive_root_smoke(unsigned frame) {
                         g_tournament_panel.page != Page::Fixtures ||
                         !confirmed_join_still_admissible() || g_stock_target != -1)
                         std::abort();
-                    if (!SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_SOUTH) ||
+                    if (!SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_EAST) ||
+                        !SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_SOUTH) ||
                         !p2_physical_start() ||
                         !SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_DPAD_RIGHT))
                         std::abort();
@@ -4778,6 +4793,7 @@ static void drive_root_smoke(unsigned frame) {
                 }
                 if (frame + 800u == two_setup_start) {
                     if (mapped.samples - held_baseline.samples < 5u ||
+                        !SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_EAST) ||
                         !SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_SOUTH) ||
                         !SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_DPAD_RIGHT))
                         std::abort();
@@ -4785,6 +4801,23 @@ static void drive_root_smoke(unsigned frame) {
                         "UR_BALDOSA_TOURNAMENT_P2 resumed_held_mapped=0000\n");
                     std::fprintf(stderr,
                         "UR_BALDOSA_TOURNAMENT_P2_MULTIBIT resumed_all_held_neutral=1\n");
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TOURNAMENT_P2_EAST resumed_held_neutral=1\n");
+                }
+                if (frame + 780u == two_setup_start) {
+                    if (mapped.nonzero != held_baseline.nonzero ||
+                        mapped.last != 0u ||
+                        !SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_EAST) ||
+                        !SDL_SetJoystickVirtualButton(pads[1],
+                            SDL_GAMEPAD_BUTTON_EAST, false)) std::abort();
+                    return;
+                }
+                if (frame + 770u == two_setup_start) {
+                    if (mapped.nonzero != held_baseline.nonzero || mapped.last != 0u ||
+                        SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_EAST))
+                        std::abort();
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TOURNAMENT_P2_EAST released_neutral=1\n");
                 }
                 // Release the SDL South (confirmation) button independently,
                 // then repress while Start and Right remain physically held.

@@ -145,8 +145,30 @@ def verify_tournament_p2_modal_input(log: str) -> None:
     resumed = re.fullmatch(r"first_resumed frame=(\d+) host_owns=[01] p2=0000", edges[2])
     guest = re.fullmatch(r"first_guest_owned frame=(\d+) p2=0000", edges[3])
     if not last or not resumed or not guest or not (
-            int(last[1]) < int(resumed[1]) <= int(guest[1])):
+            int(last[1]) + 1 == int(last[2]) == int(resumed[1]) <= int(guest[1])):
         raise ValueError("Tournament P2 last-active/first-resumed boundary not neutral or ordered")
+    east = "UR_BALDOSA_TOURNAMENT_P2_EAST "
+    expected_east = [east + stage for stage in (
+        "pressed_only_in_modal=1",
+        "resumed_held_neutral=1",
+        "released_neutral=1",
+    )]
+    lines = log.splitlines()
+    if [line for line in lines if line.startswith(east)] != expected_east:
+        raise ValueError("Tournament P2 modal-only East held/release evidence missing or unordered")
+    # Reuse the already-proven ordinary race's East stunt instead of
+    # introducing a stock-menu Accept edge. Exact mapped SNES A (0100)
+    # is independently added to, then removed from, the held Right (0080).
+    # The actual native trace logs every changed mapped word on this route.
+    filter_prefix = "UR_BALDOSA_TOURNAMENT_P2_FILTER "
+    trace = [line[len(filter_prefix):] for line in
+             lines[lines.index(receipts[4]) + 1:] if line.startswith(filter_prefix)]
+    pattern = re.compile(r"frame=(\d+) host_owns=0 incoming=(\w{3}) filtered=\2 accepted=\2")
+    observed = [pattern.fullmatch(line) for line in trace]
+    if not any(a and b and c and (a[2], b[2], c[2]) == ("080", "180", "080")
+               and int(a[1]) < int(b[1]) and int(c[1]) - int(b[1]) == 30
+               for a, b, c in zip(observed, observed[1:], observed[2:])):
+        raise ValueError("Tournament P2 fresh SNES A race edge missing or contaminated")
 
 
 def verify_cold_tournament_pages(log: str, standings: str, history: str) -> None:

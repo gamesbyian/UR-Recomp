@@ -10,16 +10,16 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 305,
+  "revision": 306,
   "status": "running",
-  "updated_utc": "2026-12-21T19:03:08Z",
+  "updated_utc": "2026-12-21T20:00:31.232Z",
   "last_confirmed": {
-    "kind": "shared_dsp_rate_defect",
-    "result": "compiled_reference_relative_timing_defect_independently_verified",
-    "source_sha": "95aabb3aca46eba47ded69d994cb4e2af23f1480",
-    "run_id": 50853200995,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50853200995",
-    "observed": "Both applicable jobs completed success; independently downloaded ZIP17460251679 and verified SHA256, CRC and receipt source95aabb3aca46eba47ded69d994cb4e2af23f1480. Parsed all raw event rows and checked against per-scenario summaries. In each of 180 nontrivial-rate scenarios reference has four coincident firings, zero noncoincident; native streaming and legacy rows byte-identical, zero coincident and eight noncoincident. Totals: reference 720 coincident and zero noncoincident; each native path 1440 noncoincident. Six rate0 controls have zero events; six rate31 controls nine coincident each. Seeded channel-tick experiment only, no absolute timing or qualification."
+    "kind": "shared_dsp_rate_candidate",
+    "result": "full_grouped_gain_and_noise_candidate_independently_verified",
+    "source_sha": "142eab48436cc9dcb84cd4c2ac7a8c519a8c7a48",
+    "run_id": 50876281801,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50876281801",
+    "observed": "Both applicable jobs succeeded. Independently downloaded ZIP17471285830, SHA256 and CRC verified, receipt exact source142eab48436cc9dcb84cd4c2ac7a8c519a8c7a48 success/unreviewed. Independently parsed all 65536 unique keyed raw rows per path. Each baseline has 60891 noise mismatches and 133640 summed voice mismatches; candidate0 and candidate1 match all eight gains, noise LFSR and epoch on every row. Raw roundtrip and 256 historical epoch controls per path logged. Actual pinned full grouped DSP cycles, seeded GAIN scenarios; no absolute phase, PCM or host acceptance. Candidate C SHA256 ffdfe36738eeab850db50a76b8f10351c72f5dc307140c1b588855f8aa4925ed, header10015b872583fd57302940c3581170def7b5a55d9928d32f354779c3133cecef."
   },
   "completed_run_ids": [
     45293798231,
@@ -395,12 +395,13 @@
     50829628755,
     50853200995,
     50865156653,
-    50865422794
+    50865422794,
+    50876281801
   ],
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Inspect run50876281801 exact source142eab484, recipe e4e88c8c. Independently verify complete raw rows, address any mismatch at cause. Verify all ADSR stage rates with reference latch semantics and actual host RTLS14 migration, preserve source-oracle coverage before production. Windows rev399 no replacement; no absolute CPU/SPC phase claim.",
+    "first_move": "Inspect ADSR extension run50886466259 exact source3cacfac181, independently compare raw rows/stage and preserve negative evidence if any. Advance production transform and source-oracle coverage plus actual host RTLS14 migration, avoiding duplicate GAIN-only runs. Windows rev400 frozen nominee unchanged; no absolute CPU/SPC phase claim.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -1177,7 +1178,7 @@
     "artifact_sha256": "bcae3c5a63ee071100bc496a900024ddb3c7dc4c0ccf373102e5dd42c1f8c7ef",
     "observed": "Both applicable jobs completed success; independently downloaded ZIP17460251679 and verified SHA256, CRC and receipt source95aabb3aca46eba47ded69d994cb4e2af23f1480. Parsed all raw event rows and checked against per-scenario summaries. In each of 180 nontrivial-rate scenarios reference has four coincident firings, zero noncoincident; native streaming and legacy rows byte-identical, zero coincident and eight noncoincident. Totals: reference 720 coincident and zero noncoincident; each native path 1440 noncoincident. Six rate0 controls have zero events; six rate31 controls nine coincident each. Seeded channel-tick experiment only, no absolute timing or qualification.",
     "candidate": {
-      "status": "Attempt 3 queued; real pinned audio_shadow.c linked instead of stubbing verifier",
+      "status": "Full grouped GAIN/noise candidate independently verified; ADSR-stage extension executing",
       "branch": "experiments/fidelity-dsp-shared-rate-candidate-20261221",
       "base_sha": "8540ed9319aecbf56ba9fcaa349c0cf16580cb4f",
       "design": "Reference actual GEN_DSP_TIMING has misc30 then V3c0 at phase30, V3 voices1..7 at phases1,4,7,10,13,16,19 before next misc30. Map grouped native dsp_cycle to phase30..29; decrement shared modulo30720 once before all voices and update noise before their output. Use retired uint16 noiseCounter slot for shared epoch; RTLS14 preflight validates 0..30719 and explicit 30720 historical unknown sentinel; older saves reanchor on first cycle, not reconstruct phase. Rate index derived from actual GAIN/ADSR registers, use hardware offsets. Test complete pinned reference run(32) and native dsp_cycle in both paths, all voices, two phases spanning wrap, noise and rate changes; then actual host migration and source-oracle adaptations before production. Branch creation succeeded; create_file on preexisting experiments/run.sh failed 422; use update_file with blob SHA.",
@@ -1189,7 +1190,7 @@
       "corrected_recipe_commit": "1289a1d4f962b48850a221884c03f5cab30f0695",
       "corrected_recipe_blob": "8c53244db1e866cd8d3738aaa1b8ff7f1a726be2",
       "scope": "Pinned full reference DSP run(32) (frontend settings/output stub only), grouped phase30..29, actual native dsp_cycle, seeded sustain voices, two phase starts0/12345 each32768 ticks, rate changes at 1024 tick intervals and direct GAIN resets every257 ticks. Compare shared epoch, all eight committed envelopes and noise LFSR state; baseline/native streaming/legacy raw rows. Candidate uses retired noiseCounter slot, version14 raw DSP migration sentinel30720, raw roundtrip and 256 historical slot controls/path. No actual host compatibility, ADSR full-cycle mode switching, PCM or absolute phase claim.",
-      "observed": "Changed only native probe link inputs to include actual upstream audio_shadow.c; reference and candidate algorithm/assertions unchanged. Prior attempt compiled reference but failed native link. No product evidence from failed attempt. Pinned reference counter table and native source rechecked; offset at index30 is 0 in pinned source. Native shared slot preserves ABI; stage rate selected before transition. Windows checkpoint rev399 still no replacement.",
+      "observed": "Both applicable jobs succeeded. Independently downloaded ZIP17471285830, SHA256 and CRC verified, receipt exact source142eab48436cc9dcb84cd4c2ac7a8c519a8c7a48 success/unreviewed. Independently parsed all 65536 unique keyed raw rows per path. Each baseline has 60891 noise mismatches and 133640 summed voice mismatches; candidate0 and candidate1 match all eight gains, noise LFSR and epoch on every row. Raw roundtrip and 256 historical epoch controls per path logged. Actual pinned full grouped DSP cycles, seeded GAIN scenarios; no absolute phase, PCM or host acceptance. Candidate C SHA256 ffdfe36738eeab850db50a76b8f10351c72f5dc307140c1b588855f8aa4925ed, header10015b872583fd57302940c3581170def7b5a55d9928d32f354779c3133cecef.",
       "failed_run_id": 50865156653,
       "failed_job_id": 156997426434,
       "failed_source_sha": "ba3ee0b720d7b5ba9eb3f1c98e6f9a4ef49ae776",
@@ -1202,6 +1203,19 @@
         "artifact_id": 17464763153,
         "artifact_digest": "sha256:d19d20be861d0e01f5cbd7e9b349599ed928ebad056614516fec88f6b5493d95",
         "observed": "Validation and reference full DSP compile/run succeeded; first native baseline link failed because full dsp_cycle reaches dsp_shadow_process -> shadow_verifier_judge. Actual job logs inspected. No native or candidate comparison yet; artifact digest from GitHub metadata only."
+      },
+      "job_id": 157036156942,
+      "validate_job_id": 157035906958,
+      "artifact_id": 17471285830,
+      "artifact_sha256": "1aa07c084cca71ec150d21a6895245ce1c5ab9c357136e86566e9d3b097d5ce0",
+      "adsr_extension": {
+        "status": "Running",
+        "recipe_commit": "a1d15f0684371d8e5f8b115ae372e3dd7198ce3e",
+        "recipe_blob": "201293daad8dd86ffa660b65abe072c6267d6e40",
+        "source_sha": "3cacfac181f6704d20cf326cadf2fc063a533bd5",
+        "run_id": 50886466259,
+        "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50886466259",
+        "scope": "New distinct ADSR test, 16 scenarios x4096 grouped cycles. All attack settings, eight decay settings and changing sustain rates; four initial stages, stable ADSR0 and initial voice0 reference latch preloaded once (no per-cycle override). Compare all 8 gains/stages, noise and epoch, retain prior roundtrip controls. No candidate algorithm change or subcycle timing claim."
       }
     }
   }

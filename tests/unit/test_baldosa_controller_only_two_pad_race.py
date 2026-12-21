@@ -151,13 +151,20 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
         )]
         multi = "UR_BALDOSA_TOURNAMENT_P2_MULTIBIT "
         extra = [multi + stage for stage in (
-            "held_confirmation_south_modal_start_right=1",
+            "held_preopen_right_confirmation_south_start=1",
             "resumed_all_held_neutral=1",
             "fresh_south=0001 other_held_neutral=1",
             "right_released_start_held_neutral=1",
             "fresh_right=0080 final_neutral=1",
         )]
-        verify_tournament_p2_modal_input("\n".join(stages + extra))
+        boundary = "UR_BALDOSA_TOURNAMENT_P2_BOUNDARY "
+        edges = [boundary + stage for stage in (
+            "preopen_right=1 confirmation_south_start=1",
+            "last_active frame=231 frozen=232 host_owns=1 p2=0000",
+            "first_resumed frame=232 host_owns=1 p2=0000",
+            "first_guest_owned frame=559 p2=0000",
+        )]
+        verify_tournament_p2_modal_input("\n".join(stages + extra + edges))
         for bad in (
             stages[:-1], stages + [stages[-1]],
             [stages[1], stages[0], *stages[2:]],
@@ -167,13 +174,18 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
             [*stages[:-1], prefix + "fresh_mapped=0008 final_mapped=1000"],
         ):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
-                verify_tournament_p2_modal_input("\n".join(bad + extra))
+                verify_tournament_p2_modal_input("\n".join(bad + extra + edges))
         for bad in (extra[:-1], [extra[1], extra[0], *extra[2:]],
                     [*extra[:2], multi + "fresh_south=0009 other_held_neutral=1", *extra[3:]],
                     [*extra[:2], multi + "fresh_south=0100 other_held_neutral=1", *extra[3:]],
                     [*extra[:-1], multi + "fresh_right=0000 final_neutral=1"]):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
-                verify_tournament_p2_modal_input("\n".join(stages + bad))
+                verify_tournament_p2_modal_input("\n".join(stages + bad + edges))
+        for bad in (edges[:-1], [*edges[:2], boundary + "first_resumed frame=232 host_owns=1 p2=0080", edges[3]],
+                    [*edges[:3], boundary + "first_guest_owned frame=559 p2=0008"],
+                    [*edges[:2], boundary + "first_resumed frame=230 host_owns=1 p2=0000", edges[3]]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                verify_tournament_p2_modal_input("\n".join(stages + extra + bad))
 
     def test_cold_tournament_requires_exact_return_navigation(self):
         standings, history = "CHAMPION: ANDREW", "ANDREW WON  2 RACERS"

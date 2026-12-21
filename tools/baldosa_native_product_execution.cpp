@@ -31,6 +31,26 @@ unsigned g_j06_start_only = 0;
 unsigned g_j06_south_only = 0;
 unsigned g_j06_right_only = 0;
 unsigned g_j06_last = 0;
+bool g_j06_seen = false;
+bool g_j06_boundary_armed = false;
+bool g_j06_resume_pending = false;
+bool g_j06_guest_pending = false;
+unsigned g_j06_last_filter_frame = 0;
+unsigned g_j06_last_filter_p2 = 0;
+bool g_j06_last_filter_owned = false;
+}
+
+extern "C" void ur_baldosa_product_j06_freeze_boundary(unsigned frozen_frame) {
+    const char* mode = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE");
+    if (!mode || std::strcmp(mode, "39") != 0 ||
+        std::getenv("UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT") ||
+        g_j06_boundary_armed) return;
+    if (!g_j06_seen) std::abort();
+    g_j06_boundary_armed = g_j06_resume_pending = g_j06_guest_pending = true;
+    std::fprintf(stderr,
+        "UR_BALDOSA_TOURNAMENT_P2_BOUNDARY last_active frame=%u frozen=%u host_owns=%d p2=%04x\n",
+        g_j06_last_filter_frame, frozen_frame,
+        g_j06_last_filter_owned ? 1 : 0, g_j06_last_filter_p2);
 }
 
 extern "C" void ur_baldosa_product_j06_input_snapshot(unsigned* samples,
@@ -110,6 +130,22 @@ extern "C" std::uint32_t ur_baldosa_product_filter_human_frame_inputs(
         static std::uint32_t previous_out = 0xffffffffu;
         const auto p2_in = (word >> 12) & 0x0fffu;
         const auto p2_out = (accepted >> 12) & 0x0fffu;
+        g_j06_seen = true;
+        g_j06_last_filter_frame = frame;
+        g_j06_last_filter_p2 = p2_out;
+        g_j06_last_filter_owned = host_owned;
+        if (g_j06_resume_pending) {
+            g_j06_resume_pending = false;
+            std::fprintf(stderr,
+                "UR_BALDOSA_TOURNAMENT_P2_BOUNDARY first_resumed frame=%u host_owns=%d p2=%04x\n",
+                frame, host_owned ? 1 : 0, static_cast<unsigned>(p2_out));
+        }
+        if (!host_owned && g_j06_guest_pending) {
+            g_j06_guest_pending = false;
+            std::fprintf(stderr,
+                "UR_BALDOSA_TOURNAMENT_P2_BOUNDARY first_guest_owned frame=%u p2=%04x\n",
+                frame, static_cast<unsigned>(p2_out));
+        }
         if (!host_owned) {
             ++g_j06_samples;
             g_j06_nonzero += p2_out != 0u;

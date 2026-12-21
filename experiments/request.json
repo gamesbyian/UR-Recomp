@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does a shared modulo-30720 rate epoch with noise advanced before the grouped voice traversal correct native envelope and noise progression in actual complete DSP cycles?",
+  "expected": "Compare 65536 actual grouped cycle rows per native path to pinned reference, retain baseline and candidate raw rows, test same-size DSP snapshot roundtrip and 256 historical epoch controls per path. No absolute phase or qualification claim.",
+  "owner": "fidelity",
+  "attempt": 1
 }

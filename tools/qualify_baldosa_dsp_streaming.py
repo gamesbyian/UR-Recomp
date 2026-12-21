@@ -227,3 +227,113 @@ report={"source_sha":os.environ.get("GITHUB_SHA","local"),"reference_blob":p.git
 (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
 print(json.dumps(report,indent=2))
 assert all(v["output_mismatches"]==v["state_mismatches"]==0 for v in summary.values())
+
+# Direct GAIN decay-stage oracle, including subsequent ADSR switching.
+direct_oracle=r'''
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+enum {env_attack,env_decay,env_sustain,env_release=4,adsr1=6,gain=7};
+typedef struct {int env,hidden_env,env_mode;uint8_t regs[16];} voice_t;
+static struct {int t_adsr0;} m;
+#define VREG(r,n) ((r)[(n)])
+static unsigned read_counter(int rate) {
+  /* Direct/sustain rate 31 fires at every global counter phase.
+   * Decay rate 16 is not due at the explicitly chosen phase 1. */
+  assert(rate==31||rate==16);
+  return rate==31?0:1;
+}
+static void run_envelope(voice_t*v)
+'''+env+r'''
+int main(void){
+ int stages[]={0,1,2,4};
+ for(int ch=0;ch<8;ch++)for(int si=0;si<4;si++)for(int reg=0;reg<128;reg++){
+  voice_t v={0};v.env=v.hidden_env=1024;v.env_mode=stages[si];v.regs[gain]=reg;
+  m.t_adsr0=0;run_envelope(&v);
+  printf("%d %d %d %d %d\n",ch,si,reg,v.env,v.env_mode);
+ }
+ /* A two-tick direct GAIN -> ADSR transition with a rate-31 sustain.
+  * Positive initial gain avoids vacuous equality at zero. */
+ for(int ch=0;ch<8;ch++)for(int reg=1;reg<16;reg++){
+  voice_t v={0};v.env=v.hidden_env=2047;v.env_mode=env_decay;
+  v.regs[gain]=reg;m.t_adsr0=0;run_envelope(&v);
+  assert(v.env_mode==env_sustain&&v.env==reg*16);
+  v.regs[adsr1]=31;m.t_adsr0=0x80;run_envelope(&v);
+  printf("%d %d %d %d\n",ch,reg,v.env,v.env_mode);
+ }
+}
+'''
+direct_harness=r'''
+#include <assert.h>
+#include "dsp.c"
+#include "dsp_shadow.c"
+uint32_t snes_saveload_get_version(void){return 12;}
+void audio_trace_on_reg_write(uint8_t a,uint8_t v){(void)a;(void)v;}
+static uint8_t ram[65536];
+static void init(Dsp *d,int ch,int state,int env){
+ memset(d,0,sizeof(*d));d->apu_ram=ram;dsp_reset(d);d->reset=false;
+ DspChannel*v=&d->channel[ch];v->gain=env;v->adsrState=state;
+ v->brrByte=1;v->brrPos=0;v->useNoise=true;d->noiseSample=-16384;
+ v->rateCounter=0;
+}
+int main(void){
+ int stages[]={0,1,2,4};
+ for(int ch=0;ch<8;ch++)for(int si=0;si<4;si++)for(int reg=0;reg<128;reg++){
+  Dsp d;init(&d,ch,stages[si],1024);
+  dsp_write(&d,ch*16+5,0);dsp_write(&d,ch*16+7,reg);
+  dsp_cycleChannel(&d,ch);
+  printf("%d %d %d %d %d\n",ch,si,reg,d.channel[ch].gain,d.channel[ch].adsrState);
+ }
+ for(int ch=0;ch<8;ch++)for(int reg=1;reg<16;reg++){
+  Dsp d;init(&d,ch,1,2047);
+  dsp_write(&d,ch*16+5,0);dsp_write(&d,ch*16+7,reg);
+  dsp_cycleChannel(&d,ch);
+  dsp_write(&d,ch*16+6,31);dsp_write(&d,ch*16+5,0x80);
+  dsp_cycleChannel(&d,ch);
+  printf("%d %d %d %d\n",ch,reg,d.channel[ch].gain,d.channel[ch].adsrState);
+ }
+}
+'''
+
+direct_ref=run2("direct_reference",direct_oracle)
+direct_stream=run2("direct_streaming",direct_harness,candidate,candidate_header)
+direct_legacy=run2("direct_legacy",direct_harness.replace("v->brrByte=1;","v->brrByte=0;"),candidate,candidate_header)
+assert len(direct_ref)==4216
+assert direct_ref==direct_stream==direct_legacy
+print("4216 direct GAIN/ADSR rows agree for each streaming and legacy path")
+
+# Reach the decay stage through actual KON and fast attack, not a seeded stage.
+# Check the first following ADSR sustain step and a raw DSP roundtrip.
+reachable=direct_harness.split("int main(void){",1)[0]+r'''
+static unsigned char snapshot[sizeof(Dsp)];
+static size_t snap_len;
+static void save(SaveLoadInfo*s,void*data,size_t n){(void)s;memcpy(snapshot,data,n);snap_len=n;}
+static void load(SaveLoadInfo*s,void*data,size_t n){(void)s;assert(n==snap_len);memcpy(data,snapshot,n);}
+int main(void){
+ for(int ch=0;ch<8;ch++)for(int reg=1;reg<16;reg++){
+  Dsp d={0};memset(ram,0,sizeof(ram));d.apu_ram=ram;dsp_reset(&d);
+  dsp_write(&d,0x6c,0);dsp_write(&d,0x3d,1<<ch);
+  ram[1]=0x20;ram[3]=0x20;
+  dsp_write(&d,ch*16+6,31);dsp_write(&d,ch*16+5,0x8f);
+  dsp_write(&d,0x4c,1<<ch);
+  int t;
+  for(t=0;t<16&&d.channel[ch].adsrState!=1;t++){
+   d.evenCycle=!(t&1);dsp_cycleChannel(&d,ch);
+  }
+  assert(t<16&&d.channel[ch].brrByte&&d.channel[ch].gain==2047);
+  dsp_write(&d,ch*16+5,0);dsp_write(&d,ch*16+7,reg);
+  d.evenCycle=!(t++&1);dsp_cycleChannel(&d,ch);
+  assert(d.channel[ch].gain==reg*16&&d.channel[ch].adsrState==2);
+  SaveLoadInfo writer={.func=save},reader={.func=load};
+  Dsp resumed={0};resumed.apu_ram=ram;
+  dsp_saveload(&d,&writer);dsp_saveload(&resumed,&reader);
+  assert(!memcmp(&d.ram,&resumed.ram,snap_len));
+  dsp_write(&resumed,ch*16+6,31);dsp_write(&resumed,ch*16+5,0x80);
+  resumed.evenCycle=!(t&1);dsp_cycleChannel(&resumed,ch);
+  assert(resumed.channel[ch].gain==reg*16-1&&resumed.channel[ch].adsrState==2);
+  printf("%d %d %d %d\\n",ch,reg,resumed.channel[ch].gain,resumed.channel[ch].adsrState);
+ }
+}
+'''
+assert len(run2("direct_reachable",reachable,candidate,candidate_header))==120
+print("120 actual KON -> decay -> direct GAIN -> save/load -> ADSR transitions passed")

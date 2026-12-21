@@ -107,22 +107,23 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 verify_tournament_freeze(opened + "\n" + bad)
 
-    def test_tournament_p2_modal_input_requires_actual_fresh_word(self):
+    def test_tournament_p2_modal_input_requires_actual_fresh_mapped_start(self):
         prefix = "UR_BALDOSA_TOURNAMENT_P2 "
         stages = [prefix + stage for stage in (
             "modal_back_repress_ignored=1",
             "modal_start_held_ignored=1",
-            "resumed_held_word=0000",
-            "released_word=0000",
-            "fresh_word=1000 final_word=0000",
+            "resumed_held_mapped=0000",
+            "released_mapped=0000",
+            "fresh_mapped=0008 final_mapped=0000",
         )]
         verify_tournament_p2_modal_input("\n".join(stages))
         for bad in (
             stages[:-1], stages + [stages[-1]],
             [stages[1], stages[0], *stages[2:]],
-            [*stages[:2], prefix + "resumed_held_word=1000", *stages[3:]],
-            [*stages[:-1], prefix + "fresh_word=0000 final_word=0000"],
-            [*stages[:-1], prefix + "fresh_word=1000 final_word=1000"],
+            [*stages[:2], prefix + "resumed_held_mapped=1000", *stages[3:]],
+            [*stages[:-1], prefix + "fresh_mapped=0000 final_mapped=0000"],
+            [*stages[:-1], prefix + "fresh_mapped=1000 final_mapped=0000"],
+            [*stages[:-1], prefix + "fresh_mapped=0008 final_mapped=1000"],
         ):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 verify_tournament_p2_modal_input("\n".join(bad))

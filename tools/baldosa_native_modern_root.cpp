@@ -63,6 +63,7 @@ int ur_baldosa_product_queue_stock_menu_input(std::uint16_t mask);
 void ur_baldosa_product_attract_p1_start_event(int pressed);
 void ur_baldosa_product_attract_source_demo_observed(int active);
 void ur_baldosa_product_cancel_stock_menu_input(void);
+void ur_baldosa_product_j06_input_snapshot(unsigned*, unsigned*, unsigned*, unsigned*);
 extern std::uint8_t g_ram[0x20000];
 const char* ur_baldosa_modern_profile_records_directory(void);
 const char* ur_baldosa_modern_profile_multiplayer_records_directory(void);
@@ -4286,9 +4287,16 @@ static void drive_root_smoke(unsigned frame) {
         // Exercise only the initial tournament; preserve the six-fixture
         // regression routes. P2 must not operate the P1-owned frozen panel.
         const bool p2_modal_probe = tournament_play && !variant;
-        const auto p2_guest_word = []() {
-            return static_cast<unsigned>(g_ram[0x030fu]) |
-                (static_cast<unsigned>(g_ram[0x0310u]) << 8);
+        struct J06Input { unsigned samples, nonzero, start_only, last; };
+        const auto p2_mapped = []() {
+            J06Input result{};
+            ur_baldosa_product_j06_input_snapshot(&result.samples,
+                &result.nonzero, &result.start_only, &result.last);
+            return result;
+        };
+        static J06Input held_baseline{}, fresh_baseline{};
+        const auto p2_physical_start = [&]() {
+            return pads[1] && SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_START);
         };
         if (tournament_play || tournament_cold) {
             using Page = ur::product::LocalTournamentPanelPage;
@@ -4353,6 +4361,7 @@ static void drive_root_smoke(unsigned frame) {
                 // Hold P2 Start while P1 arms the actual fixture. Its held
                 // state must not become stock input when the guest resumes.
                 if (frame == 400u) {
+                    held_baseline = p2_mapped();
                     if (!g_tournament_panel_open || g_tournament_panel.page != Page::Fixtures ||
                         !SDL_SetJoystickVirtualButton(pads[1],
                             SDL_GAMEPAD_BUTTON_START, true)) std::abort();
@@ -4611,47 +4620,55 @@ static void drive_root_smoke(unsigned frame) {
                 }
             }
             if (p2_modal_probe && two_stage == 1) {
-                static unsigned fresh_word = 0;
-                // Sample original guest P2 input after actual stock handoff,
-                // while the physical Start is still down, then after release.
-                // Log the actual word BEFORE any fail-closed assertion.
-                // A nonzero value alone does not distinguish leaked input
-                // from a source-word interpretation error.
+                // $030F/$0310 is not a neutral controller word in stock
+                // setup (actual run 50715139313: b73c with mapped P2 zero).
+                // Witness the real pre-script guest input seam instead.
+                // Count every guest-owned frame, not just a lucky sample.
+                const auto mapped = p2_mapped();
                 if (frame + 800u == two_setup_start ||
-                    frame + 90u == two_setup_start ||
-                    (frame >= two_setup_start + 234u && frame <= two_setup_start + 240u)) {
+                    frame + 100u == two_setup_start ||
+                    frame + 90u == two_setup_start) {
                     std::fprintf(stderr,
-                        "UR_BALDOSA_TOURNAMENT_P2_DIAG host_frame=%u guest_frame=%u setup_start=%u phase=%04x menu=%02x p2_word=%04x physical_start=%d\n",
-                        frame, g_title_guest_frame, two_setup_start, source_phase,
-                        static_cast<unsigned>(g_ram[0x009fu]), p2_guest_word(),
-                        pads[1] && SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_START) ? 1 : 0);
-                    std::fflush(stderr);
+                        "UR_BALDOSA_TOURNAMENT_P2_DIAG host_frame=%u guest_frame=%u samples=%u nonzero=%u start_only=%u mapped=%04x physical_start=%d\n",
+                        frame, g_title_guest_frame, mapped.samples, mapped.nonzero,
+                        mapped.start_only, mapped.last, p2_physical_start() ? 1 : 0);
+                    if (mapped.samples <= held_baseline.samples ||
+                        mapped.nonzero != held_baseline.nonzero ||
+                        mapped.last != 0u ||
+                        p2_physical_start() != (frame + 90u != two_setup_start))
+                        std::abort();
                 }
-                if (frame + 800u == two_setup_start) {
-                    if (p2_guest_word() != 0u) std::abort();
+                if (frame + 800u == two_setup_start)
                     std::fprintf(stderr,
-                        "UR_BALDOSA_TOURNAMENT_P2 resumed_held_word=0000\n");
-                }
+                        "UR_BALDOSA_TOURNAMENT_P2 resumed_held_mapped=0000\n");
                 if (frame + 100u == two_setup_start) {
                     if (!SDL_SetJoystickVirtualButton(pads[1],
                             SDL_GAMEPAD_BUTTON_START, false)) std::abort();
                     return;
                 }
-                if (frame + 90u == two_setup_start) {
-                    if (p2_guest_word() != 0u) std::abort();
+                if (frame + 90u == two_setup_start)
                     std::fprintf(stderr,
-                        "UR_BALDOSA_TOURNAMENT_P2 released_word=0000\n");
+                        "UR_BALDOSA_TOURNAMENT_P2 released_mapped=0000\n");
+                // The existing physical P2 Start pulse confirms the stock
+                // rider. Require exact Start and subsequent neutral input.
+                if (frame == two_setup_start + 234u) {
+                    if (mapped.last != 0u || p2_physical_start()) std::abort();
+                    fresh_baseline = mapped;
                 }
-                // The existing P2 Start pulse at offset 234 is the fresh
-                // repress. Read the source word over its bounded event window.
-                if (frame >= two_setup_start + 235u &&
-                    frame <= two_setup_start + 237u)
-                    fresh_word |= p2_guest_word();
                 if (frame == two_setup_start + 240u) {
-                    if (fresh_word == 0u || p2_guest_word() != 0u) std::abort();
                     std::fprintf(stderr,
-                        "UR_BALDOSA_TOURNAMENT_P2 fresh_word=%04x final_word=0000\n",
-                        fresh_word);
+                        "UR_BALDOSA_TOURNAMENT_P2_DIAG fresh samples=%u nonzero=%u start_only=%u mapped=%04x physical_start=%d\n",
+                        mapped.samples - fresh_baseline.samples,
+                        mapped.nonzero - fresh_baseline.nonzero,
+                        mapped.start_only - fresh_baseline.start_only,
+                        mapped.last, p2_physical_start() ? 1 : 0);
+                    if (mapped.samples <= fresh_baseline.samples ||
+                        mapped.start_only <= fresh_baseline.start_only ||
+                        mapped.nonzero - fresh_baseline.nonzero !=
+                            mapped.start_only - fresh_baseline.start_only ||
+                        mapped.last != 0u || p2_physical_start()) std::abort();
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TOURNAMENT_P2 fresh_mapped=0008 final_mapped=0000\n");
                 }
             }
             if (two_stage == 1 && frame >= two_setup_start) {

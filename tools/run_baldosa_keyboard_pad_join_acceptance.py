@@ -81,19 +81,18 @@ def verify_tournament_freeze(log: str) -> None:
 
 
 def verify_tournament_p2_modal_input(log: str) -> None:
-    """Require actual modal isolation and source-word release/repress evidence."""
+    """Require actual modal isolation and actual mapped guest-input release/repress evidence."""
     prefix = "UR_BALDOSA_TOURNAMENT_P2 "
     receipts = [line for line in log.splitlines() if line.startswith(prefix)]
     expected = [
         prefix + "modal_back_repress_ignored=1",
         prefix + "modal_start_held_ignored=1",
-        prefix + "resumed_held_word=0000",
-        prefix + "released_word=0000",
+        prefix + "resumed_held_mapped=0000",
+        prefix + "released_mapped=0000",
     ]
     if len(receipts) != 5 or receipts[:4] != expected:
         raise ValueError("Tournament P2 modal/held/release evidence missing or unordered")
-    fresh = re.fullmatch(prefix + r"fresh_word=([0-9a-f]{4}) final_word=0000", receipts[4])
-    if not fresh or int(fresh[1], 16) == 0:
+    if receipts[4] != prefix + "fresh_mapped=0008 final_mapped=0000":
         raise ValueError("Tournament P2 fresh press did not reach and release guest input")
 
 

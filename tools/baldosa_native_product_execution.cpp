@@ -24,6 +24,19 @@ unsigned g_qa05_return_samples = 0;
 std::uint32_t g_qa05_return_previous = 0;
 bool g_attract_p1_physical_start_held = false;
 bool g_attract_source_demo_observed = false;
+// Opt-in J06 observations of actual guest-owned mapped input frames.
+unsigned g_j06_samples = 0;
+unsigned g_j06_nonzero = 0;
+unsigned g_j06_start_only = 0;
+unsigned g_j06_last = 0;
+}
+
+extern "C" void ur_baldosa_product_j06_input_snapshot(unsigned* samples,
+    unsigned* nonzero, unsigned* start_only, unsigned* last) {
+    *samples = g_j06_samples;
+    *nonzero = g_j06_nonzero;
+    *start_only = g_j06_start_only;
+    *last = g_j06_last;
 }
 
 // Only our existing host-owned stock-route may submit a discrete P1 input
@@ -92,6 +105,12 @@ extern "C" std::uint32_t ur_baldosa_product_filter_human_frame_inputs(
         static std::uint32_t previous_out = 0xffffffffu;
         const auto p2_in = (word >> 12) & 0x0fffu;
         const auto p2_out = (accepted >> 12) & 0x0fffu;
+        if (!host_owned) {
+            ++g_j06_samples;
+            g_j06_nonzero += p2_out != 0u;
+            g_j06_start_only += p2_out == 0x008u;
+            g_j06_last = p2_out;
+        }
         if (samples < 80u && (host_owned != previous_owned ||
                 p2_in != previous_in || p2_out != previous_out)) {
             ++samples;

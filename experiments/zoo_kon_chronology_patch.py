@@ -87,12 +87,22 @@ uint8_t apu_cpuRead(Apu* apu,uint16_t adr) {
   ur_ch_apu_io(apu,12,adr,val);
   return val;
 }''')
-    return once(s,"  apu->ram[adr] = val;\n}","  apu->ram[adr] = val;\n  ur_ch_apu_io(apu,13,adr,val);\n}")
+    s=once(s,"  apu->ram[adr] = val;\n}","  apu->ram[adr] = val;\n  ur_ch_apu_io(apu,13,adr,val);\n}")
+    s=once(s,"void apu_writePortNow(Apu* apu, uint8_t port, uint8_t val) {",
+        "extern void ur_ch_driver(int,int,int,int,int,int,int);\nvoid apu_writePortNow(Apu* apu, uint8_t port, uint8_t val) {")
+    s=once(s,"  apu->inPorts[port] = val;",r'''  apu->inPorts[port] = val;
+  ur_ch_driver(16,port,val,apu->spc->pc,(int)apu->cycles,
+               apu->cpuCyclesLeft,(int)apu->portClock);''')
+    return once(s,"  apu->portLastTarget = target;\n  return true;",r'''  apu->portLastTarget = target;
+  ur_ch_driver(17,port&3,val,(int)guest_cycle,(int)apu->cycles,
+               (int)target,(int)apu_portQueueDepth(apu));
+  return true;''')
 
 def reference_smp_io(s):
     if blob(s.encode())!="f5c2e6e6fe5cc086977adb9f1452f3b85148db15":
         raise ValueError("reference SMP core source drift")
     s=once(s,"void SMP::tick() {",r'''static unsigned ur_ch_spc_cycles;
+unsigned ur_ch_ref_cycle() { return ur_ch_spc_cycles; }
 extern void ur_ch_ref_io(int,int,int,int,int,int,int);
 extern void ur_ch_driver(int,int,int,int,int,int,int);
 template<unsigned F> static void ur_ch_timer(SMP::Timer<F>& t,int i,int addr,int kind) {
@@ -127,6 +137,18 @@ void SMP::tick() {
     opcode_number = op_readpc();
     ur_ch_driver(14,pc,opcode_number,(int32_t)((unsigned)regs.B.a | ((unsigned)regs.x<<8) |
         ((unsigned)regs.B.y<<16) | ((unsigned)regs.sp<<24)),(int)start,(unsigned)regs.p,status.dsp_addr);''')
+
+def reference_cpu_ports(s):
+    if blob(s.encode())!="3d0efb5aa92b4fce4c9f8e288cbd841a04d60ade":
+        raise ValueError("reference CPU APU port source drift")
+    s=once(s,"void S9xAPUWritePort(int port, uint8 byte)",r'''namespace SNES {
+extern unsigned ur_ch_ref_cycle();
+extern void ur_ch_driver(int,int,int,int,int,int,int);
+}
+void S9xAPUWritePort(int port, uint8 byte)''')
+    return once(s,"    SNES::cpu.port_write(port & 3, byte);",r'''    SNES::cpu.port_write(port & 3, byte);
+    SNES::ur_ch_driver(16,port&3,byte,CPU.Cycles,
+                       (int)SNES::ur_ch_ref_cycle(),(int)SNES::smp.clock,0);''')
 
 def native_spc(s):
     if blob(s.encode())!="3013d7b9a31dbfa1886aeb30f523c046a44b7dd7":
@@ -234,13 +256,15 @@ def main():
             raise ValueError("reference SMP source identity differs")
         smp_core=m.with_name("core.cpp")
         core=reference_smp_io(smp_core.read_text())
+        cpu_ports=a.core/"apu/apu.cpp"
+        ports=reference_cpu_ports(cpu_ports.read_text())
         s=f.read_text(); t=m.read_text()
         s=reference(s)
         t=once(t,"    dsp.write(status.dsp_addr, data);",r'''    dsp.write(status.dsp_addr, data);
     // DSP::write synchronizes before committing the register.
     extern void ur_ch_ref_write(unsigned, unsigned);
     ur_ch_ref_write(status.dsp_addr,data);''')
-        f.write_text(s); m.write_text(t); smp_core.write_text(core)
+        f.write_text(s); m.write_text(t); smp_core.write_text(core); cpu_ports.write_text(ports)
     print("bounded write/poll/voice trace installed; no guest state mutation")
 
 if __name__=="__main__": main()

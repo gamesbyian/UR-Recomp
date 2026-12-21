@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 296,
+  "revision": 297,
   "status": "running",
-  "updated_utc": "2026-12-21T12:03:00Z",
+  "updated_utc": "2026-12-21T13:00:46Z",
   "last_confirmed": {
     "kind": "direct_gain_stage_counterfactual",
     "result": "actual_compiled_reference_rows_match_corrected_native",
@@ -390,7 +390,7 @@
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Check Windows live checkpoint and #978 for coordinated replacement exact-source repair+transport-bearing package and matching fixture; if available, use harness fd0d6af1 and authorized evidence retention/independent execution. Otherwise audit a distinct source-consumer defect with a falsifiable causal test; avoid repeating broad CPU/SPC tracing or speculative timing changes. Direct GAIN stage repair integrated; independent Zoo producer and GAIN37 phase differences remain HOLD.",
+    "first_move": "Review exact source 17d35fdc run50806189423 actual logs and independent raw artifact; if confirmed develop coherent stage/hidden-envelope repair, explicitly handle state compatibility and test reachable cases. Check Windows live checkpoint and #978 for coordinated replacement exact-source repair+transport package with matching fixture; when available execute harness fd0d6af1 under authorized retention/independent execution. Avoid broad CPU/SPC retracing or speculative global phase changes.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -439,7 +439,7 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows rev393 unchanged immutable nominee 2d97873e7cc5a4521e32a3ae577c563726591f66; no coordinated replacement export/fixture. #978 comment7911382750 requests inclusion of #3489 with #3486/#3474/#3472 in next coordinated candidate; no redundant build.",
+    "status": "Windows live rev394 still freezes immutable nominee 2d97873e7cc5a4521e32a3ae577c563726591f66; latest #978 comment7911382750 is the existing request to include #3489 with #3486/#3474/#3472. No coordinated replacement package/fixture or redundant dispatch.",
     "next": "Await single coordinated candidate export/nomination. Use revised harness fd0d6af1 with exact PE/ZIP and matching fixture; authorize private evidence retention or controlled independent execution. No frozen candidate change.",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
@@ -603,7 +603,7 @@
     "disposition": "Prepared on separate branch, not dispatched or merged. Reuses proven exact movie registration and named profile route, pins source/ZIP/PE/fixture and artifact locators, queries actual Popen process image on Win32, reads live raw/typed before TerminateProcess, requires cold load rank and exact registered 5195 completed words; negative one explicit zero frame at entry, no phantom Race publication. Actual private raw/log/input/profile scratch never uploaded; only SHA and bounded derived receipt, so independent raw verification needs authorized private retention or controlled independent execution. Needs actual Python/Win32 validation and coordinated candidate fixture before use. Direct container GitHub DNS unavailable; supported connector fallback succeeded. Dec19 refinement fd0d6af1: old earned typed-change assertion aborted before cold on coherent stale raw/typed seed (the demonstrated historical failure). Record typed_changed, require it for final success instead; retain fail-closed authority checks and unearned refusal. Require only index1 in all150 word and holder deltas; verify ROM/profile-free archive exact member set and each manifest byte length/digest against binding. Independently read back committed file; local synthetic copied logic passed valid archive + 4 refusal cases and three rank-index cases; no full Python harness execution or Win32 validation. Separate branch only, no merge or acceptance.",
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
-  "last_continuation": "Integrated #3489 at 0c14cad7d1a4126c6bbae0484916cc9c568795b4 after verified revised source-oracle and all applicable checks; both files exact on main. Coordinated via #978 comment7911382750. No formal acceptance, nominee change, or redundant shipping dispatch.",
+  "last_continuation": "Checked Windows rev394 and #978: no coordinated replacement. Audited actual native and reference envelope code; dispatched exact-main phase-independent programmed-envelope comparison 50806189423. No production code or nomination changes; compilation and outputs pending.",
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
     "base_sha": "40b4faefde46098d064877d9675b0edcab048cf9",
@@ -1075,5 +1075,18 @@
       "status": "Merged; all four revised automatic checks passed and both changed blobs verified on exact merged commit and main",
       "merge_sha": "0c14cad7d1a4126c6bbae0484916cc9c568795b4"
     }
+  },
+  "pending_programmed_envelope": {
+    "status": "Dispatched; exact request push run identified, compilation and results not yet verified",
+    "branch": "experiments/fidelity-dsp-programmed-envelope-20261221",
+    "base_sha": "0c14cad7d1a4126c6bbae0484916cc9c568795b4",
+    "source_sha": "17d35fdc4a40f46ced75cbc32c05d1851a1fd6a3",
+    "recipe_commit": "017ca62e269a989a65f3b2093391f577e8b8717a",
+    "recipe_blob": "6fd8250130b96cc46c41c5aa68886bfa486be5eb",
+    "run_id": 50806189423,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50806189423",
+    "observed_source": "Read pinned native DSP source blob17304fd566d23d60ff69a2072eaed9f109f1a1a1 at baldosa/snesrecomp 075fbe4c8e0d97b0013be541795c39cb644a9709 and reference SPC_DSP.cpp blob495f4a6dce5c30fbbfd44e22d597df9b6704e702 on main. Native programmed GAIN uses ADSR2 sustainLevel rather than active GAIN register; native attack transition at >=0x7e0 differs from reference unclamped >0x7ff. Native calls stage computation only on firing rate (or release), but reference stage and hidden_env update even when visible gain is not committed. Native bent GAIN uses committed gain rather than previous tentative hidden_env. These discrepancies are distinct from repaired direct-GAIN stage and need no CPU clock assumption to reproduce.",
+    "scope": "Actual integrated signed/poll/streaming DSP transform including #3489 and pinned reference compiled run_envelope excerpt. 22,272 seeded one-tick rate31 cases per streaming and legacy path (8 voices x 4 programmed modes x 8 ADSR2 sustain levels x 3 stages x 29 initial gains); 40 targeted rows per path. Only rates0 and31 (never/always), no phase emulation. Four predicted counterexamples per voice: rate31 GAIN linear decrease1056->1024 reference stage2 vs native1; fast ADSR attack992->2016 ref0 vs native1; rate0 GAIN1056 preserved but ref stage2 vs native1; bent GAIN starting1520, rate0 hypothetical1552 updates hidden only, subsequent rate31 commits1528 ref vs1552 native. Strict row identity and baseline path equality, explicit expected target assertions; raw rows and source hashes retained. No candidate production edit, full DSP timing or acceptance claim.",
+    "follow_up": "Inspect exact run jobs, independently SHA256-verify artifact and raw comparison, including possible assertion failures. If confirmed, design coherent envelope stage/hidden-state repair with raw tentative value before clamp and rate-gated committed gain, preserve existing rate scheduling separately. Audit actual serialized DspChannel layout and compatibility migration; do not guess unobserved historical hidden envelope or silently reinterpret v12. Prove reachable register transitions and file/memory/rollback continuation before integration. No claim that these explain Zoo GAIN37 or producer phase."
   }
 }

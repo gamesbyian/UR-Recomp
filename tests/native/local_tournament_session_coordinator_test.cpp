@@ -73,7 +73,73 @@ void write_real_pair(const LocalTournamentCoordinator& session,
         "authoritative run and match pair actually published");
 }
 
-int main() {
+// Separate OS processes exercise the production live lease. These are
+// codec-valid synthetic storage witnesses, not guest races or release QA.
+int live_lease_process(const std::string& mode) {
+    const auto root = fs::current_path() / fs::u8path(u8"lease-测试-🎮");
+    const auto tour = root / "local-tournaments";
+    const auto records = root / "multiplayer-runs";
+    const LocalTournamentCoordinatorPaths paths{tour.u8string(), records.u8string()};
+    const std::string instance(32, 'a'), owner(32, 'b'), retry(32, 'c');
+    const std::vector<HostProfileCatalogEntry> catalog{
+        {"alpha", {"MIKE", 0}}, {"beta", {"ANDREW", 1}}};
+    if (mode == "lease-seed") {
+        check(fs::create_directories(records), "isolated live lease Records root");
+        check(create_local_tournament_coordinator(paths, instance,
+              {"alpha", "beta"}, catalog, {"course:01"}, false, 1).usable(),
+              "seed shared event");
+        return 0;
+    }
+    auto restored = restore_local_tournament_coordinator(paths, catalog);
+    check(restored.usable(), "fresh process restores shared event");
+    auto& state = *restored.session;
+    check(state.definition.instance_id == instance && !state.launch.pending &&
+          state.results.fixtures.size() == 1, "shared event and no resumed stale attempt");
+    const auto& fixture = state.results.fixtures.at(0);
+    const auto p1 = state.results.entrants.at(fixture.player1);
+    const auto p2 = state.results.entrants.at(fixture.player2);
+    if (mode == "lease-restore") {
+        check(state.results.results[0].has_value() &&
+              local_tournament_coordinator_complete(state), "exactly one cold credited fixture");
+        check(arm_local_tournament_fixture(state, 0, owner, p1, p2) != Status::Armed,
+              "cold completed fixture cannot arm again");
+        return 0;
+    }
+    check(!state.results.results[0], "unplayed fixture has no credit");
+    if (mode == "lease-owner") {
+        check(arm_local_tournament_fixture(state, 0, owner, p1, p2) == Status::Armed,
+              "first process owns live fixture lease");
+        std::ofstream ready(fs::current_path() / "owner-ready");
+        ready << "armed\n";
+        ready.close();
+        check(bool(ready), "publish owner readiness");
+        // The parent retains stdin and externally kills this process.
+        (void)std::getchar();
+        return 2;
+    }
+    if (mode == "lease-busy") {
+        check(arm_local_tournament_fixture(state, 0, retry, p1, p2) == Status::Busy &&
+              !state.launch.pending && !state.live_fixture_lock &&
+              !state.results.results[0], "separate process cannot supersede live owner");
+        return 0;
+    }
+    if (mode == "lease-retry") {
+        check(arm_local_tournament_fixture(state, 0, retry, p1, p2) == Status::Armed &&
+              state.launch.pending && state.launch.pending->attempt_id == retry,
+              "external process death releases lease for explicit new attempt");
+        std::string saved;
+        write_real_pair(state, catalog, 0, 0x080, &saved);
+        check(commit_local_tournament_capture(state, retry, saved) == Status::Committed &&
+              !state.launch.pending && local_tournament_coordinator_complete(state),
+              "new owner commits one admitted pair and fixture");
+        return 0;
+    }
+    return 2;
+}
+
+int main(int argc, char** argv) {
+    if (argc == 2) return live_lease_process(argv[1]);
+    if (argc != 1) return 2;
     const auto unique =
         std::chrono::steady_clock::now().time_since_epoch().count();
     const auto root = fs::temp_directory_path() /

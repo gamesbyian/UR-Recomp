@@ -4439,6 +4439,8 @@ static void drive_root_smoke(unsigned frame) {
              std::strcmp(variant, "lease-cut-c15") == 0);
         const bool lease_uncredited = tournament_cold && variant &&
             std::strcmp(variant, "lease-uncredited") == 0;
+        const bool lease_completed = tournament_cold && variant &&
+            std::strcmp(variant, "lease-completed-rearm") == 0;
         struct J06Input { unsigned samples, nonzero, start_only, south_only, right_only, last; };
         const auto p2_mapped = []() {
             J06Input result{};
@@ -4486,6 +4488,39 @@ static void drive_root_smoke(unsigned frame) {
                         std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_FINAL row=%s\n", row.c_str());
                     }
                 }
+            }
+            // After C15, explicitly try the completed fixture through the
+            // ordinary controller path, then continue to the existing History check.
+            if (lease_completed && frame >= 310u && frame <= 371u) {
+                if (frame == 310u || frame == 311u ||
+                        frame == 370u || frame == 371u) {
+                    if (!SDL_SetJoystickVirtualButton(pads[0],
+                            SDL_GAMEPAD_BUTTON_DPAD_RIGHT,
+                            frame == 310u || frame == 370u)) std::abort();
+                }
+                if (frame == 330u || frame == 331u) {
+                    if (frame == 330u &&
+                        (!g_tournament_panel_open || !g_tournament_modal_frozen ||
+                         !g_tournament_session || g_tournament_panel.page != Page::Fixtures ||
+                         g_tournament_panel.fixture_cursor != 0 ||
+                         g_tournament_session->results.fixtures.size() != 1 ||
+                         g_tournament_session->results.results.size() != 1 ||
+                         !g_tournament_session->results.results[0] ||
+                         !confirmed_join_still_admissible())) std::abort();
+                    if (!SDL_SetJoystickVirtualButton(pads[0],
+                            SDL_GAMEPAD_BUTTON_SOUTH, frame == 330u)) std::abort();
+                }
+                if (frame == 350u) {
+                    if (!g_tournament_panel_open || !g_tournament_modal_frozen ||
+                        !g_tournament_session || g_tournament_panel.page != Page::Fixtures ||
+                        !ur::product::local_tournament_complete(g_tournament_session->results) ||
+                        g_tournament_notice != "NOT YOUR UNPLAYED FIXTURE" ||
+                        g_stock_target != -1 || g_stock_handed_off ||
+                        g_tournament_host.awaiting_capture()) std::abort();
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TOURNAMENT_COMPLETED rearm_denied=1 stock_denied=1\n");
+                }
+                return;
             }
             if (tournament_cold && frame == 400u) {
                 if (!g_tournament_panel_open ||

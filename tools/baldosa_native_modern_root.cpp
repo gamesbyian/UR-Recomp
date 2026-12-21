@@ -4614,6 +4614,19 @@ static void drive_root_smoke(unsigned frame) {
                 static unsigned fresh_word = 0;
                 // Sample original guest P2 input after actual stock handoff,
                 // while the physical Start is still down, then after release.
+                // Log the actual word BEFORE any fail-closed assertion.
+                // A nonzero value alone does not distinguish leaked input
+                // from a source-word interpretation error.
+                if (frame + 800u == two_setup_start ||
+                    frame + 90u == two_setup_start ||
+                    (frame >= two_setup_start + 234u && frame <= two_setup_start + 240u)) {
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TOURNAMENT_P2_DIAG host_frame=%u guest_frame=%u setup_start=%u phase=%04x menu=%02x p2_word=%04x physical_start=%d\n",
+                        frame, g_title_guest_frame, two_setup_start, source_phase,
+                        static_cast<unsigned>(g_ram[0x009fu]), p2_guest_word(),
+                        pads[1] && SDL_GetJoystickButton(pads[1], SDL_GAMEPAD_BUTTON_START) ? 1 : 0);
+                    std::fflush(stderr);
+                }
                 if (frame + 800u == two_setup_start) {
                     if (p2_guest_word() != 0u) std::abort();
                     std::fprintf(stderr,

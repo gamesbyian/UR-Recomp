@@ -80,6 +80,32 @@ extern "C" std::uint32_t ur_baldosa_product_filter_human_frame_inputs(
         filtered | static_cast<std::uint32_t>(g_pending_stock_menu_mask) |
         live_demo_start;
     g_pending_stock_menu_mask = 0;
+    // J06 diagnostic: distinguish an actual held P2 bit reaching the
+    // source from a misinterpreted WRAM witness. Initial tournament only;
+    // bounded, read-only and separate from the strict acceptance markers.
+    const char* tournament_mode = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE");
+    if (tournament_mode && std::strcmp(tournament_mode, "39") == 0 &&
+        !std::getenv("UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT")) {
+        static unsigned samples = 0;
+        static bool previous_owned = true;
+        static std::uint32_t previous_in = 0xffffffffu;
+        static std::uint32_t previous_out = 0xffffffffu;
+        const auto p2_in = (word >> 12) & 0x0fffu;
+        const auto p2_out = (accepted >> 12) & 0x0fffu;
+        if (samples < 80u && (host_owned != previous_owned ||
+                p2_in != previous_in || p2_out != previous_out)) {
+            ++samples;
+            std::fprintf(stderr,
+                "UR_BALDOSA_TOURNAMENT_P2_FILTER frame=%u host_owns=%d incoming=%03x filtered=%03x accepted=%03x\n",
+                frame, host_owned ? 1 : 0, static_cast<unsigned>(p2_in),
+                static_cast<unsigned>((filtered >> 12) & 0x0fffu),
+                static_cast<unsigned>(p2_out));
+            std::fflush(stderr);
+            previous_owned = host_owned;
+            previous_in = p2_in;
+            previous_out = p2_out;
+        }
+    }
     // Bounded read-only witness at the actual mapped-human filter, BEFORE
     // scripted/debug inputs merge. No synthetic button word or guest write.
     if (g_qa05_trace_restart && !host_owned && g_qa05_post_restart_samples < 64u &&

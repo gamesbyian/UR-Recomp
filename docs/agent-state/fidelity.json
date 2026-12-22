@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 312,
+  "revision": 313,
   "status": "running",
-  "updated_utc": "2026-12-22T01:00:00Z",
+  "updated_utc": "2026-12-22T02:02:30Z",
   "last_confirmed": {
     "kind": "post_rtls14_full_zoo_av",
     "result": "independently_verified_raster_unchanged_early_pcm_residual_unchanged_later_pcm_changed",
@@ -408,7 +408,7 @@
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Prioritize specific source-model discrepancies with falsifiable tests, not another unchanged full Zoo capture. First examine the newly changed same-index native output at frame1047/window pair16136 (right channel only for first three pairs) using existing bounded raw DAC/voice trace recipe 50667343764, compare per-voice and mixer/echo stage with integrated RTLS14 and historical source only if necessary. Distinguish later functional DSP behavior from already unchanged onset152/376; no global phase tweak. Separately inspect whether native late stack/menu divergence at frames6057/6243 has actionable causal timing or is only inherited phase. Check coordinated Windows #978 and live nominee; preserve frozen candidate.",
+    "first_move": "Inspect exact run50950417990, independently verify bounded late raw DAC/voice/epoch evidence and compare against prior full AV native raw PCM (50931199634/50647507633). Establish whether first changed native pair corresponds to a functional voice/mix difference or phase; only repeat historical detailed trace if needed. Separately inspect late stack/menu divergence if actionable. Windows checkpoint rev406 has PR3499 stage cut unverified and nominee unchanged; no overlapping shipping dispatch.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -622,10 +622,10 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "post_rtls14_full_zoo_av_verified",
-    "source_sha": "8dd42ea92e9ecfb904a0b44cf5db9072db919f66",
-    "run_id": 50931199634,
-    "observed": "Read main policy and checkpoint311; independently verified two archived witnesses and recomputed actual raw PCM comparisons, raster/state digests, sampled raw scene comparisons and frame map differences. Windows rev405 nominee unchanged. Chose bounded residual investigation over duplicate full run; no product merge or new experiment dispatched."
+    "kind": "late_dac_voice_trace_dispatched",
+    "source_sha": "55f33247f92eb8a1c6cd2c1f598fbbcb75b813fe",
+    "run_id": 50950417990,
+    "observed": "Read current main policy, live checkpoint rev312 and Windows rev406. Atomic experiment commit on branch from exact current main; verified exact push run queued and recipe blob IDs. No production changes or experimental result yet."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1285,5 +1285,18 @@
     "job_id": 157223954529,
     "validate_job_id": 157223728526,
     "observed": "Both applicable jobs succeeded; independently downloaded both ZIPs (17494643576 and historical 17374707365), SHA256 matched GitHub metadata and ZIP CRC checks passed. Exact receipt 8dd42ea92e9ecfb904a0b44cf5db9072db919f66 success/unreviewed, 0 credit; transformed DSP C/header hashes ffdfe36738eeab850db50a76b8f10351c72f5dc307140c1b588855f8aa4925ed and 10015b872583fd57302940c3581170def7b5a55d9928d32f354779c3133cecef match verified grouped candidate; transformed APU C hash 90ce667b13b88b5ae4a151fc9dd893564a055d825b38e7fda4b9661f4111a509 matches timer candidate. Historical/new reference WAV, source input, complete native script, reference frame map and all 12 raw reference scene dumps byte identical. Independently decoded WAV and little-endian stereo native PCM by exact frame maps: 2900184 reference vs 2905067 native pairs (+4883), 26/5440 exact PCM frames in each run; raw native PCM digest changed a01277679a094e8949e1314c17fccb0a473b34f7b49ca2c839f731ac133721df -> 84b564bd3616077c8510c32f1442bfa4b7fa58a7a27d599842ef93163db9e247. Onsets 1059 vs990 relative to captured window on both runs; isolated relative152 and sustained from376 unchanged (375/376 equal). Old/new native PCM first changed at window pair16136 (frame1047), 1,377,076 same-index pairs differ (not reference improvement metric, later maps differ); native frame-map first changes at6040, 328 boundaries differ by at most2 pairs, same total. Compared all raster review row hashes: 5441/5441 raw raster and color match both runs; 12/12 sampled raw raster and SRAM anchors byte equal to reference, 6/12 WRAM anchors equal. WRAM digest matches 3290->3273/5441, 206 native frame WRAM hashes changed starting6057; sampled changed bytes at result neighbors are confined to stack-page addresses 0x1db..0x1ed. SRAM hashes remain5440/5441, menu/track/race equality5429->5428/5441; only changed native menu frame6243 (15->16, reference15), same raster and SRAM. No causal attribution to individual repair or additional guest defect proved. Distinct audio stages and absolute clock phase unresolved. Do not treat grouped DSP fixes as full gameplay audio repair; no rerun of unchanged full witness."
+  },
+  "pending_post_rtls14_late_voice": {
+    "status": "Exact push-triggered experiment queued; no results verified",
+    "branch": "experiments/fidelity-zoo-rtls14-voice-late-20261222",
+    "base_sha": "c2f82e0afb142be7b3dcaebafabdcc3adaa6bdbd",
+    "source_sha": "55f33247f92eb8a1c6cd2c1f598fbbcb75b813fe",
+    "recipe_blob": "9cad454cd541d456f1950c7a8a1e6cfe3c9ccb34",
+    "chronology_blob": "c22e02e00ac5c23e7e274b893b1ab3e3b0a57391",
+    "capture_blob": "4cdfde836ecdf1db8a91fe1028c0adcc5e6d462c",
+    "run_id": 50950417990,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50950417990",
+    "scope": "Reuse proven bounded raw DAC recipe e474de679965a28ae575c41beb3abf0a63354ce0, capture same 1017..1081 with detailed trace limited to last-completed frames1044..1049. Raise bounded row cap to450000; add native sharedRateCounter/adsrState and reference m.counter/env_mode stage events; compare per-voice/ring/BRR/dry/echo stages in neighborhoods around native sample16136 using same-index, frame-local and onset-relative reference indices separately. Require trace/control byte-exact raw PCM/state/maps and guest anchors, nonvacuous chronology and exact frame boundaries; record transformed APU hashes before trace. No clock or product edit. Historical native per-voice trace at this frame unavailable; compare historical raw PCM first, then obtain matched historical voice trace only if needed for causal attribution. Build/anchor correctness and output unverified.",
+    "follow_up": "Inspect exact jobs/logs and independently download/re-hash archive. Recompute native/raw DAC alignment and target location from maps, confirm target relative to historical full AV witness before interpreting, compare shared epoch, envelope/stages, voice outputs and mix/echo with reference, distinguish phase from functional differences. If anchor/build fails repair the cause, do not claim new defect or gate credit."
   }
 }

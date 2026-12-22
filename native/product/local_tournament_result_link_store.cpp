@@ -7,6 +7,9 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <thread>
 #include <filesystem>
 #include <optional>
 #include <string>
@@ -183,6 +186,17 @@ LinkPublishStatus publish_link(const fs::path& final_path,
     }
 
 #if defined(_WIN32)
+    // Disposable native QA only: the real staged bytes are flushed, synced
+    // and closed, but no canonical fixture pathname has been published.
+    const char* mode = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE");
+    const char* variant = std::getenv("UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT");
+    if (mode && std::strcmp(mode, "39") == 0 &&
+            variant && std::strcmp(variant, "lease-cut-stage") == 0) {
+        std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_STAGE receipt_staged=1 receipt_not_published=1\n");
+        std::fflush(stderr);
+        std::this_thread::sleep_for(std::chrono::seconds(60));
+        std::abort();
+    }
     // MoveFileExW without REPLACE_EXISTING refuses an existing destination.
     // Retain WRITE_THROUGH; staging and final share one directory.
     const bool published = MoveFileExW(staged_file.c_str(),

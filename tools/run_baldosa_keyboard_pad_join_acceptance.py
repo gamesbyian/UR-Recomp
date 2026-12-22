@@ -101,6 +101,13 @@ C14_CUT = "UR_BALDOSA_TOURNAMENT_C14 pair_published=1 receipt_not_started=1"
 C15_CUT = "UR_BALDOSA_TOURNAMENT_C15 receipt_published=1 launch_not_retired=1"
 
 
+STAGE_CUT = "UR_BALDOSA_TOURNAMENT_STAGE receipt_staged=1 receipt_not_published=1"
+
+
+def verify_stage_cut(log: str) -> None:
+    verify_publication_cut(log, STAGE_CUT)
+
+
 def verify_c14_cut(log: str) -> None:
     verify_publication_cut(log, C14_CUT)
 
@@ -123,7 +130,7 @@ def verify_publication_cut(log: str, marker: str) -> None:
     if (len(captures) != 1 or len(go) != 1 or
             not log.index("stock_entered players=2 menu=3d") < go[0].start() <
                 captures[0].start() < log.index(marker) or
-            (C14_CUT if marker == C15_CUT else C15_CUT) in log or
+            any(other in log for other in (C14_CUT, STAGE_CUT, C15_CUT) if other != marker) or
             any(token in log for token in ("event_created=1", "receipt=committed",
                 "receipt=rejected", "receipt=pending", "SAVE_PENDING=1",
                 "PUBLISH_REJECTED"))):
@@ -243,9 +250,84 @@ def run_native_live_lease(exe, rom, out, video, timeout):
     (cut_evidence / "pending.urlaunch").write_bytes(cut_pending)
     (cut_evidence / "active.urtournament").write_bytes(definition)
 
-    # Explicit C14 retry earns a second ordinary pair and publishes its
-    # receipt, then stops before pending retirement. Require both durable
-    # authorities to coexist while the native process is still alive.
+    # A separate explicit retry earns another pair and reaches the real
+    # closed/synced receipt staging file, before the atomic no-replace move.
+    # Never promote, delete or edit that file in the harness.
+    stage_work = out / "lease_cut_stage"
+    command, env = game_invocation(exe, rom, user, stage_work, "39",
+                                   TWO_PAD_RACE, video,
+                                   tournament_variant="lease-cut-stage")
+    stage_log = stage_work / "log.txt"
+    with stage_log.open("wb") as stream:
+        stage_process = subprocess.Popen(command, cwd=stage_work, env=env,
+                                         stdout=stream, stderr=subprocess.STDOUT)
+        try:
+            deadline = time.monotonic() + max(timeout, 360)
+            while time.monotonic() < deadline:
+                if stage_process.poll() is not None:
+                    raise ValueError("Stage process exited before external termination")
+                if STAGE_CUT in stage_log.read_text(
+                        encoding="utf-8", errors="replace").splitlines():
+                    break
+                time.sleep(0.1)
+            else:
+                raise ValueError("Stage process never reached synced receipt cut")
+            verify_stage_cut(stage_log.read_text(encoding="utf-8", errors="replace"))
+            stage_runs = [p for p in records.glob("*.urrun") if p != old_pair[0]]
+            if len(stage_runs) != 1:
+                raise ValueError("Stage cut must retain one additional real run")
+            stage_pair = (stage_runs[0], stage_runs[0].with_name(stage_runs[0].name + ".urmatch"))
+            stage_hashes = credited()
+            stage_pending = pending[0].read_bytes()
+            staged = list(root.rglob(".pending-urfixture-*/fixture.tmp"))
+            if (len(staged) != 1 or staged[0].parent.parent != session.parent / "fixtures"
+                    or staged[0].is_symlink() or not staged[0].is_file()
+                    or set(stage_hashes) != {str(p.relative_to(user)) for p in (*old_pair, *stage_pair)}
+                    or any(stage_hashes.get(k) != v for k, v in old_hashes.items())
+                    or any(p.is_symlink() or not p.is_file() or not p.stat().st_size for p in stage_pair)
+                    or not stage_pending or stage_pending == cut_pending
+                    or active.read_bytes() != definition or session.read_bytes() != definition
+                    or stage_process.poll() is not None):
+                raise ValueError("Stage cut did not retain new pending, ordinary pair and only staged receipt")
+            staged_bytes = staged[0].read_bytes()
+            staged_rows = staged_bytes.decode("ascii").splitlines()
+            if (len(staged_rows) != 4 or staged_rows[0] != "UR-LOCAL-TOURNAMENT-RESULT-LINK/1"
+                    or staged_rows[1] != "run " + stage_runs[0].name.encode("ascii").hex()
+                    or not staged_rows[2].startswith("receipt ")
+                    or not staged_rows[3].startswith("checksum ")):
+                raise ValueError("Staged receipt does not bind the stage-earned run")
+        finally:
+            if stage_process.poll() is None:
+                stage_process.kill()
+            stage_process.wait(timeout=30)
+
+    def stage_unchanged():
+        return (list(root.rglob(".pending-urfixture-*/fixture.tmp")) == staged
+                and staged[0].read_bytes() == staged_bytes)
+
+    if (stage_process.returncode == 0 or credited() != stage_hashes
+            or pending[0].read_bytes() != stage_pending or not stage_unchanged()):
+        raise ValueError("External stage death changed evidence")
+    stage_cold = run_game(exe, rom, user, out / "lease_stage_cold", "40",
+                          POSITIVE_JOIN, video, timeout,
+                          tournament_variant="lease-uncredited")
+    verify_tournament_freeze(stage_cold)
+    verify_cold_tournament_pages(stage_cold, "LEAD SHARED 0 PTS 0/1", "NO COMPLETED EVENTS")
+    reject_unexpected_stock_route(stage_cold, "staged receipt cold uncredited")
+    if (any(token in stage_cold for token in ("event_created=1", "fixture_armed=", "receipt=committed"))
+            or credited() != stage_hashes or pending[0].read_bytes() != stage_pending
+            or active.read_bytes() != definition or session.read_bytes() != definition
+            or not stage_unchanged()):
+        raise ValueError("Cold restore credited or changed an unpublished staged receipt")
+    stage_evidence = stage_work / "evidence"
+    stage_evidence.mkdir()
+    for file in stage_pair:
+        (stage_evidence / file.name).write_bytes(file.read_bytes())
+    (stage_evidence / "fixture.tmp").write_bytes(staged_bytes)
+    (stage_evidence / "pending.urlaunch").write_bytes(stage_pending)
+
+    # Explicit retry earns a third ordinary pair and publishes its receipt,
+    # then stops before pending retirement. The first two remain uncredited.
     retry_work = out / "lease_retry"
     command, env = game_invocation(exe, rom, user, retry_work, "39",
                                    TWO_PAD_RACE, video,
@@ -268,8 +350,8 @@ def run_native_live_lease(exe, rom, out, video, timeout):
             verify_c15_cut(retry_log.read_text(encoding="utf-8", errors="replace"))
             c15_hashes = credited()
             c15_pending = pending[0].read_bytes()
-            if (not c15_pending or c15_pending == cut_pending
-                    or len(c15_hashes) != 5
+            if (not c15_pending or c15_pending in (cut_pending, stage_pending)
+                    or len(c15_hashes) != 7 or not stage_unchanged()
                     or len(list(root.rglob("*.urfixture"))) != 1
                     or active.read_bytes() != definition or session.read_bytes() != definition
                     or retry_process.poll() is not None):
@@ -279,16 +361,16 @@ def run_native_live_lease(exe, rom, out, video, timeout):
                 retry_process.kill()
             retry_process.wait(timeout=30)
     if (retry_process.returncode == 0 or credited() != c15_hashes
-            or pending[0].read_bytes() != c15_pending):
+            or pending[0].read_bytes() != c15_pending or not stage_unchanged()):
         raise ValueError("C15 external death changed receipt or pending authority")
-    runs = [p for p in records.glob("*.urrun") if p != old_pair[0]]
+    runs = [p for p in records.glob("*.urrun") if p not in (old_pair[0], stage_pair[0])]
     receipts = list(root.rglob("*.urfixture"))
     if len(runs) != 1 or len(receipts) != 1 or receipts[0].name != "fixture-0.urfixture":
         raise ValueError("Retry must credit exactly one new actual race")
     match = runs[0].with_name(runs[0].name + ".urmatch")
-    proof = (*old_pair, runs[0], match, receipts[0])
+    proof = (*old_pair, *stage_pair, runs[0], match, receipts[0])
     hashes = credited()
-    if (any(hashes.get(key) != value for key, value in old_hashes.items())
+    if (any(hashes.get(key) != value for key, value in stage_hashes.items())
             or set(hashes) != {str(p.relative_to(user)) for p in proof}
             or pending[0].read_bytes() != c15_pending or active.read_bytes() != definition
             or session.read_bytes() != definition
@@ -310,7 +392,8 @@ def run_native_live_lease(exe, rom, out, video, timeout):
     reject_unexpected_stock_route(cold, "native live lease cold")
     if (any(token in cold for token in ("event_created=1", "fixture_armed=", "receipt=committed"))
             or credited() != hashes or active.read_bytes() != definition
-            or session.read_bytes() != definition or pending[0].read_bytes() != c15_pending):
+            or session.read_bytes() != definition or pending[0].read_bytes() != c15_pending
+            or not stage_unchanged()):
         raise ValueError("Cold restore or completed rearm changed credited evidence or stale pending")
     evidence = out / "lease_retry" / "earned_fixture"
     evidence.mkdir()
@@ -327,6 +410,11 @@ def run_native_live_lease(exe, rom, out, video, timeout):
         "c14_abandoned_pair_sha256": old_hashes,
         "c14_pending_sha256": hashlib.sha256(cut_pending).hexdigest(),
         "c14_external_exit_code": cut.returncode,
+        "stage_external_exit_code": stage_process.returncode,
+        "stage_pending_sha256": hashlib.sha256(stage_pending).hexdigest(),
+        "stage_receipt_sha256": hashlib.sha256(staged_bytes).hexdigest(),
+        "stage_abandoned_pair_sha256": {str(p.relative_to(user)): stage_hashes[str(p.relative_to(user))]
+                                        for p in stage_pair},
         "release_gate_credit": 0,
     }, sort_keys=True, indent=2) + "\n", encoding="utf-8")
 

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does integrated RTLS14 preserve actual active Zoo guest state, APU clock and natural stereo PCM across file load, rewind commit and cold resume?",
+  "expected": "Save at active race frame 1060 and compare 60 neutral-input frames of natural continuation to uninterrupted native execution; retain bounded WRAM, per-frame clock/count and PCM evidence; no acceptance credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

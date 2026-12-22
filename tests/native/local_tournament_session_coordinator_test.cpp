@@ -431,6 +431,61 @@ int main(int argc, char** argv) {
     check(restore_local_tournament_coordinator(paths, catalog).usable(),
           "restored instance-owned receipt directory is readable again");
 
+    // Pre-archive installations have an active pointer and receipt directory
+    // but no immutable instance plan. An incomplete transfer must not publish
+    // that plan until the same receipt-backed results are actually restorable.
+    const auto read_bytes = [](const fs::path& path) {
+        std::ifstream input(path, std::ios::binary);
+        check(bool(input), "read persisted migration witness");
+        return std::string(std::istreambuf_iterator<char>(input),
+                           std::istreambuf_iterator<char>());
+    };
+    const auto active_path = tour / "active.urtournament";
+    const auto active_bytes = read_bytes(active_path);
+    const auto archive_bytes = read_bytes(native_archive_path);
+    const auto migration_evidence = [&] {
+        std::map<fs::path, std::string> bytes;
+        for (const auto& dir : {records, fixture_directory}) {
+            for (const auto& entry : fs::directory_iterator(dir)) {
+                if (entry.is_regular_file()) {
+                    bytes.emplace(entry.path(), read_bytes(entry.path()));
+                }
+            }
+        }
+        return bytes;
+    };
+    const auto evidence_before_migration = migration_evidence();
+    check(fs::remove(native_archive_path), "model legacy completed active plan");
+    fs::rename(fixture_directory, hidden_directory);
+    check(restore_local_tournament_coordinator(paths, catalog).status ==
+              Status::EvidenceRejected &&
+          !fs::exists(native_archive_path) &&
+          read_bytes(active_path) == active_bytes,
+          "incomplete legacy transfer cannot publish an immutable plan");
+    fs::rename(hidden_directory, fixture_directory);
+    const auto missing_run = fs::u8path(stored0);
+    const auto hidden_run = root / "held-migration-run";
+    fs::rename(missing_run, hidden_run);
+    check(restore_local_tournament_coordinator(paths, catalog).status ==
+              Status::EvidenceRejected &&
+          !fs::exists(native_archive_path) &&
+          read_bytes(active_path) == active_bytes,
+          "unresolvable legacy receipt cannot publish an immutable plan");
+    fs::rename(hidden_run, missing_run);
+    check(migration_evidence() == evidence_before_migration,
+          "failed migration preserves all original receipt and race bytes");
+    const auto recovered_legacy = restore_local_tournament_coordinator(paths, catalog);
+    check(recovered_legacy.usable() &&
+          local_tournament_coordinator_complete(*recovered_legacy.session) &&
+          read_bytes(native_archive_path) == archive_bytes &&
+          read_bytes(active_path) == active_bytes &&
+          migration_evidence() == evidence_before_migration,
+          "complete legacy evidence migrates exact archive and restores results");
+    const auto recovered_history = load_completed_local_tournament_history(paths);
+    check(recovered_history.scanned && recovered_history.completed.size() == 1 &&
+          local_tournament_coordinator_complete(recovered_history.completed[0]),
+          "migrated complete legacy event is visible in History");
+
     // An old completed tournament must not leak receipts into a newly
     // requested one even when it uses the same roster and ordinary courses.
     auto replacement = create_local_tournament_coordinator(

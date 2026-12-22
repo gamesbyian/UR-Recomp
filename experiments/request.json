@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does atomic rollback audio preservation eliminate duplicated authoritative PCM at both legal consumer interleavings without altering guest execution or resetting host delivery?",
-  "expected": "Exact ordinary and depth-one active Zoo PCM, all 60 speculative calls, exact clocks and full WRAM, both interleaves consume each authoritative pair once with no later repeat, no delivery reset during rollback.",
+  "question": "After the verified atomic rollback audio repair, does active Zoo persistent memory load still reset delivery and do memory/file/rewind/cold restores reproduce authoritative guest PCM, clocks and WRAM?",
+  "expected": "All four restoration paths replay exactly 60 active Zoo frames, with matching raw PCM, clocks and full WRAM; the public memory-load call emits exactly one delivery reset inside its call. No production change from verified repair.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

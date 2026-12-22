@@ -29,102 +29,132 @@ python3 tools/baldosa_joy_word_timing_patch.py "$TMP/baldosa/snesrecomp/runner/s
 python3 tools/baldosa_dsp_signed_mix_patch.py --game "$TMP/baldosa" --reference third_party/src/snes9x-libretro --apply
 python3 tools/baldosa_dsp_streaming_patch.py --game "$TMP/baldosa"
 sha256sum tools/baldosa_dsp_streaming_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/dsp.c" "$TMP/baldosa/snesrecomp/runner/src/snes/dsp.h" "$TMP/baldosa/snesrecomp/runner/src/snes/dsp_shadow.c" "$TMP/baldosa/snesrecomp/runner/src/snes/dsp_shadow.h" "$TMP/baldosa/snesrecomp/runner/src/common_rtl.c" "$TMP/baldosa/snesrecomp/runner/src/snes/snes.c" "${TMP}/baldosa/src/game_rtl.c" "$TMP/baldosa/snesrecomp/runner/src/snes/apu.c" "$TMP/baldosa/snesrecomp/runner/src/snes/apu.h" > "$OUT/streaming-source.sha256"
-python3 - "$TMP/baldosa/snesrecomp/runner/src/desktop/host_main.c" "$TMP/baldosa/snesrecomp/runner/src/snes/dsp.c" "$TMP/baldosa/snesrecomp/runner/src/snes_runahead.c" <<'PY'
+python3 - "$TMP/baldosa/snesrecomp/runner/src/desktop/host_main.c" <<'PY'
 from pathlib import Path
 import sys
-host,dsp,ra=map(Path,sys.argv[1:])
-def rep(s,a,b):
-    assert s.count(a)==1,a
-    return s.replace(a,b)
-s=host.read_text()
-s=rep(s,'    g_audio_producer_active = paced_realtime && g_audio_device != 0;',r'''    extern void FidelityPcmBegin(const char *dir);
-    extern void FidelityPcmEnd(unsigned frame);
-    extern unsigned FidelityDrain(Dsp *dsp);
+p=Path(sys.argv[1]); s=p.read_text()
+a='    NoteStateFrame();\n    g_audio_producer_active = false;'
+b=r'''    NoteStateFrame();
+    {
+      const char *mode = getenv("UR_TIMELINE_MODE");
+      const char *dir = getenv("UR_TIMELINE_DIR");
+      if (mode && dir) {
+        RtlWitnessTitleClock(frameCtr);
+        if (witness_pcm_window) {
+          unsigned count=FidelityPcmEnd();
+          fprintf(stderr,"PCMW %u %u\n",frameCtr,count);
+        }
+        const char *tag = NULL;
+        if (frameCtr == 1056) tag = "f1056";
+        if (frameCtr == 1116) tag = "f1116";
+        if (frameCtr == 1120) tag = "f1120";
+        if (frameCtr == 1180) tag = "f1180";
+        if (frameCtr == 60) tag = "f060";
+        if (tag) {
+          char path[2048];
+          snprintf(path,sizeof(path),"%s/%s.wram.bin",dir,tag);
+          FILE *f=fopen(path,"wb");
+          if (!f || fwrite(g_ram,1,0x20000,f)!=0x20000 || fclose(f)) exit(91);
+        }
+        if (frameCtr == 1056 && !strcmp(mode,"ordinary") && getenv("UR_SAVE_FILE")) {
+          if (g_ram[0x313]!=1) exit(105);
+          fprintf(stderr,"ACTIVE_RACE_SAVE track=%u\n",g_ram[0xce]);
+          if (!RtlSaveSnapshot(getenv("UR_SAVE_FILE"))) exit(92);
+          fprintf(stderr,"TIMELINE_SAVE_OK guest_size=%zu\n",RtlSnapshotGuestSize(NULL));
+        }
+        if (frameCtr == 1120 && !strcmp(mode,"reject")) {
+          const char *bad = getenv("UR_BAD_FILE");
+          size_t n=RtlSaveSnapshotToMemory(NULL,0);
+          void *a=malloc(n), *b=malloc(n);
+          uint64_t gen=RtlStateGeneration();
+          if (!bad || !a || !b || RtlSaveSnapshotToMemory(a,n)!=n) exit(101);
+          if (RtlLoadSnapshot(bad)) exit(102);
+          if (gen!=RtlStateGeneration() || RtlSaveSnapshotToMemory(b,n)!=n || memcmp(a,b,n)) exit(103);
+          free(a); free(b);
+          fprintf(stderr,"TIMELINE_REJECT_UNCHANGED\n");
+        }
+        static void *witness_memory;
+        static size_t witness_memory_size;
+        if (frameCtr == 1056 && !strcmp(mode,"memory")) {
+          if (g_ram[0x313]!=1) exit(105);
+          witness_memory_size=RtlSaveSnapshotToMemory(NULL,0);
+          witness_memory=malloc(witness_memory_size);
+          if (!witness_memory || !witness_memory_size || RtlSaveSnapshotToMemory(witness_memory,witness_memory_size)!=witness_memory_size) exit(106);
+          fprintf(stderr,"TIMELINE_MEMORY_SAVE_OK\n");
+        }
+        if (frameCtr == 1120 && (!strcmp(mode,"rewind") || !strcmp(mode,"load") || !strcmp(mode,"memory"))) {
+          uint64_t before=RtlStateGeneration();
+          if (!strcmp(mode,"rewind")) {
+            if (!snes_rewind_open()) exit(93);
+            for (int i=0;i<10;i++) snes_rewind_step(-1);
+            if (snes_rewind_selected_seconds() < 0.99f) exit(94);
+            snes_rewind_commit();
+          } else if (!strcmp(mode,"memory")) {
+            fprintf(stderr,"MEMORY_LOAD_BEGIN\n");
+            if (!RtlLoadSnapshotFromMemory(witness_memory,witness_memory_size)) exit(107);
+            fprintf(stderr,"MEMORY_LOAD_END\n");
+            free(witness_memory);
+            witness_memory=NULL;
+          } else if (!RtlLoadSnapshot(getenv("UR_SAVE_FILE"))) exit(95);
+          if (strcmp(mode,"memory") && before==RtlStateGeneration()) exit(96);
+          ResetAudioTimeline();
+          g_state_generation=RtlStateGeneration();
+          GameReset();
+          char path[2048];
+          snprintf(path,sizeof(path),"%s/restored.wram.bin",dir);
+          FILE *f=fopen(path,"wb");
+          if (!f || fwrite(g_ram,1,0x20000,f)!=0x20000 || fclose(f)) exit(97);
+          fprintf(stderr,"TIMELINE_COMMIT_OK %s\n",mode);
+        }
+      }
+    }
+    g_audio_producer_active = false;'''
+assert s.count(a)==1
+assert s.count('    g_audio_producer_active = paced_realtime && g_audio_device != 0;')==1
+s=s.replace('    g_audio_producer_active = paced_realtime && g_audio_device != 0;',
+'''    extern void FidelityPcmBegin(const char *dir);
+    extern unsigned FidelityPcmEnd(void);
+    const char *witness_mode=getenv("UR_TIMELINE_MODE");
     const char *witness_dir=getenv("UR_TIMELINE_DIR");
-    bool witness_pcm_window=witness_dir && frameCtr>=1056 && frameCtr<1116;
+    bool witness_pcm_window=witness_mode && witness_dir &&
+        ((!strcmp(witness_mode,"ordinary") && frameCtr>=1056 && frameCtr<1116) ||
+         ((!strcmp(witness_mode,"rewind") || !strcmp(witness_mode,"load") || !strcmp(witness_mode,"memory")) && frameCtr>=1120 && frameCtr<1180) ||
+         (!strcmp(witness_mode,"cold") && frameCtr<60));
     if (witness_pcm_window) FidelityPcmBegin(witness_dir);
     g_audio_producer_active = paced_realtime && g_audio_device != 0;''')
-s=rep(s,'    NoteStateFrame();\n    g_audio_producer_active = false;',r'''    NoteStateFrame();
-    if (witness_dir) {
-      RtlApuLock();
-      unsigned n=FidelityDrain(g_snes->apu->dsp);
-      RtlApuUnlock();
-      if (witness_pcm_window) {
-        fprintf(stderr,"POSTREAD %u %u\n",frameCtr,n);
-        RtlWitnessTitleClock(frameCtr);
-        FidelityPcmEnd(frameCtr);
-      }
-      if (frameCtr==1056 || frameCtr==1116) {
-        char path[2048];
-        snprintf(path,sizeof(path),"%s/f%u.wram.bin",witness_dir,frameCtr);
-        FILE *f=fopen(path,"wb");
-        if (!f || fwrite(g_ram,1,0x20000,f)!=0x20000 || fclose(f)) exit(91);
-        if (g_ram[0x313]!=1) exit(105);
-        fprintf(stderr,"ACTIVE_RACE_ANCHOR %u track=%u\n",frameCtr,g_ram[0xce]);
-      }
-    }
-    g_audio_producer_active = false;''')
-host.write_text(s)
-s=dsp.read_text()
-s=rep(s,'void dsp_cycle(Dsp* dsp) {',r'''extern bool RtlSpeculativeFrame(void);
-static FILE *fidelity_real,*fidelity_spec,*fidelity_consumer;
-static unsigned fidelity_rc,fidelity_sc,fidelity_rd,fidelity_sd;
-static FILE *FidelityOpen(const char *dir,const char *name) {
-  char path[2048];
-  int n=snprintf(path,sizeof(path),"%s/%s",dir,name);
-  if (n<0 || (size_t)n>=sizeof(path)) exit(111);
-  FILE *f=fopen(path,"ab");
-  if (!f) exit(112);
-  return f;
-}
-void FidelityPcmBegin(const char *dir) {
-  if (fidelity_real || fidelity_spec || fidelity_consumer) exit(111);
-  fidelity_real=FidelityOpen(dir,"authoritative.pcm");
-  fidelity_spec=FidelityOpen(dir,"speculative.pcm");
-  fidelity_consumer=FidelityOpen(dir,"consumed.pcm");
-  fidelity_rc=fidelity_sc=fidelity_rd=fidelity_sd=0;
-}
-int FidelityWindow(void) { return fidelity_real!=NULL; }
-unsigned FidelityDrain(Dsp *dsp) {
-  int16_t pairs[DSP_SAMPLE_RING*2];
-  unsigned n=dsp_getSamples(dsp,pairs,DSP_SAMPLE_RING);
-  if (fidelity_consumer && n && fwrite(pairs,4,n,fidelity_consumer)!=n) exit(113);
-  return n;
-}
-void FidelityPcmEnd(unsigned frame) {
-  if (!fidelity_real || !fidelity_spec || !fidelity_consumer) exit(114);
-  if (fclose(fidelity_real) || fclose(fidelity_spec) || fclose(fidelity_consumer)) exit(114);
-  fidelity_real=fidelity_spec=fidelity_consumer=NULL;
-  fprintf(stderr,"PCMW %u %u %u %u %u\n",frame,fidelity_rc,fidelity_sc,fidelity_rd,fidelity_sd);
-}
-void dsp_cycle(Dsp* dsp) {''')
-s=rep(s,'  if (!suppress)\n    audio_trace_on_sample((int16_t)totalL, (int16_t)totalR, dropped,',r'''  if (fidelity_real) {
+p.write_text(s.replace(a,b))
+PY
+python3 - "$TMP/baldosa/snesrecomp/runner/src/snes/dsp.c" <<'PY'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1]); s=p.read_text()
+a='  audio_trace_on_sample((int16_t)totalL, (int16_t)totalR, dropped,'
+assert s.count(a)==1
+s=s.replace(a,'''  if (fidelity_pcm) {
     int16_t pair[2]={(int16_t)totalL,(int16_t)totalR};
-    bool spec=RtlSpeculativeFrame();
-    if (fwrite(pair,4,1,spec?fidelity_spec:fidelity_real)!=1) exit(113);
-    if (spec) { ++fidelity_sc; fidelity_sd+=!!dropped; }
-    else { ++fidelity_rc; fidelity_rd+=!!dropped; }
+    if (fwrite(pair,sizeof(pair),1,fidelity_pcm)!=1) exit(113);
+    ++fidelity_pcm_count;
   }
-  if (!suppress)
-    audio_trace_on_sample((int16_t)totalL, (int16_t)totalR, dropped,''')
-dsp.write_text('#include <stdio.h>\n#include <stdlib.h>\n'+s)
-s=ra.read_text()
-s=rep(s,'#include "snes/snes.h"','#include "snes/snes.h"\n#include "snes/apu.h"')
-s=rep(s,'    RtlSetSpeculativeFrame(false);',r'''    /* Controlled legal native ring-consumer scheduling point before rewind. */
-    extern int FidelityWindow(void);
-    extern unsigned FidelityDrain(Dsp *dsp);
-    if (FidelityWindow()) {
-        uint32_t end=RtlAudioProducerCursor();
-        unsigned n=0;
-        if (getenv("UR_TEST_INTERLEAVE")) {
-            RtlApuLock();
-            n=FidelityDrain(g_snes->apu->dsp);
-            RtlApuUnlock();
-        }
-        fprintf(stderr,"RUNAW %d %u %u %u\n",s_frames,audio_cursor,end,n);
-    }
-    RtlSetSpeculativeFrame(false);''')
-ra.write_text(s)
+'''+a)
+a='void dsp_cycle(Dsp* dsp) {'
+assert s.count(a)==1
+s=s.replace(a,'''static FILE *fidelity_pcm;
+static unsigned fidelity_pcm_count;
+void FidelityPcmBegin(const char *dir) {
+  char path[2048];
+  int n=snprintf(path,sizeof(path),"%s/produced.pcm",dir);
+  if (fidelity_pcm || n<0 || (size_t)n>=sizeof(path)) exit(111);
+  fidelity_pcm=fopen(path,"ab");
+  if (!fidelity_pcm) exit(112);
+  fidelity_pcm_count=0;
+}
+unsigned FidelityPcmEnd(void) {
+  if (!fidelity_pcm || fclose(fidelity_pcm)) exit(114);
+  fidelity_pcm=NULL;
+  return fidelity_pcm_count;
+}
+'''+a)
+p.write_text('#include <stdio.h>\n#include <stdlib.h>\n'+s)
 PY
 python3 - "$TMP/baldosa/snesrecomp/runner/src/common_rtl.c" "$TMP/baldosa/snesrecomp/runner/src/common_rtl.h" <<'PY'
 from pathlib import Path
@@ -144,29 +174,10 @@ p=p.replace(a,r'''void RtlWitnessTitleClock(unsigned frame) {
 a='void RtlApplyTitleClock(void);'
 assert q.count(a)==1
 h.write_text(q.replace(a,a+'\nvoid RtlWitnessTitleClock(unsigned frame);'))
-a='    ok = rtl_load_snapshot_from_memory(data, guest, true);'
-assert p.count(a)==1
-p=p.replace(a,r'''    extern int FidelityWindow(void);
-    extern unsigned FidelityDrain(Dsp *dsp);
-    const char *phase=getenv("UR_RING_INTERLEAVE");
-    if (FidelityWindow() && phase && strcmp(phase,"before")==0) {
-      RtlApuLock();
-      unsigned n=FidelityDrain(g_snes->apu->dsp);
-      RtlApuUnlock();
-      fprintf(stderr,"RINGREAD before %u\n",n);
-    }
-    ok = rtl_load_snapshot_from_memory(data, guest, true);
-    if (FidelityWindow() && phase && strcmp(phase,"after")==0) {
-      RtlApuLock();
-      unsigned n=FidelityDrain(g_snes->apu->dsp);
-      RtlApuUnlock();
-      fprintf(stderr,"RINGREAD after %u\n",n);
-    }''')
 a='static void rtl_reset_audio_delivery(void) {'
 assert p.count(a)==1
 p=p.replace(a,a+r'''
-  extern int FidelityWindow(void);
-  if (FidelityWindow()) fprintf(stderr,"DELIVERY_RESET\n");''')
+  fprintf(stderr,"DELIVERY_RESET\n");''')
 c.write_text(p)
 PY
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
@@ -189,90 +200,67 @@ PY
 cp "$TMP/long.script" "$OUT/route.script"
 sha256sum "$TMP/seed.srm" > "$OUT/seed.sha256"
 run() {
-  local name="$1" depth="$2"
-  shift 2
+  local name="$1" mode="$2" script="$3"
+  shift 3
   mkdir -p "$TMP/$name/saves" "$OUT/$name"
   cp "$TMP/seed.srm" "$TMP/$name/saves/save.srm"
   local rc=0
-  (cd "$TMP/$name"; env SDL_AUDIODRIVER=dummy SNESRECOMP_RUNAHEAD="$depth" SNESRECOMP_FRAMEDUMP_PIXELS=0 SNESRECOMP_DUMP_DIR="$OUT/$name" UR_TIMELINE_DIR="$OUT/$name" "$@" timeout 240s xvfb-run -a "$NATIVE" --no-launcher --config "$TMP/config.ini" --script "$TMP/long.script" "$ROM") > "$OUT/$name/host.log" 2>&1 || rc=$?
+  (cd "$TMP/$name"; env SDL_AUDIODRIVER=dummy SNESRECOMP_RUNAHEAD=0 SNESRECOMP_FRAMEDUMP_PIXELS=0 SNESRECOMP_DUMP_DIR="$OUT/$name" UR_TIMELINE_MODE="$mode" UR_TIMELINE_DIR="$OUT/$name" UR_SAVE_FILE="$TMP/guarded.rtls" timeout 180s xvfb-run -a "$NATIVE" --no-launcher --config "$TMP/config.ini" --script "$script" "$@" "$ROM") > "$OUT/$name/host.log" 2>&1 || rc=$?
   printf '%s\n' "$rc" > "$OUT/$name/exit.txt"
   test "$rc" = 0
 }
-run ordinary 0
-run runahead 1
-run before 1 UR_RING_INTERLEAVE=before
-run after 1 UR_RING_INTERLEAVE=after
+run ordinary ordinary "$TMP/long.script"
+test -s "$TMP/guarded.rtls"
+sha256sum "$TMP/guarded.rtls" > "$OUT/savestate.sha256"
+run load load "$TMP/long.script"
+run rewind rewind "$TMP/long.script"
+run memory memory "$TMP/long.script"
+cp "$TMP/guarded.rtls" "$TMP/cold-resume.rtls"
+run cold cold "$TMP/short.script" --resume-state "$TMP/cold-resume.rtls"
+test ! -e "$TMP/cold-resume.rtls"
 python3 - "$OUT" <<'PY'
 from pathlib import Path
 import sys,re,json,hashlib
 p=Path(sys.argv[1])
-def witness(name):
+def witness(name,lo,hi):
     d=p/name; log=(d/'host.log').read_text()
-    assert int((d/'exit.txt').read_text())==0 and '[brk]' not in log
-    assert 'rollback load FAILED' not in log
-    assert 'DELIVERY_RESET' not in log
-    assert 'ACTIVE_RACE_ANCHOR 1056 track=1' in log and 'ACTIVE_RACE_ANCHOR 1116 track=1' in log
-    rows=lambda pat:[tuple(map(int,m.groups())) for m in re.finditer(pat,log,re.M)]
-    frames=rows(r'^PCMW (\d+) (\d+) (\d+) (\d+) (\d+)$')
-    assert [x[0] for x in frames]==list(range(1057,1117)),(name,frames)
-    clocks=rows(r'^CLOCKW (\d+) (\d+) (\d+) (\d+) (\d+)$')
-    post=rows(r'^POSTREAD (\d+) (\d+)$')
-    spec=rows(r'^RUNAW (\d+) (\d+) (\d+) (\d+)$')
-    assert len(clocks)==len(post)==60
-    auth=(d/'authoritative.pcm').read_bytes()
-    future=(d/'speculative.pcm').read_bytes()
-    consumed=(d/'consumed.pcm').read_bytes()
-    assert len(auth)==4*sum(x[1] for x in frames) and any(auth)
-    assert len(future)==4*sum(x[2] for x in frames)
-    ring=rows(r'^RINGREAD (?:before|after) (\d+)$')
-    assert len(ring)==(60 if name in ('before','after') else 0)
-    assert len(consumed)==4*(sum(x[1] for x in post)+sum(x[3] for x in spec)+sum(x[0] for x in ring))
-    assert all(450<=x[1]<=650 for x in frames)
-    if name=='ordinary':
-        assert not spec and not future
-    else:
-        assert len(spec)==60 and all(x[0]==1 for x in spec),(name,spec)
-    wrams=[(d/f'f{f}.wram.bin').read_bytes() for f in (1056,1116)]
-    assert all(len(w)==131072 for w in wrams)
-    return dict(frames=frames,clocks=clocks,post=post,spec=spec,ring=ring,auth=auth,future=future,consumed=consumed,wrams=wrams)
-ref=witness('ordinary')
+    assert int((d/'exit.txt').read_text())==0
+    assert '[brk]' not in log
+    clocks=[tuple(map(int,m.groups()[1:])) for m in re.finditer(r'^CLOCKW (\d+) (\d+) (\d+) (\d+) (\d+)$',log,re.M) if lo<=int(m[1])<=hi]
+    frames=[(int(m[1]),int(m[2])) for m in re.finditer(r'^PCMW (\d+) (\d+)$',log,re.M)]
+    assert [f for f,n in frames]==list(range(lo,hi+1)),(name,frames)
+    counts=[n for f,n in frames]
+    pcm=(d/'produced.pcm').read_bytes()
+    assert len(clocks)==len(counts)==60 and len(pcm)==4*sum(counts)
+    assert all(450<=n<=650 for n in counts) and any(pcm)
+    return clocks,counts,pcm
+def wram(name,file):
+    raw=(p/name/file).read_bytes()
+    assert len(raw)==131072
+    return raw
+assert 'ACTIVE_RACE_SAVE' in (p/'ordinary/host.log').read_text()
+assert wram('ordinary','f1056.wram.bin')[0x313]==1
+# Rewind at 1120 selects the actual six-frame ring sample at 1056.
+# Attempt 1 proved this independently from the first resumed guest clock.
+# Compare the same exact selected guest frame, not the nominal one-second offset.
+ref=witness('ordinary',1057,1116)
 report={}
-assert ref['auth']==ref['consumed']
-for name in ('ordinary','runahead','before','after'):
-    w=ref if name=='ordinary' else witness(name)
-    report[name]=dict(authoritative_pairs=len(w['auth'])//4,
-      speculative_pairs=len(w['future'])//4,consumed_pairs=len(w['consumed'])//4,
-      speculative_calls=len(w['spec']),speculative_queued=sum((x[2]-x[1])%2**32 for x in w['spec']),
-      interleaved_reads=sum(x[0] for x in w['ring']),authoritative_drops=sum(x[3] for x in w['frames']),
-      speculative_drops=sum(x[4] for x in w['frames']),authoritative_equal=w['auth']==ref['auth'],
-      consumed_equal=w['consumed']==ref['auth'],frame_counts_equal=[x[1] for x in w['frames']]==[x[1] for x in ref['frames']],
-      clock_equal=w['clocks']==ref['clocks'],wram_equal=w['wrams']==ref['wrams'],
-      hashes={k:hashlib.sha256(w[k]).hexdigest() for k in ('auth','future','consumed')})
-(p/'runahead-review.json').write_text(json.dumps(report,indent=2))
-print(json.dumps(report,indent=2))
-assert len(ref['auth'])==128164
-assert hashlib.sha256(ref['auth']).hexdigest()=="cb11a0976f0cbc14d763cf2d1da3f0707455da09f90ce5f90afaa5d7d2c929a5"
-for name in ('runahead','before','after'):
-    w=witness(name)
-    assert len(w['future'])==67524 and any(w['future'])
-    assert hashlib.sha256(w['future']).hexdigest()=="3262be2468bd0f5a8e5844144d5fac6722b353f100bcbb5b5c7dad7b7e248d61"
-    assert w['auth']==ref['auth']
-    assert w['clocks']==ref['clocks'] and w['wrams']==ref['wrams']
-    ai=ci=0
-    for i,((frame,auth,future,ad,sd),(depth,start,end,read),(postframe,postread)) in enumerate(zip(w['frames'],w['spec'],w['post'])):
-        assert frame==postframe and depth==1 and future>0 and not ad and not sd
-        assert end==start and read==0
-        a=w['auth'][ai:ai+4*auth]; ai+=4*auth
-        n=w['ring'][i][0] if w['ring'] else 0
-        early=w['consumed'][ci:ci+4*n]; ci+=4*n
-        late=w['consumed'][ci:ci+4*postread]; ci+=4*postread
-        if name in ('before','after'):
-            assert n==auth and early==a and postread==0 and not late, (name,frame,n,auth,postread)
-        if name=='runahead':
-            assert n==0 and postread==auth and late==a
-    assert ai==len(w['auth']) and ci==len(w['consumed'])
-    assert w['consumed']==ref['auth']
-print("ROLLBACK_RING_REPAIR: exact authoritative PCM at both legal consumer interleavings; no duplicate or reset")
-
+for name,lo,hi in [('load',1121,1180),('rewind',1121,1180),('memory',1121,1180),('cold',1,60)]:
+    c,n,pcm=witness(name,lo,hi)
+    log=(p/name/'host.log').read_text()
+    if name=='memory':
+        assert 'TIMELINE_MEMORY_SAVE_OK' in log
+        assert log.split('MEMORY_LOAD_BEGIN')[1].split('MEMORY_LOAD_END')[0].count('DELIVERY_RESET')==1,log
+    if name=='cold':
+        assert 'resume state loaded' in log
+        final=wram(name,'f060.wram.bin')
+        restored=None
+    else:
+        assert 'TIMELINE_COMMIT_OK '+name in log
+        final=wram(name,'f1180.wram.bin')
+        restored=sum(a!=b for a,b in zip(wram(name,'restored.wram.bin'),wram('ordinary','f1056.wram.bin')))
+    report[name]={'restored_wram_differences':restored,'replayed_wram_differences':sum(a!=b for a,b in zip(final,wram('ordinary','f1116.wram.bin'))),'clock_equal':c==ref[0],'count_equal':n==ref[1],'pcm_equal':pcm==ref[2],'stereo_pairs':len(pcm)//4,'pcm_sha256':hashlib.sha256(pcm).hexdigest(),'reference_pcm_sha256':hashlib.sha256(ref[2]).hexdigest()}
+(p/'restore-review.json').write_text(json.dumps(report,indent=2))
+assert all(x['restored_wram_differences'] in (0,None) and x['replayed_wram_differences']==0 and x['clock_equal'] and x['count_equal'] and x['pcm_equal'] for x in report.values()),report
 PY
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

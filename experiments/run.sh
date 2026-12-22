@@ -76,7 +76,9 @@ s=rep(s,'    NoteStateFrame();\n    g_audio_producer_active = false;',r'''    No
       }
     }
     g_audio_producer_active = false;''')
-s=rep(s,'#if SNESRECOMP_SDL3\nstatic void SDLCALL AudioStreamCallback(',r'''/* Deterministically schedule the real host mixer without opening a physical device. */
+s=rep(s,'}\n\n#if SNESRECOMP_SDL3\nstatic void SDLCALL AudioStreamCallback(',r'''}
+
+/* Deterministically schedule the real host mixer without opening a physical device. */
 void FidelityHostRead(void) {
   const char *dir=getenv("UR_TIMELINE_DIR");
   uint8_t pcm[800*4];

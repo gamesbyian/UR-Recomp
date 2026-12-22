@@ -1,0 +1,124 @@
+#pragma once
+
+// Unmodified synthetic storage bytes produced by the October 8 predecessor
+// e8558b5ae450f871c904834e5ae7fe9ef51842b7, not the current encoder.
+// Hosted experiment 51059218187, artifact 17545309936 (ZIP SHA-256
+// cc41f8606c910b5a0f43afdfcf00ddfa1a542b03c393171e183bd0e10bdb30f0).
+// All ten original files were independently SHA-256 checked. No ROM or
+// gameplay capture is included. Keep names and LF bytes exactly as emitted.
+namespace predecessor_fixture {
+struct File {
+    const char* path;
+    const char* bytes;
+};
+inline constexpr File files[] = {
+{"local-tournaments/0123456789abcdef0123456789abcdef/fixtures/fixture-0.urfixture", R"UR(UR-LOCAL-TOURNAMENT-RESULT-LINK/1
+run 72756e2d303030313739373934333037393537352d303030302e757272756e
+receipt 55522d4c4f43414c2d544f55524e414d454e542d464958545552452f310a746f75726e616d656e742030313233343536373839616263646566303132333435363738396162636465660a6669787475726520300a72756e5f636865636b73756d20666131663062313234313937306231380a636f7572736520636f757273653a30310a736f757263655f70312036323635373436310a736f757263655f703220363736313664366436310a6f7574636f6d652070310a7377617070656420300a636865636b73756d20363264613935653061393261633032330a
+checksum b981e0176f687f1e
+)UR"},
+{"local-tournaments/0123456789abcdef0123456789abcdef/fixtures/fixture-1.urfixture", R"UR(UR-LOCAL-TOURNAMENT-RESULT-LINK/1
+run 72756e2d303030313739373934333037393537362d303030302e757272756e
+receipt 55522d4c4f43414c2d544f55524e414d454e542d464958545552452f310a746f75726e616d656e742030313233343536373839616263646566303132333435363738396162636465660a6669787475726520310a72756e5f636865636b73756d20643433616136356361376630653030630a636f7572736520636f757273653a30340a736f757263655f703120363136633730363836310a736f757263655f703220363736313664366436310a6f7574636f6d652070310a7377617070656420300a636865636b73756d20396135346432303932313638313461630a
+checksum 51d78173b47a50fd
+)UR"},
+{"local-tournaments/0123456789abcdef0123456789abcdef/fixtures/fixture-2.urfixture", R"UR(UR-LOCAL-TOURNAMENT-RESULT-LINK/1
+run 72756e2d303030313739373934333037393537362d303030302d706169722d312e757272756e
+receipt 55522d4c4f43414c2d544f55524e414d454e542d464958545552452f310a746f75726e616d656e742030313233343536373839616263646566303132333435363738396162636465660a6669787475726520320a72756e5f636865636b73756d20643132313033393331636436653235650a636f7572736520636f757273653a30310a736f757263655f703120363136633730363836310a736f757263655f70322036323635373436310a6f7574636f6d652070310a7377617070656420300a636865636b73756d20663863636138373261373131376338660a
+checksum 08c79dedb9e767e8
+)UR"},
+{"local-tournaments/active.urtournament", R"UR(UR-LOCAL-TOURNAMENT-SESSION/1
+instance 0123456789abcdef0123456789abcdef
+entrants 3
+entrant 616c706861
+entrant 62657461
+entrant 67616d6d61
+courses 2
+course course:01
+course course:04
+schedule a56ce6dfbad3f38b
+checksum 913c0b9272091a7d
+)UR"},
+{"multiplayer-runs/run-0001797943079575-0000.urrun", R"UR(URRUN 1
+game uniracers-usa
+rom_sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+build_compat native-sim-v1
+course course:01
+mode race-2p
+elapsed_ticks60 1726
+frame_count 2
+terminal_digest -
+input 0 2 80 1
+END
+checksum fa1f0b1241970b18
+)UR"},
+{"multiplayer-runs/run-0001797943079575-0000.urrun.urmatch", R"UR(UR-MULTIPLAYER-MATCH/1
+run_checksum fa1f0b1241970b18
+course course:01
+outcome p1
+p1_result 2876
+p2_result 60000
+p1_profile 62657461
+p1_name 414e44524557
+p1_rider 1
+p2_profile 67616d6d61
+p2_name 414e4e41
+p2_rider 2
+checksum 60c1cb3035cc3e1d
+)UR"},
+{"multiplayer-runs/run-0001797943079576-0000-pair-1.urrun", R"UR(URRUN 1
+game uniracers-usa
+rom_sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+build_compat native-sim-v1
+course course:01
+mode race-2p
+elapsed_ticks60 1726
+frame_count 2
+terminal_digest -
+input 0 2 200 1
+END
+checksum d12103931cd6e25e
+)UR"},
+{"multiplayer-runs/run-0001797943079576-0000-pair-1.urrun.urmatch", R"UR(UR-MULTIPLAYER-MATCH/1
+run_checksum d12103931cd6e25e
+course course:01
+outcome p1
+p1_result 2876
+p2_result 60000
+p1_profile 616c706861
+p1_name 4d494b45
+p1_rider 0
+p2_profile 62657461
+p2_name 414e44524557
+p2_rider 1
+checksum 23ebe208ba48f711
+)UR"},
+{"multiplayer-runs/run-0001797943079576-0000.urrun", R"UR(URRUN 1
+game uniracers-usa
+rom_sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+build_compat native-sim-v1
+course course:04
+mode race-2p
+elapsed_ticks60 1726
+frame_count 2
+terminal_digest -
+input 0 2 100 1
+END
+checksum d43aa65ca7f0e00c
+)UR"},
+{"multiplayer-runs/run-0001797943079576-0000.urrun.urmatch", R"UR(UR-MULTIPLAYER-MATCH/1
+run_checksum d43aa65ca7f0e00c
+course course:04
+outcome p1
+p1_result 2876
+p2_result 60000
+p1_profile 616c706861
+p1_name 4d494b45
+p1_rider 0
+p2_profile 67616d6d61
+p2_name 414e4e41
+p2_rider 2
+checksum 7f66d1224871e536
+)UR"},
+};
+}  // namespace predecessor_fixture

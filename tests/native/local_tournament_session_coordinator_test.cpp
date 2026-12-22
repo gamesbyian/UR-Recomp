@@ -1,4 +1,5 @@
 #include "local_tournament_session_coordinator.hpp"
+#include "local_tournament_predecessor_fixture.hpp"
 #include "baldosa_native_tournament_host.hpp"
 #include <iterator>
 #include <map>
@@ -135,6 +136,90 @@ int live_lease_process(const std::string& mode) {
         return 0;
     }
     return 2;
+}
+
+// Exercise actual bytes emitted by the predecessor writer, without running
+// the current serializer to construct the input. This fixture is ROM-free.
+void predecessor_migration(const fs::path& root) {
+    const auto tour = root / "local-tournaments";
+    const auto records = root / "multiplayer-runs";
+    const LocalTournamentCoordinatorPaths paths{tour.u8string(), records.u8string()};
+    const std::vector<HostProfileCatalogEntry> catalog{
+        {"alpha", {"MIKE", 0}}, {"beta", {"ANDREW", 1}}, {"gamma", {"ANNA", 2}}};
+    const auto snapshot = [&] {
+        std::map<fs::path, std::string> bytes;
+        for (const auto& entry : fs::recursive_directory_iterator(root)) {
+            if (!entry.is_regular_file()) continue;
+            std::ifstream input(entry.path(), std::ios::binary);
+            check(bool(input), "read historical fixture bytes");
+            bytes.emplace(entry.path().lexically_relative(root),
+                          std::string(std::istreambuf_iterator<char>(input),
+                                      std::istreambuf_iterator<char>()));
+            check(!input.bad(), "historical fixture byte read succeeds");
+        }
+        return bytes;
+    };
+    std::map<fs::path, std::string> original;
+    for (const auto& file : predecessor_fixture::files) {
+        const auto relative = fs::path(file.path);
+        const auto destination = root / relative;
+        fs::create_directories(destination.parent_path());
+        std::ofstream output(destination, std::ios::binary | std::ios::trunc);
+        output << file.bytes;
+        output.close();
+        check(bool(output), "write predecessor's exact emitted bytes");
+        original.emplace(relative, file.bytes);
+    }
+    check(original.size() == 10 && snapshot() == original,
+          "all ten original predecessor artifacts present");
+    const auto archive = tour / "0123456789abcdef0123456789abcdef" /
+        "session.urtournament";
+    const auto sidecar = records / "run-0001797943079575-0000.urrun.urmatch";
+    const auto held = root.parent_path() / "held-predecessor-sidecar";
+    check(!fs::exists(archive), "predecessor had no archived session");
+    fs::rename(sidecar, held);
+    auto incomplete = original;
+    incomplete.erase(sidecar.lexically_relative(root));
+    const auto rejected = restore_local_tournament_coordinator(paths, catalog);
+    check(rejected.status == Status::EvidenceRejected && !rejected.usable() &&
+          !fs::exists(archive) && snapshot() == incomplete,
+          "missing historical sidecar cannot publish archive or alter old data");
+    fs::rename(held, sidecar);
+    const auto verify_restored = [&] {
+        const auto restored = restore_local_tournament_coordinator(paths, catalog);
+        check(restored.usable() &&
+              local_tournament_coordinator_complete(*restored.session),
+              "actual predecessor event restores as complete");
+        const auto& state = restored.session->results;
+        check(state.results.size() == 3 &&
+              state.entrants == std::vector<std::string>{"alpha", "beta", "gamma"},
+              "all three predecessor fixtures and entrants restored");
+        for (const auto& result : state.results)
+            check(bool(result), "each predecessor fixture remains credited");
+        std::size_t points = 0;
+        for (const auto& row : local_tournament_standings(state))
+            points += row.points;
+        check(points == 9, "predecessor standings total nine points");
+        const auto history = load_completed_local_tournament_history(paths);
+        check(history.scanned && !history.truncated &&
+              history.unavailable_instances == 0 && history.completed.size() == 1 &&
+              history.completed[0].definition.instance_id ==
+                  restored.session->definition.instance_id &&
+              local_tournament_coordinator_complete(history.completed[0]),
+              "historical event recovered in History");
+    };
+    verify_restored();
+    const auto migrated = snapshot();
+    for (const auto& file : original) {
+        const auto it = migrated.find(file.first);
+        check(it != migrated.end() && it->second == file.second,
+              "migration preserves each original predecessor artifact");
+    }
+    check(migrated.at(archive.lexically_relative(root)) ==
+          original.at(fs::path("local-tournaments/active.urtournament")),
+          "migration publishes byte-identical historical plan");
+    verify_restored();
+    check(snapshot() == migrated, "repeat cold restore leaves bytes unchanged");
 }
 
 int main(int argc, char** argv) {
@@ -645,6 +730,7 @@ int main(int argc, char** argv) {
     check(native_cold.usable() && native_cold.session->results.results[0],
           "native receipt survives cold restore");
 
+    predecessor_migration(root / "historical-predecessor");
     fs::remove_all(root);
     std::puts("local_tournament_session_coordinator_test: ok");
     return 0;

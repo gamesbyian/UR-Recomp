@@ -119,8 +119,8 @@ def verify_two_player_route(exe, rom, output, script):
             words = [w for _, w in rows]
             if any(w & 0xc0000000 != 0xc0000000 for w in words):
                 raise ValueError(f"{mode}: a scripted seat disconnected")
-            if not {0x8000, 0x80000, 0x80080}.issubset({w & 0xffffff for w in words}):
-                raise ValueError(f"{mode}: missing P2 Start/Right or joint Right input")
+            if not {0x8000, 0x20000, 0x80080}.issubset({w & 0xffffff for w in words}):
+                raise ValueError(f"{mode}: missing P2 Start/Down or joint Right input")
             if words[-1] != 0xc0000000:
                 raise ValueError(f"{mode}: final exact idle word was not delivered")
             for tag in ("go", "t060", "t120", "t240", "t480"):

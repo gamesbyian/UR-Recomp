@@ -78,6 +78,8 @@ s=rep(s,'        audio_trace_on_output_underflow(available, g_frames_per_block);
 s=rep(s,'      snes_host_clock_simulation_done(&video_clock, MonotonicSeconds(), keep_debt,\n                                      RtlLastFramePeriods());',r'''      /* Diagnostic-only reproducible modest guest-to-deadline overrun. */
       if (getenv("UR_FIDELITY_PACING_STRESS") && frameCtr>=1190 && frameCtr<=1192)
         SDL_Delay(8);
+      if (getenv("UR_FIDELITY_LONG_STALL") && frameCtr==1400)
+        SDL_Delay(90);
       double witness_before=MonotonicSeconds();
       double witness_deadline=video_clock.next_simulation;
       /* Experimental bounded debt: only successful runahead with live audio,
@@ -136,42 +138,47 @@ pactl info > "$OUT/pulse-info.txt"
 pactl list short sinks > "$OUT/pulse-sinks.txt"
 grep -w fidelity "$OUT/pulse-sinks.txt"
 run() {
-  local name="$1" depth="$2" freq="$3" debt="$4" stress="$5"
+  local name="$1" depth="$2" freq="$3" debt="$4" stress="$5" enabled="$6"
   local -a pacing_env=()
   if [ "$debt" = 1 ]; then pacing_env+=(UR_FIDELITY_BOUNDED_DEBT=1); fi
   if [ "$stress" = 1 ]; then pacing_env+=(UR_FIDELITY_PACING_STRESS=1); fi
+  if [ "$stress" = 2 ]; then pacing_env+=(UR_FIDELITY_LONG_STALL=1); fi
   mkdir -p "$TMP/$name/saves" "$OUT/$name"
   cp "$TMP/seed.srm" "$TMP/$name/saves/save.srm"
-  printf '[General]\nDisableFrameDelay = 0\n[Sound]\nEnableAudio = 1\nAudioFreq = %s\nAudioSamples = 512\n' "$freq" > "$TMP/$name/config.ini"
+  printf '[General]\nDisableFrameDelay = 0\n[Sound]\nEnableAudio = %s\nAudioFreq = %s\nAudioSamples = 512\n' "$enabled" "$freq" > "$TMP/$name/config.ini"
   local rc=0
   (cd "$TMP/$name"; env "${pacing_env[@]}" SDL_AUDIODRIVER=pulseaudio SNESRECOMP_RUNAHEAD="$depth" SNESRECOMP_FRAMEDUMP_PIXELS=0 SNESRECOMP_DUMP_DIR="$OUT/$name" UR_TIMELINE_DIR="$OUT/$name" SNESRECOMP_FRAME_TIMING="$OUT/$name/frame-timing.csv" SNESRECOMP_HOST_PROFILE_START_FRAME=1056 timeout 240s xvfb-run -a "$NATIVE" --no-launcher --config "$TMP/$name/config.ini" --script "$TMP/long.script" "$ROM") > "$OUT/$name/host.log" 2>&1 || rc=$?
   printf '%s\n' "$rc" > "$OUT/$name/exit.txt"
   test "$rc" = 0
 }
-run runahead48 1 48000 0 0
-run bounded48 1 48000 1 0
-run stressed48 1 48000 0 1
-run bounded_stressed48 1 48000 1 1
+run long_default48 1 48000 0 2 1
+run long_bounded48 1 48000 1 2 1
+run ordinary48 0 48000 1 0 1
+run muted48 1 48000 1 0 0
 python3 - "$OUT" <<'PY'
 from pathlib import Path
 import sys,re,json,hashlib
 p=Path(sys.argv[1])
 report={}
-for name in ('runahead48','bounded48','stressed48','bounded_stressed48'):
+for name in ('long_default48','long_bounded48','ordinary48','muted48'):
     d=p/name
     log=(d/'host.log').read_text()
     assert int((d/'exit.txt').read_text())==0 and '[brk]' not in log and 'rollback load FAILED' not in log
     frames=[(int(x[0]),float(x[1]),*map(int,x[2:])) for x in re.findall(r'^FRAME (\d+) ([\d.]+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+)$',log,re.M)]
     cb=[(float(x[0]),*map(int,x[1:])) for x in re.findall(r'^CALLBACK ([\d.]+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+)$',log,re.M)]
     assert [f[0] for f in frames]==list(range(1056,1657)),name
-    assert all(f[5:]==(1,1,1,1) for f in frames),name
-    assert 'audio=pulseaudio' in log and 'audio device opened: freq=48000' in log,name
-    assert len(cb)>100 and cb[-1][0]>cb[0][0],name
-    assert all(f[2]-f[3]==f[4] for f in frames),name
-    assert all(c[3]-c[2]==c[4]-c[5] for c in cb),name
-    assert all(a[3]==b[2] for a,b in zip(cb,cb[1:])),name
-    assert sum(c[3]-c[2] for c in cb)==frames[-1][3]-frames[0][3],name
-    assert all(c[1]%4==0 for c in cb)
+    muted=name=='muted48'
+    assert all(f[5:]==(1,int(not muted),1,1) for f in frames),name
+    if muted:
+        assert not cb,name
+    else:
+        assert 'audio=pulseaudio' in log and 'audio device opened: freq=48000' in log,name
+        assert len(cb)>100 and cb[-1][0]>cb[0][0],name
+        assert all(f[2]-f[3]==f[4] for f in frames),name
+        assert all(c[3]-c[2]==c[4]-c[5] for c in cb),name
+        assert all(a[3]==b[2] for a,b in zip(cb,cb[1:])),name
+        assert sum(c[3]-c[2] for c in cb)==frames[-1][3]-frames[0][3],name
+        assert all(c[1]%4==0 for c in cb)
     pace=[(int(x[0]),*map(float,x[1:])) for x in re.findall(r'^PACING (\d+) ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) (\d+) ([\d.]+)$',log,re.M)]
     assert [x[0] for x in pace]==list(range(1056,1657)),name
     assert all(x[2]>=x[1] for x in pace),name
@@ -181,18 +188,24 @@ for name in ('runahead48','bounded48','stressed48','bounded_stressed48'):
     profiles=list(csv.DictReader((d/'frame-timing.csv').open()))
     assert profiles and {'frame','guest_ms','raster_ms','acquire_ms','compose_ms','present_ms','wait_ms'} <= profiles[0].keys(),name
     assert sum(1056<=int(row['frame'])<=1656 for row in profiles)>=550,name
-    assert all(f[2]-prev[2] in (534,535) for prev,f in zip(frames,frames[1:])),name
+    if not muted:
+        assert all(f[2]-prev[2] in (534,535) for prev,f in zip(frames,frames[1:])),name
     for _,start,done,before,after,keep,periods in pace:
         # Exact host clock contract, including rebase for excessive debt.
         hz=60.098811862
         expected=before+periods/hz if keep or done<=before+periods/hz else done+1/hz
         # Allow title-specific simulation rate; retain raw tuples for review.
         assert abs(expected-after)<0.0001,(name,before,after,expected)
-    if name.startswith('bounded'):
+    if name=='long_bounded48':
         assert any(x[5] for x in pace),name
         assert all(x[2]-x[3]<=(x[6]+1)/60.098811862+0.0001 for x in pace if x[5]),name
+        assert any(x[5] for x in pace if 1401<=x[0]<=1410),name
     else:
         assert not any(x[5] for x in pace),name
+    if name.startswith('long_'):
+        stall=next(x for x in pace if x[0]==1400)
+        assert stall[2]-stall[1]>=0.09 and not stall[5],(name,stall)
+        assert abs(stall[4]-stall[2]-1/60.098811862)<0.0001,(name,stall)
     elapsed=frames[-1][1]-frames[0][1]
     producer=(frames[-1][2]-frames[0][2])%2**32
     retired=(frames[-1][3]-frames[0][3])%2**32
@@ -200,8 +213,8 @@ for name in ('runahead48','bounded48','stressed48','bounded_stressed48'):
     assert all(len(w)==131072 for w in wrams)
     report[name]=dict(seconds=elapsed,frame_rate=600/elapsed,native_published=producer,native_retired=retired,
       ring_start=frames[0][4],ring_end=frames[-1][4],ring_min=min(f[4] for f in frames),ring_max=max(f[4] for f in frames),
-      callback_count=len(cb),output_pairs=sum(c[1]//4 for c in cb),callback_observed_rate=sum(c[1]//4 for c in cb[1:])/(cb[-1][0]-cb[0][0]),
-      underflow_events_after_first_callback=cb[-1][6]-cb[0][6],priming_events_after_first_callback=cb[-1][7]-cb[0][7],
+      callback_count=len(cb),output_pairs=sum(c[1]//4 for c in cb),callback_observed_rate=sum(c[1]//4 for c in cb[1:])/(cb[-1][0]-cb[0][0]) if cb else None,
+      underflow_events_after_first_callback=cb[-1][6]-cb[0][6] if cb else None,priming_events_after_first_callback=cb[-1][7]-cb[0][7] if cb else None,
       wrams=[hashlib.sha256(w).hexdigest() for w in wrams],
       deadline_late_frames=sum(x[2]>x[3] for x in pace),
       deadline_resets=sum(x[4]-x[3]>0.018 for x in pace),

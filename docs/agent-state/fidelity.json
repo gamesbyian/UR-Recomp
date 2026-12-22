@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 318,
+  "revision": 319,
   "status": "running",
-  "updated_utc": "2026-12-22T07:05:00Z",
+  "updated_utc": "2026-12-22T08:05:00Z",
   "last_confirmed": {
     "kind": "rtls14_active_zoo_restore_aligned",
     "result": "all_three_actual_restore_paths_exact",
@@ -412,7 +412,7 @@
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Current active-race restoration witness complete. Check Windows coordination for a single exact-source repair+transport-bearing package; if unavailable, inspect current runahead source-consumer contract and historical coverage for distinct actionable gaps (authoritative PCM vs speculative output, actual invocation and state), not a repeat of restore experiment. Keep absolute phase and full PCM HOLD.",
+    "first_move": "Verify pending active Zoo runahead experiment (exact source 390f9c68); check Windows coordination, independently decode authoritative/speculative/consumed PCM and per-frame cursor/log evidence. If confirmed leakage, isolate production applicability and repair source with proportionate controls. Keep absolute phase and full PCM HOLD.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -461,7 +461,7 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows rev411 confirms #3501 integrated 7392518642082f23c66439745273db2755adebf5; frozen 2d97873e/#3459 nomination unchanged. No coordinated repair+transport replacement; no duplicate shipping dispatch.",
+    "status": "Windows rev412 confirms #3502 open, frozen 2d97873e/#3459 nomination unchanged. No coordinated repair+transport replacement; no duplicate shipping dispatch.",
     "next": "Await single coordinated candidate export/nomination. Use revised harness fd0d6af1 with exact PE/ZIP and matching fixture; authorize private evidence retention or controlled independent execution. No frozen candidate change.",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
@@ -626,9 +626,9 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "independent_aligned_active_zoo_restore_verification",
-    "source_sha": "8429b3230530f97762408cfbfaf6d082ba6742fd",
-    "observed": "Current main policy read; rev317 resumed, exact aligned experiment raw verification completed. Windows rev411 frozen nominee unchanged. No product defect demonstrated by prior ring anchor mismatch; no redundant shipping or Linux dispatch."
+    "type": "active_zoo_runahead_consumer_request",
+    "source_sha": "390f9c68bc06f89cb029b9341ebe8bfe3d23e625",
+    "observed": "Pinned source inspection shows cursor-only rewind after speculative execution and consumer may run before rewind. Requested actual gameplay controlled interleave experiment; no runtime defect proven yet."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1363,5 +1363,18 @@
       "artifact_sha256": "350b66cbf778dc181196bd91222d5070b351af0f8411b4329df3d565647804b2",
       "observed": "Both applicable jobs succeeded (validate 157406430333, script_linux 157406602961). Downloaded exact artifact 17516629350, SHA256 350b66cbf778dc181196bd91222d5070b351af0f8411b4329df3d565647804b2 matches published digest; 69 members CRC clean; exact source receipt 8429b3230530f97762408cfbfaf6d082ba6742fd success/unreviewed, no credit. Independently decoded raw little-endian PCM and CLOCKW/PCMW logs, compared full unmasked 131072-byte WRAM: actual active Zoo race save at f1056 track1; ordinary f1057..1116 vs load/rewind f1121..1180 and cold f1..60 each match all 60 clock tuples and all 60 counts, 32041/32041 nonzero stereo pairs (128164 bytes, SHA256 cb11a0976f0cbc14d763cf2d1da3f0707455da09f90ce5f90afaa5d7d2c929a5), zero replay WRAM differences. Load and rewind restored WRAM exactly equal ordinary f1056; precommit f1120 equal in all long runs. All four processes exited normally; load/rewind commit markers and cold resume marker present. Transformed DSP C/header and APU C hashes match prior verified integrated v14. Audio device disabled, raw producer tap only; Linux diagnostic, not shipping sound or original-console parity. Attempt1 failed nominal anchor retained; corrected anchor passes without relaxing comparisons or product edits."
     }
+  },
+  "pending_active_zoo_runahead": {
+    "status": "Requested; unverified",
+    "branch": "experiments/fidelity-rtls14-zoo-runahead-20261222",
+    "base_sha": "7392518642082f23c66439745273db2755adebf5",
+    "source_sha": "390f9c68bc06f89cb029b9341ebe8bfe3d23e625",
+    "recipe_commit": "4b3d2332c1f23a24ac78a3251db461e6c4b8a2ef",
+    "recipe_blob": "47d22cf9d6c1f70612257ea0dc13a2b6c64d3d78",
+    "request_blob": "4734392bd3903611d847ec65086284e43b0027a0",
+    "run_id": 51006930388,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51006930388",
+    "scope": "Inspected pinned host_main.c, snes_runahead.c, common_rtl.c/h and DSP ring. Runahead performs real frame then sets speculative flag, skips frame-boundary APU sync on speculative frames but may still perform MMIO catchup, rewinds producer cursor after speculation; ring consumer can potentially run before rewind and setter clamps to already-advanced read. Distinct falsifiable question, not yet proven: whether actual Zoo speculative frames enqueue audible future pairs, and whether a legal pre-rewind native ring read consumes them. Reuses current integrated v14 diagnostic staging and active Zoo route; audio disabled, drains ring with actual dsp_getSamples under APU lock after each host frame, separate ordinary/depth1/depth1 controlled pre-rewind interleave. Records 60 active race frames with raw authoritative/speculative/consumed PCM, cursor movements, actual speculation count, clock tuples, full WRAM at1056/1116, drops and source hashes. Controlled native read is not SDL callback/device evidence; title integration beyond diagnostic staging unverified. No product changes, no new shipping build or gate credit.",
+    "follow_up": "Find exact push-triggered run by head SHA, inspect jobs and independently verify raw artifact. Require actual 60 successful speculation calls and active-race anchors; distinguish no speculative DAC from speculative DAC not published. If queue advance and consumed future pairs demonstrated, isolate production applicability and repair source at cause, preserve authoritative guest DSP progression and ring consumer semantics, verify both ordinary and controlled interleave. If build/anchor fails fix cause; no speculative clock change."
   }
 }

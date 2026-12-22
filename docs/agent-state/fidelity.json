@@ -10,16 +10,16 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 317,
+  "revision": 318,
   "status": "running",
-  "updated_utc": "2026-12-22T06:02:38Z",
+  "updated_utc": "2026-12-22T07:05:00Z",
   "last_confirmed": {
-    "kind": "rtls14_active_zoo_restore_attempt1",
-    "result": "file_cold_exact_rewind_ring_anchor_mismatch_isolated_retry_committed",
-    "source_sha": "05fc56c4730e14df88d3c1ef07904715c4952284",
-    "run_id": 50978323414,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50978323414",
-    "observed": "Downloaded exact artifact ZIP, SHA256 matched metadata, all 74 entries CRC clean; receipt exact 05fc56c4730e14df88d3c1ef07904715c4952284 failure/unreviewed. Active race save track1, current integrated DSP C/header/APU hashes match prior verified AV. Independently compared raw 131072-byte WRAM, 60 clock tuples, per-frame count and 128164 bytes (32041 pairs) natural PCM: file load and cold resume exact across all observed continuation, restored file WRAM exact. Rewind nominal f1060 expectation failed (186 restored,95 replayed WRAM byte differences; 60 clock tuples and 2 sample counts differ, all32041 same-index PCM pairs differ). Actual first resumed clock at host f1121 uniquely equals uninterrupted guest f1057; all60 rewind clock tuples exactly equal uninterrupted f1057..1116, proving restored frame1056 rather than1060. Ring logs 60 snapshots every6 frames. Precommit f1060 and f1120 WRAM identical. Independently aligned overlap by clock: skip first2136 stereo pairs (4 frames) of rewind, remaining29905 pairs /119620 bytes and all56 per-frame counts exactly equal ordinary f1061..1116. No demonstrated rewind arithmetic or state defect from nominal mismatch; complete WRAM/PCM validation at actual ring anchor remains pending. Original failed receipt preserved."
+    "kind": "rtls14_active_zoo_restore_aligned",
+    "result": "all_three_actual_restore_paths_exact",
+    "source_sha": "8429b3230530f97762408cfbfaf6d082ba6742fd",
+    "run_id": 50986434589,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50986434589",
+    "observed": "Both applicable jobs succeeded (validate 157406430333, script_linux 157406602961). Downloaded exact artifact 17516629350, SHA256 350b66cbf778dc181196bd91222d5070b351af0f8411b4329df3d565647804b2 matches published digest; 69 members CRC clean; exact source receipt 8429b3230530f97762408cfbfaf6d082ba6742fd success/unreviewed, no credit. Independently decoded raw little-endian PCM and CLOCKW/PCMW logs, compared full unmasked 131072-byte WRAM: actual active Zoo race save at f1056 track1; ordinary f1057..1116 vs load/rewind f1121..1180 and cold f1..60 each match all 60 clock tuples and all 60 counts, 32041/32041 nonzero stereo pairs (128164 bytes, SHA256 cb11a0976f0cbc14d763cf2d1da3f0707455da09f90ce5f90afaa5d7d2c929a5), zero replay WRAM differences. Load and rewind restored WRAM exactly equal ordinary f1056; precommit f1120 equal in all long runs. All four processes exited normally; load/rewind commit markers and cold resume marker present. Transformed DSP C/header and APU C hashes match prior verified integrated v14. Audio device disabled, raw producer tap only; Linux diagnostic, not shipping sound or original-console parity. Attempt1 failed nominal anchor retained; corrected anchor passes without relaxing comparisons or product edits."
   },
   "completed_run_ids": [
     45293798231,
@@ -406,12 +406,13 @@
     50931199634,
     50950417990,
     50959445848,
-    50978323414
+    50978323414,
+    50986434589
   ],
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Check exact aligned active Zoo restore attempt2 8429b3230530f97762408cfbfaf6d082ba6742fd. Attempt1 raw verified file/cold exact, rewind actual ring f1056 and 56-frame PCM overlap exact; require full aligned 60-frame and unmasked WRAM proof. Windows checkpoint rev410 frozen nominee, no duplicate shipping dispatch.",
+    "first_move": "Current active-race restoration witness complete. Check Windows coordination for a single exact-source repair+transport-bearing package; if unavailable, inspect current runahead source-consumer contract and historical coverage for distinct actionable gaps (authoritative PCM vs speculative output, actual invocation and state), not a repeat of restore experiment. Keep absolute phase and full PCM HOLD.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -460,7 +461,7 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows rev409 confirms #3500 merged (82ade37f); frozen 2d97873e/#3459 nomination unchanged. No coordinated repair+transport replacement; no duplicate shipping dispatch.",
+    "status": "Windows rev411 confirms #3501 integrated 7392518642082f23c66439745273db2755adebf5; frozen 2d97873e/#3459 nomination unchanged. No coordinated repair+transport replacement; no duplicate shipping dispatch.",
     "next": "Await single coordinated candidate export/nomination. Use revised harness fd0d6af1 with exact PE/ZIP and matching fixture; authorize private evidence retention or controlled independent execution. No frozen candidate change.",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
@@ -489,7 +490,7 @@
   },
   "clock_domain_audit": {
     "source": "Rev228 contains rational clock derivation and pins; 49525240107 exact native conversions and delivery; no clock-origin edit.",
-    "persistence": "RF016 historical 49415710734 archive independently rehashed and final broken phase parser re-executed against retained logs: 2940/2940 frame rows satisfy exact rational conversion, spans and periods. Historical RTLS rate candidate, not current production or absolute phase. Natural active-race current RTLS14 host witness dispatched; see pending_active_zoo_restore.",
+    "persistence": "RF016 historical 49415710734 archive independently rehashed and final broken phase parser re-executed against retained logs: 2940/2940 frame rows satisfy exact rational conversion, spans and periods. Historical RTLS rate candidate, not current production or absolute phase. Natural active-race current RTLS14 host witness dispatched; see pending_active_zoo_restore. Run50986434589 exact aligned current RTLS14 natural Zoo restore all three paths verified (rev318), separate from historical rational phase and shipping.",
     "short_line": "RF023/024 split-span issue preserved rev192/228; no repair without phase proof.",
     "independent_onset": "KON pre-envelope repair merged; five-sample initialization open. Full source in rev205.",
     "consumed_kon": "Reference independent KOFF then KON vs native exclusive priority; source pins rev205. No simultaneous events in Zoo trace."
@@ -625,9 +626,9 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "historical_archive_recovery_and_current_active_race_restore_dispatch",
-    "source_sha": "05fc56c4730e14df88d3c1ef07904715c4952284",
-    "observed": "Read current main AGENTS and rev315. Recovered failed historical final parser from raw evidence without rerunning old guest. New active-race natural state continuation uses integrated RTLS14, not synthetic DSP controls or speculative clock edit. Windows frozen nomination unchanged."
+    "kind": "independent_aligned_active_zoo_restore_verification",
+    "source_sha": "8429b3230530f97762408cfbfaf6d082ba6742fd",
+    "observed": "Current main policy read; rev317 resumed, exact aligned experiment raw verification completed. Windows rev411 frozen nominee unchanged. No product defect demonstrated by prior ring anchor mismatch; no redundant shipping or Linux dispatch."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1325,7 +1326,7 @@
     }
   },
   "pending_active_zoo_restore": {
-    "status": "Attempt 1 failed nominal rewind-anchor assertion; independently verified actual ring frame selection and matching overlapping replay; corrected attempt 2 committed",
+    "status": "Completed; actual ring anchor confirmed and all aligned restoration paths byte-exact",
     "branch": "experiments/fidelity-rtls14-zoo-restore-20261222",
     "source_sha": "05fc56c4730e14df88d3c1ef07904715c4952284",
     "recipe_commit": "319264309c4be19ab3f1d095277629f36cc93168",
@@ -1339,7 +1340,7 @@
       "artifact_sha256": "988d2a7c59974f3b3b09ad887e3fd603b37430c0456845214e803b829f2a6d04",
       "observed": "Independently downloaded ZIP, 154 members CRC clean, SHA256 exact; original receipt failure/unreviewed, job152102767676 SyntaxError from three regex strings corrupted by shell size guard inserted at line end. Independently ran corrected phase parser on retained raw logs, ordinary/load/rewind/runahead 720 rows each and cold60, zero of2940 rows fail exact floor(t*15664/328125), span or period (1e-10 tolerance). Raw ordinary PCM 127968 bytes exactly matches load/rewind/cold, negative load255932 bytes and cold0 differ. Direct full WRAM equality at restored/replay checkpoints and all15 rejected cases' subsequent f720; rejection log markers present. Prior guarded report has22 cases and9445 NMI entries, no IRQ coverage claimed. Historical rate candidate only; final job remains red, no production promotion. Current production build still uses fixed clock (current AV staging does not apply RF016 reference-rate patch); no clock edit based on this recovery."
     },
-    "follow_up": "Discover exact attempt2 push head 8429b3230530f97762408cfbfaf6d082ba6742fd, verify jobs and raw ZIP. Check active race, exact f1056 restored and f1116 replayed full WRAM, all60 clock tuples/counts and PCM for all paths; if failure distinguish selection and state before repairing product. Do not repeat unchanged historical experiments.",
+    "follow_up": "No repeat of unchanged witness. Distinguish authoritative runahead production from speculative DAC if a distinct current source-consumer gap is pursued; require actual nonvacuous speculative execution and no duplicated or discarded-output confusion.",
     "run_id": 50978323414,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50978323414",
     "job_id": 157380291169,
@@ -1348,12 +1349,19 @@
     "artifact_sha256": "5ce23213b93e773fc08feaaf1b2c2d3ab6e8063034ec8650c07cd3c48a1f1e11",
     "observed": "Downloaded exact artifact ZIP, SHA256 matched metadata, all 74 entries CRC clean; receipt exact 05fc56c4730e14df88d3c1ef07904715c4952284 failure/unreviewed. Active race save track1, current integrated DSP C/header/APU hashes match prior verified AV. Independently compared raw 131072-byte WRAM, 60 clock tuples, per-frame count and 128164 bytes (32041 pairs) natural PCM: file load and cold resume exact across all observed continuation, restored file WRAM exact. Rewind nominal f1060 expectation failed (186 restored,95 replayed WRAM byte differences; 60 clock tuples and 2 sample counts differ, all32041 same-index PCM pairs differ). Actual first resumed clock at host f1121 uniquely equals uninterrupted guest f1057; all60 rewind clock tuples exactly equal uninterrupted f1057..1116, proving restored frame1056 rather than1060. Ring logs 60 snapshots every6 frames. Precommit f1060 and f1120 WRAM identical. Independently aligned overlap by clock: skip first2136 stereo pairs (4 frames) of rewind, remaining29905 pairs /119620 bytes and all56 per-frame counts exactly equal ordinary f1061..1116. No demonstrated rewind arithmetic or state defect from nominal mismatch; complete WRAM/PCM validation at actual ring anchor remains pending. Original failed receipt preserved.",
     "aligned_retry": {
-      "status": "Request committed; exact run discovery pending",
+      "status": "Completed; independently verified exact raw natural PCM, clocks, counts and WRAM for load, rewind and cold",
       "source_sha": "8429b3230530f97762408cfbfaf6d082ba6742fd",
       "recipe_commit": "47a00f9cfb090594162aa0a06e32b3aa7af6b5af",
       "recipe_blob": "3125329f53f2d3c98a30100acd830532b4913324",
       "request_blob": "8c0107249d8828612615363c01501516b943774f",
-      "scope": "Same experiment branch, exact actual ring frame1056 chosen based on 60 raw clock matches, ordinary save and PCM window now1057..1116, final comparison f1116; rewind/load still commit at1120, replay1121..1180, cold1..60. Capture f1116 anchor, retain active race and full unmasked exact comparisons. No product modifications, no relaxed assertion."
+      "scope": "Same experiment branch, exact actual ring frame1056 chosen based on 60 raw clock matches, ordinary save and PCM window now1057..1116, final comparison f1116; rewind/load still commit at1120, replay1121..1180, cold1..60. Capture f1116 anchor, retain active race and full unmasked exact comparisons. No product modifications, no relaxed assertion.",
+      "run_id": 50986434589,
+      "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50986434589",
+      "job_id": 157406602961,
+      "validate_job_id": 157406430333,
+      "artifact_id": 17516629350,
+      "artifact_sha256": "350b66cbf778dc181196bd91222d5070b351af0f8411b4329df3d565647804b2",
+      "observed": "Both applicable jobs succeeded (validate 157406430333, script_linux 157406602961). Downloaded exact artifact 17516629350, SHA256 350b66cbf778dc181196bd91222d5070b351af0f8411b4329df3d565647804b2 matches published digest; 69 members CRC clean; exact source receipt 8429b3230530f97762408cfbfaf6d082ba6742fd success/unreviewed, no credit. Independently decoded raw little-endian PCM and CLOCKW/PCMW logs, compared full unmasked 131072-byte WRAM: actual active Zoo race save at f1056 track1; ordinary f1057..1116 vs load/rewind f1121..1180 and cold f1..60 each match all 60 clock tuples and all 60 counts, 32041/32041 nonzero stereo pairs (128164 bytes, SHA256 cb11a0976f0cbc14d763cf2d1da3f0707455da09f90ce5f90afaa5d7d2c929a5), zero replay WRAM differences. Load and rewind restored WRAM exactly equal ordinary f1056; precommit f1120 equal in all long runs. All four processes exited normally; load/rewind commit markers and cold resume marker present. Transformed DSP C/header and APU C hashes match prior verified integrated v14. Audio device disabled, raw producer tap only; Linux diagnostic, not shipping sound or original-console parity. Attempt1 failed nominal anchor retained; corrected anchor passes without relaxing comparisons or product edits."
     }
   }
 }

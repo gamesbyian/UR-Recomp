@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "With the integrated RTLS14 timer, direct/programmed GAIN and global envelope/noise repairs, does the complete paired Zoo route change the earlier 375/376 onset agreement, first sustained mismatch, or full frame PCM population without changing raster or input?",
+  "expected": "Retain raw stereo PCM and exact frame maps, full raster review, route and source identities using the unchanged 50647507633 capture scripts; compare with that archived witness, without resampling or claiming absolute phase or acceptance.",
+  "owner": "fidelity",
+  "attempt": 1
 }

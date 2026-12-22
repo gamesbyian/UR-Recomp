@@ -395,6 +395,60 @@ def run_native_live_lease(exe, rom, out, video, timeout):
             or session.read_bytes() != definition or pending[0].read_bytes() != c15_pending
             or not stage_unchanged()):
         raise ValueError("Cold restore or completed rearm changed credited evidence or stale pending")
+    # J08: damage only the receipt-bound sidecar in the disposable test root.
+    # The other two genuine pairs must remain readable. Missing sidecar models
+    # an incomplete artifact transfer; neither case is a real version migration.
+    original_match = match.read_bytes()
+    corrupt_match = bytes([original_match[0] ^ 0xff]) + original_match[1:]
+    fault_evidence = out / "lease_j08_evidence"
+    fault_evidence.mkdir()
+    (fault_evidence / "corrupt.urmatch").write_bytes(corrupt_match)
+    fault_hashes = {}
+    for fault in ("corrupt", "missing"):
+        if fault == "corrupt":
+            match.write_bytes(corrupt_match)
+        else:
+            match.unlink()
+        expected = dict(hashes)
+        key = str(match.relative_to(user))
+        if fault == "corrupt":
+            expected[key] = hashlib.sha256(corrupt_match).hexdigest()
+        else:
+            del expected[key]
+        if credited() != expected:
+            raise ValueError("J08 fault changed unrelated evidence")
+        denied = run_game(exe, rom, user, out / ("lease_j08_" + fault),
+                          "40", POSITIVE_JOIN, video, timeout,
+                          tournament_variant="lease-invalid-pair")
+        verify_j08_denied(denied)
+        records_log = run_game(exe, rom, user, out / ("lease_j08_records_" + fault),
+                               "1", POSITIVE_JOIN, video, timeout)
+        verify_j08_records(records_log, 2, 1)
+        if (credited() != expected or active.read_bytes() != definition or
+                session.read_bytes() != definition or pending[0].read_bytes() != c15_pending
+                or not stage_unchanged()):
+            raise ValueError("J08 cold readers changed damaged or healthy evidence")
+        fault_hashes[fault] = expected
+    # External recovery restores exact original bytes, not a rebuilt receipt.
+    match.write_bytes(original_match)
+    recovered = run_game(exe, rom, user, out / "lease_j08_restored", "40",
+                         POSITIVE_JOIN, video, timeout,
+                         tournament_variant="lease-completed-rearm")
+    verify_tournament_freeze(recovered)
+    verify_cold_tournament_pages(recovered, standing, history, completed_rearm=True)
+    reject_unexpected_stock_route(recovered, "J08 restored")
+    restored_records = run_game(exe, rom, user, out / "lease_j08_records_restored",
+                                "1", POSITIVE_JOIN, video, timeout)
+    verify_j08_records(restored_records, 3, 0)
+    if (credited() != hashes or active.read_bytes() != definition or
+            session.read_bytes() != definition or pending[0].read_bytes() != c15_pending
+            or not stage_unchanged()):
+        raise ValueError("J08 exact restoration changed original evidence")
+    (fault_evidence / "manifest.json").write_text(json.dumps({
+        "affected_sidecar": str(match.relative_to(user)),
+        "fault_sha256": fault_hashes, "restored_sha256": hashes,
+        "release_gate_credit": 0,
+    }, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     evidence = out / "lease_retry" / "earned_fixture"
     evidence.mkdir()
     for file in proof:
@@ -417,6 +471,34 @@ def run_native_live_lease(exe, rom, out, video, timeout):
                                         for p in stage_pair},
         "release_gate_credit": 0,
     }, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+
+
+def verify_j08_denied(log: str) -> None:
+    ordered(log, (
+        "UR_BALDOSA_MODERN_ROOT join_confirmed seat=1",
+        "UR_BALDOSA_MODERN_ROOT join_confirmed seat=2",
+        "UR_BALDOSA_MODERN_ROOT stock_rejected=tournament_open_failed",
+        "UR_BALDOSA_TOURNAMENT_J08 invalid_pair_denied=1 root_notice=COULD NOT START - TRY AGAIN",
+    ), "J08 damaged pair")
+    reject_unexpected_stock_route(log, "J08 damaged pair")
+    if any(token in log for token in (
+            "panel_opened=1", "UR_BALDOSA_TOURNAMENT_COLD", "fixture_armed=",
+            "event_created=1", "receipt=committed", "UR_BALDOSA_NATIVE_MATCH CAPTURED=1")):
+        raise ValueError("J08 damaged pair admitted tournament credit or gameplay")
+
+
+def verify_j08_records(log: str, valid: int, unavailable: int) -> None:
+    ordered(log, (
+        "UR_BALDOSA_MODERN_ROOT matches_readonly=1 paired="
+        f"{valid} unavailable={unavailable} selected={valid}",
+        "UR_BALDOSA_MODERN_ROOT records_page=2p",
+        "UR_BALDOSA_MODERN_ROOT records_closed=1",
+    ), "J08 Records")
+    if (log.count("UR_BALDOSA_MODERN_ROOT matches_readonly=1 ") != 1 or
+            log.count("UR_BALDOSA_MODERN_ROOT records_last_2p=") != 1 or
+            any(token in log for token in ("UR_BALDOSA_NATIVE_MATCH CAPTURED=1",
+                                          "UR_BALDOSA_NATIVE_RESULT observed=1"))):
+        raise ValueError("J08 Records invented or lost healthy history")
 
 
 def verify_tournament_p2_hotplug(log: str) -> None:

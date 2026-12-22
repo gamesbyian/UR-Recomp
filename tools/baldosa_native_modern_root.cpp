@@ -4406,6 +4406,25 @@ static void drive_root_smoke(unsigned frame) {
             }
             return;
         }
+        // J08: the same real join must reject an event whose committed
+        // receipt depends on a damaged or missing match sidecar. Stop before
+        // the healthy cold route's standings navigation.
+        if (tournament_cold && variant && std::strcmp(variant, "lease-invalid-pair") == 0) {
+            if (frame == 196u || frame == 197u) {
+                if (!SDL_SetJoystickVirtualButton(pads[0],
+                        SDL_GAMEPAD_BUTTON_DPAD_RIGHT, frame == 196u)) std::abort();
+            }
+            if (frame == 300u) {
+                if (!g_visible || g_tournament_panel_open || g_tournament_modal_frozen ||
+                    g_tournament_session || g_two_seat_join.open() ||
+                    g_root_notice != "COULD NOT START - TRY AGAIN" ||
+                    g_stock_target != -1 || g_stock_handed_off ||
+                    g_tournament_host.awaiting_capture()) std::abort();
+                std::fprintf(stderr,
+                    "UR_BALDOSA_TOURNAMENT_J08 invalid_pair_denied=1 root_notice=COULD NOT START - TRY AGAIN\n");
+            }
+            return;
+        }
         const bool successor = tournament_cold && variant &&
             std::strcmp(variant, "successor") == 0;
         const bool restore_three_scored = tournament_cold && variant &&

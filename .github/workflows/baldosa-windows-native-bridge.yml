@@ -936,6 +936,8 @@ jobs:
             ${{ runner.temp }}/ur-keyboard-pad-join/lease_stage_cold/log.txt
             ${{ runner.temp }}/ur-keyboard-pad-join/lease_retry/log.txt
             ${{ runner.temp }}/ur-keyboard-pad-join/lease_cold/log.txt
+            ${{ runner.temp }}/ur-keyboard-pad-join/lease_j08_*/log.txt
+            ${{ runner.temp }}/ur-keyboard-pad-join/lease_j08_evidence/*
             ${{ runner.temp }}/ur-keyboard-pad-join/lease_retry/earned_fixture/*
             ${{ runner.temp }}/ur-keyboard-pad-join/tournament_cold/log.txt
             ${{ runner.temp }}/ur-keyboard-pad-join/tournament_p2_hotplug/log.txt

@@ -57,7 +57,8 @@ def game_invocation(exe: Path, rom: Path, user: Path, work: Path, smoke: str,
                 ("39", "lease-busy"), ("39", "lease-retry"),
                 ("39", "lease-cut-c14"), ("39", "lease-cut-c15"),
                 ("39", "lease-cut-stage"),
-                ("40", "lease-uncredited"), ("40", "lease-completed-rearm")):
+                ("40", "lease-uncredited"), ("40", "lease-completed-rearm"),
+                ("40", "lease-invalid-pair")):
             raise ValueError("Invalid cold tournament variant")
         env["UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT"] = tournament_variant
     if smoke == "4" and preset == 1:

@@ -25,6 +25,8 @@ from run_baldosa_keyboard_pad_join_acceptance import (
     verify_tournament_p2_modal_input,
     verify_tournament_p2_hotplug,
     verify_live_lease_busy,
+    verify_j08_denied,
+    verify_j08_records,
     verify_c14_cut,
     C14_CUT,
     C15_CUT,
@@ -70,6 +72,32 @@ SOURCE = [
 
 
 class TwoPadSourceRaceAcceptance(unittest.TestCase):
+    def test_j08_requires_visible_denial_and_preserves_healthy_records(self):
+        denial = [
+            "UR_BALDOSA_MODERN_ROOT join_confirmed seat=1",
+            "UR_BALDOSA_MODERN_ROOT join_confirmed seat=2",
+            "UR_BALDOSA_MODERN_ROOT stock_rejected=tournament_open_failed",
+            "UR_BALDOSA_TOURNAMENT_J08 invalid_pair_denied=1 root_notice=COULD NOT START - TRY AGAIN",
+        ]
+        verify_j08_denied("\n".join(denial))
+        for bad in (denial[:-1], denial + [denial[-1]],
+                    denial + ["UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1"],
+                    denial + ["UR_BALDOSA_MODERN_ROOT stock_requested players=2"]):
+            with self.assertRaises(ValueError):
+                verify_j08_denied("\n".join(bad))
+        records = [
+            "UR_BALDOSA_MODERN_ROOT matches_readonly=1 paired=2 unavailable=1 selected=2",
+            "UR_BALDOSA_MODERN_ROOT records_page=2p",
+            "UR_BALDOSA_MODERN_ROOT records_last_2p=LAST 01 LOSS 00:27.61 source=historical_paired_archive",
+            "UR_BALDOSA_MODERN_ROOT records_closed=1",
+        ]
+        verify_j08_records("\n".join(records), 2, 1)
+        for bad in (records[:2] + records[3:], records + [records[2]],
+                    records + ["UR_BALDOSA_NATIVE_MATCH CAPTURED=1"],
+                    [records[0].replace("unavailable=1", "unavailable=0"), *records[1:]]):
+            with self.assertRaises(ValueError):
+                verify_j08_records("\n".join(bad), 2, 1)
+
     def test_live_lease_busy_requires_ordered_visible_denial(self):
         stages = [
             "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",

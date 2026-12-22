@@ -303,14 +303,15 @@ def run_native_live_lease(exe, rom, out, video, timeout):
     # before the post-callback source summary; require actual cold UI outcome.
     standing = "CHAMPION: ANDREW"
     history = "ANDREW WON  2 RACERS"
-    cold = run_game(exe, rom, user, out / "lease_cold", "40", POSITIVE_JOIN, video, timeout)
+    cold = run_game(exe, rom, user, out / "lease_cold", "40", POSITIVE_JOIN, video, timeout,
+                    tournament_variant="lease-completed-rearm")
     verify_tournament_freeze(cold)
-    verify_cold_tournament_pages(cold, standing, history)
+    verify_cold_tournament_pages(cold, standing, history, completed_rearm=True)
     reject_unexpected_stock_route(cold, "native live lease cold")
     if (any(token in cold for token in ("event_created=1", "fixture_armed=", "receipt=committed"))
             or credited() != hashes or active.read_bytes() != definition
             or session.read_bytes() != definition or pending[0].read_bytes() != c15_pending):
-        raise ValueError("Cold restore changed credited evidence or stale pending")
+        raise ValueError("Cold restore or completed rearm changed credited evidence or stale pending")
     evidence = out / "lease_retry" / "earned_fixture"
     evidence.mkdir()
     for file in proof:
@@ -318,6 +319,7 @@ def run_native_live_lease(exe, rom, out, video, timeout):
     (evidence / "pending.urlaunch").write_bytes(c15_pending)
     (evidence / "manifest.json").write_text(json.dumps({
         "standing": standing, "history": history,
+        "completed_rearm_denied": True,
         "c15_pending_sha256": hashlib.sha256(c15_pending).hexdigest(),
         "c15_external_exit_code": retry_process.returncode,
         "sha256": hashes, "owner_pending_sha256": hashlib.sha256(checkpoint).hexdigest(),
@@ -420,7 +422,8 @@ def verify_tournament_p2_modal_input(log: str) -> None:
         raise ValueError("Tournament P2 fresh SNES A race edge missing or contaminated")
 
 
-def verify_cold_tournament_pages(log: str, standings: str, history: str) -> None:
+def verify_cold_tournament_pages(log: str, standings: str, history: str, *,
+                                 completed_rearm: bool = False) -> None:
     # Mode 40 returns from History to Standings before closing the panel.
     # Require that exact navigation sequence, not global marker uniqueness.
     # All other ordered() callers retain their strict single-line contract.
@@ -428,12 +431,17 @@ def verify_cold_tournament_pages(log: str, standings: str, history: str) -> None
         "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
         "UR_BALDOSA_TOURNAMENT_COLD painted=STANDINGS",
         "UR_BALDOSA_TOURNAMENT_COLD standings=" + standings,
+        *([
+            "UR_BALDOSA_TOURNAMENT_COLD painted=FIXTURES",
+            "UR_BALDOSA_TOURNAMENT_COMPLETED rearm_denied=1 stock_denied=1",
+        ] if completed_rearm else []),
         "UR_BALDOSA_TOURNAMENT_COLD painted=HISTORY",
         "UR_BALDOSA_TOURNAMENT_COLD history=" + history,
         "UR_BALDOSA_TOURNAMENT_COLD painted=STANDINGS",
     ]
     observed = [line for line in log.splitlines()
                 if "UR_BALDOSA_TOURNAMENT_COLD" in line
+                or "UR_BALDOSA_TOURNAMENT_COMPLETED" in line
                 or "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened" in line]
     if observed != expected:
         raise ValueError(f"cold tournament: expected exact page sequence {expected!r}, got {observed!r}")

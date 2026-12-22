@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Can legal native ring consumption between rollback capture, guest load and restore duplicate or expose authoritative samples during active Zoo runahead after the publication fix?",
-  "expected": "Compare ordinary and depth-one control with separate before-load and after-load consumer interleavings, exact active race WRAM, clocks, real and speculative PCM, and raw early/late consumed bytes.",
+  "question": "Does atomic rollback audio preservation eliminate duplicated authoritative PCM at both legal consumer interleavings without altering guest execution or resetting host delivery?",
+  "expected": "Exact ordinary and depth-one active Zoo PCM, all 60 speculative calls, exact clocks and full WRAM, both interleaves consume each authoritative pair once with no later repeat, no delivery reset during rollback.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

@@ -98,17 +98,18 @@ void FidelityPcmEnd(unsigned frame) {
   fprintf(stderr,"PCMW %u %u %u %u %u\n",frame,fidelity_rc,fidelity_sc,fidelity_rd,fidelity_sd);
 }
 void dsp_cycle(Dsp* dsp) {''')
-s=rep(s,'  audio_trace_on_sample((int16_t)totalL, (int16_t)totalR, dropped,',r'''  if (fidelity_real) {
+s=rep(s,'  if (!suppress)\n    audio_trace_on_sample((int16_t)totalL, (int16_t)totalR, dropped,',r'''  if (fidelity_real) {
     int16_t pair[2]={(int16_t)totalL,(int16_t)totalR};
     bool spec=RtlSpeculativeFrame();
     if (fwrite(pair,4,1,spec?fidelity_spec:fidelity_real)!=1) exit(113);
     if (spec) { ++fidelity_sc; fidelity_sd+=!!dropped; }
     else { ++fidelity_rc; fidelity_rd+=!!dropped; }
   }
-  audio_trace_on_sample((int16_t)totalL, (int16_t)totalR, dropped,''')
+  if (!suppress)
+    audio_trace_on_sample((int16_t)totalL, (int16_t)totalR, dropped,''')
 dsp.write_text('#include <stdio.h>\n#include <stdlib.h>\n'+s)
 s=ra.read_text()
-s=rep(s,'#include "snes/snes.h"','#include "snes/snes.h"\n#include "snes/apu.h"\n#include "snes/dsp.h"')
+s=rep(s,'#include "snes/snes.h"','#include "snes/snes.h"\n#include "snes/apu.h"')
 s=rep(s,'    RtlSetSpeculativeFrame(false);',r'''    /* Controlled legal native ring-consumer scheduling point before rewind. */
     extern int FidelityWindow(void);
     extern unsigned FidelityDrain(Dsp *dsp);
@@ -222,5 +223,18 @@ for name in ('ordinary','runahead','interleave'):
       hashes={k:hashlib.sha256(w[k]).hexdigest() for k in ('auth','future','consumed')})
 (p/'runahead-review.json').write_text(json.dumps(report,indent=2))
 print(json.dumps(report,indent=2))
+assert len(ref['auth'])==128164
+assert hashlib.sha256(ref['auth']).hexdigest()=="cb11a0976f0cbc14d763cf2d1da3f0707455da09f90ce5f90afaa5d7d2c929a5"
+for name in ('runahead','interleave'):
+    w=witness(name)
+    assert len(w['future'])==67524 and any(w['future'])
+    assert hashlib.sha256(w['future']).hexdigest()=="3262be2468bd0f5a8e5844144d5fac6722b353f100bcbb5b5c7dad7b7e248d61"
+    assert w['auth']==w['consumed']==ref['auth']
+    assert w['clocks']==ref['clocks'] and w['wrams']==ref['wrams']
+    for (frame,auth,future,ad,sd),(depth,start,end,read),(postframe,postread) in zip(w['frames'],w['spec'],w['post']):
+        assert frame==postframe and depth==1 and future>0 and not ad and not sd
+        assert end==start
+        assert (read,postread)==((auth,0) if name=='interleave' else (0,auth))
+print("RUNAHEAD_PUBLICATION_ISOLATION_PASS: exact authoritative PCM, unchanged speculative DSP PCM, zero future queue advance")
 PY
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

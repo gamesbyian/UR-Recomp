@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "During active Zoo play under RTLS v14, does actual one-frame runahead preserve authoritative PCM, clocks and WRAM, and can the native ring consumer read speculative samples before the producer cursor rewinds?",
-  "expected": "Compare ordinary, actual runahead and a controlled pre-rewind native ring read over the same sixty race frames. Distinguish raw authoritative and speculative DAC, ring enqueue and consume counts, retain bounded raw evidence; no qualification credit.",
+  "question": "Does producer-side runahead PCM suppression prevent a native consumer from reading future audio during active Zoo gameplay without changing the speculative DSP or authoritative guest progression?",
+  "expected": "Exact baseline authoritative and speculative PCM hashes; 60 real speculative frames, zero speculative cursor advance, all controlled pre-rollback consumer output equals authoritative PCM; full WRAM and clock comparisons.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

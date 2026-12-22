@@ -477,8 +477,8 @@ def verify_j08_denied(log: str) -> None:
     ordered(log, (
         "UR_BALDOSA_MODERN_ROOT join_confirmed seat=1",
         "UR_BALDOSA_MODERN_ROOT join_confirmed seat=2",
-        "UR_BALDOSA_MODERN_ROOT stock_rejected=tournament_open_failed",
-        "UR_BALDOSA_TOURNAMENT_J08 invalid_pair_denied=1 root_notice=COULD NOT START - TRY AGAIN",
+        "UR_BALDOSA_MODERN_ROOT stock_rejected=tournament_evidence_rejected",
+        "UR_BALDOSA_TOURNAMENT_J08 invalid_pair_denied=1 root_notice=EVENT DATA - RESTORE BACKUP",
     ), "J08 damaged pair")
     reject_unexpected_stock_route(log, "J08 damaged pair")
     if any(token in log for token in (

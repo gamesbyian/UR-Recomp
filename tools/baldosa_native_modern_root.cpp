@@ -553,7 +553,9 @@ void stock_route_abort(const char* reason) {
         g_root_notice = std::strcmp(reason, "active_profile_stale") == 0 ||
                         std::strcmp(reason, "join_authority_changed") == 0
             ? "RACER CHANGED - RESTART GAME"
-            : "COULD NOT START - TRY AGAIN";
+            : std::strcmp(reason, "tournament_evidence_rejected") == 0
+                ? "EVENT DATA - RESTORE BACKUP"
+                : "COULD NOT START - TRY AGAIN";
     g_stock_target = -1;
     g_stock_waiting_transition = false;
     g_stock_waiting_cursor = false;
@@ -820,7 +822,7 @@ bool tournament_setup() {
         g_tournament_catalog, p1->profile_id, p2->profile_id);
     return true;
 }
-bool restore_tournament_panel() {
+bool restore_tournament_panel(const char*& failure_reason) {
     using namespace ur::product;
     if (!refresh_tournament_catalog()) return false;
     const auto result = restore_local_tournament_coordinator(
@@ -831,10 +833,15 @@ bool restore_tournament_panel() {
         return true;
     }
     g_tournament_session.reset();
+    // Only a rejected durable evidence projection warrants backup recovery.
+    // A missing active event still opens setup; transient/storage/catalog
+    // failures retain the caller's ordinary retry message.
+    if (result.status == LocalTournamentCoordinatorStatus::EvidenceRejected)
+        failure_reason = "tournament_evidence_rejected";
     return result.status == LocalTournamentCoordinatorStatus::Unavailable &&
         tournament_setup();
 }
-bool open_tournament_panel() {
+bool open_tournament_panel(const char*& failure_reason) {
     using namespace ur::product;
     if (!confirmed_join_still_admissible()) return false;
     const auto root = modern_user_data_root();
@@ -854,7 +861,7 @@ bool open_tournament_panel() {
     g_tournament_notice.clear();
     if (g_tournament_host.receipt_pending()) {
         g_tournament_notice = "RECEIPT NOT SAVED";
-    } else if (!restore_tournament_panel()) {
+    } else if (!restore_tournament_panel(failure_reason)) {
         return false;
     }
     g_tournament_panel_open = true;
@@ -887,8 +894,9 @@ void tournament_navigate(ur::product::LocalTournamentPanelNav nav) {
         if (nav == Nav::Confirm) {
             const auto status = g_tournament_host.retry_receipt();
             if (status == Status::Committed) {
-                if (!restore_tournament_panel()) {
-                    stock_route_abort("tournament_restore_failed");
+                const char* failure_reason = "tournament_restore_failed";
+                if (!restore_tournament_panel(failure_reason)) {
+                    stock_route_abort(failure_reason);
                     return;
                 }
                 g_tournament_notice = "RECEIPT SAVED";
@@ -1001,7 +1009,8 @@ void join_confirm(unsigned seat) {
             return;
         }
         if (g_tournament_selected) {
-            if (!open_tournament_panel()) stock_route_abort("tournament_open_failed");
+            const char* failure_reason = "tournament_open_failed";
+            if (!open_tournament_panel(failure_reason)) stock_route_abort(failure_reason);
             return;
         }
         request_stock_route(2);
@@ -4417,11 +4426,11 @@ static void drive_root_smoke(unsigned frame) {
             if (frame == 300u) {
                 if (!g_visible || g_tournament_panel_open || g_tournament_modal_frozen ||
                     g_tournament_session || g_two_seat_join.open() ||
-                    g_root_notice != "COULD NOT START - TRY AGAIN" ||
+                    g_root_notice != "EVENT DATA - RESTORE BACKUP" ||
                     g_stock_target != -1 || g_stock_handed_off ||
                     g_tournament_host.awaiting_capture()) std::abort();
                 std::fprintf(stderr,
-                    "UR_BALDOSA_TOURNAMENT_J08 invalid_pair_denied=1 root_notice=COULD NOT START - TRY AGAIN\n");
+                    "UR_BALDOSA_TOURNAMENT_J08 invalid_pair_denied=1 root_notice=EVENT DATA - RESTORE BACKUP\n");
             }
             return;
         }

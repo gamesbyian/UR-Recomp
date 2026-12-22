@@ -122,7 +122,12 @@ std::optional<StoredMultiplayerMatch> load_exact_saved_pair(
         (host_native_path_from_utf8(multiplayer_runs_directory) / filename)
             .u8string();
     const auto run = load_completed_run_record_file(path);
-    if (!run.loaded() || run.record->provenance.mode != "race-2p") {
+    // The portable pair codec checks integrity and mode, not title identity.
+    // Apply the same title boundary as native two-player Records before a
+    // saved pair can earn fixture credit or restore championship standings.
+    if (!run.loaded() ||
+        run.record->provenance.game_id != "uniracers-usa" ||
+        run.record->provenance.mode != "race-2p") {
         return std::nullopt;
     }
     const auto match =

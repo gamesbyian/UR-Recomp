@@ -45,7 +45,8 @@ b=r'''    NoteStateFrame();
           fprintf(stderr,"PCMW %u %u\n",frameCtr,count);
         }
         const char *tag = NULL;
-        if (frameCtr == 1060) tag = "f1060";
+        if (frameCtr == 1056) tag = "f1056";
+        if (frameCtr == 1116) tag = "f1116";
         if (frameCtr == 1120) tag = "f1120";
         if (frameCtr == 1180) tag = "f1180";
         if (frameCtr == 60) tag = "f060";
@@ -55,7 +56,7 @@ b=r'''    NoteStateFrame();
           FILE *f=fopen(path,"wb");
           if (!f || fwrite(g_ram,1,0x20000,f)!=0x20000 || fclose(f)) exit(91);
         }
-        if (frameCtr == 1060 && !strcmp(mode,"ordinary") && getenv("UR_SAVE_FILE")) {
+        if (frameCtr == 1056 && !strcmp(mode,"ordinary") && getenv("UR_SAVE_FILE")) {
           if (g_ram[0x313]!=1) exit(105);
           fprintf(stderr,"ACTIVE_RACE_SAVE track=%u\n",g_ram[0xce]);
           if (!RtlSaveSnapshot(getenv("UR_SAVE_FILE"))) exit(92);
@@ -101,7 +102,7 @@ s=s.replace('    g_audio_producer_active = paced_realtime && g_audio_device != 0
     const char *witness_mode=getenv("UR_TIMELINE_MODE");
     const char *witness_dir=getenv("UR_TIMELINE_DIR");
     bool witness_pcm_window=witness_mode && witness_dir &&
-        ((!strcmp(witness_mode,"ordinary") && frameCtr>=1060 && frameCtr<1120) ||
+        ((!strcmp(witness_mode,"ordinary") && frameCtr>=1056 && frameCtr<1116) ||
          ((!strcmp(witness_mode,"rewind") || !strcmp(witness_mode,"load")) && frameCtr>=1120 && frameCtr<1180) ||
          (!strcmp(witness_mode,"cold") && frameCtr<60));
     if (witness_pcm_window) FidelityPcmBegin(witness_dir);
@@ -218,8 +219,11 @@ def wram(name,file):
     assert len(raw)==131072
     return raw
 assert 'ACTIVE_RACE_SAVE' in (p/'ordinary/host.log').read_text()
-assert wram('ordinary','f1060.wram.bin')[0x313]==1
-ref=witness('ordinary',1061,1120)
+assert wram('ordinary','f1056.wram.bin')[0x313]==1
+# Rewind at 1120 selects the actual six-frame ring sample at 1056.
+# Attempt 1 proved this independently from the first resumed guest clock.
+# Compare the same exact selected guest frame, not the nominal one-second offset.
+ref=witness('ordinary',1057,1116)
 report={}
 for name,lo,hi in [('load',1121,1180),('rewind',1121,1180),('cold',1,60)]:
     c,n,pcm=witness(name,lo,hi)
@@ -231,8 +235,8 @@ for name,lo,hi in [('load',1121,1180),('rewind',1121,1180),('cold',1,60)]:
     else:
         assert 'TIMELINE_COMMIT_OK '+name in log
         final=wram(name,'f1180.wram.bin')
-        restored=sum(a!=b for a,b in zip(wram(name,'restored.wram.bin'),wram('ordinary','f1060.wram.bin')))
-    report[name]={'restored_wram_differences':restored,'replayed_wram_differences':sum(a!=b for a,b in zip(final,wram('ordinary','f1120.wram.bin'))),'clock_equal':c==ref[0],'count_equal':n==ref[1],'pcm_equal':pcm==ref[2],'stereo_pairs':len(pcm)//4,'pcm_sha256':hashlib.sha256(pcm).hexdigest(),'reference_pcm_sha256':hashlib.sha256(ref[2]).hexdigest()}
+        restored=sum(a!=b for a,b in zip(wram(name,'restored.wram.bin'),wram('ordinary','f1056.wram.bin')))
+    report[name]={'restored_wram_differences':restored,'replayed_wram_differences':sum(a!=b for a,b in zip(final,wram('ordinary','f1116.wram.bin'))),'clock_equal':c==ref[0],'count_equal':n==ref[1],'pcm_equal':pcm==ref[2],'stereo_pairs':len(pcm)//4,'pcm_sha256':hashlib.sha256(pcm).hexdigest(),'reference_pcm_sha256':hashlib.sha256(ref[2]).hexdigest()}
 (p/'restore-review.json').write_text(json.dumps(report,indent=2))
 assert all(x['restored_wram_differences'] in (0,None) and x['replayed_wram_differences']==0 and x['clock_equal'] and x['count_equal'] and x['pcm_equal'] for x in report.values()),report
 PY

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "During active Zoo play under RTLS v14, does actual one-frame runahead preserve authoritative PCM, clocks and WRAM, and can the native ring consumer read speculative samples before the producer cursor rewinds?",
+  "expected": "Compare ordinary, actual runahead and a controlled pre-rewind native ring read over the same sixty race frames. Distinguish raw authoritative and speculative DAC, ring enqueue and consume counts, retain bounded raw evidence; no qualification credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

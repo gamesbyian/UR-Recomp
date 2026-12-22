@@ -1,8 +1,8 @@
 name: QA11 native original-source ghost qualification
 on:
   push:
-    branches: [qa11/original-ghost-production-integration-20261212, windows/qa11-earned-companion-render]
-    paths: [".github/workflows/qa11-concurrent-source-rgb.yml", "tools/baldosa_native_pause_lifecycle.cpp", "tools/baldosa_native_modern_root.cpp", "native/presentation/source_obj_ghost_*.hpp", "native/product/baldosa_native_options.hpp", "tools/baldosa_modern_profile_activation.cpp", "tests/unit/test_baldosa_modern_options_spike.py", "tests/qa11-source-obj/**", "tools/check_qa11_concurrent_rgb.py"]
+    branches: [qa11/original-ghost-production-integration-20261212, windows/qa11-earned-companion-render, windows/qa11-window-geometry]
+    paths: [".github/workflows/qa11-concurrent-source-rgb.yml", "tools/baldosa_native_pause_lifecycle.cpp", "tools/baldosa_native_modern_root.cpp", "native/presentation/source_obj_ghost_*.hpp", "native/product/baldosa_native_options.hpp", "tools/baldosa_modern_profile_activation.cpp", "tests/unit/test_baldosa_modern_options_spike.py", "tests/qa11-source-obj/**", "tools/check_qa11_concurrent_rgb.py", "tools/baldosa_native_first_racer_probe.py"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -69,14 +69,14 @@ jobs:
           save()
           os.environ["SNESRECOMP_UR_BACKGROUND_PAD_INPUT"]="1"
           os.environ["UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS"]="1"
-          def play(name,root,mode,route,extra=None):
+          def play(name,root,mode,route,extra=None,window_size=None):
               work=t/name
               action={"name":name,"before":snapshot(root)}
               report["actions"].append(action)
               extra=extra or {}
               os.environ.update(extra)
               try:
-                  return run_game(exe,rom,root,work,mode,route,"windows",360)
+                  return run_game(exe,rom,root,work,mode,route,"windows",360,window_size=window_size)
               finally:
                   for key in extra: os.environ.pop(key,None)
                   action["after"]=snapshot(root)
@@ -147,7 +147,7 @@ jobs:
           route="turbo on\nwait "+str(first)+"\ndump frame-"+str(first)+"\n"
           route+="".join("wait 16\ndump frame-"+str(f)+"\n" for f in frames[1:])
           route+="wait "+str(11000-last)+"\nquit\n"
-          def capture(name,choice):
+          def capture(name,choice,window_size=None):
               root=t/(name+"-user")
               shutil.copytree(user,root)
               shots=t/(name+"-shots")
@@ -163,7 +163,18 @@ jobs:
               assert all(snapshot(root).get(k)==v for k,v in immutable(normalized,"mike").items())
               log=play(name,root,"32",route,{
                   "SNESRECOMP_SCREENSHOT_DIR":str(shots),"SNESRECOMP_SCREENSHOT_FROM":str(first),
-                  "SNESRECOMP_SCREENSHOT_TO":str(last),"SNESRECOMP_DUMP_DIR":str(dumps)})
+                  "SNESRECOMP_SCREENSHOT_TO":str(last),"SNESRECOMP_DUMP_DIR":str(dumps)},window_size=window_size)
+              if window_size is not None:
+                  # A requested config value alone is not a native geometry witness.
+                  # This fresh process saves SDL_GetWindowSize on clean shutdown.
+                  placement=(t/name/"window-placement.txt").read_bytes()
+                  sizes=re.findall(rb"(?m)^window=-?\d+,-?\d+,(\d+),(\d+)\r?$",placement)
+                  assert len(sizes)==1 and tuple(map(int,sizes[0]))==window_size, (name,sizes,window_size)
+                  assert b"maximized=1" not in placement
+                  assert "UR_DISPLAY placement saved=1" in log
+                  (out/(name+"-placement.txt")).write_bytes(placement)
+                  report.setdefault("window_geometry",{})[name]={"requested":list(window_size),"exit_sdl_window_size":list(map(int,sizes[0])),"placement_sha256":sha(placement)}
+                  save()
               verify_boot_sram(log,boot,profile="mike")
               verify_five_destination_pad_post_result(log)
               records_freeze(log,2)
@@ -260,6 +271,30 @@ jobs:
           assert all(f.get("selector_zero_mismatches",0)>0 for f in companion_visible if f["selector"]==2), "Non-discriminating selector witness"
           report["companion_visible_frames"]=len(companion_visible)
           save()
+          # The shipping host deliberately retains a 256x224 gameplay field
+          # even when the frontend is wide. Require the same ghost/stock
+          # composition at two observed window sizes. This tests cold window
+          # geometry, NOT final SDL drawable pixels or live resize continuity.
+          for name,size in (("previous-4x3",(640,480)),("previous-16x9",(768,432))):
+              resized=capture(name,"previous",window_size=size)
+              assert "UR_BALDOSA_SOURCE_GHOST selected=1" in resized["log"]
+              assert resized["race"]==on["race"] and resized["record"]==on["record"] and resized["trace"]==on["trace"]
+              assert set(resized["shots"])==set(on["shots"])
+              rows=[]
+              for f in sorted(on["shots"]):
+                  actual=ppm(resized["shots"][f])
+                  assert actual==ppm(on["shots"][f]), (name,f,"source RGB")
+                  w=(resized["dumps"]/f"frame-{f}.wram.bin").read_bytes()
+                  assert len(w)==0x20000 and w==(on["dumps"]/f"frame-{f}.wram.bin").read_bytes(), (name,f,"guest WRAM")
+                  rows.append({"host_frame":f,"rgb_sha256":sha(actual),"wram_sha256":sha(w)})
+              # Retain raw witnesses for both primary-only and companion imagery.
+              witness=[next(row for row in visible if row["gate"]==0),companion_visible[0]]
+              for row in witness:
+                  f=row["host_frame"]
+                  shutil.copyfile(on["shots"][f],out/f"geometry-reference-{f}.ppm")
+                  shutil.copyfile(resized["shots"][f],out/f"{name}-{f}.ppm")
+              report["window_geometry"][name].update({"same_guest_and_rgb_frames":rows,"visible_witness_frames":[row["host_frame"] for row in witness],"scope":"cold window geometry, pre-SDL source RGB only"})
+              save()
           # Native archive redirection negative on this same exact executable.
           def partial(name,root):
               work=t/name

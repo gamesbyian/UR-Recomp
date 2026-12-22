@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Which raw DSP voice, envelope epoch, BRR, mixer or echo stage differs around native Zoo pair 16136 after integrated RTLS14?",
-  "expected": "Trace/control identical, bounded raw late voice and rate epoch evidence with distinct same-index, frame-local and onset-relative comparisons; no phase adjustment or qualification.",
+  "question": "Which native voice, BRR, envelope or mixer stage first changes between historical RTLS11 and RTLS14 at Zoo pair 16136?",
+  "expected": "Reproduce historical full-AV native PCM prefix byte for byte and retain matched late per-voice chronology and control anchors; mark shared rate epoch unavailable in RTLS11. No qualification.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

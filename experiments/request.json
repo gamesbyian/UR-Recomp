@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "During paced active Zoo gameplay, does the real SDL2 dummy callback maintain bounded audio delivery at 48000 and 32000 Hz, including runahead?",
-  "expected": "Measure actual callback cadence, publication and retirement, prefill/underflow and exact guest anchor state; distinguish backend timing from runtime divergence.",
+  "question": "At 48 kHz does actual SDL2 delivery remain bounded using a clocked PulseAudio null sink rather than the dummy driver's quantized cadence, ordinary and depth-one runahead?",
+  "expected": "Measure observed demand, ring accounting, underflow and exact WRAM over the same 600-frame active Zoo route. Isolate backend clocking without a product change or physical playback claim.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

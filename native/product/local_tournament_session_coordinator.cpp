@@ -217,6 +217,34 @@ LocalTournamentCoordinatorResult restore_local_tournament_coordinator(
     const std::string immutable_path = archived_session_path(next);
     const auto archived = load_local_tournament_session_definition(
         immutable_path, authoritative_catalog);
+    if (archived.status != LocalTournamentSessionFileStatus::Missing &&
+        (!archived.loaded() ||
+         encode_local_tournament_session_definition(*archived.session) !=
+             encode_local_tournament_session_definition(next.definition))) {
+        return error(Status::EvidenceRejected,
+                     "active pointer does not match archived instance plan");
+    }
+    // Creation always provisions this instance-owned receipts directory.
+    // If it disappears, treating all fixtures as unplayed could silently
+    // erase previously earned standings from the user's presentation.
+    std::error_code directory_error;
+    const bool receipt_directory_ok =
+        fs::is_directory(
+            host_native_path_from_utf8(receipts_directory(next)),
+            directory_error);
+    if (directory_error || !receipt_directory_ok) {
+        return error(Status::EvidenceRejected,
+                     "active tournament receipt directory unavailable");
+    }
+    const auto restored = restore_saved_local_tournament_fixtures(
+        receipts_directory(next), paths.multiplayer_runs_directory,
+        next.definition.instance_id, next.definition.empty_schedule);
+    if (!restored.restored()) {
+        return error(Status::EvidenceRejected,
+                     "fixture links cannot reconstruct verified standings");
+    }
+    // A legacy active pointer is not sufficient evidence by itself. Do not
+    // publish new immutable authority for an incomplete or corrupt transfer.
     if (archived.status == LocalTournamentSessionFileStatus::Missing) {
         // Upgrade old active sessions without replacing an archive written
         // by a second restorer (or a conflicting creator). The archive must
@@ -240,30 +268,6 @@ LocalTournamentCoordinatorResult restore_local_tournament_coordinator(
                              "concurrent archive migration changed instance plan");
             }
         }
-    } else if (!archived.loaded() ||
-               encode_local_tournament_session_definition(*archived.session) !=
-                   encode_local_tournament_session_definition(next.definition)) {
-        return error(Status::EvidenceRejected,
-                     "active pointer does not match archived instance plan");
-    }
-    // Creation always provisions this instance-owned receipts directory.
-    // If it disappears, treating all fixtures as unplayed could silently
-    // erase previously earned standings from the user's presentation.
-    std::error_code directory_error;
-    const bool receipt_directory_ok =
-        fs::is_directory(
-            host_native_path_from_utf8(receipts_directory(next)),
-            directory_error);
-    if (directory_error || !receipt_directory_ok) {
-        return error(Status::EvidenceRejected,
-                     "active tournament receipt directory unavailable");
-    }
-    const auto restored = restore_saved_local_tournament_fixtures(
-        receipts_directory(next), paths.multiplayer_runs_directory,
-        next.definition.instance_id, next.definition.empty_schedule);
-    if (!restored.restored()) {
-        return error(Status::EvidenceRejected,
-                     "fixture links cannot reconstruct verified standings");
     }
     next.results = *restored.state;
     // Previous-process pending checkpoint is deliberately NOT promoted to

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does preserving at most one extra guest period of runahead pacing debt prevent measured audio starvation without unbounded catch-up?",
-  "expected": "Correctly prefixed stage CSV and exact pacing/cursor/WRAM witnesses for paired default and bounded debt, both natural and identical modest 8ms stress, with no product changes or gate credit.",
+  "question": "Does the verified bounded runahead pacing change retain ordinary and audio-disabled behavior and discard genuinely stale debt after a long stall?",
+  "expected": "Paired 90 ms long-stall depth1 controls, ordinary and audio-disabled controls; exact deadline rebasing, resumed bounded phase, active ring accounting, complete WRAM, stage CSV. No physical or gate credit.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

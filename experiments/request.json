@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does integrated RTLS14 preserve actual active Zoo guest state, APU clock and natural stereo PCM across file load, rewind commit and cold resume?",
-  "expected": "Save at active race frame 1060 and compare 60 neutral-input frames of natural continuation to uninterrupted native execution; retain bounded WRAM, per-frame clock/count and PCM evidence; no acceptance credit.",
+  "question": "Does integrated RTLS14 preserve active Zoo state, APU clock and natural stereo PCM across file load, rewind of the exact ring frame and cold resume?",
+  "expected": "Save at active race frame 1056, the selected rewind ring sample observed in attempt 1. Compare all 60 subsequent neutral-input frames of uninterrupted native execution with file load, rewind commit at 1120 and cold resume; require exact unmasked WRAM, clocks, counts and PCM. No acceptance credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

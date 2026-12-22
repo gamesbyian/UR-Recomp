@@ -50,6 +50,13 @@ int main(int argc, char** argv) {
                                0,0,1,invalid,palette) || surface!=before ||
         blend_source_obj_ghost(surface.data(),11,6,4,2,0,0,1,pixels,palette) ||
         surface!=before) return 4;
+    // Restrict shipping admission to the independently observed combinations.
+    for (std::uint16_t s=0;s<5;++s) for (std::uint16_t g=0;g<5;++g) {
+        const bool expected=(s==0 && g==0) || (g==1 && (s==0 || s==2));
+        if (source_obj_ghost_pose_supported(s,g)!=expected) return 17;
+    }
+    if (source_obj_ghost_pose_supported(65535,1) ||
+        source_obj_ghost_pose_supported(0,65535)) return 18;
     if (resolve_source_obj_tiles(nullptr,nullptr,{0,0,0,false})) return 10;
     const std::vector<std::uint8_t> empty;
     if (resolve_source_obj_tiles(read_fixture,&empty,{0,0,0,false})) return 11;

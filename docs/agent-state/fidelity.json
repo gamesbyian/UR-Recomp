@@ -10,16 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 326,
+  "revision": 327,
   "status": "running",
-  "updated_utc": "2026-12-22T15:06:10Z",
+  "updated_utc": "2026-12-22T16:03:44Z",
   "last_confirmed": {
-    "kind": "active_zoo_rollback_persistent_restore_regression",
-    "result": "verified_regression_and_product_pr_open",
-    "source_sha": "fae1b668a56fb9ec73605c543091acb3d702def6",
-    "run_id": 51075757934,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51075757934",
-    "observed": "Both applicable jobs succeeded (validate 157707655896, script_linux 157707993248). Downloaded artifact 17555032039, SHA256 82ddce8b4f52bb71765b54a09012883a56604b86f181c4bb136a603a8f58f2f5 matches published digest, all 98 members CRC clean; receipt exact source fae1b668a56fb9ec73605c543091acb3d702def6 success/unreviewed, no credit. Independently compared raw host CLOCKW/PCMW logs and little-endian PCM for ordinary f1057..1116, memory/file/rewind f1121..1180 and cold f1..60: all 60 clock and sample-count tuples equal, all 32041 nonzero stereo pairs byte-identical (128164 bytes SHA256 cb11a0976f0cbc14d763cf2d1da3f0707455da09f90ce5f90afaa5d7d2c929a5), final unmasked 131072-byte WRAM identical; memory/file/rewind restored WRAM equals f1056, f1120 precommit matches, all five exits 0. Direct public memory load has DELIVERY_RESET between MEMORY_LOAD_BEGIN/END, each file/rewind/cold also has one reset marker; ordinary zero. Audio device disabled; no physical renderer claim. Source inspection confirms rollback preserves ring inside loader's APU lock on successful/failed guest reads, does not reset host delivery, persistent wrapper passes false and retains reset. Main advanced only by #3505 unrelated native tournament tests to a4a2c4f8d978b80895de81dee965f1a9e3dd499a; old streaming blob unchanged. Opened product-only PR #3506 exact head 108e34a348955ab5ac5df02bac82a904d3130118 exact verified blob c7731f64cdfdd0b1992f3372900932f85629bf07. Automatic checks not yet returned; no shipping build or acceptance. Windows rev419 advances independent input compatibility."
+    "kind": "rollback_audio_ring_production_integration",
+    "result": "merged_verified_repair",
+    "source_sha": "ce6273cb71988bd8bc102610195edde46fb6e7f3",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3506",
+    "observed": "PR #3506 exact verified head 108e34a348955ab5ac5df02bac82a904d3130118; all four applicable pull_request workflows completed success: repository hygiene 51090911990, signed mixer oracle 51090912084, project tooling 51090911987, native Windows x64 bridge feasibility 51090912005. Main identical to PR base a4a2c4f8d978b80895de81dee965f1a9e3dd499a before merge; single changed file tools/baldosa_dsp_streaming_patch.py exact verified blob c7731f64cdfdd0b1992f3372900932f85629bf07 at PR head and integrated commit ce6273cb71988bd8bc102610195edde46fb6e7f3. Windows rev420 has #3507 pending independent script mode compatibility, nominee unchanged. Coordinated handoff #978 comment7957978007 requests inclusion of both #3503/#3506 in next single repair+transport-bearing package and matching fixture, after reconciling Windows work. No redundant shipping build, physical playback, full PCM/phase or formal acceptance."
   },
   "completed_run_ids": [
     45293798231,
@@ -417,7 +416,7 @@
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Inspect automatic workflows and exact PR #3506 head 108e34a348955ab5ac5df02bac82a904d3130118; confirm main movement is compatible and merge verified blob c7731f64cdfdd0b1992f3372900932f85629bf07 after applicable checks pass. Fix failures at cause. Confirm integrated blob, then coordinate exact Windows candidate cut separately and avoid repeating successful Linux rollback/persistent restoration evidence. Full PCM and absolute phase HOLD; no gate credit.",
+    "first_move": "Check Windows #3507 and candidate coordination (#978 comment7957978007) for a single exact-source repair+transport-bearing Windows package and matching fixture; use revised cut/cold harness on qualified inputs. If not available, advance independent source-consumer gap (e.g. actual host audio delivery partition/continuity under runahead with nonphysical device path, or retained AV witness) only for a new falsifiable question; avoid repeating verified Linux rollback/persistent restoration. Full PCM and absolute phase HOLD; no gate credit.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -427,11 +426,11 @@
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
-    "type": "merged_runahead_pcm_publication_repair",
-    "pr_number": 3503,
-    "commit_sha": "d3f332ff5cd4e48d1545735f126b4103b4cb46df",
-    "source_sha": "1f21d770bc92fb4b40c5c30bee172c1c753a3c8b",
-    "gameplay_scope": "60 active Zoo frames, 16881 speculative pairs generated but zero published; 32041 authoritative pairs consumed exactly, unchanged WRAM and clocks."
+    "type": "merged_rollback_audio_ring_repair",
+    "pr_number": 3506,
+    "commit_sha": "ce6273cb71988bd8bc102610195edde46fb6e7f3",
+    "source_sha": "2e1da78d0aaf5f978fd200242b1fc7cd13c3b87f",
+    "gameplay_scope": "Both reproduced 60-frame consumer interleaves now consume 32041 exact authoritative pairs instead of 64082; all 60 speculative calls, clocks and WRAM preserved. Memory/file/rewind/cold regression exact and persistent delivery reset retained."
   },
   "first_course": {
     "course": "USA Zoom Zoo Circuit",
@@ -466,7 +465,7 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows rev413 still #3502 pending; prior frozen 2d97873e/#3459 nomination unchanged, no coordinated replacement or duplicate shipping dispatch.",
+    "status": "Windows rev420 #3507 independent mode compatibility pending; frozen 2d97873e/#3459 nominee unchanged. #978 comment7957978007 requests both #3503/#3506 in single coordinated replacement with previous fixes and matching fixture.",
     "next": "Await single coordinated candidate export/nomination. Use revised harness fd0d6af1 with exact PE/ZIP and matching fixture; authorize private evidence retention or controlled independent execution. No frozen candidate change.",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
@@ -1416,7 +1415,7 @@
     }
   },
   "pending_rollback_ring_preservation": {
-    "status": "Verified candidate and persistent regression; production PR #3506 pending automatic checks",
+    "status": "Merged; independently verified repair and persistent regression; all applicable automatic checks passed",
     "branch": "experiments/fidelity-rtls14-zoo-ring-restore-20261222",
     "base_sha": "fdd97176ce6b53fe600b4ba7d25bd50019a40de9",
     "source_sha": "e511fd613f4f91d821c59920f39a8355023ea613",
@@ -1433,7 +1432,7 @@
     "validate_job_id": 157629287948,
     "observed": "Both applicable jobs succeeded. Independently downloaded exact ZIP 17543578846; SHA256 matches published digest, 86 members CRC clean, exact source receipt e511fd613f4f91d821c59920f39a8355023ea613 success/unreviewed. Independently parsed raw logs and little-endian PCM: all four processes exit 0, all 60 clock tuples and full unmasked WRAM at f1056/f1116 identical, authoritative 32041 stereo pairs byte-exact. All three runahead paths execute 60 nonvacuous speculations, 16881 future pairs, zero publication advance and no drops. Both before-load and after-load paths consume 32041 early pairs plus 32041 late pairs. Independently reconstructed all 64082 consumed pairs in EACH as per-frame authoritative chunk concatenated with itself, exact. Control ordinary/runahead consumed 32041. Thus actual native ring read duplicates every authoritative pair in this schedule; not physical audio playback. Source pinned f47a42b5df4293a9936b7b68726bfe0861a9dd7d and dsp.h confirm the ring is inside frozen snapshot payload and the former save/load/restore is split across locks; memory load also resets host delivery each rollback. No acceptance.",
     "repair": {
-      "status": "Independently verified repair and persistent restoration regression; production PR open",
+      "status": "Merged",
       "source_sha": "2e1da78d0aaf5f978fd200242b1fc7cd13c3b87f",
       "product_commit": "1160b98b706d7d686313e09a0d7a1df2fbbd8c70",
       "product_blob": "c7731f64cdfdd0b1992f3372900932f85629bf07",
@@ -1467,7 +1466,15 @@
       "pr_number": 3506,
       "pr_head": "108e34a348955ab5ac5df02bac82a904d3130118",
       "pr_base": "a4a2c4f8d978b80895de81dee965f1a9e3dd499a",
-      "pr_branch": "fix/fidelity-rollback-audio-ring-20261222"
+      "pr_branch": "fix/fidelity-rollback-audio-ring-20261222",
+      "merge_sha": "ce6273cb71988bd8bc102610195edde46fb6e7f3",
+      "automatic_run_ids": [
+        51090911990,
+        51090912084,
+        51090911987,
+        51090912005
+      ],
+      "integration": "PR #3506 exact verified head 108e34a348955ab5ac5df02bac82a904d3130118; all four applicable pull_request workflows completed success: repository hygiene 51090911990, signed mixer oracle 51090912084, project tooling 51090911987, native Windows x64 bridge feasibility 51090912005. Main identical to PR base a4a2c4f8d978b80895de81dee965f1a9e3dd499a before merge; single changed file tools/baldosa_dsp_streaming_patch.py exact verified blob c7731f64cdfdd0b1992f3372900932f85629bf07 at PR head and integrated commit ce6273cb71988bd8bc102610195edde46fb6e7f3. Windows rev420 has #3507 pending independent script mode compatibility, nominee unchanged. Coordinated handoff #978 comment7957978007 requests inclusion of both #3503/#3506 in next single repair+transport-bearing package and matching fixture, after reconciling Windows work. No redundant shipping build, physical playback, full PCM/phase or formal acceptance."
     }
   }
 }

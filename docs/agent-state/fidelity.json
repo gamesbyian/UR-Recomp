@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 330,
+  "revision": 331,
   "status": "running",
-  "updated_utc": "2026-12-22T19:04:29Z",
+  "updated_utc": "2026-12-22T19:59:00Z",
   "last_confirmed": {
     "kind": "actual_host_mixer_delivery",
     "result": "five_paths_exact_48000_stereo_pairs",
@@ -418,7 +418,7 @@
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Check Windows coordination for matching repair+transport package and fixture. If unavailable, inspect pinned host pacing, output-rate/resampler and buffer underflow policy; distinguish the observed fixed-schedule 159-pair prefill drawdown from actual paced/device cadence before proposing a distinct sustained delivery experiment. Do not rerun the completed five-path witness or infer a defect from prefill consumption alone. Alternatively advance an independently actionable source-consumer gap. No redundant shipping build.",
+    "first_move": "Check queued paced SDL run 51156333959 and verify raw evidence, then evaluate whether any underflow is explained by measured dummy backend cadence or runtime behavior. Also check Windows coordination for matching repair+transport package and fixture; no redundant shipping build.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -631,7 +631,13 @@
     "disposition": "Prepared on separate branch, not dispatched or merged. Reuses proven exact movie registration and named profile route, pins source/ZIP/PE/fixture and artifact locators, queries actual Popen process image on Win32, reads live raw/typed before TerminateProcess, requires cold load rank and exact registered 5195 completed words; negative one explicit zero frame at entry, no phantom Race publication. Actual private raw/log/input/profile scratch never uploaded; only SHA and bounded derived receipt, so independent raw verification needs authorized private retention or controlled independent execution. Needs actual Python/Win32 validation and coordinated candidate fixture before use. Direct container GitHub DNS unavailable; supported connector fallback succeeded. Dec19 refinement fd0d6af1: old earned typed-change assertion aborted before cold on coherent stale raw/typed seed (the demonstrated historical failure). Record typed_changed, require it for final success instead; retain fail-closed authority checks and unearned refusal. Require only index1 in all150 word and holder deltas; verify ROM/profile-free archive exact member set and each manifest byte length/digest against binding. Independently read back committed file; local synthetic copied logic passed valid archive + 4 refusal cases and three rank-index cases; no full Python harness execution or Win32 validation. Separate branch only, no merge or acceptance.",
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
-  "last_continuation": "Verified exact host mixer evidence run51130853432; Windows rev423 nominee unchanged. No product defect demonstrated in this bounded schedule.",
+  "last_continuation": {
+    "kind": "paced_sdl_delivery_experiment",
+    "result": "queued",
+    "source_sha": "7890ff5453971016dce1dbfd925c6a7f60755a5e",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51156333959",
+    "observed": "Current main policy read; Windows rev424 has #3508 independent companion rendering in progress, no replacement nominee. Pinned host_main.c (075fbe4c8e0d97b0013be541795c39cb644a9709) uses actual obtained device rate and 2136-pair prefill, producer high water 4096, a 250ms bounded wait and simulation deadlines based on RtlLastFramePeriods. Pinned common_rtl.c f47a42b5df4293a9936b7b68726bfe0861a9dd7d uses 32040/device ratio, occupancy EMA 0.05 and servo +/-0.5%, native-only consumption with priming and fade. The previous 159-pair drawdown is compatible with servo steering from elevated prefill; fixed demand is not measured real cadence. No defect inferred. Dispatched distinct actual SDL2 dummy-device callback test with normal pacing and no forced drains, 600 active Zoo frames at 48k ordinary/depth1 and 32k ordinary. Capture monotonic callback and frame timing, exact ring publication/retirement/occupancy, actual underflow/priming counts and full WRAM anchors. Dummy device timing may differ from nominal, so measure observed rates and distinguish backend jitter from defect. No product or shipping build changes."
+  },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
     "base_sha": "40b4faefde46098d064877d9675b0edcab048cf9",
@@ -1509,5 +1515,18 @@
     "job_id": 157901244877,
     "validate_job_id": 157900887109,
     "observed": "Both applicable jobs completed success (validate 157900887109; script_linux 157901244877). Independently downloaded artifact 17578811539, ZIP SHA256 d4667635b9861d3417dcd01412c1ce7fa6fb2543d93bf0bcf0ec7eb933d4135a matches GitHub, all 110 members CRC clean; receipt exact source 8effa70cb3d4bdaad6c9512418691a7221ee06e6 success/unreviewed, zero gate/course credit. Independently parsed raw logs and compared binary payloads across ordinary, depth1, split257+543, before-load and after-load. All five exit 0, active track1 anchors f1056/f1116, all 60 CLOCKW and HOSTREAD tuples identical. Host output exactly 48000 stereo pairs (192000 bytes SHA256 164223bcd6b647e1a9e1ceb585d6180124fb40c8d9216512ace84ae43ada6b52) across all five, authority 32041 pairs SHA256 cb11a0976f0cbc14d763cf2d1da3f0707455da09f90ce5f90afaa5d7d2c929a5, all four depth1 paths 16881 future pairs SHA256 3262be2468bd0f5a8e5844144d5fac6722b353f100bcbb5b5c7dad7b7e248d61 and 60 nonvacuous RUNAW rows with unchanged publication cursor. All 60 native read deltas exactly equal occupancy decrements, read positions contiguous, total 32200 native retirements; no drops, reset markers, or rollback failures. Entire unmasked WRAM both anchors identical across five. This is actual FillAudioBuffer output via controlled calls with EnableAudio=0, not an independent callback thread/device or console PCM match. Producer 32041 vs consumer retirement 32200 uses 159 prefetched pairs during this fixed 800-output-pair-per-frame schedule; this alone does not establish a real-time underflow defect. Windows rev423 still records frozen source 2d97873e7cc5a4521e32a3ae577c563726591f66; no matching repair+transport package. No redundant build or product change."
+  },
+  "pending_paced_sdl_delivery": {
+    "status": "Queued",
+    "branch": "experiments/fidelity-rtls14-zoo-paced-sdl-20261222",
+    "base_sha": "af38cd58e681123e2cccde72c359229229704fc9",
+    "source_sha": "7890ff5453971016dce1dbfd925c6a7f60755a5e",
+    "recipe_commit": "e71f96d8e65a4b5ad5931a7a867cebb292eb20c5",
+    "recipe_blob": "fe57819643f01c02f9396a02e4c5f8d13f8907e9",
+    "request_blob": "bb8eeaca0c9fa2179e920f031e9ad3aca1bf9eaa",
+    "run_id": 51156333959,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51156333959",
+    "scope": "Current main policy read; Windows rev424 has #3508 independent companion rendering in progress, no replacement nominee. Pinned host_main.c (075fbe4c8e0d97b0013be541795c39cb644a9709) uses actual obtained device rate and 2136-pair prefill, producer high water 4096, a 250ms bounded wait and simulation deadlines based on RtlLastFramePeriods. Pinned common_rtl.c f47a42b5df4293a9936b7b68726bfe0861a9dd7d uses 32040/device ratio, occupancy EMA 0.05 and servo +/-0.5%, native-only consumption with priming and fade. The previous 159-pair drawdown is compatible with servo steering from elevated prefill; fixed demand is not measured real cadence. No defect inferred. Dispatched distinct actual SDL2 dummy-device callback test with normal pacing and no forced drains, 600 active Zoo frames at 48k ordinary/depth1 and 32k ordinary. Capture monotonic callback and frame timing, exact ring publication/retirement/occupancy, actual underflow/priming counts and full WRAM anchors. Dummy device timing may differ from nominal, so measure observed rates and distinguish backend jitter from defect. No product or shipping build changes.",
+    "follow_up": "Check exact run jobs and artifact. Independently verify raw frame and callback tuples, elapsed duration and observed output rate, native publication-retirement accounting, priming/underflow counters, complete WRAM at both anchors. Different callback schedules need not give byte-identical host PCM; check guest state and clock-independent ring accounting. A dummy backend clock or CI scheduling discrepancy is not evidence of physical playback defect. Repair only demonstrated causal runtime defect. If recipe fails before execution diagnose exact anchors/config/route first. Preserve no gate credit."
   }
 }

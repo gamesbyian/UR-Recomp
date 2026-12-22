@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 310,
+  "revision": 311,
   "status": "running",
-  "updated_utc": "2026-12-21T23:07:39Z",
+  "updated_utc": "2026-12-22T00:08:00Z",
   "last_confirmed": {
     "kind": "shared_dsp_rate_host",
     "result": "actual_v10_v14_migration_and_continuity_independently_verified",
@@ -407,7 +407,7 @@
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Check Windows #978 and live nomination for coordinated replacement incorporating PR3497; preserve frozen candidate. If not available, advance distinct remaining source-consumer gap using retained full Zoo evidence, no redundant grouped experiment. Consider exact-source end-to-end Zoo PCM witness now that multiple causal DSP repairs are integrated, only if it answers a new question and existing matched witness is insufficient. No acceptance without required exact Windows route and independent adjudication.",
+    "first_move": "Inspect exact post-RTLS14 paired Zoo AV run 50931199634 and independently compare raw evidence with 50647507633; advance demonstrated remaining gap. Check Windows #978 and live nomination for coordinated replacement incorporating PR3497; preserve frozen candidate.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -456,7 +456,7 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows live rev396 advances #3492 storage lease work, no replacement candidate/fixture identified. Existing #978 coordination to include merged #3486/#3489/#3474/#3472 remains; notify about #3493 only after integration. No duplicate shipping dispatch.",
+    "status": "Windows live rev404 advances #3498 completed-fixture rearm; frozen candidate remains 2d97873e / nomination #3459. No replacement with PR3472/3474/3486/3489/3493/3497 identified. Existing #978 coordination preserved; no shipping dispatch.",
     "next": "Await single coordinated candidate export/nomination. Use revised harness fd0d6af1 with exact PE/ZIP and matching fixture; authorize private evidence retention or controlled independent execution. No frozen candidate change.",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
@@ -621,10 +621,10 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "shared_rate_production_pr",
-    "pr_number": 3497,
-    "head_sha": "d29a6f083986053a21f9e624ab3cb51ad2259593",
-    "result": "Created production PR from current main with verified algorithm and source oracle; no merge."
+    "kind": "post_rtls14_full_zoo_av_request",
+    "source_sha": "8dd42ea92e9ecfb904a0b44cf5db9072db919f66",
+    "run_id": 50931199634,
+    "observed": "Read live main policy and rev310 checkpoint; Windows rev404 nomination unchanged. Created isolated experiment branch from main dead59ab, reused identical capture scripts, changed recipe only to additionally hash APU source/header, submitted request and matched exact queued push run. No outcome yet, no product merge or qualification."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1265,5 +1265,17 @@
       },
       "merge_sha": "dead59ab11ab9d1ac6f9959980551cc71f2730f7"
     }
+  },
+  "pending_post_rtls14_av": {
+    "status": "Queued; exact request SHA matched push-triggered run",
+    "branch": "experiments/fidelity-zoo-av-rtls14-20261222",
+    "base_sha": "dead59ab11ab9d1ac6f9959980551cc71f2730f7",
+    "source_sha": "8dd42ea92e9ecfb904a0b44cf5db9072db919f66",
+    "recipe_commit": "027d24afbdbeaa252f1ab4671cb6b22ede8b70bc",
+    "recipe_blob": "eaa6a99e2c847ae2e4dcf7e7fbf48263a50612c3",
+    "run_id": 50931199634,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50931199634",
+    "scope": "Reuses exact three capture/comparison script blobs from 50647507633 (04d5e16c8c8ef789274ef19a4748b41e15ed0212, 942cbf0f33876c088674749a3c0b6e97afc9c579, e91e59312af18568ae51ca44ce1b9f527b54555e), independently confirmed on request SHA. Same diagnostic build recipe, now using merged streaming transform blob169d13e507f99148f42aff211f3e3c31c80e9b0b including timer wrap, direct GAIN, programmed envelope and shared rate/noise repairs; additionally hash transformed apu.c/h before instrumentation. New falsifiable question: after multiple causal repairs, does actual Zoo onset agreement (previously 375/376), first sustained mismatch and full frame PCM change while input/raster remain invariant? Not a shipping build, same diagnostic patch subset as historical witness; distinct output stages and clock domains; no resampling or gate credit.",
+    "follow_up": "Check exact run jobs and logs, download/re-hash raw archive and compare against retained prior 50647507633 (artifact17374707365). Verify reference raw PCM and input/frame maps, raster and menu/state invariants; compare onset-aligned pairs and full raw frame/sample counts. Investigate actionable residual, never infer absolute phase or whole-game parity from onset improvement. If recipe fails, repair demonstrated cause; no overlapping shipping dispatch."
   }
 }

@@ -10,16 +10,16 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 323,
+  "revision": 324,
   "status": "running",
-  "updated_utc": "2026-12-22T12:02:47Z",
+  "updated_utc": "2026-12-22T13:02:30Z",
   "last_confirmed": {
-    "kind": "active_zoo_runahead_consumer_repair",
-    "result": "merged_verified",
-    "source_sha": "d3f332ff5cd4e48d1545735f126b4103b4cb46df",
-    "run_id": 51017715916,
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3503",
-    "observed": "PR #3503 exact head 432d709b1add173ef60e6aaf273a2a8a7947045b: automatic project tooling 51027971320, DSP signed mixer oracle 51027971346, hygiene 51027971277, native Windows x64 bridge feasibility 51027971276 all completed success. Main was identical to PR base bd15116faae2161501dd27112bbdc47fe2e50b5b before merge. Single changed file tools/baldosa_dsp_streaming_patch.py exact verified experiment blob 0d5c3c4b46af6582e82928476de62a33d607122c at PR head and after squash merge d3f332ff5cd4e48d1545735f126b4103b4cb46df. Previous native raw evidence retained. Windows rev415 no nominee change; separate rollback ring preservation race untested. No physical playback or formal acceptance."
+    "kind": "active_zoo_rollback_ring_duplicate",
+    "result": "demonstrated_runtime_defect",
+    "source_sha": "e511fd613f4f91d821c59920f39a8355023ea613",
+    "run_id": 51052913647,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51052913647",
+    "observed": "Both applicable jobs succeeded. Independently downloaded exact ZIP 17543578846; SHA256 matches published digest, 86 members CRC clean, exact source receipt e511fd613f4f91d821c59920f39a8355023ea613 success/unreviewed. Independently parsed raw logs and little-endian PCM: all four processes exit 0, all 60 clock tuples and full unmasked WRAM at f1056/f1116 identical, authoritative 32041 stereo pairs byte-exact. All three runahead paths execute 60 nonvacuous speculations, 16881 future pairs, zero publication advance and no drops. Both before-load and after-load paths consume 32041 early pairs plus 32041 late pairs. Independently reconstructed all 64082 consumed pairs in EACH as per-frame authoritative chunk concatenated with itself, exact. Control ordinary/runahead consumed 32041. Thus actual native ring read duplicates every authoritative pair in this schedule; not physical audio playback. Source pinned f47a42b5df4293a9936b7b68726bfe0861a9dd7d and dsp.h confirm the ring is inside frozen snapshot payload and the former save/load/restore is split across locks; memory load also resets host delivery each rollback. No acceptance."
   },
   "completed_run_ids": [
     45293798231,
@@ -409,12 +409,13 @@
     50978323414,
     50986434589,
     51006930388,
-    51017715916
+    51017715916,
+    51052913647
   ],
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Inspect exact queued rollback ring preservation run 51052913647 and independently decode raw early/late native PCM per active Zoo frame. If duplicate/stale playback established, repair the transaction at cause, preserving guest state, host consumer cursor and ABI; coordinate candidate replacement separately. Full PCM and absolute phase HOLD.",
+    "first_move": "Inspect queued repair experiment 51064859173 exact source 2e1da78d0aaf5f978fd200242b1fc7cd13c3b87f; independently compare raw consumed PCM and all guest anchors, no delivery reset. Assess persistent load and renderer regression as needed; integrate verified product repair via PR. Coordinate Windows candidate separately; full PCM and absolute phase HOLD.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -628,9 +629,11 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "type": "runahead_audio_leak_verified_candidate_dispatched",
-    "source_sha": "1f21d770bc92fb4b40c5c30bee172c1c753a3c8b",
-    "observed": "Baseline 51006930388 verified actual future PCM read; candidate production transform plus strict active Zoo controls dispatched; no integration claim."
+    "kind": "confirmed_ring_duplicate_and_candidate_repair",
+    "run_id": 51052913647,
+    "repair_run_id": 51064859173,
+    "repair_source_sha": "2e1da78d0aaf5f978fd200242b1fc7cd13c3b87f",
+    "observed": "Independent raw proof of duplicate 32041 pairs at each legal interleave; repair staged under existing memory-loader lock, verification queued. No product merge; no Windows nomination change."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1411,7 +1414,7 @@
     }
   },
   "pending_rollback_ring_preservation": {
-    "status": "Queued; no runtime witness yet",
+    "status": "Confirmed duplicate authoritative PCM at both legal consumer interleavings; candidate atomic repair queued",
     "branch": "experiments/fidelity-rtls14-zoo-ring-restore-20261222",
     "base_sha": "fdd97176ce6b53fe600b4ba7d25bd50019a40de9",
     "source_sha": "e511fd613f4f91d821c59920f39a8355023ea613",
@@ -1421,6 +1424,24 @@
     "run_id": 51052913647,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51052913647",
     "scope": "Pinned common_rtl.c f47a42b5df4293a9936b7b68726bfe0861a9dd7d: rollback captures ring under APU mutex, unlocks, calls separately locking RtlLoadSnapshotFromMemory (which calls rtl_reset_audio_delivery), unlocks and eventually restores ring under a new lock. Consumer can legally read either gap; old ring restore potentially resurrects consumed audio. Distinct from already repaired speculative producer publication. Reuses exact integrated v14 gameplay staging and prior verified nonvacuous 60-frame Zoo witness. Four paths: ordinary, depth1 control, depth1 native consumer read immediately after capture/unlock before load, depth1 read after load before ring restore; same actual dsp_getSamples under mutex; collect raw early/late PCM, per-frame count, authoritative/speculative PCM, clocks and full unmasked WRAM, drops. Prior recipe baseline hashes retained; no assumed defect or physical device claim. No product changes. Windows rev416 nominee unchanged; no duplicate shipping build.",
-    "follow_up": "Verify run jobs, SHA256/CRC of artifact and raw sample sequences. Distinguish reappearance of consumed authoritative samples from consumption of transient loaded/reset ring. Compare per-frame early/late concatenation to ordinary, preserving 60 speculative calls, exact guest WRAM/clocks. If causal defect demonstrated, inspect audio reset/locking semantics before proposing scoped repair; avoid recursive mutex deadlock and preserve persistent snapshot behavior. No gate credit."
+    "follow_up": "Verify run jobs, SHA256/CRC of artifact and raw sample sequences. Distinguish reappearance of consumed authoritative samples from consumption of transient loaded/reset ring. Compare per-frame early/late concatenation to ordinary, preserving 60 speculative calls, exact guest WRAM/clocks. If causal defect demonstrated, inspect audio reset/locking semantics before proposing scoped repair; avoid recursive mutex deadlock and preserve persistent snapshot behavior. No gate credit.",
+    "artifact_id": 17543578846,
+    "artifact_sha256": "6930a53c376b1bc301a953d755066c1a014f91e1eb2c06a97d6d208f918ba1e3",
+    "job_id": 157629565312,
+    "validate_job_id": 157629287948,
+    "observed": "Both applicable jobs succeeded. Independently downloaded exact ZIP 17543578846; SHA256 matches published digest, 86 members CRC clean, exact source receipt e511fd613f4f91d821c59920f39a8355023ea613 success/unreviewed. Independently parsed raw logs and little-endian PCM: all four processes exit 0, all 60 clock tuples and full unmasked WRAM at f1056/f1116 identical, authoritative 32041 stereo pairs byte-exact. All three runahead paths execute 60 nonvacuous speculations, 16881 future pairs, zero publication advance and no drops. Both before-load and after-load paths consume 32041 early pairs plus 32041 late pairs. Independently reconstructed all 64082 consumed pairs in EACH as per-frame authoritative chunk concatenated with itself, exact. Control ordinary/runahead consumed 32041. Thus actual native ring read duplicates every authoritative pair in this schedule; not physical audio playback. Source pinned f47a42b5df4293a9936b7b68726bfe0861a9dd7d and dsp.h confirm the ring is inside frozen snapshot payload and the former save/load/restore is split across locks; memory load also resets host delivery each rollback. No acceptance.",
+    "repair": {
+      "status": "Queued; candidate only",
+      "source_sha": "2e1da78d0aaf5f978fd200242b1fc7cd13c3b87f",
+      "product_commit": "1160b98b706d7d686313e09a0d7a1df2fbbd8c70",
+      "product_blob": "c7731f64cdfdd0b1992f3372900932f85629bf07",
+      "recipe_commit": "44ce0e214fd11351b5fa8179268f272c31f078e2",
+      "recipe_blob": "ec67c1360da87ce5babed064be506360158956ef",
+      "request_blob": "d04af489e06887f49f7c6971b9e9cc89446551aa",
+      "run_id": 51064859173,
+      "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51064859173",
+      "scope": "On same exact-main-based experiment branch: private memory-load helper with explicit rollback flag; capture/restore live ring immediately around serialized guest read within the existing APU lock, including failed read; remove stale outer rollback ring copy. Skip host audio-delivery reset on rollback only; public persistent memory load retains previous reset semantics. No nested mutex, no RTLS format change. Same actual 60-frame Zoo experiment, hooks at legal edges of memory-load helper, require early 32041 exact, late zero for both interleaves, same authority/spec hashes, no drops, identical clock/WRAM and no DELIVERY_RESET marker. Ordinary and depth-one control unchanged. No production PR or merge yet. Windows rev417 no candidate replacement.",
+      "follow_up": "Inspect exact run 51064859173, SHA256/CRC and raw evidence independently. If compilation fails fix source anchors. If strict regression passes, assess persistent-load regression and actual host renderer delivery before ordinary product-only PR with proportionate checks; no physical audio or acceptance claim. Keep candidate coordination separate."
+    }
   }
 }

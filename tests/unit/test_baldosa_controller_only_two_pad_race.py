@@ -76,11 +76,13 @@ class TwoPadSourceRaceAcceptance(unittest.TestCase):
         denial = [
             "UR_BALDOSA_MODERN_ROOT join_confirmed seat=1",
             "UR_BALDOSA_MODERN_ROOT join_confirmed seat=2",
-            "UR_BALDOSA_MODERN_ROOT stock_rejected=tournament_open_failed",
-            "UR_BALDOSA_TOURNAMENT_J08 invalid_pair_denied=1 root_notice=COULD NOT START - TRY AGAIN",
+            "UR_BALDOSA_MODERN_ROOT stock_rejected=tournament_evidence_rejected",
+            "UR_BALDOSA_TOURNAMENT_J08 invalid_pair_denied=1 root_notice=EVENT DATA - RESTORE BACKUP",
         ]
         verify_j08_denied("\n".join(denial))
         for bad in (denial[:-1], denial + [denial[-1]],
+                    [*denial[:2], denial[2].replace("evidence_rejected", "open_failed"), denial[3]],
+                    [*denial[:3], denial[3].replace("EVENT DATA - RESTORE BACKUP", "COULD NOT START - TRY AGAIN")],
                     denial + ["UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1"],
                     denial + ["UR_BALDOSA_MODERN_ROOT stock_requested players=2"]):
             with self.assertRaises(ValueError):

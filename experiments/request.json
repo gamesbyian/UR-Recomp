@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Which actual guest, presentation or deadline timing stages precede runahead underruns on an independently clocked 48k device?",
+  "expected": "Retain exact frame timing CSV, before/after deadline and guest timestamps, callback cursor and underflow chronology, one ordinary and two runahead active Zoo windows with matching WRAM; isolate scheduling cause without changing runtime.",
+  "owner": "fidelity",
+  "attempt": 1
 }

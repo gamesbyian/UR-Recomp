@@ -75,8 +75,17 @@ s=rep(s,'    NoteStateFrame();\n    g_audio_producer_active = false;',r'''    No
 s=rep(s,'        audio_trace_on_output_underflow(available, g_frames_per_block);',r'''        extern void FidelityNoteUnderflow(void);
         FidelityNoteUnderflow();
         audio_trace_on_output_underflow(available, g_frames_per_block);''')
-s=rep(s,'      snes_host_clock_simulation_done(&video_clock, MonotonicSeconds(), keep_debt,\n                                      RtlLastFramePeriods());',r'''      double witness_before=MonotonicSeconds();
+s=rep(s,'      snes_host_clock_simulation_done(&video_clock, MonotonicSeconds(), keep_debt,\n                                      RtlLastFramePeriods());',r'''      /* Diagnostic-only reproducible modest guest-to-deadline overrun. */
+      if (getenv("UR_FIDELITY_PACING_STRESS") && frameCtr>=1190 && frameCtr<=1192)
+        SDL_Delay(8);
+      double witness_before=MonotonicSeconds();
       double witness_deadline=video_clock.next_simulation;
+      /* Experimental bounded debt: only successful runahead with live audio,
+       * never retain more than one additional guest period of wall-time debt.
+       * Existing explicit game policy remains authoritative. */
+      if (getenv("UR_FIDELITY_BOUNDED_DEBT") && runahead_captured && g_audio_device &&
+          witness_before <= witness_deadline + (RtlLastFramePeriods()+1.0)/video_clock.simulation_hz)
+        keep_debt=true;
       snes_host_clock_simulation_done(&video_clock, witness_before, keep_debt,
                                       RtlLastFramePeriods());
       if (frameCtr>=1056 && frameCtr<=1656)
@@ -127,24 +136,28 @@ pactl info > "$OUT/pulse-info.txt"
 pactl list short sinks > "$OUT/pulse-sinks.txt"
 grep -w fidelity "$OUT/pulse-sinks.txt"
 run() {
-  local name="$1" depth="$2" freq="$3"
+  local name="$1" depth="$2" freq="$3" debt="$4" stress="$5"
+  local -a pacing_env=()
+  if [ "$debt" = 1 ]; then pacing_env+=(UR_FIDELITY_BOUNDED_DEBT=1); fi
+  if [ "$stress" = 1 ]; then pacing_env+=(UR_FIDELITY_PACING_STRESS=1); fi
   mkdir -p "$TMP/$name/saves" "$OUT/$name"
   cp "$TMP/seed.srm" "$TMP/$name/saves/save.srm"
   printf '[General]\nDisableFrameDelay = 0\n[Sound]\nEnableAudio = 1\nAudioFreq = %s\nAudioSamples = 512\n' "$freq" > "$TMP/$name/config.ini"
   local rc=0
-  (cd "$TMP/$name"; env SDL_AUDIODRIVER=pulseaudio SNESRECOMP_RUNAHEAD="$depth" SNESRECOMP_FRAMEDUMP_PIXELS=0 SNESRECOMP_DUMP_DIR="$OUT/$name" UR_TIMELINE_DIR="$OUT/$name" FRAME_TIMING="$OUT/$name/frame-timing.csv" HOST_PROFILE_START_FRAME=1056 timeout 240s xvfb-run -a "$NATIVE" --no-launcher --config "$TMP/$name/config.ini" --script "$TMP/long.script" "$ROM") > "$OUT/$name/host.log" 2>&1 || rc=$?
+  (cd "$TMP/$name"; env "${pacing_env[@]}" SDL_AUDIODRIVER=pulseaudio SNESRECOMP_RUNAHEAD="$depth" SNESRECOMP_FRAMEDUMP_PIXELS=0 SNESRECOMP_DUMP_DIR="$OUT/$name" UR_TIMELINE_DIR="$OUT/$name" SNESRECOMP_FRAME_TIMING="$OUT/$name/frame-timing.csv" SNESRECOMP_HOST_PROFILE_START_FRAME=1056 timeout 240s xvfb-run -a "$NATIVE" --no-launcher --config "$TMP/$name/config.ini" --script "$TMP/long.script" "$ROM") > "$OUT/$name/host.log" 2>&1 || rc=$?
   printf '%s\n' "$rc" > "$OUT/$name/exit.txt"
   test "$rc" = 0
 }
-run ordinary48 0 48000
-run runahead48 1 48000
-run runahead48_repeat 1 48000
+run runahead48 1 48000 0 0
+run bounded48 1 48000 1 0
+run stressed48 1 48000 0 1
+run bounded_stressed48 1 48000 1 1
 python3 - "$OUT" <<'PY'
 from pathlib import Path
 import sys,re,json,hashlib
 p=Path(sys.argv[1])
 report={}
-for name in ('ordinary48','runahead48','runahead48_repeat'):
+for name in ('runahead48','bounded48','stressed48','bounded_stressed48'):
     d=p/name
     log=(d/'host.log').read_text()
     assert int((d/'exit.txt').read_text())==0 and '[brk]' not in log and 'rollback load FAILED' not in log
@@ -164,6 +177,22 @@ for name in ('ordinary48','runahead48','runahead48_repeat'):
     assert all(x[2]>=x[1] for x in pace),name
     # Deadline may remain in the past if pacing debt is deliberately retained.
     assert (d/'frame-timing.csv').stat().st_size>1000,name
+    import csv
+    profiles=list(csv.DictReader((d/'frame-timing.csv').open()))
+    assert profiles and {'frame','guest_ms','raster_ms','acquire_ms','compose_ms','present_ms','wait_ms'} <= profiles[0].keys(),name
+    assert sum(1056<=int(row['frame'])<=1656 for row in profiles)>=550,name
+    assert all(f[2]-prev[2] in (534,535) for prev,f in zip(frames,frames[1:])),name
+    for _,start,done,before,after,keep,periods in pace:
+        # Exact host clock contract, including rebase for excessive debt.
+        hz=60.098811862
+        expected=before+periods/hz if keep or done<=before+periods/hz else done+1/hz
+        # Allow title-specific simulation rate; retain raw tuples for review.
+        assert abs(expected-after)<0.0001,(name,before,after,expected)
+    if name.startswith('bounded'):
+        assert any(x[5] for x in pace),name
+        assert all(x[2]-x[3]<=(x[6]+1)/60.098811862+0.0001 for x in pace if x[5]),name
+    else:
+        assert not any(x[5] for x in pace),name
     elapsed=frames[-1][1]-frames[0][1]
     producer=(frames[-1][2]-frames[0][2])%2**32
     retired=(frames[-1][3]-frames[0][3])%2**32
@@ -176,6 +205,8 @@ for name in ('ordinary48','runahead48','runahead48_repeat'):
       wrams=[hashlib.sha256(w).hexdigest() for w in wrams],
       deadline_late_frames=sum(x[2]>x[3] for x in pace),
       deadline_resets=sum(x[4]-x[3]>0.018 for x in pace),
+      bounded_debt_frames=sum(bool(x[5]) for x in pace),
+      max_deadline_lag_ms=max((x[2]-x[3])*1000 for x in pace),
       max_guest_to_pacing_ms=max((x[2]-x[1])*1000 for x in pace))
 assert len({tuple(v['wrams']) for v in report.values()})==1
 (p/'paced-delivery-review.json').write_text(json.dumps(report,indent=2))

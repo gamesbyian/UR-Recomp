@@ -286,6 +286,34 @@ int main() {
         second_attempt, launch, active) == Status::MatchRejected &&
         launch.pending && !active.results[1],
         "old fixture result cannot be credited to a new fixture");
+    // A checksummed pair from a different title can be valid to the generic
+    // codec yet must never earn Uniracers tournament credit.
+    auto foreign_run = run1;
+    foreign_run.provenance.game_id = "foreign-game";
+    const auto foreign_match = make_match(foreign_run, *initial, 1);
+    std::string foreign_path;
+    check(append_multiplayer_match_pair(
+        run_root.string(), foreign_run, foreign_match, &foreign_path, &detail),
+        "foreign pair is internally valid and saved");
+    const auto foreign_loaded = load_completed_run_record_file(foreign_path);
+    check(foreign_loaded.loaded() && bool(load_multiplayer_match_record_for_run(
+        foreign_path, *foreign_loaded.record)), "generic codec admits foreign pair");
+    const auto read_bytes = [](const fs::path& file) {
+        std::ifstream in(file, std::ios::binary);
+        check(bool(in), "artifact available for byte witness");
+        return std::string{std::istreambuf_iterator<char>(in),
+                           std::istreambuf_iterator<char>()};
+    };
+    const auto foreign_raw = read_bytes(foreign_path);
+    const auto foreign_sidecar = read_bytes(
+        multiplayer_match_record_path_for_run(foreign_path));
+    const auto link1_path = link_root / "fixture-1.urfixture";
+    check(commit_saved_local_tournament_fixture(
+        link_root.string(), run_root.string(), foreign_path, instance,
+        second_attempt, launch, active) == Status::MatchRejected &&
+        launch.pending && active.results[0] && !active.results[1] &&
+        !fs::exists(link1_path) && read_bytes(link0) == incumbent_bytes,
+        "foreign title denied without changing launch or incumbent receipt");
     check(commit_saved_local_tournament_fixture(
         link_root.string(), run_root.string(), path1, instance,
         second_attempt, launch, active) == Status::Committed &&
@@ -299,6 +327,55 @@ int main() {
         "abcdef0123456789abcdef0123456789", *initial).status ==
             Status::MatchRejected,
         "wrong active tournament ID cannot inherit saved fixture links");
+
+    // Model a legacy receipt written by the previously permissive reader:
+    // all seals, course, participants and outcome match the foreign pair.
+    // A current restore must reject the whole projection, preserve the bytes
+    // and recover the exact legitimate standings when the link is restored.
+    const auto good_link1 = read_bytes(link1_path);
+    const auto good_raw1 = read_bytes(path1);
+    const auto good_sidecar1 = read_bytes(
+        multiplayer_match_record_path_for_run(path1));
+    const StoredMultiplayerMatch good_pair{path1, run1, match1};
+    auto legacy_receipt = make_local_tournament_receipt(
+        active, instance, 1, good_pair);
+    check(bool(legacy_receipt), "valid incumbent receipt");
+    legacy_receipt->run_checksum = foreign_match.run_artifact_checksum;
+    const auto legacy_bytes = encode_local_tournament_receipt(*legacy_receipt);
+    check(!legacy_bytes.empty(), "legacy receipt has canonical seal");
+    const std::string legacy_body =
+        "UR-LOCAL-TOURNAMENT-RESULT-LINK/1\nrun " +
+        local_tournament_hex_bytes(fs::path(foreign_path).filename().string()) +
+        "\nreceipt " + local_tournament_hex_bytes(legacy_bytes) + "\n";
+    const auto foreign_link = legacy_body + "checksum " +
+        local_tournament_hex64(local_tournament_fnv64(legacy_body)) + "\n";
+    const auto write_link = [&](const std::string& bytes) {
+        std::ofstream out(link1_path, std::ios::binary | std::ios::trunc);
+        out << bytes;
+        out.close();
+        check(bool(out), "test link bytes written");
+    };
+    write_link(foreign_link);
+    const auto foreign_restore = restore_saved_local_tournament_fixtures(
+        link_root.string(), run_root.string(), instance, *initial);
+    check(!foreign_restore.restored() && !foreign_restore.state &&
+        foreign_restore.status == Status::MatchRejected &&
+        foreign_restore.detail == "fixture run and match pair unavailable",
+        "sealed legacy foreign link cannot award standings");
+    check(read_bytes(link0) == incumbent_bytes &&
+        read_bytes(link1_path) == foreign_link &&
+        read_bytes(foreign_path) == foreign_raw &&
+        read_bytes(multiplayer_match_record_path_for_run(foreign_path)) ==
+            foreign_sidecar &&
+        read_bytes(path1) == good_raw1 &&
+        read_bytes(multiplayer_match_record_path_for_run(path1)) == good_sidecar1,
+        "failed restore preserves valid and unavailable artifacts byte exact");
+    write_link(good_link1);
+    const auto recovered = restore_saved_local_tournament_fixtures(
+        link_root.string(), run_root.string(), instance, *initial);
+    check(recovered.restored() && recovered.state->results[0] &&
+        recovered.state->results[1] && !recovered.state->results[2],
+        "restoring the legitimate link restores both legitimate fixtures");
 
     // Independently validated match history remains valid, but a damaged
     // receipt cannot silently be skipped in otherwise valid standings.

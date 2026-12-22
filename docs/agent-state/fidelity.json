@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 327,
+  "revision": 328,
   "status": "running",
-  "updated_utc": "2026-12-22T16:03:44Z",
+  "updated_utc": "2026-12-22T17:02:08Z",
   "last_confirmed": {
     "kind": "rollback_audio_ring_production_integration",
     "result": "merged_verified_repair",
@@ -416,7 +416,7 @@
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Check Windows #3507 and candidate coordination (#978 comment7957978007) for a single exact-source repair+transport-bearing Windows package and matching fixture; use revised cut/cold harness on qualified inputs. If not available, advance independent source-consumer gap (e.g. actual host audio delivery partition/continuity under runahead with nonphysical device path, or retained AV witness) only for a new falsifiable question; avoid repeating verified Linux rollback/persistent restoration. Full PCM and absolute phase HOLD; no gate credit.",
+    "first_move": "Inspect run51117924138 exact source492d1000 and independently verify raw host mixer witness; if differences, isolate cause. Check Windows coordination for new exact-source package with matching fixture; no redundant shipping build.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -465,7 +465,7 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows rev420 #3507 independent mode compatibility pending; frozen 2d97873e/#3459 nominee unchanged. #978 comment7957978007 requests both #3503/#3506 in single coordinated replacement with previous fixes and matching fixture.",
+    "status": "Windows rev421 merged #3507 (af38cd58e681123e2cccde72c359229229704fc9); nominated source 2d97873e/#3459 unchanged. #978 comment7957978007 requests both #3503/#3506 in single coordinated replacement with previous fixes and matching fixture.",
     "next": "Await single coordinated candidate export/nomination. Use revised harness fd0d6af1 with exact PE/ZIP and matching fixture; authorize private evidence retention or controlled independent execution. No frozen candidate change.",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
@@ -630,11 +630,10 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "confirmed_ring_duplicate_and_candidate_repair",
-    "run_id": 51052913647,
-    "repair_run_id": 51064859173,
-    "repair_source_sha": "2e1da78d0aaf5f978fd200242b1fc7cd13c3b87f",
-    "observed": "Independent raw proof of duplicate 32041 pairs at each legal interleave; repair staged under existing memory-loader lock, verification queued. No product merge; no Windows nomination change."
+    "kind": "bounded_host_mixer_delivery_experiment",
+    "source_sha": "492d1000c3ae5566e29d07676007442c0eb66df0",
+    "run_id": 51117924138,
+    "observed": "Windows rev421 confirms script compatibility merged but no replacement. Read pinned host FillAudioBuffer and RtlRenderAudio. Existing ring drain witnesses do not exercise fixed-block host staging, interpolation/servo/fade state or callback partitioning. Queued new targeted actual host mixer test; no product edit or acceptance."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1476,5 +1475,18 @@
       ],
       "integration": "PR #3506 exact verified head 108e34a348955ab5ac5df02bac82a904d3130118; all four applicable pull_request workflows completed success: repository hygiene 51090911990, signed mixer oracle 51090912084, project tooling 51090911987, native Windows x64 bridge feasibility 51090912005. Main identical to PR base a4a2c4f8d978b80895de81dee965f1a9e3dd499a before merge; single changed file tools/baldosa_dsp_streaming_patch.py exact verified blob c7731f64cdfdd0b1992f3372900932f85629bf07 at PR head and integrated commit ce6273cb71988bd8bc102610195edde46fb6e7f3. Windows rev420 has #3507 pending independent script mode compatibility, nominee unchanged. Coordinated handoff #978 comment7957978007 requests inclusion of both #3503/#3506 in next single repair+transport-bearing package and matching fixture, after reconciling Windows work. No redundant shipping build, physical playback, full PCM/phase or formal acceptance."
     }
+  },
+  "pending_host_delivery": {
+    "status": "Queued",
+    "branch": "experiments/fidelity-rtls14-zoo-host-delivery-20261222",
+    "base_sha": "af38cd58e681123e2cccde72c359229229704fc9",
+    "source_sha": "492d1000c3ae5566e29d07676007442c0eb66df0",
+    "recipe_commit": "103af7cd0af7cecd6d6590acb8d5a2396097c72d",
+    "recipe_blob": "982323190ac124df26c7c88a1e61d26eff2a3e94",
+    "request_blob": "fa25e1bb0e5a510c20e01b86ead1b427ba622ce8",
+    "run_id": 51117924138,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51117924138",
+    "scope": "Exact-main-based staging of the known 60-frame active Zoo sequence. No device opened; drain DSP until f1051 then accumulate real prefill, initialize normal host buffer geometry at 48000 Hz after f1056. Invoke actual FillAudioBuffer (not direct DSP drain) for 800 pairs per frame in ordinary, depth1, split 257+543 depth1, and depth1 reads at legal edges before/after rollback loader. Record exact host PCM, raw authority/spec PCM, native read cursor and occupancy, clock tuples and unmasked WRAM, strict previous producer hashes, no reset/drop, nonvacuous renderer retirement. Controlled call schedule, not independent callback thread/device timing; may reveal residual delivery or alignment differences; no assumed defect. No shipping build.",
+    "follow_up": "Inspect exact run and independently verify archive SHA256/CRC and raw 48000-pair delivery sequences, all actual native cursor/occupancy changes, authoritative/speculative hashes and 60 clocks/WRAM. Distinguish harness compile/priming/retirement issues from production divergence before repair. If strict equal, retain this as host mixer-path evidence only; no physical device, timing or console PCM claim. Coordinate shipping cut only when matching exact candidate available."
   }
 }

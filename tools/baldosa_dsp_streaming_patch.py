@@ -434,7 +434,55 @@ def patch_host(common, snes, game):
     # version-specific migrations; historical bend and rate epoch may be unknown.
     game=once(game,"if (stored_version!=version) return false;",
         "if (stored_version!=version && !(version==14 && stored_version>=10 && stored_version<=13)) return false;")
+    common=patch_rollback_audio_delivery(common)
     return common,snes,game
+
+
+def patch_rollback_audio_delivery(common):
+    """Keep the live consumer queue and delivery phase across a rollback.
+
+    Run 51052913647 reproduced a complete duplicate of every authoritative
+    frame at either unlocked edge of the old capture/load/restore sequence.
+    The frozen DSP serialization includes the ring. Preserve it inside the
+    memory loader's existing critical section, even on a failed guest read.
+    Persistent loads retain their existing queue and delivery reset contract.
+    """
+    common=once(common,"bool RtlLoadSnapshotFromMemory(const void *data, size_t size) {",
+        "static bool rtl_load_snapshot_from_memory(const void *data, size_t size, bool rollback) {")
+    common=once(common,"  RtlApuLock();\n  snes_saveload_set_version(hdr[1]);\n  snes_saveload(g_snes, &memory.base);",
+        """  DspOutputRing live_ring;
+  RtlApuLock();
+  if (rollback) dsp_output_ring_save(g_snes->apu->dsp, &live_ring);
+  snes_saveload_set_version(hdr[1]);
+  snes_saveload(g_snes, &memory.base);""")
+    common=once(common,"  if (!memory.error) rtl_reset_audio_delivery();\n  RtlApuUnlock();",
+        """  if (rollback) {
+    dsp_output_ring_restore(g_snes->apu->dsp, &live_ring);
+  } else if (!memory.error) {
+    rtl_reset_audio_delivery();
+  }
+  RtlApuUnlock();""")
+    common=once(common,"/* ── Rollback snapshots",
+        """bool RtlLoadSnapshotFromMemory(const void *data, size_t size) {
+  return rtl_load_snapshot_from_memory(data, size, false);
+}
+
+/* ── Rollback snapshots""")
+    common=once(common,"  RtlRollbackClockTail tail;\n  DspOutputRing ring;",
+        "  RtlRollbackClockTail tail;")
+    common=once(common,"""  /* The audio output ring belongs to the live consumer, not to the tick we
+   * are rewinding to. Lift it out around the guest blob. */
+  RtlApuLock();
+  dsp_output_ring_save(g_snes->apu->dsp, &ring);
+  RtlApuUnlock();
+
+""","")
+    common=once(common,"    ok = RtlLoadSnapshotFromMemory(data, guest);",
+        "    ok = rtl_load_snapshot_from_memory(data, guest, true);")
+    common=once(common,"  RtlApuLock();\n  dsp_output_ring_restore(g_snes->apu->dsp, &ring);",
+        "  RtlApuLock();")
+    return common
+
 
 def patch_runahead_output(dsp, header, runahead):
     """Keep speculative DSP progression, but never publish its host PCM.

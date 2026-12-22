@@ -76,7 +76,7 @@ def native(s):
   ur_ch_detail(6,ch,v->decodeOffset,v->brrByte,header,-1,v->brrPos);
   if(dsp->shadow)
     dsp_shadow_capture_voice''')
-    s=once(s,"  sample=(sample*v->gain)>>11;","  sample=(sample*v->gain)>>11;\n  ur_ch_detail(7,ch,sample,v->gain,v->konDelay,-1,0);\n  ur_ch_detail(12,ch,dsp->sharedRateCounter,v->adsrState,0,-1,0);")
+    s=once(s,"  sample=(sample*v->gain)>>11;","  sample=(sample*v->gain)>>11;\n  ur_ch_detail(7,ch,sample,v->gain,v->konDelay,-1,0);\n  ur_ch_detail(12,ch,-1,v->adsrState,0,-1,0);")
     s=once(s,"  int shift=header>>4, filter=(header>>2)&3;",r'''  ur_ch_detail(10,ch,header,dsp->apu_ram[(uint16_t)(v->decodeOffset+v->brrByte)],
       dsp->apu_ram[(uint16_t)(v->decodeOffset+v->brrByte+1)],-1,v->decodeOffset);
   int shift=header>>4, filter=(header>>2)&3;''')

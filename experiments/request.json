@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Which actual guest, presentation or deadline timing stages precede runahead underruns on an independently clocked 48k device?",
-  "expected": "Retain exact frame timing CSV, before/after deadline and guest timestamps, callback cursor and underflow chronology, one ordinary and two runahead active Zoo windows with matching WRAM; isolate scheduling cause without changing runtime.",
+  "question": "Does preserving at most one extra guest period of runahead pacing debt prevent measured audio starvation without unbounded catch-up?",
+  "expected": "Correctly prefixed stage CSV and exact pacing/cursor/WRAM witnesses for paired default and bounded debt, both natural and identical modest 8ms stress, with no product changes or gate credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

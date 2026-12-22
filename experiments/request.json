@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
+  "kind": "script_linux",
+  "question": "Can the current coordinator restore an actual pre-archive writer's completed tournament without modifying its evidence?",
+  "expected": "Old production codec writes three receipt-bound synthetic results; current reader rejects missing sidecar without archive publication, restores exact original evidence and History, or exposes incompatibility.",
   "owner": "windows",
-  "attempt": 24
+  "attempt": 1
 }

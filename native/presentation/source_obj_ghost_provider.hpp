@@ -19,6 +19,15 @@ struct SourceObjComposition {
     bool companion_enabled;
 };
 
+// Shipping ghost admission: only selector/gate combinations established by
+// original-source composition evidence and observed completed runs. Other
+// combinations remain inert until independently verified.
+inline constexpr bool source_obj_ghost_pose_supported(
+    std::uint16_t selector, std::uint16_t gate) noexcept {
+    return (selector == 0u && gate == 0u) ||
+           (gate == 1u && (selector == 0u || selector == 2u));
+}
+
 namespace source_obj_detail {
 struct FramePointer {
     std::uint8_t bank;

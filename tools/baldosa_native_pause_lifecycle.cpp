@@ -1627,12 +1627,14 @@ extern "C" int ur_baldosa_source_ghost_draw(std::uint8_t* dst, std::size_t pitch
     const auto* now = ur::product::completed_run_ghost_trace_sample_at(*view.trace, frame);
     const auto* prev = ur::product::completed_run_ghost_trace_sample_at(*view.trace, frame-1);
     if (!now || !prev || (now->sprite_attr&15u)!=6u ||
-        prev->composition.p1_selector || prev->composition.p1_companion_gate_word) return 0;
+        !ur::presentation::source_obj_ghost_pose_supported(
+            prev->composition.p1_selector, prev->composition.p1_companion_gate_word)) return 0;
     const auto xy = source_ghost_project(now->world_x, now->world_y);
     if (!xy) return 0;
     const auto& pose = prev->composition;
     const auto cells = ur::presentation::resolve_source_obj_tiles(source_obj_runtime_read, nullptr,
-        {pose.p1_primary, pose.p1_companion, 0, false});
+        {pose.p1_primary, pose.p1_companion, pose.p1_selector,
+         pose.p1_companion_gate_word != 0});
     if (!cells) return 0;
     const auto pixels = ur::presentation::decode_source_obj(*cells,
         (now->sprite_attr&64u)!=0, (now->sprite_attr&128u)!=0);

@@ -144,27 +144,29 @@ p=p.replace(a,r'''void RtlWitnessTitleClock(unsigned frame) {
 a='void RtlApplyTitleClock(void);'
 assert q.count(a)==1
 h.write_text(q.replace(a,a+'\nvoid RtlWitnessTitleClock(unsigned frame);'))
-a='  dsp_output_ring_save(g_snes->apu->dsp, &ring);\n  RtlApuUnlock();'
+a='    ok = rtl_load_snapshot_from_memory(data, guest, true);'
+assert p.count(a)==1
+p=p.replace(a,r'''    extern int FidelityWindow(void);
+    extern unsigned FidelityDrain(Dsp *dsp);
+    const char *phase=getenv("UR_RING_INTERLEAVE");
+    if (FidelityWindow() && phase && strcmp(phase,"before")==0) {
+      RtlApuLock();
+      unsigned n=FidelityDrain(g_snes->apu->dsp);
+      RtlApuUnlock();
+      fprintf(stderr,"RINGREAD before %u\n",n);
+    }
+    ok = rtl_load_snapshot_from_memory(data, guest, true);
+    if (FidelityWindow() && phase && strcmp(phase,"after")==0) {
+      RtlApuLock();
+      unsigned n=FidelityDrain(g_snes->apu->dsp);
+      RtlApuUnlock();
+      fprintf(stderr,"RINGREAD after %u\n",n);
+    }''')
+a='static void rtl_reset_audio_delivery(void) {'
 assert p.count(a)==1
 p=p.replace(a,a+r'''
   extern int FidelityWindow(void);
-  extern unsigned FidelityDrain(Dsp *dsp);
-  const char *phase=getenv("UR_RING_INTERLEAVE");
-  if (FidelityWindow() && phase && strcmp(phase,"before")==0) {
-    RtlApuLock();
-    unsigned n=FidelityDrain(g_snes->apu->dsp);
-    RtlApuUnlock();
-    fprintf(stderr,"RINGREAD before %u\n",n);
-  }''')
-a='  RtlApuLock();\n  dsp_output_ring_restore(g_snes->apu->dsp, &ring);'
-assert p.count(a)==1
-p=p.replace(a,r'''  if (FidelityWindow() && phase && strcmp(phase,"after")==0) {
-    RtlApuLock();
-    unsigned n=FidelityDrain(g_snes->apu->dsp);
-    RtlApuUnlock();
-    fprintf(stderr,"RINGREAD after %u\n",n);
-  }
-'''+a)
+  if (FidelityWindow()) fprintf(stderr,"DELIVERY_RESET\n");''')
 c.write_text(p)
 PY
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
@@ -208,6 +210,7 @@ def witness(name):
     d=p/name; log=(d/'host.log').read_text()
     assert int((d/'exit.txt').read_text())==0 and '[brk]' not in log
     assert 'rollback load FAILED' not in log
+    assert 'DELIVERY_RESET' not in log
     assert 'ACTIVE_RACE_ANCHOR 1056 track=1' in log and 'ACTIVE_RACE_ANCHOR 1116 track=1' in log
     rows=lambda pat:[tuple(map(int,m.groups())) for m in re.finditer(pat,log,re.M)]
     frames=rows(r'^PCMW (\d+) (\d+) (\d+) (\d+) (\d+)$')
@@ -263,13 +266,13 @@ for name in ('runahead','before','after'):
         n=w['ring'][i][0] if w['ring'] else 0
         early=w['consumed'][ci:ci+4*n]; ci+=4*n
         late=w['consumed'][ci:ci+4*postread]; ci+=4*postread
-        if name=='before':
-            assert n==auth and early==a, (frame,n,auth)
+        if name in ('before','after'):
+            assert n==auth and early==a and postread==0 and not late, (name,frame,n,auth,postread)
         if name=='runahead':
             assert n==0 and postread==auth and late==a
     assert ai==len(w['auth']) and ci==len(w['consumed'])
-    if name=='runahead': assert w['consumed']==ref['auth']
-print("ROLLBACK_RING_WITNESS: inspect per-phase early/late bytes and counts; no parity claim for interleaved paths")
+    assert w['consumed']==ref['auth']
+print("ROLLBACK_RING_REPAIR: exact authoritative PCM at both legal consumer interleavings; no duplicate or reset")
 
 PY
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

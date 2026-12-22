@@ -436,6 +436,40 @@ def patch_host(common, snes, game):
         "if (stored_version!=version && !(version==14 && stored_version>=10 && stored_version<=13)) return false;")
     return common,snes,game
 
+def patch_runahead_output(dsp, header, runahead):
+    """Keep speculative DSP progression, but never publish its host PCM.
+
+    Zoo run 51006930388 reproduced future audio consumption under the native
+    APU mutex before cursor rewind. The DSP producer is the guest thread;
+    scope suppression to that thread and runahead only, not netplay replay.
+    No guest fields, save ABI, or authoritative ring operations change.
+    """
+    if git_blob(runahead.encode()) != "e00739bb99b6e412496e39587e6bddfdf64835d6":
+        raise ValueError("runahead source pin mismatch")
+    dsp=once(dsp,"void dsp_cycle(Dsp* dsp) {",r"""/* Host-only producer policy, not part of the DSP snapshot. */
+static _Thread_local bool ur_dsp_runahead_output_suppressed;
+void dsp_set_runahead_output_suppressed(bool suppress) {
+  ur_dsp_runahead_output_suppressed = suppress;
+}
+void dsp_cycle(Dsp* dsp) {""")
+    dsp=once(dsp,"  int dropped = fill >= DSP_SAMPLE_RING;\n  if (!dropped) {",
+        "  bool suppress = ur_dsp_runahead_output_suppressed;\n"
+        "  int dropped = !suppress && fill >= DSP_SAMPLE_RING;\n"
+        "  if (!suppress && !dropped) {")
+    dsp=once(dsp,"  audio_trace_on_sample((int16_t)totalL, (int16_t)totalR, dropped,",
+        "  if (!suppress)\n    audio_trace_on_sample((int16_t)totalL, (int16_t)totalR, dropped,")
+    header=once(header,"void dsp_cycle(Dsp* dsp);",
+        "void dsp_cycle(Dsp* dsp);\nvoid dsp_set_runahead_output_suppressed(bool suppress);")
+    runahead=once(runahead,'#include "snes/snes.h"',
+        '#include "snes/snes.h"\n#include "snes/dsp.h"')
+    runahead=once(runahead,"    RtlSetSpeculativeFrame(true);",
+        "    dsp_set_runahead_output_suppressed(true);\n    RtlSetSpeculativeFrame(true);")
+    runahead=once(runahead,"    RtlSetSpeculativeFrame(false);",
+        "    RtlSetSpeculativeFrame(false);\n    dsp_set_runahead_output_suppressed(false);")
+    runahead=once(runahead,"    /* Audio produced by speculation is thrown away; frame 0 already produced",
+        "    /* Speculative DSP cycles do not publish audio; frame 0 already produced")
+    return dsp,header,runahead
+
 def read(path):
     return path.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
 
@@ -447,9 +481,12 @@ def apply(game):
     apu_paths=[native/name for name in ("apu.c","apu.h")]
     # Resolve all pinned transformations before writing any files.
     dsp=patch_dsp(*(read(path) for path in dsp_paths))
+    runahead_path=native.parent/"snes_runahead.c"
+    d,h,ra=patch_runahead_output(dsp[0],dsp[1],read(runahead_path))
+    dsp=(d,h,*dsp[2:])
     apu=patch_apu(*(read(path) for path in apu_paths))
     host=patch_host(*(read(path) for path in host_paths))
-    for path,content in zip(dsp_paths+apu_paths+host_paths,dsp+apu+host):
+    for path,content in zip(dsp_paths+apu_paths+host_paths+[runahead_path],dsp+apu+host+(ra,)):
         path.write_bytes(content.encode("utf-8"))
     print("Applied streaming KON/BRR, shadow, timer wrap, envelope progression, shared rate epoch and RTLS v14 transforms.")
 

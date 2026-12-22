@@ -99,8 +99,9 @@ class BaldosaNativeTwoPlayerPublicationTests(unittest.TestCase):
             "void open_stock_racer_setup()", 1)[0]
         self.assertIn("confirmed_join_still_admissible()", join)
         self.assertIn("if (g_tournament_selected)", join)
-        self.assertIn("open_tournament_panel()", join)
-        self.assertLess(join.index("open_tournament_panel()"),
+        self.assertIn('const char* failure_reason = "tournament_open_failed";', join)
+        self.assertIn("if (!open_tournament_panel(failure_reason)) stock_route_abort(failure_reason);", join)
+        self.assertLess(join.index("open_tournament_panel(failure_reason)"),
                         join.index("request_stock_route(2)"))
         panel = root.split("void tournament_navigate(", 1)[1].split(
             "void join_confirm(unsigned seat)", 1)[0]
@@ -111,6 +112,9 @@ class BaldosaNativeTwoPlayerPublicationTests(unittest.TestCase):
         self.assertLess(panel.index("status != Status::Armed"),
                         panel.index("request_stock_route(2)"))
         self.assertIn("g_tournament_host.retry_receipt()", panel)
+        self.assertIn('const char* failure_reason = "tournament_restore_failed";', panel)
+        self.assertIn("if (!restore_tournament_panel(failure_reason))", panel)
+        self.assertIn("stock_route_abort(failure_reason);", panel)
         self.assertNotIn("append_multiplayer_match_pair(", panel)
         self.assertIn("request.courses, !incumbent.empty(), request.legs, incumbent", panel)
         self.assertIn("local_tournament_coordinator_complete(*g_tournament_session)", panel)

@@ -10,16 +10,16 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 320,
+  "revision": 321,
   "status": "running",
-  "updated_utc": "2026-12-22T09:05:00Z",
+  "updated_utc": "2026-12-22T09:57:00Z",
   "last_confirmed": {
-    "kind": "active_zoo_runahead_consumer",
-    "result": "future_pcm_leak_demonstrated",
-    "source_sha": "390f9c68bc06f89cb029b9341ebe8bfe3d23e625",
-    "run_id": 51006930388,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51006930388",
-    "observed": "Independently downloaded artifact 17525191681; SHA256 739de12bf21e9c68edcfc8c3df3ff4234fc3db6d57bcb4596bf363cc17b9d5f3 matches published digest, all ZIP members CRC clean. Both applicable jobs succeeded (validate 157473357320, script_linux 157473623872); receipt exact 390f9c68bc06f89cb029b9341ebe8bfe3d23e625 success/unreviewed, zero credit. Raw little-endian PCM and 60 per-frame logs independently decoded. All three actual active Zoo race paths exit normally, authoritative PCM 32041 pairs byte-identical (SHA256 cb11a0976f0cbc14d763cf2d1da3f0707455da09f90ce5f90afaa5d7d2c929a5), 60 clock tuples exact, full WRAM at f1056/f1116 exact. Both depth1 paths execute 60 nonvacuous speculations producing 16881 nonzero stereo pairs (SHA256 3262be2468bd0f5a8e5844144d5fac6722b353f100bcbb5b5c7dad7b7e248d61), every frame's queue advance equals future count. Normal runahead post-rollback consumer matches ordinary; controlled legal pre-rewind consumer reads 48922 pairs, independently reconstructed exactly as each of 60 authoritative chunks followed by its speculative chunk. No drops. Native ring leakage demonstrated, not a physical audio device test. Pinned SDL2/SDL3 FillAudioBuffer takes same mutex; callback runs independently and reads same DSP ring via RtlRenderAudio. Production Windows workflow invokes streaming transform. Runahead has no full-window lock. Candidate scoped thread-local producer suppression only during actual runahead, not generic netplay replay, preserves guest DSP cycles and save ABI; avoids counting intentionally unpublished samples as overflow. No product integration yet. Distinct rollback ring preservation race not covered by this interleave; do not infer it fixed."
+    "kind": "active_zoo_runahead_consumer_repair",
+    "result": "candidate_verified_product_pr_open",
+    "source_sha": "1f21d770bc92fb4b40c5c30bee172c1c753a3c8b",
+    "run_id": 51017715916,
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3503",
+    "observed": "Both applicable jobs succeeded (validate 157509619371, script_linux 157509932801). Downloaded artifact 17530197354; SHA256 437e44b0407fa8b01628ae3a2c2a094483725b1d3f75011065504c853446a7a1 matches published digest, all members CRC clean. Exact source receipt 1f21d770bc92fb4b40c5c30bee172c1c753a3c8b success/unreviewed, zero gate credit. Independently decoded raw little-endian stereo PCM and 60 CLOCKW/PCMW/POSTREAD rows per path; 60 RUNAW rows per depth1 path. All three processes exit 0, full 131072-byte WRAM at f1056/f1116 exact, all 60 clocks equal, 32041 authoritative and consumed stereo pairs byte-identical to baseline SHA256 cb11a0976f0cbc14d763cf2d1da3f0707455da09f90ce5f90afaa5d7d2c929a5; both depth1 paths generate exactly 16881 nonzero speculative pairs (same historical SHA256 3262be2468bd0f5a8e5844144d5fac6722b353f100bcbb5b5c7dad7b7e248d61), all 60 speculative producer cursor deltas zero, no drops. Controlled pre-rewind consumer gets exactly 32041 pairs and post-rollback zero; regular depth1 consumes 32041 post-rollback. Product-only PR #3503 at 432d709b1add173ef60e6aaf273a2a8a7947045b, exact candidate blob 0d5c3c4b46af6582e82928476de62a33d607122c, based on bd15116faae2161501dd27112bbdc47fe2e50b5b; intervening #3502 changes four unrelated two-player files. PR checks not yet returned. Windows checkpoint rev414 no nominee change; no shipping build. Separate rollback ring preservation race remains untested; no physical playback or original console audio claim."
   },
   "completed_run_ids": [
     45293798231,
@@ -408,12 +408,13 @@
     50959445848,
     50978323414,
     50986434589,
-    51006930388
+    51006930388,
+    51017715916
   ],
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Find exact candidate run for 1f21d770bc92fb4b40c5c30bee172c1c753a3c8b; independently verify nonvacuous speculative PCM, zero cursor advance and exact controlled consumer output. If green, create product-only PR, verify applicable automatic checks and integrate. Check Windows coordination; avoid duplicate shipping build. Full PCM and absolute phase HOLD.",
+    "first_move": "Check exact PR #3503 head 432d709b1add173ef60e6aaf273a2a8a7947045b applicable automatic checks; fix any failures at cause, integrate if green with exact blob confirmation. Check Windows coordination; avoid duplicate shipping build. Distinct rollback ring-preservation interleave remains untested. Full PCM and absolute phase HOLD.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -1381,7 +1382,7 @@
     "artifact_sha256": "739de12bf21e9c68edcfc8c3df3ff4234fc3db6d57bcb4596bf363cc17b9d5f3",
     "observed": "Independently downloaded artifact 17525191681; SHA256 739de12bf21e9c68edcfc8c3df3ff4234fc3db6d57bcb4596bf363cc17b9d5f3 matches published digest, all ZIP members CRC clean. Both applicable jobs succeeded (validate 157473357320, script_linux 157473623872); receipt exact 390f9c68bc06f89cb029b9341ebe8bfe3d23e625 success/unreviewed, zero credit. Raw little-endian PCM and 60 per-frame logs independently decoded. All three actual active Zoo race paths exit normally, authoritative PCM 32041 pairs byte-identical (SHA256 cb11a0976f0cbc14d763cf2d1da3f0707455da09f90ce5f90afaa5d7d2c929a5), 60 clock tuples exact, full WRAM at f1056/f1116 exact. Both depth1 paths execute 60 nonvacuous speculations producing 16881 nonzero stereo pairs (SHA256 3262be2468bd0f5a8e5844144d5fac6722b353f100bcbb5b5c7dad7b7e248d61), every frame's queue advance equals future count. Normal runahead post-rollback consumer matches ordinary; controlled legal pre-rewind consumer reads 48922 pairs, independently reconstructed exactly as each of 60 authoritative chunks followed by its speculative chunk. No drops. Native ring leakage demonstrated, not a physical audio device test. Pinned SDL2/SDL3 FillAudioBuffer takes same mutex; callback runs independently and reads same DSP ring via RtlRenderAudio. Production Windows workflow invokes streaming transform. Runahead has no full-window lock. Candidate scoped thread-local producer suppression only during actual runahead, not generic netplay replay, preserves guest DSP cycles and save ABI; avoids counting intentionally unpublished samples as overflow. No product integration yet. Distinct rollback ring preservation race not covered by this interleave; do not infer it fixed.",
     "repair": {
-      "status": "Requested; candidate unverified",
+      "status": "Independently verified; product-only PR open, automatic checks pending",
       "branch": "experiments/fidelity-rtls14-zoo-runahead-20261222",
       "source_sha": "1f21d770bc92fb4b40c5c30bee172c1c753a3c8b",
       "product_commit": "ed56650073e0a03599b98794d1f28f47434de8c3",
@@ -1389,7 +1390,16 @@
       "recipe_commit": "1d03a48b2658a4948f1dae88d04bcaebc145b647",
       "recipe_blob": "52a51ab8d2f7c7bae8dd2699548981d2fc626b3f",
       "request_blob": "95299c4e3c0e40d59dcae7588f165a16b534b98c",
-      "scope": "Attempt2 on same branch, current main base 7392518642082f23c66439745273db2755adebf5. Production streaming transform apply adds source-pinned runahead and DSP/header publication changes; thread-local host policy only. Retain raw PCM hook even for suppressed pairs; require exact baseline hashes, all60 nonvacuous frames, zero speculative cursor advance, correct pre/post consumer count, unchanged guest WRAM and clocks. No relaxed comparisons. Find exact push-triggered run via execution guide. Verify archive independently, then create normal product-only PR with proportionate applicable checks and integrate when green. If compilation or raw witness fails, fix cause. No production merge yet."
+      "scope": "Attempt2 on same branch, current main base 7392518642082f23c66439745273db2755adebf5. Production streaming transform apply adds source-pinned runahead and DSP/header publication changes; thread-local host policy only. Retain raw PCM hook even for suppressed pairs; require exact baseline hashes, all60 nonvacuous frames, zero speculative cursor advance, correct pre/post consumer count, unchanged guest WRAM and clocks. No relaxed comparisons. Find exact push-triggered run via execution guide. Verify archive independently, then create normal product-only PR with proportionate applicable checks and integrate when green. If compilation or raw witness fails, fix cause. No production merge yet.",
+      "run_id": 51017715916,
+      "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51017715916",
+      "artifact_id": 17530197354,
+      "artifact_sha256": "437e44b0407fa8b01628ae3a2c2a094483725b1d3f75011065504c853446a7a1",
+      "job_id": 157509932801,
+      "validate_job_id": 157509619371,
+      "pr_number": 3503,
+      "pr_head": "432d709b1add173ef60e6aaf273a2a8a7947045b",
+      "observed": "Both applicable jobs succeeded (validate 157509619371, script_linux 157509932801). Downloaded artifact 17530197354; SHA256 437e44b0407fa8b01628ae3a2c2a094483725b1d3f75011065504c853446a7a1 matches published digest, all members CRC clean. Exact source receipt 1f21d770bc92fb4b40c5c30bee172c1c753a3c8b success/unreviewed, zero gate credit. Independently decoded raw little-endian stereo PCM and 60 CLOCKW/PCMW/POSTREAD rows per path; 60 RUNAW rows per depth1 path. All three processes exit 0, full 131072-byte WRAM at f1056/f1116 exact, all 60 clocks equal, 32041 authoritative and consumed stereo pairs byte-identical to baseline SHA256 cb11a0976f0cbc14d763cf2d1da3f0707455da09f90ce5f90afaa5d7d2c929a5; both depth1 paths generate exactly 16881 nonzero speculative pairs (same historical SHA256 3262be2468bd0f5a8e5844144d5fac6722b353f100bcbb5b5c7dad7b7e248d61), all 60 speculative producer cursor deltas zero, no drops. Controlled pre-rewind consumer gets exactly 32041 pairs and post-rollback zero; regular depth1 consumes 32041 post-rollback. Product-only PR #3503 at 432d709b1add173ef60e6aaf273a2a8a7947045b, exact candidate blob 0d5c3c4b46af6582e82928476de62a33d607122c, based on bd15116faae2161501dd27112bbdc47fe2e50b5b; intervening #3502 changes four unrelated two-player files. PR checks not yet returned. Windows checkpoint rev414 no nominee change; no shipping build. Separate rollback ring preservation race remains untested; no physical playback or original console audio claim."
     }
   }
 }

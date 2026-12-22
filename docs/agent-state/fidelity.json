@@ -10,16 +10,16 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 315,
+  "revision": 316,
   "status": "running",
-  "updated_utc": "2026-12-22T04:02:04Z",
+  "updated_utc": "2026-12-22T05:07:00Z",
   "last_confirmed": {
-    "kind": "matched_rtls11_rtls14_late_voice_comparison",
-    "result": "all_134_changed_pcm_pairs_explained_by_register_delivery_and_voice_terms_no_new_defect",
-    "source_sha": "6d9a422808747cfb71f1ddeb9eed4f5968004cab",
-    "run_id": 50959445848,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/50959445848",
-    "observed": "Both applicable jobs succeeded. Independently downloaded artifacts 17506501367/17502044214/17374707365; each SHA256 equals published digest and ZIP CRC passes. Exact historical receipt 6d9a422808747cfb71f1ddeb9eed4f5968004cab success/unreviewed; historical DSP C/header hashes equal 50647507633. All34177 historical native stereo pairs exactly equal historical full AV prefix; native maps identical old/new, reference raw PCM and 206118-row chronology byte identical. All16 trace/control guest anchors equal for each run. Decoded both native <9i arrays (191758 rows each): all25632 interpolation ring rows,25632 BRR pointer rows,2249 consumed BRR rows and6408 echo rows identical; all755 general DSP register write values/order equal,133 writes 2 or3 DAC ordinals earlier in current runtime. First difference at ordinal30556 (pair16136): voice7 right volume 114->122 written at30556 rather than30559; equal eight voice outputs, observed dry delta -451/-432/-404 on right only is exactly (voice7 signed15 output*volume)>>6 term difference. Later KOFF voice0 write ordinal30735->30732, accepted poll 4 ticks earlier; pre-envelope gain1008->1000 at30733 vs30737, 129 voice0 and3 voice3 envelope rows differ, interpolation unchanged. Replayed signed15 mix-term deltas of voices0/3/7 from raw register and output chronology over3135 common fully observed DAC ordinals: all134 changed dry pairs and all other checked deltas exactly predicted, zero mismatches. All134 changed dry ordinals correspond exactly to changed PCM indices +14420; both old/new raw output exactly (dry*127)>>7 at those pairs. Contributions changed on125 voice0,3 voice3,9 voice7 ordinals (overlap). Thus later differences are explained by earlier register delivery/KOFF and resulting gain/volume terms, not a demonstrated additional mix arithmetic defect. Earlier source timer repair is a plausible cause of shifted write cadence but not isolated by this multi-repair comparison; cannot conclude improved reference phase or propose clock tweak. Reference absolute phase and initial152/376 residual still HOLD. Windows checkpoint rev408 #3500 pending, no nominee replacement. No product changes, no gate credit."
+    "kind": "rf016_retained_phase_parser_recovery",
+    "result": "historical_2940_phase_rows_verified_and_current_natural_restore_dispatched",
+    "source_sha": "f129f373b656e1a16a78514f61ecc1f3015d566e",
+    "run_id": 49415710734,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/49415710734",
+    "observed": "Independently downloaded ZIP, 154 members CRC clean, SHA256 exact; original receipt failure/unreviewed, job152102767676 SyntaxError from three regex strings corrupted by shell size guard inserted at line end. Independently ran corrected phase parser on retained raw logs, ordinary/load/rewind/runahead 720 rows each and cold60, zero of2940 rows fail exact floor(t*15664/328125), span or period (1e-10 tolerance). Raw ordinary PCM 127968 bytes exactly matches load/rewind/cold, negative load255932 bytes and cold0 differ. Direct full WRAM equality at restored/replay checkpoints and all15 rejected cases' subsequent f720; rejection log markers present. Prior guarded report has22 cases and9445 NMI entries, no IRQ coverage claimed. Historical rate candidate only; final job remains red, no production promotion. Current production build still uses fixed clock (current AV staging does not apply RF016 reference-rate patch); no clock edit based on this recovery."
   },
   "completed_run_ids": [
     45293798231,
@@ -410,7 +410,7 @@
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Check live Windows nomination/coordination first; if no exact repair+transport package and fixture, pivot from late audio trace to a distinct source-consumer gap. Audit retained full AV frame/state and current source against QA01 matrix; specifically re-evaluate runtime save/restore witness RF016 (historical 49415710734 parser failure) and current host/runtime evidence before any rerun. Choose only unresolved demonstrable gap, no speculative clock edit or repeat of unchanged full Zoo. Late native PCM change attribution complete (50959445848), reference phase not proven.",
+    "first_move": "Check exact active Zoo restore experiment 05fc56c4730e14df88d3c1ef07904715c4952284 and verify/repair result; check Windows coordination first, no duplicate shipping dispatch. Historical RF016 phase parser recovered; do not rerun old candidate.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -459,7 +459,7 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows rev408 has #3500 pending foreign-title admission repair; nominated frozen 2d97873e / #3459 unchanged. No replacement incorporating repair+transport; no duplicate shipping dispatch.",
+    "status": "Windows rev409 confirms #3500 merged (82ade37f); frozen 2d97873e/#3459 nomination unchanged. No coordinated repair+transport replacement; no duplicate shipping dispatch.",
     "next": "Await single coordinated candidate export/nomination. Use revised harness fd0d6af1 with exact PE/ZIP and matching fixture; authorize private evidence retention or controlled independent execution. No frozen candidate change.",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
@@ -488,7 +488,7 @@
   },
   "clock_domain_audit": {
     "source": "Rev228 contains rational clock derivation and pins; 49525240107 exact native conversions and delivery; no clock-origin edit.",
-    "persistence": "RF016 bounded restoration 49415710734; final parser failed; rev196/228.",
+    "persistence": "RF016 historical 49415710734 archive independently rehashed and final broken phase parser re-executed against retained logs: 2940/2940 frame rows satisfy exact rational conversion, spans and periods. Historical RTLS rate candidate, not current production or absolute phase. Natural active-race current RTLS14 host witness dispatched; see pending_active_zoo_restore.",
     "short_line": "RF023/024 split-span issue preserved rev192/228; no repair without phase proof.",
     "independent_onset": "KON pre-envelope repair merged; five-sample initialization open. Full source in rev205.",
     "consumed_kon": "Reference independent KOFF then KON vs native exclusive priority; source pins rev205. No simultaneous events in Zoo trace."
@@ -624,10 +624,9 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "independent_historical_comparator_review",
-    "run_id": 50959445848,
-    "source_sha": "6d9a422808747cfb71f1ddeb9eed4f5968004cab",
-    "observed": "Read current main AGENTS and checkpoint rev314, downloaded and independently compared three archives, attributed late differences exactly, no production change or duplicate run. Pivot away from late audio clock alignment absent new causal evidence."
+    "kind": "historical_archive_recovery_and_current_active_race_restore_dispatch",
+    "source_sha": "05fc56c4730e14df88d3c1ef07904715c4952284",
+    "observed": "Read current main AGENTS and rev315. Recovered failed historical final parser from raw evidence without rerunning old guest. New active-race natural state continuation uses integrated RTLS14, not synthetic DSP controls or speculative clock edit. Windows frozen nomination unchanged."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1323,5 +1322,22 @@
       "artifact_sha256": "f8853b84fa691cefac4c8288eb64ce2b4c9bff4f5b2d1428818826e9c310e006",
       "observed": "Both applicable jobs succeeded. Independently downloaded artifacts 17506501367/17502044214/17374707365; each SHA256 equals published digest and ZIP CRC passes. Exact historical receipt 6d9a422808747cfb71f1ddeb9eed4f5968004cab success/unreviewed; historical DSP C/header hashes equal 50647507633. All34177 historical native stereo pairs exactly equal historical full AV prefix; native maps identical old/new, reference raw PCM and 206118-row chronology byte identical. All16 trace/control guest anchors equal for each run. Decoded both native <9i arrays (191758 rows each): all25632 interpolation ring rows,25632 BRR pointer rows,2249 consumed BRR rows and6408 echo rows identical; all755 general DSP register write values/order equal,133 writes 2 or3 DAC ordinals earlier in current runtime. First difference at ordinal30556 (pair16136): voice7 right volume 114->122 written at30556 rather than30559; equal eight voice outputs, observed dry delta -451/-432/-404 on right only is exactly (voice7 signed15 output*volume)>>6 term difference. Later KOFF voice0 write ordinal30735->30732, accepted poll 4 ticks earlier; pre-envelope gain1008->1000 at30733 vs30737, 129 voice0 and3 voice3 envelope rows differ, interpolation unchanged. Replayed signed15 mix-term deltas of voices0/3/7 from raw register and output chronology over3135 common fully observed DAC ordinals: all134 changed dry pairs and all other checked deltas exactly predicted, zero mismatches. All134 changed dry ordinals correspond exactly to changed PCM indices +14420; both old/new raw output exactly (dry*127)>>7 at those pairs. Contributions changed on125 voice0,3 voice3,9 voice7 ordinals (overlap). Thus later differences are explained by earlier register delivery/KOFF and resulting gain/volume terms, not a demonstrated additional mix arithmetic defect. Earlier source timer repair is a plausible cause of shifted write cadence but not isolated by this multi-repair comparison; cannot conclude improved reference phase or propose clock tweak. Reference absolute phase and initial152/376 residual still HOLD. Windows checkpoint rev408 #3500 pending, no nominee replacement. No product changes, no gate credit."
     }
+  },
+  "pending_active_zoo_restore": {
+    "status": "Request committed; run discovery and results pending",
+    "branch": "experiments/fidelity-rtls14-zoo-restore-20261222",
+    "source_sha": "05fc56c4730e14df88d3c1ef07904715c4952284",
+    "recipe_commit": "319264309c4be19ab3f1d095277629f36cc93168",
+    "recipe_blob": "7da12791b180d49a85e19d87aa8e9667ad5fe006",
+    "request_blob": "dcdd24cf0a5eec560f377c1feeb1aa8e3252b993",
+    "scope": "Current main branch; reuse verified post-RTLS14 AV build staging (no experimental rational SPC rate change), historical host rewind/file/cold hooks and natural DSP PCM tap. Seed exact movie SRAM, stock Zoo entry route, then neutral input for 180 frames; assert active guest race at frame1060, ordinary save, actual rewind commit and file load at1120, cold resume in separate process; compare 60 natural non-silent PCM frames and full unmasked WRAM, exact clock/sample maps. No seeded DSP state, no snapshots or ROMs retained. No product changes or qualification credit.",
+    "historical": {
+      "run_id": 49415710734,
+      "source_sha": "f129f373b656e1a16a78514f61ecc1f3015d566e",
+      "artifact_id": 16819539217,
+      "artifact_sha256": "988d2a7c59974f3b3b09ad887e3fd603b37430c0456845214e803b829f2a6d04",
+      "observed": "Independently downloaded ZIP, 154 members CRC clean, SHA256 exact; original receipt failure/unreviewed, job152102767676 SyntaxError from three regex strings corrupted by shell size guard inserted at line end. Independently ran corrected phase parser on retained raw logs, ordinary/load/rewind/runahead 720 rows each and cold60, zero of2940 rows fail exact floor(t*15664/328125), span or period (1e-10 tolerance). Raw ordinary PCM 127968 bytes exactly matches load/rewind/cold, negative load255932 bytes and cold0 differ. Direct full WRAM equality at restored/replay checkpoints and all15 rejected cases' subsequent f720; rejection log markers present. Prior guarded report has22 cases and9445 NMI entries, no IRQ coverage claimed. Historical rate candidate only; final job remains red, no production promotion. Current production build still uses fixed clock (current AV staging does not apply RF016 reference-rate patch); no clock edit based on this recovery."
+    },
+    "follow_up": "Discover exact push head SHA on agent bounded experiment list; inspect actual job/logs, independently download and rehash archive, validate natural race entry and PCM/WRAM/clock comparisons. If anchor or tool fails, repair actual cause; if restore differs, isolate from observer and identify runtime defect. No gate credit."
   }
 }

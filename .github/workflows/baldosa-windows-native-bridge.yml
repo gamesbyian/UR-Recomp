@@ -517,18 +517,26 @@ jobs:
           echo "PASS: original linked AMD64 PE COFF/debug timestamps are exact source epoch; no post-link mutation, no release QA credit." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Exercise exact-word script transport on native Win32 PE
-        if: ${{ github.event_name == 'pull_request' && startsWith(github.head_ref, 'fidelity/nogap-transport-') }}
+        if: ${{ github.event_name == 'pull_request' && (startsWith(github.head_ref, 'fidelity/nogap-transport-') || startsWith(github.head_ref, 'windows/j06-script-')) }}
         run: |
+          args=()
+          if [[ "$GITHUB_HEAD_REF" == windows/j06-script-* ]]; then
+            args+=(--two-player-script "baldosa/tests/routes/race_2p_split.txt")
+          fi
           python tools/run_baldosa_nogap_script_acceptance.py \
             --exe "baldosa/build-ur-win/UniracersSNESRecomp.exe" \
             --rom "reference/roms/retail/Uniracers_USA.sfc" \
-            --out "$RUNNER_TEMP/ur-nogap-transport"
+            --out "$RUNNER_TEMP/ur-nogap-transport" "${args[@]}"
       - name: Retain exact-word synthetic controls
-        if: ${{ always() && github.event_name == 'pull_request' && startsWith(github.head_ref, 'fidelity/nogap-transport-') }}
+        if: ${{ always() && github.event_name == 'pull_request' && (startsWith(github.head_ref, 'fidelity/nogap-transport-') || startsWith(github.head_ref, 'windows/j06-script-')) }}
         uses: actions/upload-artifact@v4
         with:
           name: native-nogap-transport
-          path: ${{ runner.temp }}/ur-nogap-transport/transport.json
+          path: |
+            ${{ runner.temp }}/ur-nogap-transport/transport.json
+            ${{ runner.temp }}/ur-nogap-transport/mode-comparison.json
+            ${{ runner.temp }}/ur-nogap-transport/authentic.log
+            ${{ runner.temp }}/ur-nogap-transport/modern.log
           if-no-files-found: warn
           retention-days: 14
 

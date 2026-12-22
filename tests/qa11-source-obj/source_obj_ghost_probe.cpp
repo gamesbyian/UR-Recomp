@@ -51,7 +51,7 @@ int main(int argc, char** argv) {
         blend_source_obj_ghost(surface.data(),11,6,4,2,0,0,1,pixels,palette) ||
         surface!=before) return 4;
     // Restrict shipping admission to the independently observed combinations.
-    for (unsigned s=0;s<5;++s) for (unsigned g=0;g<5;++g) {
+    for (std::uint16_t s=0;s<5;++s) for (std::uint16_t g=0;g<5;++g) {
         const bool expected=(s==0 && g==0) || (g==1 && (s==0 || s==2));
         if (source_obj_ghost_pose_supported(s,g)!=expected) return 17;
     }

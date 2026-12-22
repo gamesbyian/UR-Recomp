@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 328,
+  "revision": 329,
   "status": "running",
-  "updated_utc": "2026-12-22T17:02:08Z",
+  "updated_utc": "2026-12-22T18:03:50.165Z",
   "last_confirmed": {
     "kind": "rollback_audio_ring_production_integration",
     "result": "merged_verified_repair",
@@ -411,12 +411,13 @@
     51017715916,
     51052913647,
     51064859173,
-    51075757934
+    51075757934,
+    51117924138
   ],
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Inspect run51117924138 exact source492d1000 and independently verify raw host mixer witness; if differences, isolate cause. Check Windows coordination for new exact-source package with matching fixture; no redundant shipping build.",
+    "first_move": "Inspect exact retry run51130853432 source8effa70c; independently verify raw host mixer witness if present; diagnose remaining harness or runtime failure. Check Windows coordination for new exact-source package with matching fixture; no redundant shipping build.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -1477,16 +1478,35 @@
     }
   },
   "pending_host_delivery": {
-    "status": "Queued",
+    "status": "Attempt 2 queued",
     "branch": "experiments/fidelity-rtls14-zoo-host-delivery-20261222",
     "base_sha": "af38cd58e681123e2cccde72c359229229704fc9",
-    "source_sha": "492d1000c3ae5566e29d07676007442c0eb66df0",
-    "recipe_commit": "103af7cd0af7cecd6d6590acb8d5a2396097c72d",
-    "recipe_blob": "982323190ac124df26c7c88a1e61d26eff2a3e94",
-    "request_blob": "fa25e1bb0e5a510c20e01b86ead1b427ba622ce8",
-    "run_id": 51117924138,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51117924138",
+    "source_sha": "8effa70cb3d4bdaad6c9512418691a7221ee06e6",
+    "recipe_commit": "bfe1fad2f208cb72d928be5f84461ca2c0d6dcd5",
+    "recipe_blob": "53ab8dba35efd6ec7ff305940ffef444a92e4670",
+    "request_blob": "0a149ef38ebcf497104f7f97de7a4bed10e7dcd1",
+    "run_id": 51130853432,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51130853432",
     "scope": "Exact-main-based staging of the known 60-frame active Zoo sequence. No device opened; drain DSP until f1051 then accumulate real prefill, initialize normal host buffer geometry at 48000 Hz after f1056. Invoke actual FillAudioBuffer (not direct DSP drain) for 800 pairs per frame in ordinary, depth1, split 257+543 depth1, and depth1 reads at legal edges before/after rollback loader. Record exact host PCM, raw authority/spec PCM, native read cursor and occupancy, clock tuples and unmasked WRAM, strict previous producer hashes, no reset/drop, nonvacuous renderer retirement. Controlled call schedule, not independent callback thread/device timing; may reveal residual delivery or alignment differences; no assumed defect. No shipping build.",
-    "follow_up": "Inspect exact run and independently verify archive SHA256/CRC and raw 48000-pair delivery sequences, all actual native cursor/occupancy changes, authoritative/speculative hashes and 60 clocks/WRAM. Distinguish harness compile/priming/retirement issues from production divergence before repair. If strict equal, retain this as host mixer-path evidence only; no physical device, timing or console PCM claim. Coordinate shipping cut only when matching exact candidate available."
+    "follow_up": "Inspect exact run and independently verify archive SHA256/CRC and raw 48000-pair delivery sequences, all actual native cursor/occupancy changes, authoritative/speculative hashes and 60 clocks/WRAM. Distinguish harness compile/priming/retirement issues from production divergence before repair. If strict equal, retain this as host mixer-path evidence only; no physical device, timing or console PCM claim. Coordinate shipping cut only when matching exact candidate available.",
+    "attempt1": {
+      "status": "Failed during instrumentation before native compile",
+      "branch": "experiments/fidelity-rtls14-zoo-host-delivery-20261222",
+      "base_sha": "af38cd58e681123e2cccde72c359229229704fc9",
+      "source_sha": "492d1000c3ae5566e29d07676007442c0eb66df0",
+      "recipe_commit": "103af7cd0af7cecd6d6590acb8d5a2396097c72d",
+      "recipe_blob": "982323190ac124df26c7c88a1e61d26eff2a3e94",
+      "request_blob": "fa25e1bb0e5a510c20e01b86ead1b427ba622ce8",
+      "run_id": 51117924138,
+      "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51117924138",
+      "scope": "Exact-main-based staging of the known 60-frame active Zoo sequence. No device opened; drain DSP until f1051 then accumulate real prefill, initialize normal host buffer geometry at 48000 Hz after f1056. Invoke actual FillAudioBuffer (not direct DSP drain) for 800 pairs per frame in ordinary, depth1, split 257+543 depth1, and depth1 reads at legal edges before/after rollback loader. Record exact host PCM, raw authority/spec PCM, native read cursor and occupancy, clock tuples and unmasked WRAM, strict previous producer hashes, no reset/drop, nonvacuous renderer retirement. Controlled call schedule, not independent callback thread/device timing; may reveal residual delivery or alignment differences; no assumed defect. No shipping build.",
+      "follow_up": "Inspect exact run and independently verify archive SHA256/CRC and raw 48000-pair delivery sequences, all actual native cursor/occupancy changes, authoritative/speculative hashes and 60 clocks/WRAM. Distinguish harness compile/priming/retirement issues from production divergence before repair. If strict equal, retain this as host mixer-path evidence only; no physical device, timing or console PCM claim. Coordinate shipping cut only when matching exact candidate available.",
+      "artifact_id": 17573255458,
+      "artifact_sha256": "a11c5b3a7def972576478a58a4563ddc9cadbbcf85b488c8bdc5150e707c0435",
+      "job_id": 157855868165,
+      "validate_job_id": 157855491748,
+      "observed": "Downloaded artifact 17573255458, independent SHA256 matches published digest, six members CRC clean. Exact source receipt 492d1000c3ae5566e29d07676007442c0eb66df0 failure/unreviewed. Build log: canonical ROM verification, generated 89 files/15484 ordered charges, streaming transform all succeeded; diagnostic injection assertion failed before native compile because the callback anchor occurs twice (forward declaration and definition). Pinned upstream host_main.c 075fbe4c8e0d97b0013be541795c39cb644a9709 inspected: closing brace plus two newlines preceding SDL3 callback uniquely selects definition after FillAudioBuffer. No runtime divergence or host PCM evidence in this attempt."
+    },
+    "retry": "Unique definition boundary confirmed against pinned source; no product edits, unchanged strict output comparison and schedule. Windows checkpoint rev422 still frozen records-only candidate source 2d97873e7cc5a4521e32a3ae577c563726591f66; no matching repair+transport package yet. No duplicate shipping build."
   }
 }

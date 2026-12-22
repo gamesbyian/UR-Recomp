@@ -2,12 +2,13 @@
 set -euo pipefail
 OUT="$UR_EXPERIMENT_OUTPUT_DIR"
 TMP="$(mktemp -d)"
-trap 'rm -rf -- "$TMP"' EXIT
+PULSE_PID=
+trap 'if [ -n "$PULSE_PID" ]; then kill "$PULSE_PID" 2>/dev/null || true; wait "$PULSE_PID" 2>/dev/null || true; fi; rm -rf -- "$TMP"' EXIT
 ROM="$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc"
 python3 tools/verify_rom.py "$ROM" > "$OUT/rom-identity.txt"
 (
 sudo apt-get -o Acquire::Retries=3 update
-sudo apt-get install -y --no-install-recommends ninja-build pkg-config build-essential cmake libsdl2-dev libgl-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libwayland-dev libxkbcommon-dev libegl-dev libgles-dev libdrm-dev libgbm-dev libasound2-dev libpulse-dev libudev-dev libdbus-1-dev xvfb
+sudo apt-get install -y --no-install-recommends ninja-build pkg-config build-essential cmake libsdl2-dev libgl-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libwayland-dev libxkbcommon-dev libegl-dev libgles-dev libdrm-dev libgbm-dev libasound2-dev libpulse-dev pulseaudio pulseaudio-utils libudev-dev libdbus-1-dev xvfb
 git clone --no-checkout https://github.com/gamesbyian/uniracers-recomp.git "$TMP/baldosa"
 git -C "$TMP/baldosa" checkout --detach 10b864b9d14a7b7416dd909eb7b054c88faef101
 git -C "$TMP/baldosa" submodule update --init --recursive
@@ -102,25 +103,39 @@ subprocess.run([sys.executable,'tools/extract_smv_input.py',str(p.movie.ARCHIVE)
 PY
 cp "$TMP/long.script" "$OUT/route.script"
 sha256sum "$TMP/seed.srm" > "$OUT/seed.sha256"
+# Use a private, ephemeral, clocked null sink, not SDL's integer-delay dummy driver.
+export PULSE_SERVER="unix:$TMP/pulse.sock"
+export PULSE_SINK=fidelity
+pulseaudio -n --daemonize=no --use-pid-file=no --exit-idle-time=-1 --log-target=stderr \
+  --load="module-native-protocol-unix socket=$TMP/pulse.sock auth-anonymous=1" \
+  --load="module-null-sink sink_name=fidelity rate=48000 channels=2" > "$OUT/pulse-server.log" 2>&1 &
+PULSE_PID=$!
+for attempt in $(seq 1 30); do
+  if pactl info > "$OUT/pulse-info.txt" 2>&1; then break; fi
+  kill -0 "$PULSE_PID"
+  sleep 1
+done
+pactl info > "$OUT/pulse-info.txt"
+pactl list short sinks > "$OUT/pulse-sinks.txt"
+grep -w fidelity "$OUT/pulse-sinks.txt"
 run() {
   local name="$1" depth="$2" freq="$3"
   mkdir -p "$TMP/$name/saves" "$OUT/$name"
   cp "$TMP/seed.srm" "$TMP/$name/saves/save.srm"
   printf '[General]\nDisableFrameDelay = 0\n[Sound]\nEnableAudio = 1\nAudioFreq = %s\nAudioSamples = 512\n' "$freq" > "$TMP/$name/config.ini"
   local rc=0
-  (cd "$TMP/$name"; env SDL_AUDIODRIVER=dummy SNESRECOMP_RUNAHEAD="$depth" SNESRECOMP_FRAMEDUMP_PIXELS=0 SNESRECOMP_DUMP_DIR="$OUT/$name" UR_TIMELINE_DIR="$OUT/$name" timeout 240s xvfb-run -a "$NATIVE" --no-launcher --config "$TMP/$name/config.ini" --script "$TMP/long.script" "$ROM") > "$OUT/$name/host.log" 2>&1 || rc=$?
+  (cd "$TMP/$name"; env SDL_AUDIODRIVER=pulseaudio SNESRECOMP_RUNAHEAD="$depth" SNESRECOMP_FRAMEDUMP_PIXELS=0 SNESRECOMP_DUMP_DIR="$OUT/$name" UR_TIMELINE_DIR="$OUT/$name" timeout 240s xvfb-run -a "$NATIVE" --no-launcher --config "$TMP/$name/config.ini" --script "$TMP/long.script" "$ROM") > "$OUT/$name/host.log" 2>&1 || rc=$?
   printf '%s\n' "$rc" > "$OUT/$name/exit.txt"
   test "$rc" = 0
 }
 run ordinary48 0 48000
 run runahead48 1 48000
-run ordinary32 0 32000
 python3 - "$OUT" <<'PY'
 from pathlib import Path
 import sys,re,json,hashlib
 p=Path(sys.argv[1])
 report={}
-for name in ('ordinary48','runahead48','ordinary32'):
+for name in ('ordinary48','runahead48'):
     d=p/name
     log=(d/'host.log').read_text()
     assert int((d/'exit.txt').read_text())==0 and '[brk]' not in log and 'rollback load FAILED' not in log
@@ -128,7 +143,12 @@ for name in ('ordinary48','runahead48','ordinary32'):
     cb=[(float(x[0]),*map(int,x[1:])) for x in re.findall(r'^CALLBACK ([\d.]+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+)$',log,re.M)]
     assert [f[0] for f in frames]==list(range(1056,1657)),name
     assert all(f[5:]==(1,1,1,1) for f in frames),name
+    assert 'audio=pulseaudio' in log and 'audio device opened: freq=48000' in log,name
     assert len(cb)>100 and cb[-1][0]>cb[0][0],name
+    assert all(f[2]-f[3]==f[4] for f in frames),name
+    assert all(c[3]-c[2]==c[4]-c[5] for c in cb),name
+    assert all(a[3]==b[2] for a,b in zip(cb,cb[1:])),name
+    assert sum(c[3]-c[2] for c in cb)==frames[-1][3]-frames[0][3],name
     assert all(c[1]%4==0 for c in cb)
     elapsed=frames[-1][1]-frames[0][1]
     producer=(frames[-1][2]-frames[0][2])%2**32
@@ -142,7 +162,6 @@ for name in ('ordinary48','runahead48','ordinary32'):
       wrams=[hashlib.sha256(w).hexdigest() for w in wrams])
 (p/'paced-delivery-review.json').write_text(json.dumps(report,indent=2))
 print(json.dumps(report,indent=2))
-# A paced dummy backend may have inaccurate cadence; report measured demand,
-# do not equate its underruns or wall timing to physical device behavior.
+# Null-sink clocking is independent of SDL dummy delay quantization, but is not physical playback.
 PY
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

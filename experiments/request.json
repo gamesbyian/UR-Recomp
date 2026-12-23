@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Do the three integrated SPC700 corrections change real native Zoo execution, including the result and next-course transition?",
+  "expected": "Compare identical archived route input and raw post-echo PCM/maps, sparse guest state and opcode reachability using two builds that differ only in the four opcode bodies; report bounded impact or equality, not qualification.",
+  "owner": "fidelity",
+  "attempt": 1
 }

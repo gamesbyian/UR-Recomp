@@ -142,6 +142,67 @@ int main() {
         assert(loaded.state->settings.vsync_mode == HostVSyncMode::Off);
     }
 
+    // A readable saved file can still be unapplied. The live display is
+    // authoritative for the rows; retain a separate warning until reconciled.
+    {
+        FakeHost fake;
+        fake.refuse_display = true;
+        BaldosaNativeOptions model;
+        const auto before = slurp(path);
+        baldosa_options_boot(model, path, make_host(fake));
+        assert(model.load == BaldosaOptionsLoad::Loaded);
+        assert(model.vsync == HostVSyncMode::On);
+        assert(std::string(baldosa_options_standing_notice(model)) ==
+               "SAVED DISPLAY DIFFERS");
+        baldosa_options_open(model);
+        assert(std::string(baldosa_options_standing_notice(model)) ==
+               "SAVED DISPLAY DIFFERS");
+        // Changing volume does not repair the display discrepancy.
+        baldosa_options_move(model, 1);
+        baldosa_options_move(model, 1);
+        baldosa_options_adjust(model, -1);
+        assert(model.status == BaldosaOptionsStatus::Saved);
+        assert(std::string(baldosa_options_standing_notice(model)) ==
+               "SAVED DISPLAY DIFFERS");
+        assert(slurp(path) == before);
+        // Retrying a display setting reconciles the store and live host.
+        fake.refuse_display = false;
+        baldosa_options_move(model, -1);
+        baldosa_options_adjust(model, -1);
+        assert(model.status == BaldosaOptionsStatus::Saved);
+        assert(model.vsync == HostVSyncMode::Off && fake.vsync == 0);
+        assert(std::string(baldosa_options_standing_notice(model)).empty());
+        baldosa_options_close(model);
+        baldosa_options_open(model);
+        assert(std::string(baldosa_options_standing_notice(model)).empty());
+        // A subsequently edited file is also detected on reopening.
+        HostProductState external = *model.persisted;
+        external.settings.display_mode = HostDisplayMode::BorderlessFullscreen;
+        assert(save_host_product_state_file_if_current(
+                   path, model.persisted, external) ==
+               HostProductSaveStatus::Saved);
+        baldosa_options_close(model);
+        baldosa_options_open(model);
+        assert(model.display == HostDisplayMode::Windowed);
+        assert(std::string(baldosa_options_standing_notice(model)) ==
+               "SAVED DISPLAY DIFFERS");
+        // Reestablish the original fixture for the later tests.
+        baldosa_options_adjust(model, 1);
+        assert(std::string(baldosa_options_standing_notice(model)).empty());
+        baldosa_options_adjust(model, -1);
+        assert(model.display == HostDisplayMode::Windowed);
+    }
+    {
+        FakeHost fake;
+        auto host = make_host(fake);
+        host.get_display = [](void*, int*, int*) { return false; };
+        BaldosaNativeOptions model;
+        baldosa_options_boot(model, path, host);
+        baldosa_options_open(model);
+        assert(!model.live_display_known);
+        assert(std::string(baldosa_options_standing_notice(model)).empty());
+    }
+
     // Volume steps by ten, clamps with LEFT/RIGHT and A wraps full -> silent.
     {
         FakeHost fake;

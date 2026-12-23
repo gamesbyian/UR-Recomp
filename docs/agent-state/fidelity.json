@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 351,
+  "revision": 352,
   "status": "running",
-  "updated_utc": "2026-12-23T16:04:16Z",
+  "updated_utc": "2026-12-23T16:09:00Z",
   "last_confirmed": {
     "kind": "zoo_result_state_witness_verified",
     "result": "success_scoped_residuals_reproduced",
@@ -433,8 +433,8 @@
   ],
   "next": {
     "work_id": "FIDELITY-ZOO-RESULT-PALETTE-PRODUCER",
-    "action": "Localize reproduced transient palette divergence to producer or consumer, with retained evidence or a bounded discriminating trace.",
-    "first_move": "Use targeted CPU/PPU producer/consumer witness, not a full race AV repeat: only $2121/$2122 writes and DMA payload/address provenance around f6174..78, with forced-blank and timing stage receipts; distinguish omitted intermediate palette write vs deferred producer execution vs PPU consumer failure. Check retained existing trace first, and compare prior raw input identity if needed. Menu $9f and $81e/$85e words at f6243 merit targeted writer PC/values only if evidence shows independent defect. No speculative palette or clock edits; no acceptance from diagnostic.",
+    "action": "Resolve exact palette producer/consumer experiment, repair demonstrated defect or pivot.",
+    "first_move": "Inspect run51378498558 jobs and bounded artifact. Confirm exact source and digest; independently compare matching raw snapshots and input prefix against run51364074591. Check reference fast DMA coverage, native live versus replay source and frame domains; reconcile ordered CGADD/CGDATA pre/post and actual producer bytes at colors108..111; distinguish producer omission/timing from consumer failure. If recipe fails, fix the specific failure rather than dispatch duplicate. No speculative palette fix or acceptance; menu writer only if independently consequential.",
     "pass_condition": "Actual causal source-consumer evidence or proportionately verified integrated repair; pivot if no actionable defect. Exact acceptance only under independent contract."
   },
   "fallback": {
@@ -648,11 +648,11 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "zoo_result_state_witness_dispatched",
-    "result": "queued",
-    "source_sha": "35fdc887b53463bb7ebac41a19387143d1424b9c",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51364074591",
-    "observed": "Read live main policy and execution guide, fidelity rev349, Windows rev443 and #978 latest handoff. Main 824ac9da31a7e9f9ce73223704306f6b14d05932 includes merged PR3516 and PR3517; Windows nominee remains 2d97873e and no matching coordinated replacement. Distinct retained AV residual: historical raw CGRAM colors108..111 differed at host6175 and resolved6180, latest full post-RTLS14 AV has changed menu byte at6243 despite equal raster/SRAM. No current dense raw CGRAM and state witness around both, and no evidence of a causal DSP/clock correction. Prepared sparse read-only capture using prior complete AV diagnostic build and same original movie input/calibration, dropping PCM instrumentation and dense full-race dumps. Target race entry1017, all17 frames6170..6186, all12 frames6238..6249. Exact paired raw CGRAM/VRAM/WRAM/SRAM, framebuffer/meta and regs retained; validator requires non-stale full-layer frame receipts and unmasked memory lengths. Compare consecutive per-side and cross-side states, including neighboring frame offsets and source identity against retained full AV, before attributing to phase or palette writes. Request commit pushed, exact run queued; no compilation/execution or product change yet. No candidate change or formal credit."
+    "kind": "zoo_palette_provenance_dispatched",
+    "result": "in_progress",
+    "source_sha": "9ebe109f7653a3f01dbe58bfaac46f5360964021",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51378498558",
+    "observed": "Resumed live rev351 and read main AGENTS.md + execution guide. Previous run51364074591 had independently verified raw captures: palette indices108..111 differ only f6175..77 while forced blank, raster and SRAM all30 equal. Reviewed pinned native ppu.c/dma.c and vendored reference ppu.cpp/ppu.h/dma.cpp. Snes9x fast DMA invokes REGISTER_2122 directly, so observing only S9xSetPPU would miss writes. Native ppu_write consumer uses CGRAM pointer/latch with shared CPU/DMA path, and dma_transferByte normal path supplies actual A-bus address/value. Staged bounded read-only hooks for CGADD/CGDATA pre/post, reference PC and DMA channel/address context (not claiming HDMA descriptor equals actual address), native producer DMA address and byte, native consumer function label, source/replay identity, beam, latch, color and forced blank. Reused prior result witness recipe, cut at6186 rather than6249; compare original movie and relevant input prefix, exact frames1017 and6170..6186 and raw states against retained uninstrumented witness before interpreting. Pushed fresh main-based experiment SHA9ebe109f7653a3f01dbe58bfaac46f5360964021; exact push run51378498558 in_progress. No build or trace result verified yet; no production changes or gate credit. No candidate modification."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1767,5 +1767,18 @@
     "job_id": 158692012438,
     "validate_job_id": 158691581874,
     "observed": "Read current main AGENTS.md and execution guide; resumed live fidelity rev350. Run51364074591 validate job158691581874 and script_linux job158692012438 both succeeded; downloaded artifact17675608286, independently computed SHA256 c56a2f339f43e4a5fe47aa278c2d5b4d869597e423a57510b0f9046ac90c0f28 matching GitHub; all436 ZIP members CRC clean. Exact receipt 35fdc887b53463bb7ebac41a19387143d1424b9c success/unreviewed zero credit. Independently decoded 30 paired raw captures (each WRAM131072, VRAM65536, CGRAM512, SRAM8192, BGRX229376 bytes); all frame and full-layer metadata matched requested frames. Raw raster30/30, SRAM30/30, VRAM27/30, CGRAM27/30, WRAM3/30. VRAM differences f6170/71/72 at 0xaf3c (63/0), 0xb500 (191/0), 0xbac4..5 (129,255/0,0); f6173/74 entire raw WRAM/VRAM/CGRAM equal. Palette colors108..111 identical f6170..74: 0x6651,0x496a,0x30a4,0x1441; f6175..77 ref 0x4a52,0x4631,0x4210,0x56b5 while native retains prior values; f6178 both 0x56b5,0x4a52,0x4631,0x4210, f6185 both rotate to ref's earlier sequence. Neither adjacent +/-2 frame full-CGRAM comparison matches the discrepant ref snapshots. Both PPU registers show forced blank f6175..77, remain blank through6182; ref CGADD109 and last writes $2121=6c $2122=4a at6175, supporting distinct intermediate palette write stage, not yet proof of a failed PPU write. Both engines enter result menu188 at6180. Menu divergence reproduced only f6243: $9f ref15/native16; other non-stack WRAM offsets at that frame $81e/$81f and $85e/$85f ref 4c00/4c00 vs native ce3c/0a3d, all other differences in sampled window confined to stack page 0x100..1ff. Both reach menu22 at6244 and remain equal through6249. No raster or SRAM consequence in bounded frames. Input receipt original movie SHA06dce29e9d36997fc2a1fac4bab72180ab6c8096366cfcf05780c1b2dea4b442, source input SHA2e6a0c4adb69b50cd3bec8f6e2679387587adddf7c9677a40ada7dc159cdf0d9; retained ref.input SHAa7b7e7b9664546225659e5d69b5838e78c3ccf7b2227b075cfa5a9c3320bd5b6 and pinned-baldosa.input SHAb5def8cd882cbbbc3e267aec284f1a6e5c5fda7a0e9d510d22df2e5734a233d6 (different formats); prior raw archive input identity not independently re-compared this invocation. Windows rev444 PR3518 pending; candidate untouched. No production changes, no gate/course credit."
+  },
+  "pending_palette_provenance": {
+    "status": "in_progress",
+    "branch": "experiments/fidelity-zoo-palette-provenance-20261223",
+    "base_sha": "824ac9da31a7e9f9ce73223704306f6b14d05932",
+    "source_sha": "9ebe109f7653a3f01dbe58bfaac46f5360964021",
+    "run_id": 51378498558,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51378498558",
+    "request_blob": "b7b369679dd2675b5f4bb0bfa0c589ea4584cb64",
+    "recipe_blob": "3089cca2cb8df7fe685e18bcb169bf2770154460",
+    "observer_blob": "8488359b5138bf3707ef8e282888613ac9c07787",
+    "capture_blob": "62158e1dcf4f80ef03dc89a0d6322ee13617a704",
+    "scope": "Resumed live rev351 and read main AGENTS.md + execution guide. Previous run51364074591 had independently verified raw captures: palette indices108..111 differ only f6175..77 while forced blank, raster and SRAM all30 equal. Reviewed pinned native ppu.c/dma.c and vendored reference ppu.cpp/ppu.h/dma.cpp. Snes9x fast DMA invokes REGISTER_2122 directly, so observing only S9xSetPPU would miss writes. Native ppu_write consumer uses CGRAM pointer/latch with shared CPU/DMA path, and dma_transferByte normal path supplies actual A-bus address/value. Staged bounded read-only hooks for CGADD/CGDATA pre/post, reference PC and DMA channel/address context (not claiming HDMA descriptor equals actual address), native producer DMA address and byte, native consumer function label, source/replay identity, beam, latch, color and forced blank. Reused prior result witness recipe, cut at6186 rather than6249; compare original movie and relevant input prefix, exact frames1017 and6170..6186 and raw states against retained uninstrumented witness before interpreting. Pushed fresh main-based experiment SHA9ebe109f7653a3f01dbe58bfaac46f5360964021; exact push run51378498558 in_progress. No build or trace result verified yet; no production changes or gate credit. No candidate modification."
   }
 }

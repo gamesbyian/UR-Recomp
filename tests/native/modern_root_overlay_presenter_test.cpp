@@ -113,6 +113,37 @@ int main() {
     assert(!contains("SELECTED")); // narrow default shell
     assert(text_draws_fit(old_view)); // every root label stays in 240px panel
     assert(rect_draws_fit(old_view)); // checker, focus and frame remain inside
+    // Native stock Play must not advertise the older host's Continue route.
+    painted.clear();
+    auto native_play = view;
+    native_play.stock_play_route = true;
+    native_play.tour_continue_available = true;
+    assert(render_modern_root_overlay(painter,pixels,256,224,1,240,
+                                      old_view,native_play));
+    assert(contains("SELECT A TOUR"));
+    assert(!contains("TOUR AND CONTINUE"));
+    native_play.stock_play_medals_valid = true;
+    native_play.stock_play_medals = {8, 6, 2};
+    painted.clear(); text_draws.clear(); rect_draws.clear();
+    assert(render_modern_root_overlay(painter,pixels,256,224,1,240,
+                                      old_view,native_play));
+    assert(contains("BRONZE 8 SILVER 6 GOLD 2"));
+    assert(text_draws_fit(old_view));
+    constexpr HostOverlayRect native_wide{11,10,320,204};
+    painted.clear(); text_draws.clear(); rect_draws.clear();
+    assert(render_modern_root_overlay(painter,pixels,342,224,1,320,
+                                      native_wide,native_play));
+    assert(contains("BRONZE 8/8"));
+    assert(contains("SILVER 6/8"));
+    assert(contains("GOLD 2/8"));
+    assert(!contains("CONTINUE READY"));
+    assert(text_draws_fit(native_wide));
+    native_play.menu = modern_root_menu_move(native_play.menu, 1);
+    painted.clear(); text_draws.clear(); rect_draws.clear();
+    assert(render_modern_root_overlay(painter,pixels,342,224,1,320,
+                                      native_wide,native_play));
+    assert(!contains("BRONZE 8/8"));
+    painted.clear(); text_draws.clear(); rect_draws.clear();
     // Real 640x480 SDL baseline: the anonymous rider was previously printed
     // as "RACER: STOCK RACER - NO PROF", losing the source state.
     painted.clear();

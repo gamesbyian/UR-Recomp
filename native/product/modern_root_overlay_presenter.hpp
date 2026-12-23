@@ -121,6 +121,10 @@ struct ModernRootOverlayView {
     int tournament_selected = -1;
     std::string_view tournament_detail{};
     std::string_view tournament_help{};
+    // The pinned native route enters stock rider selection, not Continue.
+    bool stock_play_route = false;
+    bool stock_play_medals_valid = false;
+    std::array<unsigned, 3> stock_play_medals{};
 };
 
 // The shared native OPTIONS modal (root and in-race pause). Origin and scale
@@ -440,24 +444,46 @@ inline bool render_modern_root_overlay(
         // source status. Never print an incomplete route as if complete.
         for (int line = 0; line < 2; ++line) {
             const char* copy = preview_available
-                ? preview[line]
+                ? (selected_index == 0 && view.stock_play_route
+                    ? (line == 0 ? "SELECT A" : "TOUR") : preview[line])
                 : (line == 0 ? "NOT YET" : "AVAILABLE");
             paint.draw_text(pixels, stride, surface_height,
                 x + 193 * scale, y + (85 + 12 * line) * scale,
                 fit_modern_overlay_text(copy, preview_cells).c_str(),
                 0xFFFFFFFFu, scale);
         }
-        if (selected_index == 0 && view.tour_continue_available) {
+        if (selected_index == 0 && preview_available && view.stock_play_route &&
+            view.stock_play_medals_valid) {
+            constexpr const char* labels[] = {"BRONZE ", "SILVER ", "GOLD "};
+            for (int i = 0; i < 3; ++i) {
+                const auto copy = std::string(labels[i]) +
+                    std::to_string(view.stock_play_medals[i]) + "/8";
+                paint.draw_text(pixels, stride, surface_height,
+                    x + 193 * scale, y + (111 + 12 * i) * scale,
+                    fit_modern_overlay_text(copy, preview_cells).c_str(),
+                    palette.title_yellow, scale);
+            }
+        } else if (selected_index == 0 && !view.stock_play_route && view.tour_continue_available) {
             paint.draw_text(pixels, stride, surface_height,
                 x + 193 * scale, y + 111 * scale,
                 "CONTINUE READY", palette.cursor_blue, scale);
         }
     } else {
+        std::string detail = (view.available_destinations & (1u << selected_index))
+            ? kDetails[selected_index] : "NOT YET AVAILABLE";
+        if (selected_index == 0 && (view.available_destinations & 1u) &&
+            view.stock_play_route) {
+            detail = "SELECT A TOUR";
+            if (view.stock_play_medals_valid) {
+                detail = "BRONZE " + std::to_string(view.stock_play_medals[0]) +
+                    " SILVER " + std::to_string(view.stock_play_medals[1]) +
+                    " GOLD " + std::to_string(view.stock_play_medals[2]);
+            }
+        }
         paint.draw_text(pixels, stride, surface_height,
             x + 8 * scale, y + 165 * scale,
             fit_modern_overlay_text(
-                (view.available_destinations & (1u << selected_index))
-                    ? kDetails[selected_index] : "NOT YET AVAILABLE",
+                detail,
                 modern_overlay_text_cells(panel_w)).c_str(),
             palette.title_yellow, scale);
     }

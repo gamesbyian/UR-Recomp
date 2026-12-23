@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 358,
+  "revision": 359,
   "status": "running",
-  "updated_utc": "2026-12-23T23:00:00Z",
+  "updated_utc": "2026-12-24T00:00:00Z",
   "last_confirmed": {
-    "kind": "spc_game_impact_experiment_submitted",
-    "result": "queued_unverified",
+    "kind": "spc_game_impact_verified",
+    "result": "DIV_has_bounded_actual_PCM_effect",
     "source_sha": "b31407dad176806e1f3448b21d08eaa7966fc071",
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51459806625",
-    "observed": "Read current main AGENTS.md and execution guide; resumed live fidelity rev357. Retained DIV early actual route evidence 51267191080 excludes affected operands through frame1816 but not later route; retained SPC driver traces have opcode/register snapshots, not all word operand values. Chose bounded same-main actual route comparison through Zoo result and Bowl entry rather than repeat isolated source or general timing trace. Reused complete native PCM boundary hooks and original movie scan/calibration from verified 50931199634. On exact current main, build two diagnostic native binaries with identical staging except pristine versus canonical transformed SPC700 four opcode bodies, assert source outside those bodies equal. Identical counter hooks use already evaluated ADDW operands, DIV A/Y/X and word RMW addresses, recording total and affected DIV/ADDW predicates and possible page-zero MMIO word RMW accesses (not necessarily causal). Compare full raw native post-echo PCM and completed-frame maps from 1017..6457, sixteen sparse raw raster/WRAM/SRAM anchors including result and Bowl entry, actual host disk save, exact input and source provenance. Retain both raw streams for independent review. Not a shipping build, not physical audio delivery or reference phase parity; no production changes. Exact source push run51459806625 queued when queried. No build, capture, actual reachability or new acceptance verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "observed": "Read live main AGENTS.md and execution guide, resumed rev358. Exact run51459806625 validate159021971246 and script_linux159022244300 completed success on source b31407dad176806e1f3448b21d08eaa7966fc071. Downloaded artifact17716457148 (22053678 bytes); independently SHA256 db36db249f97e41379756e22660f0885d1161f787ffdc18b63d818c50c19345f matches GitHub and all152 entries CRC clean; receipt exact source success/unreviewed zero credit. Reviewed experiment source: asserts pristine vs shipping SPC source equal outside four opcode bodies; hooks count already evaluated operands. Both native executions reach frame6457, result menu188 at6180 and Bowl track2 active at6447. All16 raw raster, WRAM, SRAM and info anchors byte-identical across builds, disk save and input identical, all5441 PCM boundary-map rows equal (1017..6457), 2905067 stereo pairs each. Independently decoded signed LE PCM: 17211 pairs differ (0.5924%), first pair index984673 [-109,8577] vs [-97,8577], last1031767; differences occupy39 boundary intervals starting at frames2860..2866,2888..2893,2902..2907,2916..2921,2929..2935,2943..2949; max absolute channel delta294/32768, overall RMS3.69 counts, changed-pair RMS47.97. Raw native logs both report DIV40996 executions/36 affected operands; DECW and INCW zero executions; ADDW102576 executions/zero affected half-carry cases. Checked shipping transform: normal DIV equivalent when Y<2X, X=Y=0 also equivalent; ADDW only changed H predicate at low12 sum4095. Thus only DIV correction has a demonstrated functional audio effect on this route, with observed X=0 at SPC PC0c4f, first YA32385 ($7e81) where original A=$ff and corrected A=$81, Y=$81 in both. Earlier bounded DIV reachability ended before affected interval. No new isolated rerun needed to distinguish these four opcode bodies. This is raw native post-echo PCM, not physical sound or proof of improved full reference waveform; no new production changes or qualification. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -438,13 +438,14 @@
     51437073543,
     51437073540,
     51437073682,
-    51437073757
+    51437073757,
+    51459806625
   ],
   "next": {
-    "work_id": "FIDELITY-POST-SPC-REPAIR-GAME-IMPACT",
-    "action": "Resolve exact queued experiment and independently review same-source raw comparison.",
-    "first_move": "Inspect exact run jobs/logs and independently download/rehash artifact and compare both raw PCM/maps and state anchors, counts and examples. If recipe fails fix concrete cause. If negative impact on tested route, pivot to distinct demonstrated consequential defect; if changes, isolate affected opcode(s) before causal claims. Do not rerun prior isolated tests, infer course credit, or overlap Windows lane.",
-    "pass_condition": "Actual bounded route impact established or ruled out; identify actionable cause or pivot."
+    "work_id": "FIDELITY-DIV-REFERENCE-LOCAL-IMPACT",
+    "action": "Assess retained local reference evidence for the now demonstrated DIV waveform difference, then pivot to consequential runtime defect if reference alignment is not actionable.",
+    "first_move": "Inspect existing full Zoo paired PCM/reference driver evidence at boundary frames2860..2949; do not repeat whole-route capture if retained raw archive suffices. Use local stable alignment only where validated; no inference of improvement from changed PCM alone. If no actionable reference comparison, select distinct demonstrated game-impact defect or independent course work without overlapping Windows lane.",
+    "pass_condition": "Bounded reference comparison if supported by existing evidence, or concrete new product defect selected; no unsupported audible or gate claims."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -1824,7 +1825,7 @@
     "verification": "Read current main AGENTS.md and execution guide; resumed live rev356. PR3523 exact head e699d7e473f78614fc37e9ac7b6a9121e698e279 reviewed two-file diff and verified actual compiled source-oracle run51437073543 job158944559313: baseline 262336/1572864 half-carry mismatches exactly predicted, candidate 0/1572864; DIV 16777216 zero mismatches; word RMW candidate 0/299520; timer legacy loads8192 dynamic checks12804096 state roundtrips24576, phase preflight passed. Tooling51437073540 job158944561057 all four shards 2001+1872+1868+1972=7713 passed; native Windows bridge51437073682 and hygiene51437073757 success. Squash merged expected head to9cb1e0da0f7795b229008df69247310c21dc3dab; independently read merged production/test blobs 468e402b6b89f146fb3106cf52a9212476c0b4dd and d21747447f6da4d8081b397f9f0167dddaa6ac27, exact match. No full-game reachability or audible improvement established. Windows rev450 actual Dragster win and persisted qualification flag, typed continuation admission unresolved PR3522; leave that lane alone and nominee unchanged. No formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "pending_spc_game_impact": {
-    "status": "Exact push run queued; compilation and actual execution unverified",
+    "status": "Completed; independently verified DIV-specific actual PCM effect, sampled gameplay and save unchanged",
     "branch": "experiments/fidelity-spc-game-impact-20261223",
     "base_sha": "9cb1e0da0f7795b229008df69247310c21dc3dab",
     "source_sha": "b31407dad176806e1f3448b21d08eaa7966fc071",
@@ -1835,6 +1836,11 @@
     "run_id": 51459806625,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51459806625",
     "scope": "Read current main AGENTS.md and execution guide; resumed live fidelity rev357. Retained DIV early actual route evidence 51267191080 excludes affected operands through frame1816 but not later route; retained SPC driver traces have opcode/register snapshots, not all word operand values. Chose bounded same-main actual route comparison through Zoo result and Bowl entry rather than repeat isolated source or general timing trace. Reused complete native PCM boundary hooks and original movie scan/calibration from verified 50931199634. On exact current main, build two diagnostic native binaries with identical staging except pristine versus canonical transformed SPC700 four opcode bodies, assert source outside those bodies equal. Identical counter hooks use already evaluated ADDW operands, DIV A/Y/X and word RMW addresses, recording total and affected DIV/ADDW predicates and possible page-zero MMIO word RMW accesses (not necessarily causal). Compare full raw native post-echo PCM and completed-frame maps from 1017..6457, sixteen sparse raw raster/WRAM/SRAM anchors including result and Bowl entry, actual host disk save, exact input and source provenance. Retain both raw streams for independent review. Not a shipping build, not physical audio delivery or reference phase parity; no production changes. Exact source push run51459806625 queued when queried. No build, capture, actual reachability or new acceptance verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
-    "follow_up": "Inspect exact run jobs/logs and independently download/rehash artifact and compare both raw PCM/maps and state anchors, counts and examples. If recipe fails fix concrete cause. If negative impact on tested route, pivot to distinct demonstrated consequential defect; if changes, isolate affected opcode(s) before causal claims. Do not rerun prior isolated tests, infer course credit, or overlap Windows lane."
+    "follow_up": "Do not repeat the same A/B or isolated opcode tests. If retained reference PCM/driver data has a usable local alignment at frames2860..2949, test whether the correction moves the affected passage toward reference without assuming absolute phase. Otherwise pivot to a distinct demonstrated product defect with gameplay impact. Preserve physical and formal acceptance boundaries.",
+    "artifact_id": 17716457148,
+    "artifact_sha256": "db36db249f97e41379756e22660f0885d1161f787ffdc18b63d818c50c19345f",
+    "job_id": 159022244300,
+    "validate_job_id": 159021971246,
+    "observed": "Read live main AGENTS.md and execution guide, resumed rev358. Exact run51459806625 validate159021971246 and script_linux159022244300 completed success on source b31407dad176806e1f3448b21d08eaa7966fc071. Downloaded artifact17716457148 (22053678 bytes); independently SHA256 db36db249f97e41379756e22660f0885d1161f787ffdc18b63d818c50c19345f matches GitHub and all152 entries CRC clean; receipt exact source success/unreviewed zero credit. Reviewed experiment source: asserts pristine vs shipping SPC source equal outside four opcode bodies; hooks count already evaluated operands. Both native executions reach frame6457, result menu188 at6180 and Bowl track2 active at6447. All16 raw raster, WRAM, SRAM and info anchors byte-identical across builds, disk save and input identical, all5441 PCM boundary-map rows equal (1017..6457), 2905067 stereo pairs each. Independently decoded signed LE PCM: 17211 pairs differ (0.5924%), first pair index984673 [-109,8577] vs [-97,8577], last1031767; differences occupy39 boundary intervals starting at frames2860..2866,2888..2893,2902..2907,2916..2921,2929..2935,2943..2949; max absolute channel delta294/32768, overall RMS3.69 counts, changed-pair RMS47.97. Raw native logs both report DIV40996 executions/36 affected operands; DECW and INCW zero executions; ADDW102576 executions/zero affected half-carry cases. Checked shipping transform: normal DIV equivalent when Y<2X, X=Y=0 also equivalent; ADDW only changed H predicate at low12 sum4095. Thus only DIV correction has a demonstrated functional audio effect on this route, with observed X=0 at SPC PC0c4f, first YA32385 ($7e81) where original A=$ff and corrected A=$81, Y=$81 in both. Earlier bounded DIV reachability ended before affected interval. No new isolated rerun needed to distinguish these four opcode bodies. This is raw native post-echo PCM, not physical sound or proof of improved full reference waveform; no new production changes or qualification. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

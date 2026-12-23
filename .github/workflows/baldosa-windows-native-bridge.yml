@@ -547,6 +547,8 @@ jobs:
       # without uploading the source movie, ROM, or disposable profile bytes.
       - name: Exercise source-qualified native tour continuation and cold reopen
         if: ${{ github.event_name == 'pull_request' && startsWith(github.head_ref, 'windows/native-earned-tour-witness') }}
+        env:
+          UR_BALDOSA_EARNED_TOUR_TRACE: '1'
         run: |
           set -euo pipefail
           python tools/baldosa_native_first_racer_real_run_probe.py \

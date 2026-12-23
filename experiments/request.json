@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Which actual timer2 configuration edge and elapsed local clock history explain the pre-fade phase difference in late Zoo?",
+  "expected": "Paired sparse boot-to-transfer F1/FA..FC writes with all timer states, first FF read and SPC instruction per frame, actual port0 FF deliveries, exact late raw DAC and guest trace/control equality. No absolute phase or acceptance credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

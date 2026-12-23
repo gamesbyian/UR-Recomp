@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 340,
+  "revision": 341,
   "status": "running",
-  "updated_utc": "2026-12-23T04:55:40Z",
+  "updated_utc": "2026-12-23T06:35:00Z",
   "last_confirmed": {
-    "kind": "spc_div_source_discrepancy_experiment_dispatched",
-    "result": "source_confirmed_experiment_queued",
-    "source_sha": "5fd0ab16e9eebb861b8f508c6e7049301032118e",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51251690996",
-    "observed": "Read current main AGENTS.md and live fidelity rev339. Windows rev433 working on native Switcher #3512; #978 latest handoff unchanged and no new coordinated transport-bearing candidate. Distinct source-consumer defect candidate: pinned native spc.c case 0x9e explicitly TODO proper division, ordinary unsigned quotient/remainder and zero-divisor placeholder; pinned reference third_party/src/snes9x-libretro/apu/bapu/smp/core/oppseudo_misc.cpp case 0x9e uses separate overflow path when Y>=2*X, including X=0. For A=0,Y=2,X=1 native A=0,Y=0 versus reference A=255,Y=1, V set in both, N/Z differ. X=0 A=0,Y=1 native A=255,Y=0 versus reference A=254,Y=0. Source inspection only; active Zoo reachability and actual executable result not established. Current main source tree lists existing SPC bus/clock transforms, bus-cycle transform only adds peekCycles, no observed DIV fix. Created isolated exhaustive comparison from current main d3dc4a55, exact request commit 5fd0ab16, verified queued push run 51251690996. No production changes, new shipping build, nomination or acceptance."
+    "kind": "spc_div_exhaustive_witness_verified_gameplay_dispatched",
+    "result": "isolated_correction_confirmed_gameplay_pending",
+    "source_sha": "8294644791145a27103fd795990ac563ee5460f4",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51267191080",
+    "observed": "Both applicable jobs succeeded. Downloaded exact four-member artifact, independently SHA256 checked against GitHub metadata and CRC clean; receipt source 5fd0ab16e9eebb861b8f508c6e7049301032118e success/unreviewed zero credit. Inspected actual C probe and independently enumerated all 16,777,216 inputs using separate JS arithmetic: 4,226,816 mismatches, all A; Y 4,161,536; N/Z/V/H 2,366,624; 65,280 zero divisor and 4,161,536 nonzero overflow-path, normal path 0. Candidate all zero mismatches and identical FNV result 37c2822b39239a81; both paths assert 12 cycles, opcode fetch only in isolated native flat bus, PC+1 and unrelated register/flag preservation (fixed initial flag values). Actual hardware bus sequence not established. Current canonical Windows bridge uses baldosa_dsp_streaming_patch.py for APU/DSP transforms, not baldosa_spc_bus_cycle_patch.py; latter adds peekCycles and timing, not shipping. No production change or inference about GAIN37 residual. Windows rev435 #3513 Options rollback repair pending; no coordinated replacement candidate. Chose real game reachability check using previously verified product-stage recipe, not another isolated oracle or redundant pacing test."
   },
   "completed_run_ids": [
     45293798231,
@@ -420,13 +420,14 @@
     51192872743,
     51203162089,
     51215472064,
-    51223408839
+    51223408839,
+    51251690996
   ],
   "next": {
-    "work_id": "FIDELITY-SPC-DIV-OVERFLOW",
-    "action": "Verify the isolated SPC DIV opcode witness and integrate a source-proven, proportionately verified repair if warranted; preserve pending exact Windows cut.",
-    "first_move": "Inspect exact run 51251690996 jobs and archive; independently verify baseline and corrected arithmetic, check existing SPC staging and actual executed driver relevance. If source correction confirmed, extend canonical staging and tests rather than duplicate. Read Windows checkpoint/#978 for matching repair+transport package, then execute prepared Zoo cut/cold route fd0d6af1 when available.",
-    "pass_condition": "Exact source opcode witness demonstrates and corrects mismatch without changing cycles or unrelated registers; production correction integrated with appropriate regression or negative evidence retained. Separate exact Win32 Zoo course cut remains pending; no formal credit."
+    "work_id": "FIDELITY-SPC-DIV-GAMEPLAY",
+    "action": "Inspect real game DIV reachability and candidate behavior before choosing narrow canonical source correction or evidence-based pivot.",
+    "first_move": "Check exact run51267191080 jobs and evidence, independently verify counts, affected examples and WRAM anchors. If harness failure repair actual cause; if baseline does not execute affected inputs retain bounded negative evidence, do not attribute PCM residual. Inspect canonical production staging and use proportionate tests for any repair. Read Windows checkpoint/#978 for exact matching transport-bearing nominee; no duplicate pacing experiment.",
+    "pass_condition": "Accurate source-pinned gameplay reachability determination and a justified integrated correction or retained bounded negative evidence, without unsupported course or release credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -1652,13 +1653,30 @@
     "integration": "Re-read current main AGENTS.md and rev338. Exact PR3511 head b4796fd6308506d43fb81c71573e72bf14f6d99b: all four automatic workflows passed (hygiene 51233367556 job158251951302; native Windows bridge 51233367484 job158251951299; Modern seam 51233367666 jobs158251951557/158251951933; tooling 51233367547 job158251951257, draft-only syntax skipped). No review objections. Main advanced only via #3510 to 219011514d7d6a5bd195098370f50618193f758c, three unrelated display/QA files; both original pacing blobs unchanged. Verified experimental and PR head exact source/test blobs f93aafc4559c577c84570401c77de44ba8281a16 / e897f67bf77867dab2ca912d37b8e200caef5faf. Squash merged with expected head; verified merged state, exact same two blobs at d3dc4a55ccb994ce15126e02280241b6c8a423af and main comparison only those two files. Prior product-stage runtime witness 51223408839 remains the behavioral evidence; no fresh gameplay or physical playback performed this invocation. Windows rev432 #3510 merged, no replacement nominee. Coordinated inclusion in next package via #978 comment7978703303, no separate shipping build or gate credit."
   },
   "pending_spc_div": {
-    "status": "Queued; source discrepancy identified, executable witness not yet verified",
+    "status": "Exhaustive isolated executable witness independently verified; gameplay reachability experiment in progress",
     "branch": "experiments/fidelity-spc-div-overflow-20261223",
     "base_sha": "d3dc4a55ccb994ce15126e02280241b6c8a423af",
     "source_sha": "5fd0ab16e9eebb861b8f508c6e7049301032118e",
     "run_id": 51251690996,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51251690996",
     "scope": "Compile actual pinned spc.c at 075fbe4 and exact extracted reference case 0x9e; compare all 16,777,216 A/Y/X combinations baseline and experimental arithmetic candidate. Flat RAM bus is intentionally isolated, only opcode fetch allowed; assert unchanged unrelated flags, X, SP, PC+1 and 12 cycles. Record result hashes and mismatch classes, representative examples, source hashes. Candidate changes DIV only, no clock, serialization or production staging. Native/reference register wrapper assumes little-endian and asserts mapping each case. No claim about actual game usage, timing or acceptance.",
-    "follow_up": "Check exact run jobs/artifact and raw counts/hashes. If compile fails repair actual cause (probe may need explicit string.h include for strcmp). Verify mathematically independent representative and exhaustive mismatch counts, candidate zero mismatches, unchanged cycles/flags. Then inspect actual product staging owner and ROM/SPC execution reachability using bounded diagnostics or historical opcode evidence before deciding integration; avoid changing timing or claiming GAIN37 residual attribution. Reuse existing source oracle/staging if appropriate. No duplicate Linux pacing or absolute phase runs."
+    "follow_up": "Check exact run jobs/artifact and raw counts/hashes. If compile fails repair actual cause (probe may need explicit string.h include for strcmp). Verify mathematically independent representative and exhaustive mismatch counts, candidate zero mismatches, unchanged cycles/flags. Then inspect actual product staging owner and ROM/SPC execution reachability using bounded diagnostics or historical opcode evidence before deciding integration; avoid changing timing or claiming GAIN37 residual attribution. Reuse existing source oracle/staging if appropriate. No duplicate Linux pacing or absolute phase runs.",
+    "artifact_id": 17629021945,
+    "artifact_sha256": "6c85f92d7b4b5977fdda48789877f50f836d121bfa011d371406abc23d30fdce",
+    "job_id": 158312574036,
+    "validate_job_id": 158312391088,
+    "observed": "Both applicable jobs succeeded. Downloaded exact four-member artifact, independently SHA256 checked against GitHub metadata and CRC clean; receipt source 5fd0ab16e9eebb861b8f508c6e7049301032118e success/unreviewed zero credit. Inspected actual C probe and independently enumerated all 16,777,216 inputs using separate JS arithmetic: 4,226,816 mismatches, all A; Y 4,161,536; N/Z/V/H 2,366,624; 65,280 zero divisor and 4,161,536 nonzero overflow-path, normal path 0. Candidate all zero mismatches and identical FNV result 37c2822b39239a81; both paths assert 12 cycles, opcode fetch only in isolated native flat bus, PC+1 and unrelated register/flag preservation (fixed initial flag values). Actual hardware bus sequence not established. Current canonical Windows bridge uses baldosa_dsp_streaming_patch.py for APU/DSP transforms, not baldosa_spc_bus_cycle_patch.py; latter adds peekCycles and timing, not shipping. No production change or inference about GAIN37 residual. Windows rev435 #3513 Options rollback repair pending; no coordinated replacement candidate. Chose real game reachability check using previously verified product-stage recipe, not another isolated oracle or redundant pacing test.",
+    "gameplay": {
+      "status": "in_progress",
+      "branch": "experiments/fidelity-spc-div-gameplay-20261223",
+      "base_sha": "6c662fc5384ddc0a17620c6f6539474639cd8db8",
+      "recipe_commit": "64990c76af8c25311f228bfd4eb66c65317eecc1",
+      "recipe_blob": "2fe6427e137c0313ae42740fb061bc0827e593f4",
+      "source_sha": "8294644791145a27103fd795990ac563ee5460f4",
+      "request_blob": "6489366dad5ae0729ed0b7b26b1ed0eeebd8d41c",
+      "run_id": 51267191080,
+      "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51267191080",
+      "scope": "Established product staging (prior run51223408839), exact native DIV branch and candidate isolated arithmetic in same diagnostic executable; counts all actual DIV and affected input combinations through boot and active Zoo, sample first16 affected PCs/operands. Host locked reports f1056/1656/1816 and three full WRAM anchors, audio enabled, no runahead, dummy backend and unpaced (not delivery/physical fidelity test). Run candidate only if baseline actually executes affected operand. No PCM capture or complete course route; scope limited to 1816 frames including 600 confirmed active frames. Source and conditional dispatch verified; actual build and execution pending. If no affected operand, do not claim game impact; assess whether canonical engine correctness alone merits narrow change vs pivot. If affected, inspect real outputs and decide proportional production correction/test; no save ABI change."
+    }
   }
 }

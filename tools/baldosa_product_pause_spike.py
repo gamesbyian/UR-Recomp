@@ -283,18 +283,26 @@ def patch_initial_audio_prefill(source: str) -> str:
             1))
 
 
-# Preserve the original guest clock phase through short Authentic audio stalls.
-# This is deliberately the exact bounded-debt policy qualified in run 48926054284.
+# Preserve the original guest clock phase through short audio stalls.
+# Authentic retains the policy from 48926054284; successful native runahead
+# uses the tighter guest-period bound demonstrated by 51192872743/51203162089.
 AUTHENTIC_DEBT_ANCHOR = "      bool keep_debt = game->keep_pacing_debt && game->keep_pacing_debt();"
 AUTHENTIC_DEBT_BLOCK = """
       /* Keep the original guest clock phase across short host stalls.
-       * Drop stale debt after three nominal periods, as before on long stalls.
+       * Authentic retains its three-period limit; successful native runahead
+       * retains at most one additional guest period, never stale stall debt.
        * No new guest work, rate change, fabricated PCM or counter suppression. */
       if (g_audio_device && !initial_audio_pending) {
         const char *mode = getenv("UR_EXECUTION_MODE");
         double late = MonotonicSeconds() - video_clock.next_simulation;
-        if (mode && strcmp(mode, "authentic") == 0 &&
-            late >= 0 && late < 3.0 / g_simulation_hz)
+        bool authentic_debt = mode && strcmp(mode, "authentic") == 0 &&
+            late >= 0 && late < 3.0 / g_simulation_hz;
+        bool runahead_debt = false;
+#if !defined(__EMSCRIPTEN__)
+        runahead_debt = runahead_captured &&
+            late <= (RtlLastFramePeriods() + 1.0) / video_clock.simulation_hz;
+#endif
+        if (authentic_debt || runahead_debt)
           keep_debt = true;
       }"""
 

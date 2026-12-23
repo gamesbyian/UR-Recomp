@@ -1,8 +1,8 @@
 name: QA11 native original-source ghost qualification
 on:
   push:
-    branches: [qa11/original-ghost-production-integration-20261212, windows/qa11-earned-companion-render, windows/qa11-window-geometry]
-    paths: [".github/workflows/qa11-concurrent-source-rgb.yml", "tools/baldosa_native_pause_lifecycle.cpp", "tools/baldosa_native_modern_root.cpp", "native/presentation/source_obj_ghost_*.hpp", "native/product/baldosa_native_options.hpp", "tools/baldosa_modern_profile_activation.cpp", "tests/unit/test_baldosa_modern_options_spike.py", "tests/qa11-source-obj/**", "tools/check_qa11_concurrent_rgb.py", "tools/baldosa_native_first_racer_probe.py", "tools/run_baldosa_keyboard_pad_join_acceptance.py"]
+    branches: [qa11/original-ghost-production-integration-20261212, windows/qa11-earned-companion-render, windows/qa11-window-geometry, windows/qa11-live-drawable]
+    paths: [".github/workflows/qa11-concurrent-source-rgb.yml", "tools/baldosa_native_pause_lifecycle.cpp", "tools/baldosa_native_modern_root.cpp", "native/presentation/source_obj_ghost_*.hpp", "native/product/baldosa_native_options.hpp", "tools/baldosa_modern_profile_activation.cpp", "tests/unit/test_baldosa_modern_options_spike.py", "tests/qa11-source-obj/**", "tools/check_qa11_concurrent_rgb.py", "tools/baldosa_native_first_racer_probe.py", "tools/run_baldosa_keyboard_pad_join_acceptance.py", "tools/baldosa_sdl_display_lifecycle_spike.py", "tests/unit/test_baldosa_sdl_display_lifecycle_spike.py"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -147,7 +147,7 @@ jobs:
           route="turbo on\nwait "+str(first)+"\ndump frame-"+str(first)+"\n"
           route+="".join("wait 16\ndump frame-"+str(f)+"\n" for f in frames[1:])
           route+="wait "+str(11000-last)+"\nquit\n"
-          def capture(name,choice,window_size=None):
+          def capture(name,choice,window_size=None,drawable_frames=None):
               root=t/(name+"-user")
               shutil.copytree(user,root)
               shots=t/(name+"-shots")
@@ -161,9 +161,12 @@ jobs:
               boot=read_checkpoint(root,"mike")
               assert boot==boot_baseline, "Options changed normalized guest SRAM"
               assert all(snapshot(root).get(k)==v for k,v in immutable(normalized,"mike").items())
-              log=play(name,root,"32",route,{
-                  "SNESRECOMP_SCREENSHOT_DIR":str(shots),"SNESRECOMP_SCREENSHOT_FROM":str(first),
-                  "SNESRECOMP_SCREENSHOT_TO":str(last),"SNESRECOMP_DUMP_DIR":str(dumps)},window_size=window_size)
+              extra={"SNESRECOMP_SCREENSHOT_DIR":str(shots),"SNESRECOMP_SCREENSHOT_FROM":str(first),
+                     "SNESRECOMP_SCREENSHOT_TO":str(last),"SNESRECOMP_DUMP_DIR":str(dumps)}
+              if drawable_frames is not None:
+                  extra["SNESRECOMP_UR_QA11_DRAWABLE_DIR"]=str(shots)
+                  extra["SNESRECOMP_UR_QA11_DRAWABLE_FRAMES"]=",".join(map(str,drawable_frames))
+              log=play(name,root,"32",route,extra,window_size=window_size)
               if window_size is not None:
                   # A requested config value alone is not a native geometry witness.
                   # This fresh process saves SDL_GetWindowSize on clean shutdown.
@@ -199,7 +202,7 @@ jobs:
                           assert frame not in rows
                           rows[frame]=shots/f"present_{int(row['present']):06d}.ppm"
               return {"log":log,"race":race[0],"shots":rows,"dumps":dumps,
-                      "record":sha((root/new[0]).read_bytes()),"trace":sha((root/(new[0]+".urghost")).read_bytes())}
+                      "record":sha((root/new[0]).read_bytes()),"trace":sha((root/(new[0]+".urghost")).read_bytes()),"drawable_dir":shots}
           off=capture("off","off")
           on=capture("previous","previous")
           pb=capture("pb","pb")
@@ -283,8 +286,19 @@ jobs:
           # even when the frontend is wide. Require the same ghost/stock
           # composition at two observed window sizes. This tests cold window
           # geometry, NOT final SDL drawable pixels or live resize continuity.
+          # Select two independently discriminating source-composition witnesses,
+          # one primary-only and one companion-enabled, far enough apart to
+          # perform a genuine window resize between the two presents.
+          primary=[row["host_frame"] for row in visible if row["gate"]==0]
+          companion=[row["host_frame"] for row in companion_visible]
+          a,b=max((tuple(sorted((p,c))) for p in primary for c in companion),
+                  key=lambda pair:pair[1]-pair[0])
+          assert b-a>=32, "Insufficient separation for live resize witness"
+          cold_frames=(a,b,0,0)
+          cold={}
           for name,size in (("previous-4x3",(640,480)),("previous-16x9",(768,432))):
-              resized=capture(name,"previous",window_size=size)
+              resized=capture(name,"previous",window_size=size,drawable_frames=cold_frames)
+              cold[size]=resized
               assert "UR_BALDOSA_SOURCE_GHOST selected=1" in resized["log"]
               assert resized["race"]==on["race"] and resized["record"]==on["record"] and resized["trace"]==on["trace"]
               assert set(resized["shots"])==set(on["shots"])
@@ -302,6 +316,52 @@ jobs:
                   shutil.copyfile(on["shots"][f],out/f"geometry-reference-{f}.ppm")
                   shutil.copyfile(resized["shots"][f],out/f"{name}-{f}.ppm")
               report["window_geometry"][name].update({"same_guest_and_rgb_frames":rows,"visible_witness_frames":[row["host_frame"] for row in witness],"scope":"cold window geometry, pre-SDL source RGB only"})
+              save()
+          # Both live processes start and finish wide, with a real resize to
+          # 4:3 during the race. Read the actual SDL output after scaling,
+          # not the source texture or a synthetic screenshot.
+          live_frames=(a,b,b-8,4208)
+          def drawable(run,f,size):
+              matches=re.findall(r"(?m)^UR_QA11_DRAWABLE frame=(\d+) window=(\d+)x(\d+) drawable=(\d+)x(\d+) rect=(-?\d+),(-?\d+),(\d+),(\d+)$",run["log"])
+              rows=[tuple(map(int,m)) for m in matches if int(m[0])==f]
+              assert len(rows)==1, (f,rows)
+              _,ww,wh,dw,dh,x,y,rw,rh=rows[0]
+              assert (ww,wh)==size and dw>0 and dh>0
+              assert 0<=x and 0<=y and rw>0 and rh>0 and x+rw<=dw and y+rh<=dh
+              path=run["drawable_dir"]/f"drawable-{f}.ppm"
+              magic,dims,maxval,pixels=path.read_bytes().split(b"\n",3)
+              assert (magic,dims,maxval,len(pixels))==(b"P6",f"{dw} {dh}".encode(),b"255",dw*dh*3)
+              return rows[0],pixels,path
+          live_on=capture("live-previous","previous",window_size=(768,432),drawable_frames=live_frames)
+          live_off=capture("live-off","off",window_size=(768,432),drawable_frames=live_frames)
+          for live,reference in ((live_on,on),(live_off,off)):
+              transitions=re.findall(r"(?m)^UR_QA11_RESIZE frame=(\d+) before=(\d+)x(\d+) after=(\d+)x(\d+) ok=(\d+)$",live["log"])
+              assert [tuple(map(int,m)) for m in transitions]==[(b-8,768,432,640,480,1),(4208,640,480,768,432,1)], transitions
+              assert live["race"]==reference["race"] and live["record"]==reference["record"] and live["trace"]==reference["trace"]
+              assert set(live["shots"])==set(reference["shots"])
+              for f in sorted(reference["shots"]):
+                  assert ppm(live["shots"][f])==ppm(reference["shots"][f]), (f,"live source RGB")
+                  assert (live["dumps"]/f"frame-{f}.wram.bin").read_bytes()==(reference["dumps"]/f"frame-{f}.wram.bin").read_bytes(), (f,"live WRAM")
+          report["live_drawable"]=[]
+          for f,size in ((a,(768,432)),(b,(640,480))):
+              g,ghost,gpath=drawable(live_on,f,size)
+              o,stock,spath=drawable(live_off,f,size)
+              c,reference,cpath=drawable(cold[size],f,size)
+              assert g==o==c and ghost==reference, (f,"cold/live drawable mismatch")
+              _,_,_,dw,dh,x,y,rw,rh=g
+              changed=0
+              for iy in range(dh):
+                  for ix in range(dw):
+                      k=(iy*dw+ix)*3
+                      if ghost[k:k+3]!=stock[k:k+3]:
+                          assert x<=ix<x+rw and y<=iy<y+rh, (f,ix,iy,"outside viewport")
+                          changed+=1
+              assert changed>0, (f,"ghost invisible after scaling")
+              for name,path in (("live-stock",spath),("live-ghost",gpath),("cold-ghost",cpath)):
+                  shutil.copyfile(path,out/f"{name}-drawable-{f}.ppm")
+              report["live_drawable"].append({"frame":f,"window":list(size),"drawable":[dw,dh],"viewport":[x,y,rw,rh],
+                  "changed_rgb_pixels":changed,"stock_sha256":sha(stock),"ghost_sha256":sha(ghost),
+                  "cold_live_identical":True,"guest_and_source_frames":len(live_on["shots"])})
               save()
           # Native archive redirection negative on this same exact executable.
           def partial(name,root):

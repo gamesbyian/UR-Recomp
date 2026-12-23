@@ -208,6 +208,101 @@ BEGIN_DRAW_NEW = (
     "    SDL_DestroyTexture(g_texture);\n"
 )
 
+
+# Opt-in, bounded renderer readback for the existing native QA11 route.
+# No input injection, guest timing changes, or default capture.
+DRAWABLE_BEGIN = "static void SdlRenderer_BeginDraw(int width, int height, uint8 **pixels, int *pitch) {\n"
+DRAWABLE_END = (
+    "  snesrecomp_sdl_render_texture(g_renderer, g_texture, &g_sdl_renderer_rect,\n"
+    "                                &g_sdl_present_rect);\n"
+    "  SDL_RenderPresent(g_renderer);\n"
+)
+DRAWABLE_HELPER = r'''
+#if SNESRECOMP_SDL3
+static const char *g_ur_qa11_drawable_dir;
+static unsigned g_ur_qa11_witness_a, g_ur_qa11_witness_b;
+static unsigned g_ur_qa11_resize_at, g_ur_qa11_restore_at;
+
+static void UrQa11ResizeBeforeDraw(void) {
+  static bool initialized;
+  static unsigned resized, restored;
+  if (!initialized) {
+    initialized = true;
+    const char *dir = HostGetenv("UR_QA11_DRAWABLE_DIR");
+    const char *frames = HostGetenv("UR_QA11_DRAWABLE_FRAMES");
+    char trailing;
+    if (dir && *dir && frames &&
+        sscanf(frames, "%u,%u,%u,%u%c", &g_ur_qa11_witness_a,
+               &g_ur_qa11_witness_b, &g_ur_qa11_resize_at,
+               &g_ur_qa11_restore_at, &trailing) == 4 &&
+        g_ur_qa11_witness_a >= 2528 && g_ur_qa11_witness_b <= 4096 &&
+        g_ur_qa11_witness_a < g_ur_qa11_witness_b &&
+        ((!g_ur_qa11_resize_at && !g_ur_qa11_restore_at) ||
+         (g_ur_qa11_witness_a < g_ur_qa11_resize_at &&
+          g_ur_qa11_resize_at < g_ur_qa11_witness_b &&
+          g_ur_qa11_witness_b < g_ur_qa11_restore_at &&
+          g_ur_qa11_restore_at <= 4300)))
+      g_ur_qa11_drawable_dir = dir;
+  }
+  if (!g_ur_qa11_drawable_dir || !g_ur_qa11_resize_at) return;
+  const unsigned frame = g_present_frame;
+  const bool narrow = frame == g_ur_qa11_resize_at && !resized;
+  const bool wide = frame == g_ur_qa11_restore_at && !restored;
+  if (!narrow && !wide) return;
+  if (narrow) resized = 1;
+  if (wide) restored = 1;
+  const int w = narrow ? 640 : 768, h = narrow ? 480 : 432;
+  int before_w = 0, before_h = 0, after_w = 0, after_h = 0;
+  const bool before = SDL_GetWindowSize(g_window, &before_w, &before_h);
+  const bool set = SDL_SetWindowSize(g_window, w, h);
+  const bool sync = set && SDL_SyncWindow(g_window);
+  const bool after = SDL_GetWindowSize(g_window, &after_w, &after_h);
+  printf("UR_QA11_RESIZE frame=%u before=%dx%d after=%dx%d ok=%d\n",
+         frame, before_w, before_h, after_w, after_h,
+         before && sync && after && after_w == w && after_h == h ? 1 : 0);
+}
+
+/* Read the renderer backbuffer after the real texture copy and before
+ * SDL_RenderPresent invalidates it. This is not a monitor photograph. */
+static void UrQa11ReadDrawable(void) {
+  static unsigned seen_a, seen_b;
+  const unsigned frame = g_present_frame;
+  if (!g_ur_qa11_drawable_dir) return;
+  if (frame == g_ur_qa11_witness_a && !seen_a) seen_a = 1;
+  else if (frame == g_ur_qa11_witness_b && !seen_b) seen_b = 1;
+  else return;
+  int w = 0, h = 0, ww = 0, wh = 0;
+  SdlRenderer_GetOutputSize(&w, &h);
+  if (!SDL_GetWindowSize(g_window, &ww, &wh)) return;
+  SDL_Surface *raw = SDL_RenderReadPixels(g_renderer, NULL);
+  if (!raw) return;
+  SDL_Surface *rgb = SDL_ConvertSurface(raw, SDL_PIXELFORMAT_ARGB8888);
+  SDL_DestroySurface(raw);
+  if (!rgb) return;
+  if (rgb->w == w && rgb->h == h && w > 0 && h > 0) {
+    char path[1024];
+    int n = snprintf(path, sizeof(path), "%s/drawable-%u.ppm",
+                     g_ur_qa11_drawable_dir, frame);
+    if (n > 0 && (size_t)n < sizeof(path)) {
+      WritePpm(path, rgb->pixels, rgb->pitch, w, h, frame, false);
+      printf("UR_QA11_DRAWABLE frame=%u window=%dx%d drawable=%dx%d rect=%d,%d,%d,%d\n",
+             frame, ww, wh, w, h, g_sdl_present_rect.x, g_sdl_present_rect.y,
+             g_sdl_present_rect.w, g_sdl_present_rect.h);
+    }
+  }
+  SDL_DestroySurface(rgb);
+}
+#endif
+'''
+DRAWABLE_BEGIN_NEW = DRAWABLE_HELPER + DRAWABLE_BEGIN + (
+    "#if SNESRECOMP_SDL3\n  UrQa11ResizeBeforeDraw();\n#endif\n"
+)
+DRAWABLE_END_NEW = DRAWABLE_END.replace(
+    "  SDL_RenderPresent(g_renderer);\n",
+    "#if SNESRECOMP_SDL3\n  UrQa11ReadDrawable();\n#endif\n"
+    "  SDL_RenderPresent(g_renderer);\n",
+)
+
 # The host's own clean-exit config write; the window still exists here.
 EXIT_SAVE = (
     "  /* A volume or fullscreen change made with the keys survives the session,\n"
@@ -883,6 +978,8 @@ def patch_host_main(source: str, policy: Path) -> str:
     source = once(source, LAUNCHER_RETURN, LAUNCHER_RETURN_NEW)
     source = once(source, VSYNC, vsync_new(policy))
     source = once(source, BEGIN_DRAW, BEGIN_DRAW_NEW)
+    source = once(source, DRAWABLE_BEGIN, DRAWABLE_BEGIN_NEW)
+    source = once(source, DRAWABLE_END, DRAWABLE_END_NEW)
     source = once(source, DEFAULT_SCALE, DEFAULT_SCALE_NEW)
     source = once(source, LAUNCHER_SEED, LAUNCHER_SEED_NEW)
     source = once(source, LAUNCHER_COMMIT, LAUNCHER_COMMIT_NEW)

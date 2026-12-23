@@ -48,8 +48,10 @@ HOST_STUB = "\n".join((
     "static void HandleCommand(uint32 j, bool pressed) {",
     "    case kKeys_Fullscreen:",
     seam.HOTKEY + "}",
-    "static void SdlRenderer_BeginDraw(int width, int height, uint8 **pixels, int *pitch) {",
+    seam.DRAWABLE_BEGIN,
     seam.BEGIN_DRAW + "  }\n}",
+    "static void SdlRenderer_EndDraw(void) {",
+    seam.DRAWABLE_END + "}",
 ))
 
 
@@ -222,6 +224,23 @@ class BaldosaSdlDisplayLifecycleSpikeTests(unittest.TestCase):
                         draw.index("SDL_DestroyTexture(g_texture);"))
         self.assertLess(staged.index("static bool g_ur_render_reset;"),
                         staged.index("static void SdlRenderer_BeginDraw"))
+
+    def test_qa11_drawable_witness_is_opt_in_and_after_texture_copy(self):
+        staged = self.staged()
+        helper = staged[staged.index("static void UrQa11ResizeBeforeDraw(void) {"):]
+        self.assertLess(helper.index('HostGetenv("UR_QA11_DRAWABLE_DIR")'),
+                        helper.index("SDL_SetWindowSize"))
+        self.assertLess(helper.index("if (!g_ur_qa11_drawable_dir"), helper.index("SDL_SetWindowSize"))
+        self.assertIn("SDL_SyncWindow(g_window)", helper)
+        read = helper[helper.index("static void UrQa11ReadDrawable(void) {"):]
+        self.assertLess(read.index("if (!g_ur_qa11_drawable_dir) return;"),
+                        read.index("SDL_RenderReadPixels(g_renderer, NULL)"))
+        end = staged[staged.index("static void SdlRenderer_EndDraw(void) {"):]
+        self.assertLess(end.index("snesrecomp_sdl_render_texture"), end.index("UrQa11ReadDrawable();"))
+        self.assertLess(end.index("UrQa11ReadDrawable();"), end.index("SDL_RenderPresent(g_renderer);"))
+        for anchor in (seam.DRAWABLE_BEGIN, seam.DRAWABLE_END):
+            with self.assertRaisesRegex(ValueError, "diverged"):
+                seam.patch_host_main(HOST_STUB.replace(anchor, ""), POLICY)
 
     def test_alt_enter_is_never_a_modern_menu_key(self):
         staged = self.staged()

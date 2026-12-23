@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 349,
+  "revision": 350,
   "status": "running",
-  "updated_utc": "2026-12-23T14:05:03Z",
+  "updated_utc": "2026-12-23T15:03:18Z",
   "last_confirmed": {
-    "kind": "canonical_spc_div_correction_integrated",
-    "result": "merged_verified",
-    "source_sha": "2c30b3e216f9ff3dcf2e7b84e03f087caf56f58d",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3517",
-    "observed": "Read current main AGENTS.md and execution guide, live fidelity rev348. Exact PR3517 head aeed0d0cb18f11550b4f8321df1dedf44a6784f9: all four applicable automatic runs passed: source oracle 51339872396 job158608094375 (actual canonical transformed SPC opcode log total=16777216 mismatches=0 a=0 y=0 flags=0, both digests 37c2822b39239a81; timer preflight also passed), hygiene 51339872481 job158608094485, tooling 51339872326 job158608095092 (four successful shards 2001/1872/1868/1972, total7713 tests), actual Win32 bridge 51339872493 job158608096196 (native PE compilation, ordinary bridge/controller/profile/display and packaging checks; specialized conditional tests skipped). No reviews or unresolved threads; combined status empty, workflows verified individually. Main unchanged from exact tested base c345aa99a01bdf4757a363aaaa190723bdd2bf62 before merge. Reviewed two-file diff; squash merged with expected head, confirmed main comparison only these files and exact merged production/test blobs eaccc13908332ff100d38065d9488eef57cbf6f7 / 5e3116cbab8cc767d237e94b2d162de714218095 at 2c30b3e216f9ff3dcf2e7b84e03f087caf56f58d. Prior actual Zoo through f1816 found zero affected operands; no fresh course gameplay, audio improvement or physical verification claimed. Windows rev442 PR3516 new checks pending, nominee unchanged; PR bridge package is not nominated or a formal exact-main qualification package."
+    "kind": "zoo_result_state_witness_dispatched",
+    "result": "queued",
+    "source_sha": "35fdc887b53463bb7ebac41a19387143d1424b9c",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51364074591",
+    "observed": "Read live main policy and execution guide, fidelity rev349, Windows rev443 and #978 latest handoff. Main 824ac9da31a7e9f9ce73223704306f6b14d05932 includes merged PR3516 and PR3517; Windows nominee remains 2d97873e and no matching coordinated replacement. Distinct retained AV residual: historical raw CGRAM colors108..111 differed at host6175 and resolved6180, latest full post-RTLS14 AV has changed menu byte at6243 despite equal raster/SRAM. No current dense raw CGRAM and state witness around both, and no evidence of a causal DSP/clock correction. Prepared sparse read-only capture using prior complete AV diagnostic build and same original movie input/calibration, dropping PCM instrumentation and dense full-race dumps. Target race entry1017, all17 frames6170..6186, all12 frames6238..6249. Exact paired raw CGRAM/VRAM/WRAM/SRAM, framebuffer/meta and regs retained; validator requires non-stale full-layer frame receipts and unmasked memory lengths. Compare consecutive per-side and cross-side states, including neighboring frame offsets and source identity against retained full AV, before attributing to phase or palette writes. Request commit pushed, exact run queued; no compilation/execution or product change yet. No candidate change or formal credit."
   },
   "completed_run_ids": [
     45293798231,
@@ -431,10 +431,10 @@
     51339872493
   ],
   "next": {
-    "work_id": "FIDELITY-DISTINCT-RUNTIME-OR-EXACT-WINDOWS",
-    "action": "Advance distinct demonstrated runtime discrepancy or coordinate matching exact Windows package; DIV complete.",
-    "first_move": "Review live Windows checkpoint and #978 for matching coordinated candidate. If unavailable, inspect retained complete AV source-consumer evidence for a distinct actionable defect, prioritizing actual gameplay and known exercised source differences; do not repeat DIV reachability, timer-origin, or prior phase experiments without new causal evidence. Preserve exact nominee and formal acceptance boundaries.",
-    "pass_condition": "Integrated runtime correction with proportional actual verification, or new exact-candidate course evidence; no inferred gate credit."
+    "work_id": "FIDELITY-ZOO-RESULT-STATE",
+    "action": "Resolve bounded result/return palette and menu-state experiment.",
+    "first_move": "Inspect exact jobs/artifacts. Rehash raw ZIP and independently compare palette words, unmasked state/raster, adjacent frame cross-comparisons and historical source/input identity. If build or capture fails fix actual cause. If palette/state now equal preserve scoped negative result; if distinct write content remains, seek smallest source-consumer discriminator; no speculative global timing edits or repeat full AV. No qualification transfer.",
+    "pass_condition": "New verified source-consumer evidence or proportional integrated runtime correction; exact candidate gate credit only under independent contract."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -482,7 +482,7 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows rev442: PR3516 corrected trigger closure, new checks pending; existing immutable nominee unchanged. PR3517 integrated 2c30b3e216f9ff3dcf2e7b84e03f087caf56f58d; bridge package is not nominated. No matching coordinated exact-main replacement established.",
+    "status": "Windows rev443: PR3516 integrated at 824ac9da31a7e9f9ce73223704306f6b14d05932, exact matching blobs and applicable checks; no matching coordinated replacement, existing immutable nominee unchanged. PR3517 merged; no exact-main nominated PE.",
     "next": "Await single coordinated candidate export/nomination. Use revised harness fd0d6af1 with exact PE/ZIP and matching fixture; authorize private evidence retention or controlled independent execution. No frozen candidate change.",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
@@ -647,11 +647,11 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "canonical_spc_div_correction_integrated",
-    "result": "merged_verified",
-    "source_sha": "2c30b3e216f9ff3dcf2e7b84e03f087caf56f58d",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3517",
-    "observed": "Read current main AGENTS.md and execution guide, live fidelity rev348. Exact PR3517 head aeed0d0cb18f11550b4f8321df1dedf44a6784f9: all four applicable automatic runs passed: source oracle 51339872396 job158608094375 (actual canonical transformed SPC opcode log total=16777216 mismatches=0 a=0 y=0 flags=0, both digests 37c2822b39239a81; timer preflight also passed), hygiene 51339872481 job158608094485, tooling 51339872326 job158608095092 (four successful shards 2001/1872/1868/1972, total7713 tests), actual Win32 bridge 51339872493 job158608096196 (native PE compilation, ordinary bridge/controller/profile/display and packaging checks; specialized conditional tests skipped). No reviews or unresolved threads; combined status empty, workflows verified individually. Main unchanged from exact tested base c345aa99a01bdf4757a363aaaa190723bdd2bf62 before merge. Reviewed two-file diff; squash merged with expected head, confirmed main comparison only these files and exact merged production/test blobs eaccc13908332ff100d38065d9488eef57cbf6f7 / 5e3116cbab8cc767d237e94b2d162de714218095 at 2c30b3e216f9ff3dcf2e7b84e03f087caf56f58d. Prior actual Zoo through f1816 found zero affected operands; no fresh course gameplay, audio improvement or physical verification claimed. Windows rev442 PR3516 new checks pending, nominee unchanged; PR bridge package is not nominated or a formal exact-main qualification package."
+    "kind": "zoo_result_state_witness_dispatched",
+    "result": "queued",
+    "source_sha": "35fdc887b53463bb7ebac41a19387143d1424b9c",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51364074591",
+    "observed": "Read live main policy and execution guide, fidelity rev349, Windows rev443 and #978 latest handoff. Main 824ac9da31a7e9f9ce73223704306f6b14d05932 includes merged PR3516 and PR3517; Windows nominee remains 2d97873e and no matching coordinated replacement. Distinct retained AV residual: historical raw CGRAM colors108..111 differed at host6175 and resolved6180, latest full post-RTLS14 AV has changed menu byte at6243 despite equal raster/SRAM. No current dense raw CGRAM and state witness around both, and no evidence of a causal DSP/clock correction. Prepared sparse read-only capture using prior complete AV diagnostic build and same original movie input/calibration, dropping PCM instrumentation and dense full-race dumps. Target race entry1017, all17 frames6170..6186, all12 frames6238..6249. Exact paired raw CGRAM/VRAM/WRAM/SRAM, framebuffer/meta and regs retained; validator requires non-stale full-layer frame receipts and unmasked memory lengths. Compare consecutive per-side and cross-side states, including neighboring frame offsets and source identity against retained full AV, before attributing to phase or palette writes. Request commit pushed, exact run queued; no compilation/execution or product change yet. No candidate change or formal credit."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1748,5 +1748,18 @@
     "job_id": 158530672941,
     "validate_job_id": 158530443941,
     "observed": "Both applicable jobs completed success (validate 158530443941, script_linux 158530672941). Independently downloaded artifact 17657605175, recomputed SHA256 5bd903b3456e1e95fdd0f6c034bef1c5e58e514fee7e04d688f0354d660dce65 matches GitHub, all 131 ZIP entries CRC clean; execution receipt exact 8beacaf61385b7e0ccb26337a1fadbfddc10d303 success/unreviewed zero credit. Independently decoded raw <9i records 35775 reference/35741 native, 36 raw framebuffer/WRAM/SRAM trace-control anchors identical; script additionally reports PCM/state/map control equality. First observable reference instruction f0 clock0; native f34 clock7, so initial epochs differ. Both show 21 config writes before late FF, including matched last F1=6 at driver PC04c6 frame1017 and FC=230 at PC1285 same frame. Immediately after target write: ref cycle17362992 divider28 elapsed scaler0, native cycle16805711 divider26 countdown1 (elapsed15); target230 enabled both, starting phase448/431. First actual late FF at completed6055 cycle103307907/102895065. Elapsed local cycles from last target write 85944915/86089354, native +144439; modulo3680 2195/3114, predicted terminal phase2643/3545, 1037/135 cycles to pulse, exactly reproducing previous 902-cycle lead. Independently validated divider/scaler phase against every sparse post-MMIO timer2 snapshot between last target write and first FF: 5038/5038 per engine, zero mismatches. Initial native phase was 17 cycles behind, elapsed-cycle difference accounts for observed phase lead modulo timer period. First observed instruction f2000->5000 ref51179710 local cycles/native51265656; distinct local time bases, not common absolute phase. This establishes accumulated elapsed-clock/path difference rather than wrong timer initialization or local arithmetic as explanation, not a proven rate defect: prior rational conversion audit and distinct host/frame stages preclude simply changing clock constant. Native first observation omits idle initial epoch; no absolute phase proof. Do not repeat timer-origin experiment; pivot per fallback to retained AV source-consumer evidence or exact Windows route. Windows rev440 reports #3515 integrated c345aa99a01bdf4757a363aaaa190723bdd2bf62, nominee unchanged, zero formal credit. No production code change."
+  },
+  "pending_result_state": {
+    "status": "Queued",
+    "branch": "experiments/fidelity-zoo-result-state-20261223",
+    "base_sha": "824ac9da31a7e9f9ce73223704306f6b14d05932",
+    "source_sha": "35fdc887b53463bb7ebac41a19387143d1424b9c",
+    "request_blob": "4c13d6e114cefc55bbe0521628aa00fdf3efd21b",
+    "recipe_blob": "dc233d4e48a5f4a7b626b24545e55454999d9bb6",
+    "capture_blob": "60bdf47b23624ada47abc071ac17104d1962c959",
+    "run_id": 51364074591,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51364074591",
+    "scope": "Read live main policy and execution guide, fidelity rev349, Windows rev443 and #978 latest handoff. Main 824ac9da31a7e9f9ce73223704306f6b14d05932 includes merged PR3516 and PR3517; Windows nominee remains 2d97873e and no matching coordinated replacement. Distinct retained AV residual: historical raw CGRAM colors108..111 differed at host6175 and resolved6180, latest full post-RTLS14 AV has changed menu byte at6243 despite equal raster/SRAM. No current dense raw CGRAM and state witness around both, and no evidence of a causal DSP/clock correction. Prepared sparse read-only capture using prior complete AV diagnostic build and same original movie input/calibration, dropping PCM instrumentation and dense full-race dumps. Target race entry1017, all17 frames6170..6186, all12 frames6238..6249. Exact paired raw CGRAM/VRAM/WRAM/SRAM, framebuffer/meta and regs retained; validator requires non-stale full-layer frame receipts and unmasked memory lengths. Compare consecutive per-side and cross-side states, including neighboring frame offsets and source identity against retained full AV, before attributing to phase or palette writes. Request commit pushed, exact run queued; no compilation/execution or product change yet. No candidate change or formal credit.",
+    "follow_up": "Inspect exact jobs/artifacts. Rehash raw ZIP and independently compare palette words, unmasked state/raster, adjacent frame cross-comparisons and historical source/input identity. If build or capture fails fix actual cause. If palette/state now equal preserve scoped negative result; if distinct write content remains, seek smallest source-consumer discriminator; no speculative global timing edits or repeat full AV. No qualification transfer."
   }
 }

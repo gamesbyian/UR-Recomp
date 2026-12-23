@@ -1110,7 +1110,8 @@ def verify_five_destination_pad_return(log: str) -> None:
         raise ValueError("pad return: unexpected stock relaunch after reentry")
 
 
-def verify_five_destination_pad_race(log: str, *, frontend_width: int = 342) -> None:
+def verify_five_destination_pad_race(log: str, *, frontend_width: int = 342,
+                                     course: str = "course:01") -> None:
     """Require source-settled 1P after one uninterrupted SDL controller route.
 
     The original guest result observer and saved archive remain authorities.
@@ -1148,15 +1149,16 @@ def verify_five_destination_pad_race(log: str, *, frontend_width: int = 342) -> 
         raise ValueError("pad earned race: source result not settled/published")
     if len(re.findall(
             r"(?m)^UR_BALDOSA_NATIVE_RUN CAPTURED=1 mode=race-1p "
-            r"profile=mike course=course:01 ", log)) != 1:
-        raise ValueError("pad earned race: actual Mike course:01 capture missing")
+            rf"profile=mike course={re.escape(course)} ", log)) != 1:
+        raise ValueError(f"pad earned race: actual Mike {course} capture missing")
     if ("UR_BALDOSA_NATIVE_RUN SAVE_PENDING=1" in log or
             "UR_BALDOSA_NATIVE_RUN NOT_SAVED=1" in log):
         raise ValueError("pad earned race: canonical run not durably published")
 
 
 
-def verify_five_destination_pad_post_result(log: str, *, frontend_width: int = 342) -> None:
+def verify_five_destination_pad_post_result(log: str, *, frontend_width: int = 342,
+                                            course: str = "course:01") -> None:
     """Require the source-documented result-to-MAIN path and earned Records.
 
     Host controller stdout and product stderr are concatenated, not one
@@ -1167,7 +1169,8 @@ def verify_five_destination_pad_post_result(log: str, *, frontend_width: int = 3
         raise ValueError("pad earned return: missing/duplicate source reentry")
     # The original five-destination verifier requires exactly eight root
     # selections and one Records open; post-return navigation adds more.
-    verify_five_destination_pad_race(log[:log.index(reopened)], frontend_width=frontend_width)
+    verify_five_destination_pad_race(log[:log.index(reopened)], frontend_width=frontend_width,
+                                     course=course)
     require_single_pad_seat_continuity(log, "pad earned return")
     # These markers share the product stderr stream, so the original RESULT
     # observation must occur after controller race input finishes and before

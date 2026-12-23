@@ -93,6 +93,33 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
         with self.assertRaises(ValueError):
             chain.verify_earned_tour(seed, played, dict(cold, continuation=""))
 
+    def test_earned_live_and_shutdown_publications_are_distinct(self):
+        committed = "UR_BALDOSA_NATIVE_PROFILE CHECKPOINT profile=mike status=committed\n"
+        unchanged = committed.replace("committed", "unchanged")
+        live = ("UR_BALDOSA_LIVE_TOUR_SAVE status=committed "
+                "rider=0 tour=0 host_frame=4316\n")
+        quit_line = "script f=4508 quit\n"
+        for final in (committed, unchanged):
+            self.assertEqual(
+                chain.earned_tour_shutdown_log(committed + live + quit_line + final),
+                quit_line + final)
+        for broken in (
+            live + quit_line + committed,
+            committed + live + quit_line,
+            committed + live + quit_line + committed + committed,
+            committed + live + committed + quit_line + unchanged,
+            committed + quit_line + live + unchanged,
+            live + committed + quit_line + unchanged,
+            unchanged + live + quit_line + committed,
+            committed + live.replace("rider=0", "rider=1") + quit_line + committed,
+            committed + live + quit_line + unchanged.replace("mike", "other"),
+            committed + live + quit_line + unchanged.replace("unchanged", "refused"),
+            committed + live + quit_line + quit_line + committed,
+        ):
+            with self.subTest(broken=broken):
+                with self.assertRaises(ValueError):
+                    chain.earned_tour_shutdown_log(broken)
+
     def test_records_require_same_new_player_and_earned_run(self):
         native_records_reopened(records_log(), profile="mike")
         native_records_reopened(records_log("native-ci-rider"))

@@ -132,6 +132,31 @@ def tour_snapshot(raw: bytes, typed: bytes, log: str) -> dict[str, object]:
     }
 
 
+def earned_tour_shutdown_log(log: str) -> str:
+    """Distinguish the earned live publication from the final shutdown save."""
+    quit_markers = list(re.finditer(r"(?m)^script f=[0-9]+ quit$", log))
+    if len(quit_markers) != 1:
+        raise ValueError("Expected one native script quit boundary")
+    boundary = quit_markers[0].start()
+    before, after = log[:boundary], log[boundary:]
+    prefix = "UR_BALDOSA_NATIVE_PROFILE CHECKPOINT "
+    checkpoints = lambda part: re.findall(
+        rf"(?m)^{re.escape(prefix)}.*$", part)
+    live = re.findall(r"(?m)^UR_BALDOSA_LIVE_TOUR_SAVE .*$", log)
+    live_before = re.findall(r"(?m)^UR_BALDOSA_LIVE_TOUR_SAVE .*$", before)
+    committed = prefix + f"profile={P1} status=committed"
+    unchanged = prefix + f"profile={P1} status=unchanged"
+    if (checkpoints(before) != [committed]
+            or checkpoints(after) not in ([committed], [unchanged])
+            or len(live) != 1 or live != live_before
+            or not re.fullmatch(
+                r"UR_BALDOSA_LIVE_TOUR_SAVE status=committed rider=0 tour=0 host_frame=[1-9][0-9]*",
+                live[0])
+            or before.index(committed) > before.index(live[0])):
+        raise ValueError("Expected distinct acknowledged live tour and shutdown publications")
+    return after
+
+
 def verify_earned_tour(seed: dict, played: dict, cold: dict) -> None:
     expected = "0:0:0:10000"
     if (seed["flags"] != [0] * 5 or seed["medal"] != 0
@@ -218,7 +243,11 @@ def run(exe: Path, rom: Path, fixture: Path, output: Path,
     verify_reboot(race)
     verify_boot_sram(race, seed)
     source_result_published(race, profile=P1)
-    verify_native_profile_checkpoint(fixture, user, P1, race, timeout)
+    if earned_tour:
+        verify_native_profile_checkpoint(
+            fixture, user, P1, earned_tour_shutdown_log(race), timeout)
+    else:
+        verify_native_profile_checkpoint(fixture, user, P1, race, timeout)
     run_path, run_digest = assert_exact_one_named_run(user, P1)
     saved_after_race = require_regular_file(raw_path, "post-race named SRAM")
     if len(saved_after_race) != 8192:

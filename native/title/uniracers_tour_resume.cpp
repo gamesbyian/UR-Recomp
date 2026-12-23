@@ -167,17 +167,31 @@ std::optional<TourProgress> EarnedTourProgressObserver::observe(
     }
     if (!active && menu == 0x16u && stage_ == Stage::Track) {
         stage_ = Stage::Intro;
+        before_ = *progress;
+        wait_ = 0;
         return std::nullopt;
     }
-    if (stage_ == Stage::Intro && active && course_index >= 1 &&
-        course_index <= 45 &&
-        (course_index - 1) / 5 == progress->tour_row) {
-        before_ = *progress;
-        course_ = course_index;
-        stage_ = Stage::Active;
-        candidate_ = false;
-    } else if (stage_ == Stage::Intro && !active && menu != 0x16u) {
-        stage_ = Stage::Idle;
+    if (stage_ == Stage::Intro) {
+        // Native stock course loading releases the intro menu byte before
+        // GO (0x16 -> 0x00, transient loader values, then active). Do not
+        // confuse those consecutive inactive frames with an abandoned tour.
+        // Retain only an unchanged qualification context, with a bounded
+        // interval and explicit frontend/result cancellation.
+        if (!(*progress == before_) || ++wait_ > 1800u) {
+            stage_ = Stage::Idle;
+        } else if (active) {
+            if (course_index >= 1 && course_index <= 45 &&
+                (course_index - 1) / 5 == progress->tour_row) {
+                course_ = course_index;
+                stage_ = Stage::Active;
+                candidate_ = false;
+            } else {
+                stage_ = Stage::Idle;
+            }
+        } else if (menu == 0xd7u || menu == 0x3cu || menu == 0x6du ||
+                   menu == 0x84u || result) {
+            stage_ = Stage::Idle;
+        }
     } else if (stage_ == Stage::Track && !active && menu != 0xf6u) {
         stage_ = Stage::Idle;
     }

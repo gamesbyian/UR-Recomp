@@ -22,6 +22,7 @@
 #include "modern_pause_overlay_presenter.hpp"
 #include "baldosa_guest_result_observer.hpp"
 #include "baldosa_stock_circuit_rank_observer.hpp"
+#include "uniracers_tour_resume.hpp"
 #include "../native/presentation/source_obj_ghost_provider.hpp"
 #include "completed_run_ghost_trace.hpp"
 #include "baldosa_native_profile_path_guard.hpp"
@@ -87,6 +88,8 @@ void ur_baldosa_modern_root_set_run_save_feedback(unsigned);
 const char* ur_baldosa_modern_profile_records_directory(void);
 int ur_baldosa_modern_profile_get_ghost_target(void);
 int ur_baldosa_modern_profile_checkpoint_live_circuit(void);
+int ur_baldosa_modern_profile_checkpoint_live_tour(unsigned rider);
+const char* ur_baldosa_modern_profile_selected_id(void);
 int ur_baldosa_native_live_rank_save_allowed(void);
 int ur_baldosa_modern_root_practice_active(void);
 int ur_baldosa_modern_root_replay_only_session(void);
@@ -228,6 +231,7 @@ std::optional<std::pair<int,int>> source_ghost_project(std::uint16_t wx, std::ui
 
 bool g_smoke_initialized;
 ur::product::BaldosaStockCircuitRankObserver g_stock_circuit_rank_observer;
+ur::title::EarnedTourProgressObserver g_earned_tour_progress;
 ur::product::BaldosaGuestResultObserver g_native_result_observer{
     &ur::product::read_completed_run_ghost_world_sample};
 ur::product::BaldosaPendingOnePlayerRun g_pending_one_player_run;
@@ -302,6 +306,7 @@ void reconcile_after_native_restart() {
     // Pause/resume without Restart does not reset this observer.
     g_native_result_observer.reset();
     g_stock_circuit_rank_observer.reset();
+    g_earned_tour_progress.reset();
     ur_baldosa_modern_root_abandon_tournament_attempt();
     g_source_ghost = {};
     ur_baldosa_modern_root_replay_cancel();
@@ -1688,12 +1693,36 @@ extern "C" void ur_baldosa_product_after_run_frame(
             ur_baldosa_native_live_rank_save_allowed();
         const auto circuit_course = ur_uniracers_identify_course(
             g_ram + 0x10000u, 0x10000u);
-        if (g_stock_circuit_rank_observer.observe(
+        const auto earned_tour = g_earned_tour_progress.observe(
+            circuit_owned && !authentic && rooted_players == 1u &&
+                ur_baldosa_modern_profile_selected_id() != nullptr &&
+                !ur_baldosa_modern_root_replay_only_session(),
+            stats->frame, circuit_course.valid ? circuit_course.course_index : 0,
+            g_ram, sizeof(g_ram), g_sram,
+            g_sram_size > 0 ? static_cast<std::size_t>(g_sram_size) : 0u);
+        const bool circuit_rank = g_stock_circuit_rank_observer.observe(
                 circuit_owned, stats->frame, g_ram[0x009fu],
                 g_ram[0x0313u] == 1u,
                 ur_uniracers_read_laps_remaining(g_ram, sizeof(g_ram), 0),
                 circuit_course.valid ? circuit_course.course_index : 0,
-                g_sram, g_sram_size > 0 ? static_cast<std::size_t>(g_sram_size) : 0u)) {
+                g_sram, g_sram_size > 0 ? static_cast<std::size_t>(g_sram_size) : 0u);
+        if (earned_tour) {
+            const int saved = ur_baldosa_modern_profile_checkpoint_live_tour(
+                earned_tour->rider_index);
+            std::fprintf(stderr,
+                "UR_BALDOSA_LIVE_TOUR_SAVE status=%s rider=%u tour=%u host_frame=%u\n",
+                saved ? "committed" : "refused",
+                static_cast<unsigned>(earned_tour->rider_index),
+                static_cast<unsigned>(earned_tour->tour_row), stats->frame);
+            std::fflush(stderr);
+            if (circuit_rank) {
+                std::fprintf(stderr,
+                    "UR_BALDOSA_LIVE_CIRCUIT_SAVE status=%s host_frame=%u\n",
+                    saved ? "committed" : "refused", stats->frame);
+                std::fflush(stderr);
+            }
+        }
+        if (circuit_rank && !earned_tour) {
             const int saved = ur_baldosa_modern_profile_checkpoint_live_circuit();
             std::fprintf(stderr,
                 "UR_BALDOSA_LIVE_CIRCUIT_SAVE status=%s host_frame=%u\n",

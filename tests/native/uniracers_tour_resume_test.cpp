@@ -147,5 +147,55 @@ int main() {
     assert(!observe_tour_progress(
         wram.data(), wram.size(), sram.data(), sram.size()));
 
+    // Genuine chronology admission controls (simulated memory only).
+    // A qualification is a one-bit 0->1 transition for the actual event
+    // in an unchanged rider/tour/medal generation, not a preloaded result.
+    EarnedTourProgressObserver earned;
+    wram.fill(0);
+    sram.fill(0);
+    seed_context(wram, sram, 3, 4, 1);
+    unsigned frame = 0;
+    auto sample = [&](unsigned menu, bool active, int course, bool owned = true) {
+        wram[0x009f] = static_cast<std::uint8_t>(menu);
+        wram[0x0313] = active ? 1 : 0;
+        return earned.observe(owned, ++frame, course, wram.data(), wram.size(),
+                              sram.data(), sram.size());
+    };
+    constexpr auto row = 0x1075 + 5 * 4;
+    sram[row + 2] = 1;
+    assert(!sample(0x99, false, 21)); // cold result cannot arm
+    assert(!sample(0xf6, false, 0));
+    assert(!sample(0x16, false, 21));
+    assert(!sample(0x16, true, 21));
+    sram[row] = 1;
+    assert(!sample(0x99, false, 21)); // result entry is not settled
+    assert(!sample(0x99, false, 21));
+    const auto newly_earned = sample(0x99, false, 21);
+    assert(newly_earned && newly_earned->qualified[0] == 1 &&
+           newly_earned->qualified[2] == 1);
+    assert(!sample(0x99, false, 21)); // only one publication
+    assert(!sample(0xf6, false, 21));
+    assert(!sample(0x16, false, 21));
+    assert(!sample(0x16, true, 21));
+    assert(!sample(0x99, false, 21)); // already-qualified event
+    assert(!sample(0x99, false, 21));
+    assert(!sample(0x99, false, 21));
+    earned.reset();
+    assert(!sample(0xf6, false, 0));
+    assert(!sample(0x16, false, 22));
+    assert(!sample(0x16, true, 22));
+    sram[row + 3] = 1; // wrong slot cannot credit the active course
+    assert(!sample(0xbc, false, 22));
+    assert(!sample(0xbc, false, 22));
+    assert(!sample(0xbc, false, 22));
+    earned.reset();
+    assert(!sample(0xf6, false, 0));
+    assert(!sample(0x16, false, 22));
+    assert(!sample(0x16, true, 22));
+    sram[row + 1] = 1;
+    assert(!sample(0xbc, false, 22));
+    assert(!sample(0xbc, false, 22));
+    assert(!sample(0xbc, false, 22, false)); // lost career ownership
+    assert(!sample(0xbc, false, 22));
     return 0;
 }

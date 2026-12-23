@@ -182,4 +182,101 @@ TourResumeApplyStatus apply_tour_resume(
     return TourResumeApplyStatus::Applied;
 }
 
+std::optional<TourProgress> EarnedTourProgressObserver::observe(
+    bool owned, unsigned frame, int course_index,
+    const std::uint8_t* wram, std::size_t wram_size,
+    const std::uint8_t* sram, std::size_t sram_size) noexcept {
+    if (!owned || !wram || wram_size < 0x20000u || sram_size != 8192u) {
+        reset();
+        return std::nullopt;
+    }
+    if (have_frame_ && frame != frame_ + 1u) reset();
+    have_frame_ = true;
+    frame_ = frame;
+    const bool active = wram[0x0313u] == 1u;
+    const auto menu = wram[0x009fu];
+    const auto progress = observe_tour_progress(wram, wram_size, sram, sram_size);
+    if (!progress) {
+        stage_ = Stage::Idle;
+        candidate_ = false;
+        return std::nullopt;
+    }
+    const auto same_context = [&] {
+        return progress->rider_index == before_.rider_index &&
+               progress->tour_row == before_.tour_row &&
+               progress->medal_value == before_.medal_value;
+    };
+    const bool result = menu == 0x99u || menu == 0xbcu || menu == 0x18u;
+    if (stage_ == Stage::Active || stage_ == Stage::AwaitResult ||
+        stage_ == Stage::Result) {
+        if (!same_context() ||
+            (active && (stage_ != Stage::Active || course_index != course_))) {
+            stage_ = Stage::Idle;
+            candidate_ = false;
+            return std::nullopt;
+        }
+        if (active) return std::nullopt;
+        if (stage_ == Stage::Active) {
+            stage_ = Stage::AwaitResult;
+            wait_ = 0;
+        }
+        if (stage_ == Stage::AwaitResult) {
+            if (result) stage_ = Stage::Result;
+            else if (menu == 0xf6u || menu == 0xd7u ||
+                     menu == 0x3cu || menu == 0x6du || ++wait_ > 1800u)
+                stage_ = Stage::Idle;
+            return std::nullopt;
+        }
+        if (stage_ == Stage::Result) {
+            if (!result && menu != 0xf6u) {
+                // Stunt tally and intermediate scenes may precede final
+                // QUALIFY. Never carry a candidate across another surface.
+                candidate_ = false;
+                if (menu == 0xd7u || menu == 0x3cu || menu == 0x6du ||
+                    menu == 0x16u || ++wait_ > 1800u)
+                    stage_ = Stage::Idle;
+                return std::nullopt;
+            }
+            auto expected = before_;
+            const auto slot = static_cast<std::size_t>((course_ - 1) % 5);
+            const bool new_flag = expected.qualified[slot] == 0u;
+            expected.qualified[slot] = 1;
+            if (new_flag && valid_unfinished_tour_progress(expected) &&
+                *progress == expected) {
+                if (candidate_) {
+                    stage_ = Stage::Done;
+                    candidate_ = false;
+                    return progress;
+                }
+                candidate_ = true;
+            } else {
+                candidate_ = false;
+                if (menu == 0xf6u) stage_ = Stage::Track;
+            }
+            return std::nullopt;
+        }
+    }
+    if (!active && menu == 0xf6u) {
+        stage_ = Stage::Track;
+        return std::nullopt;
+    }
+    if (!active && menu == 0x16u && stage_ == Stage::Track) {
+        stage_ = Stage::Intro;
+        return std::nullopt;
+    }
+    if (stage_ == Stage::Intro && active && course_index >= 1 &&
+        course_index <= 45 &&
+        (course_index - 1) / 5 == progress->tour_row) {
+        before_ = *progress;
+        course_ = course_index;
+        stage_ = Stage::Active;
+        candidate_ = false;
+    } else if (stage_ == Stage::Intro && !active && menu != 0x16u) {
+        stage_ = Stage::Idle;
+    } else if (stage_ == Stage::Track && !active && menu != 0xf6u) {
+        stage_ = Stage::Idle;
+    }
+    return std::nullopt;
+}
+
 }  // namespace ur::title

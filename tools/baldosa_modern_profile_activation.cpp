@@ -1240,11 +1240,22 @@ extern "C" int ur_baldosa_modern_profile_finish_native_save(int saved) {
     return finish_native_save(saved, false);
 }
 
-// Called solely by the completed guest-frame Circuit rank observer. The
-// existing cartridge writer owns the raw save; named Modern profiles use
-// the very same selector/catalog/profile transaction and intent.
+// Called by the completed guest-frame Circuit rank observer and the
+// named Modern tour-result wrapper. The existing cartridge writer owns
+// the raw save; named profiles use the same selector/catalog/profile
+// transaction and intent.
 extern "C" int ur_baldosa_modern_profile_checkpoint_live_circuit(void) {
     if (!g_sram || g_sram_size != static_cast<int>(ur::product::kStockSramBytes) ||
         before_native_save(true) != 1) return 0;
     return finish_native_save(RtlWriteSram(), true) == 1 ? 1 : 0;
+}
+
+// Only a named Modern racer whose stock rider matches the independently
+// observed earned result may use this additional live checkpoint.
+extern "C" int ur_baldosa_modern_profile_checkpoint_live_tour(unsigned rider) {
+    if (!activated() || g_verified_native_profile_id.empty() ||
+        !g_launch_profile || !g_launch_profile->racer_identity ||
+        g_launch_profile->racer_identity->rider_index != rider)
+        return 0;
+    return ur_baldosa_modern_profile_checkpoint_live_circuit();
 }

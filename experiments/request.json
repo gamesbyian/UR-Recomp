@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does the historical Zoo +5040 sound-transfer WRAM discrepancy persist on current native staging, and do actual CPU port issue/read and SPC delivery/MMIO/instruction rows localize the divergence?",
+  "expected": "Paired unchanged archived movie replay with exact late WRAM, raw DAC maps and trace/control state; localize transfer progress or rule out this historical lead without assuming absolute phase.",
+  "owner": "fidelity",
+  "attempt": 1
 }

@@ -53,7 +53,9 @@ enum class BaldosaOptionsStatus : std::uint8_t {
     SaveFailed,         // could not persist; live change was rolled back
     ChangedElsewhere,   // another process rewrote the file; rolled back
     DamagedQuarantined, // damaged file preserved aside, fresh file written
-    RollbackFailed,     // persistence failed and host refused live restoration
+    RollbackFailed,     // persistence failed and host refused display restoration
+    VolumeRollbackFailed, // reset failed and volume could not be restored
+    ResetRollbackFailed,  // neither display nor volume could be restored
 };
 
 // The live host seam. Plain function pointers keep the model unit-testable
@@ -154,6 +156,10 @@ constexpr const char* baldosa_options_status_text(
         return "OLD FILE KEPT .damaged";
     case BaldosaOptionsStatus::RollbackFailed:
         return "DISPLAY NOT RESTORED";
+    case BaldosaOptionsStatus::VolumeRollbackFailed:
+        return "VOLUME NOT RESTORED";
+    case BaldosaOptionsStatus::ResetRollbackFailed:
+        return "OPTIONS NOT RESTORED";
     }
     return "";
 }
@@ -515,9 +521,9 @@ inline void baldosa_options_activate(BaldosaNativeOptions& model) {
         model.status = BaldosaOptionsStatus::None;
         break;
     case BaldosaOptionsRow::Reset: {
-        // All-or-nothing: the (reversible) volume change goes first; if the
-        // display/vsync change then fails, the previous volume is restored,
-        // so DEFAULTS never reports or leaves a half-restored state.
+        // Volume goes first. If display/vsync then fails, attempt to restore
+        // the previous volume. The host can refuse that restoration too;
+        // report the actual live settings and distinguish incomplete rollback.
         const HostSettings defaults{};
         const int previous_volume = model.volume;
         if (previous_volume != kBaldosaOptionsDefaultVolume) {
@@ -533,7 +539,15 @@ inline void baldosa_options_activate(BaldosaNativeOptions& model) {
             if (previous_volume != kBaldosaOptionsDefaultVolume) {
                 const int back = model.host.set_volume(
                     model.host.ctx, previous_volume);
-                if (back >= 0 && back <= 100) model.volume = back;
+                if (back == previous_volume) {
+                    model.volume = back;
+                } else {
+                    pull_live(model);
+                    model.status = failure == BaldosaOptionsStatus::RollbackFailed
+                        ? BaldosaOptionsStatus::ResetRollbackFailed
+                        : BaldosaOptionsStatus::VolumeRollbackFailed;
+                    break;
+                }
             }
             model.status = failure;
         }

@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 353,
+  "revision": 354,
   "status": "running",
-  "updated_utc": "2026-12-23T17:00:00Z",
+  "updated_utc": "2026-12-23T19:05:11Z",
   "last_confirmed": {
     "kind": "zoo_palette_provenance_verified",
     "result": "success_cpu_producer_packet_absence_localized",
@@ -433,10 +433,10 @@
     51378498558
   ],
   "next": {
-    "work_id": "FIDELITY-ZOO-RESULT-PRODUCER-OR-PIVOT",
-    "action": "Use retained evidence to locate discrete producer defect if actionable; otherwise advance independent product fidelity.",
-    "first_move": "No repeat of palette writes or speculative consumer/phase edit. Check exact producer branch and caller source using existing generated source/disassembly evidence for Vs_ShowChampions_FA4A; determine if a provably wrong branch/counter or skipped call explains missing packet. If no discrete actionable source defect or consequential impact, pivot to a distinct demonstrated product defect or coordinated Windows route; do not spend another full run merely re-observing packet timing.",
-    "pass_condition": "Demonstrated causal source defect with proportionately verified integration or useful independent product progress; no acceptance from diagnostic."
+    "work_id": "FIDELITY-SPC-WORD-RMW-INTEGRATE",
+    "action": "Verify and integrate PR3521 or correct any actual failure.",
+    "first_move": "Fetch PR3521 and exact-head CI, inspect source oracle actual 299520 cases baseline and candidate plus existing DIV/timer checks. Resolve failures; integrate after checks and confirm source identity. If queued, advance useful independent work only if it does not overlap. Do not claim gameplay or formal credit.",
+    "pass_condition": "Canonical correction merged with proportionately verified opcode behavior or concrete failure resolved."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -1787,5 +1787,17 @@
     "validate_job_id": 158741758535,
     "observed": "Read live main AGENTS.md and execution guide; resumed rev352. Run51378498558 validate158741758535 and script_linux158742182757 succeeded. Independently downloaded artifact17683605260, SHA256 0ea3cf3474fc7d21582486873b19de218fd77bc308483c03e5f90d109cb14fd0 matches GitHub, all271 ZIP entries CRC clean; receipt exact source9ebe109f7653a3f01dbe58bfaac46f5360964021 success/unreviewed zero credit. Rechecked prior artifact17675608286 digest c56a2f339f43e4a5fe47aa278c2d5b4d869597e423a57510b0f9046ac90c0f28 CRC clean. All 180 shared raw guest files (144 bin,36 BGRX) and 72 matching info/regs JSON files identical to prior uninstrumented captures, both input streams exact byte prefixes (3654/3995 reference,3854/4195 native bytes), movie/seed/source-input/ROM hashes equal. Cross-engine 18/18 raster and SRAM, 15/18 CGRAM and VRAM, 3/18 WRAM. Independently replayed all 50 reference and 38 native pre/post register transactions with separate pointer/latch/15-bit color model: zero errors. Reference first extra 12 CPU writes at ICPU.Frame6173, PCs80FA61..80FAB3, produce index111=56B5,110=4210,109=4631,108=4A52. No matching native writes in broad observation window6150..6205 up to execution end6186. Subsequent 21-write groups ref6176/native6177 have identical port/byte sequence, including next rotation (111=4210,110=4631,109=4A52,108=56B5) and four additional colors104..107. Subsequent ref6183/native6184 12 writes exactly match first ref rotation. Native all76 rows live=1/source=0; ref all100 rows CPU not DMA/HDMA; native DMA trace empty. The intermediate snapshot mismatch f6175..77 is explained by absence of the earlier CPU producer packet, not CGRAM latch, DMA, renderer or wrong color arithmetic; it does not establish why guest producer ran in only one engine, nor a common absolute frame/clock basis. Existing QA08 October writer join analysis/data/qa08-current-rf017-late-cgram-original-writer-join-20261018.json documents recurring seven-field palette sequence and source-label discrepancy on a different route; no general phase fix established. No rendered or SRAM effect in this bounded forced-blank window. Windows rev445 PR3518 merged at60affce4661150d77c608fac7d140ec27b74bf1e, nominee unchanged; genuine earned autosave still unqualified. No production edits or acceptance.",
     "follow_up": "No repeat of palette writes or speculative consumer/phase edit. Check exact producer branch and caller source using existing generated source/disassembly evidence for Vs_ShowChampions_FA4A; determine if a provably wrong branch/counter or skipped call explains missing packet. If no discrete actionable source defect or consequential impact, pivot to a distinct demonstrated product defect or coordinated Windows route; do not spend another full run merely re-observing packet timing."
+  },
+  "pending_spc_word_rmw": {
+    "status": "Production correction submitted; automatic verification pending",
+    "pr_number": 3521,
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3521",
+    "branch": "fidelity/spc-word-bus-order-20261223",
+    "base_sha": "2baeb9466bdc6b5159821a1506397d00e11c1bbe",
+    "source_sha": "69cdb3211e6804da98b7cff215bd8e60326b1d79",
+    "production_blob": "6a154fa32adce786f93cf74a9118b1854dda0cf9",
+    "oracle_blob": "ce224e056676367dbad717b5f5b01f0863cdb76f",
+    "observed": "Read current main AGENTS.md (includes new attribution policy) and execution guide; resumed live rev353. Independently re-read actual pinned baldosa spc.c blob 3013d7b9a31dbfa1886aeb30f523c046a44b7dd7 cases 1A/3A and vendor reference oppseudo_rmw.cpp blob 0664c70f4f36e061784c1255582ab331c3cb6182: native low/high read then low/high write versus reference low read/write then high read/write. Actual native apu.c F2 write selects F3 DSP read, so order can change value. No demonstrated relation to Zoo timing/palette residual. Submitted canonical patch preserving original direct-page addressing and aggregate six-cycle instruction duration, using signed low-byte adjustment, low write, subsequent high read, high write then N/Z. Existing canonical DIV oracle now compiles combined shipping transform; added baseline/candidate actual opcode probe with 299520 planned cases (all 16-bit values at wrapping DP FF on both pages and both opcodes, all DP addresses with boundary byte combinations, 512 F2/F3 modeled cases); checks ordered six bus transactions, state and unrelated registers/flags, baseline negative control. No compilation or runtime result yet; probe models DSP select/read/write, not actual APU timing. No production integration or qualification yet. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "follow_up": "Inspect exact PR head automatic checks including canonical source-oracle output. Correct actual failures, integrate only after proportionate required checks pass. Confirm merged source and test blobs. No repeat palette producer trace or speculative phase change."
   }
 }

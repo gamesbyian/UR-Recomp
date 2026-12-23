@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 355,
+  "revision": 356,
   "status": "running",
-  "updated_utc": "2026-12-23T19:57:52Z",
+  "updated_utc": "2026-12-23T21:01:00Z",
   "last_confirmed": {
-    "kind": "merged_canonical_spc_word_rmw",
-    "result": "success",
-    "source_sha": "69cdb3211e6804da98b7cff215bd8e60326b1d79",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3521",
-    "observed": "Read current main AGENTS.md and execution guide; resumed rev354. Reviewed PR3521 two-file diff and exact-head 69cdb3211e6804da98b7cff215bd8e60326b1d79 automatic results: source oracle 51414359201 job158866450637 compiled actual pinned opcode, baseline 299520/299520 bus-or-state mismatches, candidate 0/299520; existing DIV 16777216 cases zero mismatches, equal hash37c2822b39239a81; timer legacy_loads8192 dynamic_timer_checks12804096 state_roundtrips24576, phase preflight passed. Tooling 51414359273 job158866450188 four successful shards 2001+1872+1868+1972=7713 tests; hygiene51414359301 and native Windows bridge51414359243 completed success (ordinary bridge scope, skipped specialized qualification steps). PR mergeable on recheck; squash merged with expected head at8ebb21b9398b67e2bc661ee2f50e50e1a4f0e748. Independently fetched merged source and oracle: blobs 6a154fa32adce786f93cf74a9118b1854dda0cf9 and ce224e056676367dbad717b5f5b01f0863cdb76f match submitted identities. Modeled MMIO, aggregate instruction duration only; no sub-instruction timing, new full-game PCM, audible improvement or physical acceptance claimed. Windows rev448 is pursuing genuine earned continuation, nominated 2d97873e unchanged. No overlap or duplicate full qualification. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "submitted_spc_addw_half_carry",
+    "result": "pr_open_verification_pending",
+    "source_sha": "e699d7e473f78614fc37e9ac7b6a9121e698e279",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3523",
+    "observed": "Read current main AGENTS.md and execution guide; resumed live rev355 and checked Windows rev449 (PR3522 genuine earned Dragster witness pending, nominee unchanged). Reviewed first-event matrix and current issue history: #1071 noncompletion reproduced on original (bad driving route), #1686 RF017 shipping-source gap repaired #1744, #1774 historical visible mask cannot be reused as current-epoch proof; #890/#2079 are prior frontend lanes. No new broad or overlapping replay. Source review of pinned native spc.c 3013d7b9a31dbfa1886aeb30f523c046a44b7dd7 establishes ADDW $7A has +1 in H calculation despite no carry-in for result, while pinned reference oppseudo_read.cpp 330ac6b17fa31423f8144aaebf720703d3c1aa4b and algorithms.cpp a55369fbaba4e7bc8e6bf8ad7d49ab86caf5bc19 clear C before two ADCs. At low-12-bit sum $fff native H falsely set; result and other flags unaffected by correction. Submitted PR3523 canonical source transform removes only ADDW +1, preserving SUBW, aggregate five-cycle duration and ABI; 1,572,864 planned actual compiled opcode cases per side across all YA, six operand boundaries, both incoming C and both direct-page wraps. Independent two-byte ADC model, exact expected baseline-negative predicate, no writes and read addresses verified by planned probe. Fetched submitted production/test blobs 468e402b6b89f146fb3106cf52a9212476c0b4dd/d21747447f6da4d8081b397f9f0167dddaa6ac27. Initial exact-head hygiene51437073757/tooling51437073540 queued; other applicable checks not yet visible. No compilation/execution or integration verified, no affected game operand reachability or audible improvement established. Chose discrete source defect over another already-exhausted phase trace. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -437,10 +437,10 @@
     51414359243
   ],
   "next": {
-    "work_id": "FIDELITY-DISTINCT-RUNTIME-REPAIR",
-    "action": "Advance a distinct consequential runtime discrepancy or useful course qualification witness.",
-    "first_move": "Inspect retained first-course gap and latest Windows coordination; identify demonstrated source-consumer defect with measurable impact, preferably one affecting an actual gameplay route. Avoid repeating exhausted timer/palette phase investigations or overlapping Windows earned continuation. Use existing exact source/behavior evidence to choose a bounded repair and integrate proportionately.",
-    "pass_condition": "An actionable runtime defect corrected and verified, or genuinely new source-bound course evidence; no diagnostic-only acceptance."
+    "work_id": "FIDELITY-SPC-ADDW-INTEGRATE",
+    "action": "Verify and integrate the narrow ADDW half-carry correction.",
+    "first_move": "Inspect PR3523 exact-head applicable CI, particularly actual compiled source oracle (1,572,864 cases per side, predicted baseline negative only on low-12 sum $fff; candidate zero); repair any real failure without weakening coverage. Merge with expected head when checks pass, read back canonical blobs. If useful retained actual route evidence exposes affected H consumption, use it; do not infer an audible or gameplay fix from arithmetic alone.",
+    "pass_condition": "Canonical ADDW correction merged with actual compiled opcode and applicable CI evidence; preserve course and Windows hold."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -1805,5 +1805,16 @@
     "follow_up": "No rerun of successful opcode checks; no claim that this fixes Zoo phase.",
     "merge_sha": "8ebb21b9398b67e2bc661ee2f50e50e1a4f0e748",
     "verification": "Read current main AGENTS.md and execution guide; resumed rev354. Reviewed PR3521 two-file diff and exact-head 69cdb3211e6804da98b7cff215bd8e60326b1d79 automatic results: source oracle 51414359201 job158866450637 compiled actual pinned opcode, baseline 299520/299520 bus-or-state mismatches, candidate 0/299520; existing DIV 16777216 cases zero mismatches, equal hash37c2822b39239a81; timer legacy_loads8192 dynamic_timer_checks12804096 state_roundtrips24576, phase preflight passed. Tooling 51414359273 job158866450188 four successful shards 2001+1872+1868+1972=7713 tests; hygiene51414359301 and native Windows bridge51414359243 completed success (ordinary bridge scope, skipped specialized qualification steps). PR mergeable on recheck; squash merged with expected head at8ebb21b9398b67e2bc661ee2f50e50e1a4f0e748. Independently fetched merged source and oracle: blobs 6a154fa32adce786f93cf74a9118b1854dda0cf9 and ce224e056676367dbad717b5f5b01f0863cdb76f match submitted identities. Modeled MMIO, aggregate instruction duration only; no sub-instruction timing, new full-game PCM, audible improvement or physical acceptance claimed. Windows rev448 is pursuing genuine earned continuation, nominated 2d97873e unchanged. No overlap or duplicate full qualification. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+  },
+  "pending_spc_addw": {
+    "status": "PR open; verification pending",
+    "pr_number": 3523,
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3523",
+    "branch": "fidelity/spc-addw-half-carry-20261223",
+    "base_sha": "8ebb21b9398b67e2bc661ee2f50e50e1a4f0e748",
+    "source_sha": "e699d7e473f78614fc37e9ac7b6a9121e698e279",
+    "production_blob": "468e402b6b89f146fb3106cf52a9212476c0b4dd",
+    "oracle_blob": "d21747447f6da4d8081b397f9f0167dddaa6ac27",
+    "observed": "Read current main AGENTS.md and execution guide; resumed live rev355 and checked Windows rev449 (PR3522 genuine earned Dragster witness pending, nominee unchanged). Reviewed first-event matrix and current issue history: #1071 noncompletion reproduced on original (bad driving route), #1686 RF017 shipping-source gap repaired #1744, #1774 historical visible mask cannot be reused as current-epoch proof; #890/#2079 are prior frontend lanes. No new broad or overlapping replay. Source review of pinned native spc.c 3013d7b9a31dbfa1886aeb30f523c046a44b7dd7 establishes ADDW $7A has +1 in H calculation despite no carry-in for result, while pinned reference oppseudo_read.cpp 330ac6b17fa31423f8144aaebf720703d3c1aa4b and algorithms.cpp a55369fbaba4e7bc8e6bf8ad7d49ab86caf5bc19 clear C before two ADCs. At low-12-bit sum $fff native H falsely set; result and other flags unaffected by correction. Submitted PR3523 canonical source transform removes only ADDW +1, preserving SUBW, aggregate five-cycle duration and ABI; 1,572,864 planned actual compiled opcode cases per side across all YA, six operand boundaries, both incoming C and both direct-page wraps. Independent two-byte ADC model, exact expected baseline-negative predicate, no writes and read addresses verified by planned probe. Fetched submitted production/test blobs 468e402b6b89f146fb3106cf52a9212476c0b4dd/d21747447f6da4d8081b397f9f0167dddaa6ac27. Initial exact-head hygiene51437073757/tooling51437073540 queued; other applicable checks not yet visible. No compilation/execution or integration verified, no affected game operand reachability or audible improvement established. Chose discrete source defect over another already-exhausted phase trace. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

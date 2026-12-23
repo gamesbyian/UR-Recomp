@@ -518,6 +518,52 @@ void dsp_cycle(Dsp* dsp) {""")
         "    /* Speculative DSP cycles do not publish audio; frame 0 already produced")
     return dsp,header,runahead
 
+def patch_spc_div(source):
+    """Correct DIV YA,X, including overflow and zero divisor.
+
+    Exhaustive actual-opcode evidence: run 51251690996. All 16,777,216
+    input tuples match the pinned reference after this arithmetic change.
+    Bounded Zoo reachability run 51267191080 found no affected operands;
+    no claim of a measured gameplay or PCM improvement. No cycle or ABI change.
+    """
+    if git_blob(source.encode()) != "3013d7b9a31dbfa1886aeb30f523c046a44b7dd7":
+        raise ValueError("SPC DIV source pin mismatch")
+    return once(source,'''    case 0x9e: { // div imp
+      // TODO: proper division algorithm
+      uint16_t value = spc->a | (spc->y << 8);
+      int result = 0xffff;
+      int mod = spc->a;
+      if(spc->x != 0) {
+        result = value / spc->x;
+        mod = value % spc->x;
+      }
+      spc->v = result > 0xff;
+      spc->h = (spc->x & 0xf) <= (spc->y & 0xf);
+      spc->a = result;
+      spc->y = mod;
+      spc_setZN(spc, spc->a);
+      break;
+    }
+''','''    case 0x9e: { // div imp
+      uint16_t dividend = spc->a | (spc->y << 8);
+      unsigned divisor = spc->x;
+      unsigned high = spc->y;
+      spc->v = high >= divisor;
+      spc->h = (high & 15) >= (divisor & 15);
+      if (high < 2 * divisor) {
+        spc->a = dividend / divisor;
+        spc->y = dividend % divisor;
+      } else {
+        unsigned adjusted = dividend - 512 * divisor;
+        spc->a = 255 - adjusted / (256 - divisor);
+        spc->y = divisor + adjusted % (256 - divisor);
+      }
+      spc_setZN(spc, spc->a);
+      break;
+    }
+''')
+
+
 def read(path):
     return path.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
 
@@ -527,6 +573,8 @@ def apply(game):
     dsp_paths=[native/name for name in ("dsp.c","dsp.h","dsp_shadow.c","dsp_shadow.h")]
     host_paths=[native.parent/"common_rtl.c",native/"snes.c",game/"src/game_rtl.c"]
     apu_paths=[native/name for name in ("apu.c","apu.h")]
+    spc_path=native/"spc.c"
+    spc=patch_spc_div(read(spc_path))
     # Resolve all pinned transformations before writing any files.
     dsp=patch_dsp(*(read(path) for path in dsp_paths))
     runahead_path=native.parent/"snes_runahead.c"
@@ -536,7 +584,8 @@ def apply(game):
     host=patch_host(*(read(path) for path in host_paths))
     for path,content in zip(dsp_paths+apu_paths+host_paths+[runahead_path],dsp+apu+host+(ra,)):
         path.write_bytes(content.encode("utf-8"))
-    print("Applied streaming KON/BRR, shadow, timer wrap, envelope progression, shared rate epoch and RTLS v14 transforms.")
+    spc_path.write_bytes(spc.encode("utf-8"))
+    print("Applied streaming KON/BRR, shadow, timer wrap, SPC DIV, envelope progression, shared rate epoch and RTLS v14 transforms.")
 
 
 if __name__=="__main__":

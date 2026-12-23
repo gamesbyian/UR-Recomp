@@ -88,7 +88,7 @@ void ur_baldosa_modern_root_set_run_save_feedback(unsigned);
 const char* ur_baldosa_modern_profile_records_directory(void);
 int ur_baldosa_modern_profile_get_ghost_target(void);
 int ur_baldosa_modern_profile_checkpoint_live_circuit(void);
-int ur_baldosa_modern_profile_checkpoint_live_tour(unsigned rider);
+int ur_baldosa_modern_profile_checkpoint_live_tour(const ur::title::TourProgress*);
 const char* ur_baldosa_modern_profile_selected_id(void);
 int ur_baldosa_native_live_rank_save_allowed(void);
 int ur_baldosa_modern_root_practice_active(void);
@@ -1708,7 +1708,7 @@ extern "C" void ur_baldosa_product_after_run_frame(
                 g_sram, g_sram_size > 0 ? static_cast<std::size_t>(g_sram_size) : 0u);
         if (earned_tour) {
             const int saved = ur_baldosa_modern_profile_checkpoint_live_tour(
-                earned_tour->rider_index);
+                &*earned_tour);
             std::fprintf(stderr,
                 "UR_BALDOSA_LIVE_TOUR_SAVE status=%s rider=%u tour=%u host_frame=%u\n",
                 saved ? "committed" : "refused",

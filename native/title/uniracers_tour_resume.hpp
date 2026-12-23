@@ -32,17 +32,105 @@ enum class TourResumeApplyStatus : std::uint8_t {
     ExistingProgress = 5,
 };
 
-bool valid_unfinished_tour_progress(const TourProgress& value) noexcept;
+namespace tour_resume_detail {
 
-bool tour_resume_source_matches_sram(
+inline constexpr std::size_t kWramTourRow = 0x00D0;
+inline constexpr std::size_t kSramRiderIndex = 0x0748;
+inline constexpr std::size_t kSramMedalBase = 0x069C;
+inline constexpr std::size_t kSramTourFlagsBase = 0x1075;
+inline constexpr std::size_t kSramPlayMode = 0x10AD;
+inline constexpr std::uint8_t kTourPlayMode = 1;
+inline constexpr std::size_t kRiderCount = 16;
+inline constexpr std::size_t kTourCount = 9;
+
+inline std::size_t medal_offset(std::uint8_t rider, std::uint8_t tour) noexcept {
+    return kSramMedalBase +
+           static_cast<std::size_t>(tour) * kRiderCount +
+           static_cast<std::size_t>(rider);
+}
+
+inline std::size_t flags_offset(std::uint8_t tour) noexcept {
+    return kSramTourFlagsBase +
+           static_cast<std::size_t>(tour) * kTourTrackCount;
+}
+
+inline unsigned qualified_count(
+    const std::array<std::uint8_t, kTourTrackCount>& flags) noexcept {
+    unsigned count = 0;
+    for (const auto flag : flags) {
+        if (flag > 1) return kTourTrackCount + 1;
+        count += flag;
+    }
+    return count;
+}
+
+}  // namespace tour_resume_detail
+
+inline bool valid_unfinished_tour_progress(const TourProgress& value) noexcept {
+    using namespace tour_resume_detail;
+    if (value.rider_index >= kRiderCount ||
+        value.tour_row >= kTourCount ||
+        value.medal_value > 3) {
+        return false;
+    }
+    const unsigned count = qualified_count(value.qualified);
+    return count > 0 && count < kTourTrackCount;
+}
+
+namespace tour_resume_detail {
+
+inline bool tour_resume_identity_matches_sram(
     const TourProgress& continuation,
     const std::uint8_t* sram,
-    std::size_t sram_size) noexcept;
+    std::size_t sram_size) noexcept {
+    if (!valid_unfinished_tour_progress(continuation) || !sram ||
+        sram_size <= kSramPlayMode ||
+        sram[kSramRiderIndex] != continuation.rider_index) {
+        return false;
+    }
 
-bool tour_resume_frontend_source_matches_sram(
+    const auto medal =
+        medal_offset(continuation.rider_index, continuation.tour_row);
+    const auto flags = flags_offset(continuation.tour_row);
+    if (medal >= sram_size || flags + kTourTrackCount > sram_size ||
+        sram[medal] != continuation.medal_value) {
+        return false;
+    }
+    for (std::size_t i = 0; i < kTourTrackCount; ++i) {
+        if (sram[flags + i] != continuation.qualified[i]) return false;
+    }
+    return true;
+}
+
+}  // namespace tour_resume_detail
+
+inline bool tour_resume_source_matches_sram(
     const TourProgress& continuation,
     const std::uint8_t* sram,
-    std::size_t sram_size) noexcept;
+    std::size_t sram_size) noexcept {
+    using namespace tour_resume_detail;
+    return tour_resume_identity_matches_sram(
+               continuation, sram, sram_size) &&
+           sram[kSramPlayMode] == kTourPlayMode;
+}
+
+inline bool tour_resume_frontend_source_matches_sram(
+    const TourProgress& continuation,
+    const std::uint8_t* sram,
+    std::size_t sram_size) noexcept {
+    using namespace tour_resume_detail;
+    if (!tour_resume_identity_matches_sram(
+            continuation, sram, sram_size)) {
+        return false;
+    }
+
+    // Stock clears the in-tour play-mode byte when returning to settled main,
+    // while leaving rider, medal generation and qualification flags intact.
+    // Accept either the persisted in-tour marker or the proven frontend reset;
+    // reject every other mode.
+    return sram[kSramPlayMode] == 0 ||
+           sram[kSramPlayMode] == kTourPlayMode;
+}
 
 bool tour_qualification_row_empty(
     std::uint8_t tour_row,

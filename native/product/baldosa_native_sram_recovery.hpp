@@ -93,14 +93,21 @@ inline std::optional<BaldosaSramIntent> decode_baldosa_sram_intent(
         encode_host_profile_state(*old.state) != old_text ||
         encode_host_profile_state(*next.state) != next_text)
         return std::nullopt;
-    auto expected_next = *old.state;
-    if (capture_stock_sram_for_profile(
-            ExecutionMode::Modern, expected_next,
-            next.state->stock_sram->data(), kStockSramBytes) !=
-            HostProfileTransferStatus::Applied ||
-        !(expected_next == *next.state) ||
-        *old.state->stock_sram == *next.state->stock_sram)
+    // Preserve compatibility with existing raw-only journals. A newly
+    // captured continuation is the only permitted additional typed delta;
+    // its identity, medal generation, flags and mode must match raw bytes.
+    if (*old.state->stock_sram == *next.state->stock_sram)
         return std::nullopt;
+    auto expected_next = baldosa_sram_checkpoint_next(
+        *old.state, next.state->stock_sram->data(), kStockSramBytes);
+    if (!expected_next || !(*expected_next == *next.state)) {
+        if (!next.state->tour_continuation) return std::nullopt;
+        expected_next = baldosa_sram_checkpoint_next(
+            *old.state, next.state->stock_sram->data(), kStockSramBytes,
+            next.state->tour_continuation);
+        if (!expected_next || !(*expected_next == *next.state))
+            return std::nullopt;
+    }
     return BaldosaSramIntent{*old.state, *next.state, encoded};
 }
 
@@ -140,17 +147,13 @@ inline BaldosaSramIntentStatus prepare_baldosa_sram_intent_under_lock(
         request.user_root / location.save_root);
     if (!baldosa_sram_entry_missing(path))
         return BaldosaSramIntentStatus::Rejected;
-    if (std::equal(request.expected_profile.stock_sram->begin(),
-                   request.expected_profile.stock_sram->end(),
-                   request.guest_sram))
-        return BaldosaSramIntentStatus::NoIntent;
-    auto next = request.expected_profile;
-    if (capture_stock_sram_for_profile(
-            ExecutionMode::Modern, next, request.guest_sram,
-            request.guest_sram_size) != HostProfileTransferStatus::Applied)
-        return BaldosaSramIntentStatus::Rejected;
+    const auto next = baldosa_sram_checkpoint_next(
+        request.expected_profile, request.guest_sram,
+        request.guest_sram_size, request.earned_tour);
+    if (!next) return BaldosaSramIntentStatus::Rejected;
+    if (*next == request.expected_profile) return BaldosaSramIntentStatus::NoIntent;
     const std::string intent =
-        encode_baldosa_sram_intent(request.expected_profile, next);
+        encode_baldosa_sram_intent(request.expected_profile, *next);
     if (!decode_baldosa_sram_intent(
             intent, request.expected_profile.profile_id) ||
         !write_host_create_staged_native(path, intent, "sram-intent"))
@@ -168,16 +171,25 @@ inline bool finish_baldosa_sram_intent_under_lock(
     if (!location.isolated()) return false;
     const auto path = baldosa_sram_intent_path(
         request.user_root / location.save_root);
-    if (baldosa_sram_entry_missing(path)) {
-        return std::equal(request.expected_profile.stock_sram->begin(),
-                          request.expected_profile.stock_sram->end(),
-                          request.guest_sram);
-    }
+    const auto next = baldosa_sram_checkpoint_next(
+        request.expected_profile, request.guest_sram,
+        request.guest_sram_size, request.earned_tour);
+    if (!next) return false;
+    const auto current = load_host_profile_state_file(
+        ExecutionMode::Modern,
+        (request.user_root / location.save_root / "host-profile.txt").u8string(),
+        request.expected_profile.profile_id);
+    if (!current.loaded() || !(*current.state == *next) ||
+        !baldosa_sram_file_matches_exact(
+            request.user_root / location.save_root / "save.srm",
+            request.guest_sram, request.guest_sram_size))
+        return false;
+    if (baldosa_sram_entry_missing(path))
+        return *next == request.expected_profile;
     const auto intent = read_baldosa_sram_intent(
         path, request.expected_profile.profile_id);
     if (!intent || !(intent->previous == request.expected_profile) ||
-        !std::equal(intent->next.stock_sram->begin(),
-                    intent->next.stock_sram->end(), request.guest_sram))
+        !(intent->next == *next))
         return false;
     std::error_code ec;
     return std::filesystem::remove(path, ec) && !ec;

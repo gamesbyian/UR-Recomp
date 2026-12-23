@@ -13,6 +13,7 @@
 // boundary. No new file format and no .urrun/.urghost/receipt production.
 
 #include "host_product_store.hpp"
+#include "../title/uniracers_tour_resume.hpp"
 #include "host_profile_catalog.hpp"
 #include "host_profile_runtime.hpp"
 #include "host_profile_store.hpp"
@@ -52,7 +53,39 @@ struct BaldosaSramCheckpoint {
     // all bytes with its on-disk native save before touching typed metadata.
     const std::uint8_t* guest_sram = nullptr;
     std::size_t guest_sram_size = 0;
+    // Supplied only by the settled earned-result observer, never inferred
+    // from incidental stock bytes or ordinary shutdown.
+    std::optional<HostTourContinuation> earned_tour = std::nullopt;
 };
+
+// One canonical successor for pre-write intent, post-write CAS and live
+// baseline adoption. A raw-identical metadata-only change has no raw
+// commit discriminator, so it must not use this crash journal.
+inline std::optional<HostProfileState> baldosa_sram_checkpoint_next(
+    const HostProfileState& previous, const std::uint8_t* data,
+    std::size_t size,
+    const std::optional<HostTourContinuation>& earned = std::nullopt) {
+    if (!previous.stock_sram || !data || size != kStockSramBytes)
+        return std::nullopt;
+    if (earned) {
+        const ur::title::TourProgress progress{
+            earned->rider_index, earned->tour_row, earned->medal_value,
+            earned->qualified};
+        if (!previous.racer_identity ||
+            previous.racer_identity->rider_index != earned->rider_index ||
+            !ur::title::tour_resume_source_matches_sram(progress, data, size))
+            return std::nullopt;
+    }
+    if (std::equal(previous.stock_sram->begin(), previous.stock_sram->end(), data)) {
+        if (earned && previous.tour_continuation != earned) return std::nullopt;
+        return previous;
+    }
+    auto next = previous;
+    if (capture_stock_sram_for_profile(ExecutionMode::Modern, next, data, size) !=
+        HostProfileTransferStatus::Applied) return std::nullopt;
+    if (earned) next.tour_continuation = earned;
+    return next;
+}
 
 inline bool baldosa_sram_file_matches_exact(
     const std::filesystem::path& path,
@@ -140,21 +173,16 @@ inline BaldosaSramCheckpointStatus checkpoint_baldosa_native_profile_sram_under_
             native_sram_path, request.guest_sram, request.guest_sram_size))
         return BaldosaSramCheckpointStatus::NativeSaveUnverified;
 
-    if (std::equal(request.expected_profile.stock_sram->begin(),
-                   request.expected_profile.stock_sram->end(),
-                   request.guest_sram))
+    const auto updated = baldosa_sram_checkpoint_next(
+        request.expected_profile, request.guest_sram,
+        request.guest_sram_size, request.earned_tour);
+    if (!updated) return BaldosaSramCheckpointStatus::InvalidContext;
+    if (*updated == request.expected_profile)
         return BaldosaSramCheckpointStatus::Unchanged;
-
-    auto updated = request.expected_profile;
-    if (capture_stock_sram_for_profile(
-            ExecutionMode::Modern, updated,
-            request.guest_sram, request.guest_sram_size) !=
-        HostProfileTransferStatus::Applied)
-        return BaldosaSramCheckpointStatus::InvalidContext;
 
     const auto outcome = save_host_profile_state_file_if_current_under_lock(
         ExecutionMode::Modern, profile_path.u8string(),
-        request.expected_profile, updated);
+        request.expected_profile, *updated);
     if (outcome == HostProfileSaveStatus::Saved)
         return BaldosaSramCheckpointStatus::Committed;
     return outcome == HostProfileSaveStatus::Conflict

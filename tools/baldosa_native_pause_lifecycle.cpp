@@ -1715,10 +1715,12 @@ extern "C" void ur_baldosa_product_after_run_frame(
                 static_cast<unsigned>(earned_tour->rider_index),
                 static_cast<unsigned>(earned_tour->tour_row), stats->frame);
             std::fflush(stderr);
-            if (circuit_rank && saved)
+            if (circuit_rank) {
                 std::fprintf(stderr,
-                    "UR_BALDOSA_LIVE_CIRCUIT_SAVE status=committed host_frame=%u\n",
-                    stats->frame);
+                    "UR_BALDOSA_LIVE_CIRCUIT_SAVE status=%s host_frame=%u\n",
+                    saved ? "committed" : "refused", stats->frame);
+                std::fflush(stderr);
+            }
         }
         if (circuit_rank && !earned_tour) {
             const int saved = ur_baldosa_modern_profile_checkpoint_live_circuit();

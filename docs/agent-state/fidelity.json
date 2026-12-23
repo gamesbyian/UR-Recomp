@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 335,
+  "revision": 336,
   "status": "running",
-  "updated_utc": "2026-12-22T23:56:00Z",
+  "updated_utc": "2026-12-23T01:10:00Z",
   "last_confirmed": {
-    "kind": "bounded_runahead_pacing_prevents_measured_starvation",
-    "result": "paired_natural_and_matched_stress_verified",
-    "source_sha": "f416a26108b91bace7a8317982e362a2e61f1afe",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51192872743",
-    "observed": "Both jobs success; independently downloaded artifact SHA256 matches published digest, 81 ZIP members CRC clean, receipt exact source f416a26108b91bace7a8317982e362a2e61f1afe success/unreviewed zero credit. Independently parsed 601 contiguous FRAME/PACING records each, 762 profiler rows each, 320410 published native pairs each, exact per-frame and per-callback queue/retirement and total, both 131072-byte unmasked WRAM anchors identical across four and prior runs. Natural default/bounded: 944/936 callbacks, 48012.09/48012.06Hz, underflow 6/0, priming 1/0, minimum queue515/1549, maximum frame interval36.218/19.413ms, 4/0 deadline resets. Matched injected 8ms at f1190..1192: default/bounded 943/936 callbacks, 48011.90/48012.65Hz, underflow5/0, priming0/0, min362/1268, max interval37.116/24.523ms, 3/0 resets. Default stress f1190..1192 deadline advance37.399/37.119/37.065ms; bounded 16.639ms each despite cumulative lag20.630/25.431/30.126ms, followed by recovery. Profiler shows natural default max guest20.296ms vs max present3.251ms, guest execution spikes dominate; bounded natural max guest15.367ms so natural runs are not identical load; matched stress supports causal result. No buffer latency increase or product edit. No truly stale-debt reset exercised in bounded runs; do not claim long-stall, pause, physical playback or production qualification. Windows rev428 #3509 geometry control ongoing, main still 59539bdb7c1694b4e493810717de0f6cd1782039, nominee unchanged."
+    "kind": "bounded_runahead_pacing_regression_controls_verified",
+    "result": "stale_reset_and_inactive_controls_verified_existing_product_owner_found",
+    "source_sha": "5ba93fe7767f3507efc3c8eff2e0aba011709016",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51203162089",
+    "observed": "Both applicable jobs completed success (validate 158151020196, script_linux 158151301644). Independently downloaded evidence ZIP 17609063192; SHA256 f742b7433a12f8eb7c825d7a7a04099fb4d4c098980f6850880a5afa9e19bfeb matches metadata, 81 members CRC clean, receipt exact 5ba93fe7767f3507efc3c8eff2e0aba011709016 success/unreviewed zero credit. Independently decoded 601 contiguous FRAME/PACING records and 762 profiler rows for each of four runs; every frame/callback cursor balance and callback read continuity exact, complete unmasked 131072-byte WRAM anchors identical across all four. Long default/bounded: 954/946 callbacks, 320410 published each, 10/6 underflows, 103.958/104.026ms actual stall at f1400, both rebase exactly 16.639264ms after completion (keep=0); bounded resumes keep=1 at f1401 and all other frames, no stale debt retained. Ordinary: 937 callbacks, 320410 published, zero underflows, no bounded debt. Muted: no callbacks, zero publication in witness, no bounded debt, exact WRAM. Injected long stall intentionally exceeds audio buffer; no claim of elimination of those underruns. Source inspection of pinned host shows legacy pause and product-owned pause both reset clock every paused iteration; netplay has separate branch and explicitly false keep_debt; turbo/unpaced reset; existing web policy separate. CRITICAL product reconciliation: actual shipping staging already has AUTHENTIC_DEBT_BLOCK in tools/baldosa_product_pause_spike.py, preserving up to three nominal periods in Authentic mode with live audio and completed initial prefill (run48926054284). Bare-host experiment does not exercise that owner. Do not add a second pacing policy or claim shipping defect without product-specific witness. Current main 5605a8916c39dcdae45aa4860ee01bb7eed6c053; changes since base were unrelated QA11/transport tooling."
   },
   "completed_run_ids": [
     45293798231,
@@ -417,12 +417,13 @@
     51156333959,
     51170005260,
     51181920400,
-    51192872743
+    51192872743,
+    51203162089
   ],
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Inspect queued controls 51203162089 exact source 5ba93fe7767f3507efc3c8eff2e0aba011709016. Positive paired modest-stress evidence verified (51192872743). Verify stale reset and inactive controls; inspect pause/reset behavior; implement narrow production patch and verify exact source plus relevant regressions before PR integration. Coordinate Windows candidate without redundant build.",
+    "first_move": "Check queued product-owned pacing experiment 51215472064 source a5c0060d1912bcdb1841e49dd8ebc74313a2cabc. Long stall/ordinary/muted bare-host controls verified. Existing production Authentic debt owner discovered; reconcile within it, never duplicate. Verify matched product-specific cause/candidate, then narrow source/test PR if supported. Coordinate exact Windows package independently.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -1593,7 +1594,7 @@
     "observed": "Both jobs success; independently downloaded artifact SHA256 matches published digest, 81 ZIP members CRC clean, receipt exact source f416a26108b91bace7a8317982e362a2e61f1afe success/unreviewed zero credit. Independently parsed 601 contiguous FRAME/PACING records each, 762 profiler rows each, 320410 published native pairs each, exact per-frame and per-callback queue/retirement and total, both 131072-byte unmasked WRAM anchors identical across four and prior runs. Natural default/bounded: 944/936 callbacks, 48012.09/48012.06Hz, underflow 6/0, priming 1/0, minimum queue515/1549, maximum frame interval36.218/19.413ms, 4/0 deadline resets. Matched injected 8ms at f1190..1192: default/bounded 943/936 callbacks, 48011.90/48012.65Hz, underflow5/0, priming0/0, min362/1268, max interval37.116/24.523ms, 3/0 resets. Default stress f1190..1192 deadline advance37.399/37.119/37.065ms; bounded 16.639ms each despite cumulative lag20.630/25.431/30.126ms, followed by recovery. Profiler shows natural default max guest20.296ms vs max present3.251ms, guest execution spikes dominate; bounded natural max guest15.367ms so natural runs are not identical load; matched stress supports causal result. No buffer latency increase or product edit. No truly stale-debt reset exercised in bounded runs; do not claim long-stall, pause, physical playback or production qualification. Windows rev428 #3509 geometry control ongoing, main still 59539bdb7c1694b4e493810717de0f6cd1782039, nominee unchanged."
   },
   "pending_pacing_controls": {
-    "status": "Queued focused long-stall and inactive controls",
+    "status": "Completed; independently verified long-stall rebase, ordinary and muted controls",
     "branch": "experiments/fidelity-zoo-audio-pacing-stage-20261222",
     "base_sha": "59539bdb7c1694b4e493810717de0f6cd1782039",
     "source_sha": "5ba93fe7767f3507efc3c8eff2e0aba011709016",
@@ -1603,6 +1604,22 @@
     "run_id": 51203162089,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51203162089",
     "scope": "Same source and opt-in experimental predicate. Compare 90ms injected stall at f1400 default vs bounded; require exact old-policy rebase and subsequent bounded recovery. Ordinary depth0 and depth1 audio-disabled with predicate enabled must never use bounded debt. Muted path has no callbacks; require exact pacing and WRAM, do not claim active ring verification there. No product changes or shipping build.",
-    "follow_up": "Inspect exact jobs and raw artifact; verify controls, note expected long-stall underflow distinct from ordinary starvation. Inspect pause/reset paths in pinned host and choose narrow production patch in existing build pipeline; retain explicit game policy and netplay/web behavior. Validate production patch exact source with proportionate regression before integrating."
+    "follow_up": "Inspect exact jobs and raw artifact; verify controls, note expected long-stall underflow distinct from ordinary starvation. Inspect pause/reset paths in pinned host and choose narrow production patch in existing build pipeline; retain explicit game policy and netplay/web behavior. Validate production patch exact source with proportionate regression before integrating.",
+    "artifact_id": 17609063192,
+    "artifact_sha256": "f742b7433a12f8eb7c825d7a7a04099fb4d4c098980f6850880a5afa9e19bfeb",
+    "job_id": 158151301644,
+    "validate_job_id": 158151020196,
+    "observed": "Both applicable jobs completed success (validate 158151020196, script_linux 158151301644). Independently downloaded evidence ZIP 17609063192; SHA256 f742b7433a12f8eb7c825d7a7a04099fb4d4c098980f6850880a5afa9e19bfeb matches metadata, 81 members CRC clean, receipt exact 5ba93fe7767f3507efc3c8eff2e0aba011709016 success/unreviewed zero credit. Independently decoded 601 contiguous FRAME/PACING records and 762 profiler rows for each of four runs; every frame/callback cursor balance and callback read continuity exact, complete unmasked 131072-byte WRAM anchors identical across all four. Long default/bounded: 954/946 callbacks, 320410 published each, 10/6 underflows, 103.958/104.026ms actual stall at f1400, both rebase exactly 16.639264ms after completion (keep=0); bounded resumes keep=1 at f1401 and all other frames, no stale debt retained. Ordinary: 937 callbacks, 320410 published, zero underflows, no bounded debt. Muted: no callbacks, zero publication in witness, no bounded debt, exact WRAM. Injected long stall intentionally exceeds audio buffer; no claim of elimination of those underruns. Source inspection of pinned host shows legacy pause and product-owned pause both reset clock every paused iteration; netplay has separate branch and explicitly false keep_debt; turbo/unpaced reset; existing web policy separate. CRITICAL product reconciliation: actual shipping staging already has AUTHENTIC_DEBT_BLOCK in tools/baldosa_product_pause_spike.py, preserving up to three nominal periods in Authentic mode with live audio and completed initial prefill (run48926054284). Bare-host experiment does not exercise that owner. Do not add a second pacing policy or claim shipping defect without product-specific witness. Current main 5605a8916c39dcdae45aa4860ee01bb7eed6c053; changes since base were unrelated QA11/transport tooling."
+  },
+  "pending_product_pacing": {
+    "status": "Queued product-owner candidate experiment",
+    "branch": "experiments/fidelity-zoo-product-runahead-debt-20261223",
+    "base_sha": "5605a8916c39dcdae45aa4860ee01bb7eed6c053",
+    "source_sha": "a5c0060d1912bcdb1841e49dd8ebc74313a2cabc",
+    "recipe_blob": "10987bfb49a5ba5c312011a4fc61f1bd357bd39f",
+    "run_id": 51215472064,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51215472064",
+    "scope": "Candidate extends existing product pause/audio debt transform, not a new implementation. Keep prior Authentic policy and explicit game/web/netplay/turbo/pause behavior; successful native runahead with device and completed initial prefill gets the experimentally established bound. Unit transform test extended. Experiment stages actual product guest/input/pause seams, not full Windows product packaging, and instruments only diagnostic stress and old-product-policy bypass of the new runahead clause. Matched old/new 8ms stress plus 90ms long, ordinary, muted, explicit Authentic controls; strict raw pacing and guest/ring invariants. No production PR/merge or new shipping build yet.",
+    "follow_up": "Inspect exact run jobs/logs/artifact. If staging/compile/route fails repair the demonstrated harness issue without relaxing witness. Independently verify guest state and clock/cursor invariants; confirm old policy actually exhibits amplification in product seam and candidate avoids it, long stale reset preserved, ordinary/muted unaffected and existing Authentic criterion retained. If supported open narrow production PR with only the exact two source/test changes; check no conflict with current main, proportionate automatic checks, coordinate delivery; if not causal pivot. Pause reset is source-inspected, not physical runtime qualification. Preserve zero course/gate credit."
   }
 }

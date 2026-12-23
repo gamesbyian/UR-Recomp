@@ -139,6 +139,10 @@ class NativePauseIntegrationTest(unittest.TestCase):
         self.assertIn('mode && strcmp(mode, "authentic") == 0', patched)
         self.assertIn("MonotonicSeconds() - video_clock.next_simulation", patched)
         self.assertIn("late >= 0 && late < 3.0 / g_simulation_hz", patched)
+        self.assertIn("runahead_debt = runahead_captured &&", patched)
+        self.assertIn("late <= (RtlLastFramePeriods() + 1.0) / video_clock.simulation_hz", patched)
+        self.assertIn("#if !defined(__EMSCRIPTEN__)", patched)
+        self.assertIn("if (authentic_debt || runahead_debt)", patched)
         self.assertEqual(patched.count("keep_debt = true;"), 1)
         self.assertEqual(spike.patch_authentic_audio_debt(patched), patched)
         for invalid in (source, prefill.replace(spike.AUTHENTIC_DEBT_ANCHOR, ""),

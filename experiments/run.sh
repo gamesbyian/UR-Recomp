@@ -33,6 +33,13 @@ python3 -m unittest discover -s tests/unit -p test_baldosa_product_pause_spike.p
 python3 tools/baldosa_guest_adapter_spike.py --game "$TMP/baldosa" --ur-root "$GITHUB_WORKSPACE"
 python3 tools/baldosa_product_execution_spike.py --game "$TMP/baldosa" --ur-root "$GITHUB_WORKSPACE"
 python3 tools/baldosa_product_pause_spike.py --game "$TMP/baldosa" --ur-root "$GITHUB_WORKSPACE"
+# Complete downstream product linkage using the existing shipping staging order.
+python3 tools/baldosa_modern_user_data_spike.py --game "$TMP/baldosa"
+python3 tools/baldosa_modern_profile_activation_spike.py --game "$TMP/baldosa" --ur-root "$GITHUB_WORKSPACE"
+python3 tools/baldosa_modern_options_spike.py --game "$TMP/baldosa"
+python3 tools/baldosa_sdl_controller_lifecycle_spike.py --game "$TMP/baldosa" --ur-root "$GITHUB_WORKSPACE"
+python3 tools/baldosa_sdl_display_lifecycle_spike.py --game "$TMP/baldosa" --ur-root "$GITHUB_WORKSPACE"
+python3 tools/baldosa_session_end_spike.py --game "$TMP/baldosa"
 sha256sum "$TMP/baldosa/snesrecomp/runner/src/desktop/host_main.c" > "$OUT/product-host-before-instrumentation.sha256"
 sha256sum tools/baldosa_dsp_streaming_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/dsp.c" "$TMP/baldosa/snesrecomp/runner/src/snes/dsp.h" "$TMP/baldosa/snesrecomp/runner/src/snes/dsp_shadow.c" "$TMP/baldosa/snesrecomp/runner/src/snes/dsp_shadow.h" "$TMP/baldosa/snesrecomp/runner/src/common_rtl.c" "$TMP/baldosa/snesrecomp/runner/src/snes/snes.c" "${TMP}/baldosa/src/game_rtl.c" "$TMP/baldosa/snesrecomp/runner/src/snes/apu.c" "$TMP/baldosa/snesrecomp/runner/src/snes/apu.h" > "$OUT/streaming-source.sha256"
 python3 - "$TMP/baldosa/snesrecomp/runner/src/desktop/host_main.c" "$TMP/baldosa/snesrecomp/runner/src/common_rtl.c" <<'PY'

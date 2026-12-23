@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 343,
+  "revision": 344,
   "status": "running",
-  "updated_utc": "2026-12-23T08:07:21.478Z",
+  "updated_utc": "2026-12-23T09:04:14.903Z",
   "last_confirmed": {
-    "kind": "late_transfer_discriminator_dispatched",
-    "result": "queued_not_executed",
+    "kind": "late_transfer_verified_timer_phase",
+    "result": "actual_runtime_discrepancy_localized",
     "source_sha": "f70a22a9cea1e2b2caadf14a6680a1b2de7ad9c3",
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51282849940",
-    "observed": "Read current main policy and fidelity rev342. Windows rev436 #3513 integrated, no matching nominee. Reconciled #1689 historical +5040 $63/$69 divergence with RTLS14 full AV run50931199634 (new native WRAM hash changes beginning6057; sampled later stack differences, no current direct-page evidence). Prior early handshake and late DSP mix chronology do not address actual late upload CPU/SPC progress on current source. Reused previously verified diagnostic source and raw DAC/CPU/APU hooks from 2620b8ec; shifted DAC maps to completed frames6040..6104, kept exact entry1017 and archived input identity, bounded actual CPU access/queue/delivery/SPC MMIO/instruction events to last-completed6052..6067, excluding high-volume voice rows. Full unmasked direct-page-containing WRAM/SRAM/raster anchors 6040,6052..6068,6104 and race entry; trace/control noninterference requires raw DAC/state/maps and guest anchors identical. No assumption that historical discrepancy persists; no absolute phase, source-code repair or shipping qualification claimed. Branch creation initially encountered existing run.sh; updated correct blob and added four recipe files, then changed request. Exact push run verified queued."
+    "observed": "Both applicable jobs succeeded (validate 158414506339, script_linux 158414754602). Independently downloaded artifact 17642111271; SHA256 b4c389c2a98a2ff339f8a31753a4e3ec0a74966cbe9e9af194c0920df1861c1d matches GitHub, all 355 members CRC clean, receipt exact f70a22a9cea1e2b2caadf14a6680a1b2de7ad9c3 success/unreviewed zero credit. Logs confirm both actual Zoo routes enter at1017 and finish capture6104. All160 raw trace/control guest anchor files exactly equal independently; capture script additionally requires PCM/state/map equality (only one copy retained). Cross-engine 20/20 raster and SRAM, 4/20 full WRAM equal. Reproduced historical late transfer: f6056 (+5039) entire WRAM equal, f6057 (+5040) only $63 115/142 and $69 190/216 differ (ref/native), f6068 $63 35/72 and $69 184/221; f6104 entire WRAM equal again. Earlier f6052..55 two stack bytes differ. Raw 9-int traces decoded independently: 204015 ref and 210726 native rows; all10630 native queue/delivery port/value and target/actual cycles match. In transfer interval last-completed6056 ref392/native444 CPU writes (port1 191/218); no missing native deliveries. Local elapsed from first actual FF delivery to port2 IPL upload setup 14616/13708 SPC cycles, delta908. FF acknowledgment after56/31; subsequent driver FF->F6=0 12063/11181 cycles, delta882. Four matched DSP fade steps values20,12,4,0; first F3 fade write after FF ack 1001/126 cycles, later intervals 3684,3677,3684 vs3677,3684,3677. First timer2 FF read at driver PC0489 returns0/1, target230 and enabled both; packed timer state after read divider169/224, scaler phase5 (ref elapsed)/13 (native countdown); first subsequent nonzero FF poll at PC048D +982/+108, later intervals agree within seven cycles. 1704/1578 loop iterations at PC048B/048D; differences concentrated in initial free-running timer phase, not steady fade arithmetic or native queue lateness. Native advance is already present at entry to fade; no evidence timer period is wrong or proof of why pre-existing divider phase differs. 34120/34178 stereo pairs over 64 completed-frame intervals, no absolute phase claim. Windows checkpoint rev437 PR3514 pending, nominee unchanged. No product changes or formal credit."
   },
   "completed_run_ids": [
     45293798231,
@@ -422,13 +422,14 @@
     51215472064,
     51223408839,
     51251690996,
-    51267191080
+    51267191080,
+    51282849940
   ],
   "next": {
-    "work_id": "FIDELITY-ZOO-LATE-TRANSFER",
-    "action": "Resolve pending current-source late transfer experiment and act on verified causal evidence.",
-    "first_move": "Inspect exact jobs/logs/artifact and independently rehash and decode. Confirm actual route and trace/control noninterference. Compare late raw WRAM at +5039..+5046, port issue/read and delivery counts, SPC acknowledgments/PC and local elapsed clocks; check whether historical discrepancy persists and if a new concrete causal edge is present. If build or anchor fails, repair the demonstrated recipe failure. If no late transfer or direct-page divergence, do not infer one from historical issue; pivot, no repeated capture without new hypothesis.",
-    "pass_condition": "Demonstrated runtime correction or decisive new evidence on late CPU/APU progress; no unsupported formal acceptance."
+    "work_id": "FIDELITY-ZOO-LATE-TIMER-PHASE",
+    "action": "Establish why the free-running timer2 divider is 55 ticks ahead at matched late fade entry; pursue a concrete causal repair only if demonstrated.",
+    "first_move": "Use retained chronology first: compare timer2 target/divider/counter histories and equivalent driver service boundaries before FF command, distinguish producer issue/delivery phase from pre-existing timer phase. If trace cannot establish last reset/target/service edge, seek a bounded targeted witness for that edge only, with exact input and noninterference; do not rerun same capture or edit global phase/period based on this difference. No independent physical qualification.",
+    "pass_condition": "Distinguish pre-existing driver/producer phase from local timer implementation defect or establish bounded negative evidence; proportionate runtime repair if warranted; zero formal course credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -1686,7 +1687,7 @@
     }
   },
   "pending_late_transfer": {
-    "status": "Queued; actual compilation/route/capture not yet verified",
+    "status": "Completed; independently verified current-source late transfer discrepancy and localized first fade wait",
     "branch": "experiments/fidelity-zoo-late-transfer-20261223",
     "base_sha": "6f79eb5962f1c03a8277592c44fe9364c75781f5",
     "source_sha": "f70a22a9cea1e2b2caadf14a6680a1b2de7ad9c3",
@@ -1696,6 +1697,11 @@
     "run_id": 51282849940,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51282849940",
     "scope": "Read current main policy and fidelity rev342. Windows rev436 #3513 integrated, no matching nominee. Reconciled #1689 historical +5040 $63/$69 divergence with RTLS14 full AV run50931199634 (new native WRAM hash changes beginning6057; sampled later stack differences, no current direct-page evidence). Prior early handshake and late DSP mix chronology do not address actual late upload CPU/SPC progress on current source. Reused previously verified diagnostic source and raw DAC/CPU/APU hooks from 2620b8ec; shifted DAC maps to completed frames6040..6104, kept exact entry1017 and archived input identity, bounded actual CPU access/queue/delivery/SPC MMIO/instruction events to last-completed6052..6067, excluding high-volume voice rows. Full unmasked direct-page-containing WRAM/SRAM/raster anchors 6040,6052..6068,6104 and race entry; trace/control noninterference requires raw DAC/state/maps and guest anchors identical. No assumption that historical discrepancy persists; no absolute phase, source-code repair or shipping qualification claimed. Branch creation initially encountered existing run.sh; updated correct blob and added four recipe files, then changed request. Exact push run verified queued.",
-    "follow_up": "Inspect exact jobs/logs/artifact and independently rehash and decode. Confirm actual route and trace/control noninterference. Compare late raw WRAM at +5039..+5046, port issue/read and delivery counts, SPC acknowledgments/PC and local elapsed clocks; check whether historical discrepancy persists and if a new concrete causal edge is present. If build or anchor fails, repair the demonstrated recipe failure. If no late transfer or direct-page divergence, do not infer one from historical issue; pivot, no repeated capture without new hypothesis."
+    "follow_up": "Use retained chronology first: compare timer2 target/divider/counter histories and equivalent driver service boundaries before FF command, distinguish producer issue/delivery phase from pre-existing timer phase. If trace cannot establish last reset/target/service edge, seek a bounded targeted witness for that edge only, with exact input and noninterference; do not rerun same capture or edit global phase/period based on this difference. No independent physical qualification.",
+    "job_id": 158414754602,
+    "validate_job_id": 158414506339,
+    "artifact_id": 17642111271,
+    "artifact_sha256": "b4c389c2a98a2ff339f8a31753a4e3ec0a74966cbe9e9af194c0920df1861c1d",
+    "observed": "Both applicable jobs succeeded (validate 158414506339, script_linux 158414754602). Independently downloaded artifact 17642111271; SHA256 b4c389c2a98a2ff339f8a31753a4e3ec0a74966cbe9e9af194c0920df1861c1d matches GitHub, all 355 members CRC clean, receipt exact f70a22a9cea1e2b2caadf14a6680a1b2de7ad9c3 success/unreviewed zero credit. Logs confirm both actual Zoo routes enter at1017 and finish capture6104. All160 raw trace/control guest anchor files exactly equal independently; capture script additionally requires PCM/state/map equality (only one copy retained). Cross-engine 20/20 raster and SRAM, 4/20 full WRAM equal. Reproduced historical late transfer: f6056 (+5039) entire WRAM equal, f6057 (+5040) only $63 115/142 and $69 190/216 differ (ref/native), f6068 $63 35/72 and $69 184/221; f6104 entire WRAM equal again. Earlier f6052..55 two stack bytes differ. Raw 9-int traces decoded independently: 204015 ref and 210726 native rows; all10630 native queue/delivery port/value and target/actual cycles match. In transfer interval last-completed6056 ref392/native444 CPU writes (port1 191/218); no missing native deliveries. Local elapsed from first actual FF delivery to port2 IPL upload setup 14616/13708 SPC cycles, delta908. FF acknowledgment after56/31; subsequent driver FF->F6=0 12063/11181 cycles, delta882. Four matched DSP fade steps values20,12,4,0; first F3 fade write after FF ack 1001/126 cycles, later intervals 3684,3677,3684 vs3677,3684,3677. First timer2 FF read at driver PC0489 returns0/1, target230 and enabled both; packed timer state after read divider169/224, scaler phase5 (ref elapsed)/13 (native countdown); first subsequent nonzero FF poll at PC048D +982/+108, later intervals agree within seven cycles. 1704/1578 loop iterations at PC048B/048D; differences concentrated in initial free-running timer phase, not steady fade arithmetic or native queue lateness. Native advance is already present at entry to fade; no evidence timer period is wrong or proof of why pre-existing divider phase differs. 34120/34178 stereo pairs over 64 completed-frame intervals, no absolute phase claim. Windows checkpoint rev437 PR3514 pending, nominee unchanged. No product changes or formal credit."
   }
 }

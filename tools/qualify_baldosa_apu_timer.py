@@ -347,3 +347,81 @@ with tempfile.TemporaryDirectory() as temp:
                         "-I",str(native),str(root/"probe.c"),str(root/"spc.c"),
                         "-Wl,--gc-sections","-o",str(executable)],check=True)
         print(side,subprocess.check_output([str(executable),side],text=True).strip())
+
+# ADDW uses two reference ADCs with initial carry clear. Their high-byte
+# half carry is precisely the word result's bit-12 carry, not bit-12 carry
+# after an extra increment. Exercise actual compiled baseline and shipping
+# opcode across all YA values, both initial C states and DP page wraps.
+addw_alg=streaming.read(Path("third_party/src/snes9x-libretro/apu/bapu/smp/algorithms.cpp"))
+addw_ops=streaming.read(Path("third_party/src/snes9x-libretro/apu/bapu/smp/core/oppseudo_read.cpp"))
+assert streaming.git_blob(addw_alg.encode())=="a55369fbaba4e7bc8e6bf8ad7d49ab86caf5bc19"
+assert streaming.git_blob(addw_ops.encode())=="330ac6b17fa31423f8144aaebf720703d3c1aa4b"
+addw_probe=r'''
+#include "apu.h"
+#include "spc.h"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+static unsigned reads;
+static unsigned addresses[4];
+uint8_t apu_cpuRead(Apu *a,uint16_t adr) {
+  assert(reads<4);addresses[reads++]=adr;return a->ram[adr];
+}
+void apu_cpuWrite(Apu *a,uint16_t adr,uint8_t val) {
+  (void)a;(void)adr;(void)val;assert(0);
+}
+int main(int argc,char **argv) {
+  assert(argc==2);
+  bool candidate=!strcmp(argv[1],"candidate");
+  assert(candidate||!strcmp(argv[1],"baseline"));
+  Apu a={0};Spc s={0};s.apu=&a;a.spc=&s;
+  unsigned cases=0,mismatches=0,expected_negative=0;
+  a.ram[0x200]=0x7a;a.ram[0x201]=0xff;
+  for(unsigned x=0;x<65536;x++) {
+    unsigned complement=x^0xffff;
+    unsigned operands[]={complement,(uint16_t)(complement-1),
+      (uint16_t)(complement+1),0,0x8000,0xffff};
+    for(unsigned j=0;j<6;j++) for(unsigned page=0;page<2;page++)
+      for(unsigned carry=0;carry<2;carry++) {
+        unsigned y=operands[j],low=(page<<8)|255,high=page<<8;
+        a.ram[low]=y;a.ram[high]=y>>8;
+        s.pc=0x200;s.p=page;s.a=x;s.y=x>>8;s.c=carry;
+        s.x=0x42;s.sp=0x73;s.i=s.b=true;
+        s.h=s.v=s.n=s.z=false;reads=0;
+        assert(spc_runOpcode(&s)==5);
+        assert(reads==4&&addresses[0]==0x200&&addresses[1]==0x201
+            &&addresses[2]==low&&addresses[3]==high);
+        assert(s.pc==0x202&&s.p==page&&s.x==0x42&&s.sp==0x73
+            &&s.i&&s.b&&!s.stopped);
+        // Independent two-byte ADC model, initial carry always zero.
+        unsigned lo=(x&255)+(y&255);
+        unsigned hi=(x>>8)+(y>>8)+(lo>>8);
+        unsigned word=((hi&255)<<8)|(lo&255);
+        bool h=!!(((x>>8)^(y>>8)^hi)&16);
+        bool v=!!(~((x>>8)^(y>>8))&((x>>8)^hi)&128);
+        assert(s.a==(word&255)&&s.y==(word>>8)&&s.c==(hi>255)
+            &&s.v==v&&s.n==!!(word&0x8000)&&s.z==(word==0));
+        bool edge=((x&4095)+(y&4095))==4095;
+        expected_negative+=edge;
+        mismatches+=s.h!=h;
+        assert((s.h!=h)==(!candidate&&edge));
+        cases++;
+      }
+  }
+  assert(cases==1572864&&expected_negative>0);
+  assert(mismatches==(candidate?0:expected_negative));
+  printf("addw_cases=%u half_carry_mismatches=%u baseline_edge_cases=%u\n",
+         cases,mismatches,expected_negative);
+  return 0;
+}
+'''
+with tempfile.TemporaryDirectory() as temp:
+    root=Path(temp)
+    (root/"probe.c").write_text(addw_probe,encoding="utf-8")
+    for side, source in (("baseline",div_source),("candidate",div_fixed)):
+        (root/"spc.c").write_text(source,encoding="utf-8")
+        executable=root/(side+"-addw-probe")
+        subprocess.run(["cc","-std=c11","-O2","-ffunction-sections","-fdata-sections",
+                        "-I",str(native),str(root/"probe.c"),str(root/"spc.c"),
+                        "-Wl,--gc-sections","-o",str(executable)],check=True)
+        print(side,subprocess.check_output([str(executable),side],text=True).strip())

@@ -582,6 +582,14 @@ def patch_spc(source):
       spc_write(spc, high, value >> 8);
       spc->z = value == 0;
       spc->n = value & 0x8000;""")
+    # ADDW starts with carry clear. Only SUBW adds the complement carry.
+    # At a low-12-bit sum of $fff, the old +1 falsely set H.
+    candidate = once(candidate, """      int result = ya + value;
+      spc->v = (ya & 0x8000) == (value & 0x8000) && (value & 0x8000) != (result & 0x8000);
+      spc->h = ((ya & 0xfff) + (value & 0xfff) + 1) > 0xfff;""",
+        """      int result = ya + value;
+      spc->v = (ya & 0x8000) == (value & 0x8000) && (value & 0x8000) != (result & 0x8000);
+      spc->h = ((ya & 0xfff) + (value & 0xfff)) > 0xfff;""")
     return candidate
 
 

@@ -283,6 +283,72 @@ int main() {
         }
         assert(archive_count == 1);
     }
+    // Earned continuation accompanies the exact raw/typed transaction.
+    // Simulated guest bytes exercise storage, not actual gameplay credit.
+    for (int cut = 0; cut != 3; ++cut) {
+        Fixture f(root / ("earned-tour-" + std::to_string(cut)));
+        f.live[0x0748] = 0;
+        f.live[0x10ad] = 1;
+        f.live[0x069c] = 0;
+        for (std::size_t i = 0; i < 5; ++i) f.live[0x1075 + i] = 0;
+        f.live[0x1075] = 1;
+        auto request = f.request();
+        request.earned_tour = HostTourContinuation{0, 0, 0, {1, 0, 0, 0, 0}};
+        const auto next = baldosa_sram_checkpoint_next(
+            f.profile, f.live.data(), f.live.size(), request.earned_tour);
+        assert(next && next->tour_continuation == request.earned_tour);
+        const auto pending = baldosa_sram_intent_path(f.native_path.parent_path());
+        {
+            TournamentLaunchPathLock selector(f.root / "host-state-v1.txt", true);
+            TournamentLaunchPathLock roster(f.root / "profiles-v1.txt", true);
+            TournamentLaunchPathLock profile(f.profile_path, true);
+            assert(selector.acquired() && roster.acquired() && profile.acquired());
+            auto bad = request;
+            bad.earned_tour->rider_index = 1;
+            assert(prepare_baldosa_sram_intent_under_lock(bad) ==
+                   BaldosaSramIntentStatus::Rejected);
+            bad = request;
+            bad.earned_tour->qualified[1] = 1;
+            assert(prepare_baldosa_sram_intent_under_lock(bad) ==
+                   BaldosaSramIntentStatus::Rejected);
+            assert(prepare_baldosa_sram_intent_under_lock(request) ==
+                   BaldosaSramIntentStatus::Prepared);
+            const auto intent = read_baldosa_sram_intent(pending, f.profile.profile_id);
+            assert(intent && intent->next == *next);
+            auto forged = *next;
+            forged.ghost_target = CompletedRunGhostTarget::Previous;
+            assert(!decode_baldosa_sram_intent(
+                encode_baldosa_sram_intent(f.profile, forged), f.profile.profile_id));
+            if (cut != 0) {
+                write_raw(f.native_path, f.live);
+                assert(!finish_baldosa_sram_intent_under_lock(request));
+            }
+            if (cut == 2) {
+                assert(checkpoint_baldosa_native_profile_sram_under_lock(request) ==
+                       BaldosaSramCheckpointStatus::Committed);
+                auto wrong = request;
+                wrong.earned_tour.reset();
+                assert(!finish_baldosa_sram_intent_under_lock(wrong));
+                assert(finish_baldosa_sram_intent_under_lock(request));
+            }
+        }
+        if (cut != 2)
+            assert(recover_baldosa_sram_intent_on_cold_boot(f.root, f.profile.profile_id) ==
+                   (cut == 0 ? BaldosaSramIntentStatus::Cleared :
+                               BaldosaSramIntentStatus::Reconciled));
+        assert(!fs::exists(pending));
+        assert(f.read() == (cut == 0 ? f.profile : *next));
+        if (cut != 0) {
+            // Ordinary later saves preserve the earned typed snapshot,
+            // even when stock frontend resets the play-mode byte.
+            f.profile = *next;
+            f.live[0x10ad] = 0;
+            write_raw(f.native_path, f.live);
+            assert(checkpoint_baldosa_native_profile_sram(f.request()) ==
+                   BaldosaSramCheckpointStatus::Committed);
+            assert(f.read().tour_continuation == request.earned_tour);
+        }
+    }
     // Explicit manual-recovery evidence archives also stay inside the
     // non-ANSI profile root and remain immutable across repeated attempts.
     {

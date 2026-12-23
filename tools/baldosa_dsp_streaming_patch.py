@@ -564,6 +564,27 @@ def patch_spc_div(source):
 ''')
 
 
+
+def patch_spc(source):
+    """Preserve direct-page word RMW bus order (low read/write, high read/write).
+
+    The high byte can be MMIO affected by the low write, notably $F2/$F3.
+    Keep the existing aggregate instruction duration and state layout.
+    """
+    candidate = patch_spc_div(source)
+    for delta in ("- 1", "+ 1"):
+        candidate = once(candidate, f"""      uint16_t value = spc_readWord(spc, low, high) {delta};
+      spc->z = value == 0;
+      spc->n = value & 0x8000;
+      spc_writeWord(spc, low, high, value);""", f"""      int adjusted = (int)spc_read(spc, low) {delta};
+      spc_write(spc, low, (uint8_t)adjusted);
+      uint16_t value = (uint16_t)((spc_read(spc, high) << 8) + adjusted);
+      spc_write(spc, high, value >> 8);
+      spc->z = value == 0;
+      spc->n = value & 0x8000;""")
+    return candidate
+
+
 def read(path):
     return path.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
 
@@ -574,7 +595,7 @@ def apply(game):
     host_paths=[native.parent/"common_rtl.c",native/"snes.c",game/"src/game_rtl.c"]
     apu_paths=[native/name for name in ("apu.c","apu.h")]
     spc_path=native/"spc.c"
-    spc=patch_spc_div(read(spc_path))
+    spc=patch_spc(read(spc_path))
     # Resolve all pinned transformations before writing any files.
     dsp=patch_dsp(*(read(path) for path in dsp_paths))
     runahead_path=native.parent/"snes_runahead.c"
@@ -585,7 +606,7 @@ def apply(game):
     for path,content in zip(dsp_paths+apu_paths+host_paths+[runahead_path],dsp+apu+host+(ra,)):
         path.write_bytes(content.encode("utf-8"))
     spc_path.write_bytes(spc.encode("utf-8"))
-    print("Applied streaming KON/BRR, shadow, timer wrap, SPC DIV, envelope progression, shared rate epoch and RTLS v14 transforms.")
+    print("Applied streaming KON/BRR, shadow, timer wrap, SPC DIV/word RMW, envelope progression, shared rate epoch and RTLS v14 transforms.")
 
 
 if __name__=="__main__":

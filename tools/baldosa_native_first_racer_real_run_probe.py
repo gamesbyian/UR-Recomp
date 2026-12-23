@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from baldosa_native_first_racer_probe import (
@@ -60,8 +61,102 @@ def assert_exact_one_named_run(user: Path, profile: str) -> tuple[Path, str]:
     return runs[0], hashlib.sha256(content).hexdigest()
 
 
+def exact_movie_words(segments: list[dict], frames: int) -> str:
+    """Use existing no-gap script transport, including every neutral sample."""
+    words = []
+    cursor = 0
+    for item in segments:
+        start, duration = item["start"], item["duration"]
+        mask = int(item["mask"], 16)
+        if not (cursor <= start < frames and 0 < duration <= frames - start
+                and 0 < mask <= 0xfff):
+            raise ValueError("Invalid source-relative input segment")
+        if cursor < start:
+            words.append(f"holdword 000 {start - cursor}")
+        words.append(f"holdword {mask:03x} {duration}")
+        cursor = start + duration
+    if cursor < frames:
+        words.append(f"holdword 000 {frames - cursor}")
+    return "\n".join(words) + "\n"
+
+
+def earned_tour_script(output: Path) -> str:
+    # Same pinned, independently anchored Dragster source movie used by
+    # the existing Modern results-navigation earned shard. Rebase on the
+    # actual Baldosa GO barrier, not an assumed absolute host frame.
+    from extract_historical_smv_scene_window import ARCHIVE, METADATA, read_movie, window
+    if sha256(ARCHIVE) != "06dce29e9d36997fc2a1fac4bab72180ab6c8096366cfcf05780c1b2dea4b442":
+        raise ValueError("Unexpected archived source movie")
+    data, _ = read_movie(ARCHIVE)
+    meta = json.loads(METADATA.read_text(encoding="utf-8"))
+    race = window(data, meta, 794, 2080)
+    confirm = window(data, meta, 2874, 21)
+    (output / "source-input-receipt.json").write_text(
+        json.dumps({"race_window": race["movie_frame_range"],
+                    "race_controller_sha256": race["raw_controller_window_sha256"],
+                    "confirm_window": confirm["movie_frame_range"],
+                    "confirm_controller_sha256": confirm["raw_controller_window_sha256"],
+                    "target_anchor": "first observed native GO ticker"}, indent=2) + "\n",
+        encoding="utf-8")
+    from baldosa_windows_native_pause_route import native_modern_race_entry_script
+    base = native_modern_race_entry_script(1)
+    if not base.endswith("dump go\nquit\n"):
+        raise ValueError("Native source route changed")
+    return (base[:-len("quit\n")] +
+            exact_movie_words(race["relative_input_segments"], 2080) +
+            "until 009F == 99\nwait 110\ndump pre-qualification\n" +
+            exact_movie_words(confirm["relative_input_segments"], 21) +
+            "wait 180\ndump post-qualification\nquit\n")
+
+
+def tour_snapshot(raw: bytes, typed: bytes, log: str) -> dict[str, object]:
+    if len(raw) != 8192:
+        raise ValueError("Expected exact 8 KiB native SRAM")
+    fields = dict(line.split("=", 1) for line in typed.decode("ascii").splitlines()
+                  if "=" in line)
+    return {
+        "raw_sha256": hashlib.sha256(raw).hexdigest(),
+        "typed_sha256": hashlib.sha256(typed).hexdigest(),
+        "raw_typed_match": bytes.fromhex(fields["stock_sram"]) == raw,
+        "profile": fields["profile"],
+        "rider": raw[0x0748],
+        "medal": raw[0x069c],
+        "flags": list(raw[0x1075:0x107a]),
+        "play_mode": raw[0x10ad],
+        "generation": int(fields["generation"]),
+        "continuation": fields.get("tour_resume", ""),
+        "p1_cs": int.from_bytes(raw[0x0769:0x076b], "little"),
+        "cpu_cs": int.from_bytes(raw[0x07d3:0x07d5], "little"),
+        "live_tour_saves": re.findall(r"(?m)^UR_BALDOSA_LIVE_TOUR_SAVE .*?$", log),
+        "live_circuit_saves": re.findall(r"(?m)^UR_BALDOSA_LIVE_CIRCUIT_SAVE .*?$", log),
+    }
+
+
+def verify_earned_tour(seed: dict, played: dict, cold: dict) -> None:
+    expected = "0:0:0:10000"
+    if (seed["flags"] != [0] * 5 or seed["medal"] != 0
+            or seed["continuation"]):
+        raise ValueError("Fresh source rider already has tour progress")
+    if not 0 < played["p1_cs"] < played["cpu_cs"]:
+        raise ValueError("Source input did not earn a winning P1 result")
+    for stage in (played, cold):
+        if (stage["profile"] != P1 or stage["rider"] != 0
+                or stage["medal"] != 0 or stage["flags"] != [1, 0, 0, 0, 0]
+                or not stage["raw_typed_match"]
+                or stage["continuation"] != expected):
+            raise ValueError("Source-qualified row or canonical continuation absent: " + repr(stage))
+    if (played["generation"] <= seed["generation"]
+            or cold["generation"] < played["generation"]
+            or len(played["live_tour_saves"]) != 1
+            or not re.fullmatch(
+                r"UR_BALDOSA_LIVE_TOUR_SAVE status=committed rider=0 tour=0 host_frame=[1-9][0-9]*",
+                played["live_tour_saves"][0])
+            or cold["live_tour_saves"]):
+        raise ValueError("Missing unique live earned checkpoint or invalid cold generation")
+
+
 def run(exe: Path, rom: Path, fixture: Path, output: Path,
-        *, video: str, timeout: int) -> dict[str, object]:
+        *, video: str, timeout: int, earned_tour: bool = False) -> dict[str, object]:
     for candidate in (exe, rom, fixture):
         if not candidate.is_file() or candidate.is_symlink():
             raise ValueError("Missing verified native executable/ROM/codec fixture")
@@ -99,13 +194,27 @@ def run(exe: Path, rom: Path, fixture: Path, output: Path,
         if old_anonymous.is_file() and not old_anonymous.is_symlink() else None
     )
 
+    snapshots = {}
+    def retain_tour_snapshot(stage: str, log: str) -> None:
+        if not earned_tour:
+            return
+        snapshots[stage] = tour_snapshot(
+            require_regular_file(raw_path, "tour SRAM"),
+            require_regular_file(typed_path, "tour typed state"), log)
+        (output / "tour-snapshots.json").write_text(
+            json.dumps(snapshots, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    retain_tour_snapshot("seed", created)
+
     # Game two: fresh native after_config must preflight the existing named
     # profile and load the original 8 KiB snapshot BEFORE a single source
     # guest frame. Drive actual source 1P Race controls past GO to settled
     # results. A script-only entry or a synthetic result cannot pass.
     race = run_game(
         exe, rom, user, output / "fresh_named_player_completes_race", "1",
-        source_finish_script(), video, timeout)
+        earned_tour_script(output) if earned_tour else source_finish_script(),
+        video, timeout)
+    retain_tour_snapshot("played", race)
     verify_reboot(race)
     verify_boot_sram(race, seed)
     source_result_published(race, profile=P1)
@@ -126,6 +235,7 @@ def run(exe: Path, rom: Path, fixture: Path, output: Path,
     fresh = run_game(
         exe, rom, user, output / "new_game_reopens_earned_records", "1",
         "turbo on\nwait 1800\nquit\n", video, timeout)
+    retain_tour_snapshot("cold", fresh)
     verify_named_profile_boot_bytes(fresh, saved_after_race, profile_id=P1)
     native_records_reopened(fresh, profile=P1)
     verify_native_profile_checkpoint(fixture, user, P1, fresh, timeout)
@@ -144,8 +254,11 @@ def run(exe: Path, rom: Path, fixture: Path, output: Path,
         hashlib.sha256(old_anonymous.read_bytes()).hexdigest() != anonymous_digest
     ):
         raise ValueError("Fresh-game Records overwrote anonymous SRAM")
+    if earned_tour:
+        verify_earned_tour(snapshots["seed"], snapshots["played"], snapshots["cold"])
     return {
         "scope": "actual-native-windows-first-racer-to-earned-one-player-records",
+        "genuine_tour_qualification_and_cold_continuation_verified": earned_tour,
         "first_game_created_first_named_racer": True,
         "second_game_loaded_named_sram_and_finished_real_source_race": True,
         "one_canonical_run_sha256": run_digest,
@@ -164,10 +277,12 @@ def main() -> int:
         ap.add_argument("--" + name, type=Path, required=True)
     ap.add_argument("--video", default="windows")
     ap.add_argument("--timeout", type=int, default=180)
+    ap.add_argument("--earned-tour", action="store_true")
     args = ap.parse_args()
     args_list = [getattr(args, key).resolve()
                  for key in ("exe", "rom", "fixture", "out")]
-    result = run(*args_list, video=args.video, timeout=args.timeout)
+    result = run(*args_list, video=args.video, timeout=args.timeout,
+                 earned_tour=args.earned_tour)
     (args_list[-1] / "report.json").write_text(
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print("PASS: empty native first-user root -> named rider -> real played "

@@ -61,6 +61,38 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     source_result_published(broken, profile="mike")
 
+    def test_source_movie_word_segments_preserve_exact_neutral_gaps(self):
+        self.assertEqual(chain.exact_movie_words([
+            {"start": 2, "duration": 3, "mask": "0x080"},
+            {"start": 5, "duration": 1, "mask": "0x081"},
+        ], 8), "holdword 000 2\nholdword 080 3\nholdword 081 1\nholdword 000 2\n")
+        for invalid in (
+            [{"start": 0, "duration": 9, "mask": "0x080"}],
+            [{"start": 0, "duration": 2, "mask": "0x1000"}],
+            [{"start": 0, "duration": 2, "mask": "0x080"},
+             {"start": 1, "duration": 2, "mask": "0x081"}],
+        ):
+            with self.assertRaises(ValueError):
+                chain.exact_movie_words(invalid, 8)
+
+    def test_tour_qualification_requires_win_live_save_and_cold_typed_row(self):
+        seed = dict(flags=[0] * 5, medal=0, continuation="", generation=1)
+        played = dict(profile="mike", rider=0, medal=0, flags=[1, 0, 0, 0, 0],
+                      raw_typed_match=True, continuation="0:0:0:10000",
+                      p1_cs=1505, cpu_cs=2000, generation=2,
+                      live_tour_saves=[
+                          "UR_BALDOSA_LIVE_TOUR_SAVE status=committed rider=0 tour=0 host_frame=5000"])
+        cold = dict(played, live_tour_saves=[])
+        chain.verify_earned_tour(seed, played, cold)
+        for bad in (dict(played, p1_cs=2000),
+                    dict(played, live_tour_saves=[]),
+                    dict(played, continuation=""),
+                    dict(played, raw_typed_match=False)):
+            with self.assertRaises(ValueError):
+                chain.verify_earned_tour(seed, bad, cold)
+        with self.assertRaises(ValueError):
+            chain.verify_earned_tour(seed, played, dict(cold, continuation=""))
+
     def test_records_require_same_new_player_and_earned_run(self):
         native_records_reopened(records_log(), profile="mike")
         native_records_reopened(records_log("native-ci-rider"))

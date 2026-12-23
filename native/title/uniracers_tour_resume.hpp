@@ -62,4 +62,25 @@ TourResumeApplyStatus apply_tour_resume(
     std::uint8_t* sram,
     std::size_t sram_size) noexcept;
 
+// Read-only earned-progress admission from consecutive actual guest frames.
+// The caller supplies the decoded USA course ordinal only for the active
+// event; this observer neither awards flags nor writes SRAM.
+class EarnedTourProgressObserver {
+public:
+    void reset() noexcept { *this = {}; }
+    std::optional<TourProgress> observe(
+        bool owned, unsigned frame, int course_index,
+        const std::uint8_t* wram, std::size_t wram_size,
+        const std::uint8_t* sram, std::size_t sram_size) noexcept;
+private:
+    enum class Stage { Idle, Track, Intro, Active, AwaitResult, Result, Done };
+    Stage stage_ = Stage::Idle;
+    bool have_frame_ = false;
+    unsigned frame_ = 0;
+    unsigned wait_ = 0;
+    int course_ = 0;
+    TourProgress before_{};
+    bool candidate_ = false;
+};
+
 }  // namespace ur::title

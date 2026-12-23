@@ -33,6 +33,7 @@ NATIVE_TITLE_RESULT_SOURCES = (
     "uniracers_run_data.cpp",
     "uniracers_two_player_result.cpp",
     "uniracers_course_identity.cpp",
+    "uniracers_tour_resume.cpp",
 )
 NATIVE_RESULT_BRIDGE_SOURCE = "baldosa_guest_result_observer.cpp"
 NATIVE_RESULT_RECORDER_SOURCE = "completed_run_record.cpp"

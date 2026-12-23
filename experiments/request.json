@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does the actual pinned SPC700 DIV YA,X opcode disagree with the pinned reference for overflow and zero divisors, and does a bounded arithmetic correction eliminate the discrepancy?",
+  "expected": "Compare all 16,777,216 A/Y/X inputs, unchanged flags/PC/cycles and bus access count; retain baseline/candidate mismatch counts and result hashes. Isolated opcode only, not gameplay or absolute phase.",
+  "owner": "fidelity",
+  "attempt": 1
 }

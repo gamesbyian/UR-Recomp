@@ -320,7 +320,11 @@ jobs:
           # Both live processes start and finish wide, with a real resize to
           # 4:3 during the race. Read the actual SDL output after scaling,
           # not the source texture or a synthetic screenshot.
-          live_frames=(a,b,b-8,4208)
+          # Turbo may omit unobserved presents between sampled frames. Use an
+          # actual common presentation frame, strictly between the two witnesses.
+          resize_at=max(f for f in on["shots"] if a<f<=b-16)
+          assert resize_at in off["shots"] and all(resize_at in run["shots"] for run in cold.values())
+          live_frames=(a,b,resize_at,4208)
           def drawable(run,f,size):
               matches=re.findall(r"(?m)^UR_QA11_DRAWABLE frame=(\d+) window=(\d+)x(\d+) drawable=(\d+)x(\d+) rect=(-?\d+),(-?\d+),(\d+),(\d+)$",run["log"])
               rows=[tuple(map(int,m)) for m in matches if int(m[0])==f]
@@ -336,7 +340,7 @@ jobs:
           live_off=capture("live-off","off",window_size=(768,432),drawable_frames=live_frames)
           for live,reference in ((live_on,on),(live_off,off)):
               transitions=re.findall(r"(?m)^UR_QA11_RESIZE frame=(\d+) before=(\d+)x(\d+) after=(\d+)x(\d+) ok=(\d+)$",live["log"])
-              assert [tuple(map(int,m)) for m in transitions]==[(b-8,768,432,640,480,1),(4208,640,480,768,432,1)], transitions
+              assert [tuple(map(int,m)) for m in transitions]==[(resize_at,768,432,640,480,1),(4208,640,480,768,432,1)], transitions
               assert live["race"]==reference["race"] and live["record"]==reference["record"] and live["trace"]==reference["trace"]
               assert set(live["shots"])==set(reference["shots"])
               for f in sorted(reference["shots"]):

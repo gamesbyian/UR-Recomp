@@ -150,7 +150,7 @@ with tempfile.TemporaryDirectory() as temp:
 # The exact canonical DIV transform, rather than a separately copied candidate.
 # Compare the actual compiled opcode with the pinned reference opcode body.
 div_source=streaming.read(native/"spc.c")
-div_fixed=streaming.patch_spc_div(div_source)
+div_fixed=streaming.patch_spc(div_source)
 div_ref=streaming.read(Path("third_party/src/snes9x-libretro/apu/bapu/smp/core/oppseudo_misc.cpp"))
 assert streaming.git_blob(div_ref.encode())=="53ec1f302ff662d5ce1fced79f374a9594cb8139"
 div_start=div_ref.index("case 0x9e: {")
@@ -246,3 +246,104 @@ with tempfile.TemporaryDirectory() as temp:
     assert "total=16777216 mismatches=0 a=0 y=0 flags=0" in result
     assert "native_hash=37c2822b39239a81 reference_hash=37c2822b39239a81" in result
     print(result.strip())
+
+# Actual opcode bus-order regression. The shim models ordinary RAM and the
+# native F2/F3 address/data pair; it does not model sub-instruction timing.
+word_probe=r'''
+#include "apu.h"
+#include "spc.h"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+static unsigned count;
+static struct { unsigned write, address, value; } trace[6];
+static bool mmio;
+static uint8_t select, dsp[128];
+static void event(unsigned write, unsigned address, unsigned value) {
+  assert(count < 6);
+  trace[count].write=write; trace[count].address=address;
+  trace[count++].value=value;
+}
+uint8_t apu_cpuRead(Apu *a, uint16_t adr) {
+  uint8_t v=a->ram[adr];
+  if(mmio && adr==0xf2) v=select;
+  if(mmio && adr==0xf3) v=dsp[select&127];
+  event(0,adr,v);
+  return v;
+}
+void apu_cpuWrite(Apu *a, uint16_t adr, uint8_t v) {
+  event(1,adr,v);
+  a->ram[adr]=v;
+  if(mmio && adr==0xf2) select=v;
+  if(mmio && adr==0xf3 && select<128) dsp[select]=v;
+}
+static unsigned failures, cases;
+static void check(Apu *a, Spc *s, unsigned op, unsigned page,
+                  unsigned dp, unsigned lo, unsigned hi, bool mapped) {
+  unsigned low=(page<<8)|dp, high=(page<<8)|((dp+1)&255);
+  int delta=op==0x1a?-1:1;
+  int adjusted=(int)lo+delta;
+  unsigned newlow=(uint8_t)adjusted;
+  // F2's write selects the register read by F3.
+  unsigned expectedhigh=mapped?dsp[newlow&127]:hi;
+  uint16_t result=(uint16_t)((expectedhigh<<8)+adjusted);
+  mmio=mapped; select=lo;
+  a->ram[0x200]=op; a->ram[0x201]=dp;
+  a->ram[low]=lo; a->ram[high]=hi;
+  s->pc=0x200;s->p=page;s->a=0x42;s->x=0x73;s->y=0x96;s->sp=0xb1;
+  s->c=s->v=s->h=s->i=s->b=true;
+  s->n=false;s->z=true;count=0;
+  assert(spc_runOpcode(s)==6);
+  assert(count==6 && s->pc==0x202 && s->p==page && !s->stopped);
+  assert(s->a==0x42 && s->x==0x73 && s->y==0x96 && s->sp==0xb1);
+  assert(s->c && s->v && s->h && s->i && s->b);
+  assert(trace[0].address==0x200 && !trace[0].write && trace[0].value==op);
+  assert(trace[1].address==0x201 && !trace[1].write && trace[1].value==dp);
+  assert(trace[2].address==low && !trace[2].write && trace[2].value==lo);
+  bool good=trace[3].write && trace[3].address==low && trace[3].value==newlow
+    && !trace[4].write && trace[4].address==high && trace[4].value==expectedhigh
+    && trace[5].write && trace[5].address==high && trace[5].value==(result>>8)
+    && s->z==(result==0) && s->n==!!(result&0x8000)
+    && a->ram[low]==newlow && a->ram[high]==(result>>8);
+  if(mapped && newlow<128) good=good && dsp[newlow]==(result>>8);
+  if(!good) failures++;
+  cases++;
+}
+int main(int argc, char **argv) {
+  assert(argc==2);
+  Apu a={0};Spc s={0};s.apu=&a;a.spc=&s;
+  const unsigned boundary[]={0,1,127,128,254,255};
+  for(unsigned op=0x1a;op<=0x3a;op+=0x20) {
+    for(unsigned page=0;page<2;page++) {
+      // All words, including page wrap, carry/borrow and flags.
+      for(unsigned word=0;word<65536;word++)
+        check(&a,&s,op,page,255,word&255,word>>8,false);
+      // Every direct-page address with boundary operands.
+      for(unsigned dp=0;dp<256;dp++)
+        for(unsigned l=0;l<6;l++) for(unsigned h=0;h<6;h++)
+          check(&a,&s,op,page,dp,boundary[l],boundary[h],false);
+    }
+    // Adjacent DSP address/data register reads depend on the low write.
+    for(unsigned lo=0;lo<256;lo++) {
+      for(unsigned i=0;i<128;i++) dsp[i]=(uint8_t)(i*3+7);
+      check(&a,&s,op,0,0xf2,lo,dsp[lo&127],true);
+    }
+  }
+  printf("word_rmw_cases=%u bus_or_state_mismatches=%u\n",cases,failures);
+  assert(cases==299520);
+  if(!strcmp(argv[1],"candidate")) assert(failures==0);
+  else {assert(!strcmp(argv[1],"baseline"));assert(failures==cases);}
+  return 0;
+}
+'''
+with tempfile.TemporaryDirectory() as temp:
+    root=Path(temp)
+    (root/"probe.c").write_text(word_probe,encoding="utf-8")
+    for side, source in (("baseline",div_source),("candidate",div_fixed)):
+        (root/"spc.c").write_text(source,encoding="utf-8")
+        executable=root/(side+"-word-probe")
+        subprocess.run(["cc","-std=c11","-O2","-ffunction-sections","-fdata-sections",
+                        "-I",str(native),str(root/"probe.c"),str(root/"spc.c"),
+                        "-Wl,--gc-sections","-o",str(executable)],check=True)
+        print(side,subprocess.check_output([str(executable),side],text=True).strip())

@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 338,
+  "revision": 339,
   "status": "running",
-  "updated_utc": "2026-12-23T03:00:00Z",
+  "updated_utc": "2026-12-23T04:00:00Z",
   "last_confirmed": {
-    "kind": "product_native_runahead_pacing_verified",
-    "result": "production_pr_open",
-    "source_sha": "ce4ec10af22bc27d46a952e326a3b944c8b3c6b1",
+    "kind": "product_native_runahead_pacing_integrated",
+    "result": "merged_verified",
+    "source_sha": "d3dc4a55ccb994ce15126e02280241b6c8a423af",
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3511",
-    "observed": "Both applicable jobs succeeded (validate 158218753140, script_linux 158218955655); 10 transform tests passed. Independently downloaded artifact 17616259622, SHA256 468a7f21daa89612c94c6b9462578dd2328be3df3cc7540a8f42fdb46797d22c matches GitHub; all 116 ZIP entries CRC clean; exact ce4ec10af22bc27d46a952e326a3b944c8b3c6b1 success/unreviewed receipt zero credit. Independently parsed 601 contiguous FRAME/PACING records and 762 profiler rows in each of six runs, every frame and callback ring accounting plus contiguous read cursor exact; all five live-audio runs publish 320410 native pairs, both unmasked 131072-byte WRAM anchors byte-identical across six, all exit0. Matched 8ms stress old/new: 9/0 underruns, 6/0 deadline resets, 38.089/22.805ms maximum frame gap, 948/936 callbacks, 0/601 bounded frames; f1190..1192 old deadline advances 37.883/38.093/37.927ms, corrected 16.639ms each. Long stall actual 103.447ms at f1400 resets to completion+16.639ms, resumes bounded debt next frame, six expected underruns. Ordinary 0 underruns, zero bounded frames; muted zero callbacks and bounded frames; Authentic 0 underruns, 601 bounded frames. Opened narrow PR3511 exact two tested blobs f93aafc4559c577c84570401c77de44ba8281a16 / e897f67bf77867dab2ca912d37b8e200caef5faf on main 5605a8916c39dcdae45aa4860ee01bb7eed6c053, head b4796fd6308506d43fb81c71573e72bf14f6d99b; no recipe changes. Windows checkpoint rev431 reports QA11 PR3510 in progress and unchanged nominee, no coordinated new transport package. No physical playback or gate/course credit."
+    "observed": "Re-read current main AGENTS.md and rev338. Exact PR3511 head b4796fd6308506d43fb81c71573e72bf14f6d99b: all four automatic workflows passed (hygiene 51233367556 job158251951302; native Windows bridge 51233367484 job158251951299; Modern seam 51233367666 jobs158251951557/158251951933; tooling 51233367547 job158251951257, draft-only syntax skipped). No review objections. Main advanced only via #3510 to 219011514d7d6a5bd195098370f50618193f758c, three unrelated display/QA files; both original pacing blobs unchanged. Verified experimental and PR head exact source/test blobs f93aafc4559c577c84570401c77de44ba8281a16 / e897f67bf77867dab2ca912d37b8e200caef5faf. Squash merged with expected head; verified merged state, exact same two blobs at d3dc4a55ccb994ce15126e02280241b6c8a423af and main comparison only those two files. Prior product-stage runtime witness 51223408839 remains the behavioral evidence; no fresh gameplay or physical playback performed this invocation. Windows rev432 #3510 merged, no replacement nominee. Coordinated inclusion in next package via #978 comment7978703303, no separate shipping build or gate credit."
   },
   "completed_run_ids": [
     45293798231,
@@ -425,7 +425,7 @@
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Inspect PR3511 exact head b4796fd6308506d43fb81c71573e72bf14f6d99b required automatic checks, current main and mergeability. Integrate when proportionate checks pass and verify exact merged source/test blobs; coordinate delivery without disturbing existing nominee. If checks fail resolve at cause. Then advance independent retained source-consumer gaps or coordinated exact Windows Zoo route; no repeat of successful Linux pacing experiment.",
+    "first_move": "Read current Windows checkpoint and #978 coordination; if matching repair+transport-bearing exact package and fixture available, execute prepared Win32 Zoo cut/cold route fd0d6af1. Otherwise inspect independent retained source-consumer gaps for a distinct actionable causal hypothesis (e.g. isolated GAIN37 one-tick timing or actual other consumer defect); do not repeat passed Linux pacing or already exhausted absolute phase experiments. Preserve nominee and zero formal credit.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -435,11 +435,11 @@
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
-    "type": "merged_rollback_audio_ring_repair",
-    "pr_number": 3506,
-    "commit_sha": "ce6273cb71988bd8bc102610195edde46fb6e7f3",
-    "source_sha": "2e1da78d0aaf5f978fd200242b1fc7cd13c3b87f",
-    "gameplay_scope": "Both reproduced 60-frame consumer interleaves now consume 32041 exact authoritative pairs instead of 64082; all 60 speculative calls, clocks and WRAM preserved. Memory/file/rewind/cold regression exact and persistent delivery reset retained."
+    "type": "merged_native_runahead_pacing_repair",
+    "pr_number": 3511,
+    "commit_sha": "d3dc4a55ccb994ce15126e02280241b6c8a423af",
+    "source_sha": "ce4ec10af22bc27d46a952e326a3b944c8b3c6b1",
+    "gameplay_scope": "Matched 8ms stress 9/0 underruns, 38.089/22.805ms max interval; ordinary/muted/Authentic and stale-debt controls passed, exact ring and guest memory. Linux product stage, not physical playback or exact Windows package."
   },
   "first_course": {
     "course": "USA Zoom Zoo Circuit",
@@ -474,7 +474,7 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows rev421 merged #3507 (af38cd58e681123e2cccde72c359229229704fc9); nominated source 2d97873e/#3459 unchanged. #978 comment7957978007 requests both #3503/#3506 in single coordinated replacement with previous fixes and matching fixture.",
+    "status": "Windows rev432 merged #3510 (219011514d7d6a5bd195098370f50618193f758c); nominee 2d97873e/#3459 unchanged. #978 comment7978703303 adds #3511 to previous repair+transport set.",
     "next": "Await single coordinated candidate export/nomination. Use revised harness fd0d6af1 with exact PE/ZIP and matching fixture; authorize private evidence retention or controlled independent execution. No frozen candidate change.",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
@@ -639,11 +639,11 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "paced_sdl_delivery_experiment",
-    "result": "queued",
-    "source_sha": "7890ff5453971016dce1dbfd925c6a7f60755a5e",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51156333959",
-    "observed": "Current main policy read; Windows rev424 has #3508 independent companion rendering in progress, no replacement nominee. Pinned host_main.c (075fbe4c8e0d97b0013be541795c39cb644a9709) uses actual obtained device rate and 2136-pair prefill, producer high water 4096, a 250ms bounded wait and simulation deadlines based on RtlLastFramePeriods. Pinned common_rtl.c f47a42b5df4293a9936b7b68726bfe0861a9dd7d uses 32040/device ratio, occupancy EMA 0.05 and servo +/-0.5%, native-only consumption with priming and fade. The previous 159-pair drawdown is compatible with servo steering from elevated prefill; fixed demand is not measured real cadence. No defect inferred. Dispatched distinct actual SDL2 dummy-device callback test with normal pacing and no forced drains, 600 active Zoo frames at 48k ordinary/depth1 and 32k ordinary. Capture monotonic callback and frame timing, exact ring publication/retirement/occupancy, actual underflow/priming counts and full WRAM anchors. Dummy device timing may differ from nominal, so measure observed rates and distinguish backend jitter from defect. No product or shipping build changes."
+    "kind": "product_native_runahead_pacing_integrated",
+    "result": "merged_verified",
+    "source_sha": "d3dc4a55ccb994ce15126e02280241b6c8a423af",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3511",
+    "observed": "Re-read current main AGENTS.md and rev338. Exact PR3511 head b4796fd6308506d43fb81c71573e72bf14f6d99b: all four automatic workflows passed (hygiene 51233367556 job158251951302; native Windows bridge 51233367484 job158251951299; Modern seam 51233367666 jobs158251951557/158251951933; tooling 51233367547 job158251951257, draft-only syntax skipped). No review objections. Main advanced only via #3510 to 219011514d7d6a5bd195098370f50618193f758c, three unrelated display/QA files; both original pacing blobs unchanged. Verified experimental and PR head exact source/test blobs f93aafc4559c577c84570401c77de44ba8281a16 / e897f67bf77867dab2ca912d37b8e200caef5faf. Squash merged with expected head; verified merged state, exact same two blobs at d3dc4a55ccb994ce15126e02280241b6c8a423af and main comparison only those two files. Prior product-stage runtime witness 51223408839 remains the behavioral evidence; no fresh gameplay or physical playback performed this invocation. Windows rev432 #3510 merged, no replacement nominee. Coordinated inclusion in next package via #978 comment7978703303, no separate shipping build or gate credit."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1614,7 +1614,7 @@
     "observed": "Both applicable jobs completed success (validate 158151020196, script_linux 158151301644). Independently downloaded evidence ZIP 17609063192; SHA256 f742b7433a12f8eb7c825d7a7a04099fb4d4c098980f6850880a5afa9e19bfeb matches metadata, 81 members CRC clean, receipt exact 5ba93fe7767f3507efc3c8eff2e0aba011709016 success/unreviewed zero credit. Independently decoded 601 contiguous FRAME/PACING records and 762 profiler rows for each of four runs; every frame/callback cursor balance and callback read continuity exact, complete unmasked 131072-byte WRAM anchors identical across all four. Long default/bounded: 954/946 callbacks, 320410 published each, 10/6 underflows, 103.958/104.026ms actual stall at f1400, both rebase exactly 16.639264ms after completion (keep=0); bounded resumes keep=1 at f1401 and all other frames, no stale debt retained. Ordinary: 937 callbacks, 320410 published, zero underflows, no bounded debt. Muted: no callbacks, zero publication in witness, no bounded debt, exact WRAM. Injected long stall intentionally exceeds audio buffer; no claim of elimination of those underruns. Source inspection of pinned host shows legacy pause and product-owned pause both reset clock every paused iteration; netplay has separate branch and explicitly false keep_debt; turbo/unpaced reset; existing web policy separate. CRITICAL product reconciliation: actual shipping staging already has AUTHENTIC_DEBT_BLOCK in tools/baldosa_product_pause_spike.py, preserving up to three nominal periods in Authentic mode with live audio and completed initial prefill (run48926054284). Bare-host experiment does not exercise that owner. Do not add a second pacing policy or claim shipping defect without product-specific witness. Current main 5605a8916c39dcdae45aa4860ee01bb7eed6c053; changes since base were unrelated QA11/transport tooling."
   },
   "pending_product_pacing": {
-    "status": "Completed; independently verified exact staged product candidate; PR3511 open",
+    "status": "Integrated and exact merged blobs verified",
     "branch": "experiments/fidelity-zoo-product-runahead-debt-20261223",
     "base_sha": "5605a8916c39dcdae45aa4860ee01bb7eed6c053",
     "source_sha": "ce4ec10af22bc27d46a952e326a3b944c8b3c6b1",
@@ -1622,7 +1622,7 @@
     "run_id": 51223408839,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51223408839",
     "scope": "Candidate extends existing product pause/audio debt transform, not a new implementation. Keep prior Authentic policy and explicit game/web/netplay/turbo/pause behavior; successful native runahead with device and completed initial prefill gets the experimentally established bound. Unit transform test extended. Experiment stages actual product guest/input/pause seams, not full Windows product packaging, and instruments only diagnostic stress and old-product-policy bypass of the new runahead clause. Matched old/new 8ms stress plus 90ms long, ordinary, muted, explicit Authentic controls; strict raw pacing and guest/ring invariants. No production PR/merge or new shipping build yet. Retry stages all downstream canonical native bridge dependencies with SDL2 Linux build; no claim of shipping binary parity.",
-    "follow_up": "Inspect exact run jobs/logs/artifact. If staging/compile/route fails repair the demonstrated harness issue without relaxing witness. Independently verify guest state and clock/cursor invariants; confirm old policy actually exhibits amplification in product seam and candidate avoids it, long stale reset preserved, ordinary/muted unaffected and existing Authentic criterion retained. If supported open narrow production PR with only the exact two source/test changes; check no conflict with current main, proportionate automatic checks, coordinate delivery; if not causal pivot. Pause reset is source-inspected, not physical runtime qualification. Preserve zero course/gate credit.",
+    "follow_up": "No repeat of successful Linux pacing experiment; include in next coordinated exact Windows package and matching fixture.",
     "recipe_commit": "015f9de22f2e1425d6c65ccd280709f904104d25",
     "request_blob": "df5fbb5d43938b63a0e40990cac9c9f835ee4f96",
     "attempt1": {
@@ -1647,6 +1647,8 @@
     "validate_job_id": 158218753140,
     "observed": "Both applicable jobs succeeded (validate 158218753140, script_linux 158218955655); 10 transform tests passed. Independently downloaded artifact 17616259622, SHA256 468a7f21daa89612c94c6b9462578dd2328be3df3cc7540a8f42fdb46797d22c matches GitHub; all 116 ZIP entries CRC clean; exact ce4ec10af22bc27d46a952e326a3b944c8b3c6b1 success/unreviewed receipt zero credit. Independently parsed 601 contiguous FRAME/PACING records and 762 profiler rows in each of six runs, every frame and callback ring accounting plus contiguous read cursor exact; all five live-audio runs publish 320410 native pairs, both unmasked 131072-byte WRAM anchors byte-identical across six, all exit0. Matched 8ms stress old/new: 9/0 underruns, 6/0 deadline resets, 38.089/22.805ms maximum frame gap, 948/936 callbacks, 0/601 bounded frames; f1190..1192 old deadline advances 37.883/38.093/37.927ms, corrected 16.639ms each. Long stall actual 103.447ms at f1400 resets to completion+16.639ms, resumes bounded debt next frame, six expected underruns. Ordinary 0 underruns, zero bounded frames; muted zero callbacks and bounded frames; Authentic 0 underruns, 601 bounded frames. Opened narrow PR3511 exact two tested blobs f93aafc4559c577c84570401c77de44ba8281a16 / e897f67bf77867dab2ca912d37b8e200caef5faf on main 5605a8916c39dcdae45aa4860ee01bb7eed6c053, head b4796fd6308506d43fb81c71573e72bf14f6d99b; no recipe changes. Windows checkpoint rev431 reports QA11 PR3510 in progress and unchanged nominee, no coordinated new transport package. No physical playback or gate/course credit.",
     "pr_number": 3511,
-    "pr_head": "b4796fd6308506d43fb81c71573e72bf14f6d99b"
+    "pr_head": "b4796fd6308506d43fb81c71573e72bf14f6d99b",
+    "merge_sha": "d3dc4a55ccb994ce15126e02280241b6c8a423af",
+    "integration": "Re-read current main AGENTS.md and rev338. Exact PR3511 head b4796fd6308506d43fb81c71573e72bf14f6d99b: all four automatic workflows passed (hygiene 51233367556 job158251951302; native Windows bridge 51233367484 job158251951299; Modern seam 51233367666 jobs158251951557/158251951933; tooling 51233367547 job158251951257, draft-only syntax skipped). No review objections. Main advanced only via #3510 to 219011514d7d6a5bd195098370f50618193f758c, three unrelated display/QA files; both original pacing blobs unchanged. Verified experimental and PR head exact source/test blobs f93aafc4559c577c84570401c77de44ba8281a16 / e897f67bf77867dab2ca912d37b8e200caef5faf. Squash merged with expected head; verified merged state, exact same two blobs at d3dc4a55ccb994ce15126e02280241b6c8a423af and main comparison only those two files. Prior product-stage runtime witness 51223408839 remains the behavioral evidence; no fresh gameplay or physical playback performed this invocation. Windows rev432 #3510 merged, no replacement nominee. Coordinated inclusion in next package via #978 comment7978703303, no separate shipping build or gate credit."
   }
 }

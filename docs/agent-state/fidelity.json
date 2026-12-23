@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 357,
+  "revision": 358,
   "status": "running",
-  "updated_utc": "2026-12-23T22:00:00Z",
+  "updated_utc": "2026-12-23T23:00:00Z",
   "last_confirmed": {
-    "kind": "merged_spc_addw_half_carry",
-    "result": "canonical_fix_verified_and_merged",
-    "source_sha": "e699d7e473f78614fc37e9ac7b6a9121e698e279",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3523",
-    "observed": "Read current main AGENTS.md and execution guide; resumed live rev356. PR3523 exact head e699d7e473f78614fc37e9ac7b6a9121e698e279 reviewed two-file diff and verified actual compiled source-oracle run51437073543 job158944559313: baseline 262336/1572864 half-carry mismatches exactly predicted, candidate 0/1572864; DIV 16777216 zero mismatches; word RMW candidate 0/299520; timer legacy loads8192 dynamic checks12804096 state roundtrips24576, phase preflight passed. Tooling51437073540 job158944561057 all four shards 2001+1872+1868+1972=7713 passed; native Windows bridge51437073682 and hygiene51437073757 success. Squash merged expected head to9cb1e0da0f7795b229008df69247310c21dc3dab; independently read merged production/test blobs 468e402b6b89f146fb3106cf52a9212476c0b4dd and d21747447f6da4d8081b397f9f0167dddaa6ac27, exact match. No full-game reachability or audible improvement established. Windows rev450 actual Dragster win and persisted qualification flag, typed continuation admission unresolved PR3522; leave that lane alone and nominee unchanged. No formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "spc_game_impact_experiment_submitted",
+    "result": "queued_unverified",
+    "source_sha": "b31407dad176806e1f3448b21d08eaa7966fc071",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51459806625",
+    "observed": "Read current main AGENTS.md and execution guide; resumed live fidelity rev357. Retained DIV early actual route evidence 51267191080 excludes affected operands through frame1816 but not later route; retained SPC driver traces have opcode/register snapshots, not all word operand values. Chose bounded same-main actual route comparison through Zoo result and Bowl entry rather than repeat isolated source or general timing trace. Reused complete native PCM boundary hooks and original movie scan/calibration from verified 50931199634. On exact current main, build two diagnostic native binaries with identical staging except pristine versus canonical transformed SPC700 four opcode bodies, assert source outside those bodies equal. Identical counter hooks use already evaluated ADDW operands, DIV A/Y/X and word RMW addresses, recording total and affected DIV/ADDW predicates and possible page-zero MMIO word RMW accesses (not necessarily causal). Compare full raw native post-echo PCM and completed-frame maps from 1017..6457, sixteen sparse raw raster/WRAM/SRAM anchors including result and Bowl entry, actual host disk save, exact input and source provenance. Retain both raw streams for independent review. Not a shipping build, not physical audio delivery or reference phase parity; no production changes. Exact source push run51459806625 queued when queried. No build, capture, actual reachability or new acceptance verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -442,9 +442,9 @@
   ],
   "next": {
     "work_id": "FIDELITY-POST-SPC-REPAIR-GAME-IMPACT",
-    "action": "Determine whether recent integrated SPC fixes affect real gameplay/audio using existing retained evidence or a bounded exact-source route.",
-    "first_move": "Inspect retained actual SPC traces for DIV/INCW/DECW/ADDW reachability and affected operands; if insufficient, choose a bounded actual route with instrumentation that establishes whether corrected behavior is executed, with control and raw PCM. Avoid another generic timing trace, do not duplicate Windows earned continuation lane, and do not infer course acceptance.",
-    "pass_condition": "Actual game impact established or explicitly ruled out for tested route; fix any distinct demonstrated runtime cause, otherwise pivot to a different consequential defect."
+    "action": "Resolve exact queued experiment and independently review same-source raw comparison.",
+    "first_move": "Inspect exact run jobs/logs and independently download/rehash artifact and compare both raw PCM/maps and state anchors, counts and examples. If recipe fails fix concrete cause. If negative impact on tested route, pivot to distinct demonstrated consequential defect; if changes, isolate affected opcode(s) before causal claims. Do not rerun prior isolated tests, infer course credit, or overlap Windows lane.",
+    "pass_condition": "Actual bounded route impact established or ruled out; identify actionable cause or pivot."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -1822,5 +1822,19 @@
     "observed": "Read current main AGENTS.md and execution guide; resumed live rev355 and checked Windows rev449 (PR3522 genuine earned Dragster witness pending, nominee unchanged). Reviewed first-event matrix and current issue history: #1071 noncompletion reproduced on original (bad driving route), #1686 RF017 shipping-source gap repaired #1744, #1774 historical visible mask cannot be reused as current-epoch proof; #890/#2079 are prior frontend lanes. No new broad or overlapping replay. Source review of pinned native spc.c 3013d7b9a31dbfa1886aeb30f523c046a44b7dd7 establishes ADDW $7A has +1 in H calculation despite no carry-in for result, while pinned reference oppseudo_read.cpp 330ac6b17fa31423f8144aaebf720703d3c1aa4b and algorithms.cpp a55369fbaba4e7bc8e6bf8ad7d49ab86caf5bc19 clear C before two ADCs. At low-12-bit sum $fff native H falsely set; result and other flags unaffected by correction. Submitted PR3523 canonical source transform removes only ADDW +1, preserving SUBW, aggregate five-cycle duration and ABI; 1,572,864 planned actual compiled opcode cases per side across all YA, six operand boundaries, both incoming C and both direct-page wraps. Independent two-byte ADC model, exact expected baseline-negative predicate, no writes and read addresses verified by planned probe. Fetched submitted production/test blobs 468e402b6b89f146fb3106cf52a9212476c0b4dd/d21747447f6da4d8081b397f9f0167dddaa6ac27. Initial exact-head hygiene51437073757/tooling51437073540 queued; other applicable checks not yet visible. No compilation/execution or integration verified, no affected game operand reachability or audible improvement established. Chose discrete source defect over another already-exhausted phase trace. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
     "merge_sha": "9cb1e0da0f7795b229008df69247310c21dc3dab",
     "verification": "Read current main AGENTS.md and execution guide; resumed live rev356. PR3523 exact head e699d7e473f78614fc37e9ac7b6a9121e698e279 reviewed two-file diff and verified actual compiled source-oracle run51437073543 job158944559313: baseline 262336/1572864 half-carry mismatches exactly predicted, candidate 0/1572864; DIV 16777216 zero mismatches; word RMW candidate 0/299520; timer legacy loads8192 dynamic checks12804096 state roundtrips24576, phase preflight passed. Tooling51437073540 job158944561057 all four shards 2001+1872+1868+1972=7713 passed; native Windows bridge51437073682 and hygiene51437073757 success. Squash merged expected head to9cb1e0da0f7795b229008df69247310c21dc3dab; independently read merged production/test blobs 468e402b6b89f146fb3106cf52a9212476c0b4dd and d21747447f6da4d8081b397f9f0167dddaa6ac27, exact match. No full-game reachability or audible improvement established. Windows rev450 actual Dragster win and persisted qualification flag, typed continuation admission unresolved PR3522; leave that lane alone and nominee unchanged. No formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+  },
+  "pending_spc_game_impact": {
+    "status": "Exact push run queued; compilation and actual execution unverified",
+    "branch": "experiments/fidelity-spc-game-impact-20261223",
+    "base_sha": "9cb1e0da0f7795b229008df69247310c21dc3dab",
+    "source_sha": "b31407dad176806e1f3448b21d08eaa7966fc071",
+    "request_blob": "37ded1aebf38c0ec090172b681b8f29285037ecb",
+    "recipe_blob": "e45db07a57d2e243bbcfdf12e5a086d9328c28e0",
+    "instrument_blob": "e2bf424219be4aa18f50532c1e3a93376660041b",
+    "capture_blob": "bd2edb353c0626b56086e719ce7a28829e95fe8d",
+    "run_id": 51459806625,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51459806625",
+    "scope": "Read current main AGENTS.md and execution guide; resumed live fidelity rev357. Retained DIV early actual route evidence 51267191080 excludes affected operands through frame1816 but not later route; retained SPC driver traces have opcode/register snapshots, not all word operand values. Chose bounded same-main actual route comparison through Zoo result and Bowl entry rather than repeat isolated source or general timing trace. Reused complete native PCM boundary hooks and original movie scan/calibration from verified 50931199634. On exact current main, build two diagnostic native binaries with identical staging except pristine versus canonical transformed SPC700 four opcode bodies, assert source outside those bodies equal. Identical counter hooks use already evaluated ADDW operands, DIV A/Y/X and word RMW addresses, recording total and affected DIV/ADDW predicates and possible page-zero MMIO word RMW accesses (not necessarily causal). Compare full raw native post-echo PCM and completed-frame maps from 1017..6457, sixteen sparse raw raster/WRAM/SRAM anchors including result and Bowl entry, actual host disk save, exact input and source provenance. Retain both raw streams for independent review. Not a shipping build, not physical audio delivery or reference phase parity; no production changes. Exact source push run51459806625 queued when queried. No build, capture, actual reachability or new acceptance verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "follow_up": "Inspect exact run jobs/logs and independently download/rehash artifact and compare both raw PCM/maps and state anchors, counts and examples. If recipe fails fix concrete cause. If negative impact on tested route, pivot to distinct demonstrated consequential defect; if changes, isolate affected opcode(s) before causal claims. Do not rerun prior isolated tests, infer course credit, or overlap Windows lane."
   }
 }

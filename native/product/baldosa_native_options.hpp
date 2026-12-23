@@ -91,6 +91,7 @@ struct BaldosaNativeOptions {
     BaldosaOptionsStatus status = BaldosaOptionsStatus::None;
     HostDisplayMode display = HostDisplayMode::Windowed;
     HostVSyncMode vsync = HostVSyncMode::On;
+    bool live_display_known = false;
     int volume = kBaldosaOptionsDefaultVolume;
     int ghost = -1; // no active named profile
     BaldosaOptionsLoad load = BaldosaOptionsLoad::Missing;
@@ -223,9 +224,10 @@ inline void pull_live(BaldosaNativeOptions& model) {
     model.ghost = ghost >= 0 && ghost <= 2 ? ghost : -1;
     int fullscreen = 0;
     int vsync = 1;
-    if (model.host.valid() &&
+    model.live_display_known = model.host.valid() &&
         model.host.get_display(model.host.ctx, &fullscreen, &vsync) &&
-        display_in_range(fullscreen) && display_in_range(vsync)) {
+        display_in_range(fullscreen) && display_in_range(vsync);
+    if (model.live_display_known) {
         model.display = static_cast<HostDisplayMode>(fullscreen);
         model.vsync = static_cast<HostVSyncMode>(vsync);
     }
@@ -409,6 +411,7 @@ inline void change_display_vsync(
         status == BaldosaOptionsStatus::DamagedQuarantined) {
         model.display = display;
         model.vsync = vsync;
+        model.live_display_known = true;
         model.status = status == BaldosaOptionsStatus::Saved
             ? success_status : status;
         return;
@@ -427,6 +430,7 @@ inline void change_display_vsync(
             baldosa_options_vsync_value(restore_vsync))) {
         model.display = restore_display;
         model.vsync = restore_vsync;
+        model.live_display_known = true;
     } else {
         // A second OS refusal leaves the live mode different from the saved
         // state. Re-read the actual host instead of displaying the stale
@@ -596,8 +600,16 @@ inline const char* baldosa_options_standing_notice(
         return "SAVED OPTIONS DAMAGED";
     case BaldosaOptionsLoad::IoError:
         return "OPTIONS FILE UNREADABLE";
-    case BaldosaOptionsLoad::Missing:
     case BaldosaOptionsLoad::Loaded:
+        // A valid file is not proof that its settings were applied. A host
+        // refusal at startup or an external edit can leave the live values
+        // different. Keep the warning across panel opens and other actions.
+        if (model.live_display_known && model.persisted &&
+            (model.display != model.persisted->settings.display_mode ||
+             model.vsync != model.persisted->settings.vsync_mode))
+            return "SAVED DISPLAY DIFFERS";
+        break;
+    case BaldosaOptionsLoad::Missing:
         break;
     }
     return "";

@@ -22,6 +22,7 @@ struct FakeHost {
     bool refuse_display = false;
     bool refuse_display_after_first_success = false;
     bool refuse_volume = false;
+    bool refuse_volume_after_first_success = false;
 };
 
 bool fake_get_display(void* ctx, int* fullscreen, int* vsync) {
@@ -43,7 +44,9 @@ bool fake_apply_display(void* ctx, int fullscreen, int vsync) {
 int fake_get_volume(void* ctx) { return static_cast<FakeHost*>(ctx)->volume; }
 int fake_set_volume(void* ctx, int percent) {
     auto* host = static_cast<FakeHost*>(ctx);
-    if (host->refuse_volume || percent < 0 || percent > 100) return -1;
+    if (host->refuse_volume || percent < 0 || percent > 100 ||
+        (host->refuse_volume_after_first_success && host->volume_applies >= 1))
+        return -1;
     ++host->volume_applies;
     host->volume = percent;
     return percent;
@@ -238,6 +241,37 @@ int main() {
         baldosa_options_activate(model);
         assert(model.status == BaldosaOptionsStatus::DefaultsRestored);
         assert(fake.fullscreen == 0 && fake.vsync == 1 && fake.volume == 100);
+    }
+
+    // A second host refusal during DEFAULTS must not be reported as though
+    // nothing changed. Retain the live volume and distinguish double failure.
+    for (bool display_rollback_fails : {false, true}) {
+        FakeHost fake;
+        fake.fullscreen = 1;
+        fake.vsync = 0;
+        fake.volume = 30;
+        fake.refuse_volume_after_first_success = true;
+        fake.refuse_display = !display_rollback_fails;
+        fake.refuse_display_after_first_success = display_rollback_fails;
+        const auto unavailable = root / "reset-rollback-missing" / "options.txt";
+        BaldosaNativeOptions model;
+        baldosa_options_boot(model, unavailable.string(), make_host(fake));
+        baldosa_options_open(model);
+        for (int i = 0; i < 4; ++i) baldosa_options_move(model, 1);
+        baldosa_options_activate(model);
+        assert(fake.volume_applies == 1);
+        assert(fake.volume == 100 && model.volume == 100);
+        assert(fake.fullscreen == (display_rollback_fails ? 0 : 1));
+        assert(fake.vsync == (display_rollback_fails ? 1 : 0));
+        assert(static_cast<int>(model.display) == fake.fullscreen);
+        assert(static_cast<int>(model.vsync) == fake.vsync);
+        const auto expected = display_rollback_fails
+            ? BaldosaOptionsStatus::ResetRollbackFailed
+            : BaldosaOptionsStatus::VolumeRollbackFailed;
+        assert(model.status == expected);
+        assert(std::string(baldosa_options_status_text(model.status)) ==
+            (display_rollback_fails ? "OPTIONS NOT RESTORED" : "VOLUME NOT RESTORED"));
+        assert(!fs::exists(unavailable));
     }
 
     // A host that refuses the change leaves everything untouched; a store

@@ -834,7 +834,7 @@ def require_single_pad_seat_continuity(log: str, label: str) -> None:
         raise ValueError(f"{label}: unexpected SDL ownership change")
 
 
-def verify_five_destination_pad_journey(log: str) -> None:
+def verify_five_destination_pad_journey(log: str, *, frontend_width: int = 342) -> None:
     """One SDL P1 device, one native process, all five Modern destinations.
 
     SDL seat logs are stdout and product/view logs are stderr, so enforce
@@ -843,6 +843,10 @@ def verify_five_destination_pad_journey(log: str) -> None:
     original race, returned result, physical controller, or release gate.
     """
     require_single_pad_seat_continuity(log, "five destinations")
+    # The native frontend has exactly two source-defined layouts. Bind the
+    # requested layout explicitly; do not accept either raster indiscriminately.
+    root_geometry = {256: "8,10,240,204", 342: "11,10,320,204"}[frontend_width]
+    raster = f"{frontend_width}x224"
 
     selections = re.findall(
         r"(?m)^UR_BALDOSA_MODERN_ROOT selected=(\d+)$", log
@@ -855,16 +859,16 @@ def verify_five_destination_pad_journey(log: str) -> None:
     stages = (
         r"^UR_BALDOSA_MODERN_TITLE entered_root=1 frame=\d+ input_owned=1$",
         r"^UR_BALDOSA_MODERN_ROOT practice_opened=1 available=\d+ course=\d+ source_menu_required=1$",
-        r"^UR_BALDOSA_MODERN_DESTINATION stage=practice-picker raster=342x224 root=11,10,320,204 source=modern_product_view$",
+        rf"^UR_BALDOSA_MODERN_DESTINATION stage=practice-picker raster={raster} root={root_geometry} source=modern_product_view$",
         r"^UR_BALDOSA_MODERN_ROOT practice_closed=1$",
         r"^UR_BALDOSA_MODERN_ROOT join_opened=1 players=2$",
-        r"^UR_BALDOSA_MODERN_DESTINATION stage=multiplayer-join raster=342x224 root=11,10,320,204 source=modern_product_view$",
+        rf"^UR_BALDOSA_MODERN_DESTINATION stage=multiplayer-join raster={raster} root={root_geometry} source=modern_product_view$",
         r"^UR_BALDOSA_MODERN_ROOT join_closed=1$",
         r"^UR_BALDOSA_MODERN_ROOT records_opened=1 profile=selected validated=\d+ unavailable=\d+$",
-        r"^UR_BALDOSA_MODERN_DESTINATION stage=records-1p raster=342x224 root=11,10,320,204 source=modern_product_view$",
+        rf"^UR_BALDOSA_MODERN_DESTINATION stage=records-1p raster={raster} root={root_geometry} source=modern_product_view$",
         r"^UR_BALDOSA_MODERN_ROOT records_closed=1$",
         r"^UR_BALDOSA_MODERN_ROOT options_opened row=[^\r\n]+$",
-        r"^UR_BALDOSA_MODERN_DESTINATION stage=options raster=342x224 root=11,10,320,204 source=modern_product_view$",
+        rf"^UR_BALDOSA_MODERN_DESTINATION stage=options raster={raster} root={root_geometry} source=modern_product_view$",
         r"^UR_BALDOSA_MODERN_ROOT options_closed row=[^\r\n]+$",
         r"^UR_BALDOSA_MODERN_ROOT stock_requested players=1$",
         r"^UR_BALDOSA_MODERN_ROOT stock_entered players=1 menu=3c$",
@@ -880,7 +884,7 @@ def verify_five_destination_pad_journey(log: str) -> None:
     # Controller navigation is not visible acceptance if title/root never
     # rendered. Keep these witnesses in the same native product stream.
     title_paint = list(re.finditer(
-        r"(?m)^UR_BALDOSA_MODERN_TITLE painted=1 raster=342x224 host=modern$", log))
+        rf"(?m)^UR_BALDOSA_MODERN_TITLE painted=1 raster={raster} host=modern$", log))
     root_paint = list(re.finditer(
         r"(?m)^UR_BALDOSA_MODERN_ROOT painted=1 destinations=5 renderer=shared$", log))
     if len(title_paint) != 1 or len(root_paint) != 1:
@@ -1106,13 +1110,13 @@ def verify_five_destination_pad_return(log: str) -> None:
         raise ValueError("pad return: unexpected stock relaunch after reentry")
 
 
-def verify_five_destination_pad_race(log: str) -> None:
+def verify_five_destination_pad_race(log: str, *, frontend_width: int = 342) -> None:
     """Require source-settled 1P after one uninterrupted SDL controller route.
 
     The original guest result observer and saved archive remain authorities.
     This does not yet establish controller navigation AFTER the result.
     """
-    verify_five_destination_pad_journey(log)
+    verify_five_destination_pad_journey(log, frontend_width=frontend_width)
     require_single_pad_seat_continuity(log, "pad earned race")
     # Root/fixture markers share product stderr. The native result observer
     # may use another stream; run_game concatenates stdout before stderr, so
@@ -1152,7 +1156,7 @@ def verify_five_destination_pad_race(log: str) -> None:
 
 
 
-def verify_five_destination_pad_post_result(log: str) -> None:
+def verify_five_destination_pad_post_result(log: str, *, frontend_width: int = 342) -> None:
     """Require the source-documented result-to-MAIN path and earned Records.
 
     Host controller stdout and product stderr are concatenated, not one
@@ -1163,7 +1167,7 @@ def verify_five_destination_pad_post_result(log: str) -> None:
         raise ValueError("pad earned return: missing/duplicate source reentry")
     # The original five-destination verifier requires exactly eight root
     # selections and one Records open; post-return navigation adds more.
-    verify_five_destination_pad_race(log[:log.index(reopened)])
+    verify_five_destination_pad_race(log[:log.index(reopened)], frontend_width=frontend_width)
     require_single_pad_seat_continuity(log, "pad earned return")
     # These markers share the product stderr stream, so the original RESULT
     # observation must occur after controller race input finishes and before

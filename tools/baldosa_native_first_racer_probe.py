@@ -26,12 +26,19 @@ STOCK_TEST_PRESETS = ("mike", "andrew", "martin")
 
 def game_invocation(exe: Path, rom: Path, user: Path, work: Path, smoke: str,
                     script: str, video: str,
-                    *, preset: int = 0, tournament_variant: str | None = None):
+                    *, preset: int = 0, tournament_variant: str | None = None,
+                    window_size: tuple[int, int] | None = None):
     work.mkdir(parents=True, exist_ok=False)
     route = work / "stock-route.txt"
     route.write_text(script, encoding="ascii")
     ini = work / "config.ini"
-    ini.write_text("[Sound]\nEnableAudio = 0\n", encoding="ascii")
+    graphics = ""
+    if window_size is not None:
+        width, height = window_size
+        if not (320 <= width <= 3840 and 224 <= height <= 2160):
+            raise ValueError("Invalid bounded native window size")
+        graphics = f"[Graphics]\nWindowSize = {width}x{height}\n"
+    ini.write_text(graphics + "[Sound]\nEnableAudio = 0\n", encoding="ascii")
     env = {**os.environ,
            "SNESRECOMP_USER_DATA_DIR": str(user),
            "UR_EXECUTION_MODE": "modern",
@@ -71,9 +78,11 @@ def game_invocation(exe: Path, rom: Path, user: Path, work: Path, smoke: str,
 
 def run_game(exe: Path, rom: Path, user: Path, work: Path, smoke: str,
              script: str, video: str, timeout: int,
-             *, preset: int = 0, tournament_variant: str | None = None) -> str:
+             *, preset: int = 0, tournament_variant: str | None = None,
+             window_size: tuple[int, int] | None = None) -> str:
     command, env = game_invocation(exe, rom, user, work, smoke, script, video,
-                                   preset=preset, tournament_variant=tournament_variant)
+                                   preset=preset, tournament_variant=tournament_variant,
+                                   window_size=window_size)
     try:
         proc = subprocess.run(
             command, cwd=work, env=env, capture_output=True,

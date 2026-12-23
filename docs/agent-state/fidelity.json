@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 347,
+  "revision": 348,
   "status": "running",
-  "updated_utc": "2026-12-23T12:00:00Z",
+  "updated_utc": "2026-12-23T13:08:00Z",
   "last_confirmed": {
-    "kind": "late_timer_origin_elapsed_cycle_replay",
-    "result": "phase_explained_no_causal_production_fix",
-    "source_sha": "8beacaf61385b7e0ccb26337a1fadbfddc10d303",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51317045447",
-    "observed": "Both applicable jobs completed success (validate 158530443941, script_linux 158530672941). Independently downloaded artifact 17657605175, recomputed SHA256 5bd903b3456e1e95fdd0f6c034bef1c5e58e514fee7e04d688f0354d660dce65 matches GitHub, all 131 ZIP entries CRC clean; execution receipt exact 8beacaf61385b7e0ccb26337a1fadbfddc10d303 success/unreviewed zero credit. Independently decoded raw <9i records 35775 reference/35741 native, 36 raw framebuffer/WRAM/SRAM trace-control anchors identical; script additionally reports PCM/state/map control equality. First observable reference instruction f0 clock0; native f34 clock7, so initial epochs differ. Both show 21 config writes before late FF, including matched last F1=6 at driver PC04c6 frame1017 and FC=230 at PC1285 same frame. Immediately after target write: ref cycle17362992 divider28 elapsed scaler0, native cycle16805711 divider26 countdown1 (elapsed15); target230 enabled both, starting phase448/431. First actual late FF at completed6055 cycle103307907/102895065. Elapsed local cycles from last target write 85944915/86089354, native +144439; modulo3680 2195/3114, predicted terminal phase2643/3545, 1037/135 cycles to pulse, exactly reproducing previous 902-cycle lead. Independently validated divider/scaler phase against every sparse post-MMIO timer2 snapshot between last target write and first FF: 5038/5038 per engine, zero mismatches. Initial native phase was 17 cycles behind, elapsed-cycle difference accounts for observed phase lead modulo timer period. First observed instruction f2000->5000 ref51179710 local cycles/native51265656; distinct local time bases, not common absolute phase. This establishes accumulated elapsed-clock/path difference rather than wrong timer initialization or local arithmetic as explanation, not a proven rate defect: prior rational conversion audit and distinct host/frame stages preclude simply changing clock constant. Native first observation omits idle initial epoch; no absolute phase proof. Do not repeat timer-origin experiment; pivot per fallback to retained AV source-consumer evidence or exact Windows route. Windows rev440 reports #3515 integrated c345aa99a01bdf4757a363aaaa190723bdd2bf62, nominee unchanged, zero formal credit. No production code change."
+    "kind": "canonical_spc_div_correction_submitted",
+    "result": "pr_open_verification_pending",
+    "source_sha": "aeed0d0cb18f11550b4f8321df1dedf44a6784f9",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3517",
+    "observed": "Re-read main AGENTS.md and execution guide, live fidelity rev347 and Windows rev441 (#3516 pending; nominee unchanged). No matching coordinated repair/transport Windows package; retained post-RTLS14 full AV and late chronology do not demonstrate an additional mix/clock repair. Instead of more speculative traces or repeated bounded reachability, reconsidered the independently demonstrated SPC700 DIV instruction defect as a narrow canonical correctness repair: the existing 4,226,816 wrong results/2,366,624 flag mismatches across all 16,777,216 operand tuples are direct actual-opcode evidence, although no affected operands in the first 9720 real Zoo executions through frame1816. PR3517 on exact main c345aa99a01bdf4757a363aaaa190723bdd2bf62 stages the exact previously exhaustively verified replacement in tools/baldosa_dsp_streaming_patch.py (pinned upstream spc.c blob 3013d7b9a31dbfa1886aeb30f523c046a44b7dd7). All transformed files are computed before writes; no cycle, guest state layout, or timing change. Extended existing tools/qualify_baldosa_apu_timer.py source oracle to compile canonical transform, extract exact reference body from blob 53ec1f302ff662d5ce1fced79f374a9594cb8139 and execute original C exhaustive probe, assert zero mismatches and digest 37c2822b39239a81. Independently compared committed candidate block and probe text byte-for-byte to run51251690996 experiment recipe; both identical. Exact PR head aeed0d0cb18f11550b4f8321df1dedf44a6784f9, production/test blobs eaccc13908332ff100d38065d9488eef57cbf6f7 / 5e3116cbab8cc767d237e94b2d162de714218095; comparison confirms only these two files changed. Existing automatic checks queued/running: source oracle 51339872396, hygiene 51339872481, tooling 51339872326, Windows bridge 51339872493. No fresh test result yet, no integration, no claim of PCM/gameplay improvement or formal acceptance. Prior late phase conclusion unchanged."
   },
   "completed_run_ids": [
     45293798231,
@@ -427,10 +427,10 @@
     51317045447
   ],
   "next": {
-    "work_id": "FIDELITY-DISTINCT-RUNTIME-DEFECT",
-    "action": "Pivot from explained local timer phase to a demonstrated runtime defect with actionable causal evidence.",
-    "first_move": "Read current main policy and Windows checkpoint. Reuse retained complete AV witness and current source-consumer differences to select a distinct testable defect, or prepare exact-candidate Windows route if matching package exists. Do not repeat timer/DIV/previous pacing experiments or guess clock correction.",
-    "pass_condition": "Integrate coherent demonstrated correction with proportionate verification or establish distinct actionable causal evidence; preserve formal qualification boundaries."
+    "work_id": "FIDELITY-SPC-DIV-CANONICAL-INTEGRATE",
+    "action": "Verify and integrate the narrow demonstrated DIV correctness repair, then pivot to a distinct gameplay discrepancy or matching exact Windows package.",
+    "first_move": "Read live main policy and exact PR3517 head workflow jobs; require actual exhaustive canonical source probe result and applicable Windows bridge/tooling/hygiene checks. Repair demonstrated failures, check base compatibility and review threads, integrate with expected head if passed. Do not claim gameplay impact from isolated proof. Do not repeat late timer or previous reachability diagnostics.",
+    "pass_condition": "Canonical correction integrated with proportionate verification, or actual blocker diagnosed and addressed; no qualification credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -1656,7 +1656,7 @@
     "integration": "Re-read current main AGENTS.md and rev338. Exact PR3511 head b4796fd6308506d43fb81c71573e72bf14f6d99b: all four automatic workflows passed (hygiene 51233367556 job158251951302; native Windows bridge 51233367484 job158251951299; Modern seam 51233367666 jobs158251951557/158251951933; tooling 51233367547 job158251951257, draft-only syntax skipped). No review objections. Main advanced only via #3510 to 219011514d7d6a5bd195098370f50618193f758c, three unrelated display/QA files; both original pacing blobs unchanged. Verified experimental and PR head exact source/test blobs f93aafc4559c577c84570401c77de44ba8281a16 / e897f67bf77867dab2ca912d37b8e200caef5faf. Squash merged with expected head; verified merged state, exact same two blobs at d3dc4a55ccb994ce15126e02280241b6c8a423af and main comparison only those two files. Prior product-stage runtime witness 51223408839 remains the behavioral evidence; no fresh gameplay or physical playback performed this invocation. Windows rev432 #3510 merged, no replacement nominee. Coordinated inclusion in next package via #978 comment7978703303, no separate shipping build or gate credit."
   },
   "pending_spc_div": {
-    "status": "Isolated arithmetic defect proven; no affected operands in bounded actual Zoo boot/active route; no production correction prioritized",
+    "status": "Isolated arithmetic defect proven; no affected operands in bounded actual Zoo route; canonical instruction-correctness repair submitted for verification",
     "branch": "experiments/fidelity-spc-div-overflow-20261223",
     "base_sha": "d3dc4a55ccb994ce15126e02280241b6c8a423af",
     "source_sha": "5fd0ab16e9eebb861b8f508c6e7049301032118e",
@@ -1685,6 +1685,21 @@
       "job_id": 158363287105,
       "validate_job_id": 158363051559,
       "observed": "Both applicable jobs completed success (validate 158363051559, script_linux 158363287105); independently downloaded evidence ZIP 17634944287, SHA256 2e296f6dadcee019ec98d88069c06ac31061374b9f95958d3e0c222b9b4ecd81 matches published metadata, 29 entries CRC clean; receipt exact source 8294644791145a27103fd795990ac563ee5460f4 success/unreviewed zero credit. Inspected recipe: counts executed opcode 0x9e and arithmetic disagreement predicate (nonzero divisor y>=2*x; zero divisor y!=0), not simply V flag. Independently parsed raw host log: cumulative DIV counts 4378/8699/9720 at host f1056/1656/1816, zero affected inputs at all three; 4321 divisions during 600 active frames. Three DIVFRAME markers menu/track both 1; raw full 131072-byte WRAM anchors hashes 47918ea65239233afae9e9b176eaac3dd2bb634397d896036c969b9aaf36d27a / 9f0215ed1b982675848757d3cde7af881d4f35578e9c9dde0b22c2316d2e0338 / e3bfb51291cd04f92ed51b76915a0dfb3d5ac76a05e87269f60618dd9386bc8a, all independently recomputed, exit0 and no BRK or rollback failure. Candidate run correctly absent. No measured gameplay effect on this bounded route; do not generalize to all courses, later sound uploads, or actual console bus timing. Retain proven isolated arithmetic correction but defer changing canonical production engine solely for unused operands; pivot to an actually exercised discrepancy rather than repeat the early route or attribute GAIN37/producer phase to DIV. Windows rev435 #3513 pending; checked #978 latest handoff comment7978703303; frozen nominee unchanged and no replacement package."
+    },
+    "production": {
+      "status": "PR open, exact-head checks pending",
+      "pr_number": 3517,
+      "branch": "fidelity/spc-div-canonical-20261223",
+      "base_sha": "c345aa99a01bdf4757a363aaaa190723bdd2bf62",
+      "head_sha": "aeed0d0cb18f11550b4f8321df1dedf44a6784f9",
+      "url": "https://github.com/gamesbyian/UR-Recomp/pull/3517",
+      "runs": [
+        51339872396,
+        51339872481,
+        51339872326,
+        51339872493
+      ],
+      "observed": "Re-read main AGENTS.md and execution guide, live fidelity rev347 and Windows rev441 (#3516 pending; nominee unchanged). No matching coordinated repair/transport Windows package; retained post-RTLS14 full AV and late chronology do not demonstrate an additional mix/clock repair. Instead of more speculative traces or repeated bounded reachability, reconsidered the independently demonstrated SPC700 DIV instruction defect as a narrow canonical correctness repair: the existing 4,226,816 wrong results/2,366,624 flag mismatches across all 16,777,216 operand tuples are direct actual-opcode evidence, although no affected operands in the first 9720 real Zoo executions through frame1816. PR3517 on exact main c345aa99a01bdf4757a363aaaa190723bdd2bf62 stages the exact previously exhaustively verified replacement in tools/baldosa_dsp_streaming_patch.py (pinned upstream spc.c blob 3013d7b9a31dbfa1886aeb30f523c046a44b7dd7). All transformed files are computed before writes; no cycle, guest state layout, or timing change. Extended existing tools/qualify_baldosa_apu_timer.py source oracle to compile canonical transform, extract exact reference body from blob 53ec1f302ff662d5ce1fced79f374a9594cb8139 and execute original C exhaustive probe, assert zero mismatches and digest 37c2822b39239a81. Independently compared committed candidate block and probe text byte-for-byte to run51251690996 experiment recipe; both identical. Exact PR head aeed0d0cb18f11550b4f8321df1dedf44a6784f9, production/test blobs eaccc13908332ff100d38065d9488eef57cbf6f7 / 5e3116cbab8cc767d237e94b2d162de714218095; comparison confirms only these two files changed. Existing automatic checks queued/running: source oracle 51339872396, hygiene 51339872481, tooling 51339872326, Windows bridge 51339872493. No fresh test result yet, no integration, no claim of PCM/gameplay improvement or formal acceptance. Prior late phase conclusion unchanged."
     }
   },
   "pending_late_transfer": {

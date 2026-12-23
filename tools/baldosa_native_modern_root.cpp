@@ -45,6 +45,7 @@
 #include "uniracers_course_identity.h"
 #include "uniracers_run_data.h"
 #include "uniracers_practice_tour_unlock.hpp"
+#include "uniracers_tour_progress_overview.hpp"
 
 extern "C" {
 #include "desktop/config.h"
@@ -322,6 +323,7 @@ int g_records_backdrop_width = 0;
 
 bool g_unbound_two_player_warning_open = false;
 bool g_named_profile_stale = false;
+std::optional<std::uint8_t> g_active_profile_rider;
 bool g_first_racer_open = false;
 bool g_first_racer_created = false;
 bool g_first_racer_failed = false;
@@ -1769,6 +1771,7 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
     }
     g_unbound_two_player_warning_open = false;
     g_named_profile_stale = false;
+    g_active_profile_rider.reset();
     g_first_racer_open = false;
     g_first_racer_created = false;
     g_first_racer_failed = false;
@@ -1798,12 +1801,14 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
             : std::optional<std::vector<
                 ur::product::HostProfileCatalogEntry>>{};
         if (entries) {
-            const bool active_found = std::any_of(
+            const auto active_entry = std::find_if(
                 entries->begin(), entries->end(),
                 [selected](const auto& e) {
                     return e.profile_id == selected &&
                         ur::product::valid_racer_identity(e.identity);
                 });
+            const bool active_found = active_entry != entries->end();
+            if (active_found) g_active_profile_rider = active_entry->identity.rider_index;
             g_can_add_second_racer = active_found &&
                 std::any_of(ur::product::legacy_racer_presets().begin(),
                     ur::product::legacy_racer_presets().end(), [&](const auto& preset) {
@@ -2305,6 +2310,20 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
     view.records_replay_available = g_records_open && !g_records_two_player &&
         replay_selection_course() > 0;
     view.root_notice = g_root_notice;
+    view.stock_play_route = true;
+    // Only the boot-selected profile's ordinary stock medals are shown.
+    // A different live rider or an invalid save cannot supply its summary.
+    if (g_active_profile_rider && !g_named_profile_stale && g_sram &&
+        g_sram_size == static_cast<int>(ur::product::kStockSramBytes) &&
+        g_sram[0x0748u] == *g_active_profile_rider) {
+        const auto overview = ur::title::observe_stock_tour_progress_overview(
+            g_sram, ur::product::kStockSramBytes, *g_active_profile_rider);
+        if (overview.valid) {
+            view.stock_play_medals_valid = true;
+            view.stock_play_medals = {overview.bronze_or_better,
+                overview.silver_or_better, overview.gold};
+        }
+    }
     view.practice_picker_open = g_practice_picker.visible;
     view.practice_launch_pending =
         ur::product::quick_practice_launch_owns_player_input(g_practice_launch);

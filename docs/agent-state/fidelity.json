@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 346,
+  "revision": 347,
   "status": "running",
-  "updated_utc": "2026-12-23T11:05:12Z",
+  "updated_utc": "2026-12-23T12:00:00Z",
   "last_confirmed": {
-    "kind": "late_timer_phase_retained_transition_replay",
-    "result": "bounded_negative_local_timer_defect_evidence",
-    "source_sha": "f70a22a9cea1e2b2caadf14a6680a1b2de7ad9c3",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51282849940",
-    "observed": "Independently rehashed retained ZIP 17642111271 (SHA256 b4c389c2a98a2ff339f8a31753a4e3ec0a74966cbe9e9af194c0920df1861c1d, CRC clean) and replayed timer2 state transitions from raw kind12/13 MMIO and kind15 snapshots using a separate integer model: target230, 16-cycle prescaler, countdown normalized as (-cycles)%16, modulo230 divider, modulo16 counter, read-clear on FF. Before first actual port0=FF delivery, all 317 reference and 362 native successive timer2 transitions match predicted divider/counter/scaler and read value; extending through fade to first subsequent F1 write (disable) all 2024/1942 transitions match, zero discrepancies. First FF delivery at last-completed6055, ref local103307907/native102895065; no CPU-to-SPC delivery or F1/FA..FC writes within trace before this command. From both first and last pre-command timer snapshots, independently project divider/scaler at delivery ref165/3 and native221/9, 1037/135 cycles until next counter pulse (902-cycle lead already present before command). Pre-command driver FF reads at PC0451: ref159 reads yielding18 ticks, native181 yielding16 ticks. Back-projection to each side's first observed SPC instruction after completed6052 gives timer phase1428/2237 cycles within3680 period, initial lead809; elapsed to command63775/63868 cycles, additional93. First-observed-instruction phases at completed6053/54/55 lead833/868/890 cycles, not an exact common guest-clock phase or equivalent instruction identity. Reference/native instruction-clock spans across successive first observed instructions ~17064/17088 cycles per frame. This explains local countdown divergence without a local timer transition error; earlier timer enable/target/reset history outside retained trace and absolute clock alignment remain unknown. No new experiment dispatch, speculative clock edit or production change. Windows rev438 reports PR3514 integrated and nominee unchanged, zero formal credit."
+    "kind": "late_timer_origin_elapsed_cycle_replay",
+    "result": "phase_explained_no_causal_production_fix",
+    "source_sha": "8beacaf61385b7e0ccb26337a1fadbfddc10d303",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51317045447",
+    "observed": "Both applicable jobs completed success (validate 158530443941, script_linux 158530672941). Independently downloaded artifact 17657605175, recomputed SHA256 5bd903b3456e1e95fdd0f6c034bef1c5e58e514fee7e04d688f0354d660dce65 matches GitHub, all 131 ZIP entries CRC clean; execution receipt exact 8beacaf61385b7e0ccb26337a1fadbfddc10d303 success/unreviewed zero credit. Independently decoded raw <9i records 35775 reference/35741 native, 36 raw framebuffer/WRAM/SRAM trace-control anchors identical; script additionally reports PCM/state/map control equality. First observable reference instruction f0 clock0; native f34 clock7, so initial epochs differ. Both show 21 config writes before late FF, including matched last F1=6 at driver PC04c6 frame1017 and FC=230 at PC1285 same frame. Immediately after target write: ref cycle17362992 divider28 elapsed scaler0, native cycle16805711 divider26 countdown1 (elapsed15); target230 enabled both, starting phase448/431. First actual late FF at completed6055 cycle103307907/102895065. Elapsed local cycles from last target write 85944915/86089354, native +144439; modulo3680 2195/3114, predicted terminal phase2643/3545, 1037/135 cycles to pulse, exactly reproducing previous 902-cycle lead. Independently validated divider/scaler phase against every sparse post-MMIO timer2 snapshot between last target write and first FF: 5038/5038 per engine, zero mismatches. Initial native phase was 17 cycles behind, elapsed-cycle difference accounts for observed phase lead modulo timer period. First observed instruction f2000->5000 ref51179710 local cycles/native51265656; distinct local time bases, not common absolute phase. This establishes accumulated elapsed-clock/path difference rather than wrong timer initialization or local arithmetic as explanation, not a proven rate defect: prior rational conversion audit and distinct host/frame stages preclude simply changing clock constant. Native first observation omits idle initial epoch; no absolute phase proof. Do not repeat timer-origin experiment; pivot per fallback to retained AV source-consumer evidence or exact Windows route. Windows rev440 reports #3515 integrated c345aa99a01bdf4757a363aaaa190723bdd2bf62, nominee unchanged, zero formal credit. No production code change."
   },
   "completed_run_ids": [
     45293798231,
@@ -423,13 +423,14 @@
     51223408839,
     51251690996,
     51267191080,
-    51282849940
+    51282849940,
+    51317045447
   ],
   "next": {
-    "work_id": "FIDELITY-ZOO-LATE-TIMER-ORIGIN",
-    "action": "Resolve sparse timer-origin witness and repair only demonstrated causal defect.",
-    "first_move": "Inspect exact run51317045447 (source 8beacaf61385b7e0ccb26337a1fadbfddc10d303) and independently decode retained raw config/read/clock/FF rows. Follow pending_timer_origin.follow_up.",
-    "pass_condition": "Account for last configuration edge and elapsed local cycles to FF or preserve bounded negative evidence; integrate demonstrated repair with proportionate verification."
+    "work_id": "FIDELITY-DISTINCT-RUNTIME-DEFECT",
+    "action": "Pivot from explained local timer phase to a demonstrated runtime defect with actionable causal evidence.",
+    "first_move": "Read current main policy and Windows checkpoint. Reuse retained complete AV witness and current source-consumer differences to select a distinct testable defect, or prepare exact-candidate Windows route if matching package exists. Do not repeat timer/DIV/previous pacing experiments or guess clock correction.",
+    "pass_condition": "Integrate coherent demonstrated correction with proportionate verification or establish distinct actionable causal evidence; preserve formal qualification boundaries."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -1710,7 +1711,7 @@
     }
   },
   "pending_timer_origin": {
-    "status": "Queued; exact push-triggered run verified",
+    "status": "Completed; independently verified matched configuration and elapsed-cycle explanation; absolute phase HOLD",
     "branch": "experiments/fidelity-zoo-timer-origin-20261223",
     "base_sha": "1c3f2873e1756e6091695bb092107cf33c308f4b",
     "source_sha": "8beacaf61385b7e0ccb26337a1fadbfddc10d303",
@@ -1720,6 +1721,11 @@
     "run_id": 51317045447,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51317045447",
     "scope": "Re-read main policy and rev345. Historical clock-domain audit 49525240107 and rev228 demonstrate rational conversion, not absolute phase; early SPC driver trace50697763444 contains F1 enable and initial branch divergence only near race entry, cannot establish last relevant edge before late FF. Main differs from prior late experiment base only in Options source/test. Sparse replacement (not dense replay): first observable actual SPC instruction/frame and first FF read/frame; all F1/FA..FC writes with all three post-access timer snapshots; port0 FF deliveries; early capture lazily enabled by first real detail/boundary, no new guest reads or writes. No claim to pre-first-observation reset history; initial observation and local clock discontinuities reported. Preserve previous exact route, input, calibration, raw DAC/state/map control equality; five late complete guest anchors and race entry instead of twenty. Validator requires contiguous frame boundaries, exactly one sparse first read/instruction per observed frame, three matching snapshots for every selected MMIO, real late FF command, noninterference and prior exact raw audio boundary receipts. Existing stage/build recipe and source pins reused. Created isolated branch from current main and atomic six-file request commit; exact workflow run queued. Compilation/runtime and initial history coverage not yet established. Windows rev439 integrated PR3514 exact same main source, nominee unchanged. No production source change or gate/course credit.",
-    "follow_up": "Inspect exact jobs/artifact, independently rehash and decode raw rows. Verify first observation/clock reset epoch and matched last config writes by sequence/driver PC, target/enable/divider and phase; use local elapsed modulo target and prescaler to predict pre-FF timer phase in each engine, distinguish initial phase from accumulated rate/path differences. Never equate raw local clocks or infer clock edit from phase alone. If harness fails repair only demonstrated cause, if causal defect unproven preserve bounded negative result and pivot to another demonstrated runtime defect rather than repeat."
+    "follow_up": "Do not repeat this timer experiment or infer global correction from local clock differences. Reuse retained evidence and historical clock-domain audit. Pivot to a distinct demonstrated source-consumer discrepancy or a matching exact Windows candidate.",
+    "artifact_id": 17657605175,
+    "artifact_sha256": "5bd903b3456e1e95fdd0f6c034bef1c5e58e514fee7e04d688f0354d660dce65",
+    "job_id": 158530672941,
+    "validate_job_id": 158530443941,
+    "observed": "Both applicable jobs completed success (validate 158530443941, script_linux 158530672941). Independently downloaded artifact 17657605175, recomputed SHA256 5bd903b3456e1e95fdd0f6c034bef1c5e58e514fee7e04d688f0354d660dce65 matches GitHub, all 131 ZIP entries CRC clean; execution receipt exact 8beacaf61385b7e0ccb26337a1fadbfddc10d303 success/unreviewed zero credit. Independently decoded raw <9i records 35775 reference/35741 native, 36 raw framebuffer/WRAM/SRAM trace-control anchors identical; script additionally reports PCM/state/map control equality. First observable reference instruction f0 clock0; native f34 clock7, so initial epochs differ. Both show 21 config writes before late FF, including matched last F1=6 at driver PC04c6 frame1017 and FC=230 at PC1285 same frame. Immediately after target write: ref cycle17362992 divider28 elapsed scaler0, native cycle16805711 divider26 countdown1 (elapsed15); target230 enabled both, starting phase448/431. First actual late FF at completed6055 cycle103307907/102895065. Elapsed local cycles from last target write 85944915/86089354, native +144439; modulo3680 2195/3114, predicted terminal phase2643/3545, 1037/135 cycles to pulse, exactly reproducing previous 902-cycle lead. Independently validated divider/scaler phase against every sparse post-MMIO timer2 snapshot between last target write and first FF: 5038/5038 per engine, zero mismatches. Initial native phase was 17 cycles behind, elapsed-cycle difference accounts for observed phase lead modulo timer period. First observed instruction f2000->5000 ref51179710 local cycles/native51265656; distinct local time bases, not common absolute phase. This establishes accumulated elapsed-clock/path difference rather than wrong timer initialization or local arithmetic as explanation, not a proven rate defect: prior rational conversion audit and distinct host/frame stages preclude simply changing clock constant. Native first observation omits idle initial epoch; no absolute phase proof. Do not repeat timer-origin experiment; pivot per fallback to retained AV source-consumer evidence or exact Windows route. Windows rev440 reports #3515 integrated c345aa99a01bdf4757a363aaaa190723bdd2bf62, nominee unchanged, zero formal credit. No production code change."
   }
 }

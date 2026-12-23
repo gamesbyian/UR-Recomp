@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 348,
+  "revision": 349,
   "status": "running",
-  "updated_utc": "2026-12-23T13:08:00Z",
+  "updated_utc": "2026-12-23T14:05:03Z",
   "last_confirmed": {
-    "kind": "canonical_spc_div_correction_submitted",
-    "result": "pr_open_verification_pending",
-    "source_sha": "aeed0d0cb18f11550b4f8321df1dedf44a6784f9",
+    "kind": "canonical_spc_div_correction_integrated",
+    "result": "merged_verified",
+    "source_sha": "2c30b3e216f9ff3dcf2e7b84e03f087caf56f58d",
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3517",
-    "observed": "Re-read main AGENTS.md and execution guide, live fidelity rev347 and Windows rev441 (#3516 pending; nominee unchanged). No matching coordinated repair/transport Windows package; retained post-RTLS14 full AV and late chronology do not demonstrate an additional mix/clock repair. Instead of more speculative traces or repeated bounded reachability, reconsidered the independently demonstrated SPC700 DIV instruction defect as a narrow canonical correctness repair: the existing 4,226,816 wrong results/2,366,624 flag mismatches across all 16,777,216 operand tuples are direct actual-opcode evidence, although no affected operands in the first 9720 real Zoo executions through frame1816. PR3517 on exact main c345aa99a01bdf4757a363aaaa190723bdd2bf62 stages the exact previously exhaustively verified replacement in tools/baldosa_dsp_streaming_patch.py (pinned upstream spc.c blob 3013d7b9a31dbfa1886aeb30f523c046a44b7dd7). All transformed files are computed before writes; no cycle, guest state layout, or timing change. Extended existing tools/qualify_baldosa_apu_timer.py source oracle to compile canonical transform, extract exact reference body from blob 53ec1f302ff662d5ce1fced79f374a9594cb8139 and execute original C exhaustive probe, assert zero mismatches and digest 37c2822b39239a81. Independently compared committed candidate block and probe text byte-for-byte to run51251690996 experiment recipe; both identical. Exact PR head aeed0d0cb18f11550b4f8321df1dedf44a6784f9, production/test blobs eaccc13908332ff100d38065d9488eef57cbf6f7 / 5e3116cbab8cc767d237e94b2d162de714218095; comparison confirms only these two files changed. Existing automatic checks queued/running: source oracle 51339872396, hygiene 51339872481, tooling 51339872326, Windows bridge 51339872493. No fresh test result yet, no integration, no claim of PCM/gameplay improvement or formal acceptance. Prior late phase conclusion unchanged."
+    "observed": "Read current main AGENTS.md and execution guide, live fidelity rev348. Exact PR3517 head aeed0d0cb18f11550b4f8321df1dedf44a6784f9: all four applicable automatic runs passed: source oracle 51339872396 job158608094375 (actual canonical transformed SPC opcode log total=16777216 mismatches=0 a=0 y=0 flags=0, both digests 37c2822b39239a81; timer preflight also passed), hygiene 51339872481 job158608094485, tooling 51339872326 job158608095092 (four successful shards 2001/1872/1868/1972, total7713 tests), actual Win32 bridge 51339872493 job158608096196 (native PE compilation, ordinary bridge/controller/profile/display and packaging checks; specialized conditional tests skipped). No reviews or unresolved threads; combined status empty, workflows verified individually. Main unchanged from exact tested base c345aa99a01bdf4757a363aaaa190723bdd2bf62 before merge. Reviewed two-file diff; squash merged with expected head, confirmed main comparison only these files and exact merged production/test blobs eaccc13908332ff100d38065d9488eef57cbf6f7 / 5e3116cbab8cc767d237e94b2d162de714218095 at 2c30b3e216f9ff3dcf2e7b84e03f087caf56f58d. Prior actual Zoo through f1816 found zero affected operands; no fresh course gameplay, audio improvement or physical verification claimed. Windows rev442 PR3516 new checks pending, nominee unchanged; PR bridge package is not nominated or a formal exact-main qualification package."
   },
   "completed_run_ids": [
     45293798231,
@@ -424,13 +424,17 @@
     51251690996,
     51267191080,
     51282849940,
-    51317045447
+    51317045447,
+    51339872396,
+    51339872481,
+    51339872326,
+    51339872493
   ],
   "next": {
-    "work_id": "FIDELITY-SPC-DIV-CANONICAL-INTEGRATE",
-    "action": "Verify and integrate the narrow demonstrated DIV correctness repair, then pivot to a distinct gameplay discrepancy or matching exact Windows package.",
-    "first_move": "Read live main policy and exact PR3517 head workflow jobs; require actual exhaustive canonical source probe result and applicable Windows bridge/tooling/hygiene checks. Repair demonstrated failures, check base compatibility and review threads, integrate with expected head if passed. Do not claim gameplay impact from isolated proof. Do not repeat late timer or previous reachability diagnostics.",
-    "pass_condition": "Canonical correction integrated with proportionate verification, or actual blocker diagnosed and addressed; no qualification credit."
+    "work_id": "FIDELITY-DISTINCT-RUNTIME-OR-EXACT-WINDOWS",
+    "action": "Advance distinct demonstrated runtime discrepancy or coordinate matching exact Windows package; DIV complete.",
+    "first_move": "Review live Windows checkpoint and #978 for matching coordinated candidate. If unavailable, inspect retained complete AV source-consumer evidence for a distinct actionable defect, prioritizing actual gameplay and known exercised source differences; do not repeat DIV reachability, timer-origin, or prior phase experiments without new causal evidence. Preserve exact nominee and formal acceptance boundaries.",
+    "pass_condition": "Integrated runtime correction with proportional actual verification, or new exact-candidate course evidence; no inferred gate credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -439,11 +443,11 @@
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
-    "type": "merged_native_runahead_pacing_repair",
-    "pr_number": 3511,
-    "commit_sha": "d3dc4a55ccb994ce15126e02280241b6c8a423af",
-    "source_sha": "ce4ec10af22bc27d46a952e326a3b944c8b3c6b1",
-    "gameplay_scope": "Matched 8ms stress 9/0 underruns, 38.089/22.805ms max interval; ordinary/muted/Authentic and stale-debt controls passed, exact ring and guest memory. Linux product stage, not physical playback or exact Windows package."
+    "type": "merged_canonical_spc_div_correction",
+    "pr_number": 3517,
+    "commit_sha": "2c30b3e216f9ff3dcf2e7b84e03f087caf56f58d",
+    "source_sha": "aeed0d0cb18f11550b4f8321df1dedf44a6784f9",
+    "gameplay_scope": "Actual canonical opcode exhaustive 16777216 tuples zero discrepancies; 12 cycles and unchanged unrelated state; prior bounded Zoo 9720 executed divisions zero affected operands. No new gameplay or physical evidence; Windows bridge ordinary checks passed."
   },
   "first_course": {
     "course": "USA Zoom Zoo Circuit",
@@ -478,7 +482,7 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows rev436 confirms #3513 integrated at 6f79eb5962f1c03a8277592c44fe9364c75781f5, frozen nominee unchanged. #978 still latest handoff comment7978703303; no matching coordinated repair+transport package.",
+    "status": "Windows rev442: PR3516 corrected trigger closure, new checks pending; existing immutable nominee unchanged. PR3517 integrated 2c30b3e216f9ff3dcf2e7b84e03f087caf56f58d; bridge package is not nominated. No matching coordinated exact-main replacement established.",
     "next": "Await single coordinated candidate export/nomination. Use revised harness fd0d6af1 with exact PE/ZIP and matching fixture; authorize private evidence retention or controlled independent execution. No frozen candidate change.",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
@@ -643,11 +647,11 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "product_native_runahead_pacing_integrated",
+    "kind": "canonical_spc_div_correction_integrated",
     "result": "merged_verified",
-    "source_sha": "d3dc4a55ccb994ce15126e02280241b6c8a423af",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3511",
-    "observed": "Re-read current main AGENTS.md and rev338. Exact PR3511 head b4796fd6308506d43fb81c71573e72bf14f6d99b: all four automatic workflows passed (hygiene 51233367556 job158251951302; native Windows bridge 51233367484 job158251951299; Modern seam 51233367666 jobs158251951557/158251951933; tooling 51233367547 job158251951257, draft-only syntax skipped). No review objections. Main advanced only via #3510 to 219011514d7d6a5bd195098370f50618193f758c, three unrelated display/QA files; both original pacing blobs unchanged. Verified experimental and PR head exact source/test blobs f93aafc4559c577c84570401c77de44ba8281a16 / e897f67bf77867dab2ca912d37b8e200caef5faf. Squash merged with expected head; verified merged state, exact same two blobs at d3dc4a55ccb994ce15126e02280241b6c8a423af and main comparison only those two files. Prior product-stage runtime witness 51223408839 remains the behavioral evidence; no fresh gameplay or physical playback performed this invocation. Windows rev432 #3510 merged, no replacement nominee. Coordinated inclusion in next package via #978 comment7978703303, no separate shipping build or gate credit."
+    "source_sha": "2c30b3e216f9ff3dcf2e7b84e03f087caf56f58d",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3517",
+    "observed": "Read current main AGENTS.md and execution guide, live fidelity rev348. Exact PR3517 head aeed0d0cb18f11550b4f8321df1dedf44a6784f9: all four applicable automatic runs passed: source oracle 51339872396 job158608094375 (actual canonical transformed SPC opcode log total=16777216 mismatches=0 a=0 y=0 flags=0, both digests 37c2822b39239a81; timer preflight also passed), hygiene 51339872481 job158608094485, tooling 51339872326 job158608095092 (four successful shards 2001/1872/1868/1972, total7713 tests), actual Win32 bridge 51339872493 job158608096196 (native PE compilation, ordinary bridge/controller/profile/display and packaging checks; specialized conditional tests skipped). No reviews or unresolved threads; combined status empty, workflows verified individually. Main unchanged from exact tested base c345aa99a01bdf4757a363aaaa190723bdd2bf62 before merge. Reviewed two-file diff; squash merged with expected head, confirmed main comparison only these files and exact merged production/test blobs eaccc13908332ff100d38065d9488eef57cbf6f7 / 5e3116cbab8cc767d237e94b2d162de714218095 at 2c30b3e216f9ff3dcf2e7b84e03f087caf56f58d. Prior actual Zoo through f1816 found zero affected operands; no fresh course gameplay, audio improvement or physical verification claimed. Windows rev442 PR3516 new checks pending, nominee unchanged; PR bridge package is not nominated or a formal exact-main qualification package."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -1687,7 +1691,7 @@
       "observed": "Both applicable jobs completed success (validate 158363051559, script_linux 158363287105); independently downloaded evidence ZIP 17634944287, SHA256 2e296f6dadcee019ec98d88069c06ac31061374b9f95958d3e0c222b9b4ecd81 matches published metadata, 29 entries CRC clean; receipt exact source 8294644791145a27103fd795990ac563ee5460f4 success/unreviewed zero credit. Inspected recipe: counts executed opcode 0x9e and arithmetic disagreement predicate (nonzero divisor y>=2*x; zero divisor y!=0), not simply V flag. Independently parsed raw host log: cumulative DIV counts 4378/8699/9720 at host f1056/1656/1816, zero affected inputs at all three; 4321 divisions during 600 active frames. Three DIVFRAME markers menu/track both 1; raw full 131072-byte WRAM anchors hashes 47918ea65239233afae9e9b176eaac3dd2bb634397d896036c969b9aaf36d27a / 9f0215ed1b982675848757d3cde7af881d4f35578e9c9dde0b22c2316d2e0338 / e3bfb51291cd04f92ed51b76915a0dfb3d5ac76a05e87269f60618dd9386bc8a, all independently recomputed, exit0 and no BRK or rollback failure. Candidate run correctly absent. No measured gameplay effect on this bounded route; do not generalize to all courses, later sound uploads, or actual console bus timing. Retain proven isolated arithmetic correction but defer changing canonical production engine solely for unused operands; pivot to an actually exercised discrepancy rather than repeat the early route or attribute GAIN37/producer phase to DIV. Windows rev435 #3513 pending; checked #978 latest handoff comment7978703303; frozen nominee unchanged and no replacement package."
     },
     "production": {
-      "status": "PR open, exact-head checks pending",
+      "status": "merged_verified",
       "pr_number": 3517,
       "branch": "fidelity/spc-div-canonical-20261223",
       "base_sha": "c345aa99a01bdf4757a363aaaa190723bdd2bf62",
@@ -1699,7 +1703,9 @@
         51339872326,
         51339872493
       ],
-      "observed": "Re-read main AGENTS.md and execution guide, live fidelity rev347 and Windows rev441 (#3516 pending; nominee unchanged). No matching coordinated repair/transport Windows package; retained post-RTLS14 full AV and late chronology do not demonstrate an additional mix/clock repair. Instead of more speculative traces or repeated bounded reachability, reconsidered the independently demonstrated SPC700 DIV instruction defect as a narrow canonical correctness repair: the existing 4,226,816 wrong results/2,366,624 flag mismatches across all 16,777,216 operand tuples are direct actual-opcode evidence, although no affected operands in the first 9720 real Zoo executions through frame1816. PR3517 on exact main c345aa99a01bdf4757a363aaaa190723bdd2bf62 stages the exact previously exhaustively verified replacement in tools/baldosa_dsp_streaming_patch.py (pinned upstream spc.c blob 3013d7b9a31dbfa1886aeb30f523c046a44b7dd7). All transformed files are computed before writes; no cycle, guest state layout, or timing change. Extended existing tools/qualify_baldosa_apu_timer.py source oracle to compile canonical transform, extract exact reference body from blob 53ec1f302ff662d5ce1fced79f374a9594cb8139 and execute original C exhaustive probe, assert zero mismatches and digest 37c2822b39239a81. Independently compared committed candidate block and probe text byte-for-byte to run51251690996 experiment recipe; both identical. Exact PR head aeed0d0cb18f11550b4f8321df1dedf44a6784f9, production/test blobs eaccc13908332ff100d38065d9488eef57cbf6f7 / 5e3116cbab8cc767d237e94b2d162de714218095; comparison confirms only these two files changed. Existing automatic checks queued/running: source oracle 51339872396, hygiene 51339872481, tooling 51339872326, Windows bridge 51339872493. No fresh test result yet, no integration, no claim of PCM/gameplay improvement or formal acceptance. Prior late phase conclusion unchanged."
+      "observed": "Re-read main AGENTS.md and execution guide, live fidelity rev347 and Windows rev441 (#3516 pending; nominee unchanged). No matching coordinated repair/transport Windows package; retained post-RTLS14 full AV and late chronology do not demonstrate an additional mix/clock repair. Instead of more speculative traces or repeated bounded reachability, reconsidered the independently demonstrated SPC700 DIV instruction defect as a narrow canonical correctness repair: the existing 4,226,816 wrong results/2,366,624 flag mismatches across all 16,777,216 operand tuples are direct actual-opcode evidence, although no affected operands in the first 9720 real Zoo executions through frame1816. PR3517 on exact main c345aa99a01bdf4757a363aaaa190723bdd2bf62 stages the exact previously exhaustively verified replacement in tools/baldosa_dsp_streaming_patch.py (pinned upstream spc.c blob 3013d7b9a31dbfa1886aeb30f523c046a44b7dd7). All transformed files are computed before writes; no cycle, guest state layout, or timing change. Extended existing tools/qualify_baldosa_apu_timer.py source oracle to compile canonical transform, extract exact reference body from blob 53ec1f302ff662d5ce1fced79f374a9594cb8139 and execute original C exhaustive probe, assert zero mismatches and digest 37c2822b39239a81. Independently compared committed candidate block and probe text byte-for-byte to run51251690996 experiment recipe; both identical. Exact PR head aeed0d0cb18f11550b4f8321df1dedf44a6784f9, production/test blobs eaccc13908332ff100d38065d9488eef57cbf6f7 / 5e3116cbab8cc767d237e94b2d162de714218095; comparison confirms only these two files changed. Existing automatic checks queued/running: source oracle 51339872396, hygiene 51339872481, tooling 51339872326, Windows bridge 51339872493. No fresh test result yet, no integration, no claim of PCM/gameplay improvement or formal acceptance. Prior late phase conclusion unchanged.",
+      "merge_sha": "2c30b3e216f9ff3dcf2e7b84e03f087caf56f58d",
+      "verification_observed": "Read current main AGENTS.md and execution guide, live fidelity rev348. Exact PR3517 head aeed0d0cb18f11550b4f8321df1dedf44a6784f9: all four applicable automatic runs passed: source oracle 51339872396 job158608094375 (actual canonical transformed SPC opcode log total=16777216 mismatches=0 a=0 y=0 flags=0, both digests 37c2822b39239a81; timer preflight also passed), hygiene 51339872481 job158608094485, tooling 51339872326 job158608095092 (four successful shards 2001/1872/1868/1972, total7713 tests), actual Win32 bridge 51339872493 job158608096196 (native PE compilation, ordinary bridge/controller/profile/display and packaging checks; specialized conditional tests skipped). No reviews or unresolved threads; combined status empty, workflows verified individually. Main unchanged from exact tested base c345aa99a01bdf4757a363aaaa190723bdd2bf62 before merge. Reviewed two-file diff; squash merged with expected head, confirmed main comparison only these files and exact merged production/test blobs eaccc13908332ff100d38065d9488eef57cbf6f7 / 5e3116cbab8cc767d237e94b2d162de714218095 at 2c30b3e216f9ff3dcf2e7b84e03f087caf56f58d. Prior actual Zoo through f1816 found zero affected operands; no fresh course gameplay, audio improvement or physical verification claimed. Windows rev442 PR3516 new checks pending, nominee unchanged; PR bridge package is not nominated or a formal exact-main qualification package."
     }
   },
   "pending_late_transfer": {

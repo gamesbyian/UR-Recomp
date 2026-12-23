@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 342,
+  "revision": 343,
   "status": "running",
-  "updated_utc": "2026-12-23T07:06:06.547Z",
+  "updated_utc": "2026-12-23T08:07:21.478Z",
   "last_confirmed": {
-    "kind": "spc_div_gameplay_reachability_negative_verified",
-    "result": "9720_actual_divisions_zero_affected",
-    "source_sha": "8294644791145a27103fd795990ac563ee5460f4",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51267191080",
-    "observed": "Both applicable jobs completed success (validate 158363051559, script_linux 158363287105); independently downloaded evidence ZIP 17634944287, SHA256 2e296f6dadcee019ec98d88069c06ac31061374b9f95958d3e0c222b9b4ecd81 matches published metadata, 29 entries CRC clean; receipt exact source 8294644791145a27103fd795990ac563ee5460f4 success/unreviewed zero credit. Inspected recipe: counts executed opcode 0x9e and arithmetic disagreement predicate (nonzero divisor y>=2*x; zero divisor y!=0), not simply V flag. Independently parsed raw host log: cumulative DIV counts 4378/8699/9720 at host f1056/1656/1816, zero affected inputs at all three; 4321 divisions during 600 active frames. Three DIVFRAME markers menu/track both 1; raw full 131072-byte WRAM anchors hashes 47918ea65239233afae9e9b176eaac3dd2bb634397d896036c969b9aaf36d27a / 9f0215ed1b982675848757d3cde7af881d4f35578e9c9dde0b22c2316d2e0338 / e3bfb51291cd04f92ed51b76915a0dfb3d5ac76a05e87269f60618dd9386bc8a, all independently recomputed, exit0 and no BRK or rollback failure. Candidate run correctly absent. No measured gameplay effect on this bounded route; do not generalize to all courses, later sound uploads, or actual console bus timing. Retain proven isolated arithmetic correction but defer changing canonical production engine solely for unused operands; pivot to an actually exercised discrepancy rather than repeat the early route or attribute GAIN37/producer phase to DIV. Windows rev435 #3513 pending; checked #978 latest handoff comment7978703303; frozen nominee unchanged and no replacement package."
+    "kind": "late_transfer_discriminator_dispatched",
+    "result": "queued_not_executed",
+    "source_sha": "f70a22a9cea1e2b2caadf14a6680a1b2de7ad9c3",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51282849940",
+    "observed": "Read current main policy and fidelity rev342. Windows rev436 #3513 integrated, no matching nominee. Reconciled #1689 historical +5040 $63/$69 divergence with RTLS14 full AV run50931199634 (new native WRAM hash changes beginning6057; sampled later stack differences, no current direct-page evidence). Prior early handshake and late DSP mix chronology do not address actual late upload CPU/SPC progress on current source. Reused previously verified diagnostic source and raw DAC/CPU/APU hooks from 2620b8ec; shifted DAC maps to completed frames6040..6104, kept exact entry1017 and archived input identity, bounded actual CPU access/queue/delivery/SPC MMIO/instruction events to last-completed6052..6067, excluding high-volume voice rows. Full unmasked direct-page-containing WRAM/SRAM/raster anchors 6040,6052..6068,6104 and race entry; trace/control noninterference requires raw DAC/state/maps and guest anchors identical. No assumption that historical discrepancy persists; no absolute phase, source-code repair or shipping qualification claimed. Branch creation initially encountered existing run.sh; updated correct blob and added four recipe files, then changed request. Exact push run verified queued."
   },
   "completed_run_ids": [
     45293798231,
@@ -425,10 +425,10 @@
     51267191080
   ],
   "next": {
-    "work_id": "FIDELITY-ACTUAL-RUNTIME-PIVOT",
-    "action": "Select a new actionable discriminator for a demonstrated runtime discrepancy or matching Windows qualification, not further isolated DIV controls.",
-    "first_move": "Read live Windows checkpoint/#978 and current main. If a matching repair+transport package exists, advance exact candidate cut/cold witness using prepared harness. Otherwise inspect retained source/consumer trace for a distinct actionable cause at the observed late sound transfer (issue #1689; historical source, not proof of current failure) or another current real gameplay defect. Reconcile already-exhausted CPU/APU phase investigations before dispatch; do not repeat early DIV, Linux pacing, or equivalent ghost observations.",
-    "pass_condition": "A demonstrated production/runtime defect corrected with proportionate evidence, or new decisive evidence resolving a previously missing causal edge; no unsupported acceptance."
+    "work_id": "FIDELITY-ZOO-LATE-TRANSFER",
+    "action": "Resolve pending current-source late transfer experiment and act on verified causal evidence.",
+    "first_move": "Inspect exact jobs/logs/artifact and independently rehash and decode. Confirm actual route and trace/control noninterference. Compare late raw WRAM at +5039..+5046, port issue/read and delivery counts, SPC acknowledgments/PC and local elapsed clocks; check whether historical discrepancy persists and if a new concrete causal edge is present. If build or anchor fails, repair the demonstrated recipe failure. If no late transfer or direct-page divergence, do not infer one from historical issue; pivot, no repeated capture without new hypothesis.",
+    "pass_condition": "Demonstrated runtime correction or decisive new evidence on late CPU/APU progress; no unsupported formal acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -476,7 +476,7 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows rev435 #3513 Options rollback PR pending; #978 latest handoff comment7978703303; no matching coordinated repair+transport package.",
+    "status": "Windows rev436 confirms #3513 integrated at 6f79eb5962f1c03a8277592c44fe9364c75781f5, frozen nominee unchanged. #978 still latest handoff comment7978703303; no matching coordinated repair+transport package.",
     "next": "Await single coordinated candidate export/nomination. Use revised harness fd0d6af1 with exact PE/ZIP and matching fixture; authorize private evidence retention or controlled independent execution. No frozen candidate change.",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
@@ -1684,5 +1684,18 @@
       "validate_job_id": 158363051559,
       "observed": "Both applicable jobs completed success (validate 158363051559, script_linux 158363287105); independently downloaded evidence ZIP 17634944287, SHA256 2e296f6dadcee019ec98d88069c06ac31061374b9f95958d3e0c222b9b4ecd81 matches published metadata, 29 entries CRC clean; receipt exact source 8294644791145a27103fd795990ac563ee5460f4 success/unreviewed zero credit. Inspected recipe: counts executed opcode 0x9e and arithmetic disagreement predicate (nonzero divisor y>=2*x; zero divisor y!=0), not simply V flag. Independently parsed raw host log: cumulative DIV counts 4378/8699/9720 at host f1056/1656/1816, zero affected inputs at all three; 4321 divisions during 600 active frames. Three DIVFRAME markers menu/track both 1; raw full 131072-byte WRAM anchors hashes 47918ea65239233afae9e9b176eaac3dd2bb634397d896036c969b9aaf36d27a / 9f0215ed1b982675848757d3cde7af881d4f35578e9c9dde0b22c2316d2e0338 / e3bfb51291cd04f92ed51b76915a0dfb3d5ac76a05e87269f60618dd9386bc8a, all independently recomputed, exit0 and no BRK or rollback failure. Candidate run correctly absent. No measured gameplay effect on this bounded route; do not generalize to all courses, later sound uploads, or actual console bus timing. Retain proven isolated arithmetic correction but defer changing canonical production engine solely for unused operands; pivot to an actually exercised discrepancy rather than repeat the early route or attribute GAIN37/producer phase to DIV. Windows rev435 #3513 pending; checked #978 latest handoff comment7978703303; frozen nominee unchanged and no replacement package."
     }
+  },
+  "pending_late_transfer": {
+    "status": "Queued; actual compilation/route/capture not yet verified",
+    "branch": "experiments/fidelity-zoo-late-transfer-20261223",
+    "base_sha": "6f79eb5962f1c03a8277592c44fe9364c75781f5",
+    "source_sha": "f70a22a9cea1e2b2caadf14a6680a1b2de7ad9c3",
+    "recipe_blob": "fc9c90fa6f82c8e31987c4403e4766c0a6c8bb31",
+    "recipe_commit": "ca7bd4629dcaaf240461f3f97cf3b3313654c9ef",
+    "request_blob": "8366061f090830627f355c69f7b0f3c3f1a325d1",
+    "run_id": 51282849940,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51282849940",
+    "scope": "Read current main policy and fidelity rev342. Windows rev436 #3513 integrated, no matching nominee. Reconciled #1689 historical +5040 $63/$69 divergence with RTLS14 full AV run50931199634 (new native WRAM hash changes beginning6057; sampled later stack differences, no current direct-page evidence). Prior early handshake and late DSP mix chronology do not address actual late upload CPU/SPC progress on current source. Reused previously verified diagnostic source and raw DAC/CPU/APU hooks from 2620b8ec; shifted DAC maps to completed frames6040..6104, kept exact entry1017 and archived input identity, bounded actual CPU access/queue/delivery/SPC MMIO/instruction events to last-completed6052..6067, excluding high-volume voice rows. Full unmasked direct-page-containing WRAM/SRAM/raster anchors 6040,6052..6068,6104 and race entry; trace/control noninterference requires raw DAC/state/maps and guest anchors identical. No assumption that historical discrepancy persists; no absolute phase, source-code repair or shipping qualification claimed. Branch creation initially encountered existing run.sh; updated correct blob and added four recipe files, then changed request. Exact push run verified queued.",
+    "follow_up": "Inspect exact jobs/logs/artifact and independently rehash and decode. Confirm actual route and trace/control noninterference. Compare late raw WRAM at +5039..+5046, port issue/read and delivery counts, SPC acknowledgments/PC and local elapsed clocks; check whether historical discrepancy persists and if a new concrete causal edge is present. If build or anchor fails, repair the demonstrated recipe failure. If no late transfer or direct-page divergence, do not infer one from historical issue; pivot, no repeated capture without new hypothesis."
   }
 }

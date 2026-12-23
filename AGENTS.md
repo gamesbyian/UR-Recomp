@@ -57,3 +57,15 @@ access must be authorized, bounded and non-destructive; no unattended runner,
 unrelated personal files, machine changes, persistent services or destructive
 fault tests. Preserve explicit owner product decisions, including the hold
 on new 3D model recreation. Do not change scheduled tasks without owner direction.
+
+## Agent model attribution
+
+For cross-project effectiveness comparisons, include a short footer in every agent-authored PR and issue, and in substantive PR/issue comments, reviews and existing handoffs:
+
+- `Development model: <provider and exact model/version as exposed by the runtime>`
+- `Agent session: <non-sensitive session identifier, if available>`
+- `Contributors: <known other models and their material roles, if applicable>`
+
+Use the actual runtime identifier, including the exact snapshot/version when exposed; otherwise state the known model and that the version is unavailable, or `unknown`. Never infer a model from writing style, agent name or a predecessor's identity. Preserve earlier attribution when taking over a PR and credit implementation, review, repair or integration separately. For authorized direct commits without a PR, use the same model attribution in the commit message. Never publish private session URLs, tokens or sensitive identifiers.
+
+Apply prospectively in ordinary records; no historical backfill, new reports, telemetry, CI checks or merge gates. Usage and elapsed time are separate observations: record only actual available measurements with their scope in an existing session handoff, or leave them to the owner. Do not infer progress or cost from PR counts alone.

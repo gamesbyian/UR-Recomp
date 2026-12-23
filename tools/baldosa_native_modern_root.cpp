@@ -3985,6 +3985,10 @@ static void drive_root_smoke(unsigned frame) {
         static unsigned race_stage = 0;
         static unsigned race_step_frame = 0;
         static unsigned race_start_count = 0;
+        // Opt-in hosted QA: a distinct first-tour course through the same
+        // seated SDL pad. Unset preserves the historical Dragster route.
+        const char* ghost_course = std::getenv("UR_BALDOSA_QA_GHOST_SWITCHER");
+        const bool ghost_switcher = ghost_course && std::strcmp(ghost_course, "1") == 0;
         if ((std::strcmp(opt, "31") == 0 ||
              std::strcmp(opt, "32") == 0) && pad) {
             const unsigned source_phase =
@@ -3998,6 +4002,17 @@ static void drive_root_smoke(unsigned frame) {
                 race_step_frame = frame + 900u;
                 std::fprintf(stderr,
                     "UR_BALDOSA_MODERN_PAD_RACE source_stock_setup=1 menu=3c\n");
+            }
+            // Between tour and track confirmation, the original first-tour
+            // track picker accepts three Down edges (as in the 2P Switcher route).
+            if (ghost_switcher && race_stage == 1 && race_start_count == 2u) {
+                for (unsigned remaining : {160u, 120u, 80u}) {
+                    const unsigned at = race_step_frame - remaining;
+                    if (frame != at && frame != at + 2u) continue;
+                    if (!SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_DPAD_DOWN,
+                                                      frame == at)) std::abort();
+                    return;
+                }
             }
             if (race_stage == 1 && frame >= race_step_frame) {
                 if (frame == race_step_frame) {
@@ -4035,7 +4050,14 @@ static void drive_root_smoke(unsigned frame) {
                 // device, never a direct write to guest input or result state.
                 const char* variant = std::getenv("UR_BALDOSA_QA_GHOST_SLOW_START");
                 const bool slow = variant && std::strcmp(variant, "1") == 0;
-                const bool right = elapsed < 3420u && (!slow || elapsed >= 180u);
+                const unsigned drive_frames = ghost_switcher ? 6000u : 3420u;
+                const bool right = elapsed < drive_frames && (!slow || elapsed >= 180u);
+                if (ghost_switcher && (elapsed == 0u || elapsed % 600u == 0u)) {
+                    const auto identity = ur_uniracers_identify_course(g_ram + 0x10000u, 0x10000u);
+                    std::fprintf(stderr, "UR_QA11_SWITCHER elapsed=%u valid=%u index=%d phase=%04x\n",
+                                 elapsed, identity.valid ? 1u : 0u,
+                                 static_cast<int>(identity.course_index), source_phase);
+                }
                 if (slow && (elapsed == 0u || elapsed == 180u))
                     std::fprintf(stderr, "UR_QA11_GHOST_INPUT slow_start elapsed=%u right=%u\n",
                                  elapsed, right ? 1u : 0u);
@@ -4051,7 +4073,7 @@ static void drive_root_smoke(unsigned frame) {
                     !SDL_SetJoystickVirtualButton(
                         pad, SDL_GAMEPAD_BUTTON_EAST, b))
                     std::abort();
-                if (elapsed == 3420u) {
+                if (elapsed == drive_frames) {
                     race_stage = 4;
                     std::fprintf(stderr,
                         "UR_BALDOSA_MODERN_PAD_RACE source_input_completed=1\n");

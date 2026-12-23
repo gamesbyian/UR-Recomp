@@ -1050,18 +1050,14 @@ bool open_native_add_racer(const char* selected) {
     if (current == roster->end() ||
         !ur::product::valid_racer_identity(current->identity))
         return false;
-    const auto count = ur::product::legacy_racer_presets().size();
-    for (std::size_t offset = 1; offset <= count; ++offset) {
-        const auto index = (current->identity.rider_index + offset) % count;
-        const auto proposed = ur::product::make_legacy_racer_identity(index);
-        if (!proposed || std::any_of(roster->begin(), roster->end(),
-                [&](const auto& entry) { return entry.identity == *proposed; }))
-            continue;
+    const auto index = ur::product::next_unlisted_legacy_racer_preset(
+        *roster, current->identity.rider_index, 1);
+    if (index) {
         g_existing_switch_open = false;
         g_existing_switch_failed = false;
         g_second_racer_open = true;
         g_second_racer_failed = false;
-        g_second_racer_preset = index;
+        g_second_racer_preset = *index;
         std::fprintf(stderr,
             "UR_BALDOSA_MODERN_ROOT second_racer_opened=1 preset=%zu "
             "activation=next_process\n", g_second_racer_preset);
@@ -1412,12 +1408,24 @@ void navigate(int delta) {
         return;
     }
     if (g_second_racer_open) {
-        if (g_second_racer_created) return;
-        const auto count =
-            static_cast<int>(ur::product::legacy_racer_presets().size());
-        const int pos = static_cast<int>(g_second_racer_preset);
-        g_second_racer_preset = static_cast<std::size_t>(
-            (pos + (delta > 0 ? 1 : -1) + count) % count);
+        if (g_second_racer_created || !named_profile_still_playable()) return;
+        // Refresh the existing catalog rather than cycling into identities
+        // the locked create/recover path will necessarily reject.
+        const char* catalog_path = ur_baldosa_modern_profile_catalog_path();
+        const auto roster = catalog_path
+            ? ur::product::load_host_profile_catalog_file(catalog_path)
+            : std::optional<std::vector<ur::product::HostProfileCatalogEntry>>{};
+        if (!roster) {
+            g_second_racer_failed = true;
+            return;
+        }
+        const auto next = ur::product::next_unlisted_legacy_racer_preset(
+            *roster, g_second_racer_preset, delta);
+        if (!next) {
+            g_second_racer_failed = true;
+            return;
+        }
+        g_second_racer_preset = *next;
         g_second_racer_failed = false;
         std::fprintf(stderr,
             "UR_BALDOSA_MODERN_ROOT second_racer_preset=%zu\n",

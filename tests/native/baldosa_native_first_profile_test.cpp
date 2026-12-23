@@ -40,6 +40,37 @@ int main() {
     assert(catalog && catalog->size() == 1);
     const auto identity = make_legacy_racer_identity(0);
     assert(identity && (*catalog)[0].identity == *identity);
+
+    // The shipping Add Racer modal must skip exact listed presets in both
+    // directions. Sparse rosters wrap, and the last free preset stays
+    // selectable (including an unpublished staged recovery identity).
+    auto picker_roster = *catalog;
+    const auto preset2 = make_legacy_racer_identity(2);
+    assert(preset2);
+    picker_roster.push_back({"test-two", *preset2});
+    assert(next_unlisted_legacy_racer_preset(picker_roster, 0, 1) == 1u);
+    assert(next_unlisted_legacy_racer_preset(picker_roster, 1, 1) == 3u);
+    assert(next_unlisted_legacy_racer_preset(picker_roster, 3, -1) == 1u);
+    const auto preset_count = legacy_racer_presets().size();
+    assert(next_unlisted_legacy_racer_preset(picker_roster, 1, -1) ==
+           preset_count - 1);
+    assert(next_unlisted_legacy_racer_preset(picker_roster, preset_count - 1, 1) == 1u);
+    assert(!next_unlisted_legacy_racer_preset(picker_roster, preset_count, 1));
+    assert(!next_unlisted_legacy_racer_preset(picker_roster, 1, 0));
+    picker_roster.clear();
+    for (std::size_t i = 0; i < preset_count; ++i) {
+        if (i == 1) continue;
+        const auto preset = make_legacy_racer_identity(i);
+        assert(preset);
+        picker_roster.push_back({"test-" + std::to_string(i), *preset});
+    }
+    assert(next_unlisted_legacy_racer_preset(picker_roster, 1, 1) == 1u);
+    assert(next_unlisted_legacy_racer_preset(picker_roster, 1, -1) == 1u);
+    const auto last_preset = make_legacy_racer_identity(1);
+    assert(last_preset);
+    picker_roster.push_back({"test-last", *last_preset});
+    assert(!next_unlisted_legacy_racer_preset(picker_roster, 1, 1));
+    assert(!next_unlisted_legacy_racer_preset(picker_roster, 1, -1));
     const auto save_root = resolve_host_profile_save_root(
         ExecutionMode::Modern, std::string("mike"));
     assert(save_root.isolated());

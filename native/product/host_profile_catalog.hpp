@@ -18,6 +18,32 @@ struct HostProfileCatalogEntry {
     }
 };
 
+// UI-only navigation over the same exact identity equality used by native
+// create/recover. A staged profile absent from the catalog stays selectable;
+// the locked publication transaction, not this preview, authorizes creation.
+inline std::optional<std::size_t> next_unlisted_legacy_racer_preset(
+    const std::vector<HostProfileCatalogEntry>& roster,
+    std::size_t current, int direction) {
+    const auto count = legacy_racer_presets().size();
+    if (current >= count || direction == 0) return std::nullopt;
+    for (std::size_t offset = 1; offset <= count; ++offset) {
+        const auto index = direction > 0
+            ? (current + offset) % count
+            : (current + count - offset) % count;
+        const auto proposed = make_legacy_racer_identity(index);
+        if (!proposed) continue;
+        bool listed = false;
+        for (const auto& entry : roster) {
+            if (entry.identity == *proposed) {
+                listed = true;
+                break;
+            }
+        }
+        if (!listed) return index;
+    }
+    return std::nullopt;
+}
+
 std::string encode_host_profile_catalog(
     const std::vector<HostProfileCatalogEntry>& entries);
 std::optional<std::vector<HostProfileCatalogEntry>> decode_host_profile_catalog(

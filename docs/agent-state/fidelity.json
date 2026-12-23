@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 336,
+  "revision": 337,
   "status": "running",
-  "updated_utc": "2026-12-23T01:10:00Z",
+  "updated_utc": "2026-12-23T01:56:00Z",
   "last_confirmed": {
-    "kind": "bounded_runahead_pacing_regression_controls_verified",
-    "result": "stale_reset_and_inactive_controls_verified_existing_product_owner_found",
-    "source_sha": "5ba93fe7767f3507efc3c8eff2e0aba011709016",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51203162089",
-    "observed": "Both applicable jobs completed success (validate 158151020196, script_linux 158151301644). Independently downloaded evidence ZIP 17609063192; SHA256 f742b7433a12f8eb7c825d7a7a04099fb4d4c098980f6850880a5afa9e19bfeb matches metadata, 81 members CRC clean, receipt exact 5ba93fe7767f3507efc3c8eff2e0aba011709016 success/unreviewed zero credit. Independently decoded 601 contiguous FRAME/PACING records and 762 profiler rows for each of four runs; every frame/callback cursor balance and callback read continuity exact, complete unmasked 131072-byte WRAM anchors identical across all four. Long default/bounded: 954/946 callbacks, 320410 published each, 10/6 underflows, 103.958/104.026ms actual stall at f1400, both rebase exactly 16.639264ms after completion (keep=0); bounded resumes keep=1 at f1401 and all other frames, no stale debt retained. Ordinary: 937 callbacks, 320410 published, zero underflows, no bounded debt. Muted: no callbacks, zero publication in witness, no bounded debt, exact WRAM. Injected long stall intentionally exceeds audio buffer; no claim of elimination of those underruns. Source inspection of pinned host shows legacy pause and product-owned pause both reset clock every paused iteration; netplay has separate branch and explicitly false keep_debt; turbo/unpaced reset; existing web policy separate. CRITICAL product reconciliation: actual shipping staging already has AUTHENTIC_DEBT_BLOCK in tools/baldosa_product_pause_spike.py, preserving up to three nominal periods in Authentic mode with live audio and completed initial prefill (run48926054284). Bare-host experiment does not exercise that owner. Do not add a second pacing policy or claim shipping defect without product-specific witness. Current main 5605a8916c39dcdae45aa4860ee01bb7eed6c053; changes since base were unrelated QA11/transport tooling."
+    "kind": "product_pacing_link_dependency_failure_isolated",
+    "result": "experiment_staging_repaired_and_retry_queued",
+    "source_sha": "a5c0060d1912bcdb1841e49dd8ebc74313a2cabc",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51215472064",
+    "observed": "Validate job 158192298096 success; script_linux 158192505628 failed at final link (not gameplay). Independently downloaded evidence artifact 17612839300: SHA256 97020394474a592ed5aed1cb8383e1f69d77dd916d7b160793e2ffc133d008da matches metadata, seven members CRC clean, receipt exact a5c0060d1912bcdb1841e49dd8ebc74313a2cabc failure/unreviewed zero credit. RF017 generated statement verification completed. Build.log shows missing product profile/storage/record/tournament/source OBJ C++ owners and desktop product seat/display/volume bridge functions. Prior recipe staged pause/root before their canonical downstream dependencies; no actual runtime witness. Inspected current main Windows bridge stage and matched the six existing transforms (modern user data, profile activation, options, controller lifecycle, display lifecycle, session end) in the same order before diagnostic instrumentation. No stubs, no relaxed assertions, no change to candidate product source or required CI. Main still exact 5605a8916c39dcdae45aa4860ee01bb7eed6c053. Windows checkpoint rev430 reports existing QA11 PR3510 and unchanged frozen nominee 2d97873e7cc5a4521e32a3ae577c563726591f66; no matching new transport-bearing candidate."
   },
   "completed_run_ids": [
     45293798231,
@@ -418,12 +418,13 @@
     51170005260,
     51181920400,
     51192872743,
-    51203162089
+    51203162089,
+    51215472064
   ],
   "next": {
     "work_id": "FIDELITY-ZOO-SHIPPING-CUT",
     "action": "Obtain one coordinated exact-source repair+transport-bearing package with matching fixture and run real Win32 Zoo cut/cold; advance independent source-consumer gaps when unavailable.",
-    "first_move": "Check queued product-owned pacing experiment 51215472064 source a5c0060d1912bcdb1841e49dd8ebc74313a2cabc. Long stall/ordinary/muted bare-host controls verified. Existing production Authentic debt owner discovered; reconcile within it, never duplicate. Verify matched product-specific cause/candidate, then narrow source/test PR if supported. Coordinate exact Windows package independently.",
+    "first_move": "Inspect exact product pacing retry 51223408839 source ce4ec10af22bc27d46a952e326a3b944c8b3c6b1. First attempt link failure isolated to missing canonical downstream staging; independently verified artifact. Retry stages existing dependencies without stubs or changing candidate. If supported by raw active gameplay evidence, narrow source/test PR; otherwise fix demonstrated failure or pivot per policy. Check exact Windows transport route independently.",
     "pass_condition": "Exact candidate PE earns 2510/0 with 5195 mapped P1 words, valid raw/typed live disk before external kill and cold record, genuine unearned control, no phantom Race archive. No gate credit absent independent adjudication."
   },
   "fallback": {
@@ -1612,14 +1613,32 @@
     "observed": "Both applicable jobs completed success (validate 158151020196, script_linux 158151301644). Independently downloaded evidence ZIP 17609063192; SHA256 f742b7433a12f8eb7c825d7a7a04099fb4d4c098980f6850880a5afa9e19bfeb matches metadata, 81 members CRC clean, receipt exact 5ba93fe7767f3507efc3c8eff2e0aba011709016 success/unreviewed zero credit. Independently decoded 601 contiguous FRAME/PACING records and 762 profiler rows for each of four runs; every frame/callback cursor balance and callback read continuity exact, complete unmasked 131072-byte WRAM anchors identical across all four. Long default/bounded: 954/946 callbacks, 320410 published each, 10/6 underflows, 103.958/104.026ms actual stall at f1400, both rebase exactly 16.639264ms after completion (keep=0); bounded resumes keep=1 at f1401 and all other frames, no stale debt retained. Ordinary: 937 callbacks, 320410 published, zero underflows, no bounded debt. Muted: no callbacks, zero publication in witness, no bounded debt, exact WRAM. Injected long stall intentionally exceeds audio buffer; no claim of elimination of those underruns. Source inspection of pinned host shows legacy pause and product-owned pause both reset clock every paused iteration; netplay has separate branch and explicitly false keep_debt; turbo/unpaced reset; existing web policy separate. CRITICAL product reconciliation: actual shipping staging already has AUTHENTIC_DEBT_BLOCK in tools/baldosa_product_pause_spike.py, preserving up to three nominal periods in Authentic mode with live audio and completed initial prefill (run48926054284). Bare-host experiment does not exercise that owner. Do not add a second pacing policy or claim shipping defect without product-specific witness. Current main 5605a8916c39dcdae45aa4860ee01bb7eed6c053; changes since base were unrelated QA11/transport tooling."
   },
   "pending_product_pacing": {
-    "status": "Queued product-owner candidate experiment",
+    "status": "Retry queued after demonstrated missing downstream product bridge linkage",
     "branch": "experiments/fidelity-zoo-product-runahead-debt-20261223",
     "base_sha": "5605a8916c39dcdae45aa4860ee01bb7eed6c053",
-    "source_sha": "a5c0060d1912bcdb1841e49dd8ebc74313a2cabc",
-    "recipe_blob": "10987bfb49a5ba5c312011a4fc61f1bd357bd39f",
-    "run_id": 51215472064,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51215472064",
-    "scope": "Candidate extends existing product pause/audio debt transform, not a new implementation. Keep prior Authentic policy and explicit game/web/netplay/turbo/pause behavior; successful native runahead with device and completed initial prefill gets the experimentally established bound. Unit transform test extended. Experiment stages actual product guest/input/pause seams, not full Windows product packaging, and instruments only diagnostic stress and old-product-policy bypass of the new runahead clause. Matched old/new 8ms stress plus 90ms long, ordinary, muted, explicit Authentic controls; strict raw pacing and guest/ring invariants. No production PR/merge or new shipping build yet.",
-    "follow_up": "Inspect exact run jobs/logs/artifact. If staging/compile/route fails repair the demonstrated harness issue without relaxing witness. Independently verify guest state and clock/cursor invariants; confirm old policy actually exhibits amplification in product seam and candidate avoids it, long stale reset preserved, ordinary/muted unaffected and existing Authentic criterion retained. If supported open narrow production PR with only the exact two source/test changes; check no conflict with current main, proportionate automatic checks, coordinate delivery; if not causal pivot. Pause reset is source-inspected, not physical runtime qualification. Preserve zero course/gate credit."
+    "source_sha": "ce4ec10af22bc27d46a952e326a3b944c8b3c6b1",
+    "recipe_blob": "4ab51e5eb79f4dcf0b1708992d4e15507b32c96c",
+    "run_id": 51223408839,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51223408839",
+    "scope": "Candidate extends existing product pause/audio debt transform, not a new implementation. Keep prior Authentic policy and explicit game/web/netplay/turbo/pause behavior; successful native runahead with device and completed initial prefill gets the experimentally established bound. Unit transform test extended. Experiment stages actual product guest/input/pause seams, not full Windows product packaging, and instruments only diagnostic stress and old-product-policy bypass of the new runahead clause. Matched old/new 8ms stress plus 90ms long, ordinary, muted, explicit Authentic controls; strict raw pacing and guest/ring invariants. No production PR/merge or new shipping build yet. Retry stages all downstream canonical native bridge dependencies with SDL2 Linux build; no claim of shipping binary parity.",
+    "follow_up": "Inspect exact run jobs/logs/artifact. If staging/compile/route fails repair the demonstrated harness issue without relaxing witness. Independently verify guest state and clock/cursor invariants; confirm old policy actually exhibits amplification in product seam and candidate avoids it, long stale reset preserved, ordinary/muted unaffected and existing Authentic criterion retained. If supported open narrow production PR with only the exact two source/test changes; check no conflict with current main, proportionate automatic checks, coordinate delivery; if not causal pivot. Pause reset is source-inspected, not physical runtime qualification. Preserve zero course/gate credit.",
+    "recipe_commit": "015f9de22f2e1425d6c65ccd280709f904104d25",
+    "request_blob": "df5fbb5d43938b63a0e40990cac9c9f835ee4f96",
+    "attempt1": {
+      "status": "Failed at final native link before gameplay",
+      "branch": "experiments/fidelity-zoo-product-runahead-debt-20261223",
+      "base_sha": "5605a8916c39dcdae45aa4860ee01bb7eed6c053",
+      "source_sha": "a5c0060d1912bcdb1841e49dd8ebc74313a2cabc",
+      "recipe_blob": "10987bfb49a5ba5c312011a4fc61f1bd357bd39f",
+      "run_id": 51215472064,
+      "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51215472064",
+      "scope": "Candidate extends existing product pause/audio debt transform, not a new implementation. Keep prior Authentic policy and explicit game/web/netplay/turbo/pause behavior; successful native runahead with device and completed initial prefill gets the experimentally established bound. Unit transform test extended. Experiment stages actual product guest/input/pause seams, not full Windows product packaging, and instruments only diagnostic stress and old-product-policy bypass of the new runahead clause. Matched old/new 8ms stress plus 90ms long, ordinary, muted, explicit Authentic controls; strict raw pacing and guest/ring invariants. No production PR/merge or new shipping build yet.",
+      "follow_up": "Inspect exact run jobs/logs/artifact. If staging/compile/route fails repair the demonstrated harness issue without relaxing witness. Independently verify guest state and clock/cursor invariants; confirm old policy actually exhibits amplification in product seam and candidate avoids it, long stale reset preserved, ordinary/muted unaffected and existing Authentic criterion retained. If supported open narrow production PR with only the exact two source/test changes; check no conflict with current main, proportionate automatic checks, coordinate delivery; if not causal pivot. Pause reset is source-inspected, not physical runtime qualification. Preserve zero course/gate credit.",
+      "artifact_id": 17612839300,
+      "artifact_sha256": "97020394474a592ed5aed1cb8383e1f69d77dd916d7b160793e2ffc133d008da",
+      "job_id": 158192505628,
+      "validate_job_id": 158192298096,
+      "observed": "Validate job 158192298096 success; script_linux 158192505628 failed at final link (not gameplay). Independently downloaded evidence artifact 17612839300: SHA256 97020394474a592ed5aed1cb8383e1f69d77dd916d7b160793e2ffc133d008da matches metadata, seven members CRC clean, receipt exact a5c0060d1912bcdb1841e49dd8ebc74313a2cabc failure/unreviewed zero credit. RF017 generated statement verification completed. Build.log shows missing product profile/storage/record/tournament/source OBJ C++ owners and desktop product seat/display/volume bridge functions. Prior recipe staged pause/root before their canonical downstream dependencies; no actual runtime witness. Inspected current main Windows bridge stage and matched the six existing transforms (modern user data, profile activation, options, controller lifecycle, display lifecycle, session end) in the same order before diagnostic instrumentation. No stubs, no relaxed assertions, no change to candidate product source or required CI. Main still exact 5605a8916c39dcdae45aa4860ee01bb7eed6c053. Windows checkpoint rev430 reports existing QA11 PR3510 and unchanged frozen nominee 2d97873e7cc5a4521e32a3ae577c563726591f66; no matching new transport-bearing candidate."
+    }
   }
 }

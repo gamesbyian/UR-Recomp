@@ -197,5 +197,61 @@ int main() {
     assert(!sample(0xbc, false, 22));
     assert(!sample(0xbc, false, 22, false)); // lost career ownership
     assert(!sample(0xbc, false, 22));
+    // Actual Dragster witness: the stock loader clears/reuses the menu
+    // byte for 146 inactive frames between leaving the intro and GO.
+    // Require a new flag on a settled result, not just a race finish.
+    auto fresh_intro = [&] {
+        earned.reset();
+        wram.fill(0);
+        sram.fill(0);
+        seed_context(wram, sram, 0, 0, 0);
+        assert(!sample(0xf6, false, 0));
+        assert(!sample(0x16, false, 0));
+    };
+    auto loader = [&] {
+        for (unsigned i = 0; i < 30; ++i)
+            assert(!sample(0, false, 0));
+        for (unsigned menu : {0x11u, 0x44u, 0x42u, 0x26u, 0x45u,
+                              0x26u, 0x44u, 0x7cu, 0x0fu, 0x97u})
+            assert(!sample(menu, false, 1));
+        for (unsigned i = 0; i < 106; ++i)
+            assert(!sample(0, false, 1));
+    };
+    fresh_intro();
+    loader();
+    assert(!sample(0, true, 1));
+    assert(!sample(0x84, true, 1));
+    assert(!sample(0x16, false, 1));
+    assert(!sample(0x99, false, 1));
+    sram[0x1075] = 1;
+    assert(!sample(0x99, false, 1));
+    const auto loaded_earned = sample(0x99, false, 1);
+    assert(loaded_earned && loaded_earned->qualified[0] == 1);
+    assert(!sample(0x99, false, 1));
+
+    // No admission after navigating away, changing the context, exceeding
+    // the loading bound, losing ownership or skipping a host frame.
+    for (unsigned interruption = 0; interruption < 5; ++interruption) {
+        fresh_intro();
+        if (interruption == 0) assert(!sample(0xd7, false, 0));
+        if (interruption == 1) {
+            sram[0x0748] = 1;
+            assert(!sample(0, false, 0));
+            sram[0x0748] = 0;
+        }
+        if (interruption == 2) {
+            for (unsigned i = 0; i < 1801; ++i)
+                assert(!sample(0, false, 0));
+        }
+        if (interruption == 3) assert(!sample(0, false, 0, false));
+        if (interruption == 4) ++frame;
+        loader();
+        assert(!sample(0, true, 1));
+        assert(!sample(0x99, false, 1));
+        sram[0x1075] = 1;
+        assert(!sample(0x99, false, 1));
+        assert(!sample(0x99, false, 1));
+        assert(!sample(0x99, false, 1));
+    }
     return 0;
 }

@@ -1693,6 +1693,44 @@ extern "C" void ur_baldosa_product_after_run_frame(
             ur_baldosa_native_live_rank_save_allowed();
         const auto circuit_course = ur_uniracers_identify_course(
             g_ram + 0x10000u, 0x10000u);
+        // Opt-in transition witness: diagnose why the stock-earned row
+        // did not reach the observer. No guest writes or raw save dump.
+        if (const char* trace = std::getenv("UR_BALDOSA_EARNED_TOUR_TRACE");
+            trace && std::strcmp(trace, "1") == 0 &&
+            g_sram && g_sram_size == 8192) {
+            static std::array<unsigned, 12> previous{};
+            static unsigned previous_frame = 0;
+            static unsigned emitted = 0;
+            const unsigned row = g_ram[0x00d0u];
+            const unsigned rider = g_sram[0x0748u];
+            unsigned flags = 0;
+            unsigned medal = 0xffu;
+            if (row < 9u && rider < 16u) {
+                for (unsigned i = 0; i < 5; ++i)
+                    flags |= unsigned(g_sram[0x1075u + row * 5u + i] != 0) << i;
+                medal = g_sram[0x069cu + row * 16u + rider];
+            }
+            const std::array<unsigned, 12> current{
+                unsigned(g_ram[0x009fu]), unsigned(g_ram[0x0313u]),
+                circuit_course.valid ? unsigned(circuit_course.course_index) : 0u,
+                rooted_players, unsigned(circuit_owned), unsigned(authentic),
+                unsigned(ur_baldosa_modern_profile_selected_id() != nullptr),
+                unsigned(ur_baldosa_modern_root_replay_only_session()),
+                unsigned(g_sram[0x10adu]), row, rider, (medal << 5u) | flags};
+            if (emitted < 512u &&
+                (!emitted || current != previous || stats->frame != previous_frame + 1u)) {
+                ++emitted;
+                std::fprintf(stderr,
+                    "UR_BALDOSA_EARNED_TOUR_TRACE frame=%u previous_frame=%u menu=%02x active=%u course=%u players=%u owned=%u authentic=%u named=%u replay=%u mode=%u row=%u rider=%u medal=%u flags=%02x\n",
+                    stats->frame, previous_frame, current[0], current[1],
+                    current[2], current[3], current[4], current[5], current[6],
+                    current[7], current[8], current[9], current[10], medal, flags);
+                if (emitted == 512u)
+                    std::fprintf(stderr, "UR_BALDOSA_EARNED_TOUR_TRACE capped=1\n");
+            }
+            previous = current;
+            previous_frame = stats->frame;
+        }
         const auto earned_tour = g_earned_tour_progress.observe(
             circuit_owned && !authentic && rooted_players == 1u &&
                 ur_baldosa_modern_profile_selected_id() != nullptr &&

@@ -542,6 +542,32 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      # Scoped native source-input qualification investigation on the same PE.
+      # Keep routine PRs unchanged; the report includes diagnostic failure stages
+      # without uploading the source movie, ROM, or disposable profile bytes.
+      - name: Exercise source-qualified native tour continuation and cold reopen
+        if: ${{ github.event_name == 'pull_request' && startsWith(github.head_ref, 'windows/native-earned-tour-witness') }}
+        env:
+          UR_BALDOSA_EARNED_TOUR_TRACE: '1'
+        run: |
+          set -euo pipefail
+          python tools/baldosa_native_first_racer_real_run_probe.py \
+            --exe "baldosa/build-ur-win/UniracersSNESRecomp.exe" \
+            --fixture "baldosa/build-ur-win/ur-baldosa-modern-profile-fixture.exe" \
+            --rom "reference/roms/retail/Uniracers_USA.sfc" \
+            --out "$RUNNER_TEMP/ur-native-earned-tour" --video windows --timeout 180 --earned-tour
+
+      - name: Retain native earned tour diagnostic evidence
+        if: ${{ always() && github.event_name == 'pull_request' && startsWith(github.head_ref, 'windows/native-earned-tour-witness') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-earned-tour-continuation
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/ur-native-earned-tour/*/log.txt
+            ${{ runner.temp }}/ur-native-earned-tour/*.json
+
       - name: Verify native P2 Start isolation across Restart and Resume
         run: |
           set -euo pipefail

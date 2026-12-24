@@ -58,13 +58,39 @@ REF="$TMP/snesref/snesref"
 sha256sum "$CORE" "$NATIVE" "$REF" "$ROUTE" > "$OUT/source-identities.txt"
 mkdir -p "$TMP/ref/frames" "$TMP/ref/state" "$TMP/native/frames" "$TMP/native/state"
 grep -v '^turbo ' "$ROUTE" > "$TMP/ref/route.script"
-printf '[Graphics]\nNewRenderer = 0\n[Sound]\nEnableAudio = 0\n' > "$TMP/native/config.ini"
+printf '[General]\nDisableFrameDelay = 1\n[Graphics]\nNewRenderer = 0\n[Sound]\nEnableAudio = 0\n' > "$TMP/native/config.ini"
 set +e
 (cd "$TMP/ref"; SNESREF_HEADLESS=1 SNESREF_FAST=1 SNESREF_WRAM_FILL=0 SNESREF_SCRIPT="$TMP/ref/route.script" SNESREF_DUMP_DIR="$TMP/ref/state" SNESREF_FRAME_DUMP_DIR="$TMP/ref/frames" SNESREF_FRAME_DUMP_NATIVE=1 SNESREF_FRAME_DUMP_FROM=4027 SNESREF_FRAME_DUMP_TO=4179 SNESREF_FRAME_DUMP_STEP=1 SDL_AUDIODRIVER=dummy timeout 300 "$REF" "$CORE" "$ROM") > "$OUT/reference.log" 2>&1
 R=$?
-(cd "$TMP/native"; SDL_AUDIODRIVER=dummy SNESRECOMP_FRAMEDUMP_PIXELS=1 SNESRECOMP_FRAMEDUMP_VIDEO=1 SNESRECOMP_FRAMEDUMP_START=4027 SNESRECOMP_FRAMEDUMP_END=4179 SNESRECOMP_DUMP_DIR="$TMP/native/state" timeout 300 xvfb-run -a "$NATIVE" --no-launcher --config "$TMP/native/config.ini" --script "$ROUTE" --framedump "$TMP/native/frames" "$ROM") > "$OUT/native.log" 2>&1
+(cd "$TMP/native"; SDL_AUDIODRIVER=dummy SNESRECOMP_FRAMEDUMP_PIXELS=1 SNESRECOMP_FRAMEDUMP_VIDEO=1 SNESRECOMP_FRAMEDUMP_START=4027 SNESRECOMP_FRAMEDUMP_END=4179 SNESRECOMP_DUMP_DIR="$TMP/native/state" timeout 300 xvfb-run -a "$NATIVE" --no-launcher --config "$TMP/native/config.ini" --script "$TMP/ref/route.script" --framedump "$TMP/native/frames" "$ROM") > "$OUT/native.log" 2>&1
 N=$?
 set -e
 printf '%s %s\n' "$R" "$N" > "$OUT/exit-status.txt"
 test "$R" = 0 && test "$N" = 0
+# Turbo presents only every sixteenth simulation; dense raster/PPU evidence
+# requires the same input script without the host-only turbo command.
+# Persist only capture coverage/lengths (no raw ROM, RAM, pixels or saves).
+python3 - "$TMP" "$OUT" <<'PY'
+import json, sys
+from pathlib import Path
+root, out = map(Path, sys.argv[1:])
+expected = {}
+for f in range(4027, 4180):
+    for suffix, size in (("wram.bin", 131072), ("oam.bin", 544), ("cgram.bin", 512), ("bmp", 54+256*224*4)):
+        name = f"frame_{f:06d}" + (".bmp" if suffix=="bmp" else "_"+suffix)
+        expected["native/frames/"+name] = size
+    expected[f"ref/frames/frame_{f:06d}_256x224.raw"] = 256*224*4
+for g in list(range(4028,4037))+list(range(4044,4053))+list(range(4172,4181)):
+    for suffix, size in (("wram.bin", 131072), ("oam.bin", 544), ("cgram.bin", 512), ("fb.bgrx", 256*224*4), ("info.json", None)):
+        expected[f"ref/state/phase_{g:06d}.{suffix}"] = size
+bad = []
+for name,size in expected.items():
+    p = root/name
+    actual = p.stat().st_size if p.is_file() else None
+    if actual is None or actual == 0 or (size is not None and actual != size):
+        bad.append(dict(path=name,expected=size,actual=actual))
+(out/"capture-coverage.json").write_text(json.dumps(dict(expected_files=len(expected),valid_files=len(expected)-len(bad),bad=bad,scope="file presence and length only"),indent=2))
+if bad:
+    raise SystemExit(f"capture coverage incomplete: {len(bad)} of {len(expected)} missing or malformed")
+PY
 python3 experiments/qa08-current-2p.py compare "$TMP" "$OUT"

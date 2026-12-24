@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 380,
+  "revision": 381,
   "status": "running",
-  "updated_utc": "2026-12-24T20:59:00Z",
+  "updated_utc": "2026-12-24T22:00:00Z",
   "last_confirmed": {
-    "kind": "qa08_production_full_route",
-    "result": "Both complete 5484 frames, 4 matched route milestones, 84 result rows; all 42582 native pairs 50 clocks (463 bank82, 42119 bank02); payload comparison exact per experiment digest; remaining one-field lead and 37/37 prior-field raster/OAM/CGRAM. Independent raw timing and early PC context verification: 56 ordered unique anchors, 10 in f3906 beam lead41942..42552 clocks, pending0..454; f3907 includes pending up to92760 and ambiguous wrap. Native lead already substantial during preamble 80DB poll, not accounted for by pending beam alone. No phase repair or acceptance.",
-    "source_sha": "ec8d9a5b535d10633b08107a7cdcc2148e1df479",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51657807357",
-    "observed": "Read main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev379. Exact run51657807357 both applicable jobs success; independently downloaded 3199255-byte artifact17796564793 matching SHA256, all18 ZIP members CRC clean, receipt exact source success unreviewed zero credit. Both route exits0, milestones248/1638/1989/5184 and end5484 match. Independently paired redacted raw 85164 writes per side, native 42582 intervals50; reference same-scanline 39524 intervals50 and1570 intervals90. Payload values deliberately not retained; matching full pair digest d393e97bd52ebed204b532dc493c0a6c04d24ab7e6d1074f3fec9be8b6cad71e is experiment-reported. 84 result rows and prior-field 37/37 RGB5/OAM/CGRAM confirmed. Recomputed unique 8-PC contexts from 40318 reference and16270 native raw early records (16268 filtered reference), 56 ordered anchors with no order breaks; f3906 10 anchors nominal lead41942..42552, pending0..454. At f3907 native pending up to92760 makes some beam comparisons ambiguous. Inspected upstream bank82_part00_v2.c 80D1: two audio port writes ($2141/$2140) in one block, then 80DB waits for acknowledgement; analogous lumped timing hypothesis, not proven. Earlier preamble observer dispatched on fresh main8d1befbabe337bfea829ccc2076435aacfd6a616; intervening main changes limited to Windows tour resume/probe. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qa08_preamble_pair_timing",
+    "result": "Both cold routes complete 5484 fields with milestones 248/1638/1989/5184 equal and 84 result rows, previous-field 37/37 RGB5/OAM/CGRAM. 7278/7278 preamble pairs per side, matching ordered payload digest experiment-reported, all native gaps54 clocks; reference same-line gaps54 (6662),94 (308),308 cross-line excluded. Polls41498 reference vs41287 native; 3508 same-index poll counts equal; all ack diagnostic true. First pair reference f3891 v249 h174 vs native f3891 v226 h1108 (nominal lead30438 clocks); last reference f3906 v162 h616 vs native f3906 v131 h756 (lead42144). Thus substantial lead precedes first pair; no compressed intra-pair timing, some additional phase drift during preamble. No new runtime repair or acceptance.",
+    "source_sha": "7042585b9cac9c7c426012fcbc3bb055877e943c",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51666111081",
+    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev380. Independently downloaded 1042835-byte artifact17800921569, SHA256 matched GitHub and all18 entries CRC clean, receipt exact source success unreviewed zero credit. Decoded all14556 redacted pair rows, independently summed polling counts and pair gaps; native beam packed V:H decoded. At first and final pairs same field, same side of vertical wrap, nominal lead 30438 and42144 respectively; no claim of global phase from ambiguous wrap labels, or independent raw payload equality (values ephemeral). Recomputed all84 rows and prior-field37/37. Main still8d1befbabe337bfea829ccc2076435aacfd6a616. Chose earlier CPU window instead of speculative preamble rewrite. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -454,13 +454,14 @@
     51610758146,
     51620026816,
     51648603471,
-    51657807357
+    51657807357,
+    51666111081
   ],
   "next": {
-    "work_id": "FIDELITY-QA08-UPLOAD-PREAMBLE",
-    "action": "Inspect preamble write and acknowledgement chronology before bulk upload",
-    "first_move": "Check exact run51666111081, artifact and receipt. Independently compare redacted pair gaps, poll counts, entry and final pair phase, and 84-field controls. If demonstrated block-order defect, inspect every generated clone and test minimal correction without changing total cycles; if clipped/missing pairs fix observer at cause. If no meaningful discrepancy, trace preceding preamble entry or producer/consumer timing with bounded question. No global delay.",
-    "pass_condition": "Demonstrated preamble cause or bounded negative evidence; preserve integrated production upload verification; no formal acceptance."
+    "work_id": "FIDELITY-QA08-PREAMBLE-ENTRY",
+    "action": "Locate earlier guest phase lead before first preamble pair",
+    "first_move": "Inspect exact run51674770142, artifact and receipt. Independently recompute ordered unique anchors in 3888..3892; compare same-field actual beam, pending master clocks, pair start/end and result controls. Identify earliest causal block or bounded negative evidence; avoid nominal global phase across vblank wraps. If lead already present at earliest useful anchor, consider independent control or targeted earlier interval, pivot per fallback if no actionable causal progress. No global delay.",
+    "pass_condition": "Demonstrate earlier cause or bounded negative evidence; preserve integrated upload fix; no formal acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2134,12 +2135,29 @@
     "result": "Both complete 5484 frames, 4 matched route milestones, 84 result rows; all 42582 native pairs 50 clocks (463 bank82, 42119 bank02); payload comparison exact per experiment digest; remaining one-field lead and 37/37 prior-field raster/OAM/CGRAM. Independent raw timing and early PC context verification: 56 ordered unique anchors, 10 in f3906 beam lead41942..42552 clocks, pending0..454; f3907 includes pending up to92760 and ambiguous wrap. Native lead already substantial during preamble 80DB poll, not accounted for by pending beam alone. No phase repair or acceptance."
   },
   "pending_qa08_upload_preamble": {
-    "status": "Queued",
+    "status": "Completed; pre-existing phase lead demonstrated, no compressed pair cadence",
     "branch": "experiments/fidelity-qa08-upload-preamble-20261224",
     "base_sha": "8d1befbabe337bfea829ccc2076435aacfd6a616",
     "source_sha": "7042585b9cac9c7c426012fcbc3bb055877e943c",
     "run_id": 51666111081,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51666111081",
-    "observed": "New bounded preamble port observer restricts actual accesses to canonical 028080..028160 fields3800..3907, fails closed on clipped/empty capture and invalid 80D1..80DA port1/port0 pairing. Retains per-pair redacted timing, ordered payload digest, poll counts and ack diagnostic, existing 84 result fields and unique early PC anchors; raw port values ephemeral. Observer commit6346c7aaeb04712d5a29830d6a3b7bd3dd106e27, recipe blob2e3b1d543d5f90e56469359efa0483a9db39f008, request blob7d6e26ba2ad275f42b3bf79cd263dc33c666f7d2. Exact push queued verified. No production change, no causal preamble result yet. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "observed": "New bounded preamble port observer restricts actual accesses to canonical 028080..028160 fields3800..3907, fails closed on clipped/empty capture and invalid 80D1..80DA port1/port0 pairing. Retains per-pair redacted timing, ordered payload digest, poll counts and ack diagnostic, existing 84 result fields and unique early PC anchors; raw port values ephemeral. Observer commit6346c7aaeb04712d5a29830d6a3b7bd3dd106e27, recipe blob2e3b1d543d5f90e56469359efa0483a9db39f008, request blob7d6e26ba2ad275f42b3bf79cd263dc33c666f7d2. Exact push queued verified. No production change, no causal preamble result yet. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "artifact_id": 17800921569,
+    "artifact_sha256": "55d603a2d7d6e6a40430fd60022ffb4e068c000ee7ce2d60b73597be6d18bd0a",
+    "job_id": 159707076687,
+    "validate_job_id": 159706895091,
+    "result": "Both cold routes complete 5484 fields with milestones 248/1638/1989/5184 equal and 84 result rows, previous-field 37/37 RGB5/OAM/CGRAM. 7278/7278 preamble pairs per side, matching ordered payload digest experiment-reported, all native gaps54 clocks; reference same-line gaps54 (6662),94 (308),308 cross-line excluded. Polls41498 reference vs41287 native; 3508 same-index poll counts equal; all ack diagnostic true. First pair reference f3891 v249 h174 vs native f3891 v226 h1108 (nominal lead30438 clocks); last reference f3906 v162 h616 vs native f3906 v131 h756 (lead42144). Thus substantial lead precedes first pair; no compressed intra-pair timing, some additional phase drift during preamble. No new runtime repair or acceptance."
+  },
+  "pending_qa08_preamble_entry": {
+    "status": "Queued",
+    "branch": "experiments/fidelity-qa08-upload-preamble-20261224",
+    "base_sha": "8d1befbabe337bfea829ccc2076435aacfd6a616",
+    "source_sha": "77ce7c2a3c7e5ff277c727eedfbcfb36de1c4d3c",
+    "run_id": 51674770142,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51674770142",
+    "recipe_blob": "2e3b1d543d5f90e56469359efa0483a9db39f008",
+    "observer_blob": "e219b9033b43528d783adecd3566f40ceb90f913",
+    "request_blob": "7e598e0bc50e85656cfa347864ffdfcc7a4eeb42",
+    "observed": "Same branch and current main base, only observer CPU window moved to 3888..3892 and matching verifier bounds, existing preamble pairs and 84 result-field controls preserved. Observer commit5304bd76cef6cfba24826e81340968c9fbdf5e7b; request attempt2 printable ASCII, exact push run queued. No gameplay yet. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

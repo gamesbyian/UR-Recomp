@@ -296,11 +296,16 @@ def verify_ports(logdir,out):
         def gap(a,b):
             return b[4]-a[4] if side=="native" else (b[3]-a[3])*1364+b[4]-a[4]
         gaps=Counter(gap(a,b) for a,b in zip(bulk[::2],bulk[1::2]) if a[0]==b[0] and (side=="native" or a[3]==b[3]))
+        alias_gaps={}
+        for a,b in zip(bulk[::2],bulk[1::2]):
+            if a[0]==b[0] and (side=="native" or a[3]==b[3]):
+                alias_gaps.setdefault(f"{a[2]>>16:02X}",Counter())[gap(a,b)]+=1
         clean=lambda r:r[:6]+r[7:]
         result[side]=dict(total=len(rows),upload_reads=len(reads),upload_writes=len(writes),
                           first_upload=clean(upload[0]),last_upload=clean(upload[-1]),
                           first_bulk=clean(bulk[0]),last_bulk=clean(bulk[-1]),bulk_pairs=len(bulk)//2,
                           within_pair_gap_counts=dict(gaps),
+                          within_pair_gap_counts_by_bank={bank:dict(c) for bank,c in alias_gaps.items()},
                           write_counts={str(f):sum(r[0]==f for r in writes) for f in range(3900,3976)},
                           lane_hashes={str(p):sha(bytes(r[6] for r in writes if r[5]==p)) for p in range(4)})
     a,b=pair_bytes["reference"],pair_bytes["native"]
@@ -314,24 +319,32 @@ def verify_ports(logdir,out):
 def patch_upload_candidate(game):
     # The same ROM address has separately emitted slow/fast bank aliases.
     # The first candidate repaired 82 but the trace proved 02 is the hot alias.
-    for filename, bank, base in (("bank82_part00_v2.c", "82", 21),
-                                 ("bank02_v2.c", "02", 18)):
-        patch_upload_block(game/"src/gen"/filename, bank, base)
+    for filename, bank, expected in (("bank82_part00_v2.c", "82", 1),
+                                     ("bank02_v2.c", "02", 11)):
+        p=game/"src/gen"/filename
+        src=p.read_text()
+        # The slow bank has eleven cloned blocks in distinct functions.
+        # Require every known clone, and its adjacent fallthrough label.
+        pattern=r"^  L_82EF_M1X0:\n(?:(?!^  L_)[\s\S])*?(?=^  L_82FC_M1X0:\n)"
+        matches=list(re.finditer(pattern,src,re.M))
+        if len(matches)!=expected or src.count("  L_82EF_M1X0:\n")!=expected:
+            raise ValueError(f"{bank}: upload block clone census drift")
+        for m in reversed(matches):
+            block=patch_upload_block(m[0],bank)
+            src=src[:m.start()]+block+src[m.end():]
+        p.write_text(src)
+        print(f"{bank}:82EF: {expected} clone(s), 24 base CPU cycles each; 13 fetch bytes, 6 data bytes, 5 internal cycles; pointer read once; dynamic DP/branch unchanged")
 
-def patch_upload_block(p, bank, base):
-    src=p.read_text()
-    begin="  L_82EF_M1X0:\n"
-    end="  L_82FC_M1X0:\n"
-    if src.count(begin)!=1 or src.count(end)!=1:
-        raise ValueError("upload block identity drift")
-    a=src.index(begin)
-    b=src.index(end,a)
-    block=src[a:b]
+def patch_upload_block(block, bank):
     if block.count(f"cpu_trace_block(cpu, 0x{bank}82EF);")!=1:
         raise ValueError("upload bank alias identity drift")
-    # Normalize only these three local SSA names for shared exact guards.
-    if base!=21:
-        block=re.sub(r"\b_v(18|19|20)\b", lambda m: "_v"+str(int(m[1])+3), block)
+    # Normalize only the three local SSA names for shared exact guards.
+    names=list(dict.fromkeys(re.findall(r"\b_v\d+\b",block)))
+    if len(names)!=3:
+        raise ValueError("upload SSA identity drift")
+    canonical=dict(zip(names,("_v21","_v22","_v23")))
+    reverse={v:k for k,v in canonical.items()}
+    block=re.sub(r"\b_v\d+\b",lambda m:canonical[m[0]],block)
     speed="((g_memsel && (cpu->PB & 0x80)) ? 6 : 8)"
     lump=f"    cpu->master_cycles += 13 * {speed} + 12;\n"
     def one(old,new):
@@ -364,10 +377,7 @@ def patch_upload_block(p, bank, base):
         raise ValueError("unexpected corrected upload data accesses")
     if block.count("cpu->master_cycles +=")!=9:
         raise ValueError("unexpected corrected static/dynamic clocks")
-    if base!=21:
-        block=re.sub(r"\b_v(21|22|23)\b", lambda m: "_v"+str(int(m[1])-3), block)
-    p.write_text(src[:a]+block+src[b:])
-    print(f"{bank}:82EF: 24 base CPU cycles; 13 fetch bytes, 6 data bytes, 5 internal cycles; pointer read once; dynamic DP/branch unchanged")
+    return re.sub(r"\b_v\d+\b",lambda m:reverse[m[0]],block)
 
 if __name__=="__main__":
     if sys.argv[1]=="patch": patch(Path(sys.argv[2]))

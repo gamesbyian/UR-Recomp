@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 381,
+  "revision": 382,
   "status": "running",
-  "updated_utc": "2026-12-24T22:00:00Z",
+  "updated_utc": "2026-12-24T22:55:00Z",
   "last_confirmed": {
-    "kind": "qa08_preamble_pair_timing",
-    "result": "Both cold routes complete 5484 fields with milestones 248/1638/1989/5184 equal and 84 result rows, previous-field 37/37 RGB5/OAM/CGRAM. 7278/7278 preamble pairs per side, matching ordered payload digest experiment-reported, all native gaps54 clocks; reference same-line gaps54 (6662),94 (308),308 cross-line excluded. Polls41498 reference vs41287 native; 3508 same-index poll counts equal; all ack diagnostic true. First pair reference f3891 v249 h174 vs native f3891 v226 h1108 (nominal lead30438 clocks); last reference f3906 v162 h616 vs native f3906 v131 h756 (lead42144). Thus substantial lead precedes first pair; no compressed intra-pair timing, some additional phase drift during preamble. No new runtime repair or acceptance.",
-    "source_sha": "7042585b9cac9c7c426012fcbc3bb055877e943c",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51666111081",
-    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev380. Independently downloaded 1042835-byte artifact17800921569, SHA256 matched GitHub and all18 entries CRC clean, receipt exact source success unreviewed zero credit. Decoded all14556 redacted pair rows, independently summed polling counts and pair gaps; native beam packed V:H decoded. At first and final pairs same field, same side of vertical wrap, nominal lead 30438 and42144 respectively; no claim of global phase from ambiguous wrap labels, or independent raw payload equality (values ephemeral). Recomputed all84 rows and prior-field37/37. Main still8d1befbabe337bfea829ccc2076435aacfd6a616. Chose earlier CPU window instead of speculative preamble rewrite. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qa08_ipl_ready_wait",
+    "result": "35 independently recomputed ordered unique eight-PC anchors. 22 same-field f3890 before IPL-ready poll: observed nominal beam deltas -9862..-140, but pending clocks leave only -136..-96 (nominal approximation) after adding native pending. At canonical 028097 (CMP $2140 against $BBAA; loop until equality), reference executes 1941 poll instruction entries versus native 1437 block entries, a difference of 504 (native may include a yield entry). Native pending grows to 95326 and actual field label is stale near loop exit; no global phase inference from cross-field anchors. After synchronization in f3891, ten anchors show native actual beam lead 30248..30496 clocks and pending 0..148; phase lead develops during ready wait. Both cold routes exit0 at5484, four milestones equal; 7278 pairs per side, gaps and poll counts reproduce earlier evidence. Cause of early readiness not yet demonstrated.",
+    "source_sha": "77ce7c2a3c7e5ff277c727eedfbcfb36de1c4d3c",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51674770142",
+    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide, resumed live rev381. Downloaded exact 1255689-byte artifact17805425326, independently SHA256 994143312a322cda20d64f4535e4df46e451519a3cfa393d3699b2581405e85d matches GitHub, all18 members CRC clean; receipt exact source success/unreviewed zero credit. Independently parsed raw QA08EARLY reference opcode and native block logs and recomputed 35 anchors and loop entries, checked route exit and preamble rows. Source inspection of pinned upstream bank82_part00_v2.c confirms earlier block writes FF to 2140 and wait compares 16-bit port 2140 to BBAA. Main advanced by one Windows tour-resume/probe commit only; experiment retry remains on same earlier base to hold all guest inputs and runtime sources fixed. No product edit, no acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -455,13 +455,14 @@
     51620026816,
     51648603471,
     51657807357,
-    51666111081
+    51666111081,
+    51674770142
   ],
   "next": {
-    "work_id": "FIDELITY-QA08-PREAMBLE-ENTRY",
-    "action": "Locate earlier guest phase lead before first preamble pair",
-    "first_move": "Inspect exact run51674770142, artifact and receipt. Independently recompute ordered unique anchors in 3888..3892; compare same-field actual beam, pending master clocks, pair start/end and result controls. Identify earliest causal block or bounded negative evidence; avoid nominal global phase across vblank wraps. If lead already present at earliest useful anchor, consider independent control or targeted earlier interval, pivot per fallback if no actionable causal progress. No global delay.",
-    "pass_condition": "Demonstrate earlier cause or bounded negative evidence; preserve integrated upload fix; no formal acceptance."
+    "work_id": "FIDELITY-QA08-IPL-READY",
+    "action": "Discriminate reset command delivery vs SPC ready latency at $028097",
+    "first_move": "Inspect run51682426393 and exact artifact receipt; if failure repair source observer or capture boundary without runtime changes. Independently check redacted event ordering, local clock elapsed, reset delivery and CPU poll ready predicates; compare preamble/84 controls. Distinguish native portClock from reference executed ticks and do not infer absolute phase. If SPC response elapsed diverges, trace actual driver reset/boot path or audit demonstrated producer defect; if local duration agrees, investigate clock conversion or deferred synchronization. Avoid global delay.",
+    "pass_condition": "Identify demonstrated causal defect or bound the remaining difference with actual local chronology; no formal acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2149,7 +2150,7 @@
     "result": "Both cold routes complete 5484 fields with milestones 248/1638/1989/5184 equal and 84 result rows, previous-field 37/37 RGB5/OAM/CGRAM. 7278/7278 preamble pairs per side, matching ordered payload digest experiment-reported, all native gaps54 clocks; reference same-line gaps54 (6662),94 (308),308 cross-line excluded. Polls41498 reference vs41287 native; 3508 same-index poll counts equal; all ack diagnostic true. First pair reference f3891 v249 h174 vs native f3891 v226 h1108 (nominal lead30438 clocks); last reference f3906 v162 h616 vs native f3906 v131 h756 (lead42144). Thus substantial lead precedes first pair; no compressed intra-pair timing, some additional phase drift during preamble. No new runtime repair or acceptance."
   },
   "pending_qa08_preamble_entry": {
-    "status": "Queued",
+    "status": "Completed; phase divergence localized to IPL-ready wait",
     "branch": "experiments/fidelity-qa08-upload-preamble-20261224",
     "base_sha": "8d1befbabe337bfea829ccc2076435aacfd6a616",
     "source_sha": "77ce7c2a3c7e5ff277c727eedfbcfb36de1c4d3c",
@@ -2158,6 +2159,23 @@
     "recipe_blob": "2e3b1d543d5f90e56469359efa0483a9db39f008",
     "observer_blob": "e219b9033b43528d783adecd3566f40ceb90f913",
     "request_blob": "7e598e0bc50e85656cfa347864ffdfcc7a4eeb42",
-    "observed": "Same branch and current main base, only observer CPU window moved to 3888..3892 and matching verifier bounds, existing preamble pairs and 84 result-field controls preserved. Observer commit5304bd76cef6cfba24826e81340968c9fbdf5e7b; request attempt2 printable ASCII, exact push run queued. No gameplay yet. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "observed": "Same branch and current main base, only observer CPU window moved to 3888..3892 and matching verifier bounds, existing preamble pairs and 84 result-field controls preserved. Observer commit5304bd76cef6cfba24826e81340968c9fbdf5e7b; request attempt2 printable ASCII, exact push run queued. No gameplay yet. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "artifact_id": 17805425326,
+    "artifact_sha256": "994143312a322cda20d64f4535e4df46e451519a3cfa393d3699b2581405e85d",
+    "job_id": 159735739153,
+    "validate_job_id": 159735539116,
+    "result": "35 independently recomputed ordered unique eight-PC anchors. 22 same-field f3890 before IPL-ready poll: observed nominal beam deltas -9862..-140, but pending clocks leave only -136..-96 (nominal approximation) after adding native pending. At canonical 028097 (CMP $2140 against $BBAA; loop until equality), reference executes 1941 poll instruction entries versus native 1437 block entries, a difference of 504 (native may include a yield entry). Native pending grows to 95326 and actual field label is stale near loop exit; no global phase inference from cross-field anchors. After synchronization in f3891, ten anchors show native actual beam lead 30248..30496 clocks and pending 0..148; phase lead develops during ready wait. Both cold routes exit0 at5484, four milestones equal; 7278 pairs per side, gaps and poll counts reproduce earlier evidence. Cause of early readiness not yet demonstrated."
+  },
+  "pending_qa08_ipl_ready": {
+    "status": "In progress; exact push run confirmed",
+    "branch": "experiments/fidelity-qa08-upload-preamble-20261224",
+    "base_sha": "8d1befbabe337bfea829ccc2076435aacfd6a616",
+    "source_sha": "07d2ab3f302ffa209a362d280c0896e802364d3f",
+    "run_id": 51682426393,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51682426393",
+    "observer_blob": "a17b3c6437e0d40df7e20af683c7df80c01e92b7",
+    "recipe_blob": "b3e863c52ec212ef658ac01d71c257ebcec23680",
+    "request_blob": "d03c642b1645aaa87fe05c48820a53fbbc0a5dbb",
+    "observed": "Same branch attempt3 adds read-only reference SMP local tick counter, CPU port delivery, SPC F4..F7 reads/writes and native portClock, actual apu_writePortNow and corresponding F4..F7 read/write observers for fields3890..3891. Compute reset FF delivery to first AA/BB readiness, first SPC read of FF and local elapsed intervals, CPU port poll counts and ordered digest. Remove cached APU objects before build; strip both raw port and handshake rows from published logs, retain redacted window and derived summary only. Existing gameplay and comparison controls preserved. Pinned anchors verified on source, hosted compile and observations unverified. Exact push run51682426393 in_progress via Actions collection. No timing edit or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

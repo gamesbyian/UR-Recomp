@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Is the one-field result-screen lead caused by OAM DMA producer phase, or by OAM state consumed during the native raster?",
-  "expected": "Retain 900-file coverage and historical mask controls; compare original per-field OAM write journal with native raw counter and line 1/92/154/224 snapshots, reporting counts, beam positions, hashes and exact equality only; no gate credit.",
+  "question": "Where does the one-field results OAM/raster lead first appear relative to the final held input and the transition into results, and do semantic flags lead with it?",
+  "expected": "372 consecutive paired original/native completed fields 3680..4051 with full state snapshot lengths, RGB5 callback identity, same-index and previous-native WRAM/OAM/CGRAM difference counts and menu/track/race flags, historical mask positive at 4031 and exact negative 4047. Retain aggregates only; no gate credit.",
   "owner": "fidelity",
-  "attempt": 5
+  "attempt": 6
 }

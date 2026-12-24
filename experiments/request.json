@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does the earlier sound transfer at 02:80D1/80DB exhibit compressed byte-write cadence or different acknowledgement timing before the bulk upload?",
-  "expected": "Compare complete preamble ordered write payload digests, within-pair master clocks and poll counts, retaining only redacted timing and aggregate evidence. Same cold 2P route and 84 result fields as controls.",
+  "question": "Where does the original/native CPU phase first diverge before the initial 02:80D1 sound transfer begins in field 3891?",
+  "expected": "Unique ordered CPU contexts in fields 3888-3892, with actual beam and pending master clocks, distinguish pre-existing lead from preamble setup. Retain pair timing and the same 84 result fields as controls.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

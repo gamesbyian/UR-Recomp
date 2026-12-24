@@ -48,6 +48,8 @@ python3 tools/baldosa_joy_word_timing_patch.py "$TMP/baldosa/snesrecomp/runner/s
 python3 tools/baldosa_dsp_signed_mix_patch.py --game "$TMP/baldosa" --reference third_party/src/snes9x-libretro --apply
 python3 tools/baldosa_dsp_streaming_patch.py --game "$TMP/baldosa"
 python3 experiments/qa08-current-2p.py patch "$TMP/baldosa/snesrecomp"
+python3 -m py_compile experiments/qa08-oam-producer.py
+python3 experiments/qa08-oam-producer.py patch "$TMP/baldosa/snesrecomp"
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
 python3 tools/baldosa_legacy_rgb565_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"
 cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
@@ -56,13 +58,13 @@ CORE="$GITHUB_WORKSPACE/.tools/src/snes9x-libretro/libretro/snes9x_libretro.so"
 NATIVE="$TMP/baldosa/build/UniracersSNESRecomp"
 REF="$TMP/snesref/snesref"
 sha256sum "$CORE" "$NATIVE" "$REF" "$ROUTE" > "$OUT/source-identities.txt"
-mkdir -p "$TMP/ref/frames" "$TMP/ref/state" "$TMP/native/frames" "$TMP/native/state"
+mkdir -p "$TMP/ref/frames" "$TMP/ref/state" "$TMP/native/frames" "$TMP/native/state" "$TMP/native/trace"
 grep -v '^turbo ' "$ROUTE" > "$TMP/ref/route.script"
 printf '[General]\nDisableFrameDelay = 1\n[Graphics]\nNewRenderer = 0\n[Sound]\nEnableAudio = 0\n' > "$TMP/native/config.ini"
 set +e
 (cd "$TMP/ref"; SNESREF_HEADLESS=1 SNESREF_FAST=1 SNESREF_WRAM_FILL=0 SNESREF_SCRIPT="$TMP/ref/route.script" SNESREF_DUMP_DIR="$TMP/ref/state" SNESREF_FRAME_DUMP_DIR="$TMP/ref/frames" SNESREF_FRAME_DUMP_NATIVE=1 SNESREF_FRAME_DUMP_FROM=4027 SNESREF_FRAME_DUMP_TO=4179 SNESREF_FRAME_DUMP_STEP=1 SDL_AUDIODRIVER=dummy timeout 300 "$REF" "$CORE" "$ROM") > "$OUT/reference.log" 2>&1
 R=$?
-(cd "$TMP/native"; SDL_AUDIODRIVER=dummy SNESRECOMP_FRAMEDUMP_PIXELS=1 SNESRECOMP_FRAMEDUMP_VIDEO=1 SNESRECOMP_FRAMEDUMP_START=4027 SNESRECOMP_FRAMEDUMP_END=4179 SNESRECOMP_DUMP_DIR="$TMP/native/state" timeout 300 xvfb-run -a "$NATIVE" --no-launcher --config "$TMP/native/config.ini" --script "$TMP/ref/route.script" --framedump "$TMP/native/frames" "$ROM") > "$OUT/native.log" 2>&1
+(cd "$TMP/native"; UR_QA08_TRACE_DIR="$TMP/native/trace" SDL_AUDIODRIVER=dummy SNESRECOMP_FRAMEDUMP_PIXELS=1 SNESRECOMP_FRAMEDUMP_VIDEO=1 SNESRECOMP_FRAMEDUMP_START=4027 SNESRECOMP_FRAMEDUMP_END=4179 SNESRECOMP_DUMP_DIR="$TMP/native/state" timeout 300 xvfb-run -a "$NATIVE" --no-launcher --config "$TMP/native/config.ini" --script "$TMP/ref/route.script" --framedump "$TMP/native/frames" "$ROM") > "$OUT/native.log" 2>&1
 N=$?
 set -e
 printf '%s %s\n' "$R" "$N" > "$OUT/exit-status.txt"
@@ -94,3 +96,5 @@ if bad:
     raise SystemExit(f"capture coverage incomplete: {len(bad)} of {len(expected)} missing or malformed")
 PY
 python3 experiments/qa08-current-2p.py compare "$TMP" "$OUT"
+
+python3 experiments/qa08-oam-producer.py compare "$TMP" "$OUT"

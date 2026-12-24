@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does the early two-player results transition originate in sound upload start time, byte transfer cadence, or post-upload waiting?",
-  "expected": "Compare actual port access timing and per-lane write counts/hashes in fields 3950-3975; preserve earlier CPU and raster controls, retain no raw payload values. Distinguish earlier entry from differing transfer progress; no gate credit.",
+  "question": "Does correcting the demonstrated bulk APU upload block's duplicated pointer fetch and lumped clock order restore port cadence and same-field results?",
+  "expected": "Source-guarded single-block candidate on the same full two-pad route; capture fields 3900-3975 including unclipped upload entry, aggregate complete paired-write hashes/cadence and compare 84 unchanged raster/state controls against original and prior baseline. No production or acceptance credit.",
   "owner": "fidelity",
-  "attempt": 9
+  "attempt": 10
 }

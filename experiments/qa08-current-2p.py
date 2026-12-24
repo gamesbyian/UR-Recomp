@@ -10,6 +10,18 @@ def replace_once(path, old, new):
     path.write_text(s.replace(old,new,1))
 
 def patch(root):
+    # Observe after retro_run and increment, not by splitting a held input.
+    front=root/"tools/snesref/frontend.cpp"
+    replace_once(front,"        g_frame++;\n        trace_tick();",
+        """        g_frame++;
+        if ((g_frame >= 4028 && g_frame <= 4036) ||
+            (g_frame >= 4044 && g_frame <= 4052) ||
+            (g_frame >= 4172 && g_frame <= 4180)) {
+            char tag[32];
+            snprintf(tag, sizeof(tag), "phase_%06u", g_frame);
+            do_dump(tag);
+        }
+        trace_tick();""")
     host=root/"runner/src/desktop/host_main.c"
     compose="""  ComposeOsd(pixel_buffer, pitch, g_snes_width * render_scale,
              g_snes_height * render_scale, 2);
@@ -53,16 +65,45 @@ def compare(root,out):
     # Independent native/original producer indices both denote the completed zero-based simulation.
     # No shift or historic CRC equality is imposed; this is a same-index census only.
     rows=[]
-    for f in range(3999,5296,16):
-        a=(root/"ref/frames"/f"frame_{f:06d}_256x224.raw").read_bytes()
-        p=root/"native/frames"
-        b=bmp(p/f"frame_{f:06d}.bmp")
+    p=root/"native/frames"
+    q=root/"ref/state"
+    native={}
+    for f in range(4027,4180):
         w=(p/f"frame_{f:06d}_wram.bin").read_bytes()
         o=(p/f"frame_{f:06d}_oam.bin").read_bytes()
         c=(p/f"frame_{f:06d}_cgram.bin").read_bytes()
         if (len(w),len(o),len(c))!=(131072,544,512): raise ValueError("incomplete native provenance")
-        rows.append(dict(frame=f,original_sha256=sha(a),native_sha256=sha(b),native_wram_sha256=sha(w),native_oam_sha256=sha(o),native_cgram_sha256=sha(c),native_menu=w[0x9f],native_track=w[0xce],native_in_race=w[0x313],native_medal_slots=[o[4*i+2] for i in (112,113,114)],**score(a,b)))
-    (out/"comparison.json").write_text(json.dumps(dict(rows=rows,registration="same zero-based completed index; semantic phase unqualified",scope="native pre-OSD presentation buffer, not effective scanline ownership",course_credit=0),indent=2))
+        native[f]=(w,o,c)
+    for g in list(range(4028,4037))+list(range(4044,4053))+list(range(4172,4181)):
+        f=g-1
+        stem=q/f"phase_{g:06d}"
+        def load(s): return stem.with_name(stem.name+"."+s).read_bytes()
+        info=json.loads(load("info.json"))
+        if (info["frame"],info["fb_frame"],info["fb_width"],info["fb_height"])!=(g,g,256,224):
+            raise ValueError("original postrun/callback label mismatch")
+        w,o,c=map(load,("wram.bin","oam.bin","cgram.bin"))
+        if (len(w),len(o),len(c))!=(131072,544,512): raise ValueError("incomplete original provenance")
+        a=(root/"ref/frames"/f"frame_{f:06d}_256x224.raw").read_bytes()
+        if score(a,load("fb.bgrx"))["wrong_rgb5"]: raise ValueError("postrun raster does not match callback")
+        b=bmp(p/f"frame_{f:06d}.bmp")
+        nw,no,nc=native[f]
+        nearby=[]
+        for n in range(max(4027,f-4),min(4179,f+4)+1):
+            x,y,z=native[n]
+            nearby.append(dict(offset=n-f,oam_differing_bytes=sum(i!=j for i,j in zip(o,y)),
+                cgram_differing_bytes=sum(i!=j for i,j in zip(c,z)),
+                wram_differing_bytes=sum(i!=j for i,j in zip(w,x)),
+                native_medal_slots=[y[4*i+2] for i in (112,113,114)]))
+        # No raw assets, saves or WRAM are published.
+        rows.append(dict(frame=f,original_host_frame=g,original_sha256=sha(a),native_sha256=sha(b),
+            original_menu=w[0x9f],native_menu=nw[0x9f],original_track=w[0xce],native_track=nw[0xce],
+            original_in_race=w[0x313],native_in_race=nw[0x313],
+            original_oam_sha256=sha(o),native_oam_sha256=sha(no),
+            original_cgram_sha256=sha(c),native_cgram_sha256=sha(nc),
+            original_medal_slots=[o[4*i+2] for i in (112,113,114)],
+            native_medal_slots=[no[4*i+2] for i in (112,113,114)],
+            nearby=nearby,**score(a,b)))
+    (out/"comparison.json").write_text(json.dumps(dict(rows=rows,registration="original callback f and postrun f+1 cross-checked by RGB5; native completed index f; no beam equivalence claimed",scope="postrun snapshot and pre-OSD native raster; not effective scanline ownership",course_credit=0),indent=2))
 if __name__=="__main__":
     if sys.argv[1]=="patch": patch(Path(sys.argv[2]))
     elif sys.argv[1]=="compare": compare(Path(sys.argv[2]),Path(sys.argv[3]))

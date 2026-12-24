@@ -36,7 +36,6 @@ rm -- .tools/src/snes9x-libretro/cpuexec.o
 make -C .tools/src/snes9x-libretro/libretro -j2
 test -s .tools/src/snes9x-libretro/cpuexec.o
 python3 experiments/qa08-current-2p.py patch-native-cpu "$TMP/baldosa/snesrecomp"
-python3 experiments/qa08-current-2p.py patch-native-ports "$TMP/baldosa/snesrecomp"
 python3 experiments/qa08-current-2p.py patch-ref "$TMP/baldosa/snesrecomp"
 cmake -S "$TMP/baldosa/snesrecomp/tools/snesref" -B "$TMP/snesref" -DCMAKE_BUILD_TYPE=Release
 cmake --build "$TMP/snesref" -j2
@@ -55,6 +54,8 @@ python3 tools/baldosa_joy_word_timing_patch.py "$TMP/baldosa/snesrecomp/runner/s
 # Qualify the pristine DSP blob before adding the RF095 observation hooks.
 python3 tools/baldosa_dsp_signed_mix_patch.py --game "$TMP/baldosa" --reference third_party/src/snes9x-libretro --apply
 python3 tools/baldosa_dsp_streaming_patch.py --game "$TMP/baldosa"
+# Instrument only after blob-pinned runtime and save-state transforms.
+python3 experiments/qa08-current-2p.py patch-native-ports "$TMP/baldosa/snesrecomp"
 python3 experiments/qa08-current-2p.py patch "$TMP/baldosa/snesrecomp"
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF -DSNESRECOMP_ENABLE_TRACE=ON
 python3 tools/baldosa_legacy_rgb565_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"

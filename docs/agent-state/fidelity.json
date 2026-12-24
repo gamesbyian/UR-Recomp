@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 378,
+  "revision": 379,
   "status": "running",
-  "updated_utc": "2026-12-24T18:57:21Z",
+  "updated_utc": "2026-12-24T20:01:25Z",
   "last_confirmed": {
     "kind": "qa08_upload_production_merged",
     "result": "Integrated narrow proven upload bus-order repair; exact PR hygiene, unit and native Win32 bridge passed",
@@ -452,12 +452,13 @@
     51590118234,
     51599681786,
     51610758146,
-    51620026816
+    51620026816,
+    51648603471
   ],
   "next": {
     "work_id": "FIDELITY-QA08-PREUPLOAD-PRODUCTION",
     "action": "Inspect exact integrated-source paired route and pre-upload chronology",
-    "first_move": "Check run51648603471 exact source; verify artifact receipt, checksums, route milestones, 84 result rows, complete port pairs, and unique-context anchor sequence independently. Assess actual V/H vs pending master clocks and cross-field anchor ordering; if observer fails, repair at cause. If earlier lead already present throughout f3906, trace earlier bounded interval or target a demonstrated path defect rather than global shift.",
+    "first_move": "Check run51657807357 exact source; verify artifact receipt, checksums, route milestones, 84 result rows, complete port pairs, and unique-context anchor sequence independently. Assess actual V/H vs pending master clocks and cross-field anchor ordering; if observer fails, repair at cause. If earlier lead already present throughout f3906, trace earlier bounded interval or target a demonstrated path defect rather than global shift.",
     "pass_condition": "Production transform full route verified, pre-upload discrepancy narrowed or bounded negative evidence; no formal acceptance."
   },
   "fallback": {
@@ -2101,15 +2102,29 @@
     }
   },
   "pending_qa08_preupload_production": {
-    "status": "Queued; actual production tool and pre-upload phase trace",
+    "status": "Retry queued; fixed request admission only",
     "branch": "experiments/fidelity-qa08-preupload-production-20261224",
     "base_sha": "b81c9ea961c5d39481313053036e652911119e08",
-    "source_sha": "6ca055283317d37363499f411a6e7ad800ae9f85",
-    "run_id": 51648603471,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51648603471",
+    "source_sha": "ec8d9a5b535d10633b08107a7cdcc2148e1df479",
+    "run_id": 51657807357,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51657807357",
     "recipe_blob": "3c472f4d18eb06802ee5334ad5e11c032b16a0ee",
     "observer_blob": "de11c1977328b98c7e3db5778ad41653a3168644",
-    "request_blob": "7fb97191b5ad884f2e9882b9f878a282a4336fd6",
-    "observed": "Read live main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev377. Main b81c9ea961c5d39481313053036e652911119e08 includes merged PR3530. Inspected production transform CLI and exact previous full 2P recipe/observer. Created fresh experiment branch from current main with the actual production tool replacing experimental upload transform after RF017 verification, retained identical pinned ROM verification, stock route and 84 result fields, complete upload payload hashes/cadence and prior path checks. Added bounded f3906..3908 reference opcode/NMI and native block-entry traces: canonical mirror PC, actual V/H on both, native master and beamMasterLast separately; unique eight-PC contexts over reference filtered to observed native entry addresses, cross-field anchor pairs and order-break count; no repeated-loop pairing assumption. Zero unique anchors is inconclusive. Beam delta is diagnostic and may include pending beam consumption; do not infer absolute phase or causality from it alone. No new raw ROM, frames, or port values exported. Exact source 6ca055283317d37363499f411a6e7ad800ae9f85 push run51648603471 confirmed queued. No compilation/gameplay evidence yet, no new production change, nominee replacement or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "request_blob": "c13dc0948d784e64ebac15c7dcb8d58bc2179173",
+    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev378. Run51648603471 exact source6ca055283317d37363499f411a6e7ad800ae9f85 validate job159648701582 passed ten request unit tests but rejected question due to U+2013 in field range, no receipt or artifacts, script_linux skipped. Inspected exact request and current strict validator. Replaced en dash with ASCII hyphen and incremented attempt to 2, independently checked exact six keys, printable ASCII and bounded lengths, same valid script header and identical recipe blob3c472f4d18eb06802ee5334ad5e11c032b16a0ee; no validator change. Retry source ec8d9a5b535d10633b08107a7cdcc2148e1df479 exact push run51657807357 queued. No runtime evidence or production change. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "prior_attempt": {
+      "status": "Rejected at admission; no gameplay",
+      "branch": "experiments/fidelity-qa08-preupload-production-20261224",
+      "base_sha": "b81c9ea961c5d39481313053036e652911119e08",
+      "source_sha": "6ca055283317d37363499f411a6e7ad800ae9f85",
+      "run_id": 51648603471,
+      "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51648603471",
+      "recipe_blob": "3c472f4d18eb06802ee5334ad5e11c032b16a0ee",
+      "observer_blob": "de11c1977328b98c7e3db5778ad41653a3168644",
+      "request_blob": "7fb97191b5ad884f2e9882b9f878a282a4336fd6",
+      "observed": "Read live main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev377. Main b81c9ea961c5d39481313053036e652911119e08 includes merged PR3530. Inspected production transform CLI and exact previous full 2P recipe/observer. Created fresh experiment branch from current main with the actual production tool replacing experimental upload transform after RF017 verification, retained identical pinned ROM verification, stock route and 84 result fields, complete upload payload hashes/cadence and prior path checks. Added bounded f3906..3908 reference opcode/NMI and native block-entry traces: canonical mirror PC, actual V/H on both, native master and beamMasterLast separately; unique eight-PC contexts over reference filtered to observed native entry addresses, cross-field anchor pairs and order-break count; no repeated-loop pairing assumption. Zero unique anchors is inconclusive. Beam delta is diagnostic and may include pending beam consumption; do not infer absolute phase or causality from it alone. No new raw ROM, frames, or port values exported. Exact source 6ca055283317d37363499f411a6e7ad800ae9f85 push run51648603471 confirmed queued. No compilation/gameplay evidence yet, no new production change, nominee replacement or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+      "validate_job_id": 159648701582,
+      "result": "Non-ASCII question; no artifacts; script skipped"
+    }
   }
 }

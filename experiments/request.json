@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Where does the one-field results OAM/raster lead first appear relative to the final held input and the transition into results, and do semantic flags lead with it?",
-  "expected": "372 consecutive paired original/native completed fields 3680..4051 with full state snapshot lengths, RGB5 callback identity, same-index and previous-native WRAM/OAM/CGRAM difference counts and menu/track/race flags, historical mask positive at 4031 and exact negative 4047. Retain aggregates only; no gate credit.",
+  "question": "Which guest CPU dispatch path precedes the first one-field menu-state lead at QA08 fields 3972-3975?",
+  "expected": "Retain bounded original instruction/NMI and native AOT block paths, non-stack WRAM differences and positive/negative raster controls. Distinguish transition producer path from field registration; no acceptance credit.",
   "owner": "fidelity",
-  "attempt": 6
+  "attempt": 7
 }

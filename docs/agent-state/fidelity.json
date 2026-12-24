@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 379,
+  "revision": 380,
   "status": "running",
-  "updated_utc": "2026-12-24T20:01:25Z",
+  "updated_utc": "2026-12-24T20:59:00Z",
   "last_confirmed": {
-    "kind": "qa08_upload_production_merged",
-    "result": "Integrated narrow proven upload bus-order repair; exact PR hygiene, unit and native Win32 bridge passed",
-    "source_sha": "2ada4684d1f5745c16eac7ebd45fcbef5ebbac96",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3530",
-    "observed": "Read main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev376. Reviewed all four PR patches. Exact head checks hygiene run51631134218 job159590433129, complete Python unit shards run51631134316 job159590432407, native Windows bridge run51631134212 job159590432201 all success. Actual Win32 PE compilation and pinned generated source verification passed, along with native P2 Restart/Resume, display, profile, launcher and save controls; skipped journey variants not claimed. Squash merged expected exact head as b81c9ea961c5d39481313053036e652911119e08. Prior equivalent experimental full 2P route verified cadence; production port full original/native route and residual earlier phase still open. No nominee change or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qa08_production_full_route",
+    "result": "Both complete 5484 frames, 4 matched route milestones, 84 result rows; all 42582 native pairs 50 clocks (463 bank82, 42119 bank02); payload comparison exact per experiment digest; remaining one-field lead and 37/37 prior-field raster/OAM/CGRAM. Independent raw timing and early PC context verification: 56 ordered unique anchors, 10 in f3906 beam lead41942..42552 clocks, pending0..454; f3907 includes pending up to92760 and ambiguous wrap. Native lead already substantial during preamble 80DB poll, not accounted for by pending beam alone. No phase repair or acceptance.",
+    "source_sha": "ec8d9a5b535d10633b08107a7cdcc2148e1df479",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51657807357",
+    "observed": "Read main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev379. Exact run51657807357 both applicable jobs success; independently downloaded 3199255-byte artifact17796564793 matching SHA256, all18 ZIP members CRC clean, receipt exact source success unreviewed zero credit. Both route exits0, milestones248/1638/1989/5184 and end5484 match. Independently paired redacted raw 85164 writes per side, native 42582 intervals50; reference same-scanline 39524 intervals50 and1570 intervals90. Payload values deliberately not retained; matching full pair digest d393e97bd52ebed204b532dc493c0a6c04d24ab7e6d1074f3fec9be8b6cad71e is experiment-reported. 84 result rows and prior-field 37/37 RGB5/OAM/CGRAM confirmed. Recomputed unique 8-PC contexts from 40318 reference and16270 native raw early records (16268 filtered reference), 56 ordered anchors with no order breaks; f3906 10 anchors nominal lead41942..42552, pending0..454. At f3907 native pending up to92760 makes some beam comparisons ambiguous. Inspected upstream bank82_part00_v2.c 80D1: two audio port writes ($2141/$2140) in one block, then 80DB waits for acknowledgement; analogous lumped timing hypothesis, not proven. Earlier preamble observer dispatched on fresh main8d1befbabe337bfea829ccc2076435aacfd6a616; intervening main changes limited to Windows tour resume/probe. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -453,13 +453,14 @@
     51599681786,
     51610758146,
     51620026816,
-    51648603471
+    51648603471,
+    51657807357
   ],
   "next": {
-    "work_id": "FIDELITY-QA08-PREUPLOAD-PRODUCTION",
-    "action": "Inspect exact integrated-source paired route and pre-upload chronology",
-    "first_move": "Check run51657807357 exact source; verify artifact receipt, checksums, route milestones, 84 result rows, complete port pairs, and unique-context anchor sequence independently. Assess actual V/H vs pending master clocks and cross-field anchor ordering; if observer fails, repair at cause. If earlier lead already present throughout f3906, trace earlier bounded interval or target a demonstrated path defect rather than global shift.",
-    "pass_condition": "Production transform full route verified, pre-upload discrepancy narrowed or bounded negative evidence; no formal acceptance."
+    "work_id": "FIDELITY-QA08-UPLOAD-PREAMBLE",
+    "action": "Inspect preamble write and acknowledgement chronology before bulk upload",
+    "first_move": "Check exact run51666111081, artifact and receipt. Independently compare redacted pair gaps, poll counts, entry and final pair phase, and 84-field controls. If demonstrated block-order defect, inspect every generated clone and test minimal correction without changing total cycles; if clipped/missing pairs fix observer at cause. If no meaningful discrepancy, trace preceding preamble entry or producer/consumer timing with bounded question. No global delay.",
+    "pass_condition": "Demonstrated preamble cause or bounded negative evidence; preserve integrated production upload verification; no formal acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2102,7 +2103,7 @@
     }
   },
   "pending_qa08_preupload_production": {
-    "status": "Retry queued; fixed request admission only",
+    "status": "Completed; integrated production full route and cadence verified, earlier preamble discrepancy isolated",
     "branch": "experiments/fidelity-qa08-preupload-production-20261224",
     "base_sha": "b81c9ea961c5d39481313053036e652911119e08",
     "source_sha": "ec8d9a5b535d10633b08107a7cdcc2148e1df479",
@@ -2125,6 +2126,20 @@
       "observed": "Read live main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev377. Main b81c9ea961c5d39481313053036e652911119e08 includes merged PR3530. Inspected production transform CLI and exact previous full 2P recipe/observer. Created fresh experiment branch from current main with the actual production tool replacing experimental upload transform after RF017 verification, retained identical pinned ROM verification, stock route and 84 result fields, complete upload payload hashes/cadence and prior path checks. Added bounded f3906..3908 reference opcode/NMI and native block-entry traces: canonical mirror PC, actual V/H on both, native master and beamMasterLast separately; unique eight-PC contexts over reference filtered to observed native entry addresses, cross-field anchor pairs and order-break count; no repeated-loop pairing assumption. Zero unique anchors is inconclusive. Beam delta is diagnostic and may include pending beam consumption; do not infer absolute phase or causality from it alone. No new raw ROM, frames, or port values exported. Exact source 6ca055283317d37363499f411a6e7ad800ae9f85 push run51648603471 confirmed queued. No compilation/gameplay evidence yet, no new production change, nominee replacement or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
       "validate_job_id": 159648701582,
       "result": "Non-ASCII question; no artifacts; script skipped"
-    }
+    },
+    "artifact_id": 17796564793,
+    "artifact_sha256": "14ffe37640156511c66c11bf0af0d1fe230b3c35a0df2a5d94e2ddd1c007e687",
+    "job_id": 159679596055,
+    "validate_job_id": 159679385561,
+    "result": "Both complete 5484 frames, 4 matched route milestones, 84 result rows; all 42582 native pairs 50 clocks (463 bank82, 42119 bank02); payload comparison exact per experiment digest; remaining one-field lead and 37/37 prior-field raster/OAM/CGRAM. Independent raw timing and early PC context verification: 56 ordered unique anchors, 10 in f3906 beam lead41942..42552 clocks, pending0..454; f3907 includes pending up to92760 and ambiguous wrap. Native lead already substantial during preamble 80DB poll, not accounted for by pending beam alone. No phase repair or acceptance."
+  },
+  "pending_qa08_upload_preamble": {
+    "status": "Queued",
+    "branch": "experiments/fidelity-qa08-upload-preamble-20261224",
+    "base_sha": "8d1befbabe337bfea829ccc2076435aacfd6a616",
+    "source_sha": "7042585b9cac9c7c426012fcbc3bb055877e943c",
+    "run_id": 51666111081,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51666111081",
+    "observed": "New bounded preamble port observer restricts actual accesses to canonical 028080..028160 fields3800..3907, fails closed on clipped/empty capture and invalid 80D1..80DA port1/port0 pairing. Retains per-pair redacted timing, ordered payload digest, poll counts and ack diagnostic, existing 84 result fields and unique early PC anchors; raw port values ephemeral. Observer commit6346c7aaeb04712d5a29830d6a3b7bd3dd106e27, recipe blob2e3b1d543d5f90e56469359efa0483a9db39f008, request blob7d6e26ba2ad275f42b3bf79cd263dc33c666f7d2. Exact push queued verified. No production change, no causal preamble result yet. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

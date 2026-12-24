@@ -171,7 +171,7 @@ void qa08_ref_port(int kind,int port,int value) {
         qa08_last_pc,(int)CPU.V_Counter,(int)CPU.Cycles,port,value);
 }
 static void qa08_path(int kind) {
-    if (qa08_call_frame>=3906 && qa08_call_frame<=3908)
+    if (qa08_call_frame>=3888 && qa08_call_frame<=3892)
         fprintf(stderr,"QA08EARLY %d %d %06x %d %d\n",qa08_call_frame,kind,
             (unsigned)Registers.PBPC,(int)CPU.V_Counter,(int)CPU.Cycles);
     if (qa08_call_frame<3971 || qa08_call_frame>3976) return;
@@ -205,7 +205,7 @@ void qa08_native_port(int kind,int port,int value,unsigned long long clock,int b
 void cpu_trace_block(CpuState *cpu, uint32_t pc24) {
     { extern int snes_frame_counter;
       qa08_last_pc=pc24;
-      if (snes_frame_counter>=3906 && snes_frame_counter<=3908 && g_snes)
+      if (snes_frame_counter>=3888 && snes_frame_counter<=3892 && g_snes)
           fprintf(stderr,"QA08EARLY %d 0 %06x %u %u %llu %llu\n",
               snes_frame_counter,(unsigned)pc24,(unsigned)g_snes->vPos,
               (unsigned)g_snes->hPos,(unsigned long long)cpu->master_cycles,
@@ -402,13 +402,13 @@ def verify_early(out):
             if len(t)!=(6 if side=="reference" else 8):
                 raise ValueError("invalid early chronology width")
             row=[int(t[1]),int(t[2]),int(t[3],16),*map(int,t[4:])]
-            if not (3906<=row[0]<=3908 and row[1] in (0,1,2,3) and 0<=row[3]<=262 and 0<=row[4]<=1500):
+            if not (3888<=row[0]<=3892 and row[1] in (0,1,2,3) and 0<=row[3]<=262 and 0<=row[4]<=1500):
                 raise ValueError("invalid early beam position")
             rows.append(row)
-        if not rows or len(rows)>300000 or set(r[0] for r in rows)!=set(range(3906,3909)):
+        if not rows or len(rows)>300000 or set(r[0] for r in rows)!=set(range(3888,3893)):
             raise ValueError("missing or oversized early trace")
         result[side]={"total":len(rows),"event_counts":dict(Counter(r[1] for r in rows)),
-                      "fields":{str(f):sum(r[0]==f for r in rows) for f in range(3906,3909)}}
+                      "fields":{str(f):sum(r[0]==f for r in rows) for f in range(3888,3893)}}
         records[side]=[r for r in rows if r[1]==0]
     native_pcs={r[2]&0x7fffff for r in records["native"]}
     records["reference"]=[r for r in records["reference"] if (r[2]&0x7fffff) in native_pcs]

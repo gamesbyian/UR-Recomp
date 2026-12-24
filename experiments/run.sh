@@ -30,11 +30,13 @@ test "$(git -C "$TMP/baldosa/snesrecomp" rev-parse HEAD)" = 075fbe4c8e0d97b0013b
 python3 tools/bootstrap_toolchain.py --offline --tool snes9x-libretro --jobs 2
 python3 -m py_compile experiments/qa08-current-2p.py
 python3 experiments/qa08-current-2p.py patch-reference-cpu "$GITHUB_WORKSPACE/.tools/src/snes9x-libretro"
+python3 experiments/qa08-current-2p.py patch-reference-ports "$GITHUB_WORKSPACE/.tools/src/snes9x-libretro"
 test -f .tools/src/snes9x-libretro/cpuexec.o
 rm -- .tools/src/snes9x-libretro/cpuexec.o
 make -C .tools/src/snes9x-libretro/libretro -j2
 test -s .tools/src/snes9x-libretro/cpuexec.o
 python3 experiments/qa08-current-2p.py patch-native-cpu "$TMP/baldosa/snesrecomp"
+python3 experiments/qa08-current-2p.py patch-native-ports "$TMP/baldosa/snesrecomp"
 python3 experiments/qa08-current-2p.py patch-ref "$TMP/baldosa/snesrecomp"
 cmake -S "$TMP/baldosa/snesrecomp/tools/snesref" -B "$TMP/snesref" -DCMAKE_BUILD_TYPE=Release
 cmake --build "$TMP/snesref" -j2
@@ -76,4 +78,5 @@ test "$R" = 0 && test "$N" = 0
 # Compare every completed field from before the final held input through result entry.
 python3 experiments/qa08-current-2p.py compare-onset "$TMP" "$OUT"
 python3 experiments/qa08-current-2p.py verify-path "$OUT"
+python3 experiments/qa08-current-2p.py verify-ports "$OUT"
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

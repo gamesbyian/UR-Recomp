@@ -5854,15 +5854,17 @@ extern "C" int ur_baldosa_modern_root_records_only_session(void) {
         !g_private_replay_requested && !g_ghost_options_visited &&
         !g_join_owner_revoked ? 1 : 0;
 }
-// An earned continuation is a durable career commitment. Host-only idle
-// attract and cancelled tour panels do not own that career, even if stock
-// demo code changes its live rider/mode bytes. Other explicit publication
-// paths (profile creation, switch, ghost preference) retain their own rules.
+// An earned continuation is a durable career commitment. Host-only idle,
+// cancelled tour panels and creation of a separate racer do not own the
+// active racer's career, even if stock demo code changes live rider/mode.
+// Second-racer creation publishes only its own profile and the catalog;
+// retain the active racer's exact durable baseline. A queued selector
+// switch still needs the normal locked save/selector finish path, and
+// explicit ghost preference publication retains its own rules.
 extern "C" int ur_baldosa_modern_root_tour_frontend_only_session(void) {
     return configured() && !g_ever_entered_stock &&
         !g_career_stock_handed_off && !g_first_racer_created &&
-        !g_second_racer_created && !g_existing_switch_saved &&
-        !g_ghost_options_visited ? 1 : 0;
+        !g_existing_switch_saved && !g_ghost_options_visited ? 1 : 0;
 }
 extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void) {
     cancel_private_replay("shutdown");

@@ -25,6 +25,8 @@ from baldosa_native_first_racer_probe import (
     verify_native_save_codec,
     verify_reboot,
 )
+from baldosa_native_existing_p1_ui_probe import require_switch
+from baldosa_native_second_racer_probe import require_p2_creation
 from baldosa_native_1p_records_probe import (
     native_records_reopened,
     source_finish_script,
@@ -244,11 +246,155 @@ def verify_tour_action(log: str, action: str, before: dict, after: dict) -> None
         raise ValueError("Menu-only action minted a played run")
 
 
+def verify_profile_switch_isolation(before: dict, after: dict,
+                                    *, inactive: bool) -> None:
+    """An inactive owner must retain exact bytes; an active fresh B may save
+    ordinary frontend state, but may never acquire A's career."""
+    keys = ("profile", "rider", "medal", "flags", "continuation",
+            "medal_table_sha256", "other_flags_sha256")
+    if inactive:
+        keys += ("raw_sha256", "typed_sha256", "generation")
+    if (not before["raw_typed_match"] or not after["raw_typed_match"]
+            or any(before[key] != after[key] for key in keys)
+            or after["generation"] < before["generation"]):
+        raise ValueError(f"Profile switch crossed durable ownership: {before!r} -> {after!r}")
+
+
+def records_tree(user: Path, profile: str) -> dict[str, str]:
+    root = user / "runs" / profile
+    if root.is_symlink():
+        raise ValueError("Redirected Records owner")
+    if not root.exists():
+        return {}
+    if not root.is_dir():
+        raise ValueError("Invalid Records owner")
+    result = {}
+    for path in root.rglob("*"):
+        if path.is_symlink():
+            raise ValueError("Redirected Records artifact")
+        if path.is_file():
+            result[path.relative_to(root).as_posix()] = sha256(path)
+    return result
+
+
+def exercise_profile_switch(exe: Path, rom: Path, fixture: Path, user: Path,
+                            output: Path, *, video: str, timeout: int) -> None:
+    """Switch away from genuinely earned A, visit fresh B, then resume A."""
+    selector = user / "host-state-v1.txt"
+    catalog = user / "profiles-v1.txt"
+    original_selector = require_regular_file(selector, "A selector")
+    original_catalog = require_regular_file(catalog, "single-racer catalog")
+    records_a = records_tree(user, P1)
+    if not records_a or records_tree(user, "andrew"):
+        raise ValueError("Expected earned A Records and absent B Records")
+    evidence = {}
+
+    def pair(name: str) -> tuple[bytes, bytes]:
+        root = user / "saves" / ("profile-" + name)
+        return (require_regular_file(root / "save.srm", name + " SRAM"),
+                require_regular_file(root / "host-profile.txt", name + " typed"))
+
+    def stage(label: str, log: str, *, has_b: bool = True) -> dict:
+        snapshots = {name: tour_snapshot(*pair(name), log)
+                     for name in ((P1, "andrew") if has_b else (P1,))}
+        evidence[label] = {
+            "profiles": snapshots,
+            "selector_sha256": sha256(selector),
+            "catalog_sha256": sha256(catalog),
+            "records": {name: records_tree(user, name) for name in (P1, "andrew")},
+        }
+        (output / "profile-switch-snapshots.json").write_text(
+            json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        if records_tree(user, P1) != records_a or records_tree(user, "andrew"):
+            raise ValueError("Menu-only profile journey changed isolated Records")
+        for name in snapshots:
+            verify_native_save_codec(fixture, user, timeout, profile=name)
+        return snapshots
+
+    def game(label: str, mode: str, frames: int) -> str:
+        return run_game(exe, rom, user, output / label, mode,
+                        f"turbo on\nwait {frames}\nquit\n", video, timeout)
+
+    baseline = stage("earned_a", "", has_b=False)[P1]
+    if baseline["profile"] != P1 or baseline["continuation"] != "0:0:0:10000":
+        raise ValueError("Cross-profile journey lacks genuine unfinished A")
+    before = pair(P1)[0]
+    added = game("earned_a_adds_b", "5", 900)
+    a_b = stage("added_b", added)
+    require_p2_creation(added)
+    verify_named_profile_boot_bytes(added, before, profile_id=P1)
+    verify_profile_switch_isolation(baseline, a_b[P1], inactive=True)
+    b = a_b["andrew"]
+    if (b["profile"] != "andrew" or b["rider"] != 1 or b["continuation"]
+            or b["flags"] != [0] * 5 or b["medal"] != 0 or not b["raw_typed_match"]):
+        raise ValueError("New B inherited A's unfinished career")
+    two_catalog = require_regular_file(catalog, "two-racer catalog")
+    if two_catalog == original_catalog or selector.read_bytes() != original_selector:
+        raise ValueError("Add B unexpectedly selected it or failed catalog publication")
+
+    before = pair(P1)[0]
+    switched = game("earned_a_selects_b", "6", 900)
+    at_b = stage("selected_b", switched)
+    require_switch(switched, P1, "andrew")
+    verify_named_profile_boot_bytes(switched, before, profile_id=P1)
+    verify_profile_switch_isolation(baseline, at_b[P1], inactive=True)
+    verify_profile_switch_isolation(b, at_b["andrew"], inactive=True)
+    b_selector = require_regular_file(selector, "B selector")
+    if b_selector == original_selector or catalog.read_bytes() != two_catalog:
+        raise ValueError("Switch to B failed canonical selector-only publication")
+
+    before = pair("andrew")[0]
+    b_log = game("cold_b_opens_empty_records", "1", 1800)
+    b_cold = stage("cold_b", b_log)
+    verify_boot_sram(b_log, before, profile="andrew")
+    if (b_log.count("UR_BALDOSA_MODERN_ROOT records_opened=1 "
+                    "profile=selected validated=0 unavailable=0") != 1
+            or "UR_BALDOSA_NATIVE_TOUR play_actions_opened=1" in b_log
+            or "UR_BALDOSA_NATIVE_RUN CAPTURED=1" in b_log
+            or "UR_BALDOSA_NATIVE_MATCH CAPTURED=1" in b_log
+            or "UR_BALDOSA_NATIVE_RESULT observed=1" in b_log):
+        raise ValueError("Fresh B exposed A's Records/continuation or minted an event")
+    verify_profile_switch_isolation(baseline, b_cold[P1], inactive=True)
+    verify_profile_switch_isolation(b, b_cold["andrew"], inactive=False)
+    if selector.read_bytes() != b_selector or catalog.read_bytes() != two_catalog:
+        raise ValueError("B Records altered selected profile authority")
+
+    before = pair("andrew")[0]
+    back = game("b_selects_earned_a", "6", 900)
+    at_a = stage("selected_a", back)
+    require_switch(back, "andrew", P1)
+    verify_boot_sram(back, before, profile="andrew")
+    verify_profile_switch_isolation(baseline, at_a[P1], inactive=True)
+    verify_profile_switch_isolation(b_cold["andrew"], at_a["andrew"], inactive=False)
+    a_selector = require_regular_file(selector, "returned A selector")
+    if a_selector == b_selector or catalog.read_bytes() != two_catalog:
+        raise ValueError("Switch back to A failed canonical selector-only publication")
+
+    before = pair(P1)[0]
+    fresh = game("returned_a_opens_earned_records", "1", 1800)
+    cold_a = stage("cold_returned_a", fresh)
+    verify_named_profile_boot_bytes(fresh, before, profile_id=P1)
+    native_records_reopened(fresh, profile=P1)
+    verify_profile_switch_isolation(baseline, cold_a[P1], inactive=True)
+    verify_profile_switch_isolation(at_a["andrew"], cold_a["andrew"], inactive=True)
+
+    before = pair(P1)[0]
+    resumed = game("returned_a_resumes_earned_tour", "43", 4800)
+    final = stage("resumed_a", resumed)
+    verify_named_profile_boot_bytes(resumed, before, profile_id=P1)
+    verify_tour_action(resumed, "resume", cold_a[P1], final[P1])
+    verify_profile_switch_isolation(at_a["andrew"], final["andrew"], inactive=True)
+    if selector.read_bytes() != a_selector or catalog.read_bytes() != two_catalog:
+        raise ValueError("Returned A Records/Resume altered selected profile authority")
+
+
 def run(exe: Path, rom: Path, fixture: Path, output: Path,
         *, video: str, timeout: int, earned_tour: bool = False,
-        tour_actions: bool = False) -> dict[str, object]:
-    if tour_actions and not earned_tour:
+        tour_actions: bool = False, profile_switch: bool = False) -> dict[str, object]:
+    if (tour_actions or profile_switch) and not earned_tour:
         raise ValueError("Tour actions require an actually earned continuation")
+    if tour_actions and profile_switch:
+        raise ValueError("Choose one earned-tour extension per run")
     for candidate in (exe, rom, fixture):
         if not candidate.is_file() or candidate.is_symlink():
             raise ValueError("Missing verified native executable/ROM/codec fixture")
@@ -388,8 +534,15 @@ def run(exe: Path, rom: Path, fixture: Path, output: Path,
         if old_anonymous.exists() and (
                 old_anonymous.is_symlink() or sha256(old_anonymous) != anonymous_digest):
             raise ValueError("Tour action overwrote anonymous SRAM")
+    if profile_switch:
+        exercise_profile_switch(exe, rom, fixture, user, output,
+                                video=video, timeout=timeout)
+        if old_anonymous.exists() and (
+                old_anonymous.is_symlink() or sha256(old_anonymous) != anonymous_digest):
+            raise ValueError("Profile switch overwrote anonymous SRAM")
     return {
         "scope": "actual-native-windows-first-racer-to-earned-one-player-records",
+        "native_earned_tour_cross_profile_switch_verified": profile_switch,
         "genuine_tour_qualification_and_cold_continuation_verified": earned_tour,
         "native_play_resume_restart_and_cancellation_verified": tour_actions,
         "native_confirmed_restart_interruption_verified": tour_actions,
@@ -413,11 +566,13 @@ def main() -> int:
     ap.add_argument("--timeout", type=int, default=180)
     ap.add_argument("--earned-tour", action="store_true")
     ap.add_argument("--tour-actions", action="store_true")
+    ap.add_argument("--profile-switch", action="store_true")
     args = ap.parse_args()
     args_list = [getattr(args, key).resolve()
                  for key in ("exe", "rom", "fixture", "out")]
     result = run(*args_list, video=args.video, timeout=args.timeout,
-                 earned_tour=args.earned_tour, tour_actions=args.tour_actions)
+                 earned_tour=args.earned_tour, tour_actions=args.tour_actions,
+                 profile_switch=args.profile_switch)
     (args_list[-1] / "report.json").write_text(
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print("PASS: empty native first-user root -> named rider -> real played "

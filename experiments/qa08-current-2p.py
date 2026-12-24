@@ -312,10 +312,13 @@ def verify_ports(logdir,out):
     (out/"upload-port-summary.json").write_text(json.dumps(result,indent=2))
 
 def patch_upload_candidate(game):
-    # Narrow diagnostic variant: split one proven lumped MMIO block and
-    # evaluate the duplicated indirect-long effective address exactly once.
-    # No game payload or generated source is retained in evidence.
-    p=game/"src/gen/bank82_part00_v2.c"
+    # The same ROM address has separately emitted slow/fast bank aliases.
+    # The first candidate repaired 82 but the trace proved 02 is the hot alias.
+    for filename, bank, base in (("bank82_part00_v2.c", "82", 21),
+                                 ("bank02_v2.c", "02", 18)):
+        patch_upload_block(game/"src/gen"/filename, bank, base)
+
+def patch_upload_block(p, bank, base):
     src=p.read_text()
     begin="  L_82EF_M1X0:\n"
     end="  L_82FC_M1X0:\n"
@@ -324,6 +327,11 @@ def patch_upload_candidate(game):
     a=src.index(begin)
     b=src.index(end,a)
     block=src[a:b]
+    if block.count(f"cpu_trace_block(cpu, 0x{bank}82EF);")!=1:
+        raise ValueError("upload bank alias identity drift")
+    # Normalize only these three local SSA names for shared exact guards.
+    if base!=21:
+        block=re.sub(r"\b_v(18|19|20)\b", lambda m: "_v"+str(int(m[1])+3), block)
     speed="((g_memsel && (cpu->PB & 0x80)) ? 6 : 8)"
     lump=f"    cpu->master_cycles += 13 * {speed} + 12;\n"
     def one(old,new):
@@ -356,8 +364,10 @@ def patch_upload_candidate(game):
         raise ValueError("unexpected corrected upload data accesses")
     if block.count("cpu->master_cycles +=")!=9:
         raise ValueError("unexpected corrected static/dynamic clocks")
+    if base!=21:
+        block=re.sub(r"\b_v(21|22|23)\b", lambda m: "_v"+str(int(m[1])-3), block)
     p.write_text(src[:a]+block+src[b:])
-    print("82:82EF: 24 base CPU cycles; 13 fetch bytes, 6 data bytes, 5 internal cycles; pointer read once; dynamic DP/branch unchanged")
+    print(f"{bank}:82EF: 24 base CPU cycles; 13 fetch bytes, 6 data bytes, 5 internal cycles; pointer read once; dynamic DP/branch unchanged")
 
 if __name__=="__main__":
     if sys.argv[1]=="patch": patch(Path(sys.argv[2]))

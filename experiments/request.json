@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "With the integrated production upload repair, where does the earlier two-player guest execution phase discrepancy first appear in fields 3906–3908?",
+  "question": "With the integrated production upload repair, where does the earlier two-player guest execution phase discrepancy first appear in fields 3906-3908?",
   "expected": "Same complete stock 2P route and all 84 result comparisons plus full upload digest and cadence; compare unique canonical PC contexts, actual reference/native beam positions and native unconsumed master clocks. No global phase shift or formal acceptance.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

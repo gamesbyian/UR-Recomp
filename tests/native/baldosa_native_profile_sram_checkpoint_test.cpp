@@ -372,8 +372,44 @@ int main() {
                BaldosaSramCheckpointStatus::Committed);
         f.profile = f.read();
         const auto baseline = f.profile;
+        const ur::title::TourProgress expected{0, 0, 0, {1, 0, 0, 0, 0}};
+        assert(baldosa_native_saved_tour_continuation(baseline) == expected);
+        assert(baldosa_native_frontend_tour_continuation(
+            baseline, f.live.data(), f.live.size()) == expected);
+        auto mode_one = f.live;
+        mode_one[0x10ad] = 1;
+        assert(baldosa_native_frontend_tour_continuation(
+            baseline, mode_one.data(), mode_one.size()) == expected);
+        for (const auto offset : {0x0748u, 0x069cu, 0x1075u, 0x1076u}) {
+            auto wrong = f.live;
+            wrong[offset] ^= 1;
+            assert(!baldosa_native_frontend_tour_continuation(
+                baseline, wrong.data(), wrong.size()));
+            auto corrupt_saved = baseline;
+            (*corrupt_saved.stock_sram)[offset] ^= 1;
+            assert(!baldosa_native_saved_tour_continuation(corrupt_saved));
+        }
+        auto wrong_mode = f.live;
+        wrong_mode[0x10ad] = 2;
+        assert(!baldosa_native_frontend_tour_continuation(
+            baseline, wrong_mode.data(), wrong_mode.size()));
+        assert(!baldosa_native_frontend_tour_continuation(
+            baseline, f.live.data(), f.live.size() - 1));
+        assert(!baldosa_native_frontend_tour_continuation(
+            baseline, nullptr, f.live.size()));
+        auto wrong_identity = baseline;
+        wrong_identity.racer_identity = *make_legacy_racer_identity(1);
+        assert(!baldosa_native_saved_tour_continuation(wrong_identity));
+        auto no_continuation = baseline;
+        no_continuation.tour_continuation.reset();
+        assert(!baldosa_native_saved_tour_continuation(no_continuation));
         f.live[0x10ad] = 1;
         f.live[0x1075] = 0;
+        // Stock wiped the live row; admission must fail, but the saved
+        // identity remains available for the route's ownership recheck.
+        assert(!baldosa_native_frontend_tour_continuation(
+            baseline, f.live.data(), f.live.size()));
+        assert(baldosa_native_saved_tour_continuation(baseline) == expected);
         auto request = f.request();
         request.retired_tour = earned;
         const auto next = baldosa_sram_checkpoint_next(

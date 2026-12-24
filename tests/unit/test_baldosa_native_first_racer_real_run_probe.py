@@ -267,6 +267,48 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
         with self.assertRaises(ValueError):
             chain.verify_third_event(log,before,played,cold,r0,r1,r0)
 
+    def test_switcher_requires_live_owned_result_and_fourth_flag(self):
+        before = dict(profile="mike", rider=0, medal=0, flags=[1,1,1,0,0],
+                      continuation="0:0:0:11100", generation=8, raw_typed_match=True,
+                      medal_table_sha256="m", other_flags_sha256="f")
+        played = dict(before, flags=[1,1,1,1,0], continuation="0:0:0:11110",
+                      generation=10, p1_cs=6881, cpu_cs=7400)
+        cold = dict(played, live_tour_saves=[], live_circuit_saves=[])
+        rank = dict(switcher_ranks=[[60000,0],[60000,0],[60000,0]],
+                    checksum_valid=True, unrelated_rank_sha256="other")
+        log = ("UR_BALDOSA_NATIVE_TOUR play_actions_opened=1\n"
+               "UR_BALDOSA_NATIVE_TOUR route_requested=resume rider=0 row=0\n"
+               "UR_BALDOSA_NATIVE_TOUR route_settled=resume menu=f6 rider=0 row=0\n"
+               "UR_BALDOSA_NATIVE_RUN CAPTURED=1 mode=race-1p profile=mike course=course:04 record=x\n"
+               "UR_BALDOSA_NATIVE_RESULT observed=1 mode=race-1p race_host=1200 result_host=5900 finish_ticks60=4128 input_frames=4700 input_runs=20 published=1\n"
+               "UR_BALDOSA_LIVE_TOUR_SAVE status=committed rider=0 tour=0 host_frame=6000\n"
+               "script f=6200 quit\n")
+        chain.verify_fourth_event(log, before, played, cold, rank, rank, rank)
+        for bad in (log.replace("course:04", "course:01"),
+                    log.replace("published=1", "published=0"),
+                    log.replace("LIVE_TOUR_SAVE", "NOT_TOUR_SAVE"),
+                    log.replace("route_settled=resume", "route_settled=restart")):
+            with self.assertRaises(ValueError):
+                chain.verify_fourth_event(bad, before, played, cold, rank, rank, rank)
+        for bad in (dict(played, p1_cs=7500),
+                    dict(played, continuation="0:0:0:11100")):
+            with self.assertRaises(ValueError):
+                chain.verify_fourth_event(log, before, bad, cold, rank, rank, rank)
+        with self.assertRaises(ValueError):
+            chain.verify_fourth_event(log, before, played, cold, rank, rank,
+                                      dict(rank, unrelated_rank_sha256="changed"))
+
+    def test_switcher_records_must_preserve_prior_sidecars_and_reopen_new_run(self):
+        before = {"one.urrun": "a", "one.urrun.urghost": "b"}
+        played = dict(before, **{"two.urrun": "c"})
+        chain.verify_switcher_records(before, played, played)
+        for bad in (dict(played, **{"one.urrun.urghost": "changed"}), before,
+                    dict(played, **{"three.urrun": "d"})):
+            with self.assertRaises(ValueError):
+                chain.verify_switcher_records(before, bad, bad)
+        with self.assertRaises(ValueError):
+            chain.verify_switcher_records(before, played, before)
+
     def test_records_tree_includes_sidecars_and_refuses_redirected_owners(self):
         with tempfile.TemporaryDirectory() as temp:
             user = Path(temp)

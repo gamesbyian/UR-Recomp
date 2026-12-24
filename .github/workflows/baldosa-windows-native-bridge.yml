@@ -190,6 +190,8 @@ on:
       - "native/product/baldosa_native_run_save_feedback.hpp"
       - "native/product/baldosa_native_two_seat_join.hpp"
       - "native/product/quick_practice_route.hpp"
+      - "native/product/modern_tour_continue.hpp"
+      - "native/product/modern_tour_entry_policy.hpp"
       - "native/product/quick_practice_input_mask.hpp"
       - "native/product/quick_practice_launch.hpp"
       - "native/product/quick_practice_available_selection.hpp"
@@ -546,19 +548,23 @@ jobs:
       # Keep routine PRs unchanged; the report includes diagnostic failure stages
       # without uploading the source movie, ROM, or disposable profile bytes.
       - name: Exercise source-qualified native tour continuation and cold reopen
-        if: ${{ github.event_name == 'pull_request' && startsWith(github.head_ref, 'windows/native-earned-tour-witness') }}
+        if: ${{ github.event_name == 'pull_request' && (startsWith(github.head_ref, 'windows/native-earned-tour-witness') || github.head_ref == 'windows/native-play-tour-actions') }}
         env:
           UR_BALDOSA_EARNED_TOUR_TRACE: '1'
         run: |
           set -euo pipefail
+          args=()
+          if [[ "$GITHUB_HEAD_REF" == "windows/native-play-tour-actions" ]]; then
+            args+=(--tour-actions)
+          fi
           python tools/baldosa_native_first_racer_real_run_probe.py \
             --exe "baldosa/build-ur-win/UniracersSNESRecomp.exe" \
             --fixture "baldosa/build-ur-win/ur-baldosa-modern-profile-fixture.exe" \
             --rom "reference/roms/retail/Uniracers_USA.sfc" \
-            --out "$RUNNER_TEMP/ur-native-earned-tour" --video windows --timeout 180 --earned-tour
+            --out "$RUNNER_TEMP/ur-native-earned-tour" --video windows --timeout 180 --earned-tour "${args[@]}"
 
       - name: Retain native earned tour diagnostic evidence
-        if: ${{ always() && github.event_name == 'pull_request' && startsWith(github.head_ref, 'windows/native-earned-tour-witness') }}
+        if: ${{ always() && github.event_name == 'pull_request' && (startsWith(github.head_ref, 'windows/native-earned-tour-witness') || github.head_ref == 'windows/native-play-tour-actions') }}
         uses: actions/upload-artifact@v4
         with:
           name: native-earned-tour-continuation

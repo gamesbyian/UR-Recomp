@@ -125,6 +125,10 @@ struct ModernRootOverlayView {
     bool stock_play_route = false;
     bool stock_play_medals_valid = false;
     std::array<unsigned, 3> stock_play_medals{};
+    // Native Play owns an explicit two-choice modal only when the named
+    // profile's continuation has passed the source-bound admission check.
+    // 1 Resume, 2 Restart, 3 restart confirmation, 4 pending, 5 refused.
+    unsigned native_tour_panel = 0;
 };
 
 // The shared native OPTIONS modal (root and in-race pause). Origin and scale
@@ -494,7 +498,7 @@ inline bool render_modern_root_overlay(
         view.practice_picker_open || view.practice_launch_pending ||
         view.options_open || view.read_only_records_open ||
         view.two_seat_join_open || view.first_racer_open || view.quit_confirm ||
-        view.unbound_two_player_warning_open;
+        view.unbound_two_player_warning_open || view.native_tour_panel != 0;
     if (!inline_modal_open)
         paint.draw_text(pixels, stride, surface_height,
             x + 8 * scale, y + 181 * scale,
@@ -530,6 +534,41 @@ inline bool render_modern_root_overlay(
                 .c_str(),
             !view.root_notice.empty() ? palette.title_yellow
                                       : palette.cursor_blue, scale);
+    if (view.native_tour_panel) {
+        const int bx = x + 12 * scale, by = y + 43 * scale;
+        const int bw = (panel_w - 24) * scale, bh = 137 * scale;
+        paint.fill_rect(pixels, stride, surface_height,
+                        bx, by, bw, bh, palette.background);
+        paint.stroke_rect(pixels, stride, surface_height,
+                          bx, by, bw, bh, palette.title_yellow);
+        const auto cells = modern_overlay_text_cells(panel_w - 42);
+        const auto line = [&](int at, std::string_view value, std::uint32_t ink) {
+            paint.draw_text(pixels, stride, surface_height,
+                bx + 9 * scale, by + at * scale,
+                fit_modern_overlay_text(value, cells).c_str(), ink, scale);
+        };
+        line(10, "PLAY - UNFINISHED TOUR", palette.title_yellow);
+        if (view.native_tour_panel <= 2) {
+            line(35, "RESUME TOUR", view.native_tour_panel == 1
+                ? palette.title_yellow : 0xFFFFFFFFu);
+            line(55, "RESTART TOUR", view.native_tour_panel == 2
+                ? palette.title_yellow : 0xFFFFFFFFu);
+            line(90, "UP/DOWN CHOOSE", 0xFFFFFFFFu);
+            line(108, "A/ENTER SELECT B/ESC BACK", 0xFFFFFFFFu);
+        } else if (view.native_tour_panel == 3) {
+            line(35, "RESTART THIS TOUR?", palette.title_yellow);
+            line(55, "CURRENT EVENT FLAGS LOST", 0xFFFFFFFFu);
+            line(75, "EARNED MEDALS KEPT", 0xFFFFFFFFu);
+            line(108, "A CONFIRM B/ESC BACK", 0xFFFFFFFFu);
+        } else if (view.native_tour_panel == 4) {
+            line(45, "OPENING ORIGINAL TOUR", palette.title_yellow);
+            line(108, "B/ESC CANCEL", 0xFFFFFFFFu);
+        } else {
+            line(35, "TOUR NOT STARTED", palette.title_yellow);
+            line(55, "REOPEN GAME TO RETRY", 0xFFFFFFFFu);
+            line(108, "B/ESC QUIT", 0xFFFFFFFFu);
+        }
+    }
     if (view.practice_picker_open || view.practice_launch_pending) {
         const int bx = x + 12 * scale, by = y + 43 * scale;
         const int bw = (panel_w - 24) * scale, bh = 137 * scale;

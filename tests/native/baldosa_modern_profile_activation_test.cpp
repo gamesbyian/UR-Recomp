@@ -64,6 +64,9 @@ extern "C" void ur_baldosa_modern_root_set_racer_name(const char* name) {
 // This standalone codec/profile admission fixture deliberately has NO
 // Practice/renderer/SDL root. Its inert stubs represent an ordinary guest
 // and exercise the actual activation/save/record authority unchanged.
+// No root route owns Restart in this isolated profile fixture.
+extern "C" int ur_baldosa_modern_root_tour_restart_authorized(
+    const ur::title::TourProgress*) { return 0; }
 static bool practice_session = false;
 extern "C" int ur_baldosa_modern_root_practice_active(void) { return practice_session ? 1 : 0; }
 static bool replay_only_session = false;
@@ -85,6 +88,10 @@ extern "C" int ur_baldosa_modern_root_revoked_join_only_session(void) {
 static bool records_only_session = false;
 extern "C" int ur_baldosa_modern_root_records_only_session(void) {
     return records_only_session ? 1 : 0;
+}
+static bool tour_frontend_only_session = false;
+extern "C" int ur_baldosa_modern_root_tour_frontend_only_session(void) {
+    return tour_frontend_only_session ? 1 : 0;
 }
 static unsigned shutdown_restores = 0;
 extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void) {
@@ -861,7 +868,11 @@ int main(int argc, char** argv) {
     std::array<std::uint8_t, kStockSramBytes> advanced = initialized;
     advanced[0x0748] ^= 0xC3u;
     g_sram = advanced.data();
+    // Frontend-only protection is specific to an existing earned tour;
+    // profiles with no continuation keep their ordinary checkpoint contract.
+    tour_frontend_only_session = true;
     assert(ur_baldosa_modern_profile_before_native_save() == 1);
+    tour_frontend_only_session = false;
     {
         std::ofstream raw(selected_raw, std::ios::binary | std::ios::trunc);
         assert(raw);

@@ -154,6 +154,29 @@ inline bool tour_restart_source_matches_sram(
     return true;
 }
 
+// During a host-owned source route, the original game may wipe the selected
+// unfinished row. Never silently accept a change to another tour's flags or
+// any rider's earned medal generation while navigating the menus.
+inline bool tour_route_preserves_other_progression(
+    const TourProgress& continuation,
+    const std::uint8_t* before, const std::uint8_t* after,
+    std::size_t size) noexcept {
+    using namespace tour_resume_detail;
+    if (!valid_unfinished_tour_progress(continuation) || !before || !after ||
+        size <= kSramPlayMode) return false;
+    for (std::size_t i = kSramMedalBase;
+         i < kSramMedalBase + kRiderCount * kTourCount; ++i) {
+        if (before[i] != after[i]) return false;
+    }
+    const auto selected = flags_offset(continuation.tour_row);
+    for (std::size_t i = kSramTourFlagsBase;
+         i < kSramTourFlagsBase + kTourCount * kTourTrackCount; ++i) {
+        if (i >= selected && i < selected + kTourTrackCount) continue;
+        if (before[i] != after[i]) return false;
+    }
+    return true;
+}
+
 bool tour_qualification_row_empty(
     std::uint8_t tour_row,
     const std::uint8_t* sram,

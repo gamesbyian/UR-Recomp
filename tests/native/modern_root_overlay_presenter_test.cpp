@@ -876,6 +876,32 @@ int main() {
     assert(!render_modern_root_overlay(painter,pixels,256,224,1,240,
                                        out_of_bounds,view));
     assert(painted.empty()); // rejection never partially draws an overlay
+    // Native Play's explicit action, confirmation, pending and recovery
+    // panels share the existing shell and must fit the narrow stock view.
+    for (unsigned stage = 1; stage <= 5; ++stage) {
+        ModernRootOverlayView tour_view{};
+        tour_view.native_tour_panel = stage;
+        painted.clear();
+        text_draws.clear();
+        rect_draws.clear();
+        assert(render_modern_root_overlay(painter, pixels, 256, 224, 1, 240,
+                                         old_view, tour_view));
+        assert(contains("PLAY - UNFINISHED TOUR"));
+        if (stage <= 2) {
+            assert(contains("RESUME TOUR"));
+            assert(contains("RESTART TOUR"));
+        } else if (stage == 3) {
+            assert(contains("RESTART THIS TOUR?"));
+        } else if (stage == 4) {
+            assert(contains("OPENING ORIGINAL TOUR"));
+        } else {
+            assert(contains("TOUR NOT STARTED"));
+        }
+        assert(!contains("A/ENTER SELECT   B/ESC QUIT"));
+        assert(rect_draws_fit(old_view));
+        assert(text_draws_fit(old_view));
+    }
+    painted.clear();
     // Full production-root integration oracle. Previous host tests logged
     // paint callbacks without writing their colours to the framebuffer;
     // that cannot catch a phase reset between the shared checker primitive

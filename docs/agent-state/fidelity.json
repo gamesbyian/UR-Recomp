@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 362,
+  "revision": 363,
   "status": "running",
-  "updated_utc": "2026-12-24T03:02:00Z",
+  "updated_utc": "2026-12-24T03:58:09Z",
   "last_confirmed": {
-    "kind": "rd02_original_edge_experiment_submitted",
-    "result": "exact_source_push_queued_no_execution",
-    "source_sha": "6ddad1e6c892674ab89968cabe4dc5e321cedfbd",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51497069642",
-    "observed": "Read live main AGENTS.md and execution guide; resumed rev361. Main 3a074627047fa762e5ae31e708b25034440b35d9 includes Windows PR3524; no overlap. Read #3310, RD-02/RD-03 plan, current production ur_ws_course_tile (blob afdf214611afcd61dc1b742a7af6d00c509ec1ff), redcomp boundary probe and original source-only margin oracle. Historical WIDE-07 two-frame source-derived 38528/38528 RGB5 margin matches are in-bounds and their original/native runs43539425650/43540488054 now return no artifacts; do not repeat. From current corpus all45 geometries select two Bounder candidates: Last One stream16 header x16208 of16384 (176 from right), Plinkey stream19 x32 of8192 (32 from left); these are static route-selection leads, not measured camera origins. Reused proven original Bounder menu navigation and existing historical test seed (not owner save), stock inputs only, no guest memory writes, independent Snes9x runner. Submitted exact experiment6ddad1e6c892674ab89968cabe4dc5e321cedfbd with six captures per course (entry, settled, two left and two right samples). Observer requires actual active track and full decoded course identity, stable visible BG1/2 PPU journal, mode1/16x16/32x32 BG1, unique camera/scroll-origin calibration solely on >=32 inbounds cells (>=8 nonzero), then counts actual visible out-of-grid X words matching modulo or blank hypotheses; records original camera, map, scroll and SHA256 of full WRAM/VRAM/CGRAM/regs/journal/raster. Production rejects coordinates, so blank hypothesis is not proof of native final composition. Public repo confirmed: raw game data, saves and screenshots remain ephemeral; output only source hashes, aggregate observations and route diagnostics, no original assets. Exact push run51497069642 queued. No actual execution, edge crossing, pixel defect, production edit, integration or acceptance confirmed yet. If no unique origin, inspect bounded capture status, do not claim wrap or clip. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "rd02_original_xedge_geometry_rejection_and_retry",
+    "result": "12_original_captures_rejected_before_registration_retry_queued",
+    "source_sha": "ed41c12df7730c5722a6c15b421b9d992f3505eb",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51505229617",
+    "observed": "Read live main AGENTS.md (blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d) and execution guide; resumed rev362. Exact source6ddad1e6c892674ab89968cabe4dc5e321cedfbd run51497069642 validate159146420805 and script_linux159146577599 completed success. Downloaded artifact17730863545 (13208 bytes), independently computed SHA256 d8abe5e8549b953a761293792c61c44e698454e5555a25d74e17810c19b7e2a7 matching GitHub, all14 ZIP entries CRC clean; receipt binds exact source and no acceptance. Both original stock-input routes exited0 with all six framebuffer/WRAM/VRAM/PPU captures each (Last One f1050..1474; Plinkey f1074..1498). All12 rows report live_and_decoded_grid_disagree. Reviewed exact observer: that status is emitted only after active track and complete decoded payload checks pass, before camera/PPU/registration diagnostics; prior output omitted both compared shapes and camera values. Therefore no actual edge or wrap/clip evidence, no native defect demonstrated. Read probe_live_course_world_cells.read_world_shape (decoded header bytes scaled to coarse sectors, fixed product16384), source_course_tile (live 04F1/04F3), and original margin oracle raw_word. Submitted a narrow retry with exact same original routes, additional live and decoded coarse dimensions, camera/scroll/stability and best control counts, plus a bounded independent header-indexed lookup of fully identity-verified payload records; cross-check against established live lookup whenever dimensions agree. Unique exact inbounds controls >=32, >=8 nonzero, no invalid records remain mandatory, and geometry disagreement explicitly recorded rather than silently treated as equivalent. Observer blob c13fe80fef8c5448aad4ad9b3ba7a44aa8526b94; request blob fb9e096478332e61ca86b5a97229f78459e7f854. Source ed41c12df7730c5722a6c15b421b9d992f3505eb exact push run51505229617 queued. No retry execution verified; no production change or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -439,19 +439,20 @@
     51437073540,
     51437073682,
     51437073757,
-    51459806625
+    51459806625,
+    51497069642
   ],
   "next": {
     "work_id": "FIDELITY-RD02-ORIGINAL-X-EDGE",
-    "action": "Inspect exact queued original Bounder experiment; establish whether an actual source-visible edge was observed and whether it discriminates wrap versus blank.",
-    "first_move": "Read jobs/artifacts for run51497069642; verify exact source and receipt, review reported active course identity, stable PPU journal and unique inbounds registration; inspect failure cause if any. Only if a genuine nonzero wrapped/blank discriminator exists, run a targeted native source/production comparison including actual centre and margin output; repair minimal demonstrated defect. If no registered edge, use observed camera trajectory to choose a bounded retry or pivot. No raw original assets in public artifacts.",
-    "pass_condition": "Actual original source-registered edge observation and targeted current native production comparison, or explicit negative/indeterminate result; no speculative code or formal credit."
+    "action": "Inspect exact geometry/registration retry and distinguish original source semantics from an observer assumption.",
+    "first_move": "Read jobs/artifacts for exact run51505229617, verify source receipt and archive digest. Inspect live vs decoded coarse shape, camera, stable PPU, best/unique controls, actual header-record validity and edge discrimination. A mismatch alone does not prove a native defect; if unique source registration and nonzero edge evidence exists, verify geometry semantics from source and compare actual native center/margins before minimal repair. If still unregistered, pivot rather than rerun identical routes.",
+    "pass_condition": "Actual independently registered original edge and targeted native production comparison, or explicit negative/indeterminate result; no speculative code or formal credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
     "action": "Audit source-consumer differences from retained complete AV witness or prepare an exact-candidate Windows route without re-running Linux."
   },
-  "no_progress_attempts": 0,
+  "no_progress_attempts": 1,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
     "type": "merged_canonical_spc_addw",
@@ -1862,15 +1863,30 @@
     }
   },
   "pending_rd02_xedge": {
-    "status": "Exact source experiment queued",
+    "status": "First attempt completed; all twelve grid-agreement rejects; diagnostic retry queued",
     "branch": "experiments/fidelity-rd02-bounder-xedge-20261224",
     "base_sha": "3a074627047fa762e5ae31e708b25034440b35d9",
-    "source_sha": "6ddad1e6c892674ab89968cabe4dc5e321cedfbd",
+    "source_sha": "ed41c12df7730c5722a6c15b421b9d992f3505eb",
     "recipe_blob": "94953d6931c9bd3ec1c62991ceaf57f9c5904149",
-    "observer_blob": "823266ff9940b56d5e13d986f9d826556a3da393",
-    "request_blob": "4f94eddeeb58cf81e357d3d7c47f611f31ac6e67",
-    "run_id": 51497069642,
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51497069642",
-    "observed": "Read live main AGENTS.md and execution guide; resumed rev361. Main 3a074627047fa762e5ae31e708b25034440b35d9 includes Windows PR3524; no overlap. Read #3310, RD-02/RD-03 plan, current production ur_ws_course_tile (blob afdf214611afcd61dc1b742a7af6d00c509ec1ff), redcomp boundary probe and original source-only margin oracle. Historical WIDE-07 two-frame source-derived 38528/38528 RGB5 margin matches are in-bounds and their original/native runs43539425650/43540488054 now return no artifacts; do not repeat. From current corpus all45 geometries select two Bounder candidates: Last One stream16 header x16208 of16384 (176 from right), Plinkey stream19 x32 of8192 (32 from left); these are static route-selection leads, not measured camera origins. Reused proven original Bounder menu navigation and existing historical test seed (not owner save), stock inputs only, no guest memory writes, independent Snes9x runner. Submitted exact experiment6ddad1e6c892674ab89968cabe4dc5e321cedfbd with six captures per course (entry, settled, two left and two right samples). Observer requires actual active track and full decoded course identity, stable visible BG1/2 PPU journal, mode1/16x16/32x32 BG1, unique camera/scroll-origin calibration solely on >=32 inbounds cells (>=8 nonzero), then counts actual visible out-of-grid X words matching modulo or blank hypotheses; records original camera, map, scroll and SHA256 of full WRAM/VRAM/CGRAM/regs/journal/raster. Production rejects coordinates, so blank hypothesis is not proof of native final composition. Public repo confirmed: raw game data, saves and screenshots remain ephemeral; output only source hashes, aggregate observations and route diagnostics, no original assets. Exact push run51497069642 queued. No actual execution, edge crossing, pixel defect, production edit, integration or acceptance confirmed yet. If no unique origin, inspect bounded capture status, do not claim wrap or clip. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "observer_blob": "c13fe80fef8c5448aad4ad9b3ba7a44aa8526b94",
+    "request_blob": "fb9e096478332e61ca86b5a97229f78459e7f854",
+    "run_id": 51505229617,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51505229617",
+    "observed": "Read live main AGENTS.md (blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d) and execution guide; resumed rev362. Exact source6ddad1e6c892674ab89968cabe4dc5e321cedfbd run51497069642 validate159146420805 and script_linux159146577599 completed success. Downloaded artifact17730863545 (13208 bytes), independently computed SHA256 d8abe5e8549b953a761293792c61c44e698454e5555a25d74e17810c19b7e2a7 matching GitHub, all14 ZIP entries CRC clean; receipt binds exact source and no acceptance. Both original stock-input routes exited0 with all six framebuffer/WRAM/VRAM/PPU captures each (Last One f1050..1474; Plinkey f1074..1498). All12 rows report live_and_decoded_grid_disagree. Reviewed exact observer: that status is emitted only after active track and complete decoded payload checks pass, before camera/PPU/registration diagnostics; prior output omitted both compared shapes and camera values. Therefore no actual edge or wrap/clip evidence, no native defect demonstrated. Read probe_live_course_world_cells.read_world_shape (decoded header bytes scaled to coarse sectors, fixed product16384), source_course_tile (live 04F1/04F3), and original margin oracle raw_word. Submitted a narrow retry with exact same original routes, additional live and decoded coarse dimensions, camera/scroll/stability and best control counts, plus a bounded independent header-indexed lookup of fully identity-verified payload records; cross-check against established live lookup whenever dimensions agree. Unique exact inbounds controls >=32, >=8 nonzero, no invalid records remain mandatory, and geometry disagreement explicitly recorded rather than silently treated as equivalent. Observer blob c13fe80fef8c5448aad4ad9b3ba7a44aa8526b94; request blob fb9e096478332e61ca86b5a97229f78459e7f854. Source ed41c12df7730c5722a6c15b421b9d992f3505eb exact push run51505229617 queued. No retry execution verified; no production change or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "prior_attempt": {
+      "status": "Exact source experiment queued",
+      "branch": "experiments/fidelity-rd02-bounder-xedge-20261224",
+      "base_sha": "3a074627047fa762e5ae31e708b25034440b35d9",
+      "source_sha": "6ddad1e6c892674ab89968cabe4dc5e321cedfbd",
+      "recipe_blob": "94953d6931c9bd3ec1c62991ceaf57f9c5904149",
+      "observer_blob": "823266ff9940b56d5e13d986f9d826556a3da393",
+      "request_blob": "4f94eddeeb58cf81e357d3d7c47f611f31ac6e67",
+      "run_id": 51497069642,
+      "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51497069642",
+      "observed": "Read live main AGENTS.md and execution guide; resumed rev361. Main 3a074627047fa762e5ae31e708b25034440b35d9 includes Windows PR3524; no overlap. Read #3310, RD-02/RD-03 plan, current production ur_ws_course_tile (blob afdf214611afcd61dc1b742a7af6d00c509ec1ff), redcomp boundary probe and original source-only margin oracle. Historical WIDE-07 two-frame source-derived 38528/38528 RGB5 margin matches are in-bounds and their original/native runs43539425650/43540488054 now return no artifacts; do not repeat. From current corpus all45 geometries select two Bounder candidates: Last One stream16 header x16208 of16384 (176 from right), Plinkey stream19 x32 of8192 (32 from left); these are static route-selection leads, not measured camera origins. Reused proven original Bounder menu navigation and existing historical test seed (not owner save), stock inputs only, no guest memory writes, independent Snes9x runner. Submitted exact experiment6ddad1e6c892674ab89968cabe4dc5e321cedfbd with six captures per course (entry, settled, two left and two right samples). Observer requires actual active track and full decoded course identity, stable visible BG1/2 PPU journal, mode1/16x16/32x32 BG1, unique camera/scroll-origin calibration solely on >=32 inbounds cells (>=8 nonzero), then counts actual visible out-of-grid X words matching modulo or blank hypotheses; records original camera, map, scroll and SHA256 of full WRAM/VRAM/CGRAM/regs/journal/raster. Production rejects coordinates, so blank hypothesis is not proof of native final composition. Public repo confirmed: raw game data, saves and screenshots remain ephemeral; output only source hashes, aggregate observations and route diagnostics, no original assets. Exact push run51497069642 queued. No actual execution, edge crossing, pixel defect, production edit, integration or acceptance confirmed yet. If no unique origin, inspect bounded capture status, do not claim wrap or clip. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+      "artifact_id": 17730863545,
+      "artifact_sha256": "d8abe5e8549b953a761293792c61c44e698454e5555a25d74e17810c19b7e2a7",
+      "result": "12/12 live_and_decoded_grid_disagree before camera or registration; both original routes exit 0"
+    }
   }
 }

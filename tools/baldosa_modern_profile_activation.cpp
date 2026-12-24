@@ -60,6 +60,8 @@ extern "C" const char* RtlSaveRoot(void);
 extern "C" void RtlEnsureSaveDir(void);
 extern "C" int RtlWriteSram(void);
 extern "C" int ur_baldosa_native_live_rank_save_allowed(void);
+extern "C" int ur_baldosa_modern_root_tour_restart_authorized(
+    const ur::title::TourProgress*);
 extern "C" unsigned char* g_sram;
 extern "C" int g_sram_size;
 
@@ -871,13 +873,26 @@ extern "C" void ur_baldosa_modern_profile_before_run_frame(void) {
 // write and the one typed post-save publication. No save or metadata mutation
 // happens when selection/profile/catalog authority has been lost.
 static int before_native_save(bool live,
-    std::optional<ur::product::HostTourContinuation> earned = std::nullopt) {
+    std::optional<ur::product::HostTourContinuation> earned = std::nullopt,
+    std::optional<ur::product::HostTourContinuation> retired = std::nullopt) {
     // The first-party Quick Practice contract owns a temporary SRAM image
     // and scratch save root. BEFORE any ordinary native RtlWriteSram, return
     // to the exact active P1/anonymous original SRAM and save-root bytes.
     // A failed restore rejects the write instead of committing practice
     // medals to the player's actual profile.
-    if (live) {
+    if (retired) {
+        const ur::title::TourProgress progress{
+            retired->rider_index, retired->tour_row, retired->medal_value,
+            retired->qualified};
+        // Explicit, settled Restart is the only frontend action allowed to
+        // publish a live retirement before handing career input to the guest.
+        if (!live || earned || !activated() ||
+            g_verified_native_profile_id.empty() ||
+            !ur_baldosa_modern_root_tour_restart_authorized(&progress) ||
+            ur_baldosa_modern_root_practice_active() ||
+            g_owned_next_boot_profile_id)
+            return reject("live_restart_no_route_authority");
+    } else if (live) {
         if (!ur_baldosa_native_live_rank_save_allowed() ||
             ur_baldosa_modern_root_practice_active() ||
             ur_baldosa_modern_root_replay_only_session() ||
@@ -933,7 +948,7 @@ static int before_native_save(bool live,
         return reject("save_profile_path_changed_under_lock");
     const ur::product::BaldosaSramCheckpoint request{
         g_native_user_root, *g_launch_global, *g_launch_profile,
-        g_sram, static_cast<std::size_t>(g_sram_size), earned};
+        g_sram, static_cast<std::size_t>(g_sram_size), earned, retired};
     if (const auto error =
             ur::product::baldosa_sram_checkpoint_preflight_under_lock(request)) {
         std::fprintf(stderr,
@@ -1063,7 +1078,8 @@ static int before_native_save(bool live,
 // The existing typed Modern CAS/selector lock remains the only publication
 // authority. This cannot manufacture Records, a run, or a progression medal.
 static int finish_native_save(int saved, bool live,
-    std::optional<ur::product::HostTourContinuation> earned = std::nullopt) {
+    std::optional<ur::product::HostTourContinuation> earned = std::nullopt,
+    std::optional<ur::product::HostTourContinuation> retired = std::nullopt) {
     if (!activated() || g_verified_native_profile_id.empty()) return saved ? 1 : 0;
     // Release on EVERY path, including native write failure. This local RAII
     // owner holds the selector lease through the typed CAS below.
@@ -1133,7 +1149,7 @@ static int finish_native_save(int saved, bool live,
     }
     const ur::product::BaldosaSramCheckpoint request{
         g_native_user_root, *g_launch_global, *g_launch_profile,
-        g_sram, static_cast<std::size_t>(g_sram_size), earned};
+        g_sram, static_cast<std::size_t>(g_sram_size), earned, retired};
     const auto result = ur::product::checkpoint_baldosa_native_profile_sram_under_lock(
         request);
     const char* verdict = "rejected";
@@ -1195,7 +1211,7 @@ static int finish_native_save(int saved, bool live,
         if (result == ur::product::BaldosaSramCheckpointStatus::Committed) {
             auto next = ur::product::baldosa_sram_checkpoint_next(
                 request.expected_profile, request.guest_sram,
-                request.guest_sram_size, request.earned_tour);
+                request.guest_sram_size, request.earned_tour, request.retired_tour);
             if (!next) return reject("live_save_baseline_capture_failed");
             g_launch_profile = std::move(*next);
         }
@@ -1291,4 +1307,21 @@ extern "C" int ur_baldosa_modern_profile_checkpoint_live_tour(
         progress->qualified};
     if (before_native_save(true, earned) != 1) return 0;
     return finish_native_save(RtlWriteSram(), true, earned) == 1 ? 1 : 0;
+}
+
+// The source route owns this action only at its settled, matching stock
+// Track Select. Keep the same leases and crash-recoverable journal as earned
+// autosave; no early career handoff just to satisfy the rank observer.
+extern "C" int ur_baldosa_modern_profile_checkpoint_live_tour_restart(
+    const ur::title::TourProgress* progress) {
+    if (!progress || !ur_baldosa_modern_profile_tour_route_owner(progress) ||
+        !ur::title::tour_restart_source_matches_sram(
+            *progress, g_sram, static_cast<std::size_t>(g_sram_size)))
+        return 0;
+    const ur::product::HostTourContinuation retired{
+        progress->rider_index, progress->tour_row, progress->medal_value,
+        progress->qualified};
+    if (before_native_save(true, std::nullopt, retired) != 1) return 0;
+    return finish_native_save(RtlWriteSram(), true, std::nullopt, retired) == 1
+        ? 1 : 0;
 }

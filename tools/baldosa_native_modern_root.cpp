@@ -38,6 +38,8 @@
 #define UR_NATIVE_ORIGINAL_HERO_EXPERIMENTAL_AVAILABLE 1
 #endif
 #include "quick_practice_route.hpp"
+#include "modern_tour_continue.hpp"
+#include "uniracers_tour_resume.hpp"
 #include "quick_practice_input_mask.hpp"
 #include "quick_practice_launch.hpp"
 #include "quick_practice_available_selection.hpp"
@@ -75,6 +77,10 @@ const char* ur_baldosa_modern_profile_catalog_path(void);
 int ur_baldosa_modern_profile_can_join_opponent(
     const ur::product::HostProfileCatalogEntry* entry);
 int ur_baldosa_modern_profile_can_begin_race(void);
+int ur_baldosa_modern_profile_frontend_tour(ur::title::TourProgress*);
+int ur_baldosa_modern_profile_tour_route_owner(const ur::title::TourProgress*);
+int ur_baldosa_modern_profile_checkpoint_live_tour_restart(
+    const ur::title::TourProgress*);
 int ur_baldosa_modern_profile_get_ghost_target(void);
 int ur_baldosa_modern_profile_set_ghost_target(int);
 int ur_baldosa_modern_create_first_preset(unsigned index);
@@ -419,6 +425,15 @@ std::uint8_t g_stock_previous_cursor = 0;
 bool g_stock_waiting_cursor = false;
 bool g_stock_waiting_transition = false;
 bool g_stock_handed_off = false;
+// Exact live pre-route SRAM is retained until successful settlement or
+// shutdown. A cancelled/failed stock transition cannot become ordinary
+// career input, even if the guest is no longer on MAIN.
+unsigned g_tour_panel = 0;
+ur::product::ModernTourContinueState g_tour_route{};
+std::optional<ur::title::TourProgress> g_tour_source;
+std::vector<std::uint8_t> g_tour_route_snapshot;
+bool g_tour_restart_committing = false;
+bool g_tour_route_failed = false;
 unsigned g_handed_off_players = 0;
 bool g_handed_off_saw_race = false;
 unsigned g_handed_off_invalid_menu = 0x100u;
@@ -705,6 +720,46 @@ bool named_profile_still_playable() {
     std::fprintf(stderr,
         "UR_BALDOSA_MODERN_ROOT active_profile_stale=1 restart_required=1\n");
     return false;
+}
+bool native_tour_route_pending() {
+    return g_tour_route.stage != ur::product::ModernTourContinueStage::Idle;
+}
+void abort_native_tour_route(const char* reason) {
+    ur_baldosa_product_cancel_stock_menu_input();
+    g_tour_route = {};
+    g_tour_restart_committing = false;
+    g_tour_route_failed = true;
+    g_tour_panel = 5;
+    std::fprintf(stderr,
+        "UR_BALDOSA_NATIVE_TOUR route_rejected=%s snapshot_retained=1\n", reason);
+}
+bool begin_native_tour_route(bool restart) {
+    using namespace ur::product;
+    ur::title::TourProgress current;
+    if (!g_tour_source || !g_visible || g_stock_target != -1 ||
+        g_ram[0x009f] != 0xd7u || g_ram[0x0313] == 1u ||
+        !ur_baldosa_modern_profile_frontend_tour(&current) ||
+        !(current == *g_tour_source) || !g_sram ||
+        g_sram_size != static_cast<int>(kStockSramBytes)) {
+        g_tour_panel = 0;
+        g_tour_source.reset();
+        g_root_notice = "TOUR CHANGED - RETRY PLAY";
+        return false;
+    }
+    const ModernTourEntryContext context{ExecutionMode::Modern, true, true, true};
+    const auto decision = resolve_modern_tour_entry(context,
+        restart ? ModernTourEntryIntent::Restart : ModernTourEntryIntent::Resume,
+        restart);
+    const auto route = begin_modern_tour_entry(current.tour_row, decision);
+    if (route.stage == ModernTourContinueStage::Idle) return false;
+    g_tour_route_snapshot.assign(g_sram, g_sram + kStockSramBytes);
+    g_tour_route = route;
+    g_tour_panel = 4;
+    std::fprintf(stderr,
+        "UR_BALDOSA_NATIVE_TOUR route_requested=%s rider=%u row=%u\n",
+        restart ? "restart" : "resume", unsigned(current.rider_index),
+        unsigned(current.tour_row));
+    return true;
 }
 void request_stock_route(int players) {
     g_stock_target = players - 1;
@@ -1069,7 +1124,7 @@ bool open_native_add_racer(const char* selected) {
 }
 
 void open_stock_racer_setup() {
-    if (g_tournament_panel_open) return;
+    if (g_tournament_panel_open || g_tour_panel || g_tour_route_failed) return;
     // X on the explicit existing-racer selector opens a distinct Add modal.
     // A still selects the current highlighted racer. Preserve the original
     // two-racer X/A path and all next-process ownership barriers.
@@ -1124,6 +1179,11 @@ bool original_stock_attract_source_ready() noexcept {
          g_ram[0x009fu] == 0xd7u && g_ram[0x0313u] != 1u);
 }
 void choose() {
+    if (g_tour_route_failed && !g_confirm_quit) return;
+    if (native_tour_route_pending()) return;
+    if (g_tour_panel == 1) { begin_native_tour_route(false); return; }
+    if (g_tour_panel == 2) { g_tour_panel = 3; return; }
+    if (g_tour_panel == 3) { begin_native_tour_route(true); return; }
     if (g_stock_target != -1 ||
         ur::product::quick_practice_launch_owns_player_input(g_practice_launch))
         return;
@@ -1368,9 +1428,25 @@ void choose() {
             "UR_BALDOSA_MODERN_ROOT unbound_2p_warning_open=1\n");
         return;
     }
+    // A valid continuation is an explicit player decision, never a
+    // hidden shortcut or an automatic destructive stock rider confirmation.
+    ur::title::TourProgress continuation;
+    if (selected == ModernRootDestination::Play &&
+        ur_baldosa_modern_profile_frontend_tour(&continuation)) {
+        g_tour_source = continuation;
+        g_tour_panel = 1;
+        std::fprintf(stderr, "UR_BALDOSA_NATIVE_TOUR play_actions_opened=1\n");
+        return;
+    }
     request_stock_route(1);
 }
 void navigate(int delta) {
+    if (g_tour_route_failed || native_tour_route_pending()) return;
+    if (g_tour_panel == 1 || g_tour_panel == 2) {
+        g_tour_panel = g_tour_panel == 1 ? 2 : 1;
+        return;
+    }
+    if (g_tour_panel) return;
     if (g_confirm_quit || g_stock_target != -1 ||
         ur::product::quick_practice_launch_owns_player_input(g_practice_launch) ||
         g_unbound_two_player_warning_open) return;
@@ -1468,6 +1544,7 @@ void navigate(int delta) {
 // RIGHT explicitly replays the exact displayed, compatible 1P record.
 // A/B retain their established archive navigation semantics.
 void adjust(int delta) {
+    if (g_tour_panel || g_tour_route_failed) return;
     using namespace ur::product;
     if (g_tournament_panel_open) {
         tournament_navigate(delta > 0 ? LocalTournamentPanelNav::Right : LocalTournamentPanelNav::Left);
@@ -1560,6 +1637,20 @@ void start_pending_records_replay() {
 }
 
 void back() {
+    if (native_tour_route_pending()) {
+        abort_native_tour_route("cancelled");
+        return;
+    }
+    if (g_tour_route_failed) {
+        g_confirm_quit = !g_confirm_quit;
+        return;
+    }
+    if (g_tour_panel == 3) { g_tour_panel = 2; return; }
+    if (g_tour_panel) {
+        g_tour_panel = 0;
+        g_tour_source.reset();
+        return;
+    }
     if (g_tournament_panel_open) {
         tournament_navigate(ur::product::LocalTournamentPanelNav::Back);
         return;
@@ -1789,6 +1880,12 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
     g_existing_switch_available = false;
     g_ever_entered_stock = false;
     g_career_stock_handed_off = false;
+    g_tour_panel = 0;
+    g_tour_route = {};
+    g_tour_source.reset();
+    g_tour_route_snapshot.clear();
+    g_tour_restart_committing = false;
+    g_tour_route_failed = false;
     g_private_replay_requested = false;
     g_ghost_options_visited = false;
     g_join_owner_revoked = false;
@@ -2311,6 +2408,7 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
         replay_selection_course() > 0;
     view.root_notice = g_root_notice;
     view.stock_play_route = true;
+    view.native_tour_panel = g_confirm_quit ? 0 : g_tour_panel;
     // Only the boot-selected profile's ordinary stock medals are shown.
     // A different live rider or an invalid save cannot supply its summary.
     if (g_active_profile_rider && !g_named_profile_stale && g_sram &&
@@ -2725,7 +2823,108 @@ void observe_practice_guest() {
         "original_course=%d race=1 source_identity=verified\n",
         entered_track, entered_track + 1);
 }
+// A restart save is admitted only while this exact explicit route owns the
+// settled source menu, before career handoff. No generic live rank override.
+extern "C" int ur_baldosa_modern_root_tour_restart_authorized(
+    const ur::title::TourProgress* expected) {
+    using namespace ur::product;
+    return expected && g_tour_restart_committing && g_visible &&
+        !g_tour_route_failed && g_tour_source && *g_tour_source == *expected &&
+        g_tour_route.stage == ModernTourContinueStage::Ready &&
+        g_tour_route.intent == ModernTourEntryIntent::Restart &&
+        g_ram[0x009f] == 0xf6u && g_ram[0x0313] != 1u &&
+        g_ram[0x00d0] == expected->tour_row ? 1 : 0;
+}
+void observe_native_tour_guest() {
+    using namespace ur::product;
+    if (!native_tour_route_pending()) return;
+    if (!g_tour_source || !g_sram ||
+        g_sram_size != static_cast<int>(kStockSramBytes) ||
+        g_tour_route_snapshot.size() != kStockSramBytes ||
+        g_ram[0x0313] == 1u) {
+        abort_native_tour_route("source_context_lost");
+        return;
+    }
+    const auto step = advance_modern_tour_continue(g_tour_route,
+        {g_ram[0x009f], g_ram[0x009b], false});
+    if (step.timed_out || step.state.stage == ModernTourContinueStage::Idle) {
+        abort_native_tour_route("timeout");
+        return;
+    }
+    if (step.input != QuickPracticeMenuInput::None || step.track_select_ready) {
+        if (!ur_baldosa_modern_profile_tour_route_owner(&*g_tour_source)) {
+            abort_native_tour_route("profile_owner_changed");
+            return;
+        }
+    }
+    if (step.input != QuickPracticeMenuInput::None) {
+        const auto mask = quick_practice_runner_mask(
+            launch_input_from_menu_input(step.input));
+        if (!quick_practice_runner_mask_is_discrete_menu_input(mask) ||
+            !ur_baldosa_product_queue_stock_menu_input(mask)) {
+            abort_native_tour_route("input_rejected");
+            return;
+        }
+    }
+    g_tour_route = step.state;
+    if (!step.track_select_ready) return;
+    const auto& progress = *g_tour_source;
+    if (g_ram[0x009f] != 0xf6u || g_ram[0x00d0] != progress.tour_row ||
+        !ur::title::tour_route_preserves_other_progression(
+            progress, g_tour_route_snapshot.data(), g_sram, kStockSramBytes)) {
+        abort_native_tour_route("settlement_context_mismatch");
+        return;
+    }
+    if (g_tour_route.intent == ModernTourEntryIntent::Resume) {
+        const auto result = ur::title::apply_tour_resume(progress, g_ram,
+            sizeof(g_ram), g_sram, kStockSramBytes);
+        if ((result != ur::title::TourResumeApplyStatus::Applied &&
+             result != ur::title::TourResumeApplyStatus::AlreadyPresent) ||
+            !ur::title::tour_resume_source_matches_sram(
+                progress, g_sram, kStockSramBytes)) {
+            abort_native_tour_route("restore_rejected");
+            return;
+        }
+    } else if (g_tour_route.intent == ModernTourEntryIntent::Restart) {
+        if (!ur::title::tour_restart_source_matches_sram(
+                progress, g_sram, kStockSramBytes)) {
+            abort_native_tour_route("stock_wipe_unverified");
+            return;
+        }
+        g_tour_restart_committing = true;
+        const bool saved =
+            ur_baldosa_modern_profile_checkpoint_live_tour_restart(&progress) != 0;
+        g_tour_restart_committing = false;
+        if (!saved) {
+            abort_native_tour_route("restart_save_rejected");
+            return;
+        }
+    } else {
+        abort_native_tour_route("invalid_intent");
+        return;
+    }
+    std::fprintf(stderr,
+        "UR_BALDOSA_NATIVE_TOUR route_settled=%s menu=f6 rider=%u row=%u\n",
+        g_tour_route.intent == ModernTourEntryIntent::Resume ? "resume" : "restart",
+        unsigned(progress.rider_index), unsigned(progress.tour_row));
+    g_tour_route = {};
+    g_tour_source.reset();
+    g_tour_route_snapshot.clear();
+    g_tour_panel = 0;
+    g_visible = false;
+    g_stock_handed_off = true;
+    g_ever_entered_stock = true;
+    g_career_stock_handed_off = true;
+    g_handed_off_players = 1u;
+    g_handed_off_saw_race = false;
+    reset_handoff_invalid_menu();
+    ur_baldosa_product_set_host_focus(0);
+}
 extern "C" void ur_baldosa_modern_root_stock_observe_guest(void) {
+    if (native_tour_route_pending()) {
+        observe_native_tour_guest();
+        return;
+    }
     observe_practice_guest();
     if (g_stock_target == -1) return;
     // The stock-menu route itself takes several frames. Do not release host
@@ -5610,7 +5809,17 @@ extern "C" int ur_baldosa_modern_root_records_only_session(void) {
 }
 extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void) {
     cancel_private_replay("shutdown");
-    return restore_practice_session() ? 1 : 0;
+    if (!restore_practice_session()) return 0;
+    if (!g_tour_route_snapshot.empty()) {
+        if (!g_sram || g_sram_size != static_cast<int>(ur::product::kStockSramBytes) ||
+            g_tour_route_snapshot.size() != ur::product::kStockSramBytes)
+            return 0;
+        ur_baldosa_product_cancel_stock_menu_input();
+        std::memcpy(g_sram, g_tour_route_snapshot.data(), ur::product::kStockSramBytes);
+        std::fprintf(stderr,
+            "UR_BALDOSA_NATIVE_TOUR shutdown_snapshot_restored=1\n");
+    }
+    return 1;
 }
 
 // Called after all guest-word sources have merged, never on a pause pump.

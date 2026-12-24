@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "question": "Does the recurring 287-pixel result mask follow an original/native postrun OAM producer phase mismatch rather than a static tile error?",
-  "expected": "Compare authentic same-field original postrun OAM/WRAM/CGRAM and nearby native snapshots, with explicit callback registration and mask controls; no effective-beam or acceptance claim.",
+  "expected": "Dense non-turbo presentation with unchanged stock pad commands, explicit capture coverage, original/native postrun phase comparison and historical mask controls; no acceptance claim.",
   "owner": "fidelity",
-  "attempt": 3
+  "attempt": 4
 }

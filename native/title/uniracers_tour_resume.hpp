@@ -206,7 +206,7 @@ public:
         const std::uint8_t* wram, std::size_t wram_size,
         const std::uint8_t* sram, std::size_t sram_size) noexcept;
 private:
-    enum class Stage { Idle, Track, Intro, Active, AwaitResult, Result, Done };
+    enum class Stage { Idle, Track, TrackConfirm, Intro, Active, AwaitResult, Result, Done };
     Stage stage_ = Stage::Idle;
     bool have_frame_ = false;
     unsigned frame_ = 0;

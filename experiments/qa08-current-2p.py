@@ -14,9 +14,7 @@ def patch_ref(root):
     front=root/"tools/snesref/frontend.cpp"
     replace_once(front,"        g_frame++;\n        trace_tick();",
         """        g_frame++;
-        if ((g_frame >= 4028 && g_frame <= 4036) ||
-            (g_frame >= 4044 && g_frame <= 4052) ||
-            (g_frame >= 4172 && g_frame <= 4180)) {
+        if (g_frame >= 3681 && g_frame <= 4052) {
             char tag[32];
             snprintf(tag, sizeof(tag), "phase_%06u", g_frame);
             do_dump(tag);
@@ -106,8 +104,56 @@ def compare(root,out):
             native_medal_slots=[no[4*i+2] for i in (112,113,114)],
             nearby=nearby,**score(a,b)))
     (out/"comparison.json").write_text(json.dumps(dict(rows=rows,registration="original callback f and postrun f+1 cross-checked by RGB5; native completed index f; no beam equivalence claimed",scope="postrun snapshot and pre-OSD native raster; not effective scanline ownership",course_credit=0),indent=2))
+def compare_onset(root,out):
+    # Compare actual completed field labels, with the immediately previous
+    # native field as a diagnostic only. No raw RAM or raster is retained.
+    p=root/"native/frames"
+    q=root/"ref/state"
+    prev=None
+    rows=[]
+    def read_native(f):
+        return tuple((p/f"frame_{f:06d}_{suffix}.bin").read_bytes()
+                     for suffix in ("wram","oam","cgram"))
+    def diff(a,b): return sum(i!=j for i,j in zip(a,b))
+    def flags(w): return [w[0x9f],w[0xce],w[0x313]]
+    def rgbhash(b):
+        # Only normalized RGB5, excluding uninitialized fourth byte.
+        return sha(bytes(c>>3 for i,c in enumerate(b) if i%4!=3))
+    for f in range(3680,4052):
+        stem=q/f"phase_{f+1:06d}"
+        def load(s): return stem.with_name(stem.name+"."+s).read_bytes()
+        info=json.loads(load("info.json"))
+        if (info["frame"],info["fb_frame"],info["fb_width"],info["fb_height"])!=(f+1,f+1,256,224):
+            raise ValueError("original label mismatch")
+        orig=tuple(load(s+".bin") for s in ("wram","oam","cgram"))
+        nat=read_native(f)
+        if tuple(map(len,orig))!=(131072,544,512) or tuple(map(len,nat))!=(131072,544,512):
+            raise ValueError("snapshot length mismatch")
+        a=(root/"ref/frames"/f"frame_{f:06d}_256x224.raw").read_bytes()
+        b=bmp(p/f"frame_{f:06d}.bmp")
+        if len(a)!=256*224*4 or rgbhash(a)!=rgbhash(load("fb.bgrx")):
+            raise ValueError("callback raster mismatch")
+        ah,bh=rgbhash(a),rgbhash(b)
+        row=dict(frame=f,original_flags=flags(orig[0]),native_flags=flags(nat[0]),
+                 same=[diff(x,y) for x,y in zip(orig,nat)],
+                 same_rgb5=ah==bh)
+        if prev is not None:
+            row.update(previous=[diff(x,y) for x,y in zip(orig,prev[0])],
+                       previous_flags=flags(prev[0][0]),previous_rgb5=ah==prev[1])
+        if f in (4031,4047):
+            row["control"]=score(a,b)
+        rows.append(row)
+        prev=(nat,bh)
+    by_f={r["frame"]:r for r in rows}
+    if not by_f[4031]["control"]["historical_mask"] or by_f[4047]["control"]["wrong_rgb5"]:
+        raise ValueError("historical positive/negative control lost")
+    (out/"result-onset.json").write_text(json.dumps(dict(rows=rows,
+        scope="completed frame labels; previous native field diagnostic only; same route and observer-only patches",
+        course_credit=0),indent=2))
+
 if __name__=="__main__":
     if sys.argv[1]=="patch": patch(Path(sys.argv[2]))
     elif sys.argv[1]=="patch-ref": patch_ref(Path(sys.argv[2]))
     elif sys.argv[1]=="compare": compare(Path(sys.argv[2]),Path(sys.argv[3]))
+    elif sys.argv[1]=="compare-onset": compare_onset(Path(sys.argv[2]),Path(sys.argv[3]))
     else: raise ValueError("unknown command")

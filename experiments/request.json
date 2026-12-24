@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does correcting the demonstrated bulk APU upload block's duplicated pointer fetch and lumped clock order restore port cadence and same-field results?",
-  "expected": "Source-guarded single-block candidate on the same full two-pad route; capture fields 3900-3975 including unclipped upload entry, aggregate complete paired-write hashes/cadence and compare 84 unchanged raster/state controls against original and prior baseline. No production or acceptance credit.",
+  "question": "Does applying the same guarded upload correction to all twelve separately emitted 02/82 bank clones eliminate the remaining compressed native bulk write cadence and same-field results defect?",
+  "expected": "Identical full two-pad route and RF017 preflight; cover the eleven verified 02 clones and one 82 clone, compare complete unclipped upload hashes and per-bank gap distributions plus all 84 same-field raster/state controls. No global phase shift or acceptance credit.",
   "owner": "fidelity",
-  "attempt": 10
+  "attempt": 11
 }

@@ -44,6 +44,7 @@ python3 tools/baldosa_io_access_clock_order_patch.py --game "$TMP/baldosa"
 (cd "$TMP/baldosa" && bash tools/regen.sh --cfg-roots --rom "$ROM")
 python3 tools/baldosa_io_access_clock_order_patch.py --game "$TMP/baldosa" --verify-gen | tee "$OUT/rf017-generated-source.txt"
 grep -Fx 'verified 89 generated files: 15484 in-order charge statements, every block total unchanged' "$OUT/rf017-generated-source.txt"
+python3 experiments/qa08-current-2p.py patch-upload-candidate "$TMP/baldosa" > "$OUT/upload-candidate.txt"
 python3 tools/baldosa_qa_dense_scene_input_patch.py --host "$TMP/baldosa/snesrecomp/runner/src/desktop/host_main.c"
 python3 tools/baldosa_decode_symbol_cycle_patch.py "$TMP/baldosa/src/gen/bank01_part07_v2.c" > "$OUT/pointer-candidate.txt"
 python3 tools/baldosa_hvbjoy_operand_patch.py "$TMP/baldosa/src/gen/bank80_part0f_v2.c" --qualify
@@ -80,7 +81,7 @@ done
 printf '%s %s\n' "$R" "$N" > "$OUT/exit-status.txt"
 test "$R" = 0 && test "$N" = 0
 # Compare every completed field from before the final held input through result entry.
-python3 experiments/qa08-current-2p.py compare-onset "$TMP" "$OUT"
-python3 experiments/qa08-current-2p.py verify-path "$OUT"
+python3 experiments/qa08-current-2p.py compare-upload-candidate "$TMP" "$OUT"
 python3 experiments/qa08-current-2p.py verify-ports "$TMP" "$OUT"
+python3 experiments/qa08-current-2p.py verify-path "$OUT"
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

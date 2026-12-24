@@ -118,6 +118,25 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
             with self.assertRaises(ValueError):
                 chain.verify_tour_action(valid, "restart", before, corrupted)
 
+    def test_declined_tour_keeps_exact_durable_baseline(self):
+        before = dict(profile="mike", rider=0, medal=0, flags=[1, 0, 0, 0, 0],
+                      continuation="0:0:0:10000", generation=2, raw_typed_match=True,
+                      medal_table_sha256="medals", other_flags_sha256="other",
+                      raw_sha256="raw", typed_sha256="typed")
+        prefix = ("UR_BALDOSA_NATIVE_TOUR play_actions_opened=1\n"
+                  "UR_BALDOSA_TOUR_WITNESS mode=45 edge=5 panel=0\n"
+                  "script f=4800 quit\n")
+        preserved = ("UR_BALDOSA_NATIVE_TOUR frontend_baseline_preserved=1 "
+                     "discarded_background_delta=1 raw_write_skipped=1\n")
+        chain.verify_tour_action(prefix + preserved, "decline", before, dict(before))
+        for bad in (dict(before, raw_sha256="changed"),
+                    dict(before, typed_sha256="changed"),
+                    dict(before, generation=3), dict(before, rider=7)):
+            with self.assertRaises(ValueError):
+                chain.verify_tour_action(prefix + preserved, "decline", before, bad)
+        with self.assertRaises(ValueError):
+            chain.verify_tour_action(prefix, "decline", before, before)
+
     def test_earned_live_and_shutdown_publications_are_distinct(self):
         committed = "UR_BALDOSA_NATIVE_PROFILE CHECKPOINT profile=mike status=committed\n"
         unchanged = committed.replace("committed", "unchanged")

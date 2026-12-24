@@ -36,6 +36,7 @@ extern "C" int ur_baldosa_modern_root_ghost_options_only_session(void);
 extern "C" int ur_baldosa_modern_root_switch_only_session(void);
 extern "C" int ur_baldosa_modern_root_revoked_join_only_session(void);
 extern "C" int ur_baldosa_modern_root_records_only_session(void);
+extern "C" int ur_baldosa_modern_root_tour_frontend_only_session(void);
 
 #include <cstdio>
 #include <cstdint>
@@ -987,6 +988,25 @@ static int before_native_save(bool live,
             "UR_BALDOSA_NATIVE_PROFILE CHECKPOINT profile=%s status=unchanged\n",
             g_verified_native_profile_id.c_str());
         return 2;  // validated read-only shutdown; no RtlWriteSram or finish
+    }
+    // Declining or interrupting an earned tour, or simply leaving the title
+    // idle, owns no career write. The original attract can change the live
+    // rider and mode long after a panel closes. Preserve the exact durable
+    // source under the same selector/catalog/profile lease as Records.
+    // Do not suppress an authorized LIVE Restart publication.
+    if (!live && g_launch_profile->tour_continuation &&
+        ur_baldosa_modern_root_tour_frontend_only_session()) {
+        const bool changed = std::memcmp(g_sram, g_launch_profile->stock_sram->data(),
+            ur::product::kStockSramBytes) != 0;
+        std::memcpy(g_sram, g_launch_profile->stock_sram->data(),
+            ur::product::kStockSramBytes);
+        std::fprintf(stderr,
+            "UR_BALDOSA_NATIVE_TOUR frontend_baseline_preserved=1 discarded_background_delta=%d raw_write_skipped=1\n",
+            changed ? 1 : 0);
+        std::fprintf(stderr,
+            "UR_BALDOSA_NATIVE_PROFILE CHECKPOINT profile=%s status=unchanged\n",
+            g_verified_native_profile_id.c_str());
+        return 2;
     }
     // The stock guest can mutate live SRAM while the host owns the title/menu
     // before a replay begins. The sandbox restores that live snapshot, not the

@@ -197,7 +197,7 @@ def verify_tour_action(log: str, action: str, before: dict, after: dict) -> None
             or after["generation"] < before["generation"]
             or after["medal_table_sha256"] != before["medal_table_sha256"]
             or after["other_flags_sha256"] != before["other_flags_sha256"]):
-        raise ValueError("Tour action lost source ownership or canonical storage")
+        raise ValueError(f"{action}: Tour action lost source ownership or canonical storage: {before!r} -> {after!r}")
     if action in ("resume", "restart"):
         requested = prefix + f"route_requested={action} rider=0 row=0"
         settled = prefix + f"route_settled={action} menu=f6 rider=0 row=0"
@@ -226,6 +226,13 @@ def verify_tour_action(log: str, action: str, before: dict, after: dict) -> None
     elif (after["flags"] != before["flags"] or
           after["continuation"] != before["continuation"]):
         raise ValueError("Non-Restart action destroyed earned progression")
+    if action in ("decline", "interrupt"):
+        if (after["raw_sha256"] != before["raw_sha256"]
+                or after["typed_sha256"] != before["typed_sha256"]
+                or after["generation"] != before["generation"]
+                or "UR_BALDOSA_NATIVE_TOUR frontend_baseline_preserved=1" not in log[quit_line[0].end():]
+                or "raw_write_skipped=1" not in log[quit_line[0].end():]):
+            raise ValueError(f"{action}: Unadmitted frontend changed durable career")
     if "UR_BALDOSA_NATIVE_RUN CAPTURED=1" in log:
         raise ValueError("Menu-only action minted a played run")
 

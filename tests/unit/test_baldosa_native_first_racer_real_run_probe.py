@@ -165,6 +165,47 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
             with self.assertRaises(ValueError):
                 chain.verify_tour_action(valid, "interrupt_restart", before, after)
 
+    def test_profile_switch_preserves_owner_progress_and_inactive_bytes(self):
+        before = dict(profile="mike", rider=0, medal=0, flags=[1, 0, 0, 0, 0],
+                      continuation="0:0:0:10000", generation=3, raw_typed_match=True,
+                      medal_table_sha256="medals", other_flags_sha256="other",
+                      raw_sha256="raw", typed_sha256="typed")
+        chain.verify_profile_switch_isolation(before, dict(before), inactive=True)
+        changed = dict(before, generation=4, raw_sha256="new", typed_sha256="new")
+        chain.verify_profile_switch_isolation(before, changed, inactive=False)
+        for bad in (changed, dict(before, raw_sha256="new"),
+                    dict(before, typed_sha256="new"), dict(before, generation=4)):
+            with self.assertRaises(ValueError):
+                chain.verify_profile_switch_isolation(before, bad, inactive=True)
+        for bad in (dict(before, profile="andrew"), dict(before, rider=1),
+                    dict(before, flags=[0]*5), dict(before, continuation=""),
+                    dict(before, raw_typed_match=False), dict(before, generation=2),
+                    dict(before, medal_table_sha256="new"),
+                    dict(before, other_flags_sha256="new")):
+            for inactive in (True, False):
+                with self.assertRaises(ValueError):
+                    chain.verify_profile_switch_isolation(before, bad, inactive=inactive)
+
+    def test_records_tree_includes_sidecars_and_refuses_redirected_owners(self):
+        with tempfile.TemporaryDirectory() as temp:
+            user = Path(temp)
+            root = user / "runs" / "mike"
+            self.assertEqual(chain.records_tree(user, "andrew"), {})
+            root.mkdir(parents=True)
+            (root / "played.urrun").write_bytes(b"run")
+            (root / "played.urghost").write_bytes(b"ghost")
+            before = chain.records_tree(user, "mike")
+            self.assertEqual(set(before), {"played.urrun", "played.urghost"})
+            (root / "played.urghost").write_bytes(b"changed")
+            self.assertNotEqual(before, chain.records_tree(user, "mike"))
+            try:
+                (root / "redirect").symlink_to(root / "played.urrun")
+            except (OSError, NotImplementedError):
+                pass
+            else:
+                with self.assertRaises(ValueError):
+                    chain.records_tree(user, "mike")
+
     def test_earned_live_and_shutdown_publications_are_distinct(self):
         committed = "UR_BALDOSA_NATIVE_PROFILE CHECKPOINT profile=mike status=committed\n"
         unchanged = committed.replace("committed", "unchanged")

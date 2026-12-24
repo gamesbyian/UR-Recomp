@@ -57,12 +57,12 @@ class NativeModernTitleTest(unittest.TestCase):
             self.assertIn(f'std::strcmp(opt, "{mode}") == 0', source)
         # The new earned-tour witnesses must remain within the bounded
         # dispatcher and use only the ordinary desktop key entry point.
-        self.assertIn("mode < 1 || mode > 46", source)
+        self.assertIn("mode < 1 || mode > 47", source)
         for stale_limit in (40, 42):
             self.assertNotIn(f"mode < 1 || mode > {stale_limit}", source)
         tour = source.split("// CI-only earned-tour routes.", 1)[1].split(
             "// CI selects the visible Records action", 1)[0]
-        for mode in range(43, 47):
+        for mode in range(43, 48):
             self.assertIn(f'std::strcmp(opt, "{mode}") == 0', tour)
         for key in ("SDLK_RETURN", "SDLK_DOWN", "SDLK_ESCAPE"):
             self.assertIn(key, tour)

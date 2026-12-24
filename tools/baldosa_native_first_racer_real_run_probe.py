@@ -627,13 +627,154 @@ def exercise_third_event(exe: Path, rom: Path, fixture: Path, user: Path,
         raise ValueError("Bowl changed the prior Race Records or profile authority")
 
 
+def fourth_event_script(output: Path) -> str:
+    """Archived Switcher Race B, anchored to real stock fourth-slot entry."""
+    from extract_historical_smv_scene_window import ARCHIVE, METADATA, read_movie, window
+    from qa01_bowl_switcher_handoff import SOURCE_SWITCHER_ENTRY as first
+    # Archived movie duration is 4703, not the independently booted
+    # reference/native durations of 4704/4702. See ORIGINAL-COURSE-EVENT-CENSUS.
+    result = 17030
+    if sha256(ARCHIVE) != "06dce29e9d36997fc2a1fac4bab72180ab6c8096366cfcf05780c1b2dea4b442":
+        raise ValueError("Unexpected archived Switcher source movie")
+    data, _ = read_movie(ARCHIVE)
+    meta = json.loads(METADATA.read_text(encoding="utf-8"))
+    race = window(data, meta, first, result - first)
+    follow = window(data, meta, result, 80)
+    (output / "switcher-source-input-receipt.json").write_text(
+        json.dumps({"race_window": race["movie_frame_range"],
+                    "race_controller_sha256": race["raw_controller_window_sha256"],
+                    "followthrough_window": follow["movie_frame_range"],
+                    "followthrough_controller_sha256": follow["raw_controller_window_sha256"],
+                    "target_anchor": "observed active native Switcher after Resume"}, indent=2) + "\n",
+        encoding="utf-8")
+    return ("turbo on\nuntil 009F == F6\nwait 300\n"
+            "press down 2\nwait 30\npress down 2\nwait 30\n"
+            "press down 2\nwait 30\nuntil 009B == 03\n"
+            "press start 2\nwait 200\npress start 2\n"
+            "until 0313 == 01\nuntil 00CE == 03\ndump switcher-active\n" +
+            exact_movie_words(race["relative_input_segments"], result - first) +
+            "until 009F == 99\ndump switcher-result\nwait 110\n" +
+            exact_movie_words(follow["relative_input_segments"], 80) +
+            "wait 180\ndump switcher-post-result\nquit\n")
+
+
+def switcher_rank_snapshot(raw: bytes) -> dict:
+    if len(raw) != 8192:
+        raise ValueError("Invalid Switcher SRAM")
+    words = [int.from_bytes(raw[0x422 + 2*i:0x424 + 2*i], "little")
+             for i in range(150)]
+    holders = list(raw[0x550:0x5e6])
+    other = [(words[i], holders[i]) for i in range(150) if i % 50 != 3]
+    return {"switcher_ranks": [[words[i], holders[i]] for i in (3, 53, 103)],
+            "unrelated_rank_sha256": hashlib.sha256(json.dumps(other).encode()).hexdigest(),
+            "checksum_valid": sum(words) & 0xffff == int.from_bytes(raw[0x54e:0x550], "little")}
+
+
+def verify_fourth_event(log: str, before: dict, played: dict, cold: dict,
+                        rank_before: dict, rank_played: dict, rank_cold: dict) -> None:
+    prefix = "UR_BALDOSA_NATIVE_TOUR "
+    markers = [prefix + "play_actions_opened=1",
+               prefix + "route_requested=resume rider=0 row=0",
+               prefix + "route_settled=resume menu=f6 rider=0 row=0"]
+    if (any(log.count(m) != 1 for m in markers)
+            or [log.index(m) for m in markers] != sorted(log.index(m) for m in markers)
+            or prefix + "route_rejected=" in log):
+        raise ValueError("Switcher did not follow the admitted Resume route")
+    quits = list(re.finditer(r"(?m)^script f=[0-9]+ quit$", log))
+    if len(quits) != 1:
+        raise ValueError("Missing unique Switcher process boundary")
+    prequit = log[:quits[0].start()]
+    tour = re.findall(r"(?m)^UR_BALDOSA_LIVE_TOUR_SAVE status=committed rider=0 tour=0 host_frame=[1-9][0-9]*$", prequit)
+    captures = re.findall(r"(?m)^UR_BALDOSA_NATIVE_RUN CAPTURED=1 .*$", log)
+    result = re.findall(r"(?m)^UR_BALDOSA_NATIVE_RESULT observed=1 mode=race-1p race_host=(\d+) result_host=(\d+) finish_ticks60=(\d+) input_frames=(\d+) input_runs=(\d+) published=(\d+)$", prequit)
+    if (len(tour) != 1 or "UR_BALDOSA_LIVE_CIRCUIT_SAVE" in prequit
+            or len(captures) != 1 or captures[0] not in prequit
+            or not captures[0].startswith(f"UR_BALDOSA_NATIVE_RUN CAPTURED=1 mode=race-1p profile={P1} course=course:04 ")
+            or len(result) != 1 or prequit.count("UR_BALDOSA_NATIVE_RESULT observed=1") != 1
+            or "UR_BALDOSA_NATIVE_RUN SAVE_PENDING=1" in log
+            or "UR_BALDOSA_NATIVE_RUN NOT_SAVED=1" in log):
+        raise ValueError("Missing distinct live Switcher run and tour publication")
+    race_host, result_host, ticks, frames, runs, published = map(int, result[0])
+    if not (race_host < result_host and min(ticks, frames, runs) > 0 and published == 1):
+        raise ValueError("Switcher did not publish a positive real race result")
+    if before["flags"] != [1,1,1,0,0] or before["continuation"] != "0:0:0:11100":
+        raise ValueError("Switcher prerequisites were not earned Dragster, Zoo and Bowl")
+    if not 0 < played["p1_cs"] < played["cpu_cs"]:
+        raise ValueError("Switcher did not earn a winning P1 result")
+    for stage in (played, cold):
+        if (not stage["raw_typed_match"] or stage["flags"] != [1,1,1,1,0]
+                or stage["continuation"] != "0:0:0:11110"
+                or any(stage[k] != before[k] for k in
+                       ("profile", "rider", "medal", "medal_table_sha256", "other_flags_sha256"))):
+            raise ValueError("Switcher qualification lost unrelated progression")
+    if (played["generation"] <= before["generation"]
+            or cold["generation"] < played["generation"]
+            or cold["live_tour_saves"] or cold["live_circuit_saves"]):
+        raise ValueError("Switcher continuation was not durably reopened")
+    if (not all(r["checksum_valid"] for r in (rank_before, rank_played, rank_cold))
+            or rank_played != rank_cold
+            or rank_before["unrelated_rank_sha256"] != rank_played["unrelated_rank_sha256"]):
+        raise ValueError("Switcher changed unrelated stock ranks or lost cold rank state")
+
+
+def verify_switcher_records(before: dict, played: dict, cold: dict) -> None:
+    if (sum(name.endswith(".urrun") for name in before) != 1
+            or any(played.get(name) != digest for name, digest in before.items())
+            or sum(name.endswith(".urrun") for name in played) != 2
+            or played != cold):
+        raise ValueError("Switcher failed to add exactly one durable run while preserving prior Records")
+
+
+def exercise_fourth_event(exe: Path, rom: Path, fixture: Path, user: Path,
+                          output: Path, *, video: str, timeout: int) -> None:
+    profile = user / "saves" / f"profile-{P1}"
+    raw_path, typed_path = profile / "save.srm", profile / "host-profile.txt"
+    def snapshot(log: str):
+        raw = require_regular_file(raw_path, "Switcher raw SRAM")
+        return raw, tour_snapshot(raw, require_regular_file(typed_path, "Switcher typed SRAM"), log)
+    initial_records = records_tree(user, P1)
+    initial_selector = {p: sha256(user / p) for p in ("host-state-v1.txt", "profiles-v1.txt")}
+    before_raw, before = snapshot("")
+    played_log = run_game(exe, rom, user, output / "resume_and_play_switcher", "43",
+                          fourth_event_script(output), video, timeout)
+    played_raw, played = snapshot(played_log)
+    rank_before, rank_played = map(switcher_rank_snapshot, (before_raw, played_raw))
+    played_records = records_tree(user, P1)
+    receipt = {"before": before, "played": played, "rank_before": rank_before,
+               "rank_played": rank_played, "records_before": initial_records,
+               "records_played": played_records}
+    path = output / "switcher-snapshots.json"
+    path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    verify_named_profile_boot_bytes(played_log, before_raw, profile_id=P1)
+    verify_native_save_codec(fixture, user, timeout)
+    cold_log = run_game(exe, rom, user, output / "cold_after_switcher", "1",
+                        "turbo on\nwait 1800\nquit\n", video, timeout)
+    cold_raw, cold = snapshot(cold_log)
+    rank_cold = switcher_rank_snapshot(cold_raw)
+    cold_records = records_tree(user, P1)
+    receipt.update(cold=cold, rank_cold=rank_cold, records_cold=cold_records)
+    path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    verify_named_profile_boot_bytes(cold_log, played_raw, profile_id=P1)
+    if (cold_log.count(f"UR_BALDOSA_NATIVE_PROFILE APPLIED profile={P1} ") != 1
+            or cold_log.count("UR_BALDOSA_MODERN_ROOT records_opened=1 profile=selected validated=2 unavailable=0") != 1
+            or "UR_BALDOSA_NATIVE_RUN CAPTURED=1" in cold_log
+            or "UR_BALDOSA_NATIVE_RESULT observed=1" in cold_log):
+        raise ValueError("Cold Records did not reopen both validated runs read-only")
+    verify_native_save_codec(fixture, user, timeout)
+    verify_fourth_event(played_log, before, played, cold, rank_before, rank_played, rank_cold)
+    verify_switcher_records(initial_records, played_records, cold_records)
+    if any(sha256(user / p) != digest for p, digest in initial_selector.items()):
+        raise ValueError("Switcher changed profile authority")
+
+
 def run(exe: Path, rom: Path, fixture: Path, output: Path,
         *, video: str, timeout: int, earned_tour: bool = False,
         tour_actions: bool = False, profile_switch: bool = False,
-        second_event: bool = False, third_event: bool = False) -> dict[str, object]:
-    if (tour_actions or profile_switch or second_event or third_event) and not earned_tour:
+        second_event: bool = False, third_event: bool = False,
+        fourth_event: bool = False) -> dict[str, object]:
+    if (tour_actions or profile_switch or second_event or third_event or fourth_event) and not earned_tour:
         raise ValueError("Tour actions require an actually earned continuation")
-    if sum((tour_actions, profile_switch, second_event, third_event)) > 1:
+    if sum((tour_actions, profile_switch, second_event, third_event, fourth_event)) > 1:
         raise ValueError("Choose one earned-tour extension per run")
     for candidate in (exe, rom, fixture):
         if not candidate.is_file() or candidate.is_symlink():
@@ -780,17 +921,22 @@ def run(exe: Path, rom: Path, fixture: Path, output: Path,
         if old_anonymous.exists() and (
                 old_anonymous.is_symlink() or sha256(old_anonymous) != anonymous_digest):
             raise ValueError("Profile switch overwrote anonymous SRAM")
-    if second_event or third_event:
+    if second_event or third_event or fourth_event:
         exercise_second_event(exe, rom, fixture, user, output, video=video, timeout=timeout)
         if old_anonymous.exists() and (old_anonymous.is_symlink() or sha256(old_anonymous) != anonymous_digest):
             raise ValueError("Zoo overwrote anonymous SRAM")
-    if third_event:
+    if third_event or fourth_event:
         exercise_third_event(exe, rom, fixture, user, output, video=video, timeout=timeout)
         if old_anonymous.exists() and (old_anonymous.is_symlink() or sha256(old_anonymous) != anonymous_digest):
             raise ValueError("Bowl overwrote anonymous SRAM")
+    if fourth_event:
+        exercise_fourth_event(exe, rom, fixture, user, output, video=video, timeout=timeout)
+        if old_anonymous.exists() and (old_anonymous.is_symlink() or sha256(old_anonymous) != anonymous_digest):
+            raise ValueError("Switcher overwrote anonymous SRAM")
     return {
-        "native_third_event_earned_and_cold_reopened": third_event,
-        "native_second_event_earned_and_cold_reopened": second_event or third_event,
+        "native_fourth_event_earned_and_cold_reopened": fourth_event,
+        "native_third_event_earned_and_cold_reopened": third_event or fourth_event,
+        "native_second_event_earned_and_cold_reopened": second_event or third_event or fourth_event,
         "scope": "actual-native-windows-first-racer-to-earned-one-player-records",
         "native_earned_tour_cross_profile_switch_verified": profile_switch,
         "genuine_tour_qualification_and_cold_continuation_verified": earned_tour,
@@ -819,13 +965,14 @@ def main() -> int:
     ap.add_argument("--profile-switch", action="store_true")
     ap.add_argument("--second-event", action="store_true")
     ap.add_argument("--third-event", action="store_true")
+    ap.add_argument("--fourth-event", action="store_true")
     args = ap.parse_args()
     args_list = [getattr(args, key).resolve()
                  for key in ("exe", "rom", "fixture", "out")]
     result = run(*args_list, video=args.video, timeout=args.timeout,
                  earned_tour=args.earned_tour, tour_actions=args.tour_actions,
                  profile_switch=args.profile_switch, second_event=args.second_event,
-                 third_event=args.third_event)
+                 third_event=args.third_event, fourth_event=args.fourth_event)
     (args_list[-1] / "report.json").write_text(
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print("PASS: empty native first-user root -> named rider -> real played "

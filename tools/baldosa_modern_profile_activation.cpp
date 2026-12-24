@@ -522,6 +522,34 @@ extern "C" int ur_baldosa_modern_profile_can_begin_race(void) {
         g_launch_profile->stock_sram->data(), kStockSramBytes) ? 1 : 0;
 }
 
+// Play captures this exact earned continuation before any stock navigation.
+// Rechecking ownership after rider confirmation must use the saved source,
+// not the temporarily wiped live flags. Both calls reuse canonical leases.
+extern "C" int ur_baldosa_modern_profile_frontend_tour(
+    ur::title::TourProgress* out) {
+    using namespace ur::product;
+    if (!out || !activated() || g_verified_native_profile_id.empty() ||
+        !g_launch_profile || g_owned_next_boot_profile_id ||
+        ur_baldosa_modern_root_practice_active() ||
+        !ur_baldosa_modern_profile_can_begin_race()) return 0;
+    const auto progress = baldosa_native_frontend_tour_continuation(
+        *g_launch_profile, g_sram, static_cast<std::size_t>(g_sram_size));
+    if (!progress) return 0;
+    *out = *progress;
+    return 1;
+}
+
+extern "C" int ur_baldosa_modern_profile_tour_route_owner(
+    const ur::title::TourProgress* expected) {
+    using namespace ur::product;
+    if (!expected || !activated() || g_verified_native_profile_id.empty() ||
+        !g_launch_profile || g_owned_next_boot_profile_id ||
+        ur_baldosa_modern_root_practice_active() ||
+        !ur_baldosa_modern_profile_can_begin_race()) return 0;
+    const auto progress = baldosa_native_saved_tour_continuation(*g_launch_profile);
+    return progress && *progress == *expected ? 1 : 0;
+}
+
 // Read-only native Modern root adapter: expose only the verified profile's
 // canonical archive directory. Never infer identity from a display name or
 // enumerate a different root. Records inspection has NO write authority.

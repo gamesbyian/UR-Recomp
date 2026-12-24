@@ -62,6 +62,36 @@ struct BaldosaSramCheckpoint {
     std::optional<HostTourContinuation> retired_tour = std::nullopt;
 };
 
+// Native Play admission is read-only. A saved continuation must match the
+// selected rider and the canonical typed SRAM as well as the live frontend
+// source. A stock mode reset at MAIN is legitimate; an unrelated mode or
+// a wiped/mismatched qualification row is not. The host must separately
+// verify the selector/catalog/profile/raw disk lease before using this.
+inline std::optional<ur::title::TourProgress>
+baldosa_native_saved_tour_continuation(const HostProfileState& profile) {
+    if (!profile.stock_sram || !profile.racer_identity ||
+        !profile.tour_continuation ||
+        profile.racer_identity->rider_index !=
+            profile.tour_continuation->rider_index) return std::nullopt;
+    const auto& saved = *profile.tour_continuation;
+    const ur::title::TourProgress progress{
+        saved.rider_index, saved.tour_row, saved.medal_value, saved.qualified};
+    if (!ur::title::tour_resume_frontend_source_matches_sram(
+            progress, profile.stock_sram->data(), kStockSramBytes))
+        return std::nullopt;
+    return progress;
+}
+
+inline std::optional<ur::title::TourProgress>
+baldosa_native_frontend_tour_continuation(const HostProfileState& profile,
+    const std::uint8_t* live, std::size_t size) {
+    const auto progress = baldosa_native_saved_tour_continuation(profile);
+    if (!progress || size != kStockSramBytes ||
+        !ur::title::tour_resume_frontend_source_matches_sram(
+            *progress, live, size)) return std::nullopt;
+    return progress;
+}
+
 // One canonical successor for pre-write intent, post-write CAS and live
 // baseline adoption. A raw-identical metadata-only change has no raw
 // commit discriminator, so it must not use this crash journal.

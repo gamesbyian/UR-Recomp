@@ -3219,12 +3219,48 @@ static void drive_root_smoke(unsigned frame) {
         if ((!g_visible && !g_original_attract_visible &&
              !source_return_probe) ||
             !opt || !parse_end || *parse_end != '\0' ||
-            mode < 1 || mode > 42) return;
+            mode < 1 || mode > 46) return;
         // Test-only: stop scripted input after this frame so a human or a
         // screenshot harness can inspect the held screen.
         const char* last = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE_LAST_FRAME");
         if (last && *last && frame > static_cast<unsigned>(std::strtoul(
                 last, nullptr, 10))) return;
+    }
+    // CI-only earned-tour routes. Use the ordinary desktop key handler,
+    // including release; no direct route initiation or guest/SRAM edits.
+    // 43 Resume, 44 confirmed Restart, 45 decline Restart, 46 interrupt
+    // after stock rider confirmation (before the tour is selected).
+    if (std::strcmp(opt, "43") == 0 || std::strcmp(opt, "44") == 0 ||
+        std::strcmp(opt, "45") == 0 || std::strcmp(opt, "46") == 0) {
+        const bool restart = std::strcmp(opt, "44") == 0;
+        const bool decline = std::strcmp(opt, "45") == 0;
+        const bool interrupt = std::strcmp(opt, "46") == 0;
+        static unsigned step = 0, last_edge = 0;
+        if (frame < 60 || (step && frame - last_edge < 20u)) return;
+        int key = 0;
+        if (step == 0 && g_ram[0x009f] == 0xd7u && g_visible) {
+            key = SDLK_RETURN; // Play
+        } else if (step == 1 && g_tour_panel == 1) {
+            key = restart || decline ? SDLK_DOWN : SDLK_RETURN;
+        } else if (step == 2 && (restart || decline) && g_tour_panel == 2) {
+            key = SDLK_RETURN; // open confirmation
+        } else if (step == 3 && (restart || decline) && g_tour_panel == 3) {
+            key = decline ? SDLK_ESCAPE : SDLK_RETURN;
+        } else if (step == 4 && decline && g_tour_panel == 2) {
+            key = SDLK_ESCAPE; // close without starting a stock route
+        } else if (step == 2 && interrupt && native_tour_route_pending() &&
+                   g_ram[0x009f] == 0x6du) {
+            key = SDLK_ESCAPE;
+        }
+        if (!key) return;
+        if (!ur_baldosa_modern_root_key(key, 1) ||
+            !ur_baldosa_modern_root_key(key, 0)) std::abort();
+        ++step;
+        last_edge = frame;
+        std::fprintf(stderr,
+            "UR_BALDOSA_TOUR_WITNESS mode=%s edge=%u panel=%u\n",
+            opt, step, g_tour_panel);
+        return;
     }
     // CI selects the visible Records action via ordinary SDL key edges.
     // No saved-record path, input word or result is supplied by this fixture.

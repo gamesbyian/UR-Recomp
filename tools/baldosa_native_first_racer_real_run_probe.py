@@ -180,8 +180,55 @@ def verify_earned_tour(seed: dict, played: dict, cold: dict) -> None:
         raise ValueError("Missing unique live earned checkpoint or invalid cold generation")
 
 
+def verify_tour_action(log: str, action: str, before: dict, after: dict) -> None:
+    """Require ordinary Play admission, real settlement and durable source state."""
+    prefix = "UR_BALDOSA_NATIVE_TOUR "
+    opened = prefix + "play_actions_opened=1"
+    quit_line = list(re.finditer(r"(?m)^script f=[0-9]+ quit$", log))
+    if log.count(opened) != 1 or len(quit_line) != 1:
+        raise ValueError("Missing explicit Play admission or native quit boundary")
+    prequit = log[:quit_line[0].start()]
+    if (not after["raw_typed_match"] or after["profile"] != before["profile"]
+            or after["rider"] != before["rider"] or after["medal"] != before["medal"]
+            or after["generation"] < before["generation"]):
+        raise ValueError("Tour action lost source ownership or canonical storage")
+    if action in ("resume", "restart"):
+        requested = prefix + f"route_requested={action} rider=0 row=0"
+        settled = prefix + f"route_settled={action} menu=f6 rider=0 row=0"
+        if (prequit.count(requested) != 1 or prequit.count(settled) != 1
+                or not prequit.index(opened) < prequit.index(requested) < prequit.index(settled)
+                or prefix + "route_rejected=" in log):
+            raise ValueError("Native tour did not settle the requested source route")
+    elif action == "decline":
+        if ("UR_BALDOSA_TOUR_WITNESS mode=45 edge=5 panel=0" not in prequit
+                or prefix + "route_requested=" in log or prefix + "route_settled=" in log):
+            raise ValueError("Declined Restart reached stock routing")
+    elif action == "interrupt":
+        if (prequit.count(prefix + "route_requested=resume rider=0 row=0") != 1
+                or prequit.count(prefix + "route_rejected=cancelled snapshot_retained=1") != 1
+                or log.count(prefix + "shutdown_snapshot_restored=1") != 1
+                or prefix + "route_settled=" in log):
+            raise ValueError("Interrupted source route did not restore its snapshot")
+    else:
+        raise ValueError("Unknown native tour action")
+    if action == "restart":
+        live = "UR_BALDOSA_NATIVE_PROFILE CHECKPOINT profile=mike status=committed"
+        if (prequit.count(live) != 1 or prequit.index(live) > prequit.index(settled)
+                or after["flags"] != [0] * 5 or after["continuation"]
+                or after["generation"] <= before["generation"]):
+            raise ValueError("Restart did not retire earned continuation before handoff")
+    elif (after["flags"] != before["flags"] or
+          after["continuation"] != before["continuation"]):
+        raise ValueError("Non-Restart action destroyed earned progression")
+    if "UR_BALDOSA_NATIVE_RUN CAPTURED=1" in log:
+        raise ValueError("Menu-only action minted a played run")
+
+
 def run(exe: Path, rom: Path, fixture: Path, output: Path,
-        *, video: str, timeout: int, earned_tour: bool = False) -> dict[str, object]:
+        *, video: str, timeout: int, earned_tour: bool = False,
+        tour_actions: bool = False) -> dict[str, object]:
+    if tour_actions and not earned_tour:
+        raise ValueError("Tour actions require an actually earned continuation")
     for candidate in (exe, rom, fixture):
         if not candidate.is_file() or candidate.is_symlink():
             raise ValueError("Missing verified native executable/ROM/codec fixture")
@@ -285,9 +332,44 @@ def run(exe: Path, rom: Path, fixture: Path, output: Path,
         raise ValueError("Fresh-game Records overwrote anonymous SRAM")
     if earned_tour:
         verify_earned_tour(snapshots["seed"], snapshots["played"], snapshots["cold"])
+    if tour_actions:
+        # Reuse the same genuine profile, never seed or edit its save. Each
+        # action boots in a separate process from the preceding durable bytes.
+        previous = "cold"
+        for action, mode in (("decline", "45"), ("interrupt", "46"),
+                             ("resume", "43"), ("restart", "44")):
+            before = require_regular_file(raw_path, "prior earned SRAM")
+            log = run_game(exe, rom, user, output / action, mode,
+                           "turbo on\nwait 4800\nquit\n", video, timeout)
+            retain_tour_snapshot(action, log)
+            verify_named_profile_boot_bytes(log, before, profile_id=P1)
+            verify_tour_action(log, action, snapshots[previous], snapshots[action])
+            verify_native_save_codec(fixture, user, timeout)
+            previous = action
+        before = require_regular_file(raw_path, "retired SRAM")
+        reopened = run_game(exe, rom, user, output / "cold_after_restart", "1",
+                            "turbo on\nwait 1800\nquit\n", video, timeout)
+        retain_tour_snapshot("cold_after_restart", reopened)
+        verify_named_profile_boot_bytes(reopened, before, profile_id=P1)
+        native_records_reopened(reopened, profile=P1)
+        verify_native_save_codec(fixture, user, timeout)
+        final = snapshots["cold_after_restart"]
+        if (final["flags"] != [0] * 5 or final["continuation"]
+                or not final["raw_typed_match"] or final["profile"] != P1
+                or "UR_BALDOSA_NATIVE_TOUR play_actions_opened=1" in reopened):
+            raise ValueError("Cold restart resurrected retired continuation")
+        if assert_exact_one_named_run(user, P1) != (run_path, run_digest):
+            raise ValueError("Tour action mutated earned Records")
+        for path in (selector_path, catalog_path):
+            if hashlib.sha256(require_regular_file(path, path.name)).hexdigest() != selectors[path.name]:
+                raise ValueError("Tour action changed selected profile authority")
+        if old_anonymous.exists() and (
+                old_anonymous.is_symlink() or sha256(old_anonymous) != anonymous_digest):
+            raise ValueError("Tour action overwrote anonymous SRAM")
     return {
         "scope": "actual-native-windows-first-racer-to-earned-one-player-records",
         "genuine_tour_qualification_and_cold_continuation_verified": earned_tour,
+        "native_play_resume_restart_and_cancellation_verified": tour_actions,
         "first_game_created_first_named_racer": True,
         "second_game_loaded_named_sram_and_finished_real_source_race": True,
         "one_canonical_run_sha256": run_digest,
@@ -307,11 +389,12 @@ def main() -> int:
     ap.add_argument("--video", default="windows")
     ap.add_argument("--timeout", type=int, default=180)
     ap.add_argument("--earned-tour", action="store_true")
+    ap.add_argument("--tour-actions", action="store_true")
     args = ap.parse_args()
     args_list = [getattr(args, key).resolve()
                  for key in ("exe", "rom", "fixture", "out")]
     result = run(*args_list, video=args.video, timeout=args.timeout,
-                 earned_tour=args.earned_tour)
+                 earned_tour=args.earned_tour, tour_actions=args.tour_actions)
     (args_list[-1] / "report.json").write_text(
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print("PASS: empty native first-user root -> named rider -> real played "

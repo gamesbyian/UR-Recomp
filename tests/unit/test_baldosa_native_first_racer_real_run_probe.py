@@ -93,6 +93,26 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
         with self.assertRaises(ValueError):
             chain.verify_earned_tour(seed, played, dict(cold, continuation=""))
 
+    def test_tour_restart_requires_live_commit_before_settlement(self):
+        before = dict(profile="mike", rider=0, medal=0, flags=[1, 0, 0, 0, 0],
+                      continuation="0:0:0:10000", generation=2, raw_typed_match=True)
+        after = dict(before, flags=[0] * 5, continuation="", generation=3)
+        opened = "UR_BALDOSA_NATIVE_TOUR play_actions_opened=1\n"
+        request = "UR_BALDOSA_NATIVE_TOUR route_requested=restart rider=0 row=0\n"
+        live = "UR_BALDOSA_NATIVE_PROFILE CHECKPOINT profile=mike status=committed\n"
+        settled = "UR_BALDOSA_NATIVE_TOUR route_settled=restart menu=f6 rider=0 row=0\n"
+        quit_line = "script f=4800 quit\n"
+        valid = opened + request + live + settled + quit_line
+        chain.verify_tour_action(valid, "restart", before, after)
+        for bad in (opened + request + settled + quit_line + live,
+                    opened + request + settled + live + quit_line,
+                    valid.replace("menu=f6", "menu=6d"),
+                    valid.replace("rider=0 row=0", "rider=1 row=0")):
+            with self.assertRaises(ValueError):
+                chain.verify_tour_action(bad, "restart", before, after)
+        with self.assertRaises(ValueError):
+            chain.verify_tour_action(valid, "restart", before, before)
+
     def test_earned_live_and_shutdown_publications_are_distinct(self):
         committed = "UR_BALDOSA_NATIVE_PROFILE CHECKPOINT profile=mike status=committed\n"
         unchanged = committed.replace("committed", "unchanged")

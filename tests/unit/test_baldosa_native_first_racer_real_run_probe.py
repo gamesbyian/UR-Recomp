@@ -137,6 +137,34 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
         with self.assertRaises(ValueError):
             chain.verify_tour_action(prefix, "decline", before, before)
 
+    def test_interrupted_confirmed_restart_keeps_exact_earned_state(self):
+        before = dict(profile="mike", rider=0, medal=0, flags=[1, 0, 0, 0, 0],
+                      continuation="0:0:0:10000", generation=3, raw_typed_match=True,
+                      medal_table_sha256="medals", other_flags_sha256="other",
+                      raw_sha256="raw", typed_sha256="typed")
+        prefix = "UR_BALDOSA_NATIVE_TOUR "
+        request = prefix + "route_requested=restart rider=0 row=0\n"
+        reject = prefix + "route_rejected=cancelled snapshot_retained=1\n"
+        valid = (prefix + "play_actions_opened=1\n" + request + reject +
+                 "UR_BALDOSA_TOUR_WITNESS mode=47 edge=5 panel=0\n"
+                 "script f=4800 quit\n" + prefix + "shutdown_snapshot_restored=1\n" +
+                 prefix + "frontend_baseline_preserved=1 raw_write_skipped=1\n")
+        chain.verify_tour_action(valid, "interrupt_restart", before, dict(before))
+        for bad in (valid.replace("requested=restart", "requested=resume"),
+                    valid.replace("mode=47 edge=5", "mode=46 edge=3"),
+                    valid.replace(reject, ""),
+                    valid.replace(request + reject, reject + request),
+                    valid.replace(reject, reject + prefix + "route_settled=restart menu=f6 rider=0 row=0\n"),
+                    valid.replace(reject, reject + "UR_BALDOSA_NATIVE_PROFILE CHECKPOINT profile=mike status=committed\n")):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    chain.verify_tour_action(bad, "interrupt_restart", before, before)
+        for after in (dict(before, flags=[0] * 5, continuation=""),
+                      dict(before, typed_sha256="changed"),
+                      dict(before, raw_sha256="changed"), dict(before, generation=4)):
+            with self.assertRaises(ValueError):
+                chain.verify_tour_action(valid, "interrupt_restart", before, after)
+
     def test_earned_live_and_shutdown_publications_are_distinct(self):
         committed = "UR_BALDOSA_NATIVE_PROFILE CHECKPOINT profile=mike status=committed\n"
         unchanged = committed.replace("committed", "unchanged")

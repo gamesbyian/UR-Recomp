@@ -209,9 +209,16 @@ def verify_tour_action(log: str, action: str, before: dict, after: dict) -> None
         if ("UR_BALDOSA_TOUR_WITNESS mode=45 edge=5 panel=0" not in prequit
                 or prefix + "route_requested=" in log or prefix + "route_settled=" in log):
             raise ValueError("Declined Restart reached stock routing")
-    elif action == "interrupt":
-        if (prequit.count(prefix + "route_requested=resume rider=0 row=0") != 1
-                or prequit.count(prefix + "route_rejected=cancelled snapshot_retained=1") != 1
+    elif action in ("interrupt", "interrupt_restart"):
+        requested = prefix + ("route_requested=restart rider=0 row=0" if action == "interrupt_restart"
+                              else "route_requested=resume rider=0 row=0")
+        rejected = prefix + "route_rejected=cancelled snapshot_retained=1"
+        if (prequit.count(requested) != 1
+                or prequit.count(rejected) != 1
+                or not prequit.index(opened) < prequit.index(requested) < prequit.index(rejected)
+                or (action == "interrupt_restart" and
+                    ("UR_BALDOSA_TOUR_WITNESS mode=47 edge=5" not in prequit or
+                     "UR_BALDOSA_NATIVE_PROFILE CHECKPOINT profile=mike status=committed" in prequit))
                 or log.count(prefix + "shutdown_snapshot_restored=1") != 1
                 or prefix + "route_settled=" in log):
             raise ValueError("Interrupted source route did not restore its snapshot")
@@ -226,7 +233,7 @@ def verify_tour_action(log: str, action: str, before: dict, after: dict) -> None
     elif (after["flags"] != before["flags"] or
           after["continuation"] != before["continuation"]):
         raise ValueError("Non-Restart action destroyed earned progression")
-    if action in ("decline", "interrupt"):
+    if action in ("decline", "interrupt", "interrupt_restart"):
         if (after["raw_sha256"] != before["raw_sha256"]
                 or after["typed_sha256"] != before["typed_sha256"]
                 or after["generation"] != before["generation"]
@@ -350,7 +357,7 @@ def run(exe: Path, rom: Path, fixture: Path, output: Path,
         # action boots in a separate process from the preceding durable bytes.
         previous = "cold"
         for action, mode in (("decline", "45"), ("interrupt", "46"),
-                             ("resume", "43"), ("restart", "44")):
+                             ("interrupt_restart", "47"), ("resume", "43"), ("restart", "44")):
             before = require_regular_file(raw_path, "prior earned SRAM")
             log = run_game(exe, rom, user, output / action, mode,
                            "turbo on\nwait 4800\nquit\n", video, timeout)
@@ -385,6 +392,7 @@ def run(exe: Path, rom: Path, fixture: Path, output: Path,
         "scope": "actual-native-windows-first-racer-to-earned-one-player-records",
         "genuine_tour_qualification_and_cold_continuation_verified": earned_tour,
         "native_play_resume_restart_and_cancellation_verified": tour_actions,
+        "native_confirmed_restart_interruption_verified": tour_actions,
         "first_game_created_first_named_racer": True,
         "second_game_loaded_named_sram_and_finished_real_source_race": True,
         "one_canonical_run_sha256": run_digest,

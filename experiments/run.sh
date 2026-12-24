@@ -29,6 +29,12 @@ cmp "$ROUTE" "$TMP/baldosa/tests/routes/race_2p.txt"
 test "$(git -C "$TMP/baldosa/snesrecomp" rev-parse HEAD)" = 075fbe4c8e0d97b0013be541795c39cb644a9709
 python3 tools/bootstrap_toolchain.py --offline --tool snes9x-libretro --jobs 2
 python3 -m py_compile experiments/qa08-current-2p.py
+python3 experiments/qa08-current-2p.py patch-reference-cpu "$GITHUB_WORKSPACE/.tools/src/snes9x-libretro"
+test -f .tools/src/snes9x-libretro/cpuexec.o
+rm -- .tools/src/snes9x-libretro/cpuexec.o
+make -C .tools/src/snes9x-libretro/libretro -j2
+test -s .tools/src/snes9x-libretro/cpuexec.o
+python3 experiments/qa08-current-2p.py patch-native-cpu "$TMP/baldosa/snesrecomp"
 python3 experiments/qa08-current-2p.py patch-ref "$TMP/baldosa/snesrecomp"
 cmake -S "$TMP/baldosa/snesrecomp/tools/snesref" -B "$TMP/snesref" -DCMAKE_BUILD_TYPE=Release
 cmake --build "$TMP/snesref" -j2
@@ -48,7 +54,7 @@ python3 tools/baldosa_joy_word_timing_patch.py "$TMP/baldosa/snesrecomp/runner/s
 python3 tools/baldosa_dsp_signed_mix_patch.py --game "$TMP/baldosa" --reference third_party/src/snes9x-libretro --apply
 python3 tools/baldosa_dsp_streaming_patch.py --game "$TMP/baldosa"
 python3 experiments/qa08-current-2p.py patch "$TMP/baldosa/snesrecomp"
-cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
+cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF -DSNESRECOMP_ENABLE_TRACE=ON
 python3 tools/baldosa_legacy_rgb565_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"
 cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
 ) > "$OUT/build.log" 2>&1
@@ -60,12 +66,14 @@ mkdir -p "$TMP/ref/frames" "$TMP/ref/state" "$TMP/native/frames" "$TMP/native/st
 grep -v '^turbo ' "$ROUTE" > "$TMP/ref/route.script"
 printf '[General]\nDisableFrameDelay = 1\n[Graphics]\nNewRenderer = 0\n[Sound]\nEnableAudio = 0\n' > "$TMP/native/config.ini"
 set +e
-(cd "$TMP/ref"; SNESREF_HEADLESS=1 SNESREF_FAST=1 SNESREF_WRAM_FILL=0 SNESREF_SCRIPT="$TMP/ref/route.script" SNESREF_DUMP_DIR="$TMP/ref/state" SNESREF_FRAME_DUMP_DIR="$TMP/ref/frames" SNESREF_FRAME_DUMP_NATIVE=1 SNESREF_FRAME_DUMP_FROM=3680 SNESREF_FRAME_DUMP_TO=4051 SNESREF_FRAME_DUMP_STEP=1 SDL_AUDIODRIVER=dummy timeout 300 "$REF" "$CORE" "$ROM") > "$OUT/reference.log" 2>&1
+(cd "$TMP/ref"; SNESREF_HEADLESS=1 SNESREF_FAST=1 SNESREF_WRAM_FILL=0 SNESREF_SCRIPT="$TMP/ref/route.script" SNESREF_DUMP_DIR="$TMP/ref/state" SNESREF_FRAME_DUMP_DIR="$TMP/ref/frames" SNESREF_FRAME_DUMP_NATIVE=1 SNESREF_FRAME_DUMP_FROM=3968 SNESREF_FRAME_DUMP_TO=4051 SNESREF_FRAME_DUMP_STEP=1 SDL_AUDIODRIVER=dummy timeout 300 "$REF" "$CORE" "$ROM") > "$OUT/reference.log" 2>&1
 R=$?
-(cd "$TMP/native"; SDL_AUDIODRIVER=dummy SNESRECOMP_FRAMEDUMP_PIXELS=1 SNESRECOMP_FRAMEDUMP_VIDEO=1 SNESRECOMP_FRAMEDUMP_START=3680 SNESRECOMP_FRAMEDUMP_END=4051 SNESRECOMP_DUMP_DIR="$TMP/native/state" timeout 300 xvfb-run -a "$NATIVE" --no-launcher --config "$TMP/native/config.ini" --script "$TMP/ref/route.script" --framedump "$TMP/native/frames" "$ROM") > "$OUT/native.log" 2>&1
+(cd "$TMP/native"; SDL_AUDIODRIVER=dummy SNESRECOMP_FRAMEDUMP_PIXELS=1 SNESRECOMP_FRAMEDUMP_VIDEO=1 SNESRECOMP_FRAMEDUMP_START=3968 SNESRECOMP_FRAMEDUMP_END=4051 SNESRECOMP_DUMP_DIR="$TMP/native/state" timeout 300 xvfb-run -a "$NATIVE" --no-launcher --config "$TMP/native/config.ini" --script "$TMP/ref/route.script" --framedump "$TMP/native/frames" "$ROM") > "$OUT/native.log" 2>&1
 N=$?
 set -e
 printf '%s %s\n' "$R" "$N" > "$OUT/exit-status.txt"
 test "$R" = 0 && test "$N" = 0
 # Compare every completed field from before the final held input through result entry.
 python3 experiments/qa08-current-2p.py compare-onset "$TMP" "$OUT"
+python3 experiments/qa08-current-2p.py verify-path "$OUT"
+test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

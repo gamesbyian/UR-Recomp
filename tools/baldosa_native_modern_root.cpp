@@ -3219,7 +3219,7 @@ static void drive_root_smoke(unsigned frame) {
         if ((!g_visible && !g_original_attract_visible &&
              !source_return_probe) ||
             !opt || !parse_end || *parse_end != '\0' ||
-            mode < 1 || mode > 46) return;
+            mode < 1 || mode > 47) return;
         // Test-only: stop scripted input after this frame so a human or a
         // screenshot harness can inspect the held screen.
         const char* last = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE_LAST_FRAME");
@@ -3230,9 +3230,12 @@ static void drive_root_smoke(unsigned frame) {
     // including release; no direct route initiation or guest/SRAM edits.
     // 43 Resume, 44 confirmed Restart, 45 decline Restart, 46 interrupt
     // after stock rider confirmation (before the tour is selected).
+    // 47 confirms Restart and interrupts at the same pre-settlement boundary.
     if (std::strcmp(opt, "43") == 0 || std::strcmp(opt, "44") == 0 ||
-        std::strcmp(opt, "45") == 0 || std::strcmp(opt, "46") == 0) {
-        const bool restart = std::strcmp(opt, "44") == 0;
+        std::strcmp(opt, "45") == 0 || std::strcmp(opt, "46") == 0 ||
+        std::strcmp(opt, "47") == 0) {
+        const bool interrupt_restart = std::strcmp(opt, "47") == 0;
+        const bool restart = std::strcmp(opt, "44") == 0 || interrupt_restart;
         const bool decline = std::strcmp(opt, "45") == 0;
         const bool interrupt = std::strcmp(opt, "46") == 0;
         static unsigned step = 0, last_edge = 0;
@@ -3248,7 +3251,8 @@ static void drive_root_smoke(unsigned frame) {
             key = decline ? SDLK_ESCAPE : SDLK_RETURN;
         } else if (step == 4 && decline && g_tour_panel == 2) {
             key = SDLK_ESCAPE; // close without starting a stock route
-        } else if (step == 2 && interrupt && native_tour_route_pending() &&
+        } else if (((step == 2 && interrupt) || (step == 4 && interrupt_restart)) &&
+                   native_tour_route_pending() &&
                    g_ram[0x009f] == 0x6du) {
             key = SDLK_ESCAPE;
         }

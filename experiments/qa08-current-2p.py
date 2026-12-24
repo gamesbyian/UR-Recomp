@@ -9,7 +9,7 @@ def replace_once(path, old, new):
     if s.count(old)!=1: raise ValueError("observer anchor drift: "+str(path))
     path.write_text(s.replace(old,new,1))
 
-def patch(root):
+def patch_ref(root):
     # Observe after retro_run and increment, not by splitting a held input.
     front=root/"tools/snesref/frontend.cpp"
     replace_once(front,"        g_frame++;\n        trace_tick();",
@@ -22,6 +22,8 @@ def patch(root):
             do_dump(tag);
         }
         trace_tick();""")
+
+def patch(root):
     host=root/"runner/src/desktop/host_main.c"
     compose="""  ComposeOsd(pixel_buffer, pitch, g_snes_width * render_scale,
              g_snes_height * render_scale, 2);
@@ -106,5 +108,6 @@ def compare(root,out):
     (out/"comparison.json").write_text(json.dumps(dict(rows=rows,registration="original callback f and postrun f+1 cross-checked by RGB5; native completed index f; no beam equivalence claimed",scope="postrun snapshot and pre-OSD native raster; not effective scanline ownership",course_credit=0),indent=2))
 if __name__=="__main__":
     if sys.argv[1]=="patch": patch(Path(sys.argv[2]))
+    elif sys.argv[1]=="patch-ref": patch_ref(Path(sys.argv[2]))
     elif sys.argv[1]=="compare": compare(Path(sys.argv[2]),Path(sys.argv[3]))
     else: raise ValueError("unknown command")

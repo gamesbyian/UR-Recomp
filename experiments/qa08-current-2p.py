@@ -166,7 +166,7 @@ static int qa08_call_frame=-1;
 static unsigned qa08_last_pc=0;
 void qa08_ref_port(int kind,int port,int value) {
     unsigned pc=qa08_last_pc&0x7fffff;
-    if (qa08_call_frame<3950 || qa08_call_frame>3975 ||
+    if (qa08_call_frame<3900 || qa08_call_frame>3975 ||
         !((pc>=0x282a5 && pc<=0x28336) || (pc>=0x28000 && pc<=0x2807d))) return;
     fprintf(stderr,"QA08PORT %d %d %06x %d %d %d %d 1\n",qa08_call_frame,kind,
         qa08_last_pc,(int)CPU.V_Counter,(int)CPU.Cycles,port,value);
@@ -195,7 +195,7 @@ def patch_native_cpu(root):
 void qa08_native_port(int kind,int port,int value,unsigned long long clock,int beam,int width) {
     extern int snes_frame_counter;
     unsigned pc=qa08_last_pc&0x7fffff;
-    if (snes_frame_counter<3950 || snes_frame_counter>3975 ||
+    if (snes_frame_counter<3900 || snes_frame_counter>3975 ||
         !((pc>=0x282a5 && pc<=0x28336) || (pc>=0x28000 && pc<=0x2807d))) return;
     fprintf(stderr,"QA08PORT %d %d %06x %d %llu %d %d %d\n",snes_frame_counter,kind,
         qa08_last_pc,beam,clock,port,value,width);
@@ -268,6 +268,7 @@ def patch_native_ports(root):
 
 def verify_ports(logdir,out):
     result={}
+    pair_bytes={}
     for side in ("reference","native"):
         rows=[]
         for l in (logdir/(side+".log")).read_text(errors="replace").splitlines():
@@ -275,7 +276,7 @@ def verify_ports(logdir,out):
             t=l.split()
             if len(t)!=9: raise ValueError("port row width")
             row=[int(t[1]),int(t[2]),int(t[3],16),*map(int,t[4:])]
-            if not (3950<=row[0]<=3975 and row[1] in (0,1) and 0<=row[5]<4 and 0<=row[6]<256 and row[7] in (1,2)):
+            if not (3900<=row[0]<=3975 and row[1] in (0,1) and 0<=row[5]<4 and 0<=row[6]<256 and row[7] in (1,2)):
                 raise ValueError("invalid port row")
             rows.append(row)
         (out/(side+"-upload-timing.json")).write_text(json.dumps([r[:6]+r[7:] for r in rows],separators=(",",":")))
@@ -284,11 +285,79 @@ def verify_ports(logdir,out):
         reads=[r for r in upload if r[1]==0]
         if not (100<=len(writes)<=500000 and len(reads)>=100 and len(rows)<=500000):
             raise ValueError("insufficient or oversized upload port chronology")
+        # A first event at the capture boundary is not evidence of entry.
+        if upload[0][0] <= 3900:
+            raise ValueError("upload start clipped by capture boundary")
+        bulk=[r for r in writes if (r[2]&0xffff) in (0x82ef,0x82f2,0x82f6)]
+        if not bulk or len(bulk)%2 or any((a[5],b[5])!=(3,2) for a,b in zip(bulk[::2],bulk[1::2])):
+            raise ValueError("bulk upload write pairing invalid")
+        pair_bytes[side]=[(a[6],b[6]) for a,b in zip(bulk[::2],bulk[1::2])]
+        from collections import Counter
+        def gap(a,b):
+            return b[4]-a[4] if side=="native" else (b[3]-a[3])*1364+b[4]-a[4]
+        gaps=Counter(gap(a,b) for a,b in zip(bulk[::2],bulk[1::2]) if a[0]==b[0] and (side=="native" or a[3]==b[3]))
+        clean=lambda r:r[:6]+r[7:]
         result[side]=dict(total=len(rows),upload_reads=len(reads),upload_writes=len(writes),
-                          first_upload=upload[0],last_upload=upload[-1],
-                          write_counts={str(f):sum(r[0]==f for r in writes) for f in range(3950,3976)},
+                          first_upload=clean(upload[0]),last_upload=clean(upload[-1]),
+                          first_bulk=clean(bulk[0]),last_bulk=clean(bulk[-1]),bulk_pairs=len(bulk)//2,
+                          within_pair_gap_counts=dict(gaps),
+                          write_counts={str(f):sum(r[0]==f for r in writes) for f in range(3900,3976)},
                           lane_hashes={str(p):sha(bytes(r[6] for r in writes if r[5]==p)) for p in range(4)})
+    a,b=pair_bytes["reference"],pair_bytes["native"]
+    prefix=next((i for i,(x,y) in enumerate(zip(a,b)) if x!=y),min(len(a),len(b)))
+    suffix=next((i for i,(x,y) in enumerate(zip(reversed(a),reversed(b))) if x!=y),min(len(a),len(b)))
+    result["pair_comparison"]=dict(exact=a==b,common_prefix=prefix,common_suffix=suffix,
+        equal_at_same_index=sum(x==y for x,y in zip(a,b)),
+        hashes={side:sha(bytes(v for pair in pairs for v in pair)) for side,pairs in pair_bytes.items()})
     (out/"upload-port-summary.json").write_text(json.dumps(result,indent=2))
+
+def patch_upload_candidate(game):
+    # Narrow diagnostic variant: split one proven lumped MMIO block and
+    # evaluate the duplicated indirect-long effective address exactly once.
+    # No game payload or generated source is retained in evidence.
+    p=game/"src/gen/bank82_part00_v2.c"
+    src=p.read_text()
+    begin="  L_82EF_M1X0:\n"
+    end="  L_82FC_M1X0:\n"
+    if src.count(begin)!=1 or src.count(end)!=1:
+        raise ValueError("upload block identity drift")
+    a=src.index(begin)
+    b=src.index(end,a)
+    block=src[a:b]
+    speed="((g_memsel && (cpu->PB & 0x80)) ? 6 : 8)"
+    lump=f"    cpu->master_cycles += 13 * {speed} + 12;\n"
+    def one(old,new):
+        nonlocal block
+        if block.count(old)!=1:
+            raise ValueError("upload block anchor drift: "+old[:100])
+        block=block.replace(old,new,1)
+    if block.count("    cpu->cycles += 24;\n")!=1:
+        raise ValueError("unexpected upload block base cycles")
+    one(lump,"    cpu->master_cycles += 1 * "+speed+" + 12;\n")
+    # XBA (3), LDA [dp],Y (6), STA abs (4), XBA (3),
+    # STA abs (4), INY (2), BNE (2); total 24 before dynamic penalties.
+    one("    if (cpu->D & 0xFF)", "    cpu->master_cycles += 2 * "+speed+";\n    if (cpu->D & 0xFF)")
+    lines=block.splitlines(keepends=True)
+    matches=[line for line in lines if line.startswith("    uint8 _v21 = cpu_read8_paced(")]
+    if len(matches)!=1 or matches[0].count("cpu_read16_paced(")!=2 or matches[0].count("cpu_read8_paced(")!=3 or matches[0].count("0x0063")!=4:
+        raise ValueError("expected duplicated pointer expression absent")
+    one(matches[0], """    uint16 qa08_dp = (uint16)(cpu->D + 0x0063);
+    uint16 qa08_lo = cpu_read16_paced(cpu, 0x00, qa08_dp);
+    uint8 qa08_hi = cpu_read8_paced(cpu, 0x00, (uint16)(qa08_dp + 2));
+    uint32 qa08_ea = (((uint32)qa08_hi << 16) | qa08_lo) + (uint32)cpu->Y;
+    uint8 _v21 = cpu_read8_paced(cpu, (uint8)(qa08_ea >> 16), (uint16)qa08_ea);
+""")
+    one("    uint16 _v22 = cpu_read_a16(cpu);", "    cpu->master_cycles += 3 * "+speed+";\n    uint16 _v22 = cpu_read_a16(cpu);")
+    one("    cpu_write8_paced(cpu, cpu->DB, (uint16)(0x2143), _v22);\n", "    cpu_write8_paced(cpu, cpu->DB, (uint16)(0x2143), _v22);\n    cpu->master_cycles += 1 * "+speed+" + 12;\n")
+    one("    uint16 _v23 = cpu_read_a16(cpu);", "    cpu->master_cycles += 3 * "+speed+";\n    uint16 _v23 = cpu_read_a16(cpu);")
+    one("    cpu_write8_paced(cpu, cpu->DB, (uint16)(0x2142), _v23);\n", "    cpu_write8_paced(cpu, cpu->DB, (uint16)(0x2142), _v23);\n    cpu->master_cycles += 1 * "+speed+" + 6;\n")
+    one("    if (cpu->_flag_Z == 0)", "    cpu->master_cycles += 2 * "+speed+";\n    if (cpu->_flag_Z == 0)")
+    if block.count("cpu_read16_paced(")!=1 or block.count("cpu_read8_paced(")!=2 or block.count("cpu_write8_paced(")!=2:
+        raise ValueError("unexpected corrected upload data accesses")
+    if block.count("cpu->master_cycles +=")!=9:
+        raise ValueError("unexpected corrected static/dynamic clocks")
+    p.write_text(src[:a]+block+src[b:])
+    print("82:82EF: 24 base CPU cycles; 13 fetch bytes, 6 data bytes, 5 internal cycles; pointer read once; dynamic DP/branch unchanged")
 
 if __name__=="__main__":
     if sys.argv[1]=="patch": patch(Path(sys.argv[2]))
@@ -300,5 +369,6 @@ if __name__=="__main__":
     elif sys.argv[1]=="verify-path": verify_path(Path(sys.argv[2]))
     elif sys.argv[1]=="patch-reference-ports": patch_reference_ports(Path(sys.argv[2]))
     elif sys.argv[1]=="patch-native-ports": patch_native_ports(Path(sys.argv[2]))
+    elif sys.argv[1]=="patch-upload-candidate": patch_upload_candidate(Path(sys.argv[2]))
     elif sys.argv[1]=="verify-ports": verify_ports(Path(sys.argv[2]),Path(sys.argv[3]))
     else: raise ValueError("unknown command")

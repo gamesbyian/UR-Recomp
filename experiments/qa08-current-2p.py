@@ -163,6 +163,14 @@ def patch_reference_cpu(core):
         raise ValueError("reference CPU source drift")
     replace_once(p,"void S9xMainLoop (void)\n{",r"""#include <stdio.h>
 static int qa08_call_frame=-1;
+static unsigned qa08_last_pc=0;
+void qa08_ref_port(int kind,int port,int value) {
+    unsigned pc=qa08_last_pc&0x7fffff;
+    if (qa08_call_frame<3950 || qa08_call_frame>3975 ||
+        !((pc>=0x282a5 && pc<=0x28336) || (pc>=0x28000 && pc<=0x2807d))) return;
+    fprintf(stderr,"QA08PORT %d %d %06x %d %d %d %d 1\n",qa08_call_frame,kind,
+        qa08_last_pc,(int)CPU.V_Counter,(int)CPU.Cycles,port,value);
+}
 static void qa08_path(int kind) {
     if (qa08_call_frame<3971 || qa08_call_frame>3976) return;
     fprintf(stderr,"QA08PATH %d %d %06x %d %d %u %u\n",
@@ -174,7 +182,7 @@ void S9xMainLoop (void)
 {
     ++qa08_call_frame;
     qa08_path(1);""")
-    replace_once(p,"\t\t\tif (CPU.PCBase)","            qa08_path(0);\n\t\t\tif (CPU.PCBase)")
+    replace_once(p,"\t\t\tif (CPU.PCBase)","            qa08_last_pc=Registers.PBPC;\n            qa08_path(0);\n\t\t\tif (CPU.PCBase)")
     replace_once(p,"\t\t\t\tS9xOpcode_NMI();","                qa08_path(2);\n\t\t\t\tS9xOpcode_NMI();")
     replace_once(p,"\tS9xPackStatus();","\tqa08_path(3);\n\tS9xPackStatus();")
 
@@ -183,8 +191,18 @@ def patch_native_cpu(root):
     raw=p.read_bytes()
     if hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()!="b4decb805ceb2c6ec58339f156d0090f6bb3c27c":
         raise ValueError("native CPU trace source drift")
-    replace_once(p,"void cpu_trace_block(CpuState *cpu, uint32_t pc24) {",r"""void cpu_trace_block(CpuState *cpu, uint32_t pc24) {
+    replace_once(p,"void cpu_trace_block(CpuState *cpu, uint32_t pc24) {",r"""static unsigned qa08_last_pc=0;
+void qa08_native_port(int kind,int port,int value,unsigned long long clock,int beam,int width) {
+    extern int snes_frame_counter;
+    unsigned pc=qa08_last_pc&0x7fffff;
+    if (snes_frame_counter<3950 || snes_frame_counter>3975 ||
+        !((pc>=0x282a5 && pc<=0x28336) || (pc>=0x28000 && pc<=0x2807d))) return;
+    fprintf(stderr,"QA08PORT %d %d %06x %d %llu %d %d %d\n",snes_frame_counter,kind,
+        qa08_last_pc,beam,clock,port,value,width);
+}
+void cpu_trace_block(CpuState *cpu, uint32_t pc24) {
     { extern int snes_frame_counter;
+      qa08_last_pc=pc24;
       if (snes_frame_counter>=3971 && snes_frame_counter<=3976)
           fprintf(stderr,"QA08PATH %d 0 %06x %llu %u %u\n",
               snes_frame_counter,(unsigned)pc24,(unsigned long long)cpu->master_cycles,
@@ -214,6 +232,63 @@ def verify_path(out):
             str(f):sum(r[0]==f for r in rows) for f in range(3971,3977)})
     (out/"cpu-path-summary.json").write_text(json.dumps(result,indent=2))
 
+
+def patch_reference_ports(core):
+    p=core/"apu/apu.cpp"
+    raw=p.read_bytes()
+    if hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()!="3d0efb5aa92b4fce4c9f8e288cbd841a04d60ade":
+        raise ValueError("reference APU source drift")
+    replace_once(p,"uint8 S9xAPUReadPort(int port)","extern void qa08_ref_port(int,int,int);\nuint8 S9xAPUReadPort(int port)")
+    replace_once(p,"    return ((uint8)SNES::smp.port_read(port & 3));",r"""    uint8 v=(uint8)SNES::smp.port_read(port & 3);
+    qa08_ref_port(0,port&3,v);
+    return v;""")
+    replace_once(p,"void S9xAPUWritePort(int port, uint8 byte)","extern void qa08_ref_port(int,int,int);\nvoid S9xAPUWritePort(int port, uint8 byte)")
+    replace_once(p,"    SNES::cpu.port_write(port & 3, byte);",r"""    SNES::cpu.port_write(port & 3, byte);
+    qa08_ref_port(1,port&3,byte);""")
+
+def patch_native_ports(root):
+    rtl=root/"runner/src/common_rtl.c"
+    replace_once(rtl,"    uint64_t guest_cycle = rtl_apu_guest_cycle();",r"""    uint64_t guest_cycle = rtl_apu_guest_cycle();
+    { extern void qa08_native_port(int,int,int,unsigned long long,int,int);
+      qa08_native_port(1,port,val,(unsigned long long)guest_cycle,
+          ((int)g_snes->vPos<<16)|(unsigned)g_snes->hPos,1); }""")
+    a="    hi = rtl_apu_port_observers_read(reg + 1, hi);"
+    replace_once(rtl,a,a+r"""
+    { extern void qa08_native_port(int,int,int,unsigned long long,int,int);
+      int beam=((int)g_snes->vPos<<16)|(unsigned)g_snes->hPos;
+      qa08_native_port(0,reg&3,lo,(unsigned long long)g_cpu.master_cycles,beam,2);
+      qa08_native_port(0,(reg+1)&3,hi,(unsigned long long)g_cpu.master_cycles,beam,2); }""")
+    p=root/"runner/src/snes/snes.c"
+    a="    audio_trace_on_cpu_port_read((uint8_t)(adr & 0x3), v);"
+    replace_once(p,a,a+r"""
+    { extern void qa08_native_port(int,int,int,unsigned long long,int,int);
+      extern CpuState g_cpu;
+      qa08_native_port(0,adr&3,v,(unsigned long long)g_cpu.master_cycles,
+          ((int)snes->vPos<<16)|(unsigned)snes->hPos,1); }""")
+
+def verify_ports(out):
+    result={}
+    for side in ("reference","native"):
+        rows=[]
+        for l in (out/(side+".log")).read_text(errors="replace").splitlines():
+            if not l.startswith("QA08PORT "): continue
+            t=l.split()
+            if len(t)!=9: raise ValueError("port row width")
+            row=[int(t[1]),int(t[2]),int(t[3],16),*map(int,t[4:])]
+            if not (3950<=row[0]<=3975 and row[1] in (0,1) and 0<=row[5]<4 and 0<=row[6]<256 and row[7] in (1,2)):
+                raise ValueError("invalid port row")
+            rows.append(row)
+        upload=[r for r in rows if 0x282a5<=(r[2]&0x7fffff)<=0x28336]
+        writes=[r for r in upload if r[1]==1]
+        reads=[r for r in upload if r[1]==0]
+        if not (100<=len(writes)<=500000 and len(reads)>=100 and len(rows)<=500000):
+            raise ValueError("insufficient or oversized upload port chronology")
+        result[side]=dict(total=len(rows),upload_reads=len(reads),upload_writes=len(writes),
+                          first_upload=upload[0],last_upload=upload[-1],
+                          write_counts={str(f):sum(r[0]==f for r in writes) for f in range(3950,3976)},
+                          lane_hashes={str(p):sha(bytes(r[6] for r in writes if r[5]==p)) for p in range(4)})
+    (out/"upload-port-summary.json").write_text(json.dumps(result,indent=2))
+
 if __name__=="__main__":
     if sys.argv[1]=="patch": patch(Path(sys.argv[2]))
     elif sys.argv[1]=="patch-ref": patch_ref(Path(sys.argv[2]))
@@ -222,4 +297,7 @@ if __name__=="__main__":
     elif sys.argv[1]=="patch-reference-cpu": patch_reference_cpu(Path(sys.argv[2]))
     elif sys.argv[1]=="patch-native-cpu": patch_native_cpu(Path(sys.argv[2]))
     elif sys.argv[1]=="verify-path": verify_path(Path(sys.argv[2]))
+    elif sys.argv[1]=="patch-reference-ports": patch_reference_ports(Path(sys.argv[2]))
+    elif sys.argv[1]=="patch-native-ports": patch_native_ports(Path(sys.argv[2]))
+    elif sys.argv[1]=="verify-ports": verify_ports(Path(sys.argv[2]))
     else: raise ValueError("unknown command")

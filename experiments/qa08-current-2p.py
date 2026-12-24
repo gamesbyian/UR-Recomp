@@ -1,0 +1,459 @@
+#!/usr/bin/env python3
+"""Current-epoch two-player raster diagnostic; no gameplay edits or gate credit."""
+import hashlib, json, re, struct, sys
+from pathlib import Path
+
+def sha(b): return hashlib.sha256(b).hexdigest()
+def replace_once(path, old, new):
+    s=path.read_text()
+    if s.count(old)!=1: raise ValueError("observer anchor drift: "+str(path))
+    path.write_text(s.replace(old,new,1))
+
+def patch_ref(root):
+    # Observe after retro_run and increment, not by splitting a held input.
+    front=root/"tools/snesref/frontend.cpp"
+    replace_once(front,"        g_frame++;\n        trace_tick();",
+        """        g_frame++;
+        if (g_frame >= 3969 && g_frame <= 4052) {
+            char tag[32];
+            snprintf(tag, sizeof(tag), "phase_%06u", g_frame);
+            do_dump(tag);
+        }
+        trace_tick();""")
+
+def patch(root):
+    host=root/"runner/src/desktop/host_main.c"
+    compose="""  ComposeOsd(pixel_buffer, pitch, g_snes_width * render_scale,
+             g_snes_height * render_scale, 2);
+"""
+    anchor="  FrameDump_Ppu(dump_frame, g_ppu);\n"
+    replace_once(host,compose,"")
+    replace_once(host,anchor,anchor+compose)
+    fd=root/"runner/src/framedump.c"
+    anchor="""    snprintf(path, sizeof(path), "%s/frame_%06u_vram.bin", g_framedump_dir, frame);
+"""
+    extra="""    snprintf(path, sizeof(path), "%s/frame_%06u_oam.bin", g_framedump_dir, frame);
+    f = fopen(path, "wb");
+    if (f) { fwrite(ppu->oam, 1, sizeof(ppu->oam), f); fwrite(ppu->highOam, 1, sizeof(ppu->highOam), f); fclose(f); }
+"""
+    replace_once(fd,anchor,extra+anchor)
+
+def bmp(path):
+    b=path.read_bytes()
+    if b[:2]!=b"BM" or struct.unpack_from("<I",b,10)[0]!=54 or struct.unpack_from("<ii",b,18)!=(256,-224) or struct.unpack_from("<H",b,28)[0]!=32 or len(b)!=54+256*224*4:
+        raise ValueError("not exact top-down 256x224 BGRA: "+str(path))
+    return b[54:]
+
+def score(a,b):
+    if len(a)!=len(b) or len(a)!=256*224*4: raise ValueError("invalid raster")
+    gray=[]; chrom=[]; wrong=0
+    for i in range(256*224):
+        k=i*4
+        x=tuple(c>>3 for c in a[k:k+3])
+        y=tuple(c>>3 for c in b[k:k+3])
+        if x!=y: wrong+=1
+        if max(abs(p-q) for p,q in zip(x,y))<=1: continue
+        (gray if len(set(x))==len(set(y))==1 else chrom).append(i)
+    mask=b"".join(struct.pack("<I",i) for i in chrom)
+    return dict(wrong_rgb5=wrong,gray_large=len(gray),chromatic_large=len(chrom),
+                chromatic_mask_sha256=sha(mask),historical_mask=(sha(mask)=="9331534bc26928e66949644303bf1f4ae9b1185436f0090923a1f6dd6219da15"),
+                historical_box_count=sum(202<=i%256<=227 and 91<=i//256<=153 for i in chrom))
+
+def compare(root,out):
+    logs={s:(out/(s+".log")).read_text(errors="replace") for s in ("reference","native")}
+    if "new_renderer=0" not in logs["native"]: raise ValueError("native legacy renderer not established")
+    # Independent native/original producer indices both denote the completed zero-based simulation.
+    # No shift or historic CRC equality is imposed; this is a same-index census only.
+    rows=[]
+    p=root/"native/frames"
+    q=root/"ref/state"
+    native={}
+    for f in range(4027,4180):
+        w=(p/f"frame_{f:06d}_wram.bin").read_bytes()
+        o=(p/f"frame_{f:06d}_oam.bin").read_bytes()
+        c=(p/f"frame_{f:06d}_cgram.bin").read_bytes()
+        if (len(w),len(o),len(c))!=(131072,544,512): raise ValueError("incomplete native provenance")
+        native[f]=(w,o,c)
+    for g in list(range(4028,4037))+list(range(4044,4053))+list(range(4172,4181)):
+        f=g-1
+        stem=q/f"phase_{g:06d}"
+        def load(s): return stem.with_name(stem.name+"."+s).read_bytes()
+        info=json.loads(load("info.json"))
+        if (info["frame"],info["fb_frame"],info["fb_width"],info["fb_height"])!=(g,g,256,224):
+            raise ValueError("original postrun/callback label mismatch")
+        w,o,c=map(load,("wram.bin","oam.bin","cgram.bin"))
+        if (len(w),len(o),len(c))!=(131072,544,512): raise ValueError("incomplete original provenance")
+        a=(root/"ref/frames"/f"frame_{f:06d}_256x224.raw").read_bytes()
+        if score(a,load("fb.bgrx"))["wrong_rgb5"]: raise ValueError("postrun raster does not match callback")
+        b=bmp(p/f"frame_{f:06d}.bmp")
+        nw,no,nc=native[f]
+        nearby=[]
+        for n in range(max(4027,f-4),min(4179,f+4)+1):
+            x,y,z=native[n]
+            nearby.append(dict(offset=n-f,oam_differing_bytes=sum(i!=j for i,j in zip(o,y)),
+                cgram_differing_bytes=sum(i!=j for i,j in zip(c,z)),
+                wram_differing_bytes=sum(i!=j for i,j in zip(w,x)),
+                native_medal_slots=[y[4*i+2] for i in (112,113,114)]))
+        # No raw assets, saves or WRAM are published.
+        rows.append(dict(frame=f,original_host_frame=g,original_sha256=sha(a),native_sha256=sha(b),
+            original_menu=w[0x9f],native_menu=nw[0x9f],original_track=w[0xce],native_track=nw[0xce],
+            original_in_race=w[0x313],native_in_race=nw[0x313],
+            original_oam_sha256=sha(o),native_oam_sha256=sha(no),
+            original_cgram_sha256=sha(c),native_cgram_sha256=sha(nc),
+            original_medal_slots=[o[4*i+2] for i in (112,113,114)],
+            native_medal_slots=[no[4*i+2] for i in (112,113,114)],
+            nearby=nearby,**score(a,b)))
+    (out/"comparison.json").write_text(json.dumps(dict(rows=rows,registration="original callback f and postrun f+1 cross-checked by RGB5; native completed index f; no beam equivalence claimed",scope="postrun snapshot and pre-OSD native raster; not effective scanline ownership",course_credit=0),indent=2))
+def compare_onset(root,out,candidate=False):
+    # Compare actual completed field labels, with the immediately previous
+    # native field as a diagnostic only. No raw RAM or raster is retained.
+    p=root/"native/frames"
+    q=root/"ref/state"
+    prev=None
+    rows=[]
+    def read_native(f):
+        return tuple((p/f"frame_{f:06d}_{suffix}.bin").read_bytes()
+                     for suffix in ("wram","oam","cgram"))
+    def diff(a,b): return sum(i!=j for i,j in zip(a,b))
+    def flags(w): return [w[0x9f],w[0xce],w[0x313]]
+    def rgbhash(b):
+        # Only normalized RGB5, excluding uninitialized fourth byte.
+        return sha(bytes(c>>3 for i,c in enumerate(b) if i%4!=3))
+    for f in range(3968,4052):
+        stem=q/f"phase_{f+1:06d}"
+        def load(s): return stem.with_name(stem.name+"."+s).read_bytes()
+        info=json.loads(load("info.json"))
+        if (info["frame"],info["fb_frame"],info["fb_width"],info["fb_height"])!=(f+1,f+1,256,224):
+            raise ValueError("original label mismatch")
+        orig=tuple(load(s+".bin") for s in ("wram","oam","cgram"))
+        nat=read_native(f)
+        if tuple(map(len,orig))!=(131072,544,512) or tuple(map(len,nat))!=(131072,544,512):
+            raise ValueError("snapshot length mismatch")
+        a=(root/"ref/frames"/f"frame_{f:06d}_256x224.raw").read_bytes()
+        b=bmp(p/f"frame_{f:06d}.bmp")
+        if len(a)!=256*224*4 or rgbhash(a)!=rgbhash(load("fb.bgrx")):
+            raise ValueError("callback raster mismatch")
+        ah,bh=rgbhash(a),rgbhash(b)
+        row=dict(frame=f,original_flags=flags(orig[0]),native_flags=flags(nat[0]),
+                 same=[diff(x,y) for x,y in zip(orig,nat)],
+                 same_rgb5=ah==bh)
+        if prev is not None:
+            row.update(previous=[diff(x,y) for x,y in zip(orig,prev[0])],
+                       previous_flags=flags(prev[0][0]),previous_rgb5=ah==prev[1])
+        if 3970 <= f <= 3975:
+            row["nonstack_differences"] = [
+                [i,x,y] for i,(x,y) in enumerate(zip(orig[0],nat[0]))
+                if x!=y and not 0x100<=i<0x200]
+        if f in (4031,4047):
+            row["control"]=score(a,b)
+        rows.append(row)
+        prev=(nat,bh)
+    by_f={r["frame"]:r for r in rows}
+    if not candidate and (not by_f[4031]["control"]["historical_mask"] or by_f[4047]["control"]["wrong_rgb5"]):
+        raise ValueError("historical positive/negative control lost")
+    (out/"result-onset.json").write_text(json.dumps(dict(rows=rows,
+        scope=("completed frame labels; integrated production upload transform" if candidate else "completed frame labels; previous native field diagnostic only; same route and observer-only patches"),
+        course_credit=0),indent=2))
+
+
+def patch_reference_cpu(core):
+    p=core/"cpuexec.cpp"
+    raw=p.read_bytes()
+    if hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()!="ae00a5f3ad1e3c0edc97f5a65356b86459e8c4e0":
+        raise ValueError("reference CPU source drift")
+    replace_once(p,"void S9xMainLoop (void)\n{",r"""#include <stdio.h>
+static int qa08_call_frame=-1;
+static unsigned qa08_last_pc=0;
+void qa08_ref_port(int kind,int port,int value) {
+    unsigned pc=qa08_last_pc&0x7fffff;
+    if (qa08_call_frame<3900 || qa08_call_frame>3975 ||
+        !((pc>=0x282a5 && pc<=0x28336) || (pc>=0x28000 && pc<=0x2807d))) return;
+    fprintf(stderr,"QA08PORT %d %d %06x %d %d %d %d 1\n",qa08_call_frame,kind,
+        qa08_last_pc,(int)CPU.V_Counter,(int)CPU.Cycles,port,value);
+}
+static void qa08_path(int kind) {
+    if (qa08_call_frame>=3906 && qa08_call_frame<=3908)
+        fprintf(stderr,"QA08EARLY %d %d %06x %d %d\n",qa08_call_frame,kind,
+            (unsigned)Registers.PBPC,(int)CPU.V_Counter,(int)CPU.Cycles);
+    if (qa08_call_frame<3971 || qa08_call_frame>3976) return;
+    fprintf(stderr,"QA08PATH %d %d %06x %d %d %u %u\n",
+        qa08_call_frame,kind,(unsigned)Registers.PBPC,
+        (int)CPU.V_Counter,(int)CPU.Cycles,
+        (unsigned)Memory.RAM[0x9f],(unsigned)Memory.RAM[0x313]);
+}
+void S9xMainLoop (void)
+{
+    ++qa08_call_frame;
+    qa08_path(1);""")
+    replace_once(p,"\t\t\tif (CPU.PCBase)","            qa08_last_pc=Registers.PBPC;\n            qa08_path(0);\n\t\t\tif (CPU.PCBase)")
+    replace_once(p,"\t\t\t\tS9xOpcode_NMI();","                qa08_path(2);\n\t\t\t\tS9xOpcode_NMI();")
+    replace_once(p,"\tS9xPackStatus();","\tqa08_path(3);\n\tS9xPackStatus();")
+
+def patch_native_cpu(root):
+    p=root/"runner/src/cpu_trace.c"
+    raw=p.read_bytes()
+    if hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()!="b4decb805ceb2c6ec58339f156d0090f6bb3c27c":
+        raise ValueError("native CPU trace source drift")
+    replace_once(p,"void cpu_trace_block(CpuState *cpu, uint32_t pc24) {",r"""#include "snes/snes.h"
+static unsigned qa08_last_pc=0;
+void qa08_native_port(int kind,int port,int value,unsigned long long clock,int beam,int width) {
+    extern int snes_frame_counter;
+    unsigned pc=qa08_last_pc&0x7fffff;
+    if (snes_frame_counter<3900 || snes_frame_counter>3975 ||
+        !((pc>=0x282a5 && pc<=0x28336) || (pc>=0x28000 && pc<=0x2807d))) return;
+    fprintf(stderr,"QA08PORT %d %d %06x %d %llu %d %d %d\n",snes_frame_counter,kind,
+        qa08_last_pc,beam,clock,port,value,width);
+}
+void cpu_trace_block(CpuState *cpu, uint32_t pc24) {
+    { extern int snes_frame_counter;
+      qa08_last_pc=pc24;
+      if (snes_frame_counter>=3906 && snes_frame_counter<=3908 && g_snes)
+          fprintf(stderr,"QA08EARLY %d 0 %06x %u %u %llu %llu\n",
+              snes_frame_counter,(unsigned)pc24,(unsigned)g_snes->vPos,
+              (unsigned)g_snes->hPos,(unsigned long long)cpu->master_cycles,
+              (unsigned long long)g_snes->beamMasterLast);
+      if (snes_frame_counter>=3971 && snes_frame_counter<=3976)
+          fprintf(stderr,"QA08PATH %d 0 %06x %llu %u %u\n",
+              snes_frame_counter,(unsigned)pc24,(unsigned long long)cpu->master_cycles,
+              (unsigned)cpu->ram[0x9f],(unsigned)cpu->ram[0x313]);
+    }""")
+
+def verify_path(out):
+    result={}
+    for side in ("reference","native"):
+        rows=[]
+        for l in (out/(side+".log")).read_text(errors="replace").splitlines():
+            if not l.startswith("QA08PATH "): continue
+            t=l.split()
+            if len(t)!=(8 if side=="reference" else 7): raise ValueError("path row width")
+            rows.append([int(t[1]),int(t[2]),int(t[3],16),*map(int,t[4:])])
+        if not rows or len(rows)>500000 or set(r[0] for r in rows)!=set(range(3971,3977)):
+            raise ValueError("missing or oversized CPU path")
+        changes=[]
+        last=None
+        for i,row in enumerate(rows):
+            if row[-2:]!=last:
+                changes.append(dict(row=row,prior=rows[max(0,i-12):i]))
+                last=row[-2:]
+        if not any(c["row"][-2]==132 for c in changes):
+            raise ValueError("no menu transition in "+side+" path")
+        result[side]=dict(count=len(rows),changes=changes,frames={
+            str(f):sum(r[0]==f for r in rows) for f in range(3971,3977)})
+    (out/"cpu-path-summary.json").write_text(json.dumps(result,indent=2))
+
+
+def patch_reference_ports(core):
+    p=core/"apu/apu.cpp"
+    raw=p.read_bytes()
+    if hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()!="3d0efb5aa92b4fce4c9f8e288cbd841a04d60ade":
+        raise ValueError("reference APU source drift")
+    replace_once(p,"uint8 S9xAPUReadPort(int port)","extern void qa08_ref_port(int,int,int);\nuint8 S9xAPUReadPort(int port)")
+    replace_once(p,"    return ((uint8)SNES::smp.port_read(port & 3));",r"""    uint8 v=(uint8)SNES::smp.port_read(port & 3);
+    qa08_ref_port(0,port&3,v);
+    return v;""")
+    replace_once(p,"void S9xAPUWritePort(int port, uint8 byte)","extern void qa08_ref_port(int,int,int);\nvoid S9xAPUWritePort(int port, uint8 byte)")
+    replace_once(p,"    SNES::cpu.port_write(port & 3, byte);",r"""    SNES::cpu.port_write(port & 3, byte);
+    qa08_ref_port(1,port&3,byte);""")
+
+def patch_native_ports(root):
+    rtl=root/"runner/src/common_rtl.c"
+    replace_once(rtl,"    uint64_t guest_cycle = rtl_apu_guest_cycle();",r"""    uint64_t guest_cycle = rtl_apu_guest_cycle();
+    { extern void qa08_native_port(int,int,int,unsigned long long,int,int);
+      qa08_native_port(1,port,val,(unsigned long long)g_cpu.master_cycles,
+          ((int)g_snes->vPos<<16)|(unsigned)g_snes->hPos,1); }""")
+    a="    hi = rtl_apu_port_observers_read(reg + 1, hi);"
+    replace_once(rtl,a,a+r"""
+    { extern void qa08_native_port(int,int,int,unsigned long long,int,int);
+      int beam=((int)g_snes->vPos<<16)|(unsigned)g_snes->hPos;
+      qa08_native_port(0,reg&3,lo,(unsigned long long)g_cpu.master_cycles,beam,2);
+      qa08_native_port(0,(reg+1)&3,hi,(unsigned long long)g_cpu.master_cycles,beam,2); }""")
+    p=root/"runner/src/snes/snes.c"
+    a="    audio_trace_on_cpu_port_read((uint8_t)(adr & 0x3), v);"
+    replace_once(p,a,a+r"""
+    { extern void qa08_native_port(int,int,int,unsigned long long,int,int);
+      extern CpuState g_cpu;
+      qa08_native_port(0,adr&3,v,(unsigned long long)g_cpu.master_cycles,
+          ((int)snes->vPos<<16)|(unsigned)snes->hPos,1); }""")
+
+def verify_ports(logdir,out):
+    result={}
+    pair_bytes={}
+    for side in ("reference","native"):
+        rows=[]
+        for l in (logdir/(side+".log")).read_text(errors="replace").splitlines():
+            if not l.startswith("QA08PORT "): continue
+            t=l.split()
+            if len(t)!=9: raise ValueError("port row width")
+            row=[int(t[1]),int(t[2]),int(t[3],16),*map(int,t[4:])]
+            if not (3900<=row[0]<=3975 and row[1] in (0,1) and 0<=row[5]<4 and 0<=row[6]<256 and row[7] in (1,2)):
+                raise ValueError("invalid port row")
+            rows.append(row)
+        (out/(side+"-upload-timing.json")).write_text(json.dumps([r[:6]+r[7:] for r in rows],separators=(",",":")))
+        upload=[r for r in rows if 0x282a5<=(r[2]&0x7fffff)<=0x28336]
+        writes=[r for r in upload if r[1]==1]
+        reads=[r for r in upload if r[1]==0]
+        if not (100<=len(writes)<=500000 and len(reads)>=100 and len(rows)<=500000):
+            raise ValueError("insufficient or oversized upload port chronology")
+        # A first event at the capture boundary is not evidence of entry.
+        if upload[0][0] <= 3900:
+            raise ValueError("upload start clipped by capture boundary")
+        bulk=[r for r in writes if (r[2]&0xffff) in (0x82ef,0x82f2,0x82f6)]
+        if not bulk or len(bulk)%2 or any((a[5],b[5])!=(3,2) for a,b in zip(bulk[::2],bulk[1::2])):
+            raise ValueError("bulk upload write pairing invalid")
+        pair_bytes[side]=[(a[6],b[6]) for a,b in zip(bulk[::2],bulk[1::2])]
+        from collections import Counter
+        def gap(a,b):
+            return b[4]-a[4] if side=="native" else (b[3]-a[3])*1364+b[4]-a[4]
+        gaps=Counter(gap(a,b) for a,b in zip(bulk[::2],bulk[1::2]) if a[0]==b[0] and (side=="native" or a[3]==b[3]))
+        alias_gaps={}
+        for a,b in zip(bulk[::2],bulk[1::2]):
+            if a[0]==b[0] and (side=="native" or a[3]==b[3]):
+                alias_gaps.setdefault(f"{a[2]>>16:02X}",Counter())[gap(a,b)]+=1
+        clean=lambda r:r[:6]+r[7:]
+        result[side]=dict(total=len(rows),upload_reads=len(reads),upload_writes=len(writes),
+                          first_upload=clean(upload[0]),last_upload=clean(upload[-1]),
+                          first_bulk=clean(bulk[0]),last_bulk=clean(bulk[-1]),bulk_pairs=len(bulk)//2,
+                          within_pair_gap_counts=dict(gaps),
+                          within_pair_gap_counts_by_bank={bank:dict(c) for bank,c in alias_gaps.items()},
+                          write_counts={str(f):sum(r[0]==f for r in writes) for f in range(3900,3976)},
+                          lane_hashes={str(p):sha(bytes(r[6] for r in writes if r[5]==p)) for p in range(4)})
+    a,b=pair_bytes["reference"],pair_bytes["native"]
+    prefix=next((i for i,(x,y) in enumerate(zip(a,b)) if x!=y),min(len(a),len(b)))
+    suffix=next((i for i,(x,y) in enumerate(zip(reversed(a),reversed(b))) if x!=y),min(len(a),len(b)))
+    result["pair_comparison"]=dict(exact=a==b,common_prefix=prefix,common_suffix=suffix,
+        equal_at_same_index=sum(x==y for x,y in zip(a,b)),
+        hashes={side:sha(bytes(v for pair in pairs for v in pair)) for side,pairs in pair_bytes.items()})
+    (out/"upload-port-summary.json").write_text(json.dumps(result,indent=2))
+
+def patch_upload_candidate(game):
+    # The same ROM address has separately emitted slow/fast bank aliases.
+    # The first candidate repaired 82 but the trace proved 02 is the hot alias.
+    for filename, bank, expected in (("bank82_part00_v2.c", "82", 1),
+                                     ("bank02_v2.c", "02", 11)):
+        p=game/"src/gen"/filename
+        src=p.read_text()
+        # The slow bank has eleven cloned blocks in distinct functions.
+        # Require every known clone, and its adjacent fallthrough label.
+        pattern=r"^  L_82EF_M1X0:\n(?:(?!^  L_)[\s\S])*?(?=^  L_82FC_M1X0:\n)"
+        matches=list(re.finditer(pattern,src,re.M))
+        if len(matches)!=expected or src.count("  L_82EF_M1X0:\n")!=expected:
+            raise ValueError(f"{bank}: upload block clone census drift")
+        for m in reversed(matches):
+            block=patch_upload_block(m[0],bank)
+            src=src[:m.start()]+block+src[m.end():]
+        p.write_text(src)
+        print(f"{bank}:82EF: {expected} clone(s), 24 base CPU cycles each; 13 fetch bytes, 6 data bytes, 5 internal cycles; pointer read once; dynamic DP/branch unchanged")
+
+def patch_upload_block(block, bank):
+    if block.count(f"cpu_trace_block(cpu, 0x{bank}82EF);")!=1:
+        raise ValueError("upload bank alias identity drift")
+    # Normalize only the three local SSA names for shared exact guards.
+    names=list(dict.fromkeys(re.findall(r"\b_v\d+\b",block)))
+    if len(names)!=3:
+        raise ValueError("upload SSA identity drift")
+    canonical=dict(zip(names,("_v21","_v22","_v23")))
+    reverse={v:k for k,v in canonical.items()}
+    block=re.sub(r"\b_v\d+\b",lambda m:canonical[m[0]],block)
+    speed="((g_memsel && (cpu->PB & 0x80)) ? 6 : 8)"
+    lump=f"    cpu->master_cycles += 13 * {speed} + 12;\n"
+    def one(old,new):
+        nonlocal block
+        if block.count(old)!=1:
+            raise ValueError("upload block anchor drift: "+old[:100])
+        block=block.replace(old,new,1)
+    if block.count("    cpu->cycles += 24;\n")!=1:
+        raise ValueError("unexpected upload block base cycles")
+    one(lump,"    cpu->master_cycles += 1 * "+speed+" + 12;\n")
+    # XBA (3), LDA [dp],Y (6), STA abs (4), XBA (3),
+    # STA abs (4), INY (2), BNE (2); total 24 before dynamic penalties.
+    one("    if (cpu->D & 0xFF)", "    cpu->master_cycles += 2 * "+speed+";\n    if (cpu->D & 0xFF)")
+    lines=block.splitlines(keepends=True)
+    matches=[line for line in lines if line.startswith("    uint8 _v21 = cpu_read8_paced(")]
+    if len(matches)!=1 or matches[0].count("cpu_read16_paced(")!=2 or matches[0].count("cpu_read8_paced(")!=3 or matches[0].count("0x0063")!=4:
+        raise ValueError("expected duplicated pointer expression absent")
+    one(matches[0], """    uint16 qa08_dp = (uint16)(cpu->D + 0x0063);
+    uint16 qa08_lo = cpu_read16_paced(cpu, 0x00, qa08_dp);
+    uint8 qa08_hi = cpu_read8_paced(cpu, 0x00, (uint16)(qa08_dp + 2));
+    uint32 qa08_ea = (((uint32)qa08_hi << 16) | qa08_lo) + (uint32)cpu->Y;
+    uint8 _v21 = cpu_read8_paced(cpu, (uint8)(qa08_ea >> 16), (uint16)qa08_ea);
+""")
+    one("    uint16 _v22 = cpu_read_a16(cpu);", "    cpu->master_cycles += 3 * "+speed+";\n    uint16 _v22 = cpu_read_a16(cpu);")
+    one("    cpu_write8_paced(cpu, cpu->DB, (uint16)(0x2143), _v22);\n", "    cpu_write8_paced(cpu, cpu->DB, (uint16)(0x2143), _v22);\n    cpu->master_cycles += 1 * "+speed+" + 12;\n")
+    one("    uint16 _v23 = cpu_read_a16(cpu);", "    cpu->master_cycles += 3 * "+speed+";\n    uint16 _v23 = cpu_read_a16(cpu);")
+    one("    cpu_write8_paced(cpu, cpu->DB, (uint16)(0x2142), _v23);\n", "    cpu_write8_paced(cpu, cpu->DB, (uint16)(0x2142), _v23);\n    cpu->master_cycles += 1 * "+speed+" + 6;\n")
+    one("    if (cpu->_flag_Z == 0)", "    cpu->master_cycles += 2 * "+speed+";\n    if (cpu->_flag_Z == 0)")
+    if block.count("cpu_read16_paced(")!=1 or block.count("cpu_read8_paced(")!=2 or block.count("cpu_write8_paced(")!=2:
+        raise ValueError("unexpected corrected upload data accesses")
+    if block.count("cpu->master_cycles +=")!=9:
+        raise ValueError("unexpected corrected static/dynamic clocks")
+    return re.sub(r"\b_v\d+\b",lambda m:reverse[m[0]],block)
+
+def verify_early(out):
+    # Reference records every opcode; native records generated block entries.
+    # Restrict reference to observed native PC addresses, normalize only bank
+    # mirror bit, and require unique ordered context in both traces. Absence
+    # of an anchor is inconclusive, not evidence of a missing guest opcode.
+    from collections import Counter, defaultdict
+    records={}
+    result={}
+    for side in ("reference","native"):
+        rows=[]
+        for line in (out/(side+".log")).read_text(errors="replace").splitlines():
+            if not line.startswith("QA08EARLY "): continue
+            t=line.split()
+            if len(t)!=(6 if side=="reference" else 8):
+                raise ValueError("invalid early chronology width")
+            row=[int(t[1]),int(t[2]),int(t[3],16),*map(int,t[4:])]
+            if not (3906<=row[0]<=3908 and row[1] in (0,1,2,3) and 0<=row[3]<=262 and 0<=row[4]<=1500):
+                raise ValueError("invalid early beam position")
+            rows.append(row)
+        if not rows or len(rows)>300000 or set(r[0] for r in rows)!=set(range(3906,3909)):
+            raise ValueError("missing or oversized early trace")
+        result[side]={"total":len(rows),"event_counts":dict(Counter(r[1] for r in rows)),
+                      "fields":{str(f):sum(r[0]==f for r in rows) for f in range(3906,3909)}}
+        records[side]=[r for r in rows if r[1]==0]
+    native_pcs={r[2]&0x7fffff for r in records["native"]}
+    records["reference"]=[r for r in records["reference"] if (r[2]&0x7fffff) in native_pcs]
+    def contexts(rows):
+        pcs=[r[2]&0x7fffff for r in rows]
+        occurrences=defaultdict(list)
+        for i in range(len(pcs)-7):
+            occurrences[tuple(pcs[i:i+8])].append(i)
+        return {k:v[0] for k,v in occurrences.items() if len(v)==1}
+    a,b=records["reference"],records["native"]
+    ac,bc=contexts(a),contexts(b)
+    anchors=[]
+    for key,i in sorted(ac.items(),key=lambda kv:kv[1]):
+        if key not in bc: continue
+        j=bc[key]
+        x,y=a[i],b[j]
+        anchors.append(dict(original_index=i,native_index=j,context=[f"{pc:06x}" for pc in key],
+                            original=x,native=y,
+                            same_field=x[0]==y[0],
+                            nominal_beam_delta=(y[3]-x[3])*1364+y[4]-x[4],
+                            native_unconsumed_master_clocks=y[5]-y[6]))
+    # Preserve all unique anchors; report frame pair counts and order breaks
+    # explicitly, rather than assuming any repeated-loop alignment.
+    result["comparison"]={"reference_filtered":len(a),"native_entries":len(b),
+        "unique_context_matches":len(anchors),
+        "frame_pairs":dict(Counter(f"{v['original'][0]}:{v['native'][0]}" for v in anchors)),
+        "order_breaks":sum(x["native_index"]>=y["native_index"] for x,y in zip(anchors,anchors[1:])),
+        "scope":"8 consecutive canonical PC entries unique in each filtered stream; actual native beam and unconsumed master clocks recorded separately; nominal within-field beam delta is diagnostic only"}
+    (out/"preupload-path-summary.json").write_text(json.dumps(result,indent=2))
+    (out/"preupload-unique-anchors.json").write_text(json.dumps(anchors,separators=(",",":")))
+
+if __name__=="__main__":
+    if sys.argv[1]=="patch": patch(Path(sys.argv[2]))
+    elif sys.argv[1]=="patch-ref": patch_ref(Path(sys.argv[2]))
+    elif sys.argv[1]=="compare": compare(Path(sys.argv[2]),Path(sys.argv[3]))
+    elif sys.argv[1]=="compare-onset": compare_onset(Path(sys.argv[2]),Path(sys.argv[3]))
+    elif sys.argv[1]=="compare-upload-candidate": compare_onset(Path(sys.argv[2]),Path(sys.argv[3]),candidate=True)
+    elif sys.argv[1]=="patch-reference-cpu": patch_reference_cpu(Path(sys.argv[2]))
+    elif sys.argv[1]=="patch-native-cpu": patch_native_cpu(Path(sys.argv[2]))
+    elif sys.argv[1]=="verify-path": verify_path(Path(sys.argv[2]))
+    elif sys.argv[1]=="verify-early": verify_early(Path(sys.argv[2]))
+    elif sys.argv[1]=="patch-reference-ports": patch_reference_ports(Path(sys.argv[2]))
+    elif sys.argv[1]=="patch-native-ports": patch_native_ports(Path(sys.argv[2]))
+    elif sys.argv[1]=="patch-upload-candidate": patch_upload_candidate(Path(sys.argv[2]))
+    elif sys.argv[1]=="verify-ports": verify_ports(Path(sys.argv[2]),Path(sys.argv[3]))
+    else: raise ValueError("unknown command")

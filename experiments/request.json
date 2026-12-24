@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Where does the original/native CPU phase first diverge before the initial 02:80D1 sound transfer begins in field 3891?",
-  "expected": "Unique ordered CPU contexts in fields 3888-3892, with actual beam and pending master clocks, distinguish pre-existing lead from preamble setup. Retain pair timing and the same 84 result fields as controls.",
+  "question": "Does the sound reset command reach the SPC earlier, or does the SPC itself reach the IPL-ready handshake faster during the 2P route?",
+  "expected": "Compare actual CPU-to-SPC delivery, SPC port reads and ready writes using local cycle intervals and redacted event chronology; preserve 84 result fields, preamble pairs and CPU anchors. No timing edits or acceptance.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 376,
+  "revision": 377,
   "status": "running",
-  "updated_utc": "2026-12-24T17:07:03Z",
+  "updated_utc": "2026-12-24T18:02:15Z",
   "last_confirmed": {
-    "kind": "qa08_upload_bank_complete_and_production_pr",
-    "result": "All 42,582 native bulk pairs now 50 clocks; graphical lead remains; narrow repair prepared for production review",
+    "kind": "qa08_upload_production_merged",
+    "result": "Integrated narrow proven upload bus-order repair; exact PR hygiene, unit and native Win32 bridge passed",
     "source_sha": "2ada4684d1f5745c16eac7ebd45fcbef5ebbac96",
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3530",
-    "observed": "Read live main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev375. Run51620026816 exact source29b582ec8905562f94c0b287e9df3eaadf6baea2 validate159553309084/script_linux159553542599 succeeded. Independently downloaded artifact17782363286 (2977909 bytes), SHA256 2d65d372e1e98d2380f484b259ebdb078cc5cffc6740b07687cd9fcba57a1c19 matches GitHub; all16 entries CRC clean, exact receipt success/unreviewed zero credit. Both exits0 and full5484 route fields, native5484 presentations. All12 clone transformations (1 bank82, 11 bank02) confirmed. Independently recomputed from redacted rows: 334967 ref/333798 native accesses; 42582 complete bulk pairs each, native ALL gap50 (463 bank82,42119 bank02), reference39524 gap50/1570 gap90 same scanline. Observer reports all paired payload hashes equal d393e97bd52ebed204b532dc493c0a6c04d24ab7e6d1074f3fec9be8b6cad71e; raw bytes intentionally absent. Native actual beam packed V/H also shows 40991 same-line gap50 and zero gap90; reference gap90 first-write H488..534, consistent with refresh placement, but native refresh charging is at WatchdogCheck block boundaries, not a demonstrated global deficit. Native upload starts f3907 V31 H978 vs ref V62 H1150, ends f3972 V162 H1164 vs ref V223 H522, so discrepancy predates upload and grows during it. Poll counts between aligned bulk pairs match23034/42581, native total 743 fewer upload reads. 84 onset rows,57 same-index exact RGB5; menu/track/race transition fields still 3975/3974,4009/4008,4013/4012,4014/4013; f4031 historical287-pixel mask persists, f4047 exact. The narrow timing defect is proven independently of graphical phase. Prepared production PR3530 on live main2cf971cc09428c1a53055e3c3812e19b8624c50c, head2ada4684d1f5745c16eac7ebd45fcbef5ebbac96: port equivalent pinned transform to standalone tool, validate both alias files before any writes, focused tests for pointer order/static fetch budget/dynamic penalties/clone census and drift; wire Windows native bridge and exact build after RF017 verification. Tests/Windows production compilation pending; PR not merged. No candidate replacement or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "observed": "Read main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev376. Reviewed all four PR patches. Exact head checks hygiene run51631134218 job159590433129, complete Python unit shards run51631134316 job159590432407, native Windows bridge run51631134212 job159590432201 all success. Actual Win32 PE compilation and pinned generated source verification passed, along with native P2 Restart/Resume, display, profile, launcher and save controls; skipped journey variants not claimed. Squash merged expected exact head as b81c9ea961c5d39481313053036e652911119e08. Prior equivalent experimental full 2P route verified cadence; production port full original/native route and residual earlier phase still open. No nominee change or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -456,9 +456,9 @@
   ],
   "next": {
     "work_id": "FIDELITY-QA08-CURRENT-2P-RESULT",
-    "action": "Qualify and integrate narrow upload repair; resolve remaining earlier phase independently",
-    "first_move": "Inspect PR3530 exact required checks and production Windows build, repair failures rather than bypass. Verify focused tests on actual pinned regenerated aliases and representative gameplay (prior equivalent transform completed full 2P route; new implementation must retain it). Do not claim 90-clock refresh or raster parity. If checks allow, merge narrow demonstrated repair. Remaining phase: native already enters upload at V31/H978 vs original V62/H1150; compare original/native pre-upload execution path and first divergence in 3906..3908 using beam stamps, and separately investigate refresh placement around H538 only if material. Prefer durable fix or bounded pivot; no global clock or artificial phase adjustment.",
-    "pass_condition": "Proportionately verified and integrated upload timing repair, plus causal evidence for remaining lead or bounded pivot; no formal gate credit."
+    "action": "Resolve earlier pre-upload phase independently on integrated source",
+    "first_move": "Use current-main production upload tool in a paired stock-route experiment, trace pre-upload f3906..3908 CPU chronology and compare canonical block-entry PCs and actual beam timing. Keep original route, original/native port payload digest and historical raster controls; no speculative global phase edit.",
+    "pass_condition": "Localize earlier phase or establish bounded negative result; verify production transform in full 2P route. No formal acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -467,11 +467,11 @@
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
-    "type": "merged_canonical_spc_addw",
-    "pr_number": 3523,
-    "commit_sha": "9cb1e0da0f7795b229008df69247310c21dc3dab",
-    "source_sha": "e699d7e473f78614fc37e9ac7b6a9121e698e279",
-    "gameplay_scope": "1,572,864 compiled opcode cases per side; precise baseline defect eliminated. No actual full-game reachability or audible improvement established."
+    "type": "merged_upload_pair_bus_order",
+    "pr_number": 3530,
+    "commit_sha": "b81c9ea961c5d39481313053036e652911119e08",
+    "source_sha": "2ada4684d1f5745c16eac7ebd45fcbef5ebbac96",
+    "gameplay_scope": "Exact PR native Windows bridge successful; 42582 pairs corrected in prior equivalent Linux transform. Results phase unresolved."
   },
   "first_course": {
     "course": "USA Zoom Zoo Circuit",
@@ -671,11 +671,11 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "qa08_upload_bank_alias_candidate",
-    "result": "Verified partial candidate effect; identified unpatched slow-bank clones and dispatched bank-complete correction",
-    "source_sha": "29b582ec8905562f94c0b287e9df3eaadf6baea2",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51620026816",
-    "observed": "Read live main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev374. Run51610758146 exact source0ae2fde9fe5452d15540e923cdde25665cd4c6c0 validate159522142744/script_linux159522390801 succeeded. Independently downloaded artifact17779166836 (2974704 bytes); SHA256 218cba031980f330ae6e1976de91583fa65cf771fb5c5717135f51c71eebb4dc matches GitHub; all16 ZIP entries CRC clean; receipt exact source success/unreviewed zero credit. Both exits0, 5484 route fields and native5484 presentations; 84 onset rows, 57 same-index exact RGB5; all four transitions still one field early (3975/3974,4009/4008,4013/4012,4014/4013), f4031 historical287-pixel chromatic mask persists, f4047 exact. Independently recomputed from redacted timing rows: 334967 ref/328957 native accesses, 85314 upload writes each, 42582 complete bulk lane3/2 pairs each, entry3907 after capture start3900. Observer reports full paired payload equality (hash d393e97bd52ebed204b532dc493c0a6c04d24ab7e6d1074f3fec9be8b6cad71e both; lane hashes equal); raw bytes intentionally absent, digest not independently recomputable. Reference same-line pairs39524 gap50/1570 gap90 (1488 cross-line pairs excluded). Native exactly462 gap50 ALL trace PC82:82EF and 42120 gap6 ALL trace PC02:82EF. Thus first candidate affects exercised fast-bank clone but misses 98.915% of pair executions in separately generated slow-bank copies. Pinned upstream bank02_v2.c blob15a22e70694acd206443fc7f22b25f0f2e9645db has eleven separate identical-operation M1X0 upload blocks in distinct functions with different local SSA numbering, bank82_part00_v2.c blobe70382e7f3e33234b25e7dab65039d00e8bf33ec one. Programmatically preflighted all12 source blocks, adjacent labels, exact MMIO/clock/pointer anchors and SSA counts. New diagnostic guards the 11+1 clone census, normalizes only each block's 3 local names for the existing exact correction then restores them, retains original RF017 strict verification and compares gaps by emitted bank. No gameplay input or timing-global change. Observer commits3abd17ca5dcd7ac634d7337f51260c049750472f and6bc494df0080d9e3f7db41cd12b64f9cbe9a7311 blob9d4742f1a3e280def51f7c5a6182632a4d062f7a, same recipe blobaaaacb6390d6d4ce48659752d4a3d11a1447ae03, request attempt11 blob48efe43f66a9d77f970594e20740e129cbafa6e6. Exact push29b582ec8905562f94c0b287e9df3eaadf6baea2 run51620026816 confirmed in_progress. Regenerated clone census and runtime behavior not yet verified; no production integration, candidate replacement or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qa08_upload_bank_complete_and_production_pr",
+    "result": "All 42,582 native bulk pairs now 50 clocks; graphical lead remains; narrow repair prepared for production review",
+    "source_sha": "2ada4684d1f5745c16eac7ebd45fcbef5ebbac96",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3530",
+    "observed": "Read live main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev375. Run51620026816 exact source29b582ec8905562f94c0b287e9df3eaadf6baea2 validate159553309084/script_linux159553542599 succeeded. Independently downloaded artifact17782363286 (2977909 bytes), SHA256 2d65d372e1e98d2380f484b259ebdb078cc5cffc6740b07687cd9fcba57a1c19 matches GitHub; all16 entries CRC clean, exact receipt success/unreviewed zero credit. Both exits0 and full5484 route fields, native5484 presentations. All12 clone transformations (1 bank82, 11 bank02) confirmed. Independently recomputed from redacted rows: 334967 ref/333798 native accesses; 42582 complete bulk pairs each, native ALL gap50 (463 bank82,42119 bank02), reference39524 gap50/1570 gap90 same scanline. Observer reports all paired payload hashes equal d393e97bd52ebed204b532dc493c0a6c04d24ab7e6d1074f3fec9be8b6cad71e; raw bytes intentionally absent. Native actual beam packed V/H also shows 40991 same-line gap50 and zero gap90; reference gap90 first-write H488..534, consistent with refresh placement, but native refresh charging is at WatchdogCheck block boundaries, not a demonstrated global deficit. Native upload starts f3907 V31 H978 vs ref V62 H1150, ends f3972 V162 H1164 vs ref V223 H522, so discrepancy predates upload and grows during it. Poll counts between aligned bulk pairs match23034/42581, native total 743 fewer upload reads. 84 onset rows,57 same-index exact RGB5; menu/track/race transition fields still 3975/3974,4009/4008,4013/4012,4014/4013; f4031 historical287-pixel mask persists, f4047 exact. The narrow timing defect is proven independently of graphical phase. Prepared production PR3530 on live main2cf971cc09428c1a53055e3c3812e19b8624c50c, head2ada4684d1f5745c16eac7ebd45fcbef5ebbac96: port equivalent pinned transform to standalone tool, validate both alias files before any writes, focused tests for pointer order/static fetch budget/dynamic penalties/clone census and drift; wire Windows native bridge and exact build after RF017 verification. Tests/Windows production compilation pending; PR not merged. No candidate replacement or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -2091,7 +2091,13 @@
       "base_sha": "2cf971cc09428c1a53055e3c3812e19b8624c50c",
       "head_sha": "2ada4684d1f5745c16eac7ebd45fcbef5ebbac96",
       "url": "https://github.com/gamesbyian/UR-Recomp/pull/3530",
-      "status": "Open; regression and Windows build pending"
+      "status": "Merged; exact PR hygiene, complete Python unit shards and native Windows AOT bridge successful",
+      "merge_sha": "b81c9ea961c5d39481313053036e652911119e08",
+      "checks": [
+        51631134218,
+        51631134316,
+        51631134212
+      ]
     }
   }
 }

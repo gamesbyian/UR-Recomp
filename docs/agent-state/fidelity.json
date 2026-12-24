@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 363,
+  "revision": 364,
   "status": "running",
-  "updated_utc": "2026-12-24T03:58:09Z",
+  "updated_utc": "2026-12-24T05:00:00Z",
   "last_confirmed": {
-    "kind": "rd02_original_xedge_geometry_rejection_and_retry",
-    "result": "12_original_captures_rejected_before_registration_retry_queued",
+    "kind": "rd02_original_xedge_retry_indeterminate",
+    "result": "three_unique_inbounds_registrations_zero_visible_edge_cells_nine_rejected",
     "source_sha": "ed41c12df7730c5722a6c15b421b9d992f3505eb",
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51505229617",
-    "observed": "Read live main AGENTS.md (blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d) and execution guide; resumed rev362. Exact source6ddad1e6c892674ab89968cabe4dc5e321cedfbd run51497069642 validate159146420805 and script_linux159146577599 completed success. Downloaded artifact17730863545 (13208 bytes), independently computed SHA256 d8abe5e8549b953a761293792c61c44e698454e5555a25d74e17810c19b7e2a7 matching GitHub, all14 ZIP entries CRC clean; receipt binds exact source and no acceptance. Both original stock-input routes exited0 with all six framebuffer/WRAM/VRAM/PPU captures each (Last One f1050..1474; Plinkey f1074..1498). All12 rows report live_and_decoded_grid_disagree. Reviewed exact observer: that status is emitted only after active track and complete decoded payload checks pass, before camera/PPU/registration diagnostics; prior output omitted both compared shapes and camera values. Therefore no actual edge or wrap/clip evidence, no native defect demonstrated. Read probe_live_course_world_cells.read_world_shape (decoded header bytes scaled to coarse sectors, fixed product16384), source_course_tile (live 04F1/04F3), and original margin oracle raw_word. Submitted a narrow retry with exact same original routes, additional live and decoded coarse dimensions, camera/scroll/stability and best control counts, plus a bounded independent header-indexed lookup of fully identity-verified payload records; cross-check against established live lookup whenever dimensions agree. Unique exact inbounds controls >=32, >=8 nonzero, no invalid records remain mandatory, and geometry disagreement explicitly recorded rather than silently treated as equivalent. Observer blob c13fe80fef8c5448aad4ad9b3ba7a44aa8526b94; request blob fb9e096478332e61ca86b5a97229f78459e7f854. Source ed41c12df7730c5722a6c15b421b9d992f3505eb exact push run51505229617 queued. No retry execution verified; no production change or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "observed": "Read current main AGENTS.md (blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d) and execution guide; resumed live rev363. Exact retry run51505229617 validate159173229479 and script_linux159173417717 both succeeded; independently downloaded artifact17734554425 (14560 bytes), SHA256 ff3db622e34d2a825ce273d15a48ffdad78d9e712c980f0b86b2f11915b04680 matches GitHub, all15 ZIP entries CRC clean. Execution receipt exact ed41c12df7730c5722a6c15b421b9d992f3505eb success/unreviewed zero credit. Independently inspected edge-observation.json, all12 original captures full decoded identity and stable HDMA. Last One header coarse256x64 vs live words256/512; Plinkey header128x128 vs live words128/256; all12 disagree. Three unique exact inbounds registrations: Last One right120 221 controls/102 nonzero, Plinkey right120 255/217 and right240 255/255; all three zero visible discriminating X-edge cells. Other nine rejected: five Last One and four Plinkey ambiguous/unmatched, including entry controls with zero nonzero; Last One right240 three candidate origins, Plinkey settled/left samples four. Actual Plinkey camera X changes8120 to1200 between sampled fields; consistent with crossing its decoded8192-pixel boundary, but no unique registered crossing frame. Last One right120 margin interval16083..16424 crosses decoded width16384, yet zero visible original edge cells; original 256px center cannot directly validate beyond-center margin. Signed Y near wrap and unequal geometry remain unresolved, so neither clipping nor wrapping of the visible source tilemap is established, nor any native defect. Two attempts exhausted; stop repeating these exact routes, preserve as explicit indeterminate. Checked Windows rev457: #3525 merged197903abe7e09097b4acfafbf142f23da233bf6f; Windows owns genuine Resume/Restart, nominee unchanged. Reviewed QA08 #1774 and historical held #1996 branch receipt blob7f90e05be1fe14a46e1690252278796ef6dd299c: historical two-player observed gray mismatch is distinct from chromatic 287px mask; actual legacy PPU eight pixel anchors consumed rotated CGRAM, ON/OFF 5484-frame guest CRCs match each other but differ from older historical RF017 epoch; no full P7 noninterference or original beam equivalence. Recent Zoo forced-blank palette result cannot resolve this visible 2P discrepancy. Pivot to current-epoch, genuine original/native 2P result comparison scoped to non-grey mask, if existing route and original witness can be obtained, rather than reusing old source epoch or repeating palette chronology. No production edit, native comparison, acceptance or new experiment dispatched. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -440,19 +440,20 @@
     51437073682,
     51437073757,
     51459806625,
-    51497069642
+    51497069642,
+    51505229617
   ],
   "next": {
-    "work_id": "FIDELITY-RD02-ORIGINAL-X-EDGE",
-    "action": "Inspect exact geometry/registration retry and distinguish original source semantics from an observer assumption.",
-    "first_move": "Read jobs/artifacts for exact run51505229617, verify source receipt and archive digest. Inspect live vs decoded coarse shape, camera, stable PPU, best/unique controls, actual header-record validity and edge discrimination. A mismatch alone does not prove a native defect; if unique source registration and nonzero edge evidence exists, verify geometry semantics from source and compare actual native center/margins before minimal repair. If still unregistered, pivot rather than rerun identical routes.",
-    "pass_condition": "Actual independently registered original edge and targeted native production comparison, or explicit negative/indeterminate result; no speculative code or formal credit."
+    "work_id": "FIDELITY-QA08-CURRENT-2P-RESULT",
+    "action": "Determine whether the historical visible non-grey result-mask discrepancy persists in current original/native execution, separate from the already-investigated gray phase.",
+    "first_move": "Read QA08 #1774 and #1996 exact historical route/source receipts; find reusable authentic 2P input and current native/reference launch infrastructure, check raw artifact availability and current source/candidate ownership. Do not assume historical CRC epoch equality. If route and current comparison are feasible, use a bounded stock-input paired capture covering the real results interval and unmasked raster, OAM and PPU provenance; measure chromatic mask separately from gray CGRAM, compare actual semantics and phase rather than blindly imposing an older host frame index. If no current reproduced discrepancy or matching source route, pivot to another demonstrated product defect. Do not merge held #1996 diagnostic or add a broad repeated run.",
+    "pass_condition": "Current independently observed visible discrepancy with isolated source mechanism or explicit negative; only repair demonstrated current behavior, no formal credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
     "action": "Audit source-consumer differences from retained complete AV witness or prepare an exact-candidate Windows route without re-running Linux."
   },
-  "no_progress_attempts": 1,
+  "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
     "type": "merged_canonical_spc_addw",
@@ -494,7 +495,7 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows rev445: PR3518 earned Tour result autosave integrated; genuine earned durable autosave not independently demonstrated, typed continuation and Resume/Restart pending. Immutable nominee unchanged.",
+    "status": "Windows rev457: #3525 native source-admission seam integrated; genuine player-facing Resume/Restart remains Windows-owned. Immutable nominee unchanged.",
     "next": "Await single coordinated candidate export/nomination. Use revised harness fd0d6af1 with exact PE/ZIP and matching fixture; authorize private evidence retention or controlled independent execution. No frozen candidate change.",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
@@ -1863,7 +1864,7 @@
     }
   },
   "pending_rd02_xedge": {
-    "status": "First attempt completed; all twelve grid-agreement rejects; diagnostic retry queued",
+    "status": "Completed; indeterminate boundary policy, no native defect demonstrated; stop identical replay",
     "branch": "experiments/fidelity-rd02-bounder-xedge-20261224",
     "base_sha": "3a074627047fa762e5ae31e708b25034440b35d9",
     "source_sha": "ed41c12df7730c5722a6c15b421b9d992f3505eb",
@@ -1872,7 +1873,7 @@
     "request_blob": "fb9e096478332e61ca86b5a97229f78459e7f854",
     "run_id": 51505229617,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51505229617",
-    "observed": "Read live main AGENTS.md (blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d) and execution guide; resumed rev362. Exact source6ddad1e6c892674ab89968cabe4dc5e321cedfbd run51497069642 validate159146420805 and script_linux159146577599 completed success. Downloaded artifact17730863545 (13208 bytes), independently computed SHA256 d8abe5e8549b953a761293792c61c44e698454e5555a25d74e17810c19b7e2a7 matching GitHub, all14 ZIP entries CRC clean; receipt binds exact source and no acceptance. Both original stock-input routes exited0 with all six framebuffer/WRAM/VRAM/PPU captures each (Last One f1050..1474; Plinkey f1074..1498). All12 rows report live_and_decoded_grid_disagree. Reviewed exact observer: that status is emitted only after active track and complete decoded payload checks pass, before camera/PPU/registration diagnostics; prior output omitted both compared shapes and camera values. Therefore no actual edge or wrap/clip evidence, no native defect demonstrated. Read probe_live_course_world_cells.read_world_shape (decoded header bytes scaled to coarse sectors, fixed product16384), source_course_tile (live 04F1/04F3), and original margin oracle raw_word. Submitted a narrow retry with exact same original routes, additional live and decoded coarse dimensions, camera/scroll/stability and best control counts, plus a bounded independent header-indexed lookup of fully identity-verified payload records; cross-check against established live lookup whenever dimensions agree. Unique exact inbounds controls >=32, >=8 nonzero, no invalid records remain mandatory, and geometry disagreement explicitly recorded rather than silently treated as equivalent. Observer blob c13fe80fef8c5448aad4ad9b3ba7a44aa8526b94; request blob fb9e096478332e61ca86b5a97229f78459e7f854. Source ed41c12df7730c5722a6c15b421b9d992f3505eb exact push run51505229617 queued. No retry execution verified; no production change or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "observed": "Read current main AGENTS.md (blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d) and execution guide; resumed live rev363. Exact retry run51505229617 validate159173229479 and script_linux159173417717 both succeeded; independently downloaded artifact17734554425 (14560 bytes), SHA256 ff3db622e34d2a825ce273d15a48ffdad78d9e712c980f0b86b2f11915b04680 matches GitHub, all15 ZIP entries CRC clean. Execution receipt exact ed41c12df7730c5722a6c15b421b9d992f3505eb success/unreviewed zero credit. Independently inspected edge-observation.json, all12 original captures full decoded identity and stable HDMA. Last One header coarse256x64 vs live words256/512; Plinkey header128x128 vs live words128/256; all12 disagree. Three unique exact inbounds registrations: Last One right120 221 controls/102 nonzero, Plinkey right120 255/217 and right240 255/255; all three zero visible discriminating X-edge cells. Other nine rejected: five Last One and four Plinkey ambiguous/unmatched, including entry controls with zero nonzero; Last One right240 three candidate origins, Plinkey settled/left samples four. Actual Plinkey camera X changes8120 to1200 between sampled fields; consistent with crossing its decoded8192-pixel boundary, but no unique registered crossing frame. Last One right120 margin interval16083..16424 crosses decoded width16384, yet zero visible original edge cells; original 256px center cannot directly validate beyond-center margin. Signed Y near wrap and unequal geometry remain unresolved, so neither clipping nor wrapping of the visible source tilemap is established, nor any native defect. Two attempts exhausted; stop repeating these exact routes, preserve as explicit indeterminate. Checked Windows rev457: #3525 merged197903abe7e09097b4acfafbf142f23da233bf6f; Windows owns genuine Resume/Restart, nominee unchanged. Reviewed QA08 #1774 and historical held #1996 branch receipt blob7f90e05be1fe14a46e1690252278796ef6dd299c: historical two-player observed gray mismatch is distinct from chromatic 287px mask; actual legacy PPU eight pixel anchors consumed rotated CGRAM, ON/OFF 5484-frame guest CRCs match each other but differ from older historical RF017 epoch; no full P7 noninterference or original beam equivalence. Recent Zoo forced-blank palette result cannot resolve this visible 2P discrepancy. Pivot to current-epoch, genuine original/native 2P result comparison scoped to non-grey mask, if existing route and original witness can be obtained, rather than reusing old source epoch or repeating palette chronology. No production edit, native comparison, acceptance or new experiment dispatched. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
     "prior_attempt": {
       "status": "Exact source experiment queued",
       "branch": "experiments/fidelity-rd02-bounder-xedge-20261224",
@@ -1887,6 +1888,11 @@
       "artifact_id": 17730863545,
       "artifact_sha256": "d8abe5e8549b953a761293792c61c44e698454e5555a25d74e17810c19b7e2a7",
       "result": "12/12 live_and_decoded_grid_disagree before camera or registration; both original routes exit 0"
-    }
+    },
+    "artifact_id": 17734554425,
+    "artifact_sha256": "ff3db622e34d2a825ce273d15a48ffdad78d9e712c980f0b86b2f11915b04680",
+    "job_id": 159173417717,
+    "validate_job_id": 159173229479,
+    "prior_retry_decision": "Read live main AGENTS.md (blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d) and execution guide; resumed rev362. Exact source6ddad1e6c892674ab89968cabe4dc5e321cedfbd run51497069642 validate159146420805 and script_linux159146577599 completed success. Downloaded artifact17730863545 (13208 bytes), independently computed SHA256 d8abe5e8549b953a761293792c61c44e698454e5555a25d74e17810c19b7e2a7 matching GitHub, all14 ZIP entries CRC clean; receipt binds exact source and no acceptance. Both original stock-input routes exited0 with all six framebuffer/WRAM/VRAM/PPU captures each (Last One f1050..1474; Plinkey f1074..1498). All12 rows report live_and_decoded_grid_disagree. Reviewed exact observer: that status is emitted only after active track and complete decoded payload checks pass, before camera/PPU/registration diagnostics; prior output omitted both compared shapes and camera values. Therefore no actual edge or wrap/clip evidence, no native defect demonstrated. Read probe_live_course_world_cells.read_world_shape (decoded header bytes scaled to coarse sectors, fixed product16384), source_course_tile (live 04F1/04F3), and original margin oracle raw_word. Submitted a narrow retry with exact same original routes, additional live and decoded coarse dimensions, camera/scroll/stability and best control counts, plus a bounded independent header-indexed lookup of fully identity-verified payload records; cross-check against established live lookup whenever dimensions agree. Unique exact inbounds controls >=32, >=8 nonzero, no invalid records remain mandatory, and geometry disagreement explicitly recorded rather than silently treated as equivalent. Observer blob c13fe80fef8c5448aad4ad9b3ba7a44aa8526b94; request blob fb9e096478332e61ca86b5a97229f78459e7f854. Source ed41c12df7730c5722a6c15b421b9d992f3505eb exact push run51505229617 queued. No retry execution verified; no production change or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

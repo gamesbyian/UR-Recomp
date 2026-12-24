@@ -132,6 +132,28 @@ inline bool tour_resume_frontend_source_matches_sram(
            sram[kSramPlayMode] == kTourPlayMode;
 }
 
+// Restart requires the same saved rider and medal generation and a
+// stock-empty qualification row in Tour mode. The caller must also prove
+// settled TRACK_SELECT and the selected WRAM row; SRAM alone cannot.
+inline bool tour_restart_source_matches_sram(
+    const TourProgress& continuation,
+    const std::uint8_t* sram,
+    std::size_t sram_size) noexcept {
+    using namespace tour_resume_detail;
+    if (!valid_unfinished_tour_progress(continuation) || !sram ||
+        sram_size <= kSramPlayMode ||
+        sram[kSramRiderIndex] != continuation.rider_index ||
+        sram[kSramPlayMode] != kTourPlayMode) return false;
+    const auto medal = medal_offset(continuation.rider_index, continuation.tour_row);
+    const auto flags = flags_offset(continuation.tour_row);
+    if (medal >= sram_size || flags + kTourTrackCount > sram_size ||
+        sram[medal] != continuation.medal_value) return false;
+    for (std::size_t i = 0; i < kTourTrackCount; ++i) {
+        if (sram[flags + i] != 0) return false;
+    }
+    return true;
+}
+
 bool tour_qualification_row_empty(
     std::uint8_t tour_row,
     const std::uint8_t* sram,

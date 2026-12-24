@@ -349,6 +349,97 @@ int main() {
             assert(f.read().tour_continuation == request.earned_tour);
         }
     }
+    // Confirmed Restart uses the existing exact old/new crash journal.
+    // These simulated bytes exercise storage, not actual frontend routing.
+    for (int cut = 0; cut != 3; ++cut) {
+        Fixture f(root / ("retired-tour-" + std::to_string(cut)));
+        f.live[0x0748] = 0;
+        f.live[0x10ad] = 1;
+        f.live[0x069c] = 0;
+        for (std::size_t i = 0; i < 5; ++i) f.live[0x1075 + i] = 0;
+        f.live[0x1075] = 1;
+        const HostTourContinuation earned{0, 0, 0, {1, 0, 0, 0, 0}};
+        auto earned_request = f.request();
+        earned_request.earned_tour = earned;
+        write_raw(f.native_path, f.live);
+        assert(checkpoint_baldosa_native_profile_sram(earned_request) ==
+               BaldosaSramCheckpointStatus::Committed);
+        f.profile = f.read();
+        // The genuine cold frontend leaves the flags but resets mode to 0.
+        f.live[0x10ad] = 0;
+        write_raw(f.native_path, f.live);
+        assert(checkpoint_baldosa_native_profile_sram(f.request()) ==
+               BaldosaSramCheckpointStatus::Committed);
+        f.profile = f.read();
+        const auto baseline = f.profile;
+        f.live[0x10ad] = 1;
+        f.live[0x1075] = 0;
+        auto request = f.request();
+        request.retired_tour = earned;
+        const auto next = baldosa_sram_checkpoint_next(
+            baseline, f.live.data(), f.live.size(), std::nullopt, earned);
+        assert(next && !next->tour_continuation &&
+               next->stock_sram == f.live &&
+               next->autosave_generation == baseline.autosave_generation + 1 &&
+               next->racer_identity == baseline.racer_identity);
+        const auto ordinary = baldosa_sram_checkpoint_next(
+            baseline, f.live.data(), f.live.size());
+        assert(ordinary && ordinary->tour_continuation == earned);
+        assert(!baldosa_sram_checkpoint_next(
+            baseline, f.live.data(), f.live.size(), earned, earned));
+        assert(!baldosa_sram_checkpoint_next(
+            baseline, baseline.stock_sram->data(), kStockSramBytes,
+            std::nullopt, earned));
+        auto stale = earned;
+        stale.qualified[1] = 1;
+        assert(!baldosa_sram_checkpoint_next(
+            baseline, f.live.data(), f.live.size(), std::nullopt, stale));
+        for (const auto offset : {0x0748u, 0x069cu, 0x1075u, 0x1076u, 0x10adu}) {
+            auto wrong = f.live;
+            wrong[offset] ^= 1;
+            assert(!baldosa_sram_checkpoint_next(
+                baseline, wrong.data(), wrong.size(), std::nullopt, earned));
+        }
+        auto forged_baseline = baseline;
+        (*forged_baseline.stock_sram)[0x1075] = 0;
+        assert(!baldosa_sram_checkpoint_next(
+            forged_baseline, f.live.data(), f.live.size(), std::nullopt, earned));
+        auto forged_next = *next;
+        forged_next.ghost_target = CompletedRunGhostTarget::Previous;
+        assert(!decode_baldosa_sram_intent(
+            encode_baldosa_sram_intent(baseline, forged_next), baseline.profile_id));
+        const auto pending = baldosa_sram_intent_path(f.native_path.parent_path());
+        {
+            TournamentLaunchPathLock selector(f.root / "host-state-v1.txt", true);
+            TournamentLaunchPathLock roster(f.root / "profiles-v1.txt", true);
+            TournamentLaunchPathLock profile(f.profile_path, true);
+            assert(selector.acquired() && roster.acquired() && profile.acquired());
+            assert(prepare_baldosa_sram_intent_under_lock(request) ==
+                   BaldosaSramIntentStatus::Prepared);
+            const auto intent = read_baldosa_sram_intent(pending, baseline.profile_id);
+            assert(intent && intent->previous == baseline && intent->next == *next);
+            if (cut != 0) {
+                write_raw(f.native_path, f.live);
+                assert(!finish_baldosa_sram_intent_under_lock(request));
+            }
+            if (cut == 2) {
+                assert(checkpoint_baldosa_native_profile_sram_under_lock(request) ==
+                       BaldosaSramCheckpointStatus::Committed);
+                auto wrong = request;
+                wrong.retired_tour.reset();
+                assert(!finish_baldosa_sram_intent_under_lock(wrong));
+                assert(finish_baldosa_sram_intent_under_lock(request));
+            }
+        }
+        if (cut != 2)
+            assert(recover_baldosa_sram_intent_on_cold_boot(f.root, baseline.profile_id) ==
+                   (cut == 0 ? BaldosaSramIntentStatus::Cleared :
+                               BaldosaSramIntentStatus::Reconciled));
+        assert(!fs::exists(pending));
+        assert(f.read() == (cut == 0 ? baseline : *next));
+        assert(baldosa_sram_file_matches_exact(
+            f.native_path, f.read().stock_sram->data(), kStockSramBytes));
+    }
     // Explicit manual-recovery evidence archives also stay inside the
     // non-ANSI profile root and remain immutable across repeated attempts.
     {

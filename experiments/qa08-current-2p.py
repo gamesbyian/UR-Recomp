@@ -164,6 +164,10 @@ def patch_reference_cpu(core):
     replace_once(p,"void S9xMainLoop (void)\n{",r"""#include <stdio.h>
 static int qa08_call_frame=-1;
 static unsigned qa08_last_pc=0;
+extern "C" void qa08_ref_handshake(int kind,int port,int value,unsigned pc,unsigned long long cycle) {
+    if (qa08_call_frame<3890 || qa08_call_frame>3891) return;
+    fprintf(stderr,"QA08HS %d %d %d %d %u %llu\n",qa08_call_frame,kind,port,value,pc,cycle);
+}
 void qa08_ref_port(int kind,int port,int value) {
     unsigned pc=qa08_last_pc&0x7fffff;
     if (qa08_call_frame<3800 || qa08_call_frame>3907 || pc<0x28080 || pc>0x28160) return;
@@ -249,11 +253,43 @@ def patch_reference_ports(core):
     replace_once(p,"    return ((uint8)SNES::smp.port_read(port & 3));",r"""    uint8 v=(uint8)SNES::smp.port_read(port & 3);
     qa08_ref_port(0,port&3,v);
     return v;""")
-    replace_once(p,"void S9xAPUWritePort(int port, uint8 byte)","extern void qa08_ref_port(int,int,int);\nvoid S9xAPUWritePort(int port, uint8 byte)")
+    replace_once(p,"void S9xAPUWritePort(int port, uint8 byte)",r"""extern void qa08_ref_port(int,int,int);
+extern "C" void qa08_ref_handshake(int,int,int,unsigned,unsigned long long);
+namespace SNES { extern unsigned long long qa08_smp_local_cycle(); }
+void S9xAPUWritePort(int port, uint8 byte)""")
     replace_once(p,"    SNES::cpu.port_write(port & 3, byte);",r"""    SNES::cpu.port_write(port & 3, byte);
-    qa08_ref_port(1,port&3,byte);""")
+    qa08_ref_port(1,port&3,byte);
+    qa08_ref_handshake(0,port&3,byte,0,SNES::qa08_smp_local_cycle());""")
+    p=core/"apu/bapu/smp/core.cpp"
+    raw=p.read_bytes()
+    if hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()!="f5c2e6e6fe5cc086977adb9f1452f3b85148db15":
+        raise ValueError("reference SMP source drift")
+    replace_once(p,"void SMP::tick() {",r"""static unsigned long long qa08_smp_local;
+unsigned long long qa08_smp_local_cycle() { return qa08_smp_local; }
+extern "C" void qa08_ref_handshake(int,int,int,unsigned,unsigned long long);
+void SMP::tick() {
+  ++qa08_smp_local;""")
+    replace_once(p,"void SMP::tick(unsigned clocks) {","void SMP::tick(unsigned clocks) {\n  qa08_smp_local += clocks;")
+    replace_once(p,"  if((addr & 0xfff0) == 0x00f0) return mmio_read(addr);",r"""  if((addr & 0xfff0) == 0x00f0) {
+    uint8 v=mmio_read(addr);
+    if (addr>=0xf4 && addr<=0xf7) qa08_ref_handshake(1,addr-0xf4,v,regs.pc,qa08_smp_local);
+    return v;
+  }""")
+    replace_once(p,"  if((addr & 0xfff0) == 0x00f0) mmio_write(addr, data);",r"""  if((addr & 0xfff0) == 0x00f0) mmio_write(addr, data);
+  if (addr>=0xf4 && addr<=0xf7) qa08_ref_handshake(2,addr-0xf4,data,regs.pc,qa08_smp_local);""")
 
 def patch_native_ports(root):
+    apu=root/"runner/src/snes/apu.c"
+    replace_once(apu,"void apu_writePortNow(Apu* apu, uint8_t port, uint8_t val) {",r"""static void qa08_native_handshake(Apu* apu,int kind,int port,int value) {
+  extern int snes_frame_counter;
+  if (snes_frame_counter<3890 || snes_frame_counter>3891) return;
+  fprintf(stderr,"QA08HS %d %d %d %d %u %llu\n",snes_frame_counter,kind,port,value,
+      (unsigned)apu->spc->pc,(unsigned long long)apu->portClock);
+}
+void apu_writePortNow(Apu* apu, uint8_t port, uint8_t val) {""")
+    replace_once(apu,"  apu->inPorts[port] = val;","  apu->inPorts[port] = val;\n  qa08_native_handshake(apu,0,port,val);")
+    replace_once(apu,"      uint8_t v = apu->inPorts[adr - 0xf4];","      uint8_t v = apu->inPorts[adr - 0xf4];\n      qa08_native_handshake(apu,1,adr-0xf4,v);")
+    replace_once(apu,"      apu->outPorts[adr - 0xf4] = val;","      apu->outPorts[adr - 0xf4] = val;\n      qa08_native_handshake(apu,2,adr-0xf4,val);")
     rtl=root/"runner/src/common_rtl.c"
     replace_once(rtl,"    uint64_t guest_cycle = rtl_apu_guest_cycle();",r"""    uint64_t guest_cycle = rtl_apu_guest_cycle();
     { extern void qa08_native_port(int,int,int,unsigned long long,int,int);
@@ -485,6 +521,49 @@ def verify_preamble(logdir,out):
     (out/"preamble-port-summary.json").write_text(json.dumps(result,indent=2))
 
 
+def verify_handshake(logdir,out):
+    from collections import Counter
+    result={}
+    for side in ("reference","native"):
+        rows=[]
+        polls=[]
+        for l in (logdir/(side+".log")).read_text(errors="replace").splitlines():
+            if l.startswith("QA08HS "):
+                t=l.split()
+                if len(t)!=7: raise ValueError("handshake row width")
+                row=list(map(int,t[1:]))
+                if not (3890<=row[0]<=3891 and 0<=row[1]<=2 and 0<=row[2]<=3 and 0<=row[3]<=255 and 0<=row[4]<=65535 and row[5]>=0):
+                    raise ValueError("handshake row range")
+                rows.append(row)
+            elif l.startswith("QA08PORT "):
+                t=l.split()
+                if (int(t[3],16)&0x7fffff)==0x28097 and int(t[2])==0:
+                    polls.append([int(t[1]),int(t[2]),int(t[3],16),*map(int,t[4:])])
+        if not rows or len(rows)>500000 or not polls:
+            raise ValueError("missing or oversized handshake data")
+        if any(a[5]>b[5] for a,b in zip(rows,rows[1:])):
+            raise ValueError("handshake clocks not monotonic")
+        reset=next(i for i,r in enumerate(rows) if r[1:4]==[0,0,255])
+        ready0=next(i for i in range(reset+1,len(rows)) if rows[i][1:4]==[2,0,170])
+        ready1=next(i for i in range(reset+1,len(rows)) if rows[i][1:4]==[2,1,187])
+        ready=max(ready0,ready1)
+        observed=next((i for i in range(reset+1,ready+1) if rows[i][1:4]==[1,0,255]),None)
+        def clean(r): return r[:3]+r[4:]
+        window=rows[reset:ready+1]
+        result[side]=dict(count=len(rows),reset=clean(rows[reset]),ready0=clean(rows[ready0]),
+          ready1=clean(rows[ready1]),reset_read=clean(rows[observed]) if observed is not None else None,
+          elapsed_to_ready=rows[ready][5]-rows[reset][5],
+          elapsed_reset_to_read=rows[observed][5]-rows[reset][5] if observed is not None else None,
+          elapsed_read_to_ready=rows[ready][5]-rows[observed][5] if observed is not None else None,
+          events=dict(Counter(str(r[1]) for r in window)),
+          ordered_event_digest=sha(bytes(v for r in window for v in r[1:4])),
+          cpu_poll_count=len(polls),cpu_poll_port_counts=dict(Counter(str(r[5]) for r in polls)),
+          cpu_poll_ready_counts=dict(Counter(str(r[5]) for r in polls if (r[5],r[6]) in ((0,170),(1,187)))),
+          cpu_first_poll=polls[0][:6]+polls[0][7:],cpu_last_poll=polls[-1][:6]+polls[-1][7:])
+        (out/(side+"-handshake-events.json")).write_text(json.dumps([clean(r) for r in window],separators=(",",":")))
+    result["scope"]="Local executed SMP ticks versus native portClock; only relative intervals, not absolute cross-engine phase. Raw values ephemeral; command/read/ready predicates computed on runner; redacted events retained."
+    (out/"handshake-summary.json").write_text(json.dumps(result,indent=2))
+
 if __name__=="__main__":
     if sys.argv[1]=="patch": patch(Path(sys.argv[2]))
     elif sys.argv[1]=="patch-ref": patch_ref(Path(sys.argv[2]))
@@ -500,4 +579,5 @@ if __name__=="__main__":
     elif sys.argv[1]=="patch-upload-candidate": patch_upload_candidate(Path(sys.argv[2]))
     elif sys.argv[1]=="verify-ports": verify_ports(Path(sys.argv[2]),Path(sys.argv[3]))
     elif sys.argv[1]=="verify-preamble": verify_preamble(Path(sys.argv[2]),Path(sys.argv[3]))
+    elif sys.argv[1]=="verify-handshake": verify_handshake(Path(sys.argv[2]),Path(sys.argv[3]))
     else: raise ValueError("unknown command")

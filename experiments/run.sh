@@ -5,6 +5,19 @@ TMP="$(mktemp -d)"
 trap 'rm -rf -- "$TMP"' EXIT
 ROM="$GITHUB_WORKSPACE/reference/roms/retail/Uniracers_USA.sfc"
 python3 tools/verify_rom.py "$ROM" > "$OUT/rom-identity.txt"
+ROUTE="$GITHUB_WORKSPACE/reference/imported/reverse-engineering/baldosa-uniracers-recomp/tests/routes/race_2p.txt"
+# Repository and pinned upstream blobs are LF; historical capture recorded CRLF.
+python3 - "$ROUTE" > "$OUT/route-identity.txt" <<'PY'
+import hashlib, sys
+from pathlib import Path
+b = Path(sys.argv[1]).read_bytes()
+lf = hashlib.sha256(b).hexdigest()
+crlf = hashlib.sha256(b.replace(b"\n", b"\r\n")).hexdigest()
+assert b"\r" not in b and lf == "220ff1d5ce032311fc85b2199880d342a7c60ea8aa7759e3afcb5d3894c3b735"
+assert crlf == "ef74ec51fa585aa76652f4a14d2727f0074434b3925522ab2607e3bd29aa0194"
+print("repository LF SHA256", lf)
+print("historical CRLF SHA256", crlf)
+PY
 (
 sudo apt-get -o Acquire::Retries=3 update
 sudo apt-get install -y --no-install-recommends ninja-build pkg-config build-essential cmake libsdl2-dev libgl-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libwayland-dev libxkbcommon-dev libegl-dev libgles-dev libdrm-dev libgbm-dev libasound2-dev libpulse-dev libudev-dev libdbus-1-dev xvfb
@@ -12,6 +25,7 @@ git clone --no-checkout https://github.com/gamesbyian/uniracers-recomp.git "$TMP
 git -C "$TMP/baldosa" checkout --detach 10b864b9d14a7b7416dd909eb7b054c88faef101
 git -C "$TMP/baldosa" submodule update --init --recursive
 test "$(git -C "$TMP/baldosa" rev-parse HEAD)" = 10b864b9d14a7b7416dd909eb7b054c88faef101
+cmp "$ROUTE" "$TMP/baldosa/tests/routes/race_2p.txt"
 test "$(git -C "$TMP/baldosa/snesrecomp" rev-parse HEAD)" = 075fbe4c8e0d97b0013be541795c39cb644a9709
 python3 tools/bootstrap_toolchain.py --offline --tool snes9x-libretro --jobs 2
 cmake -S "$TMP/baldosa/snesrecomp/tools/snesref" -B "$TMP/snesref" -DCMAKE_BUILD_TYPE=Release
@@ -39,9 +53,6 @@ cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
 CORE="$GITHUB_WORKSPACE/.tools/src/snes9x-libretro/libretro/snes9x_libretro.so"
 NATIVE="$TMP/baldosa/build/UniracersSNESRecomp"
 REF="$TMP/snesref/snesref"
-ROUTE="$GITHUB_WORKSPACE/reference/imported/reverse-engineering/baldosa-uniracers-recomp/tests/routes/race_2p.txt"
-echo "ef74ec51fa585aa76652f4a14d2727f0074434b3925522ab2607e3bd29aa0194  $ROUTE" | sha256sum -c -
-cmp "$ROUTE" "$TMP/baldosa/tests/routes/race_2p.txt"
 sha256sum "$CORE" "$NATIVE" "$REF" "$ROUTE" > "$OUT/source-identities.txt"
 mkdir -p "$TMP/ref/frames" "$TMP/ref/state" "$TMP/native/frames" "$TMP/native/state"
 grep -v '^turbo ' "$ROUTE" > "$TMP/ref/route.script"

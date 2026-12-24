@@ -388,12 +388,134 @@ def exercise_profile_switch(exe: Path, rom: Path, fixture: Path, user: Path,
         raise ValueError("Returned A Records/Resume altered selected profile authority")
 
 
+
+def second_event_script(output: Path) -> str:
+    """Resume through the ordinary UI, select Zoo, then play archived input."""
+    from extract_historical_smv_scene_window import ARCHIVE, METADATA, read_movie, window
+    from baldosa_2014_zoo_scene_route import FIRST, RESULT_ONSET, INPUT_SHA_1810
+    if sha256(ARCHIVE) != "06dce29e9d36997fc2a1fac4bab72180ab6c8096366cfcf05780c1b2dea4b442":
+        raise ValueError("Unexpected archived Zoo source movie")
+    data, _ = read_movie(ARCHIVE)
+    meta = json.loads(METADATA.read_text(encoding="utf-8"))
+    if window(data, meta, FIRST, 1810)["raw_controller_window_sha256"] != INPUT_SHA_1810:
+        raise ValueError("Unexpected Zoo source anchor")
+    race = window(data, meta, FIRST, RESULT_ONSET - FIRST)
+    follow = window(data, meta, RESULT_ONSET, 80)
+    (output / "zoo-source-input-receipt.json").write_text(
+        json.dumps({"race_window": race["movie_frame_range"],
+                    "race_controller_sha256": race["raw_controller_window_sha256"],
+                    "followthrough_window": follow["movie_frame_range"],
+                    "followthrough_controller_sha256": follow["raw_controller_window_sha256"],
+                    "target_anchor": "observed active native Zoo after Resume"}, indent=2) + "\n",
+        encoding="utf-8")
+    return ("turbo on\nuntil 009F == F6\nwait 300\n"
+            "press down 2\nwait 30\npress start 2\nwait 200\npress start 2\n"
+            "until 0313 == 01\nuntil 00CE == 01\ndump zoo-active\n" +
+            exact_movie_words(race["relative_input_segments"], RESULT_ONSET - FIRST) +
+            "until 009F == BC\ndump zoo-result\n" +
+            exact_movie_words(follow["relative_input_segments"], 80) +
+            "wait 100\ndump zoo-post-result\nquit\n")
+
+
+def circuit_rank_snapshot(raw: bytes) -> dict:
+    if len(raw) != 8192:
+        raise ValueError("Invalid circuit SRAM")
+    words = [int.from_bytes(raw[0x422 + 2*i:0x424 + 2*i], "little")
+             for i in range(150)]
+    holders = list(raw[0x550:0x5e6])
+    other = [(words[i], holders[i]) for i in range(150) if i % 50 != 1]
+    return {"zoo_ranks": [[words[i], holders[i]] for i in (1, 51, 101)],
+            "unrelated_rank_sha256": hashlib.sha256(json.dumps(other).encode()).hexdigest(),
+            "checksum_valid": sum(words) & 0xffff == int.from_bytes(raw[0x54e:0x550], "little")}
+
+
+def verify_second_event(log: str, before: dict, played: dict, cold: dict,
+                        rank_before: dict, rank_played: dict, rank_cold: dict) -> None:
+    # The stock Circuit observer owns ranked lap records; it must not
+    # manufacture an ordinary Race .urrun for Zoo.
+    prefix = "UR_BALDOSA_NATIVE_TOUR "
+    markers = [prefix + "play_actions_opened=1",
+               prefix + "route_requested=resume rider=0 row=0",
+               prefix + "route_settled=resume menu=f6 rider=0 row=0"]
+    if (any(log.count(m) != 1 for m in markers)
+            or [log.index(m) for m in markers] != sorted(log.index(m) for m in markers)
+            or prefix + "route_rejected=" in log
+            or "UR_BALDOSA_NATIVE_RUN CAPTURED=1" in log):
+        raise ValueError("Zoo did not follow the actual admitted Resume route")
+    quit_lines = list(re.finditer(r"(?m)^script f=[0-9]+ quit$", log))
+    if len(quit_lines) != 1:
+        raise ValueError("Missing unique Zoo process boundary")
+    prequit = log[:quit_lines[0].start()]
+    tour = re.findall(r"(?m)^UR_BALDOSA_LIVE_TOUR_SAVE status=committed rider=0 tour=0 host_frame=[1-9][0-9]*$", prequit)
+    circuit = re.findall(r"(?m)^UR_BALDOSA_LIVE_CIRCUIT_SAVE .*status=committed.*$", prequit)
+    # Some circuit logs place status immediately after the prefix.
+    if len(tour) != 1 or len(circuit) != 1:
+        raise ValueError("Missing distinct live Zoo rank and tour publication")
+    if before["flags"] != [1, 0, 0, 0, 0] or before["continuation"] != "0:0:0:10000":
+        raise ValueError("Zoo prerequisite was not earned Dragster")
+    for stage in (played, cold):
+        if (not stage["raw_typed_match"]
+                or stage["flags"] != [1, 1, 0, 0, 0]
+                or stage["continuation"] != "0:0:0:11000"
+                or any(stage[key] != before[key] for key in
+                       ("profile", "rider", "medal", "medal_table_sha256", "other_flags_sha256"))):
+            raise ValueError("Zoo qualification lost unrelated progression")
+    if (played["generation"] <= before["generation"]
+            or cold["generation"] < played["generation"]
+            or cold["live_tour_saves"] or cold["live_circuit_saves"]):
+        raise ValueError("Zoo continuation was not durably reopened")
+    if (not all(r["checksum_valid"] for r in (rank_before, rank_played, rank_cold))
+            or rank_played != rank_cold
+            or rank_before["unrelated_rank_sha256"] != rank_played["unrelated_rank_sha256"]
+            or rank_before["zoo_ranks"] == rank_played["zoo_ranks"]
+            or not any(0 < time < 60000 and holder == 0
+                       and [time, holder] not in rank_before["zoo_ranks"]
+                       for time, holder in rank_played["zoo_ranks"])):
+        raise ValueError("Zoo did not earn and preserve a stock ranked lap")
+
+
+def exercise_second_event(exe: Path, rom: Path, fixture: Path, user: Path,
+                          output: Path, *, video: str, timeout: int) -> None:
+    profile = user / "saves" / f"profile-{P1}"
+    raw_path, typed_path = profile / "save.srm", profile / "host-profile.txt"
+    def snapshot(log: str):
+        raw = require_regular_file(raw_path, "Zoo raw SRAM")
+        return raw, tour_snapshot(raw, require_regular_file(typed_path, "Zoo typed SRAM"), log)
+    initial_records = records_tree(user, P1)
+    initial_selector = {p: sha256(user / p) for p in ("host-state-v1.txt", "profiles-v1.txt")}
+    before_raw, before = snapshot("")
+    played_log = run_game(exe, rom, user, output / "resume_and_play_zoo", "43",
+                          second_event_script(output), video, timeout)
+    played_raw, played = snapshot(played_log)
+    rank_before, rank_played = map(circuit_rank_snapshot, (before_raw, played_raw))
+    receipt = {"before": before, "played": played,
+               "rank_before": rank_before, "rank_played": rank_played}
+    path = output / "zoo-snapshots.json"
+    path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    verify_named_profile_boot_bytes(played_log, before_raw, profile_id=P1)
+    verify_native_save_codec(fixture, user, timeout)
+    cold_log = run_game(exe, rom, user, output / "cold_after_zoo", "1",
+                        "turbo on\nwait 1800\nquit\n", video, timeout)
+    cold_raw, cold = snapshot(cold_log)
+    rank_cold = circuit_rank_snapshot(cold_raw)
+    receipt.update(cold=cold, rank_cold=rank_cold)
+    path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    verify_named_profile_boot_bytes(cold_log, played_raw, profile_id=P1)
+    native_records_reopened(cold_log, profile=P1)
+    verify_native_save_codec(fixture, user, timeout)
+    verify_second_event(played_log, before, played, cold, rank_before, rank_played, rank_cold)
+    if (records_tree(user, P1) != initial_records
+            or any(sha256(user / p) != digest for p, digest in initial_selector.items())):
+        raise ValueError("Zoo changed the prior Race Records or profile authority")
+
+
 def run(exe: Path, rom: Path, fixture: Path, output: Path,
         *, video: str, timeout: int, earned_tour: bool = False,
-        tour_actions: bool = False, profile_switch: bool = False) -> dict[str, object]:
-    if (tour_actions or profile_switch) and not earned_tour:
+        tour_actions: bool = False, profile_switch: bool = False,
+        second_event: bool = False) -> dict[str, object]:
+    if (tour_actions or profile_switch or second_event) and not earned_tour:
         raise ValueError("Tour actions require an actually earned continuation")
-    if tour_actions and profile_switch:
+    if sum((tour_actions, profile_switch, second_event)) > 1:
         raise ValueError("Choose one earned-tour extension per run")
     for candidate in (exe, rom, fixture):
         if not candidate.is_file() or candidate.is_symlink():
@@ -540,7 +662,12 @@ def run(exe: Path, rom: Path, fixture: Path, output: Path,
         if old_anonymous.exists() and (
                 old_anonymous.is_symlink() or sha256(old_anonymous) != anonymous_digest):
             raise ValueError("Profile switch overwrote anonymous SRAM")
+    if second_event:
+        exercise_second_event(exe, rom, fixture, user, output, video=video, timeout=timeout)
+        if old_anonymous.exists() and (old_anonymous.is_symlink() or sha256(old_anonymous) != anonymous_digest):
+            raise ValueError("Zoo overwrote anonymous SRAM")
     return {
+        "native_second_event_earned_and_cold_reopened": second_event,
         "scope": "actual-native-windows-first-racer-to-earned-one-player-records",
         "native_earned_tour_cross_profile_switch_verified": profile_switch,
         "genuine_tour_qualification_and_cold_continuation_verified": earned_tour,
@@ -567,12 +694,13 @@ def main() -> int:
     ap.add_argument("--earned-tour", action="store_true")
     ap.add_argument("--tour-actions", action="store_true")
     ap.add_argument("--profile-switch", action="store_true")
+    ap.add_argument("--second-event", action="store_true")
     args = ap.parse_args()
     args_list = [getattr(args, key).resolve()
                  for key in ("exe", "rom", "fixture", "out")]
     result = run(*args_list, video=args.video, timeout=args.timeout,
                  earned_tour=args.earned_tour, tour_actions=args.tour_actions,
-                 profile_switch=args.profile_switch)
+                 profile_switch=args.profile_switch, second_event=args.second_event)
     (args_list[-1] / "report.json").write_text(
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print("PASS: empty native first-user root -> named rider -> real played "

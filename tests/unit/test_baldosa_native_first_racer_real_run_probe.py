@@ -95,7 +95,8 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
 
     def test_tour_restart_requires_live_commit_before_settlement(self):
         before = dict(profile="mike", rider=0, medal=0, flags=[1, 0, 0, 0, 0],
-                      continuation="0:0:0:10000", generation=2, raw_typed_match=True)
+                      continuation="0:0:0:10000", generation=2, raw_typed_match=True,
+                      medal_table_sha256="medals", other_flags_sha256="other")
         after = dict(before, flags=[0] * 5, continuation="", generation=3)
         opened = "UR_BALDOSA_NATIVE_TOUR play_actions_opened=1\n"
         request = "UR_BALDOSA_NATIVE_TOUR route_requested=restart rider=0 row=0\n"
@@ -112,6 +113,10 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
                 chain.verify_tour_action(bad, "restart", before, after)
         with self.assertRaises(ValueError):
             chain.verify_tour_action(valid, "restart", before, before)
+        for corrupted in (dict(after, medal_table_sha256="changed"),
+                          dict(after, other_flags_sha256="changed")):
+            with self.assertRaises(ValueError):
+                chain.verify_tour_action(valid, "restart", before, corrupted)
 
     def test_earned_live_and_shutdown_publications_are_distinct(self):
         committed = "UR_BALDOSA_NATIVE_PROFILE CHECKPOINT profile=mike status=committed\n"

@@ -122,6 +122,10 @@ def tour_snapshot(raw: bytes, typed: bytes, log: str) -> dict[str, object]:
         "rider": raw[0x0748],
         "medal": raw[0x069c],
         "flags": list(raw[0x1075:0x107a]),
+        # All 16 riders' medals across nine tours, and the other eight
+        # qualification rows. Independently compare the persisted bytes.
+        "medal_table_sha256": hashlib.sha256(raw[0x069c:0x072c]).hexdigest(),
+        "other_flags_sha256": hashlib.sha256(raw[0x107a:0x10a2]).hexdigest(),
         "play_mode": raw[0x10ad],
         "generation": int(fields["generation"]),
         "continuation": fields.get("tour_resume", ""),
@@ -190,7 +194,9 @@ def verify_tour_action(log: str, action: str, before: dict, after: dict) -> None
     prequit = log[:quit_line[0].start()]
     if (not after["raw_typed_match"] or after["profile"] != before["profile"]
             or after["rider"] != before["rider"] or after["medal"] != before["medal"]
-            or after["generation"] < before["generation"]):
+            or after["generation"] < before["generation"]
+            or after["medal_table_sha256"] != before["medal_table_sha256"]
+            or after["other_flags_sha256"] != before["other_flags_sha256"]):
         raise ValueError("Tour action lost source ownership or canonical storage")
     if action in ("resume", "restart"):
         requested = prefix + f"route_requested={action} rider=0 row=0"
@@ -356,6 +362,8 @@ def run(exe: Path, rom: Path, fixture: Path, output: Path,
         final = snapshots["cold_after_restart"]
         if (final["flags"] != [0] * 5 or final["continuation"]
                 or not final["raw_typed_match"] or final["profile"] != P1
+                or final["medal_table_sha256"] != snapshots["restart"]["medal_table_sha256"]
+                or final["other_flags_sha256"] != snapshots["restart"]["other_flags_sha256"]
                 or "UR_BALDOSA_NATIVE_TOUR play_actions_opened=1" in reopened):
             raise ValueError("Cold restart resurrected retired continuation")
         if assert_exact_one_named_run(user, P1) != (run_path, run_digest):

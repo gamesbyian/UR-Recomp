@@ -554,7 +554,7 @@ jobs:
         run: |
           set -euo pipefail
           args=()
-          if [[ "${{ github.head_ref }}" == "windows/native-play-tour-actions" ]]; then
+          if [[ "$GITHUB_HEAD_REF" == "windows/native-play-tour-actions" ]]; then
             args+=(--tour-actions)
           fi
           python tools/baldosa_native_first_racer_real_run_probe.py \

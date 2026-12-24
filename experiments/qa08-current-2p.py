@@ -250,7 +250,7 @@ def patch_native_ports(root):
     rtl=root/"runner/src/common_rtl.c"
     replace_once(rtl,"    uint64_t guest_cycle = rtl_apu_guest_cycle();",r"""    uint64_t guest_cycle = rtl_apu_guest_cycle();
     { extern void qa08_native_port(int,int,int,unsigned long long,int,int);
-      qa08_native_port(1,port,val,(unsigned long long)guest_cycle,
+      qa08_native_port(1,port,val,(unsigned long long)g_cpu.master_cycles,
           ((int)g_snes->vPos<<16)|(unsigned)g_snes->hPos,1); }""")
     a="    hi = rtl_apu_port_observers_read(reg + 1, hi);"
     replace_once(rtl,a,a+r"""
@@ -266,11 +266,11 @@ def patch_native_ports(root):
       qa08_native_port(0,adr&3,v,(unsigned long long)g_cpu.master_cycles,
           ((int)snes->vPos<<16)|(unsigned)snes->hPos,1); }""")
 
-def verify_ports(out):
+def verify_ports(logdir,out):
     result={}
     for side in ("reference","native"):
         rows=[]
-        for l in (out/(side+".log")).read_text(errors="replace").splitlines():
+        for l in (logdir/(side+".log")).read_text(errors="replace").splitlines():
             if not l.startswith("QA08PORT "): continue
             t=l.split()
             if len(t)!=9: raise ValueError("port row width")
@@ -278,6 +278,7 @@ def verify_ports(out):
             if not (3950<=row[0]<=3975 and row[1] in (0,1) and 0<=row[5]<4 and 0<=row[6]<256 and row[7] in (1,2)):
                 raise ValueError("invalid port row")
             rows.append(row)
+        (out/(side+"-upload-timing.json")).write_text(json.dumps([r[:6]+r[7:] for r in rows],separators=(",",":")))
         upload=[r for r in rows if 0x282a5<=(r[2]&0x7fffff)<=0x28336]
         writes=[r for r in upload if r[1]==1]
         reads=[r for r in upload if r[1]==0]
@@ -299,5 +300,5 @@ if __name__=="__main__":
     elif sys.argv[1]=="verify-path": verify_path(Path(sys.argv[2]))
     elif sys.argv[1]=="patch-reference-ports": patch_reference_ports(Path(sys.argv[2]))
     elif sys.argv[1]=="patch-native-ports": patch_native_ports(Path(sys.argv[2]))
-    elif sys.argv[1]=="verify-ports": verify_ports(Path(sys.argv[2]))
+    elif sys.argv[1]=="verify-ports": verify_ports(Path(sys.argv[2]),Path(sys.argv[3]))
     else: raise ValueError("unknown command")

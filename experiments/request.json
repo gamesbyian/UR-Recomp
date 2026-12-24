@@ -4,5 +4,5 @@
   "question": "Does the early two-player results transition originate in sound upload start time, byte transfer cadence, or post-upload waiting?",
   "expected": "Compare actual port access timing and per-lane write counts/hashes in fields 3950-3975; preserve earlier CPU and raster controls, retain no raw payload values. Distinguish earlier entry from differing transfer progress; no gate credit.",
   "owner": "fidelity",
-  "attempt": 8
+  "attempt": 9
 }

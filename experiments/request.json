@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Which guest CPU dispatch path precedes the first one-field menu-state lead at QA08 fields 3972-3975?",
-  "expected": "Retain bounded original instruction/NMI and native AOT block paths, non-stack WRAM differences and positive/negative raster controls. Distinguish transition producer path from field registration; no acceptance credit.",
+  "question": "Does the early two-player results transition originate in sound upload start time, byte transfer cadence, or post-upload waiting?",
+  "expected": "Compare actual port access timing and per-lane write counts/hashes in fields 3950-3975; preserve earlier CPU and raster controls, retain no raw payload values. Distinguish earlier entry from differing transfer progress; no gate credit.",
   "owner": "fidelity",
-  "attempt": 7
+  "attempt": 8
 }

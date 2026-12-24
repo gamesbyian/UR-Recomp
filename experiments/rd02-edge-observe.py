@@ -28,14 +28,36 @@ def inspect(d, tag, index):
         return dict(row,status='wrong_or_inactive_course',track=w[0xce],active=w[0x313])
     ident=decoded_course_identity(w,rom_bytes,index)
     cw,ch=read_world_shape(w)
-    if (cw,ch)!=(raw_word(w,0x4f1),raw_word(w,0x4f3)):
-        return dict(row,status='live_and_decoded_grid_disagree')
+    live=(raw_word(w,0x4f1),raw_word(w,0x4f3))
     width,height=cw*4,ch*4
     bg=regs['ppu']['bg'][0]
     camx,camy=raw_word(w,0x419),raw_word(w,0x41d)
     sx,sy=int(bg['hofs']),int(bg['vofs'])
     row.update(identity=ident,grid_cells=[width,height],camera=[camx,camy],
+               decoded_coarse_shape=[cw,ch],live_coarse_words=list(live),
+               live_matches_decoded=live==(cw,ch),
                scroll=[sx,sy],bg1=bg,hdma_stable=source_scanline_scroll_stable(p,info['frame']))
+    # The verified full payload defines a separate, bounded header-indexed
+    # oracle. Do not assume the live fields are equivalent on Bounder.
+    # Report the disagreement even if the header-indexed centre registers.
+    def decoded_tile(x,y):
+        if not (0<=x<width and 0<=y<height):
+            return None
+        record=raw_word(w,0x1000f+2*((y//4)*cw+x//4))
+        if record>=ident['fine_record_count']:
+            return None
+        return raw_word(w,0x1800f+32*record+2*((y%4)*4+x%4))
+    tile=decoded_tile
+    row['oracle']='full_payload_header_indexed'
+    if live==(cw,ch):
+        # Cross-check independently implemented lookup for the same shape
+        # at all cells used in calibration and the eventual edge test.
+        def tile(x,y):
+            a=decoded_tile(x,y)
+            b=source_course_tile(w,x,y)
+            if a!=b:
+                raise ValueError('header and established live lookup disagree')
+            return a
     if regs['ppu']['bgmode']!=1 or bg['tile16']!=1 or bg['scsize']!=0 or not row['hdma_stable']:
         return dict(row,status='unsupported_or_visible_scroll_change')
     base=int(bg['scbase'],16)
@@ -43,6 +65,7 @@ def inspect(d, tag, index):
     # Calibrate only from in-grid centre cells, never from disputed edge cells.
     # Require at least 32 distinct control cells, 8 nonzero, all exact, unique origin.
     anchors=[]
+    best_control=None
     for ax in sorted({camx,camx-65536} if camx>=32768 else {camx}):
       for ay in sorted({camy,camy-65536} if camy>=32768 else {camy}):
        fx=(sx-ax)%16
@@ -56,17 +79,26 @@ def inspect(d, tag, index):
            cx,cy=(ox+x)//16,(oy+y)//16
            px,py=((sx+x)&511)//16,((sy+y+1)&511)//16
            cells[(cx,cy)]=raw_word(v,2*((base+px+py*32)&0x7fff))
-         inside=[(source_course_tile(w,x,y),live) for (x,y),live in cells.items()
+         inside=[(tile(x,y),live) for (x,y),live in cells.items()
                  if 0<=x<width and 0<=y<height]
-         if len(inside)>=32 and sum(a!=0 for a,b in inside)>=8 and all(a==b for a,b in inside):
+         valid=sum(a is not None for a,b in inside)
+         nonzero=sum(a not in (None,0) for a,b in inside)
+         matches=sum(a==b for a,b in inside)
+         score=(matches,nonzero,valid)
+         if best_control is None or score>tuple(best_control['score']):
+          best_control={'origin':[ox,oy],'score':list(score),'total':len(inside)}
+         if len(inside)>=32 and nonzero>=8 and valid==len(inside) and matches==len(inside):
           anchors.append((ox,oy,cells,inside))
+    row['best_inbounds_control']=best_control
     row['calibration_count']=len(anchors)
     row['candidate_origins']=[[x,y,len(inside)] for x,y,_,inside in anchors]
     if len(anchors)!=1:
         return dict(row,status='ambiguous_or_unmatched_inbounds_origin')
     ox,oy,cells,inside=anchors[0]
-    edge=[(source_course_tile(w,x%width,y),live) for (x,y),live in cells.items()
+    edge=[(tile(x%width,y),live) for (x,y),live in cells.items()
           if (x<0 or x>=width) and 0<=y<height]
+    if any(a is None for a,b in edge):
+        return dict(row,status='edge_contains_invalid_header_record')
     row.update(origin=[ox,oy],inbounds_controls=len(inside),
                inbounds_nonzero=sum(a!=0 for a,b in inside),
                visible_xedge_cells=len(edge),wrapped_matches=sum(a==b for a,b in edge),
@@ -88,7 +120,7 @@ for name,index in [('last-one',16),('plinkey',19)]:
             rows.append({'tag':tag,'status':'capture_or_validation_error','detail':str(e)})
     results[name]=rows
 report={'source_sha':os.environ['UR_EXPERIMENT_SOURCE_SHA'],'rom_sha256':digest(rom_bytes),
-        'scope':'actual original USA stock-menu input; source-only diagnostic, no native raster comparison',
+        'scope':'actual original USA stock-menu input; independent header-indexed registration with live geometry diagnostics; no native raster comparison',
         'results':results,'usa_course_credit':0,'windows_credit':0,
         'clip_note':'production rejects out-of-range cells; blank is a comparison hypothesis, not proof of final native compositing'}
 (out/'edge-observation.json').write_text(json.dumps(report,indent=2)+'\n')

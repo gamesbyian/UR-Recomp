@@ -346,7 +346,7 @@ def exercise_profile_switch(exe: Path, rom: Path, fixture: Path, user: Path,
     before = pair("andrew")[0]
     b_log = game("cold_b_opens_empty_records", "1", 1800)
     b_cold = stage("cold_b", b_log)
-    verify_named_profile_boot_bytes(b_log, before, profile_id="andrew")
+    verify_boot_sram(b_log, before, profile="andrew")
     if (b_log.count("UR_BALDOSA_MODERN_ROOT records_opened=1 "
                     "profile=selected validated=0 unavailable=0") != 1
             or "UR_BALDOSA_NATIVE_TOUR play_actions_opened=1" in b_log
@@ -363,7 +363,7 @@ def exercise_profile_switch(exe: Path, rom: Path, fixture: Path, user: Path,
     back = game("b_selects_earned_a", "6", 900)
     at_a = stage("selected_a", back)
     require_switch(back, "andrew", P1)
-    verify_named_profile_boot_bytes(back, before, profile_id="andrew")
+    verify_boot_sram(back, before, profile="andrew")
     verify_profile_switch_isolation(baseline, at_a[P1], inactive=True)
     verify_profile_switch_isolation(b_cold["andrew"], at_a["andrew"], inactive=False)
     a_selector = require_regular_file(selector, "returned A selector")

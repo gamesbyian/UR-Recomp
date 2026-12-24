@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does the historical 287-pixel chromatic result mask recur during the same stock two-pad route on current native and original execution?",
-  "expected": "Same-index bounded unmasked pre-OSD raster comparison and native OAM/CGRAM/WRAM provenance; verify semantic phase separately, no course credit.",
+  "question": "Does the recurring 287-pixel result mask follow an original/native postrun OAM producer phase mismatch rather than a static tile error?",
+  "expected": "Compare authentic same-field original postrun OAM/WRAM/CGRAM and nearby native snapshots, with explicit callback registration and mask controls; no effective-beam or acceptance claim.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

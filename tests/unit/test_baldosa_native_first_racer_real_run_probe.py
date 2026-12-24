@@ -227,6 +227,46 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
         with self.assertRaises(ValueError):
             chain.verify_second_event(log,before,played,cold,r0,r1,r0)
 
+    def test_bowl_rank_snapshot_checks_checksum_and_other_courses(self):
+        raw = bytearray(8192)
+        before = chain.bowl_rank_snapshot(raw)
+        self.assertTrue(before["checksum_valid"])
+        raw[0x426:0x428] = (764).to_bytes(2, "little")
+        self.assertFalse(chain.bowl_rank_snapshot(raw)["checksum_valid"])
+        raw[0x54e:0x550] = (764).to_bytes(2, "little")
+        after = chain.bowl_rank_snapshot(raw)
+        self.assertTrue(after["checksum_valid"])
+        self.assertEqual(after["bowl_ranks"][0], [764, 0])
+        self.assertEqual(before["unrelated_rank_sha256"], after["unrelated_rank_sha256"])
+        raw[0x424] = 1
+        self.assertNotEqual(after["unrelated_rank_sha256"],
+                            chain.bowl_rank_snapshot(raw)["unrelated_rank_sha256"])
+
+    def test_bowl_requires_real_live_publication_and_cold_continuation(self):
+        before = dict(profile="mike", rider=0, medal=0, flags=[1,1,0,0,0],
+                      continuation="0:0:0:11000", generation=3, raw_typed_match=True,
+                      medal_table_sha256="m", other_flags_sha256="f")
+        played = dict(before, flags=[1,1,1,0,0], continuation="0:0:0:11100", generation=5)
+        cold = dict(played, live_tour_saves=[], live_circuit_saves=[])
+        r0 = dict(bowl_ranks=[[0,0],[0,0],[0,0]], checksum_valid=True,
+                  unrelated_rank_sha256="other")
+        r1 = dict(r0, bowl_ranks=[[764,0],[0,0],[0,0]])
+        log = ("UR_BALDOSA_NATIVE_TOUR play_actions_opened=1\n"
+               "UR_BALDOSA_NATIVE_TOUR route_requested=resume rider=0 row=0\n"
+               "UR_BALDOSA_NATIVE_TOUR route_settled=resume menu=f6 rider=0 row=0\n"
+               "UR_BALDOSA_LIVE_TOUR_SAVE status=committed rider=0 tour=0 host_frame=7100\n"
+               "script f=7200 quit\n")
+        chain.verify_third_event(log,before,played,cold,r0,r1,r1)
+        for bad in (log.replace("script f=7200 quit", "UR_BALDOSA_LIVE_CIRCUIT_SAVE status=committed host_frame=7150\nscript f=7200 quit"),
+                    log.replace("LIVE_TOUR_SAVE", "NOT_TOUR_SAVE"),
+                    log.replace("route_settled=resume", "route_settled=restart")):
+            with self.assertRaises(ValueError):
+                chain.verify_third_event(bad,before,played,cold,r0,r1,r1)
+        with self.assertRaises(ValueError):
+            chain.verify_third_event(log,before,played,dict(cold, flags=[1,1,0,0,0]),r0,r1,r1)
+        with self.assertRaises(ValueError):
+            chain.verify_third_event(log,before,played,cold,r0,r1,r0)
+
     def test_records_tree_includes_sidecars_and_refuses_redirected_owners(self):
         with tempfile.TemporaryDirectory() as temp:
             user = Path(temp)

@@ -200,7 +200,18 @@ std::optional<TourProgress> EarnedTourProgressObserver::observe(
         stage_ = Stage::Track;
         return std::nullopt;
     }
-    if (!active && menu == 0x16u && stage_ == Stage::Track) {
+    // Bowl's ordinary track confirmation passes through 0x10 for one
+    // frame before the intro (0x16). Admit only that consecutive edge,
+    // retaining the exact qualification context; an abandoned edge
+    // cannot arm a later active course.
+    if (!active && menu == 0x10u && stage_ == Stage::Track) {
+        before_ = *progress;
+        stage_ = Stage::TrackConfirm;
+        return std::nullopt;
+    }
+    if (!active && menu == 0x16u &&
+        (stage_ == Stage::Track ||
+         (stage_ == Stage::TrackConfirm && *progress == before_))) {
         stage_ = Stage::Intro;
         before_ = *progress;
         wait_ = 0;
@@ -208,7 +219,8 @@ std::optional<TourProgress> EarnedTourProgressObserver::observe(
         intro_track_sample_ = false;
         return std::nullopt;
     }
-    if (stage_ == Stage::Track && !active && menu != 0xf6u) {
+    if (stage_ == Stage::TrackConfirm ||
+        (stage_ == Stage::Track && !active && menu != 0xf6u)) {
         stage_ = Stage::Idle;
     }
     return std::nullopt;

@@ -287,6 +287,48 @@ int main() {
         assert(!sample(0xbc, false, 2));
         assert(!sample(0xbc, false, 2));
     }
+    // Actual Bowl begins with F6 -> 10 -> 16 before loader entry.
+    // Its genuine Stunt result uses 18 rather than the Race/Circuit menus.
+    auto bowl_start = [&] {
+        fresh_intro();
+        earned.reset();
+        sram[0x1075] = sram[0x1076] = 1;
+        assert(!sample(0xf6, false, 0));
+        assert(!sample(0x10, false, 0));
+    };
+    auto bowl_finish = [&] {
+        assert(!sample(0, false, 0));
+        for (unsigned menu : {0xa6u, 0xc6u, 0xf6u, 0x8au, 0xcau,
+                              0x0fu, 0x5bu, 0x04u, 0x0eu, 0x35u,
+                              0x7du, 0x06u, 0xb2u, 0x0du, 0xf3u,
+                              0x06u, 0xebu, 0xffu})
+            assert(!sample(menu, false, 3));
+        for (unsigned i = 0; i < 103; ++i)
+            assert(!sample(0, false, 3));
+        assert(!sample(0, true, 3));
+        assert(!sample(0x84, true, 3));
+        assert(!sample(0x16, false, 3));
+        for (unsigned menu : {0x7au, 0xd8u, 0x2fu, 0xd8u, 0x18u})
+            assert(!sample(menu, false, 3));
+        sram[0x1077] = 1;
+        assert(!sample(0x18, false, 3));
+        return sample(0x18, false, 3);
+    };
+    bowl_start();
+    assert(!sample(0x16, false, 0));
+    const auto bowl = bowl_finish();
+    assert(bowl && (bowl->qualified ==
+                    std::array<std::uint8_t, 5>{1, 1, 1, 0, 0}));
+    assert(!sample(0x18, false, 3));
+    for (unsigned interrupted = 0; interrupted < 4; ++interrupted) {
+        bowl_start();
+        if (interrupted == 0) assert(!sample(0x10, false, 0));
+        if (interrupted == 1) assert(!sample(0xd7, false, 0));
+        if (interrupted == 2) sram[0x1076] = 0;
+        if (interrupted == 3) assert(!sample(0x10, false, 0, false));
+        assert(!sample(0x16, false, 0));
+        assert(!bowl_finish());
+    }
     sram = dragster_sram;
 
     // A selected stock wipe is allowed, but unrelated progression is not.

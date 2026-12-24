@@ -44,7 +44,6 @@ class NativeModernTitleTest(unittest.TestCase):
         self.assertIn('std::strcmp(fixture, "28") != 0', source)
         # Modes 35-37 are bounded real P1 Start demo-exit journeys, not
         # ordinary title controls or generic smoke routes.
-        self.assertIn("mode > 42", source)
         self.assertIn('std::strcmp(fixture, "35") != 0', source)
         self.assertIn('std::strcmp(fixture, "36") != 0', source)
         self.assertIn('std::strcmp(fixture, "37") != 0', source)
@@ -56,8 +55,22 @@ class NativeModernTitleTest(unittest.TestCase):
         # Additional-racer routes must also pass the bounded root dispatcher.
         for mode in (41, 42):
             self.assertIn(f'std::strcmp(opt, "{mode}") == 0', source)
-        self.assertIn("mode < 1 || mode > 42", source)
-        self.assertNotIn("mode < 1 || mode > 40", source)
+        # The new earned-tour witnesses must remain within the bounded
+        # dispatcher and use only the ordinary desktop key entry point.
+        self.assertIn("mode < 1 || mode > 46", source)
+        for stale_limit in (40, 42):
+            self.assertNotIn(f"mode < 1 || mode > {stale_limit}", source)
+        tour = source.split("// CI-only earned-tour routes.", 1)[1].split(
+            "// CI selects the visible Records action", 1)[0]
+        for mode in range(43, 47):
+            self.assertIn(f'std::strcmp(opt, "{mode}") == 0', tour)
+        for key in ("SDLK_RETURN", "SDLK_DOWN", "SDLK_ESCAPE"):
+            self.assertIn(key, tour)
+        self.assertIn("ur_baldosa_modern_root_key(key, 1)", tour)
+        self.assertIn("ur_baldosa_modern_root_key(key, 0)", tour)
+        for bypass in ("begin_native_tour_route(", "queue_stock_menu_input(",
+                       "g_sram", "apply_tour_resume(", "checkpoint_live_tour_restart("):
+            self.assertNotIn(bypass, tour)
         self.assertIn("mode == 34 || mode == 39", source)
         self.assertNotIn("mode == 39 || mode == 40", source)
         # Mode 38 adds only ordinary UI edges to the existing bounded CI route.

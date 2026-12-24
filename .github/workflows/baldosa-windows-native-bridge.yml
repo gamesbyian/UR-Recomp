@@ -556,6 +556,8 @@ jobs:
           args=()
           if [[ "$GITHUB_HEAD_REF" == "windows/native-play-tour-actions" || "$GITHUB_HEAD_REF" == "windows/native-earned-tour-witness-restart-interrupt" ]]; then
             args+=(--tour-actions)
+          elif [[ "$GITHUB_HEAD_REF" == "windows/native-earned-tour-witness-profile-switch" ]]; then
+            args+=(--profile-switch)
           fi
           python tools/baldosa_native_first_racer_real_run_probe.py \
             --exe "baldosa/build-ur-win/UniracersSNESRecomp.exe" \

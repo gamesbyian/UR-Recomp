@@ -89,6 +89,10 @@ static bool records_only_session = false;
 extern "C" int ur_baldosa_modern_root_records_only_session(void) {
     return records_only_session ? 1 : 0;
 }
+static bool tour_frontend_only_session = false;
+extern "C" int ur_baldosa_modern_root_tour_frontend_only_session(void) {
+    return tour_frontend_only_session ? 1 : 0;
+}
 static unsigned shutdown_restores = 0;
 extern "C" int ur_baldosa_modern_root_restore_practice_on_shutdown(void) {
     ++shutdown_restores;
@@ -864,7 +868,11 @@ int main(int argc, char** argv) {
     std::array<std::uint8_t, kStockSramBytes> advanced = initialized;
     advanced[0x0748] ^= 0xC3u;
     g_sram = advanced.data();
+    // Frontend-only protection is specific to an existing earned tour;
+    // profiles with no continuation keep their ordinary checkpoint contract.
+    tour_frontend_only_session = true;
     assert(ur_baldosa_modern_profile_before_native_save() == 1);
+    tour_frontend_only_session = false;
     {
         std::ofstream raw(selected_raw, std::ios::binary | std::ios::trunc);
         assert(raw);

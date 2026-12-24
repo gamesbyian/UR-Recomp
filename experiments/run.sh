@@ -33,6 +33,8 @@ python3 experiments/qa08-current-2p.py patch-reference-cpu "$GITHUB_WORKSPACE/.t
 python3 experiments/qa08-current-2p.py patch-reference-ports "$GITHUB_WORKSPACE/.tools/src/snes9x-libretro"
 test -f .tools/src/snes9x-libretro/cpuexec.o
 rm -- .tools/src/snes9x-libretro/cpuexec.o
+# SMP core.cpp is included by its translation unit, so invalidate its cached objects.
+find .tools/src/snes9x-libretro/apu -type f -name "*.o" -delete
 make -C .tools/src/snes9x-libretro/libretro -j2
 test -s .tools/src/snes9x-libretro/cpuexec.o
 python3 experiments/qa08-current-2p.py patch-native-cpu "$TMP/baldosa/snesrecomp"
@@ -76,7 +78,7 @@ R=$?
 N=$?
 set -e
 for side in reference native; do
-  grep -v '^QA08PORT ' "$TMP/$side.log" > "$OUT/$side.log"
+  grep -vE '^QA08(PORT|HS) ' "$TMP/$side.log" > "$OUT/$side.log"
 done
 printf '%s %s\n' "$R" "$N" > "$OUT/exit-status.txt"
 test "$R" = 0 && test "$N" = 0
@@ -85,4 +87,5 @@ python3 experiments/qa08-current-2p.py compare-upload-candidate "$TMP" "$OUT"
 python3 experiments/qa08-current-2p.py verify-preamble "$TMP" "$OUT"
 python3 experiments/qa08-current-2p.py verify-path "$OUT"
 python3 experiments/qa08-current-2p.py verify-early "$OUT"
+python3 experiments/qa08-current-2p.py verify-handshake "$TMP" "$OUT"
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

@@ -231,20 +231,20 @@ int main() {
 
     // A selected stock wipe is allowed, but unrelated progression is not.
     const auto before_route = sram;
-    const auto continuation = *loaded_earned;
+    const auto route_continuation = *loaded_earned;
     sram[0x1075] = 0;
     assert(tour_route_preserves_other_progression(
-        continuation, before_route.data(), sram.data(), sram.size()));
+        route_continuation, before_route.data(), sram.data(), sram.size()));
     sram[0x107a] ^= 1;
     assert(!tour_route_preserves_other_progression(
-        continuation, before_route.data(), sram.data(), sram.size()));
+        route_continuation, before_route.data(), sram.data(), sram.size()));
     sram[0x107a] ^= 1;
     sram[0x069d] ^= 1;
     assert(!tour_route_preserves_other_progression(
-        continuation, before_route.data(), sram.data(), sram.size()));
+        route_continuation, before_route.data(), sram.data(), sram.size()));
     sram = before_route;
     assert(!tour_route_preserves_other_progression(
-        continuation, before_route.data(), sram.data(), 16));
+        route_continuation, before_route.data(), sram.data(), 16));
 
     // No admission after navigating away, changing the context, exceeding
     // the loading bound, losing ownership or skipping a host frame.

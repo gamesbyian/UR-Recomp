@@ -93,18 +93,26 @@ inline std::optional<BaldosaSramIntent> decode_baldosa_sram_intent(
         encode_host_profile_state(*old.state) != old_text ||
         encode_host_profile_state(*next.state) != next_text)
         return std::nullopt;
-    // Preserve compatibility with existing raw-only journals. A newly
-    // captured continuation is the only permitted additional typed delta;
-    // its identity, medal generation, flags and mode must match raw bytes.
+    // Preserve raw-only journal compatibility. The only extra typed
+    // deltas are an earned continuation or an explicit retirement whose
+    // exact previous continuation and new stock wipe match the raw images.
+    // Neither permits unrelated typed changes.
     if (*old.state->stock_sram == *next.state->stock_sram)
         return std::nullopt;
     auto expected_next = baldosa_sram_checkpoint_next(
         *old.state, next.state->stock_sram->data(), kStockSramBytes);
     if (!expected_next || !(*expected_next == *next.state)) {
-        if (!next.state->tour_continuation) return std::nullopt;
-        expected_next = baldosa_sram_checkpoint_next(
-            *old.state, next.state->stock_sram->data(), kStockSramBytes,
-            next.state->tour_continuation);
+        if (next.state->tour_continuation) {
+            expected_next = baldosa_sram_checkpoint_next(
+                *old.state, next.state->stock_sram->data(), kStockSramBytes,
+                next.state->tour_continuation);
+        } else if (old.state->tour_continuation) {
+            expected_next = baldosa_sram_checkpoint_next(
+                *old.state, next.state->stock_sram->data(), kStockSramBytes,
+                std::nullopt, old.state->tour_continuation);
+        } else {
+            return std::nullopt;
+        }
         if (!expected_next || !(*expected_next == *next.state))
             return std::nullopt;
     }
@@ -149,7 +157,7 @@ inline BaldosaSramIntentStatus prepare_baldosa_sram_intent_under_lock(
         return BaldosaSramIntentStatus::Rejected;
     const auto next = baldosa_sram_checkpoint_next(
         request.expected_profile, request.guest_sram,
-        request.guest_sram_size, request.earned_tour);
+        request.guest_sram_size, request.earned_tour, request.retired_tour);
     if (!next) return BaldosaSramIntentStatus::Rejected;
     if (*next == request.expected_profile) return BaldosaSramIntentStatus::NoIntent;
     const std::string intent =
@@ -173,7 +181,7 @@ inline bool finish_baldosa_sram_intent_under_lock(
         request.user_root / location.save_root);
     const auto next = baldosa_sram_checkpoint_next(
         request.expected_profile, request.guest_sram,
-        request.guest_sram_size, request.earned_tour);
+        request.guest_sram_size, request.earned_tour, request.retired_tour);
     if (!next) return false;
     const auto current = load_host_profile_state_file(
         ExecutionMode::Modern,

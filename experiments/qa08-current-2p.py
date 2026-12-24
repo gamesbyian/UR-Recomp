@@ -104,7 +104,7 @@ def compare(root,out):
             native_medal_slots=[no[4*i+2] for i in (112,113,114)],
             nearby=nearby,**score(a,b)))
     (out/"comparison.json").write_text(json.dumps(dict(rows=rows,registration="original callback f and postrun f+1 cross-checked by RGB5; native completed index f; no beam equivalence claimed",scope="postrun snapshot and pre-OSD native raster; not effective scanline ownership",course_credit=0),indent=2))
-def compare_onset(root,out):
+def compare_onset(root,out,candidate=False):
     # Compare actual completed field labels, with the immediately previous
     # native field as a diagnostic only. No raw RAM or raster is retained.
     p=root/"native/frames"
@@ -149,10 +149,10 @@ def compare_onset(root,out):
         rows.append(row)
         prev=(nat,bh)
     by_f={r["frame"]:r for r in rows}
-    if not by_f[4031]["control"]["historical_mask"] or by_f[4047]["control"]["wrong_rgb5"]:
+    if not candidate and (not by_f[4031]["control"]["historical_mask"] or by_f[4047]["control"]["wrong_rgb5"]):
         raise ValueError("historical positive/negative control lost")
     (out/"result-onset.json").write_text(json.dumps(dict(rows=rows,
-        scope="completed frame labels; previous native field diagnostic only; same route and observer-only patches",
+        scope=("completed frame labels; single upload block candidate" if candidate else "completed frame labels; previous native field diagnostic only; same route and observer-only patches"),
         course_credit=0),indent=2))
 
 
@@ -364,6 +364,7 @@ if __name__=="__main__":
     elif sys.argv[1]=="patch-ref": patch_ref(Path(sys.argv[2]))
     elif sys.argv[1]=="compare": compare(Path(sys.argv[2]),Path(sys.argv[3]))
     elif sys.argv[1]=="compare-onset": compare_onset(Path(sys.argv[2]),Path(sys.argv[3]))
+    elif sys.argv[1]=="compare-upload-candidate": compare_onset(Path(sys.argv[2]),Path(sys.argv[3]),candidate=True)
     elif sys.argv[1]=="patch-reference-cpu": patch_reference_cpu(Path(sys.argv[2]))
     elif sys.argv[1]=="patch-native-cpu": patch_native_cpu(Path(sys.argv[2]))
     elif sys.argv[1]=="verify-path": verify_path(Path(sys.argv[2]))

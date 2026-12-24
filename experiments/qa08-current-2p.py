@@ -14,7 +14,7 @@ def patch_ref(root):
     front=root/"tools/snesref/frontend.cpp"
     replace_once(front,"        g_frame++;\n        trace_tick();",
         """        g_frame++;
-        if (g_frame >= 3681 && g_frame <= 4052) {
+        if (g_frame >= 3969 && g_frame <= 4052) {
             char tag[32];
             snprintf(tag, sizeof(tag), "phase_%06u", g_frame);
             do_dump(tag);
@@ -119,7 +119,7 @@ def compare_onset(root,out):
     def rgbhash(b):
         # Only normalized RGB5, excluding uninitialized fourth byte.
         return sha(bytes(c>>3 for i,c in enumerate(b) if i%4!=3))
-    for f in range(3680,4052):
+    for f in range(3968,4052):
         stem=q/f"phase_{f+1:06d}"
         def load(s): return stem.with_name(stem.name+"."+s).read_bytes()
         info=json.loads(load("info.json"))
@@ -140,6 +140,10 @@ def compare_onset(root,out):
         if prev is not None:
             row.update(previous=[diff(x,y) for x,y in zip(orig,prev[0])],
                        previous_flags=flags(prev[0][0]),previous_rgb5=ah==prev[1])
+        if 3970 <= f <= 3975:
+            row["nonstack_differences"] = [
+                [i,x,y] for i,(x,y) in enumerate(zip(orig[0],nat[0]))
+                if x!=y and not 0x100<=i<0x200]
         if f in (4031,4047):
             row["control"]=score(a,b)
         rows.append(row)
@@ -151,9 +155,71 @@ def compare_onset(root,out):
         scope="completed frame labels; previous native field diagnostic only; same route and observer-only patches",
         course_credit=0),indent=2))
 
+
+def patch_reference_cpu(core):
+    p=core/"cpuexec.cpp"
+    raw=p.read_bytes()
+    if hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()!="ae00a5f3ad1e3c0edc97f5a65356b86459e8c4e0":
+        raise ValueError("reference CPU source drift")
+    replace_once(p,"void S9xMainLoop (void)\n{",r"""#include <stdio.h>
+static int qa08_call_frame=-1;
+static void qa08_path(int kind) {
+    if (qa08_call_frame<3971 || qa08_call_frame>3976) return;
+    fprintf(stderr,"QA08PATH %d %d %06x %d %d %u %u\n",
+        qa08_call_frame,kind,(unsigned)Registers.PBPC,
+        (int)CPU.V_Counter,(int)CPU.Cycles,
+        (unsigned)Memory.RAM[0x9f],(unsigned)Memory.RAM[0x313]);
+}
+void S9xMainLoop (void)
+{
+    ++qa08_call_frame;
+    qa08_path(1);""")
+    replace_once(p,"\t\t\tif (CPU.PCBase)","            qa08_path(0);\n\t\t\tif (CPU.PCBase)")
+    replace_once(p,"\t\t\t\tS9xOpcode_NMI();","                qa08_path(2);\n\t\t\t\tS9xOpcode_NMI();")
+    replace_once(p,"\tS9xPackStatus();","\tqa08_path(3);\n\tS9xPackStatus();")
+
+def patch_native_cpu(root):
+    p=root/"runner/src/cpu_trace.c"
+    raw=p.read_bytes()
+    if hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()!="b4decb805ceb2c6ec58339f156d0090f6bb3c27c":
+        raise ValueError("native CPU trace source drift")
+    replace_once(p,"void cpu_trace_block(CpuState *cpu, uint32_t pc24) {",r"""void cpu_trace_block(CpuState *cpu, uint32_t pc24) {
+    { extern int snes_frame_counter;
+      if (snes_frame_counter>=3971 && snes_frame_counter<=3976)
+          fprintf(stderr,"QA08PATH %d 0 %06x %llu %u %u\n",
+              snes_frame_counter,(unsigned)pc24,(unsigned long long)cpu->master_cycles,
+              (unsigned)cpu->ram[0x9f],(unsigned)cpu->ram[0x313]);
+    }""")
+
+def verify_path(out):
+    result={}
+    for side in ("reference","native"):
+        rows=[]
+        for l in (out/(side+".log")).read_text(errors="replace").splitlines():
+            if not l.startswith("QA08PATH "): continue
+            t=l.split()
+            if len(t)!=(8 if side=="reference" else 7): raise ValueError("path row width")
+            rows.append([int(t[1]),int(t[2]),int(t[3],16),*map(int,t[4:])])
+        if not rows or len(rows)>500000 or set(r[0] for r in rows)!=set(range(3971,3977)):
+            raise ValueError("missing or oversized CPU path")
+        changes=[]
+        last=None
+        for i,row in enumerate(rows):
+            if row[-2:]!=last:
+                changes.append(dict(row=row,prior=rows[max(0,i-12):i]))
+                last=row[-2:]
+        if not any(c["row"][-2]==132 for c in changes):
+            raise ValueError("no menu transition in "+side+" path")
+        result[side]=dict(count=len(rows),changes=changes,frames={
+            str(f):sum(r[0]==f for r in rows) for f in range(3971,3977)})
+    (out/"cpu-path-summary.json").write_text(json.dumps(result,indent=2))
+
 if __name__=="__main__":
     if sys.argv[1]=="patch": patch(Path(sys.argv[2]))
     elif sys.argv[1]=="patch-ref": patch_ref(Path(sys.argv[2]))
     elif sys.argv[1]=="compare": compare(Path(sys.argv[2]),Path(sys.argv[3]))
     elif sys.argv[1]=="compare-onset": compare_onset(Path(sys.argv[2]),Path(sys.argv[3]))
+    elif sys.argv[1]=="patch-reference-cpu": patch_reference_cpu(Path(sys.argv[2]))
+    elif sys.argv[1]=="patch-native-cpu": patch_native_cpu(Path(sys.argv[2]))
+    elif sys.argv[1]=="verify-path": verify_path(Path(sys.argv[2]))
     else: raise ValueError("unknown command")

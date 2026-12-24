@@ -28,6 +28,8 @@ test "$(git -C "$TMP/baldosa" rev-parse HEAD)" = 10b864b9d14a7b7416dd909eb7b054c
 cmp "$ROUTE" "$TMP/baldosa/tests/routes/race_2p.txt"
 test "$(git -C "$TMP/baldosa/snesrecomp" rev-parse HEAD)" = 075fbe4c8e0d97b0013be541795c39cb644a9709
 python3 tools/bootstrap_toolchain.py --offline --tool snes9x-libretro --jobs 2
+python3 -m py_compile experiments/qa08-current-2p.py
+python3 experiments/qa08-current-2p.py patch-ref "$TMP/baldosa/snesrecomp"
 cmake -S "$TMP/baldosa/snesrecomp/tools/snesref" -B "$TMP/snesref" -DCMAKE_BUILD_TYPE=Release
 cmake --build "$TMP/snesref" -j2
 python3 tools/baldosa_dram_refresh_beam_rate_patch.py --game "$TMP/baldosa"
@@ -58,9 +60,9 @@ mkdir -p "$TMP/ref/frames" "$TMP/ref/state" "$TMP/native/frames" "$TMP/native/st
 grep -v '^turbo ' "$ROUTE" > "$TMP/ref/route.script"
 printf '[Graphics]\nNewRenderer = 0\n[Sound]\nEnableAudio = 0\n' > "$TMP/native/config.ini"
 set +e
-(cd "$TMP/ref"; SNESREF_HEADLESS=1 SNESREF_FAST=1 SNESREF_WRAM_FILL=0 SNESREF_SCRIPT="$TMP/ref/route.script" SNESREF_DUMP_DIR="$TMP/ref/state" SNESREF_FRAME_DUMP_DIR="$TMP/ref/frames" SNESREF_FRAME_DUMP_NATIVE=1 SNESREF_FRAME_DUMP_FROM=3999 SNESREF_FRAME_DUMP_TO=5295 SNESREF_FRAME_DUMP_STEP=16 SDL_AUDIODRIVER=dummy timeout 300 "$REF" "$CORE" "$ROM") > "$OUT/reference.log" 2>&1
+(cd "$TMP/ref"; SNESREF_HEADLESS=1 SNESREF_FAST=1 SNESREF_WRAM_FILL=0 SNESREF_SCRIPT="$TMP/ref/route.script" SNESREF_DUMP_DIR="$TMP/ref/state" SNESREF_FRAME_DUMP_DIR="$TMP/ref/frames" SNESREF_FRAME_DUMP_NATIVE=1 SNESREF_FRAME_DUMP_FROM=4027 SNESREF_FRAME_DUMP_TO=4179 SNESREF_FRAME_DUMP_STEP=1 SDL_AUDIODRIVER=dummy timeout 300 "$REF" "$CORE" "$ROM") > "$OUT/reference.log" 2>&1
 R=$?
-(cd "$TMP/native"; SDL_AUDIODRIVER=dummy SNESRECOMP_FRAMEDUMP_PIXELS=1 SNESRECOMP_FRAMEDUMP_VIDEO=1 SNESRECOMP_FRAMEDUMP_START=3999 SNESRECOMP_FRAMEDUMP_END=5295 SNESRECOMP_DUMP_DIR="$TMP/native/state" timeout 300 xvfb-run -a "$NATIVE" --no-launcher --config "$TMP/native/config.ini" --script "$ROUTE" --framedump "$TMP/native/frames" "$ROM") > "$OUT/native.log" 2>&1
+(cd "$TMP/native"; SDL_AUDIODRIVER=dummy SNESRECOMP_FRAMEDUMP_PIXELS=1 SNESRECOMP_FRAMEDUMP_VIDEO=1 SNESRECOMP_FRAMEDUMP_START=4027 SNESRECOMP_FRAMEDUMP_END=4179 SNESRECOMP_DUMP_DIR="$TMP/native/state" timeout 300 xvfb-run -a "$NATIVE" --no-launcher --config "$TMP/native/config.ini" --script "$ROUTE" --framedump "$TMP/native/frames" "$ROM") > "$OUT/native.log" 2>&1
 N=$?
 set -e
 printf '%s %s\n' "$R" "$N" > "$OUT/exit-status.txt"

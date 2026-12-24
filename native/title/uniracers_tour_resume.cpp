@@ -161,16 +161,6 @@ std::optional<TourProgress> EarnedTourProgressObserver::observe(
             return std::nullopt;
         }
     }
-    if (!active && menu == 0xf6u) {
-        stage_ = Stage::Track;
-        return std::nullopt;
-    }
-    if (!active && menu == 0x16u && stage_ == Stage::Track) {
-        stage_ = Stage::Intro;
-        before_ = *progress;
-        wait_ = 0;
-        return std::nullopt;
-    }
     if (stage_ == Stage::Intro) {
         // Native stock course loading releases the intro menu byte before
         // GO (0x16 -> 0x00, transient loader values, then active). Do not
@@ -188,11 +178,37 @@ std::optional<TourProgress> EarnedTourProgressObserver::observe(
             } else {
                 stage_ = Stage::Idle;
             }
+        } else if (menu == 0xf6u) {
+            // Zoo's actual loader reuses the menu byte as scratch, including
+            // one F6 sample after the course has been identified. A settled
+            // Track Select (or F6 before the loader) still abandons the intro.
+            const bool loader_course = intro_loader_seen_ &&
+                course_index >= 1 && course_index <= 45 &&
+                (course_index - 1) / 5 == progress->tour_row;
+            if (!loader_course || intro_track_sample_) stage_ = Stage::Track;
+            intro_track_sample_ = true;
         } else if (menu == 0xd7u || menu == 0x3cu || menu == 0x6du ||
                    menu == 0x84u || result) {
             stage_ = Stage::Idle;
+        } else {
+            intro_track_sample_ = false;
+            if (menu == 0u) intro_loader_seen_ = true;
         }
-    } else if (stage_ == Stage::Track && !active && menu != 0xf6u) {
+        return std::nullopt;
+    }
+    if (!active && menu == 0xf6u) {
+        stage_ = Stage::Track;
+        return std::nullopt;
+    }
+    if (!active && menu == 0x16u && stage_ == Stage::Track) {
+        stage_ = Stage::Intro;
+        before_ = *progress;
+        wait_ = 0;
+        intro_loader_seen_ = false;
+        intro_track_sample_ = false;
+        return std::nullopt;
+    }
+    if (stage_ == Stage::Track && !active && menu != 0xf6u) {
         stage_ = Stage::Idle;
     }
     return std::nullopt;

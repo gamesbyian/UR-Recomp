@@ -64,6 +64,9 @@ extern "C" void ur_baldosa_modern_root_set_racer_name(const char* name) {
 // This standalone codec/profile admission fixture deliberately has NO
 // Practice/renderer/SDL root. Its inert stubs represent an ordinary guest
 // and exercise the actual activation/save/record authority unchanged.
+// No root route owns Restart in this isolated profile fixture.
+extern "C" int ur_baldosa_modern_root_tour_restart_authorized(
+    const ur::title::TourProgress*) { return 0; }
 static bool practice_session = false;
 extern "C" int ur_baldosa_modern_root_practice_active(void) { return practice_session ? 1 : 0; }
 static bool replay_only_session = false;

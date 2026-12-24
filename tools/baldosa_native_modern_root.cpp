@@ -738,7 +738,7 @@ bool begin_native_tour_route(bool restart) {
     ur::title::TourProgress current;
     if (!g_tour_source || !g_visible || g_stock_target != -1 ||
         g_ram[0x009f] != 0xd7u || g_ram[0x0313] == 1u ||
-        !ur_baldosa_modern_profile_frontend_tour(&current) ||
+        ur_baldosa_modern_profile_frontend_tour(&current) != 1 ||
         !(current == *g_tour_source) || !g_sram ||
         g_sram_size != static_cast<int>(kStockSramBytes)) {
         g_tour_panel = 0;
@@ -1430,13 +1430,20 @@ void choose() {
     }
     // A valid continuation is an explicit player decision, never a
     // hidden shortcut or an automatic destructive stock rider confirmation.
-    ur::title::TourProgress continuation;
-    if (selected == ModernRootDestination::Play &&
-        ur_baldosa_modern_profile_frontend_tour(&continuation)) {
-        g_tour_source = continuation;
-        g_tour_panel = 1;
-        std::fprintf(stderr, "UR_BALDOSA_NATIVE_TOUR play_actions_opened=1\n");
-        return;
+    if (selected == ModernRootDestination::Play) {
+        ur::title::TourProgress continuation;
+        const int admission = ur_baldosa_modern_profile_frontend_tour(&continuation);
+        if (admission < 0) {
+            g_root_notice = "TOUR UNAVAILABLE - REOPEN GAME";
+            std::fprintf(stderr, "UR_BALDOSA_NATIVE_TOUR play_admission_refused=1\n");
+            return;
+        }
+        if (admission == 1) {
+            g_tour_source = continuation;
+            g_tour_panel = 1;
+            std::fprintf(stderr, "UR_BALDOSA_NATIVE_TOUR play_actions_opened=1\n");
+            return;
+        }
     }
     request_stock_route(1);
 }

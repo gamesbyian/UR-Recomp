@@ -530,13 +530,17 @@ extern "C" int ur_baldosa_modern_profile_can_begin_race(void) {
 extern "C" int ur_baldosa_modern_profile_frontend_tour(
     ur::title::TourProgress* out) {
     using namespace ur::product;
+    // Tri-state: no persisted continuation, admitted continuation, or a
+    // persisted continuation that cannot currently be admitted. The last
+    // must not fall through to a destructive stock rider confirmation.
+    if (!g_launch_profile || !g_launch_profile->tour_continuation) return 0;
     if (!out || !activated() || g_verified_native_profile_id.empty() ||
-        !g_launch_profile || g_owned_next_boot_profile_id ||
+        g_owned_next_boot_profile_id ||
         ur_baldosa_modern_root_practice_active() ||
-        !ur_baldosa_modern_profile_can_begin_race()) return 0;
+        !ur_baldosa_modern_profile_can_begin_race()) return -1;
     const auto progress = baldosa_native_frontend_tour_continuation(
         *g_launch_profile, g_sram, static_cast<std::size_t>(g_sram_size));
-    if (!progress) return 0;
+    if (!progress) return -1;
     *out = *progress;
     return 1;
 }

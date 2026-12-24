@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does an actual original USA Bounder Last One or Plinkey visible BG1 X-edge cross the course extent, and do its registered map cells match wrapped source words versus blank?",
-  "expected": "Exact original input route, frame and source/PPU hashes, unique inbounds control registration and edge hypothesis counts; distinguish no witness from actual wrap evidence.",
+  "question": "Why did all original Bounder samples fail live-versus-decoded grid agreement, and can the fully verified decoded header independently register actual visible BG1 inbounds and edge words?",
+  "expected": "Actual live and decoded geometry, camera and PPU state, best and unique inbounds controls, bounded header-indexed edge counts if registered; no native or acceptance inference.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

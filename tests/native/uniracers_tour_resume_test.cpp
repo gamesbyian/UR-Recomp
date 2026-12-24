@@ -229,6 +229,66 @@ int main() {
     assert(loaded_earned && loaded_earned->qualified[0] == 1);
     assert(!sample(0x99, false, 1));
 
+    // Actual second-event Zoo loader: after leaving intro, the identified
+    // course reuses F6 for one frame before GO. Do not discard the owned
+    // intro on that isolated scratch byte; require the actual new flag.
+    auto zoo_loader = [&] {
+        assert(!sample(0, false, 0));
+        for (unsigned menu : {0xffu, 0xc2u, 0x0fu, 0xe6u, 0x16u,
+                              0xd0u, 0xbau, 0xc0u, 0x44u, 0x8au,
+                              0x87u, 0xcdu, 0x32u, 0x85u, 0xbeu,
+                              0xbau, 0xbdu, 0x13u, 0x5eu, 0x96u,
+                              0xe2u, 0x59u, 0x9fu, 0x3fu, 0xf5u,
+                              0x12u, 0xaeu, 0x9cu, 0x04u, 0xf6u,
+                              0xd8u, 0xe0u, 0xd0u, 0x04u, 0xd9u,
+                              0xf7u, 0x90u, 0xd9u, 0xc0u, 0x65u,
+                              0x60u, 0x40u, 0x29u, 0x0fu, 0xb7u,
+                              0x40u, 0x6eu, 0xe0u, 0xe7u, 0x7bu,
+                              0xeeu, 0xcfu, 0x0bu, 0xd9u, 0xb7u,
+                              0x16u, 0x1fu, 0xb7u, 0xd2u, 0x1au,
+                              0x9eu, 0xb5u, 0xf5u})
+            assert(!sample(menu, false, 2));
+        for (unsigned i = 0; i < 103; ++i)
+            assert(!sample(0, false, 2));
+    };
+    // Keep the existing Dragster SRAM for the route preservation test below.
+    const auto dragster_sram = sram;
+    fresh_intro();
+    // The existing earned first flag belongs to the baseline at intro.
+    earned.reset();
+    sram[0x1075] = 1;
+    assert(!sample(0xf6, false, 0));
+    assert(!sample(0x16, false, 0));
+    zoo_loader();
+    assert(!sample(0, true, 2));
+    assert(!sample(0x16, false, 2));
+    assert(!sample(0xbc, false, 2));
+    sram[0x1076] = 1;
+    assert(!sample(0xbc, false, 2));
+    const auto zoo = sample(0xbc, false, 2);
+    assert(zoo && (zoo->qualified ==
+                   std::array<std::uint8_t, 5>{1, 1, 0, 0, 0}));
+    assert(!sample(0xbc, false, 2));
+
+    // A sustained return to Track Select, or F6 before loader entry,
+    // requires a new intro. Active/result alone cannot arm a save.
+    for (unsigned early = 0; early < 2; ++early) {
+        fresh_intro();
+        if (!early) {
+            assert(!sample(0, false, 0));
+            assert(!sample(0xff, false, 2));
+            assert(!sample(0xf6, false, 2));
+        }
+        assert(!sample(0xf6, false, 2));
+        assert(!sample(0xd8, false, 2));
+        assert(!sample(0, true, 2));
+        assert(!sample(0xbc, false, 2));
+        sram[0x1076] = 1;
+        assert(!sample(0xbc, false, 2));
+        assert(!sample(0xbc, false, 2));
+    }
+    sram = dragster_sram;
+
     // A selected stock wipe is allowed, but unrelated progression is not.
     const auto before_route = sram;
     const auto route_continuation = *loaded_earned;

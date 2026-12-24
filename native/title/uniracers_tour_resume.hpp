@@ -214,6 +214,8 @@ private:
     int course_ = 0;
     TourProgress before_{};
     bool candidate_ = false;
+    bool intro_loader_seen_ = false;
+    bool intro_track_sample_ = false;
 };
 
 }  // namespace ur::title

@@ -790,10 +790,41 @@ def monster_attempt_script() -> str:
             "wait 110\npress a 2\nwait 600\ndump monster-post-result\nquit\n")
 
 
-def monster_motion_summary(dumps: Path) -> dict:
-    """Export only selected gameplay scalars; never retain raw guest dumps."""
+def monster_local_contact_summary(wram: bytes, xy: list[int], identity: dict) -> dict:
+    """Summarize a bounded neighborhood without retaining its course cells."""
+    from probe_live_course_world_cells import query_rect, read_world_shape
+    if not identity.get("full_payload_verified") or identity.get("stream_index") != 5:
+        raise ValueError("Monster geometry requires verified stream 5")
+    width, height = read_world_shape(wram)
+    x, y = xy
+    if not (0 <= x < width * 64 and 0 <= y < height * 64):
+        raise ValueError("Rider coordinate outside verified Monster world")
+    rect = (max(0, x-32), max(0, y-32),
+            min(width*64-1, x+32), min(height*64-1, y+32))
+    cells = query_rect(wram, rect, stream_identity=identity, max_cells=25)["cells"]
+    cx, cy = x // 16 * 16, y // 16 * 16
+    center = next(c for c in cells if c["world_rect"][:2] == [cx, cy])
+    occupied = [c for c in cells if c["c000_slot"] is not None]
+    return {
+        "cell_count": len(cells),
+        "selector_present_count": len(occupied),
+        "center_behavior_code": center["c000_behavior_code"],
+        "selector_present_west": sum(c["world_rect"][0] < cx for c in occupied),
+        "selector_present_east": sum(c["world_rect"][0] > cx for c in occupied),
+        "selector_present_north": sum(c["world_rect"][1] < cy for c in occupied),
+        "selector_present_south": sum(c["world_rect"][1] > cy for c in occupied),
+    }
+
+
+def monster_motion_summary(dumps: Path, *, rom: Path | None = None) -> dict:
+    """Export gameplay scalars and bounded contact aggregates, never raw WRAM."""
     from baldosa_2014_zoo_scene_report import snapshot
+    from probe_live_course_world_cells import decoded_course_identity
     observations = {}
+    rom_bytes = rom.read_bytes() if rom is not None else None
+    # The previous identical input trial located the first divergence here.
+    # Reuse that input so the additional evidence has a controlled comparison.
+    geometry_samples = {f"monster-drive-{i:02d}" for i in range(3, 7)}
     for path in sorted(dumps.glob("monster-*.wram.bin")):
         sample = snapshot(path)
         w = path.read_bytes()
@@ -801,7 +832,22 @@ def monster_motion_summary(dumps: Path) -> dict:
             int.from_bytes(w[a:a+2], "little", signed=True)
             for a in (0x04B7, 0x04BB)],
             p1_air=w[0x0545], p1_pitch=w[0x04C7] & 0x3f)
-        observations[path.name.removesuffix(".wram.bin")] = sample
+        label = path.name.removesuffix(".wram.bin")
+        if rom_bytes is not None and label in geometry_samples:
+            try:
+                identity = decoded_course_identity(w, rom_bytes, 5)
+                sample["local_contact_geometry"] = {
+                    "stream_index": identity["stream_index"],
+                    "full_payload_verified": identity["full_payload_verified"],
+                    "p1": monster_local_contact_summary(w, sample["p1_world_xy"], identity),
+                    "p2": monster_local_contact_summary(w, sample["p2_world_xy"], identity),
+                    "semantic_limit": "Selector presence is not collision or checkpoint authority",
+                }
+            except ValueError as exc:
+                # Preserve the gameplay failure even if the geometry decoder
+                # cannot authenticate the loaded course. Never report it as verified.
+                sample["local_contact_geometry"] = {"error": str(exc)}
+        observations[label] = sample
     return {"samples": observations, "raw_dumps_retained": False}
 
 
@@ -900,7 +946,7 @@ def exercise_monster_attempt(exe: Path, rom: Path, fixture: Path, user: Path,
         else:
             os.environ["SNESRECOMP_DUMP_DIR"] = prior_dump_dir
         (output / "monster-motion.json").write_text(
-            json.dumps(monster_motion_summary(dumps), indent=2) + "\n", encoding="utf-8")
+            json.dumps(monster_motion_summary(dumps, rom=rom), indent=2) + "\n", encoding="utf-8")
     played_raw, played = snapshot(played_log)
     receipt.update(played=played, records_before=initial_records,
                    records_played=records_tree(user, P1))

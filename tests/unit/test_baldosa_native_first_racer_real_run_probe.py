@@ -341,6 +341,27 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
             self.assertEqual(row["p1_laps_remaining"], 3)
             self.assertEqual(row["p1_velocity_xy"], [-123, 0])
 
+    def test_monster_geometry_is_bounded_authenticated_and_aggregate_only(self):
+        raw = bytearray(0x20000)
+        # Synthetic 8192 x 8192 world, every coarse sector selects record 0.
+        raw[0x1000d:0x1000f] = bytes((32, 32))
+        raw[0x1800f:0x1802f] = bytes((2, 0)) * 16
+        raw[0xc001] = 7
+        identity = dict(stream_index=5, full_payload_verified=True, fine_record_count=1)
+        result = chain.monster_local_contact_summary(bytes(raw), [0, 0], identity)
+        self.assertEqual(result, dict(cell_count=9, selector_present_count=9,
+                                     center_behavior_code=7,
+                                     selector_present_west=0, selector_present_east=6,
+                                     selector_present_north=0, selector_present_south=6))
+        self.assertEqual(chain.monster_local_contact_summary(
+            bytes(raw), [7776, 880], identity)["cell_count"], 25)
+        for invalid in (dict(identity, stream_index=4),
+                        dict(identity, full_payload_verified=False)):
+            with self.assertRaises(ValueError):
+                chain.monster_local_contact_summary(bytes(raw), [0, 0], invalid)
+        with self.assertRaises(ValueError):
+            chain.monster_local_contact_summary(bytes(raw), [8192, 0], identity)
+
     def test_monster_requires_real_result_bronze_and_cold_retirement(self):
         before = dict(profile="mike", rider=0, medal=0, flags=[1,1,1,1,0],
                       continuation="0:0:0:11110", generation=10, raw_typed_match=True,

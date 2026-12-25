@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does actual Baldosa Modern private Switcher replay settle the exact earned record and preserve career bytes on a focused Linux SDL3 build?",
+  "expected": "Retain source-bound active ghost and private settlement receipts or isolate the first build, route or replay failure; no Win32 or gate credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

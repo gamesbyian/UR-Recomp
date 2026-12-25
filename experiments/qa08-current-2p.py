@@ -726,7 +726,16 @@ def verify_timer(logdir,out):
             raise ValueError("timer trace missing, oversized or unordered")
         reads=[r for r in rows if r[1]==0 and 0<r[-1]<hi-lo]
         if len(reads)<2 or reads[-1][7]==0: raise ValueError("missing timer polling exit")
+        field_stats={}
+        for row in rows:
+            if row[1]!=0 or row[-1]>0: continue
+            stat=field_stats.setdefault(row[0],{"reads":0,"nonzero_reads":0,"counter_sum":0,"first":row,"last":row})
+            stat["reads"]+=1
+            stat["nonzero_reads"]+=int(row[7]!=0)
+            stat["counter_sum"]+=row[7]
+            stat["last"]=row
         result[side]={"total":len(rows),"interval_clocks":hi-lo,
+          "preceding_field_read_stats":field_stats,
           "columns":["field","kind","address","enabled","target","phase","divider","counter_before_clear","relative_clock"],
           "preceding_control_writes":[r for r in rows if r[1]==1 and r[-1]<=0][-16:],
           "preceding_reads":[r for r in rows if r[1]==0 and r[-1]<=0][-16:],
@@ -761,6 +770,34 @@ def verify_timer(logdir,out):
             row.append(pcs[i] if i>=0 else None)
         result[side]["preceding_read_columns"]=result[side]["columns"]+["latest_instruction_entry_pc"]
         result[side]["preceding_command_count"]=len(commands)
+        # Characterize autonomous driver work between actual timer reads.
+        # Only retain aggregate PC counts and clock spans, not raw instruction data.
+        from collections import Counter
+        from bisect import bisect_left
+        recent=[]
+        for line in (logdir/(side+".log")).open():
+            if not line.startswith("QA08TIMER "): continue
+            f,k,adr,en,target,phase,divider,counter,c=map(int,line.split()[1:])
+            if k==0 and f>=3888 and c<origin:
+                recent.append((c,divider,counter))
+        gaps=[]
+        for a,b in zip(recent,recent[1:]):
+            dt=b[0]-a[0]
+            if dt<500: continue
+            i,j=bisect_left(clocks,a[0]),bisect_left(clocks,b[0])
+            if i>=j or i==0 or j>=len(clocks): continue
+            counts=Counter(pcs[i:j])
+            ticks=Counter()
+            for idx in range(i,j):
+                ticks[pcs[idx]]+=clocks[idx+1]-clocks[idx]
+            gaps.append({"start":a[0]-origin,"end":b[0]-origin,"elapsed":dt,
+              "start_divider":a[1],"end_divider":b[1],"end_counter":b[2],
+              "entries":j-i,"entry_span":clocks[j]-clocks[i],
+              "top_pc_counts":counts.most_common(20),"top_pc_ticks":ticks.most_common(20),
+              "distinct_pcs":len(counts)})
+        result[side]["long_read_gap_count"]=len(gaps)
+        result[side]["long_read_gaps"]=gaps[-32:]
+        result[side]["long_read_gap_total_clocks"]=sum(g["elapsed"] for g in gaps)
     r,n=histories["reference"],histories["native"]
     suffix=0
     for a,b in zip(reversed(r),reversed(n)):

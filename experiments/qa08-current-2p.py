@@ -164,6 +164,10 @@ def patch_reference_cpu(core):
     replace_once(p,"void S9xMainLoop (void)\n{",r"""#include <stdio.h>
 static int qa08_call_frame=-1;
 static unsigned qa08_last_pc=0;
+extern "C" void qa08_ref_spc(unsigned pc,unsigned long long cycle) {
+    if (qa08_call_frame<3890 || qa08_call_frame>3891) return;
+    fprintf(stderr,"QA08SPC %d %u %llu\n",qa08_call_frame,pc,cycle);
+}
 extern "C" void qa08_ref_handshake(int kind,int port,int value,unsigned pc,unsigned long long cycle) {
     if (qa08_call_frame<3890 || qa08_call_frame>3891) return;
     fprintf(stderr,"QA08HS %d %d %d %d %u %llu\n",qa08_call_frame,kind,port,value,pc,cycle);
@@ -270,6 +274,9 @@ extern "C" void qa08_ref_handshake(int,int,int,unsigned,unsigned long long);
 void SMP::tick() {
   ++qa08_smp_local;""")
     replace_once(p,"void SMP::tick(unsigned clocks) {","void SMP::tick(unsigned clocks) {\n  qa08_smp_local += clocks;")
+    replace_once(p,"    opcode_number = op_readpc();",r"""    qa08_ref_spc(regs.pc,qa08_smp_local);
+    opcode_number = op_readpc();""")
+    replace_once(p,'extern "C" void qa08_ref_handshake(int,int,int,unsigned,unsigned long long);', 'extern "C" void qa08_ref_handshake(int,int,int,unsigned,unsigned long long);\nextern "C" void qa08_ref_spc(unsigned,unsigned long long);')
     replace_once(p,"  if((addr & 0xfff0) == 0x00f0) return mmio_read(addr);",r"""  if((addr & 0xfff0) == 0x00f0) {
     uint8 v=mmio_read(addr);
     if (addr>=0xf4 && addr<=0xf7) qa08_ref_handshake(1,addr-0xf4,v,regs.pc,qa08_smp_local);
@@ -290,6 +297,11 @@ void apu_writePortNow(Apu* apu, uint8_t port, uint8_t val) {""")
     replace_once(apu,"  apu->inPorts[port] = val;","  apu->inPorts[port] = val;\n  qa08_native_handshake(apu,0,port,val);")
     replace_once(apu,"      uint8_t v = apu->inPorts[adr - 0xf4];","      uint8_t v = apu->inPorts[adr - 0xf4];\n      qa08_native_handshake(apu,1,adr-0xf4,v);")
     replace_once(apu,"      apu->outPorts[adr - 0xf4] = val;","      apu->outPorts[adr - 0xf4] = val;\n      qa08_native_handshake(apu,2,adr-0xf4,val);")
+    replace_once(apu,"    apu->cpuCyclesLeft = spc_runOpcode(apu->spc);",r"""    { extern int snes_frame_counter;
+      if (snes_frame_counter>=3890 && snes_frame_counter<=3891)
+        fprintf(stderr,"QA08SPC %d %u %llu\n",snes_frame_counter,
+          (unsigned)apu->spc->pc,(unsigned long long)apu->portClock); }
+    apu->cpuCyclesLeft = spc_runOpcode(apu->spc);""")
     rtl=root/"runner/src/common_rtl.c"
     replace_once(rtl,"    uint64_t guest_cycle = rtl_apu_guest_cycle();",r"""    uint64_t guest_cycle = rtl_apu_guest_cycle();
     { extern void qa08_native_port(int,int,int,unsigned long long,int,int);
@@ -564,6 +576,50 @@ def verify_handshake(logdir,out):
     result["scope"]="Local executed SMP ticks versus native portClock; only relative intervals, not absolute cross-engine phase. Raw values ephemeral; command/read/ready predicates computed on runner; redacted events retained."
     (out/"handshake-summary.json").write_text(json.dumps(result,indent=2))
 
+def verify_spc_path(logdir,out):
+    from collections import Counter
+    paths={}
+    summary={}
+    for side in ("reference","native"):
+        events=json.loads((out/(side+"-handshake-events.json")).read_text())
+        assert len(events)==11 and events[0][1:3]==[0,0]
+        rows=[]
+        for line in (logdir/(side+".log")).open():
+            if not line.startswith("QA08SPC "): continue
+            t=line.split()
+            if len(t)!=4: raise ValueError("SPC trace width")
+            frame,pc,clock=map(int,t[1:])
+            if not 3890<=frame<=3891 or not 0<=pc<=65535 or clock<0: raise ValueError("SPC trace range")
+            if rows and clock<=rows[-1][1]: raise ValueError("SPC trace not strictly increasing")
+            rows.append((pc,clock))
+        if not 0<len(rows)<500000: raise ValueError("SPC trace missing or oversized")
+        # Boundary instruction may straddle the observed port access. Exclude it.
+        cuts=[events[i][-1] for i in (1,4,6,8,10)]
+        if rows[0][1]>cuts[0] or rows[-1][1]<cuts[-1]: raise ValueError("SPC trace boundary missing")
+        segments=[]
+        for lo,hi in zip(cuts,cuts[1:]):
+            inside=[(pc,c) for pc,c in rows if lo<c<hi]
+            if not inside: raise ValueError("empty SPC segment")
+            counts=Counter(pc for pc,c in inside)
+            times=Counter()
+            for (pc,c),(_,nxt) in zip(inside,inside[1:]):
+                times[pc,nxt-c]+=1
+            segments.append((inside,counts,times))
+        paths[side]=segments
+        summary[side]={"rows":len(rows),"segment_clocks":[b-a for a,b in zip(cuts,cuts[1:])]}
+    comparisons=[]
+    for (r,rc,rt),(n,nc,nt) in zip(paths["reference"],paths["native"]):
+        rp=[pc for pc,c in r]; np=[pc for pc,c in n]
+        prefix=next((i for i,(a,b) in enumerate(zip(rp,np)) if a!=b),min(len(rp),len(np)))
+        diff=sorted(((pc,rc[pc],nc[pc]) for pc in rc.keys()|nc.keys() if rc[pc]!=nc[pc]),key=lambda x:-abs(x[1]-x[2]))
+        timing=sorted(((pc,gap,rt[pc,gap],nt[pc,gap]) for pc,gap in rt.keys()|nt.keys() if rt[pc,gap]!=nt[pc,gap]),key=lambda x:-abs(x[2]-x[3]))
+        comparisons.append({"entries":[len(rp),len(np)],"equal_prefix":prefix,"equal_sequence":rp==np,
+            "first_divergence":[rp[prefix:prefix+8],np[prefix:prefix+8]],"count_differences":diff[:40],
+            "instruction_gap_count_differences":timing[:40]})
+    summary["comparison"]=comparisons
+    summary["scope"]="PC entry counts and local cycle gaps inside four port-event intervals; boundary instructions excluded, raw trace not published."
+    (out/"spc-path-summary.json").write_text(json.dumps(summary,indent=2))
+
 if __name__=="__main__":
     if sys.argv[1]=="patch": patch(Path(sys.argv[2]))
     elif sys.argv[1]=="patch-ref": patch_ref(Path(sys.argv[2]))
@@ -580,4 +636,5 @@ if __name__=="__main__":
     elif sys.argv[1]=="verify-ports": verify_ports(Path(sys.argv[2]),Path(sys.argv[3]))
     elif sys.argv[1]=="verify-preamble": verify_preamble(Path(sys.argv[2]),Path(sys.argv[3]))
     elif sys.argv[1]=="verify-handshake": verify_handshake(Path(sys.argv[2]),Path(sys.argv[3]))
+    elif sys.argv[1]=="verify-spc-path": verify_spc_path(Path(sys.argv[2]),Path(sys.argv[3]))
     else: raise ValueError("unknown command")

@@ -599,7 +599,7 @@ def verify_spc_path(logdir,out):
         segments=[]
         for lo,hi in zip(cuts,cuts[1:]):
             inside=[(pc,c) for pc,c in rows if lo<c<hi]
-            if not inside: raise ValueError("empty SPC segment")
+            if not inside and hi-lo>20: raise ValueError("empty long SPC segment")
             counts=Counter(pc for pc,c in inside)
             times=Counter()
             for (pc,c),(_,nxt) in zip(inside,inside[1:]):

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Why does SPC Timer 2 reach nonzero at FF 203 polling iterations earlier in native execution during reset?",
-  "expected": "Compare actual Timer 2 target, enable, prescaler, divider and pre-clear counter at FF reads and preceding F1/FC writes. Preserve route, handshake and loop controls. No timing edit.",
+  "question": "Why is the Timer 2 divider already 89 counts ahead at the first reset-loop FF read?",
+  "expected": "Compare earlier actual F1/FC writes, prior FF read instruction PCs and matched command delivery suffix timing. Preserve route and timer controls; distinguish upstream command cadence from local timer state. No timing edit.",
   "owner": "fidelity",
-  "attempt": 6
+  "attempt": 7
 }

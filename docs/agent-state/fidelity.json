@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 389,
+  "revision": 390,
   "status": "running",
-  "updated_utc": "2026-12-25T06:02:10Z",
+  "updated_utc": "2026-12-25T07:01:26Z",
   "last_confirmed": {
-    "kind": "zoo_result_state_consumer_audit",
-    "result": "Historical result-state producer exact blob60bdf47b23624ada47abc071ac17104d1962c959 reads raw WRAM[0x9f] as menu, [0xce] track, [0x313] in_race, no transformation. Imported ram.txt labels 009F wTextPos, 009B wMenuCursor and 0313 wJoy2VertDir: symbol hypotheses conflict with empirically used product phase predicates, not sufficient to change them. Current native/product/baldosa_guest_result_observer.cpp consumes 009F only for inactive eligible Race records, requiring 0x99 or kOrdinaryTwoPlayerRaceResultMenu; decoded tour slot must be 1 or 4, so Zoo Circuit is excluded before result admission. Observed f6243 values 15/16 decimal (0x0F/0x10) are not those predicates. Historical original source witness analysis/data/zoo-original-menu-host-order-20261009.json records executed 83:988A writing 009F 0x84->0x16 and 00CE 0->1 during the return; imported symbols place 83:988A inside candidate Sram_RestoreDirectPage (83:987D..9893). Different route/clock, not proof of current writer or actual semantics. Current 081E/085E still unmapped; no demonstrated consequential consumer defect. Do not alter phase predicates, mask differences or classify scratch harmless. No new capture or product change.",
-    "source_sha": "08252efe88573bf6fb7ade04da4a161eb6effddd",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51364074591",
-    "observed": "Read live main AGENTS.md, execution guide, project plan and fidelity rev388; current main still 08252efe. Checked exact historical capture producer, current production observer, probe_original_event_complete.py and imported source symbols, prior original CPU trace and raw result-state receipt. Historical trace is durable but raw ZIP not rehashed this invocation. Existing 30 raster/SRAM matches and brief state mismatch remain bounded evidence only. Windows rev482 owns Monster PR3533 experiment; do not overlap. Pivot to QA11 #977 fresh-process replay/ghost evidence, reviewed current completed_run_replay.cpp and completed_run_ghost_policy.cpp, no direct defect yet established. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qa11_existing_replay_and_ghost_job_evidence",
+    "source_sha": "be119a78b588bab67dfb059b9731030226564819",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51695168782",
+    "result": "Latest retained named artifacts for both shared jobs as of invocation: completed-run replay 17812462603 (62419 bytes, metadata SHA256 edbe223ed97c059ed324214a7ded46ef35be92fb3af8afcf797aadaf4ec9593d), ghost-target 17811394873 (21028 bytes, metadata SHA256 f01300d223265faad6e23daf88fa071eabdeb84a93464c6e6ddbabf7e8792ba2). Exact source is Windows branch windows/native-earned-tour-witness-fourth-event, not main or nominated candidate. Read job results and actual logs: replay job159804492608 success, two UR_RUN_REPLAY_COMPARE PASS rows course:01 elapsed_ticks60=1714 frame_count=2290 inputs=65 splits=3, Previous trace PLAYBACK_BOUND samples=2290 and DRAWN race_frame=3 semantic=0540 x=176 y=189 scale=1, browser REPLAY_RETURNED. Ghost target job159804492568 success and executed previous_then_personal_best_persisted_and_authentic_inert. Archive metadata only, raw ZIP not independently downloaded. No claim of full trajectory equality or formal gate. Shared jobs exercise one Dragster stream and profile preference persistence, not selected PB trace missing/replaced with a distinct real run.",
+    "observed": "Read main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; main 08252efe88573bf6fb7ade04da4a161eb6effddd. Reviewed exact standalone replay/ghost workflows, native completed_run_replay.cpp, ghost policy and trace binding, uniracers_modern_host.cpp refresh_run_ghosts/refresh_run_ghost_playback_trace and Baldosa result observer. Modern host has explicit unavailable diagnostic and no fallback in source; actual profile-bound PB missing/replaced behavior needs execution. Ordinary record admission limited to Race slots1/4, no unsupported Circuit or Stunt coverage claimed. New targeted experiment submitted. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -466,8 +466,8 @@
   ],
   "next": {
     "work_id": "FIDELITY-QA11-REPLAY-GHOST",
-    "action": "Advance independent completed-run replay and ghost fidelity under QA11 #977, avoiding Windows Monster route",
-    "first_move": "Inspect current completed-run-replay-acceptance and ghost-target-native-acceptance workflow evidence and exact native replay/ghost consumer integration; identify a distinct demonstrated failure or missing actual course/controller witness. Reuse existing actual route inputs and source provenance; do not rerun passed cases without a falsifiable changed question. If a runtime defect is reproduced, repair and integrate with targeted tests; otherwise qualify bounded evidence without claiming release acceptance.",
+    "action": "Verify QA11 PB source and replay experiment, repair demonstrated causal failures",
+    "first_move": "Check exact run51744583601 source6a358fef74dad966348da510ba81a69d116df861 jobs and bounded artifacts. Independently validate hashes and actual records, profile selection and draw/unavailable predicates; inspect failure logs and repair recipe or production cause as appropriate. Delayed stream may not finish; if so use other verified route or altered actual inputs. Do not count Modern hosted diagnostic as Baldosa Windows release candidate; no new course family coverage. If successful choose a distinct supported Race course from existing actual source, or shipping native consumer witness, without repeating same success.",
     "pass_condition": "Actual verified native replay/ghost behavior or independently reproduced causal defect with targeted integrated repair; preserve unsupported cases, exact source identity and no automatic gate credit."
   },
   "fallback": {
@@ -2273,5 +2273,16 @@
     "job_id": 159889560621,
     "validate_job_id": 159889381078,
     "result": "Exact source3dbff03ba958c3d4017cec64d3fdab9e578c1649 validate159889381078 and script159889560621 success. Independently downloaded 1274488-byte artifact17823294935, SHA256 0d47ce05627dc8c0f9ffc49f65ac8dfc12b6a7f652ef04de01b0f0f82b473950 matches metadata, all24 ZIP entries CRC clean, exact success/unreviewed receipt zero credit. Both exit0 at5484, four milestones248/1638/1989/5184 equal, 84 result rows and 7278 pairs each, handshake6000/4570 and driver3524/2103 reproduced. In 91 preceding fields, FF read totals4238/4258, nonzero314/315, counter sum423/424. Independently summed bounded pre-reset gap rows: reference6 gaps34700 clocks8763 entries, native8 gaps44469 clocks11205 entries; all14 elapsed values equal endpoint difference and entry span. All seven 2739-clock gaps (3 reference,4 native) match 734 instruction entries,149 distinct PCs and identical retained top20 PC count and tick lists. Other long gaps show similar top PC signatures but are not uniquely aligned; retained aggregate data cannot exclude unobserved intra-gap stalls. Both engines execute substantial similar driver workloads, so extra native gaps in recent reset-relative capture do not establish a causal defect, timer-rate correction unwarranted. Stop this trace expansion under recorded fallback; no production change or qualification."
+  },
+  "pending_qa11_pb_sidecar": {
+    "status": "Queued; no execution result yet",
+    "branch": "experiments/fidelity-qa11-pb-sidecar-20261225",
+    "base_sha": "08252efe88573bf6fb7ade04da4a161eb6effddd",
+    "source_sha": "6a358fef74dad966348da510ba81a69d116df861",
+    "run_id": 51744583601,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51744583601",
+    "recipe_blob": "88d2b28f80872bd90b3f6f622f456afd9b499a6e",
+    "request_blob": "4405620af118555d07d45ced2ccdebdbbc110997",
+    "observed": "Exact source-pinned experiment based on main, script commit3d0b99e8fd4f826eab6f0b8a50e8434af4384b22 reuses standalone workflow dependency/bootstrap/build and canonical ROM verification. Two actual Dragster captures, second inserts wait30 after race entry. Rehydrate from actual records, require distinct measured times, compare non-PB fresh process and PB record/trajectory under three isolated profile-root scenarios: valid PB trace, missing PB trace, PB trace replaced with distinct valid newer Previous trace. Require exact seeded record/sidecar SHA immutability, three resulting records, PB drawn only in valid case, explicit unavailable and no fallback draw for others. Retain test-generated records/ghost traces and filtered logs only; no raw dumps or ROM. Request attempt1; Actions collection exact push run51744583601 queued. Build/runtime unverified, one course only. No product changes or acceptance."
   }
 }

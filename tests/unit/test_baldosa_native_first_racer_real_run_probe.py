@@ -309,6 +309,34 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
         with self.assertRaises(ValueError):
             chain.verify_switcher_records(before, played, before)
 
+    def test_monster_motion_diagnostic_is_bounded_and_scalar_only(self):
+        script = chain.monster_attempt_script()
+        self.assertIn("until 009F == BC 1200\n", script)
+        self.assertEqual(script.count("holdword 081 24\n"), 60)
+        self.assertEqual(script.count("holdword 080 24\n"), 60)
+        labels = [line.split()[1] for line in script.splitlines()
+                  if line.startswith("dump ")]
+        self.assertEqual(len(labels), len(set(labels)))
+        self.assertTrue(script.endswith("quit\n"))
+        with tempfile.TemporaryDirectory() as tmp:
+            dumps = Path(tmp)
+            raw = bytearray(0x20000)
+            raw[0x00CE] = 4
+            raw[0x0313] = 1
+            raw[0x0411:0x0413] = (1234).to_bytes(2, "little")
+            raw[0x0EF1:0x0EF3] = (3).to_bytes(2, "little")
+            raw[0x04B7:0x04B9] = (-123).to_bytes(2, "little", signed=True)
+            (dumps / "monster-active.wram.bin").write_bytes(raw)
+            (dumps / "unrelated.wram.bin").write_bytes(b"not a sample")
+            report = chain.monster_motion_summary(dumps)
+            self.assertFalse(report["raw_dumps_retained"])
+            self.assertEqual(set(report["samples"]), {"monster-active"})
+            row = report["samples"]["monster-active"]
+            self.assertEqual(row["track_id"], 4)
+            self.assertEqual(row["p1_world_xy"], [1234, 0])
+            self.assertEqual(row["p1_laps_remaining"], 3)
+            self.assertEqual(row["p1_velocity_xy"], [-123, 0])
+
     def test_monster_requires_real_result_bronze_and_cold_retirement(self):
         before = dict(profile="mike", rider=0, medal=0, flags=[1,1,1,1,0],
                       continuation="0:0:0:11110", generation=10, raw_typed_match=True,

@@ -768,22 +768,38 @@ def exercise_fourth_event(exe: Path, rom: Path, fixture: Path, user: Path,
 
 
 def monster_attempt_script() -> str:
-    """Bounded exploratory driving, not an authenticated Monster movie.
+    """Bounded continuous-throttle exploration, not authenticated input.
 
-    The 2014 source replay contains no sustained Monster in the verified
-    post-Switcher window. Reuse the existing UI circuit reconnaissance
-    right/jump rhythm, with a longer right-only tail. Do not edit guest state.
+    The first attempt reached active Monster but never left the race.
+    Eliminate implicit neutral frames between drive commands; take unique
+    motion checkpoints throughout so a failed route is actionable.
     """
-    return ("turbo on\nuntil 009F == F6\nwait 300\n" +
+    return ("turbo on\nuntil 009F == F6 1800\nwait 300\n" +
             "press down 2\nwait 30\n" * 4 +
-            "until 009B == 04\npress start 2\nwait 200\npress start 2\n"
-            "until 0313 == 01\nuntil 00CE == 04\ndump monster-active\n" +
-            "press right 30\n" * 6 +
-            ("press right+b 24\npress right 24\n" * 20 +
-             "dump monster-drive\n") * 3 +
-            "press right 30\n" * 100 +
-            "dump monster-terminal\nuntil 009F == BC\ndump monster-result\n"
+            "until 009B == 04 1200\npress start 2\nwait 200\npress start 2\n"
+            "until 0313 == 01 1800\nuntil 00CE == 04 1200\ndump monster-active\n"
+            "holdword 080 180\ndump monster-drive-00\n" +
+            "".join(("holdword 081 24\nholdword 080 24\n" * 10 +
+                     f"dump monster-drive-{i:02d}\n") for i in range(1, 7)) +
+            "".join(f"holdword 080 300\ndump monster-tail-{i:02d}\n"
+                    for i in range(1, 11)) +
+            "dump monster-terminal\nuntil 009F == BC 1200\ndump monster-result\n"
             "wait 110\npress a 2\nwait 600\ndump monster-post-result\nquit\n")
+
+
+def monster_motion_summary(dumps: Path) -> dict:
+    """Export only selected gameplay scalars; never retain raw guest dumps."""
+    from baldosa_2014_zoo_scene_report import snapshot
+    observations = {}
+    for path in sorted(dumps.glob("monster-*.wram.bin")):
+        sample = snapshot(path)
+        w = path.read_bytes()
+        sample.update(p1_velocity_xy=[
+            int.from_bytes(w[a:a+2], "little", signed=True)
+            for a in (0x04B7, 0x04BB)],
+            p1_air=w[0x0545], p1_pitch=w[0x04C7] & 0x3f)
+        observations[path.name.removesuffix(".wram.bin")] = sample
+    return {"samples": observations, "raw_dumps_retained": False}
 
 
 def monster_snapshot(raw: bytes, typed: bytes, log: str) -> dict:
@@ -865,8 +881,23 @@ def exercise_monster_attempt(exe: Path, rom: Path, fixture: Path, user: Path,
                "route_sha256": hashlib.sha256(script.encode("ascii")).hexdigest(),
                "source_qualified_monster_input": False}
     path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
-    played_log = run_game(exe, rom, user, output / "resume_and_play_monster", "43",
-                          script, video, timeout)
+    # The script runner writes dumps to a dedicated disposable directory.
+    # Even if it fails, retain the small decoded motion trace, not WRAM.
+    import os
+    dumps = output / "monster-private-dumps"
+    dumps.mkdir()
+    prior_dump_dir = os.environ.get("SNESRECOMP_DUMP_DIR")
+    os.environ["SNESRECOMP_DUMP_DIR"] = str(dumps.resolve())
+    try:
+        played_log = run_game(exe, rom, user, output / "resume_and_play_monster", "43",
+                              script, video, timeout)
+    finally:
+        if prior_dump_dir is None:
+            os.environ.pop("SNESRECOMP_DUMP_DIR", None)
+        else:
+            os.environ["SNESRECOMP_DUMP_DIR"] = prior_dump_dir
+        (output / "monster-motion.json").write_text(
+            json.dumps(monster_motion_summary(dumps), indent=2) + "\n", encoding="utf-8")
     played_raw, played = snapshot(played_log)
     receipt.update(played=played, records_before=initial_records,
                    records_played=records_tree(user, P1))

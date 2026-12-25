@@ -312,8 +312,12 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
     def test_monster_motion_diagnostic_is_bounded_and_scalar_only(self):
         script = chain.monster_attempt_script()
         self.assertIn("until 009F == BC 1200\n", script)
-        self.assertEqual(script.count("holdword 081 24\n"), 60)
-        self.assertEqual(script.count("holdword 080 24\n"), 60)
+        words = [line.split()[1:] for line in script.splitlines()
+                 if line.startswith("holdword ")]
+        self.assertTrue(all(word == "080" for word, _ in words))
+        self.assertEqual(sum(int(frames) for _, frames in words), 6300)
+        self.assertEqual(script.count("holdword 080 60\n"), 12)
+        self.assertEqual(script.count("holdword 080 300\n"), 18)
         labels = [line.split()[1] for line in script.splitlines()
                   if line.startswith("dump ")]
         self.assertEqual(len(labels), len(set(labels)))

@@ -768,21 +768,24 @@ def exercise_fourth_event(exe: Path, rom: Path, fixture: Path, user: Path,
 
 
 def monster_attempt_script() -> str:
-    """Bounded continuous-throttle exploration, not authenticated input.
+    """Controlled no-jump trial through the observed east-side stall.
 
-    The first attempt reached active Monster but never left the race.
-    Eliminate implicit neutral frames between drive commands; take unique
-    motion checkpoints throughout so a failed route is actionable.
+    Alternating B and right reached (7773, 883) with three laps remaining,
+    then stayed on the same contact for 2400 frames. Right alone eventually
+    displaced the rider but did not clear the checkpoint. Remove B from
+    the approach itself; densely sample the first 720 frames to locate
+    the approach and compare the CPU path. This is exploratory input,
+    not an authenticated original route.
     """
     return ("turbo on\nuntil 009F == F6 1800\nwait 300\n" +
             "press down 2\nwait 30\n" * 4 +
             "until 009B == 04 1200\npress start 2\nwait 200\npress start 2\n"
             "until 0313 == 01 1800\nuntil 00CE == 04 1200\ndump monster-active\n"
             "holdword 080 180\ndump monster-drive-00\n" +
-            "".join(("holdword 081 24\nholdword 080 24\n" * 10 +
-                     f"dump monster-drive-{i:02d}\n") for i in range(1, 7)) +
+            "".join(f"holdword 080 60\ndump monster-drive-{i:02d}\n"
+                    for i in range(1, 13)) +
             "".join(f"holdword 080 300\ndump monster-tail-{i:02d}\n"
-                    for i in range(1, 11)) +
+                    for i in range(1, 19)) +
             "dump monster-terminal\nuntil 009F == BC 1200\ndump monster-result\n"
             "wait 110\npress a 2\nwait 600\ndump monster-post-result\nquit\n")
 

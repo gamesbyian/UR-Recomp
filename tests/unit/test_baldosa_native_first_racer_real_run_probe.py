@@ -326,9 +326,14 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
                          [["040", "60"]] * 3 +
                          [["040", "30"], ["080", "30"]] +
                          [["080", "60"]] * 3)
+        lap2_circuit = circuit[:22] + [["040", "60"], ["040", "40"]] + circuit[22:]
         self.assertEqual(words, [["080", "180"]] + circuit +
-                         ([["080", "70"]] + circuit) * 2 +
-                         [["080", "300"]] * 3 + [["080", "40"]])
+                         [["080", "70"]] + lap2_circuit +
+                         [["080", "70"]] + circuit +
+                         [["080", "300"]] * 2 + [["080", "200"], ["080", "40"]])
+        self.assertIn("dump monster-lap2-lower-07\nholdword 040 60\n"
+                      "dump monster-lap2-west-extension-01\nholdword 040 40\n"
+                      "dump monster-lap2-west-extension-02\nholdword 040 20\n", script)
         self.assertEqual(sum(int(frames) for _, frames in words), 6300)
         self.assertIn("dump monster-drive-04\nholdword 040 60\n"
                       "dump monster-drive-05\nholdword 040 60\n"

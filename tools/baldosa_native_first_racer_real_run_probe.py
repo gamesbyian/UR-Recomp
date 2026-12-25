@@ -783,6 +783,10 @@ def monster_attempt_script() -> str:
     At f3365 P1 x=3309, at f3665 x=7528; the next approach to x=5144
     (first f1745) is approximately f3495. Repeat the proven directional
     sequence with an estimated 1750-frame period, sampling each repeat.
+    The second flying lap reached checkpoint 3 but was still at x=3758
+    (vx=-72) when the earlier switchback approached; the premature Right
+    window drove it back east. Allow 100 additional Left frames before
+    the second-lap switchback and sample the extension.
     This is an estimated input route, not original parity or a physics fix.
     """
     drive_blocks = {
@@ -808,7 +812,10 @@ def monster_attempt_script() -> str:
                         f"dump monster-lap{lap}-drive-{i:02d}\n"
                         for i in range(1, 13)) +
                 "".join(lower_blocks.get(i, "holdword 080 60\n") +
-                        f"dump monster-lap{lap}-lower-{i:02d}\n"
+                        f"dump monster-lap{lap}-lower-{i:02d}\n" +
+                        ("holdword 040 60\ndump monster-lap2-west-extension-01\n"
+                         "holdword 040 40\ndump monster-lap2-west-extension-02\n"
+                         if lap == 2 and i == 7 else "")
                         for i in range(1, 17)))
 
     return ("turbo on\nuntil 009F == F6 1800\nwait 300\n" +
@@ -821,8 +828,8 @@ def monster_attempt_script() -> str:
             "".join(lower_blocks.get(i, "holdword 080 60\n") +
                     f"dump monster-lower-{i:02d}\n" for i in range(1, 17)) +
             repeat_circuit(2) + repeat_circuit(3) +
-            "".join(f"holdword 080 300\ndump monster-tail-{i:02d}\n"
-                    for i in range(1, 4)) +
+            "".join(f"holdword 080 {frames}\ndump monster-tail-{i:02d}\n"
+                    for i, frames in enumerate((300, 300, 200), 1)) +
             "holdword 080 40\ndump monster-tail-04\n" +
             "dump monster-terminal\nuntil 009F == BC 1200\ndump monster-result\n"
             "wait 110\npress a 2\nwait 600\ndump monster-post-result\nquit\n")

@@ -111,6 +111,36 @@ def switcher_replay_experiment(exe: Path, rom: Path, fixture: Path,
             or receipt["archive_after"] != archives_before):
         raise ValueError("Private Switcher replay mutated career storage")
     receipt["private_replay_exact_record_and_career_isolation"] = True
+    # Compare actual private observer output, not a second read of the source.
+    start = "UR_FIDELITY_REPLAY_TRACE_BEGIN\n"
+    end = "UR_FIDELITY_REPLAY_TRACE_END\n"
+    if replay.count(start) != 1 or replay.count(end) != 1:
+        raise ValueError("Missing or duplicated independent replay trajectory")
+    observed = replay.split(start, 1)[1].split(end, 1)[0]
+    observed_lines = observed.splitlines()
+    if (len(observed_lines) < 5 or observed_lines[:2] != ghost_lines[:2]
+            or observed_lines[-2] != "END"
+            or observed_lines[-1] != checksum(observed_lines[:-1], 1469598103934665603)):
+        raise ValueError("Actual replay trajectory failed source binding or checksum")
+    actual_rows = [line.split() for line in observed_lines[2:-2]]
+    if not actual_rows or any(len(row) != 16 or row[0] != "sample" for row in actual_rows):
+        raise ValueError("Malformed actual replay sample")
+    actual = [tuple(map(int, row[1:])) for row in actual_rows]
+    if [row[0] for row in actual] != list(range(len(actual))):
+        raise ValueError("Actual replay trajectory is not contiguous")
+    from hashlib import sha256 as hash_bytes
+    differences = [(i, a, b) for i, (a, b) in enumerate(zip(samples, actual)) if a != b]
+    receipt.update(
+        replay_active_samples=len(actual),
+        replay_ghost_sha256=hash_bytes(observed.encode("ascii")).hexdigest(),
+        replay_ghost_checksum=observed_lines[-1].split()[1],
+        compared_samples=min(len(samples), len(actual)),
+        differing_samples_in_overlap=len(differences),
+        first_sample_differences=differences[:8],
+        exact_active_trajectory_bytes=(observed == trace))
+    if observed != trace:
+        raise ValueError("Actual private replay trajectory differs from source")
+
 
 
 

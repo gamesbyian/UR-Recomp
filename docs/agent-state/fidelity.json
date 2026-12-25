@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 393,
+  "revision": 394,
   "status": "running",
-  "updated_utc": "2026-12-25T10:01:01Z",
+  "updated_utc": "2026-12-25T11:05:00Z",
   "last_confirmed": {
-    "kind": "qa11_windows_deadline_verified_focused_linux_replay_submitted",
-    "source_sha": "1ae8de7a24ea81511388a3d2a31cf30c621d49c2",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51767632611",
-    "result": "Exact source c844f3fd6dcb730b649c2eaa96f4f220def35ffe, validate success, Windows native job cancelled during step76 09:42:26-09:43:56 UTC. Job began 09:08:50; 35-minute workflow timeout. Independently downloaded artifact17840816401 SHA256 matches listed digest. Retained native_first_racer_earned_records/report.json has ordinary three-game Dragster journey pass, single run SHA877d8dafd6b466f3716b19215242b7c3b60d416a678e968e2aee973905150d8c, selector and anonymous save preserved, exact cold readback; no switcher_replay_experiment receipt. No demonstrated replay failure; no further broad Win32 retry. Windows workstream rev486 independently pursuing real Monster route on PR3533.",
-    "observed": "Current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d, current main 08252efe88573bf6fb7ade04da4a161eb6effddd; resumed fidelity rev392. Avoided cancelled broad Windows workload. Created fresh experiment from same main, copied only isolated earned Switcher function into experiment probe (calls main native route once, then ordinary Records mode38; no redundant Dragster export). Reuses pinned Baldosa and framework sources, exact main Windows bridge staging commands, Linux SDL3 build with existing pinned SDL3 dependency, profile fixture and Xvfb. Real source-bound route, active contiguous trace and checksums, exact private record, career/archives unchanged; bounded replay receipt and filtered markers on failure; no raw saves, trace sidecars, binaries or ROM uploaded. Prior Linux AOT and standalone SDL3 recipes succeeded separately, but combination with full Modern staging and native journey is not yet validated; Linux-specific build/host failure possible. Exact push run51767632611 queued. No workflow or product change, no Win32/trajectory equivalence or qualification. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qa11_switcher_linux_private_record_pass_trajectory_submitted",
+    "source_sha": "fb2463a0ce55c334c131685001224f00f21d04b9",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51775135650",
+    "result": "Exact run51767632611 source1ae8de7a24ea81511388a3d2a31cf30c621d49c2 validate160037238842 and script160037378369 success. Independently downloaded artifact17842127303 33988 bytes, SHA256 b4acbd9771405e504d9e8627030248394a676fc35ab961d242bfa6bf190f4411 matches metadata, all22 entries CRC clean, receipt success/unreviewed zero credit. Earned Switcher course04 via four-event journey: 4129 ticks, 4703 input frames, 566 inputs, 4701 contiguous active ghost samples (4164 distinct positions), two inactive tail frames. Executed probe independently verified FNV checksums of record and sidecar. Source record SHA256 0b4e170865b35091e3e7dccac2047467d0ed5fc50259b126762667765227a9c4; ghost SHA256 18c32f168c1d43d688225e1a115086e8040efa244424b4ea781e12a5d6b356f3. Actual Records mode38 opens two records, arms course4, admits frame1180, settles exact bytes4703 frames publication disabled, restores practice SRAM and preserves career. Independently compared receipt all four authority hashes and six archive hashes before/after, source hashes present in archive, cold raw/typed/rank readback matches played and saved authority. No new publication markers. Raw trajectory or record bytes not retained so independent re-decoding unavailable; no replay trajectory capture in first attempt, no Win32 or formal acceptance. Recorded QA-11 comment8064219362.",
+    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; current main still08252efe88573bf6fb7ade04da4a161eb6effddd. Resumed rev393. Same experiment branch and proven isolated Linux recipe. Experiment-only root C++ commit aee141e70e0e05d2e9de91cb5186c240dea5f241 blob b67b4d7aae025851815614b6c568bde04e48dd1d enables existing production read-only ghost sample reader on private replay observer and emits actual encoded trace at settlement; no archive publication, no new input or guest state changes. Probe commit ea171cbb4e0b5927f9e9685ae647b4429563a3f7 blob d64d7975555415a588cc7723df96efc7be2e1c9d parses independent observed sample rows, requires source binding and checksum, contiguity and exact trace byte equality, retains bounded first8 mismatches and counts/hashes only; all original career/record checks still required. Exact request attempt2 source fb2463a0ce55c334c131685001224f00f21d04b9 run51775135650 queued confirmed via Actions collection. Hosted build/runtime result pending; experiment source changes only, no production merge or qualification. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -464,19 +464,20 @@
     51714107021,
     51721611898,
     51744583601,
-    51760448688
+    51760448688,
+    51767632611
   ],
   "next": {
-    "work_id": "FIDELITY-QA11-SWITCHER-LINUX-ISOLATION",
-    "action": "Inspect isolated native AOT Switcher replay result and resolve demonstrated defect.",
-    "first_move": "Check run51767632611 exact source1ae8de7a24ea81511388a3d2a31cf30c621d49c2. Inspect bounded artifact build.log, route.log, replay-receipt.json and filtered stage markers; independently verify receipt and source/ghost/authority hashes where retained. Distinguish Linux build or host mismatch from genuine source replay defect; make causal repair if supported. If isolated host unsuitable, coordinate reuse of existing focused Windows earned-tour PR witness rather than broad candidate rerun. Do not claim Win32 evidence from Linux. No trajectory parity without independently observed replayed trajectory.",
-    "pass_condition": "Actual source-earned Switcher private replay exact record settlement and career preservation, with separately identified platform scope; independent trajectory evidence required for stronger claims."
+    "work_id": "FIDELITY-QA11-SWITCHER-PRIVATE-TRAJECTORY",
+    "action": "Verify independent actual playback active trajectory and repair demonstrated divergence if warranted.",
+    "first_move": "Inspect exact run51775135650 source fb2463a0ce55c334c131685001224f00f21d04b9. Verify artifact receipt, source/replay trace hashes, active sample counts, difference rows, exact record and authority retention. Distinguish observer build/output issue from runtime pose or movement divergence. If exact, record QA-11 evidence and move to next distinct camera/visibility or route gap, coordinating focused Windows witness with delivery workstream. No Win32 or acceptance from Linux.",
+    "pass_condition": "Actual private replay active sample byte identity and exact result/career preservation; independent candidate-bound physical or Windows qualification still separate."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
     "action": "Audit source-consumer differences from retained complete AV witness or prepare an exact-candidate Windows route without re-running Linux."
   },
-  "no_progress_attempts": 1,
+  "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
     "type": "merged_upload_pair_bus_order",
@@ -2310,7 +2311,7 @@
     "result": "Exact source c844f3fd6dcb730b649c2eaa96f4f220def35ffe, validate success, Windows native job cancelled during step76 09:42:26-09:43:56 UTC. Job began 09:08:50; 35-minute workflow timeout. Independently downloaded artifact17840816401 SHA256 matches listed digest. Retained native_first_racer_earned_records/report.json has ordinary three-game Dragster journey pass, single run SHA877d8dafd6b466f3716b19215242b7c3b60d416a678e968e2aee973905150d8c, selector and anonymous save preserved, exact cold readback; no switcher_replay_experiment receipt. No demonstrated replay failure; no further broad Win32 retry. Windows workstream rev486 independently pursuing real Monster route on PR3533."
   },
   "pending_qa11_switcher_linux_isolation": {
-    "status": "Queued; isolated same-pinned AOT product under Linux SDL3/Xvfb, not Win32",
+    "status": "Completed; actual Linux AOT private Switcher replay exact record and career preservation",
     "branch": "experiments/fidelity-qa11-switcher-linux-isolation-20261225",
     "base_sha": "08252efe88573bf6fb7ade04da4a161eb6effddd",
     "source_sha": "1ae8de7a24ea81511388a3d2a31cf30c621d49c2",
@@ -2319,6 +2320,23 @@
     "probe_blob": "1a5d275deab823211d8315c4ebe74bdd9c0856bc",
     "recipe_blob": "26535c700ccf3abcd5ce29110e5319a91044e738",
     "request_blob": "a8b638511d279aac7c838507e95b034c198e53e2",
-    "observed": "Current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d, current main 08252efe88573bf6fb7ade04da4a161eb6effddd; resumed fidelity rev392. Avoided cancelled broad Windows workload. Created fresh experiment from same main, copied only isolated earned Switcher function into experiment probe (calls main native route once, then ordinary Records mode38; no redundant Dragster export). Reuses pinned Baldosa and framework sources, exact main Windows bridge staging commands, Linux SDL3 build with existing pinned SDL3 dependency, profile fixture and Xvfb. Real source-bound route, active contiguous trace and checksums, exact private record, career/archives unchanged; bounded replay receipt and filtered markers on failure; no raw saves, trace sidecars, binaries or ROM uploaded. Prior Linux AOT and standalone SDL3 recipes succeeded separately, but combination with full Modern staging and native journey is not yet validated; Linux-specific build/host failure possible. Exact push run51767632611 queued. No workflow or product change, no Win32/trajectory equivalence or qualification. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "observed": "Current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d, current main 08252efe88573bf6fb7ade04da4a161eb6effddd; resumed fidelity rev392. Avoided cancelled broad Windows workload. Created fresh experiment from same main, copied only isolated earned Switcher function into experiment probe (calls main native route once, then ordinary Records mode38; no redundant Dragster export). Reuses pinned Baldosa and framework sources, exact main Windows bridge staging commands, Linux SDL3 build with existing pinned SDL3 dependency, profile fixture and Xvfb. Real source-bound route, active contiguous trace and checksums, exact private record, career/archives unchanged; bounded replay receipt and filtered markers on failure; no raw saves, trace sidecars, binaries or ROM uploaded. Prior Linux AOT and standalone SDL3 recipes succeeded separately, but combination with full Modern staging and native journey is not yet validated; Linux-specific build/host failure possible. Exact push run51767632611 queued. No workflow or product change, no Win32/trajectory equivalence or qualification. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "artifact_id": 17842127303,
+    "artifact_sha256": "b4acbd9771405e504d9e8627030248394a676fc35ab961d242bfa6bf190f4411",
+    "job_id": 160037378369,
+    "validate_job_id": 160037238842,
+    "result": "Exact run51767632611 source1ae8de7a24ea81511388a3d2a31cf30c621d49c2 validate160037238842 and script160037378369 success. Independently downloaded artifact17842127303 33988 bytes, SHA256 b4acbd9771405e504d9e8627030248394a676fc35ab961d242bfa6bf190f4411 matches metadata, all22 entries CRC clean, receipt success/unreviewed zero credit. Earned Switcher course04 via four-event journey: 4129 ticks, 4703 input frames, 566 inputs, 4701 contiguous active ghost samples (4164 distinct positions), two inactive tail frames. Executed probe independently verified FNV checksums of record and sidecar. Source record SHA256 0b4e170865b35091e3e7dccac2047467d0ed5fc50259b126762667765227a9c4; ghost SHA256 18c32f168c1d43d688225e1a115086e8040efa244424b4ea781e12a5d6b356f3. Actual Records mode38 opens two records, arms course4, admits frame1180, settles exact bytes4703 frames publication disabled, restores practice SRAM and preserves career. Independently compared receipt all four authority hashes and six archive hashes before/after, source hashes present in archive, cold raw/typed/rank readback matches played and saved authority. No new publication markers. Raw trajectory or record bytes not retained so independent re-decoding unavailable; no replay trajectory capture in first attempt, no Win32 or formal acceptance. Recorded QA-11 comment8064219362."
+  },
+  "pending_qa11_switcher_private_trajectory": {
+    "status": "Queued; actual private observer trajectory compared to independently captured earned source",
+    "branch": "experiments/fidelity-qa11-switcher-linux-isolation-20261225",
+    "base_sha": "08252efe88573bf6fb7ade04da4a161eb6effddd",
+    "source_sha": "fb2463a0ce55c334c131685001224f00f21d04b9",
+    "run_id": 51775135650,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51775135650",
+    "observer_blob": "b67b4d7aae025851815614b6c568bde04e48dd1d",
+    "probe_blob": "d64d7975555415a588cc7723df96efc7be2e1c9d",
+    "request_blob": "8195795bff7aee55cabeb2e8e0a587ce94bec318",
+    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; current main still08252efe88573bf6fb7ade04da4a161eb6effddd. Resumed rev393. Same experiment branch and proven isolated Linux recipe. Experiment-only root C++ commit aee141e70e0e05d2e9de91cb5186c240dea5f241 blob b67b4d7aae025851815614b6c568bde04e48dd1d enables existing production read-only ghost sample reader on private replay observer and emits actual encoded trace at settlement; no archive publication, no new input or guest state changes. Probe commit ea171cbb4e0b5927f9e9685ae647b4429563a3f7 blob d64d7975555415a588cc7723df96efc7be2e1c9d parses independent observed sample rows, requires source binding and checksum, contiguity and exact trace byte equality, retains bounded first8 mismatches and counts/hashes only; all original career/record checks still required. Exact request attempt2 source fb2463a0ce55c334c131685001224f00f21d04b9 run51775135650 queued confirmed via Actions collection. Hosted build/runtime result pending; experiment source changes only, no production merge or qualification. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

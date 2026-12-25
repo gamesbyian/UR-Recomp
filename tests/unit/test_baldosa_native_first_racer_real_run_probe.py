@@ -314,9 +314,8 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
         self.assertIn("until 009F == BC 1200\n", script)
         words = [line.split()[1:] for line in script.splitlines()
                  if line.startswith("holdword ")]
-        # Preserve three demonstrated reversals and lower westbound travel;
-        # probe the two remaining reversals and westernmost return.
-        self.assertEqual(words, [["080", "180"]] + [["080", "60"]] * 4 +
+        # Repeat the first complete circuit at an estimated flying-lap phase.
+        circuit = ([["080", "60"]] * 4 +
                          [["040", "60"]] * 2 + [["080", "60"]] * 2 +
                          [["080", "20"], ["040", "40"], ["040", "60"],
                           ["040", "20"], ["080", "40"], ["080", "60"]] +
@@ -326,8 +325,10 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
                           ["080", "40"], ["040", "20"]] +
                          [["040", "60"]] * 3 +
                          [["040", "30"], ["080", "30"]] +
-                         [["080", "60"]] * 3 + [["080", "300"]] * 14 +
-                         [["080", "240"]])
+                         [["080", "60"]] * 3)
+        self.assertEqual(words, [["080", "180"]] + circuit +
+                         ([["080", "70"]] + circuit) * 2 +
+                         [["080", "300"]] * 3 + [["080", "40"]])
         self.assertEqual(sum(int(frames) for _, frames in words), 6300)
         self.assertIn("dump monster-drive-04\nholdword 040 60\n"
                       "dump monster-drive-05\nholdword 040 60\n"
@@ -348,6 +349,9 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
         labels = [line.split()[1] for line in script.splitlines()
                   if line.startswith("dump ")]
         self.assertEqual(len(labels), len(set(labels)))
+        for lap in (2, 3):
+            self.assertIn(f"monster-lap{lap}-start", labels)
+            self.assertIn(f"monster-lap{lap}-lower-16", labels)
         self.assertTrue(script.endswith("quit\n"))
         with tempfile.TemporaryDirectory() as tmp:
             dumps = Path(tmp)

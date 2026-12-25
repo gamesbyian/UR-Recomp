@@ -779,6 +779,10 @@ def monster_attempt_script() -> str:
     continued Left, later stalling near x=2894. Preserve the verified
     prefix; try Right 2845–2925, Left 2925–3155, then Right for the
     estimated westernmost reversal. These times remain exploratory.
+    The lower trial completed a circuit and reduced remaining laps to 2.
+    At f3365 P1 x=3309, at f3665 x=7528; the next approach to x=5144
+    (first f1745) is approximately f3495. Repeat the proven directional
+    sequence with an estimated 1750-frame period, sampling each repeat.
     This is an estimated input route, not original parity or a physics fix.
     """
     drive_blocks = {
@@ -796,6 +800,17 @@ def monster_attempt_script() -> str:
         **{i: "holdword 040 60\n" for i in range(10, 13)},
         13: "holdword 040 30\nholdword 080 30\n",
     }
+    def repeat_circuit(lap: int) -> str:
+        # 1680 frames of verified first-circuit input plus 70 to align
+        # the next flying approach with its first-circuit phase.
+        return ("holdword 080 70\n" + f"dump monster-lap{lap}-start\n" +
+                "".join(drive_blocks.get(i, "holdword 080 60\n") +
+                        f"dump monster-lap{lap}-drive-{i:02d}\n"
+                        for i in range(1, 13)) +
+                "".join(lower_blocks.get(i, "holdword 080 60\n") +
+                        f"dump monster-lap{lap}-lower-{i:02d}\n"
+                        for i in range(1, 17)))
+
     return ("turbo on\nuntil 009F == F6 1800\nwait 300\n" +
             "press down 2\nwait 30\n" * 4 +
             "until 009B == 04 1200\npress start 2\nwait 200\npress start 2\n"
@@ -805,9 +820,10 @@ def monster_attempt_script() -> str:
                     f"dump monster-drive-{i:02d}\n" for i in range(1, 13)) +
             "".join(lower_blocks.get(i, "holdword 080 60\n") +
                     f"dump monster-lower-{i:02d}\n" for i in range(1, 17)) +
+            repeat_circuit(2) + repeat_circuit(3) +
             "".join(f"holdword 080 300\ndump monster-tail-{i:02d}\n"
-                    for i in range(1, 15)) +
-            "holdword 080 240\ndump monster-tail-15\n" +
+                    for i in range(1, 4)) +
+            "holdword 080 40\ndump monster-tail-04\n" +
             "dump monster-terminal\nuntil 009F == BC 1200\ndump monster-result\n"
             "wait 110\npress a 2\nwait 600\ndump monster-post-result\nquit\n")
 

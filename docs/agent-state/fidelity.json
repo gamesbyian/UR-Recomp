@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 386,
+  "revision": 387,
   "status": "running",
-  "updated_utc": "2026-12-25T03:05:18.199Z",
+  "updated_utc": "2026-12-25T04:02:56Z",
   "last_confirmed": {
-    "kind": "qa08_spc_timer2_state",
-    "result": "Exact run51706626752 source30932358bdb52d15c47e54ac9c986cb0dbd07a7d success validate159840471412 script159840676345. Artifact17817083136 downloaded, 1265317 bytes, SHA256 991b38984c0b1735cba16dbc38245e3f53f8f9e89cf3bcbf7e35e3f9c4a28943, all24 ZIP entries CRC clean, receipt exact source unreviewed zero credit; both exit0. Independently verified 498 reference and295 native actual FF reads in reset interval. Both enabled target230 throughout, no F1/FC writes in captured fields3888..3891. First FF read at +10 reference divider12 elapsed phase10; native +11 divider101 countdown3; last +3488 vs+2068 both divider0 counter1. All 497/294 adjacent read increments match 16-cycle prescaler with observed reference elapsed and native countdown (native zero reloads on following cycle). Thus local timer advance correct; native divider already89 ticks ahead (1424 nominal SPC clocks), explaining early pulse to within bus-read phase. Last preceding nonzero FF read at -153 reference vs -336 native; preceding native long polling gaps2739 and6909 clocks vs reference 92 cadence in its last16 reads, so upstream history differs, no local timer speed correction warranted.",
-    "source_sha": "30932358bdb52d15c47e54ac9c986cb0dbd07a7d",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51706626752",
-    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev385. Same controlled experiment baseline, widened Timer2 control/read observation to fields3800..3891 and prior command and instruction capture to3888..3891. Existing reset predicate restricted to field3890 as verified in both exact prior artifact events. Added preceding-read instruction-entry PC association and prior CPU deliveries redacted port/time rows and exact ephemeral port/value suffix matching (not unique correspondence). No raw command values published; existing route/timer/handshake controls retained. Observer commit d01cdc098dfb02d0490c8819c1151c7a4886446c blob8f3d779f94773aae4d104d6463038c6ac7cba9d0. Request attempt7 six keys printable ASCII. Exact source3c2fa7842bf211a789ff65c2c4540097f37973de push run51714107021 confirmed in_progress via Actions collection. No new runtime change, hosted compilation or new result verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qa08_spc_timer_history",
+    "result": "Exact source3c2fa7842bf211a789ff65c2c4540097f37973de, both applicable jobs success. Downloaded exact 1265765-byte archive, independently SHA256 verified, all24 ZIP CRC clean, success/unreviewed receipt zero credit, both exit0. Widened Timer2 capture fields3800..3891 has 4737 reference and4554 native total rows, no F1/FC writes preceding response. No CPU command deliveries before reset in either four-field handshake capture3888..3891, so suffix empty and no direct command comparison possible. Latest instruction-entry PC for preceding16 reads is 0451 reference vs044F native (observer bus phase differs, do not infer opcode mismatch). Reference all15 preceding gaps92 cycles; native gaps2739,6909,2739 plus92-cycle cadence. Nonzero counts at native long gaps1,2,1; ref last preceding pulse at -153, native -336. Independently verified 513 reference and310 native adjacent retained read-pair divider transitions (including gap and interval boundary), zero mismatches with modulo230 and elapsed stage1 phase for reference / (-countdown)%16 for native. No evidence of timer-rate defect. Long gaps suggest autonomous driver workload differences, but earlier command/state divergence and differing absolute clock origins are not excluded. No causal runtime fix.",
+    "source_sha": "3c2fa7842bf211a789ff65c2c4540097f37973de",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51714107021",
+    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d, execution guide, and live rev386. Main now two commits ahead of controlled base, differences limited to Windows tour resume, racer probe and Windows workflow; no SPC implementation changes. Continued same controlled baseline rather than confound comparison. Observer commit ea4ae239095bad37af5748488b36899c2912055d adds per-field preceding FF read totals/first/last/counter sum and bounded 32 most recent >=500-cycle gaps, aggregate PC entry counts and per-PC local cycle totals, no raw instructions or program bytes. Uses existing raw timer and SPC logs; no new product instrumentation/timing changes, controls and sanitization retained. Exact request attempt8, six printable ASCII fields, exact push run51721611898 queued via Actions collection. Hosted compilation and result not verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -460,19 +460,20 @@
     51682426393,
     51691226968,
     51698260493,
-    51706626752
+    51706626752,
+    51714107021
   ],
   "next": {
-    "work_id": "FIDELITY-QA08-SPC-TIMER-HISTORY",
-    "action": "Identify earlier driver or command cadence divergence causing differing Timer2 divider state",
-    "first_move": "Inspect exact run51714107021 artifact/spc-timer-summary.json. Compare earlier control writes, preceding read instruction PCs and command delivery suffix. Independently verify retained state increments and chronology; do not assume repeated commands uniquely correspond. If driver divergence precedes capture, choose targeted producer/consumer comparison or pivot under fallback. Avoid speculative timer delay.",
-    "pass_condition": "Demonstrate causal timer or upstream runtime defect, test targeted repair with controls and integrate proportionately; no acceptance from diagnostic."
+    "work_id": "FIDELITY-QA08-SPC-AUTONOMOUS-GAP",
+    "action": "Determine whether pre-reset native FF read gaps reflect extra driver work or missing instruction progress",
+    "first_move": "Inspect exact run51721611898 spc-timer-summary.json; independently check long gap totals and top PC counts/clock spans, per-field FF count/counter sums, unchanged handshake and route controls. If no actionable causal discrepancy, preserve negative evidence and pivot under fallback rather than further expand this timer history. Earlier command/state divergence not excluded; no local timer compensation.",
+    "pass_condition": "Demonstrate actionable source defect, verify proportionate targeted repair and integrate; no acceptance from diagnostics."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
     "action": "Audit source-consumer differences from retained complete AV witness or prepare an exact-candidate Windows route without re-running Linux."
   },
-  "no_progress_attempts": 0,
+  "no_progress_attempts": 1,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
     "type": "merged_upload_pair_bus_order",
@@ -2239,7 +2240,7 @@
     "result": "Exact run51706626752 source30932358bdb52d15c47e54ac9c986cb0dbd07a7d success validate159840471412 script159840676345. Artifact17817083136 downloaded, 1265317 bytes, SHA256 991b38984c0b1735cba16dbc38245e3f53f8f9e89cf3bcbf7e35e3f9c4a28943, all24 ZIP entries CRC clean, receipt exact source unreviewed zero credit; both exit0. Independently verified 498 reference and295 native actual FF reads in reset interval. Both enabled target230 throughout, no F1/FC writes in captured fields3888..3891. First FF read at +10 reference divider12 elapsed phase10; native +11 divider101 countdown3; last +3488 vs+2068 both divider0 counter1. All 497/294 adjacent read increments match 16-cycle prescaler with observed reference elapsed and native countdown (native zero reloads on following cycle). Thus local timer advance correct; native divider already89 ticks ahead (1424 nominal SPC clocks), explaining early pulse to within bus-read phase. Last preceding nonzero FF read at -153 reference vs -336 native; preceding native long polling gaps2739 and6909 clocks vs reference 92 cadence in its last16 reads, so upstream history differs, no local timer speed correction warranted."
   },
   "pending_qa08_spc_timer_history": {
-    "status": "In progress, exact push confirmed",
+    "status": "Completed; autonomous pre-reset polling divergence confirmed, no prior commands in four-field capture",
     "branch": "experiments/fidelity-qa08-upload-preamble-20261224",
     "base_sha": "8d1befbabe337bfea829ccc2076435aacfd6a616",
     "source_sha": "3c2fa7842bf211a789ff65c2c4540097f37973de",
@@ -2248,6 +2249,23 @@
     "observer_blob": "8f3d779f94773aae4d104d6463038c6ac7cba9d0",
     "recipe_blob": "fbf1de0bcf6e58e806faa3d8797f407e22fa7ec4",
     "request_blob": "a174246d57bbf80bc9c68b7372cb066eacf95b83",
-    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev385. Same controlled experiment baseline, widened Timer2 control/read observation to fields3800..3891 and prior command and instruction capture to3888..3891. Existing reset predicate restricted to field3890 as verified in both exact prior artifact events. Added preceding-read instruction-entry PC association and prior CPU deliveries redacted port/time rows and exact ephemeral port/value suffix matching (not unique correspondence). No raw command values published; existing route/timer/handshake controls retained. Observer commit d01cdc098dfb02d0490c8819c1151c7a4886446c blob8f3d779f94773aae4d104d6463038c6ac7cba9d0. Request attempt7 six keys printable ASCII. Exact source3c2fa7842bf211a789ff65c2c4540097f37973de push run51714107021 confirmed in_progress via Actions collection. No new runtime change, hosted compilation or new result verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev385. Same controlled experiment baseline, widened Timer2 control/read observation to fields3800..3891 and prior command and instruction capture to3888..3891. Existing reset predicate restricted to field3890 as verified in both exact prior artifact events. Added preceding-read instruction-entry PC association and prior CPU deliveries redacted port/time rows and exact ephemeral port/value suffix matching (not unique correspondence). No raw command values published; existing route/timer/handshake controls retained. Observer commit d01cdc098dfb02d0490c8819c1151c7a4886446c blob8f3d779f94773aae4d104d6463038c6ac7cba9d0. Request attempt7 six keys printable ASCII. Exact source3c2fa7842bf211a789ff65c2c4540097f37973de push run51714107021 confirmed in_progress via Actions collection. No new runtime change, hosted compilation or new result verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "artifact_id": 17820467253,
+    "artifact_sha256": "a9721c8f1d1e8c3f6b5a90fdc8a73959673e758c2981f8f0ddf7713abbd25894",
+    "job_id": 159865120280,
+    "validate_job_id": 159864915382,
+    "result": "Exact source3c2fa7842bf211a789ff65c2c4540097f37973de, both applicable jobs success. Downloaded exact 1265765-byte archive, independently SHA256 verified, all24 ZIP CRC clean, success/unreviewed receipt zero credit, both exit0. Widened Timer2 capture fields3800..3891 has 4737 reference and4554 native total rows, no F1/FC writes preceding response. No CPU command deliveries before reset in either four-field handshake capture3888..3891, so suffix empty and no direct command comparison possible. Latest instruction-entry PC for preceding16 reads is 0451 reference vs044F native (observer bus phase differs, do not infer opcode mismatch). Reference all15 preceding gaps92 cycles; native gaps2739,6909,2739 plus92-cycle cadence. Nonzero counts at native long gaps1,2,1; ref last preceding pulse at -153, native -336. Independently verified 513 reference and310 native adjacent retained read-pair divider transitions (including gap and interval boundary), zero mismatches with modulo230 and elapsed stage1 phase for reference / (-countdown)%16 for native. No evidence of timer-rate defect. Long gaps suggest autonomous driver workload differences, but earlier command/state divergence and differing absolute clock origins are not excluded. No causal runtime fix."
+  },
+  "pending_qa08_spc_autonomous_gap": {
+    "status": "Queued, exact push confirmed",
+    "branch": "experiments/fidelity-qa08-upload-preamble-20261224",
+    "base_sha": "8d1befbabe337bfea829ccc2076435aacfd6a616",
+    "source_sha": "3dbff03ba958c3d4017cec64d3fdab9e578c1649",
+    "run_id": 51721611898,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51721611898",
+    "observer_blob": "a8c7de1005c5493089bd1786cc8592b80f441c18",
+    "recipe_blob": "fbf1de0bcf6e58e806faa3d8797f407e22fa7ec4",
+    "request_blob": "5c22a937bec2b510df6ce0598f947c437bb79aa5",
+    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d, execution guide, and live rev386. Main now two commits ahead of controlled base, differences limited to Windows tour resume, racer probe and Windows workflow; no SPC implementation changes. Continued same controlled baseline rather than confound comparison. Observer commit ea4ae239095bad37af5748488b36899c2912055d adds per-field preceding FF read totals/first/last/counter sum and bounded 32 most recent >=500-cycle gaps, aggregate PC entry counts and per-PC local cycle totals, no raw instructions or program bytes. Uses existing raw timer and SPC logs; no new product instrumentation/timing changes, controls and sanitization retained. Exact request attempt8, six printable ASCII fields, exact push run51721611898 queued via Actions collection. Hosted compilation and result not verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

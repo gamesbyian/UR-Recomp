@@ -12,6 +12,7 @@
 #include "baldosa_native_records_summary.hpp"
 #include "baldosa_native_run_record_admission.hpp"
 #include "completed_run_replay.hpp"
+#include "completed_run_ghost_trace.hpp"
 #include "baldosa_native_profile_path_guard.hpp"
 #include "baldosa_native_multiplayer_records_summary.hpp"
 #include "baldosa_native_run_save_feedback.hpp"
@@ -372,7 +373,9 @@ bool g_records_two_player = false;
 std::optional<ur::product::StoredRunRecord> g_replay_selection;
 std::string g_replay_selection_owner;
 ur::product::NativeCompletedRunReplay g_private_replay;
-ur::product::BaldosaGuestResultObserver g_private_replay_observer;
+// Experiment-only observer of real private replay frames; no archive publication.
+ur::product::BaldosaGuestResultObserver g_private_replay_observer{
+    &ur::product::read_completed_run_ghost_world_sample};
 
 ur::product::RunPlaybackTarget native_replay_target(int course) {
     char id[16]{};
@@ -5928,6 +5931,14 @@ extern "C" void ur_baldosa_modern_root_replay_observe(
     if (!result) return;
     const auto record = assemble_baldosa_native_run_record(*result, {true, false});
     const bool matched = record && g_private_replay.settle(*record);
+    if (record) {
+        CompletedRunGhostTrace trace;
+        trace.run_artifact_checksum = completed_run_record_artifact_checksum(*record);
+        trace.samples = result->ghost_samples;
+        const std::string encoded = encode_completed_run_ghost_trace(trace);
+        std::fprintf(stderr, "UR_FIDELITY_REPLAY_TRACE_BEGIN\n%sUR_FIDELITY_REPLAY_TRACE_END\n",
+            encoded.c_str());
+    }
     std::fprintf(stderr,
         "UR_BALDOSA_PRIVATE_REPLAY settled=%d exact_record_bytes=%d frames=%llu publication=disabled\n",
         matched ? 1 : 0, matched ? 1 : 0,

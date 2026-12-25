@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Which SPC instruction path or cycle-count difference explains the 1421-cycle divergence between the reset response at 0599 and port 2 access at 04A6?",
-  "expected": "Compare bounded instruction-entry PC counts and local cycle gaps between the same redacted handshake events; retain prior gameplay controls. Raw SPC trace stays ephemeral; no runtime timing edit or acceptance.",
+  "question": "Which actual operand or register predicate controls the 203 missing iterations at SPC PCs 048B and 048D during reset?",
+  "expected": "Compare per-PC entry flags and zero predicates, actual operand addresses and zero/nonzero read outcomes, including DSP selector if applicable; retain previous route and handshake controls. No runtime edit.",
   "owner": "fidelity",
-  "attempt": 4
+  "attempt": 5
 }

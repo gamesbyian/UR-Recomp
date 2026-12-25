@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
@@ -959,8 +960,16 @@ def switcher_replay_experiment(exe: Path, rom: Path, fixture: Path,
                                receipt: dict) -> None:
     # Isolated diagnostic, in addition to the ordinary CI export journey.
     # Earn the entire route rather than import or edit profile bytes.
-    run(exe, rom, fixture, output, video=video, timeout=timeout,
-        earned_tour=True, fourth_event=True)
+    old_trace = os.environ.get("UR_BALDOSA_EARNED_TOUR_TRACE")
+    os.environ["UR_BALDOSA_EARNED_TOUR_TRACE"] = "1"
+    try:
+        run(exe, rom, fixture, output, video=video, timeout=timeout,
+            earned_tour=True, fourth_event=True)
+    finally:
+        if old_trace is None:
+            os.environ.pop("UR_BALDOSA_EARNED_TOUR_TRACE", None)
+        else:
+            os.environ["UR_BALDOSA_EARNED_TOUR_TRACE"] = old_trace
     user = output / "Brand New Player With Spaces"
     archive = user / "runs" / P1
     paths = sorted(archive.glob("*.urrun"))
@@ -976,19 +985,18 @@ def switcher_replay_experiment(exe: Path, rom: Path, fixture: Path,
         raise ValueError("Displayed recent archive is not the earned Switcher race")
     frame_count = int(fields["frame_count"])
     ticks = int(fields["elapsed_ticks60"])
-    def checksum(lines):
-        value = 1469598103934665603
+    def checksum(lines, value):
         for byte in ("\n".join(lines) + "\n").encode("ascii"):
             value = ((value ^ byte) * 1099511628211) & 0xffffffffffffffff
         return f"checksum {value:016x}"
     # Use the production wire format, independently check both checksums.
     record_lines = record.splitlines()
     ghost_lines = trace.splitlines()
-    if (record_lines[-1] != checksum(record_lines[:-1])
+    if (record_lines[-1] != checksum(record_lines[:-1], 14695981039346656037)
             or ghost_lines[0] != "URRUN_GHOST_TRACE 1"
             or ghost_lines[1] != "run_checksum " + fields["checksum"]
             or ghost_lines[-2] != "END"
-            or ghost_lines[-1] != checksum(ghost_lines[:-1])):
+            or ghost_lines[-1] != checksum(ghost_lines[:-1], 1469598103934665603)):
         raise ValueError("Source record or sidecar failed integrity checks")
     rows = [line.split() for line in ghost_lines[2:-2]]
     if not rows or any(len(row) != 16 or row[0] != "sample" for row in rows):
@@ -998,7 +1006,11 @@ def switcher_replay_experiment(exe: Path, rom: Path, fixture: Path,
     if (frames != list(range(len(frames))) or frames[-1] >= frame_count
             or len({row[1:3] for row in samples}) < 10 or ticks <= 0):
         raise ValueError("Source ghost lacks a real contiguous moving active window")
-    receipt.update(source_record=record, source_ghost=trace,
+    receipt.update(source_record_checksum=fields["checksum"],
+                   source_ghost_checksum=ghost_lines[-1].split()[1],
+                   source_ghost_first_sample=samples[0],
+                   source_ghost_last_sample=samples[-1],
+                   source_ghost_distinct_positions=len({row[1:3] for row in samples}),
                    source_record_sha256=sha256(source),
                    source_ghost_sha256=sha256(Path(str(source) + ".urghost")),
                    frame_count=frame_count, active_samples=len(frames),
@@ -1077,7 +1089,7 @@ def main() -> int:
                    "private_replay_exact_record_and_career_isolation": False}
         try:
             switcher_replay_experiment(*args_list[:3],
-                                       args_list[-1] / "switcher-experiment",
+                                       args_list[-1].with_name("native_switcher_replay_experiment"),
                                        video=args.video, timeout=args.timeout,
                                        receipt=receipt)
         finally:

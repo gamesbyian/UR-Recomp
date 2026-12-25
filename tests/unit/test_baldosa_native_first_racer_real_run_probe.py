@@ -314,13 +314,17 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
         self.assertIn("until 009F == BC 1200\n", script)
         words = [line.split()[1:] for line in script.splitlines()
                  if line.startswith("holdword ")]
-        # Preserve the demonstrated first reversal and change only the
-        # estimated second 120-frame Left window; extra dumps do not add frames.
+        # Preserve the two demonstrated reversals, then try the lower
+        # westbound route and estimated western return without adding frames.
         self.assertEqual(words, [["080", "180"]] + [["080", "60"]] * 4 +
                          [["040", "60"]] * 2 + [["080", "60"]] * 2 +
                          [["080", "20"], ["040", "40"], ["040", "60"],
                           ["040", "20"], ["080", "40"], ["080", "60"]] +
-                         [["080", "60"]] * 5 + [["080", "300"]] * 17)
+                         [["080", "40"], ["040", "20"]] +
+                         [["040", "60"]] * 11 +
+                         [["040", "10"], ["080", "50"]] +
+                         [["080", "60"]] * 3 + [["080", "300"]] * 14 +
+                         [["080", "240"]])
         self.assertEqual(sum(int(frames) for _, frames in words), 6300)
         self.assertIn("dump monster-drive-04\nholdword 040 60\n"
                       "dump monster-drive-05\nholdword 040 60\n"
@@ -330,6 +334,10 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
                       "holdword 040 60\ndump monster-drive-10\n"
                       "holdword 040 20\nholdword 080 40\n"
                       "dump monster-drive-11\n", script)
+        self.assertIn("dump monster-drive-12\nholdword 080 40\n"
+                      "holdword 040 20\ndump monster-lower-01\n", script)
+        self.assertIn("dump monster-lower-12\nholdword 040 10\n"
+                      "holdword 080 50\ndump monster-lower-13\n", script)
         labels = [line.split()[1] for line in script.splitlines()
                   if line.startswith("dump ")]
         self.assertEqual(len(labels), len(set(labels)))

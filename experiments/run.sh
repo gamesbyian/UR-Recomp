@@ -78,7 +78,7 @@ R=$?
 N=$?
 set -e
 for side in reference native; do
-  grep -vE '^QA08(PORT|HS) ' "$TMP/$side.log" > "$OUT/$side.log"
+  grep -vE '^QA08(PORT|HS|SPC) ' "$TMP/$side.log" > "$OUT/$side.log"
 done
 printf '%s %s\n' "$R" "$N" > "$OUT/exit-status.txt"
 test "$R" = 0 && test "$N" = 0
@@ -88,4 +88,5 @@ python3 experiments/qa08-current-2p.py verify-preamble "$TMP" "$OUT"
 python3 experiments/qa08-current-2p.py verify-path "$OUT"
 python3 experiments/qa08-current-2p.py verify-early "$OUT"
 python3 experiments/qa08-current-2p.py verify-handshake "$TMP" "$OUT"
+python3 experiments/qa08-current-2p.py verify-spc-path "$TMP" "$OUT"
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

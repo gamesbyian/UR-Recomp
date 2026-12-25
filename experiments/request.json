@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Why is the Timer 2 divider already 89 counts ahead at the first reset-loop FF read?",
-  "expected": "Compare earlier actual F1/FC writes, prior FF read instruction PCs and matched command delivery suffix timing. Preserve route and timer controls; distinguish upstream command cadence from local timer state. No timing edit.",
+  "question": "Do the long Timer2 read gaps before the reset correspond to autonomous SPC driver work, or to missing instruction progress?",
+  "expected": "Retain bounded per-field timer read counts and long-gap aggregate instruction counts and clocks, compare both engines before reset, and preserve previous route and handshake controls. No raw instruction bytes or command values, no runtime timing changes.",
   "owner": "fidelity",
-  "attempt": 7
+  "attempt": 8
 }

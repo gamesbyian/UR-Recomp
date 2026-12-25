@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 388,
+  "revision": 389,
   "status": "running",
-  "updated_utc": "2026-12-25T04:59:00Z",
+  "updated_utc": "2026-12-25T06:02:10Z",
   "last_confirmed": {
-    "kind": "qa08_spc_autonomous_gap_pivot",
-    "result": "Exact source3dbff03ba958c3d4017cec64d3fdab9e578c1649 validate159889381078 and script159889560621 success. Independently downloaded 1274488-byte artifact17823294935, SHA256 0d47ce05627dc8c0f9ffc49f65ac8dfc12b6a7f652ef04de01b0f0f82b473950 matches metadata, all24 ZIP entries CRC clean, exact success/unreviewed receipt zero credit. Both exit0 at5484, four milestones248/1638/1989/5184 equal, 84 result rows and 7278 pairs each, handshake6000/4570 and driver3524/2103 reproduced. In 91 preceding fields, FF read totals4238/4258, nonzero314/315, counter sum423/424. Independently summed bounded pre-reset gap rows: reference6 gaps34700 clocks8763 entries, native8 gaps44469 clocks11205 entries; all14 elapsed values equal endpoint difference and entry span. All seven 2739-clock gaps (3 reference,4 native) match 734 instruction entries,149 distinct PCs and identical retained top20 PC count and tick lists. Other long gaps show similar top PC signatures but are not uniquely aligned; retained aggregate data cannot exclude unobserved intra-gap stalls. Both engines execute substantial similar driver workloads, so extra native gaps in recent reset-relative capture do not establish a causal defect, timer-rate correction unwarranted. Stop this trace expansion under recorded fallback; no production change or qualification.",
-    "source_sha": "3dbff03ba958c3d4017cec64d3fdab9e578c1649",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51721611898",
-    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d, execution guide, project plan, live rev387 and Windows checkpoint. Main08252efe88573bf6fb7ade04da4a161eb6effddd still two commits ahead of controlled base, six unrelated Windows files. Windows owns #3533 Monster route, nominee unchanged. Invoked fallback after two attempts without actionable cause. Started distinct source-consumer review of retained Zoo result state run51364074591: imported ram.txt blob6a39be138ed55e4cb0470fdb38f03925e47a236a labels $7E009F wTextPos (DrawText tilemap cursor), not menu selection; $7E081E/$7E085E are unmapped in that imported list. Treat prior diagnostic menu label as an unverified semantic interpretation, no benign classification. Need examine actual diagnostic extraction and source writers/consumers before any new experiment. No new raw capture, source mutation or candidate change. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "zoo_result_state_consumer_audit",
+    "result": "Historical result-state producer exact blob60bdf47b23624ada47abc071ac17104d1962c959 reads raw WRAM[0x9f] as menu, [0xce] track, [0x313] in_race, no transformation. Imported ram.txt labels 009F wTextPos, 009B wMenuCursor and 0313 wJoy2VertDir: symbol hypotheses conflict with empirically used product phase predicates, not sufficient to change them. Current native/product/baldosa_guest_result_observer.cpp consumes 009F only for inactive eligible Race records, requiring 0x99 or kOrdinaryTwoPlayerRaceResultMenu; decoded tour slot must be 1 or 4, so Zoo Circuit is excluded before result admission. Observed f6243 values 15/16 decimal (0x0F/0x10) are not those predicates. Historical original source witness analysis/data/zoo-original-menu-host-order-20261009.json records executed 83:988A writing 009F 0x84->0x16 and 00CE 0->1 during the return; imported symbols place 83:988A inside candidate Sram_RestoreDirectPage (83:987D..9893). Different route/clock, not proof of current writer or actual semantics. Current 081E/085E still unmapped; no demonstrated consequential consumer defect. Do not alter phase predicates, mask differences or classify scratch harmless. No new capture or product change.",
+    "source_sha": "08252efe88573bf6fb7ade04da4a161eb6effddd",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51364074591",
+    "observed": "Read live main AGENTS.md, execution guide, project plan and fidelity rev388; current main still 08252efe. Checked exact historical capture producer, current production observer, probe_original_event_complete.py and imported source symbols, prior original CPU trace and raw result-state receipt. Historical trace is durable but raw ZIP not rehashed this invocation. Existing 30 raster/SRAM matches and brief state mismatch remain bounded evidence only. Windows rev482 owns Monster PR3533 experiment; do not overlap. Pivot to QA11 #977 fresh-process replay/ghost evidence, reviewed current completed_run_replay.cpp and completed_run_ghost_policy.cpp, no direct defect yet established. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -465,10 +465,10 @@
     51721611898
   ],
   "next": {
-    "work_id": "FIDELITY-ZOO-RESULT-CONSUMER",
-    "action": "Audit retained Zoo result-state source/consumer discrepancy independently of QA08 SPC timing",
-    "first_move": "Inspect exact historical capture producer and current source for WRAM $009F (imported wTextPos), $081E/$085E and actual result/menu state extraction. Use already audited run51364074591 and full AV run50931199634 to decide whether a distinct causal bug is demonstrated; do not assume imported symbols or a transient matching raster prove harmlessness. If not actionable, pivot to distinct QA11 ghost/replay or QA01 gameplay issue using existing exact evidence, avoiding Windows #3533 and repeated speculative phase experiments.",
-    "pass_condition": "Demonstrate independently relevant consumer defect and verify targeted repair if present, otherwise preserve bounded negative evidence and pursue independent useful work. No new acceptance from diagnostics."
+    "work_id": "FIDELITY-QA11-REPLAY-GHOST",
+    "action": "Advance independent completed-run replay and ghost fidelity under QA11 #977, avoiding Windows Monster route",
+    "first_move": "Inspect current completed-run-replay-acceptance and ghost-target-native-acceptance workflow evidence and exact native replay/ghost consumer integration; identify a distinct demonstrated failure or missing actual course/controller witness. Reuse existing actual route inputs and source provenance; do not rerun passed cases without a falsifiable changed question. If a runtime defect is reproduced, repair and integrate with targeted tests; otherwise qualify bounded evidence without claiming release acceptance.",
+    "pass_condition": "Actual verified native replay/ghost behavior or independently reproduced causal defect with targeted integrated repair; preserve unsupported cases, exact source identity and no automatic gate credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",

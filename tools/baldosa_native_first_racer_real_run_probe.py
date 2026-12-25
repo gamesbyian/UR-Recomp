@@ -768,25 +768,36 @@ def exercise_fourth_event(exe: Path, rom: Path, fixture: Path, user: Path,
 
 
 def monster_attempt_script() -> str:
-    """Controlled direction trial at the first observed east-side reversal.
+    """Controlled direction trials at the observed course reversals.
 
-    The no-jump control and authenticated geometry trace agreed through
-    frame 1925, when the CPU was near (7776, 665) and P1 was at
-    (7696, 572). Over the next 120 frames the CPU moved west to
-    (6141, 1049), but P1 stayed at the eastern boundary. Change only
-    those two 60-frame input blocks to Left (040), keeping all other
-    input, sampling and result assertions intact. This is exploratory
-    input, not an authenticated original route or a physics fix.
+    The first Left window (frames 1925–2045) moved P1 west alongside
+    the CPU, and restoring Right negotiated the following turn. At
+    frame 2165 P1 was at (7347, 1395); the CPU then moved west to
+    (6480, 1914) by 2285 while P1 stalled at the east boundary again.
+    Try Left from 2185 to 2305 (20 frames after drive-08), then Right
+    toward the observed lower eastbound segment. The new window is
+    an estimate from sampled trajectories, not an authenticated
+    original input route or a physics fix.
     """
+    drive_blocks = {
+        5: "holdword 040 60\n",
+        6: "holdword 040 60\n",
+        9: "holdword 080 20\nholdword 040 40\n",
+        10: "holdword 040 60\n",
+        11: "holdword 040 20\nholdword 080 40\n",
+    }
     return ("turbo on\nuntil 009F == F6 1800\nwait 300\n" +
             "press down 2\nwait 30\n" * 4 +
             "until 009B == 04 1200\npress start 2\nwait 200\npress start 2\n"
             "until 0313 == 01 1800\nuntil 00CE == 04 1200\ndump monster-active\n"
             "holdword 080 180\ndump monster-drive-00\n" +
-            "".join(f"holdword {'040' if i in (5, 6) else '080'} 60\n"
+            "".join(drive_blocks.get(i, "holdword 080 60\n") +
                     f"dump monster-drive-{i:02d}\n" for i in range(1, 13)) +
+            "".join(f"holdword 080 60\ndump monster-lower-{i:02d}\n"
+                    for i in range(1, 5)) +
+            "holdword 080 60\ndump monster-tail-01\n" +
             "".join(f"holdword 080 300\ndump monster-tail-{i:02d}\n"
-                    for i in range(1, 19)) +
+                    for i in range(2, 19)) +
             "dump monster-terminal\nuntil 009F == BC 1200\ndump monster-result\n"
             "wait 110\npress a 2\nwait 600\ndump monster-post-result\nquit\n")
 
@@ -823,9 +834,8 @@ def monster_motion_summary(dumps: Path, *, rom: Path | None = None) -> dict:
     from probe_live_course_world_cells import decoded_course_identity
     observations = {}
     rom_bytes = rom.read_bytes() if rom is not None else None
-    # Keep the authenticated samples around the controlled direction change,
-    # and include the first two samples after restoring Right.
-    geometry_samples = {f"monster-drive-{i:02d}" for i in range(3, 9)}
+    # Preserve the first turn samples and authenticate the second reversal.
+    geometry_samples = {f"monster-drive-{i:02d}" for i in range(3, 13)}
     for path in sorted(dumps.glob("monster-*.wram.bin")):
         sample = snapshot(path)
         w = path.read_bytes()

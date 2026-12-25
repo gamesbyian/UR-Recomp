@@ -314,15 +314,22 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
         self.assertIn("until 009F == BC 1200\n", script)
         words = [line.split()[1:] for line in script.splitlines()
                  if line.startswith("holdword ")]
-        # Preserve the entire original input timeline except for the two
-        # measured 60-frame reversal blocks immediately after drive-04.
-        self.assertEqual(words, [["080", "180"]] + [
-            ["040" if i in (5, 6) else "080", "60"] for i in range(1, 13)
-        ] + [["080", "300"]] * 18)
+        # Preserve the demonstrated first reversal and change only the
+        # estimated second 120-frame Left window; extra dumps do not add frames.
+        self.assertEqual(words, [["080", "180"]] + [["080", "60"]] * 4 +
+                         [["040", "60"]] * 2 + [["080", "60"]] * 2 +
+                         [["080", "20"], ["040", "40"], ["040", "60"],
+                          ["040", "20"], ["080", "40"], ["080", "60"]] +
+                         [["080", "60"]] * 5 + [["080", "300"]] * 17)
         self.assertEqual(sum(int(frames) for _, frames in words), 6300)
         self.assertIn("dump monster-drive-04\nholdword 040 60\n"
                       "dump monster-drive-05\nholdword 040 60\n"
                       "dump monster-drive-06\nholdword 080 60\n", script)
+        self.assertIn("dump monster-drive-08\nholdword 080 20\n"
+                      "holdword 040 40\ndump monster-drive-09\n"
+                      "holdword 040 60\ndump monster-drive-10\n"
+                      "holdword 040 20\nholdword 080 40\n"
+                      "dump monster-drive-11\n", script)
         labels = [line.split()[1] for line in script.splitlines()
                   if line.startswith("dump ")]
         self.assertEqual(len(labels), len(set(labels)))

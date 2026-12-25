@@ -314,10 +314,15 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
         self.assertIn("until 009F == BC 1200\n", script)
         words = [line.split()[1:] for line in script.splitlines()
                  if line.startswith("holdword ")]
-        self.assertTrue(all(word == "080" for word, _ in words))
+        # Preserve the entire original input timeline except for the two
+        # measured 60-frame reversal blocks immediately after drive-04.
+        self.assertEqual(words, [["080", "180"]] + [
+            ["040" if i in (5, 6) else "080", "60"] for i in range(1, 13)
+        ] + [["080", "300"]] * 18)
         self.assertEqual(sum(int(frames) for _, frames in words), 6300)
-        self.assertEqual(script.count("holdword 080 60\n"), 12)
-        self.assertEqual(script.count("holdword 080 300\n"), 18)
+        self.assertIn("dump monster-drive-04\nholdword 040 60\n"
+                      "dump monster-drive-05\nholdword 040 60\n"
+                      "dump monster-drive-06\nholdword 080 60\n", script)
         labels = [line.split()[1] for line in script.splitlines()
                   if line.startswith("dump ")]
         self.assertEqual(len(labels), len(set(labels)))

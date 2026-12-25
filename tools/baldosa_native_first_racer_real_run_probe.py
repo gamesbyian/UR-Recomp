@@ -768,22 +768,23 @@ def exercise_fourth_event(exe: Path, rom: Path, fixture: Path, user: Path,
 
 
 def monster_attempt_script() -> str:
-    """Controlled no-jump trial through the observed east-side stall.
+    """Controlled direction trial at the first observed east-side reversal.
 
-    Alternating B and right reached (7773, 883) with three laps remaining,
-    then stayed on the same contact for 2400 frames. Right alone eventually
-    displaced the rider but did not clear the checkpoint. Remove B from
-    the approach itself; densely sample the first 720 frames to locate
-    the approach and compare the CPU path. This is exploratory input,
-    not an authenticated original route.
+    The no-jump control and authenticated geometry trace agreed through
+    frame 1925, when the CPU was near (7776, 665) and P1 was at
+    (7696, 572). Over the next 120 frames the CPU moved west to
+    (6141, 1049), but P1 stayed at the eastern boundary. Change only
+    those two 60-frame input blocks to Left (040), keeping all other
+    input, sampling and result assertions intact. This is exploratory
+    input, not an authenticated original route or a physics fix.
     """
     return ("turbo on\nuntil 009F == F6 1800\nwait 300\n" +
             "press down 2\nwait 30\n" * 4 +
             "until 009B == 04 1200\npress start 2\nwait 200\npress start 2\n"
             "until 0313 == 01 1800\nuntil 00CE == 04 1200\ndump monster-active\n"
             "holdword 080 180\ndump monster-drive-00\n" +
-            "".join(f"holdword 080 60\ndump monster-drive-{i:02d}\n"
-                    for i in range(1, 13)) +
+            "".join(f"holdword {'040' if i in (5, 6) else '080'} 60\n"
+                    f"dump monster-drive-{i:02d}\n" for i in range(1, 13)) +
             "".join(f"holdword 080 300\ndump monster-tail-{i:02d}\n"
                     for i in range(1, 19)) +
             "dump monster-terminal\nuntil 009F == BC 1200\ndump monster-result\n"
@@ -822,9 +823,9 @@ def monster_motion_summary(dumps: Path, *, rom: Path | None = None) -> dict:
     from probe_live_course_world_cells import decoded_course_identity
     observations = {}
     rom_bytes = rom.read_bytes() if rom is not None else None
-    # The previous identical input trial located the first divergence here.
-    # Reuse that input so the additional evidence has a controlled comparison.
-    geometry_samples = {f"monster-drive-{i:02d}" for i in range(3, 7)}
+    # Keep the authenticated samples around the controlled direction change,
+    # and include the first two samples after restoring Right.
+    geometry_samples = {f"monster-drive-{i:02d}" for i in range(3, 9)}
     for path in sorted(dumps.glob("monster-*.wram.bin")):
         sample = snapshot(path)
         w = path.read_bytes()

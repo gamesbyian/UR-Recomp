@@ -165,11 +165,11 @@ def patch_reference_cpu(core):
 static int qa08_call_frame=-1;
 static unsigned qa08_last_pc=0;
 extern "C" void qa08_ref_spc(unsigned pc,unsigned long long cycle) {
-    if (qa08_call_frame<3890 || qa08_call_frame>3891) return;
+    if (qa08_call_frame<3888 || qa08_call_frame>3891) return;
     fprintf(stderr,"QA08SPC %d %u %llu\n",qa08_call_frame,pc,cycle);
 }
 extern "C" void qa08_ref_timer(unsigned kind,unsigned adr,unsigned enable,unsigned target,unsigned phase,unsigned divider,unsigned counter,unsigned long long cycle) {
-    if (qa08_call_frame<3888 || qa08_call_frame>3891) return;
+    if (qa08_call_frame<3800 || qa08_call_frame>3891) return;
     fprintf(stderr,"QA08TIMER %d %u %u %u %u %u %u %u %llu\n",qa08_call_frame,kind,adr,enable,target,phase,divider,counter,cycle);
 }
 extern "C" void qa08_ref_loop(int kind,unsigned pc,unsigned adr,unsigned value,unsigned aux,unsigned long long cycle) {
@@ -177,7 +177,7 @@ extern "C" void qa08_ref_loop(int kind,unsigned pc,unsigned adr,unsigned value,u
     fprintf(stderr,"QA08LOOP %d %d %u %u %u %u %llu\n",qa08_call_frame,kind,pc,adr,value,aux,cycle);
 }
 extern "C" void qa08_ref_handshake(int kind,int port,int value,unsigned pc,unsigned long long cycle) {
-    if (qa08_call_frame<3890 || qa08_call_frame>3891) return;
+    if (qa08_call_frame<3888 || qa08_call_frame>3891) return;
     fprintf(stderr,"QA08HS %d %d %d %d %u %llu\n",qa08_call_frame,kind,port,value,pc,cycle);
 }
 void qa08_ref_port(int kind,int port,int value) {
@@ -314,7 +314,7 @@ def patch_native_ports(root):
     apu=root/"runner/src/snes/apu.c"
     replace_once(apu,"void apu_writePortNow(Apu* apu, uint8_t port, uint8_t val) {",r"""static void qa08_native_handshake(Apu* apu,int kind,int port,int value) {
   extern int snes_frame_counter;
-  if (snes_frame_counter<3890 || snes_frame_counter>3891) return;
+  if (snes_frame_counter<3888 || snes_frame_counter>3891) return;
   fprintf(stderr,"QA08HS %d %d %d %d %u %llu\n",snes_frame_counter,kind,port,value,
       (unsigned)apu->spc->pc,(unsigned long long)apu->portClock);
 }
@@ -323,14 +323,14 @@ void apu_writePortNow(Apu* apu, uint8_t port, uint8_t val) {""")
     replace_once(apu,"      uint8_t v = apu->inPorts[adr - 0xf4];","      uint8_t v = apu->inPorts[adr - 0xf4];\n      qa08_native_handshake(apu,1,adr-0xf4,v);")
     replace_once(apu,"      apu->outPorts[adr - 0xf4] = val;","      apu->outPorts[adr - 0xf4] = val;\n      qa08_native_handshake(apu,2,adr-0xf4,val);")
     replace_once(apu,"    apu->cpuCyclesLeft = spc_runOpcode(apu->spc);",r"""    { extern int snes_frame_counter;
-      if (snes_frame_counter>=3890 && snes_frame_counter<=3891)
+      if (snes_frame_counter>=3888 && snes_frame_counter<=3891)
         fprintf(stderr,"QA08SPC %d %u %llu\n",snes_frame_counter,
           (unsigned)apu->spc->pc,(unsigned long long)apu->portClock); }
     apu->cpuCyclesLeft = spc_runOpcode(apu->spc);""")
     # Timer register snapshots only; before destructive read and after actual write.
     replace_once(apu,"uint8_t apu_cpuRead(Apu* apu, uint16_t adr) {",r"""static void qa08_native_timer(Apu* apu,unsigned kind,unsigned adr) {
   extern int snes_frame_counter;
-  if (snes_frame_counter<3888 || snes_frame_counter>3891) return;
+  if (snes_frame_counter<3800 || snes_frame_counter>3891) return;
   Timer *t=&apu->timer[2];
   fprintf(stderr,"QA08TIMER %d %u %u %u %u %u %u %u %llu\n",snes_frame_counter,kind,adr,(unsigned)t->enabled,(unsigned)t->target,(unsigned)t->cycles,(unsigned)t->divider,(unsigned)t->counter,(unsigned long long)apu->portClock);
 }
@@ -597,7 +597,7 @@ def verify_handshake(logdir,out):
                 t=l.split()
                 if len(t)!=7: raise ValueError("handshake row width")
                 row=list(map(int,t[1:]))
-                if not (3890<=row[0]<=3891 and 0<=row[1]<=2 and 0<=row[2]<=3 and 0<=row[3]<=255 and 0<=row[4]<=65535 and row[5]>=0):
+                if not (3888<=row[0]<=3891 and 0<=row[1]<=2 and 0<=row[2]<=3 and 0<=row[3]<=255 and 0<=row[4]<=65535 and row[5]>=0):
                     raise ValueError("handshake row range")
                 rows.append(row)
             elif l.startswith("QA08PORT "):
@@ -608,7 +608,7 @@ def verify_handshake(logdir,out):
             raise ValueError("missing or oversized handshake data")
         if any(a[5]>b[5] for a,b in zip(rows,rows[1:])):
             raise ValueError("handshake clocks not monotonic")
-        reset=next(i for i,r in enumerate(rows) if r[1:4]==[0,0,255])
+        reset=next(i for i,r in enumerate(rows) if r[0]==3890 and r[1:4]==[0,0,255])
         ready0=next(i for i in range(reset+1,len(rows)) if rows[i][1:4]==[2,0,170])
         ready1=next(i for i in range(reset+1,len(rows)) if rows[i][1:4]==[2,1,187])
         ready=max(ready0,ready1)
@@ -642,7 +642,7 @@ def verify_spc_path(logdir,out):
             t=line.split()
             if len(t)!=4: raise ValueError("SPC trace width")
             frame,pc,clock=map(int,t[1:])
-            if not 3890<=frame<=3891 or not 0<=pc<=65535 or clock<0: raise ValueError("SPC trace range")
+            if not 3888<=frame<=3891 or not 0<=pc<=65535 or clock<0: raise ValueError("SPC trace range")
             if rows and clock<=rows[-1][1]: raise ValueError("SPC trace not strictly increasing")
             rows.append((pc,clock))
         if not 0<len(rows)<500000: raise ValueError("SPC trace missing or oversized")
@@ -719,7 +719,7 @@ def verify_timer(logdir,out):
             t=line.split()
             if len(t)!=10: raise ValueError("timer trace width")
             f,k,adr,en,target,phase,divider,counter,c=map(int,t[1:])
-            if not (3888<=f<=3891 and ((k==0 and adr==255) or (k==1 and adr in (241,252))) and en in (0,1) and 0<=target<=255 and 0<=phase<=255 and 0<=divider<=255 and 0<=counter<=15):
+            if not (3800<=f<=3891 and ((k==0 and adr==255) or (k==1 and adr in (241,252))) and en in (0,1) and 0<=target<=255 and 0<=phase<=255 and 0<=divider<=255 and 0<=counter<=15):
                 raise ValueError("timer trace range")
             rows.append([f,k,adr,en,target,phase,divider,counter,c-lo])
         if not 0<len(rows)<200000 or any(a[-1]>b[-1] for a,b in zip(rows,rows[1:])):
@@ -734,6 +734,44 @@ def verify_timer(logdir,out):
           "interval_reads":reads,
           "targets":sorted(set(r[4] for r in reads)),
           "first":reads[0],"last":reads[-1]}
+    # Compare actual prior CPU command deliveries, without exporting command bytes.
+    # Associate each timer read with the latest instruction entry, not the
+    # post-fetch PC. Native atomic accesses and reference bus ticks differ.
+    from bisect import bisect_right
+    histories={}
+    for side in ("reference","native"):
+        events=json.loads((out/(side+"-handshake-events.json")).read_text())
+        reset=events[0][-1]
+        origin=events[4][-1]
+        commands=[]
+        pcs=[]
+        clocks=[]
+        for line in (logdir/(side+".log")).open():
+            if line.startswith("QA08HS "):
+                f,k,port,value,pc,c=map(int,line.split()[1:])
+                if k==0 and c<reset:
+                    commands.append((port,value,c-origin))
+            elif line.startswith("QA08SPC "):
+                f,pc,c=map(int,line.split()[1:])
+                pcs.append(pc)
+                clocks.append(c)
+        histories[side]=commands[-64:]
+        for row in result[side]["preceding_reads"]:
+            i=bisect_right(clocks,origin+row[-1])-1
+            row.append(pcs[i] if i>=0 else None)
+        result[side]["preceding_read_columns"]=result[side]["columns"]+["latest_instruction_entry_pc"]
+        result[side]["preceding_command_count"]=len(commands)
+    r,n=histories["reference"],histories["native"]
+    suffix=0
+    for a,b in zip(reversed(r),reversed(n)):
+        if a[:2]!=b[:2]: break
+        suffix+=1
+    result["prior_commands"]={"matched_suffix":suffix,
+        "available":[len(r),len(n)],
+        "paired_relative_clocks":[[a[0],a[2],b[2]] for a,b in zip(r[len(r)-suffix:],n[len(n)-suffix:])],
+        "reference_ports_and_relative_clocks":[[p,c] for p,v,c in r],
+        "native_ports_and_relative_clocks":[[p,c] for p,v,c in n],
+        "scope":"Exact port/value suffix equality computed on ephemeral raw deliveries; values not exported. No claim of unique correspondence in repeating sequences."}
     result["scope"]="Timer2 actual FF reads before clear and F1/FC writes after application. Reference phase is elapsed stage1 ticks, native is countdown; instruction bus phases differ. Clock origin is reset response; no absolute clock comparison. No raw program bytes."
     (out/"spc-timer-summary.json").write_text(json.dumps(result,indent=2))
 

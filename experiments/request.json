@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does actual Baldosa Modern private Switcher replay settle the exact earned record and preserve career bytes on a focused Linux SDL3 build?",
-  "expected": "Retain source-bound active ghost and private settlement receipts or isolate the first build, route or replay failure; no Win32 or gate credit.",
+  "question": "Does independently observed actual private Switcher replay match every active source trajectory sample while preserving the earned record and career?",
+  "expected": "Compare checksum-bound active ghost samples from the real replay observer to the earned source, retain bounded differences and hashes, with no Windows or gate credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 384,
+  "revision": 385,
   "status": "running",
-  "updated_utc": "2026-12-25T00:59:00Z",
+  "updated_utc": "2026-12-25T02:10:00Z",
   "last_confirmed": {
-    "kind": "qa08_spc_reset_loop",
-    "result": "Downloaded exact 1257676-byte artifact17811291891, independently checked SHA256 29bacf613e3765939f89fa47e7e81172b6f45f6186db668a67ebd015af25cc2c and all 22 ZIP CRCs; receipt exact source success/unreviewed zero credit. Both exits0, handshake 6000 vs4570 local clocks, driver interval3524 vs2103, 7278 preamble pairs per side. Redacted instruction summary shows 1009 vs603 entries; PC048B and PC048D each 497 vs294 occurrences, with respective 3- and 4-cycle gaps; 203 fewer iterations *7 clocks =1421, exactly the interval deficit. Remaining PC-count differences are boundary entries and one 04A4 entry; no evidence that loop opcode cycle totals are compressed. Raw trace intentionally not retained, so counts are experiment-derived, arithmetic independently checked. Loop operand or state cause not yet known.",
-    "source_sha": "3e4833120400ca011a65a8fa66b9bd3fb805d0c4",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51691226968",
-    "observed": "Read main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d, execution guide and live branch rev383. Main f073eeb8d4d638ab4893d996451f36e5776f4b2b differs from experiment base by one Windows journey/probe commit only; kept controlled experiment base 8d1befbabe337bfea829ccc2076435aacfd6a616. Inspected pinned ref SMP core/header and native apu.c/spc.c/spc.h. New observer tracks current instruction PC and actual operand access address/zero predicate, entry flags and A/X/Y zero mask, DSP selector where relevant; no extra reads or timing changes. Raw QA08LOOP rows stripped by recipe, summary limited to handshake interval and excludes fetch-address range. Native atomic instruction accesses and reference cycle accesses not phase-equivalent. Source anchors checked, hosted build not verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qa08_spc_reset_loop_operand",
+    "result": "Exact artifact17814640729 downloaded, 1258939 bytes, SHA256 27ccf2357e15a73221aaf31fa81a6f9fedf9846e0a67fbc66a179a54c1fd32ac, all 23 entries CRC clean; receipt exact source success/unreviewed zero credit. Actual operand at SPC048B is FF (Timer2 read-and-clear) on both: 496 zero then one nonzero reference, 293 zero then one nonzero native; both branches exit on Z clear, no DSP operand. First preceding FF read at PC0487 zero both. Local interval 3524 vs2103 reproduces. Pinned reference memory.cpp/timing.cpp and native apu.c/h confirm independent Timer2 16-cycle prescaler, target/divider and read-and-clear counter, with reference elapsed phase vs native countdown and different instruction bus timing. Cause of earlier pulse unknown; no global delay or runtime edit.",
+    "source_sha": "3d2017fcdee1845382a10a38d63191ff9e541f04",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51698260493",
+    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev384. Continued same controlled experiment branch, added snapshots of actual Timer2 FF read before clear and F1/FC writes after application, fields3888..3891; capture target, enable, phase, divider, counter and local clock, preserve preceding 16 reads/writes and interval reads; distinguish reference elapsed phase and native countdown. Existing route and loop controls retained, raw timer logs stripped, no program bytes. Observer commit2ac2f172d3b2668d610a05a50ef73645a4277c67 and recipe commit822c9a51071f1a5d74720bbeae01789cd601b723; strict printable ASCII request attempt6. Exact source30932358bdb52d15c47e54ac9c986cb0dbd07a7d queued confirmed by Actions collection. Hosted compile and evidence pending. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -458,13 +458,14 @@
     51666111081,
     51674770142,
     51682426393,
-    51691226968
+    51691226968,
+    51698260493
   ],
   "next": {
-    "work_id": "FIDELITY-QA08-SPC-RESET-LOOP",
-    "action": "Identify controlling operand or register predicate responsible for 203 missing iterations",
-    "first_move": "Inspect exact run51698260493 artifact and redacted spc-loop-summary.json against previous controls. Determine operand source (DSP, timer, RAM, or register) and upstream producer; verify actual reference and native implementations before repairing. If instrumentation fails repair diagnostic only. Do not impose global delay.",
-    "pass_condition": "Demonstrate causal runtime defect or isolate upstream producer and test a targeted repair; retain existing controls and zero acceptance until qualified."
+    "work_id": "FIDELITY-QA08-SPC-TIMER2",
+    "action": "Isolate cause of premature Timer2 output pulse",
+    "first_move": "Inspect exact run51706626752 and independently verify artifact/spc-timer-summary.json. Compare target, enable, divider and phase at first FF read and exit, preceding writes and reads; distinguish state divergence from incorrect tick advancement. Inspect actual source transforms before any repair. If diagnostics fail repair only observer. Do not impose delay.",
+    "pass_condition": "Demonstrate causal timer or upstream runtime defect, test targeted repair with controls and integrate proportionately; no acceptance from diagnostic."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2203,7 +2204,7 @@
     "result": "Downloaded exact 1257676-byte artifact17811291891, independently checked SHA256 29bacf613e3765939f89fa47e7e81172b6f45f6186db668a67ebd015af25cc2c and all 22 ZIP CRCs; receipt exact source success/unreviewed zero credit. Both exits0, handshake 6000 vs4570 local clocks, driver interval3524 vs2103, 7278 preamble pairs per side. Redacted instruction summary shows 1009 vs603 entries; PC048B and PC048D each 497 vs294 occurrences, with respective 3- and 4-cycle gaps; 203 fewer iterations *7 clocks =1421, exactly the interval deficit. Remaining PC-count differences are boundary entries and one 04A4 entry; no evidence that loop opcode cycle totals are compressed. Raw trace intentionally not retained, so counts are experiment-derived, arithmetic independently checked. Loop operand or state cause not yet known."
   },
   "pending_qa08_spc_reset_loop": {
-    "status": "Queued, exact push confirmed",
+    "status": "Completed; Timer2 read-and-clear operand identified",
     "branch": "experiments/fidelity-qa08-upload-preamble-20261224",
     "base_sha": "8d1befbabe337bfea829ccc2076435aacfd6a616",
     "source_sha": "3d2017fcdee1845382a10a38d63191ff9e541f04",
@@ -2212,6 +2213,23 @@
     "observer_blob": "f4e92d2c1d86f0126be95291abff6c218da893f2",
     "recipe_blob": "44ed4352696707f58d79d261d0a4db2611103182",
     "request_blob": "5d08584b442e241e458e054973379778108b2d47",
-    "observed": "Read main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d, execution guide and live branch rev383. Main f073eeb8d4d638ab4893d996451f36e5776f4b2b differs from experiment base by one Windows journey/probe commit only; kept controlled experiment base 8d1befbabe337bfea829ccc2076435aacfd6a616. Inspected pinned ref SMP core/header and native apu.c/spc.c/spc.h. New observer tracks current instruction PC and actual operand access address/zero predicate, entry flags and A/X/Y zero mask, DSP selector where relevant; no extra reads or timing changes. Raw QA08LOOP rows stripped by recipe, summary limited to handshake interval and excludes fetch-address range. Native atomic instruction accesses and reference cycle accesses not phase-equivalent. Source anchors checked, hosted build not verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "observed": "Read main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d, execution guide and live branch rev383. Main f073eeb8d4d638ab4893d996451f36e5776f4b2b differs from experiment base by one Windows journey/probe commit only; kept controlled experiment base 8d1befbabe337bfea829ccc2076435aacfd6a616. Inspected pinned ref SMP core/header and native apu.c/spc.c/spc.h. New observer tracks current instruction PC and actual operand access address/zero predicate, entry flags and A/X/Y zero mask, DSP selector where relevant; no extra reads or timing changes. Raw QA08LOOP rows stripped by recipe, summary limited to handshake interval and excludes fetch-address range. Native atomic instruction accesses and reference cycle accesses not phase-equivalent. Source anchors checked, hosted build not verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "artifact_id": 17814640729,
+    "artifact_sha256": "27ccf2357e15a73221aaf31fa81a6f9fedf9846e0a67fbc66a179a54c1fd32ac",
+    "job_id": 159813320177,
+    "validate_job_id": 159813151726,
+    "result": "Exact artifact17814640729 downloaded, 1258939 bytes, SHA256 27ccf2357e15a73221aaf31fa81a6f9fedf9846e0a67fbc66a179a54c1fd32ac, all 23 entries CRC clean; receipt exact source success/unreviewed zero credit. Actual operand at SPC048B is FF (Timer2 read-and-clear) on both: 496 zero then one nonzero reference, 293 zero then one nonzero native; both branches exit on Z clear, no DSP operand. First preceding FF read at PC0487 zero both. Local interval 3524 vs2103 reproduces. Pinned reference memory.cpp/timing.cpp and native apu.c/h confirm independent Timer2 16-cycle prescaler, target/divider and read-and-clear counter, with reference elapsed phase vs native countdown and different instruction bus timing. Cause of earlier pulse unknown; no global delay or runtime edit."
+  },
+  "pending_qa08_spc_timer2": {
+    "status": "Queued, exact push confirmed",
+    "branch": "experiments/fidelity-qa08-upload-preamble-20261224",
+    "base_sha": "8d1befbabe337bfea829ccc2076435aacfd6a616",
+    "source_sha": "30932358bdb52d15c47e54ac9c986cb0dbd07a7d",
+    "run_id": 51706626752,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51706626752",
+    "observer_blob": "816269aa7a8c000270e037c02fed525c7d3e8121",
+    "recipe_blob": "fbf1de0bcf6e58e806faa3d8797f407e22fa7ec4",
+    "request_blob": "00b97d8c6affc3c88e9ad1991bb63d144a86fd9e",
+    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev384. Continued same controlled experiment branch, added snapshots of actual Timer2 FF read before clear and F1/FC writes after application, fields3888..3891; capture target, enable, phase, divider, counter and local clock, preserve preceding 16 reads/writes and interval reads; distinguish reference elapsed phase and native countdown. Existing route and loop controls retained, raw timer logs stripped, no program bytes. Observer commit2ac2f172d3b2668d610a05a50ef73645a4277c67 and recipe commit822c9a51071f1a5d74720bbeae01789cd601b723; strict printable ASCII request attempt6. Exact source30932358bdb52d15c47e54ac9c986cb0dbd07a7d queued confirmed by Actions collection. Hosted compile and evidence pending. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

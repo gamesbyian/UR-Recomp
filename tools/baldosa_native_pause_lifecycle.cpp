@@ -172,7 +172,19 @@ const char* source_ghost_mode() {
     const int target = ur_baldosa_modern_profile_get_ghost_target();
     return target == 1 ? "previous" : target == 2 ? "pb" : nullptr;
 }
+// Experiment-only, bounded by the finite scripted route. No guest writes.
+bool fidelity_camera_observer() {
+    const char* value = std::getenv("UR_FIDELITY_LIVE_CAMERA");
+    return value && std::strcmp(value, "1") == 0;
+}
+void fidelity_camera_row(const char* tag, unsigned long long frame) {
+    if (!fidelity_camera_observer()) return;
+    const auto u = [](unsigned a) { return unsigned(g_ram[a]) | (unsigned(g_ram[a+1]) << 8); };
+    std::fprintf(stderr,"UR_FIDELITY_CAMERA %s frame=%llu context=%u,%u,%u,%u,%u,%u,%u\n",
+        tag,frame,u(0x419),u(0x41d),u(0x3ed),u(0x421),u(0x423),u(0xd49),unsigned(g_ram[0xddb]));
+}
 void source_ghost_observe(const std::optional<ur::product::BaldosaGhostFrameCursor>& c) {
+    if (c) fidelity_camera_row("observe",static_cast<unsigned long long>(c->race_frame));
     const auto* choice = source_ghost_mode();
     const auto* directory = choice ? ur_baldosa_modern_profile_records_directory() : nullptr;
     if (!c || !directory) { g_source_ghost = {}; return; }
@@ -1628,23 +1640,33 @@ extern "C" int ur_baldosa_source_ghost_draw(std::uint8_t* dst, std::size_t pitch
         pitch > SIZE_MAX / 224u || ur_baldosa_modern_root_guest_players() != 1u ||
         snesrecomp_desktop_product_is_paused()) return 0;
     const auto frame = view.cursor->race_frame;
-    if (!frame) return 0;
+    const auto audit = [&](const char* reason, int x=0, int y=0, unsigned changed=0) {
+        if (fidelity_camera_observer()) {
+            fidelity_camera_row("draw",static_cast<unsigned long long>(frame));
+            std::fprintf(stderr,"UR_FIDELITY_DRAW frame=%llu reason=%s x=%d y=%d changed=%u\n",
+                static_cast<unsigned long long>(frame),reason,x,y,changed);
+        }
+        return 0;
+    };
+    if (!frame) return audit("first");
     const auto* now = ur::product::completed_run_ghost_trace_sample_at(*view.trace, frame);
     const auto* prev = ur::product::completed_run_ghost_trace_sample_at(*view.trace, frame-1);
-    if (!now || !prev || (now->sprite_attr&15u)!=6u ||
-        !ur::presentation::source_obj_ghost_pose_supported(
-            prev->composition.p1_selector, prev->composition.p1_companion_gate_word)) return 0;
+    if (!now || !prev) return audit("missing");
+    if ((now->sprite_attr&15u)!=6u) return audit("attribute");
+    if (!ur::presentation::source_obj_ghost_pose_supported(
+            prev->composition.p1_selector, prev->composition.p1_companion_gate_word))
+        return audit("pose");
     const auto xy = source_ghost_project(now->world_x, now->world_y);
-    if (!xy) return 0;
+    if (!xy) return audit("culled");
     const auto& pose = prev->composition;
     const auto cells = ur::presentation::resolve_source_obj_tiles(source_obj_runtime_read, nullptr,
         {pose.p1_primary, pose.p1_companion, pose.p1_selector,
          pose.p1_companion_gate_word != 0});
-    if (!cells) return 0;
+    if (!cells) return audit("unresolved",xy->first,xy->second);
     const auto pixels = ur::presentation::decode_source_obj(*cells,
         (now->sprite_attr&64u)!=0, (now->sprite_attr&128u)!=0);
     std::array<std::uint16_t,16> rgb{};
-    if (!ur_baldosa_source_obj_palette(rgb.data())) return 0;
+    if (!ur_baldosa_source_obj_palette(rgb.data())) return audit("palette",xy->first,xy->second);
     ur::presentation::SourceObjPalette palette{};
     const auto expand = [](unsigned v) { return (v << 3) | (v >> 2); };
     for (unsigned i=1;i<16;++i) {
@@ -1657,6 +1679,13 @@ extern "C" int ur_baldosa_source_ghost_draw(std::uint8_t* dst, std::size_t pitch
     auto* words=reinterpret_cast<std::uint32_t*>(dst);
     const bool drew=ur::presentation::blend_source_obj_ghost(words,(pitch/4)*224,pitch/4,
         width,height,xy->first,xy->second,1,pixels,palette);
+    if (fidelity_camera_observer()) {
+        unsigned changed=0;
+        for(int y=0;y<height;++y) for(int x=0;x<width;++x)
+            changed += std::memcmp(dst+std::size_t(y)*pitch+4*x,
+                field+std::size_t(y)*1024+4*x,3)!=0;
+        audit(drew ? "drawn" : "empty",xy->first,xy->second,changed);
+    }
     if (drew && frame != view.last_receipt && frame%60u==0u) {
         view.last_receipt=frame;
         unsigned changed=0;

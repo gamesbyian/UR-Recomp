@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 385,
+  "revision": 386,
   "status": "running",
-  "updated_utc": "2026-12-25T02:10:00Z",
+  "updated_utc": "2026-12-25T03:05:18.199Z",
   "last_confirmed": {
-    "kind": "qa08_spc_reset_loop_operand",
-    "result": "Exact artifact17814640729 downloaded, 1258939 bytes, SHA256 27ccf2357e15a73221aaf31fa81a6f9fedf9846e0a67fbc66a179a54c1fd32ac, all 23 entries CRC clean; receipt exact source success/unreviewed zero credit. Actual operand at SPC048B is FF (Timer2 read-and-clear) on both: 496 zero then one nonzero reference, 293 zero then one nonzero native; both branches exit on Z clear, no DSP operand. First preceding FF read at PC0487 zero both. Local interval 3524 vs2103 reproduces. Pinned reference memory.cpp/timing.cpp and native apu.c/h confirm independent Timer2 16-cycle prescaler, target/divider and read-and-clear counter, with reference elapsed phase vs native countdown and different instruction bus timing. Cause of earlier pulse unknown; no global delay or runtime edit.",
-    "source_sha": "3d2017fcdee1845382a10a38d63191ff9e541f04",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51698260493",
-    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev384. Continued same controlled experiment branch, added snapshots of actual Timer2 FF read before clear and F1/FC writes after application, fields3888..3891; capture target, enable, phase, divider, counter and local clock, preserve preceding 16 reads/writes and interval reads; distinguish reference elapsed phase and native countdown. Existing route and loop controls retained, raw timer logs stripped, no program bytes. Observer commit2ac2f172d3b2668d610a05a50ef73645a4277c67 and recipe commit822c9a51071f1a5d74720bbeae01789cd601b723; strict printable ASCII request attempt6. Exact source30932358bdb52d15c47e54ac9c986cb0dbd07a7d queued confirmed by Actions collection. Hosted compile and evidence pending. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qa08_spc_timer2_state",
+    "result": "Exact run51706626752 source30932358bdb52d15c47e54ac9c986cb0dbd07a7d success validate159840471412 script159840676345. Artifact17817083136 downloaded, 1265317 bytes, SHA256 991b38984c0b1735cba16dbc38245e3f53f8f9e89cf3bcbf7e35e3f9c4a28943, all24 ZIP entries CRC clean, receipt exact source unreviewed zero credit; both exit0. Independently verified 498 reference and295 native actual FF reads in reset interval. Both enabled target230 throughout, no F1/FC writes in captured fields3888..3891. First FF read at +10 reference divider12 elapsed phase10; native +11 divider101 countdown3; last +3488 vs+2068 both divider0 counter1. All 497/294 adjacent read increments match 16-cycle prescaler with observed reference elapsed and native countdown (native zero reloads on following cycle). Thus local timer advance correct; native divider already89 ticks ahead (1424 nominal SPC clocks), explaining early pulse to within bus-read phase. Last preceding nonzero FF read at -153 reference vs -336 native; preceding native long polling gaps2739 and6909 clocks vs reference 92 cadence in its last16 reads, so upstream history differs, no local timer speed correction warranted.",
+    "source_sha": "30932358bdb52d15c47e54ac9c986cb0dbd07a7d",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51706626752",
+    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev385. Same controlled experiment baseline, widened Timer2 control/read observation to fields3800..3891 and prior command and instruction capture to3888..3891. Existing reset predicate restricted to field3890 as verified in both exact prior artifact events. Added preceding-read instruction-entry PC association and prior CPU deliveries redacted port/time rows and exact ephemeral port/value suffix matching (not unique correspondence). No raw command values published; existing route/timer/handshake controls retained. Observer commit d01cdc098dfb02d0490c8819c1151c7a4886446c blob8f3d779f94773aae4d104d6463038c6ac7cba9d0. Request attempt7 six keys printable ASCII. Exact source3c2fa7842bf211a789ff65c2c4540097f37973de push run51714107021 confirmed in_progress via Actions collection. No new runtime change, hosted compilation or new result verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -459,12 +459,13 @@
     51674770142,
     51682426393,
     51691226968,
-    51698260493
+    51698260493,
+    51706626752
   ],
   "next": {
-    "work_id": "FIDELITY-QA08-SPC-TIMER2",
-    "action": "Isolate cause of premature Timer2 output pulse",
-    "first_move": "Inspect exact run51706626752 and independently verify artifact/spc-timer-summary.json. Compare target, enable, divider and phase at first FF read and exit, preceding writes and reads; distinguish state divergence from incorrect tick advancement. Inspect actual source transforms before any repair. If diagnostics fail repair only observer. Do not impose delay.",
+    "work_id": "FIDELITY-QA08-SPC-TIMER-HISTORY",
+    "action": "Identify earlier driver or command cadence divergence causing differing Timer2 divider state",
+    "first_move": "Inspect exact run51714107021 artifact/spc-timer-summary.json. Compare earlier control writes, preceding read instruction PCs and command delivery suffix. Independently verify retained state increments and chronology; do not assume repeated commands uniquely correspond. If driver divergence precedes capture, choose targeted producer/consumer comparison or pivot under fallback. Avoid speculative timer delay.",
     "pass_condition": "Demonstrate causal timer or upstream runtime defect, test targeted repair with controls and integrate proportionately; no acceptance from diagnostic."
   },
   "fallback": {
@@ -2221,7 +2222,7 @@
     "result": "Exact artifact17814640729 downloaded, 1258939 bytes, SHA256 27ccf2357e15a73221aaf31fa81a6f9fedf9846e0a67fbc66a179a54c1fd32ac, all 23 entries CRC clean; receipt exact source success/unreviewed zero credit. Actual operand at SPC048B is FF (Timer2 read-and-clear) on both: 496 zero then one nonzero reference, 293 zero then one nonzero native; both branches exit on Z clear, no DSP operand. First preceding FF read at PC0487 zero both. Local interval 3524 vs2103 reproduces. Pinned reference memory.cpp/timing.cpp and native apu.c/h confirm independent Timer2 16-cycle prescaler, target/divider and read-and-clear counter, with reference elapsed phase vs native countdown and different instruction bus timing. Cause of earlier pulse unknown; no global delay or runtime edit."
   },
   "pending_qa08_spc_timer2": {
-    "status": "Queued, exact push confirmed",
+    "status": "Completed; local timer progression matches, pre-existing divider divergence",
     "branch": "experiments/fidelity-qa08-upload-preamble-20261224",
     "base_sha": "8d1befbabe337bfea829ccc2076435aacfd6a616",
     "source_sha": "30932358bdb52d15c47e54ac9c986cb0dbd07a7d",
@@ -2230,6 +2231,23 @@
     "observer_blob": "816269aa7a8c000270e037c02fed525c7d3e8121",
     "recipe_blob": "fbf1de0bcf6e58e806faa3d8797f407e22fa7ec4",
     "request_blob": "00b97d8c6affc3c88e9ad1991bb63d144a86fd9e",
-    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev384. Continued same controlled experiment branch, added snapshots of actual Timer2 FF read before clear and F1/FC writes after application, fields3888..3891; capture target, enable, phase, divider, counter and local clock, preserve preceding 16 reads/writes and interval reads; distinguish reference elapsed phase and native countdown. Existing route and loop controls retained, raw timer logs stripped, no program bytes. Observer commit2ac2f172d3b2668d610a05a50ef73645a4277c67 and recipe commit822c9a51071f1a5d74720bbeae01789cd601b723; strict printable ASCII request attempt6. Exact source30932358bdb52d15c47e54ac9c986cb0dbd07a7d queued confirmed by Actions collection. Hosted compile and evidence pending. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev384. Continued same controlled experiment branch, added snapshots of actual Timer2 FF read before clear and F1/FC writes after application, fields3888..3891; capture target, enable, phase, divider, counter and local clock, preserve preceding 16 reads/writes and interval reads; distinguish reference elapsed phase and native countdown. Existing route and loop controls retained, raw timer logs stripped, no program bytes. Observer commit2ac2f172d3b2668d610a05a50ef73645a4277c67 and recipe commit822c9a51071f1a5d74720bbeae01789cd601b723; strict printable ASCII request attempt6. Exact source30932358bdb52d15c47e54ac9c986cb0dbd07a7d queued confirmed by Actions collection. Hosted compile and evidence pending. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "artifact_id": 17817083136,
+    "artifact_sha256": "991b38984c0b1735cba16dbc38245e3f53f8f9e89cf3bcbf7e35e3f9c4a28943",
+    "job_id": 159840676345,
+    "validate_job_id": 159840471412,
+    "result": "Exact run51706626752 source30932358bdb52d15c47e54ac9c986cb0dbd07a7d success validate159840471412 script159840676345. Artifact17817083136 downloaded, 1265317 bytes, SHA256 991b38984c0b1735cba16dbc38245e3f53f8f9e89cf3bcbf7e35e3f9c4a28943, all24 ZIP entries CRC clean, receipt exact source unreviewed zero credit; both exit0. Independently verified 498 reference and295 native actual FF reads in reset interval. Both enabled target230 throughout, no F1/FC writes in captured fields3888..3891. First FF read at +10 reference divider12 elapsed phase10; native +11 divider101 countdown3; last +3488 vs+2068 both divider0 counter1. All 497/294 adjacent read increments match 16-cycle prescaler with observed reference elapsed and native countdown (native zero reloads on following cycle). Thus local timer advance correct; native divider already89 ticks ahead (1424 nominal SPC clocks), explaining early pulse to within bus-read phase. Last preceding nonzero FF read at -153 reference vs -336 native; preceding native long polling gaps2739 and6909 clocks vs reference 92 cadence in its last16 reads, so upstream history differs, no local timer speed correction warranted."
+  },
+  "pending_qa08_spc_timer_history": {
+    "status": "In progress, exact push confirmed",
+    "branch": "experiments/fidelity-qa08-upload-preamble-20261224",
+    "base_sha": "8d1befbabe337bfea829ccc2076435aacfd6a616",
+    "source_sha": "3c2fa7842bf211a789ff65c2c4540097f37973de",
+    "run_id": 51714107021,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51714107021",
+    "observer_blob": "8f3d779f94773aae4d104d6463038c6ac7cba9d0",
+    "recipe_blob": "fbf1de0bcf6e58e806faa3d8797f407e22fa7ec4",
+    "request_blob": "a174246d57bbf80bc9c68b7372cb066eacf95b83",
+    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev385. Same controlled experiment baseline, widened Timer2 control/read observation to fields3800..3891 and prior command and instruction capture to3888..3891. Existing reset predicate restricted to field3890 as verified in both exact prior artifact events. Added preceding-read instruction-entry PC association and prior CPU deliveries redacted port/time rows and exact ephemeral port/value suffix matching (not unique correspondence). No raw command values published; existing route/timer/handshake controls retained. Observer commit d01cdc098dfb02d0490c8819c1151c7a4886446c blob8f3d779f94773aae4d104d6463038c6ac7cba9d0. Request attempt7 six keys printable ASCII. Exact source3c2fa7842bf211a789ff65c2c4540097f37973de push run51714107021 confirmed in_progress via Actions collection. No new runtime change, hosted compilation or new result verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

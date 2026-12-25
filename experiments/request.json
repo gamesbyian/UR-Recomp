@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does an actually earned Switcher source ghost follow the current camera in a distinct slow-start live run, with unsupported/cull outcomes and exact Off versus Previous gameplay?",
+  "expected": "Census actual source-OBJ draw calls and live camera, compare historical projection, record/trajectory and SRAM bytes, retain bounded counts and counterexamples; no candidate or acceptance credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

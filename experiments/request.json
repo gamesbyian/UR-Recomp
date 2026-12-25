@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Which actual operand or register predicate controls the 203 missing iterations at SPC PCs 048B and 048D during reset?",
-  "expected": "Compare per-PC entry flags and zero predicates, actual operand addresses and zero/nonzero read outcomes, including DSP selector if applicable; retain previous route and handshake controls. No runtime edit.",
+  "question": "Why does SPC Timer 2 reach nonzero at FF 203 polling iterations earlier in native execution during reset?",
+  "expected": "Compare actual Timer 2 target, enable, prescaler, divider and pre-clear counter at FF reads and preceding F1/FC writes. Preserve route, handshake and loop controls. No timing edit.",
   "owner": "fidelity",
-  "attempt": 5
+  "attempt": 6
 }

@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 382,
+  "revision": 383,
   "status": "running",
-  "updated_utc": "2026-12-24T22:55:00Z",
+  "updated_utc": "2026-12-25T00:10:00Z",
   "last_confirmed": {
-    "kind": "qa08_ipl_ready_wait",
-    "result": "35 independently recomputed ordered unique eight-PC anchors. 22 same-field f3890 before IPL-ready poll: observed nominal beam deltas -9862..-140, but pending clocks leave only -136..-96 (nominal approximation) after adding native pending. At canonical 028097 (CMP $2140 against $BBAA; loop until equality), reference executes 1941 poll instruction entries versus native 1437 block entries, a difference of 504 (native may include a yield entry). Native pending grows to 95326 and actual field label is stale near loop exit; no global phase inference from cross-field anchors. After synchronization in f3891, ten anchors show native actual beam lead 30248..30496 clocks and pending 0..148; phase lead develops during ready wait. Both cold routes exit0 at5484, four milestones equal; 7278 pairs per side, gaps and poll counts reproduce earlier evidence. Cause of early readiness not yet demonstrated.",
-    "source_sha": "77ce7c2a3c7e5ff277c727eedfbcfb36de1c4d3c",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51674770142",
-    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide, resumed live rev381. Downloaded exact 1255689-byte artifact17805425326, independently SHA256 994143312a322cda20d64f4535e4df46e451519a3cfa393d3699b2581405e85d matches GitHub, all18 members CRC clean; receipt exact source success/unreviewed zero credit. Independently parsed raw QA08EARLY reference opcode and native block logs and recomputed 35 anchors and loop entries, checked route exit and preamble rows. Source inspection of pinned upstream bank82_part00_v2.c confirms earlier block writes FF to 2140 and wait compares 16-bit port 2140 to BBAA. Main advanced by one Windows tour-resume/probe commit only; experiment retry remains on same earlier base to hold all guest inputs and runtime sources fixed. No product edit, no acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qa08_spc_reset_path_interval",
+    "result": "Independently downloaded exact 1256995-byte artifact 17807578972 SHA256 29819f91924589b32ce565cb697b1e609a8b99a1d3a18cf766e30e10a19a3953, all 21 ZIP entries CRC clean; receipt exact source success/unreviewed zero credit. Both exit0, 84 result rows, 7278 preamble pairs each and 35 ordered CPU anchors reproduced. Independently recomputed intervals from redacted event rows; same 11 ordered event kinds/ports and same SPC PCs after delivery. Local reset delivery to first read 29 reference vs22 native, read to reset response at PC0599 13 vs12, response to port2 write at PC04A6 3524 vs2103 (1421 difference), port2 write to first IPL ready0 2429 vs2428, ready0 to ready1 5 vs5; total 6000 vs4570 (1430). Thus 1421/1430 local tick difference concentrated inside driver execution between 0599 and 04A6, not reset delivery or IPL ready path. Native portClock and reference executed SMP ticks are local measures; no absolute phase inference. Exact raw port predicates were runner-derived; redacted rows independently checked, not raw values.",
+    "source_sha": "07d2ab3f302ffa209a362d280c0896e802364d3f",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51682426393",
+    "observed": "Read live main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; resumed rev382. Inspected exact reference SMP core.cpp (tick overloads count independently) and native pinned apu_cycle/spc_runOpcode implementation. No product edit or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -456,13 +456,14 @@
     51648603471,
     51657807357,
     51666111081,
-    51674770142
+    51674770142,
+    51682426393
   ],
   "next": {
-    "work_id": "FIDELITY-QA08-IPL-READY",
-    "action": "Discriminate reset command delivery vs SPC ready latency at $028097",
-    "first_move": "Inspect run51682426393 and exact artifact receipt; if failure repair source observer or capture boundary without runtime changes. Independently check redacted event ordering, local clock elapsed, reset delivery and CPU poll ready predicates; compare preamble/84 controls. Distinguish native portClock from reference executed ticks and do not infer absolute phase. If SPC response elapsed diverges, trace actual driver reset/boot path or audit demonstrated producer defect; if local duration agrees, investigate clock conversion or deferred synchronization. Avoid global delay.",
-    "pass_condition": "Identify demonstrated causal defect or bound the remaining difference with actual local chronology; no formal acceptance."
+    "work_id": "FIDELITY-QA08-SPC-RESET-PATH",
+    "action": "Determine driver instruction path or cycle discrepancy responsible for 1421 local ticks",
+    "first_move": "Inspect run51691226968 exact source and artifact; independently compare redacted SPC path summary and event intervals, including source anchor and boundary exclusions. If PC counts differ, trace controlling branch/timer or register producer; if path matches but cycle gaps differ, verify affected opcode against reference and repair demonstrated cause. Avoid speculative global delay. If experiment fails, repair diagnostic only.",
+    "pass_condition": "Identify demonstrated causal defect or narrow to specific driver loop/opcode; retain controls and zero acceptance until qualified."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2167,7 +2168,7 @@
     "result": "35 independently recomputed ordered unique eight-PC anchors. 22 same-field f3890 before IPL-ready poll: observed nominal beam deltas -9862..-140, but pending clocks leave only -136..-96 (nominal approximation) after adding native pending. At canonical 028097 (CMP $2140 against $BBAA; loop until equality), reference executes 1941 poll instruction entries versus native 1437 block entries, a difference of 504 (native may include a yield entry). Native pending grows to 95326 and actual field label is stale near loop exit; no global phase inference from cross-field anchors. After synchronization in f3891, ten anchors show native actual beam lead 30248..30496 clocks and pending 0..148; phase lead develops during ready wait. Both cold routes exit0 at5484, four milestones equal; 7278 pairs per side, gaps and poll counts reproduce earlier evidence. Cause of early readiness not yet demonstrated."
   },
   "pending_qa08_ipl_ready": {
-    "status": "In progress; exact push run confirmed",
+    "status": "Completed; driver interval isolated",
     "branch": "experiments/fidelity-qa08-upload-preamble-20261224",
     "base_sha": "8d1befbabe337bfea829ccc2076435aacfd6a616",
     "source_sha": "07d2ab3f302ffa209a362d280c0896e802364d3f",
@@ -2176,6 +2177,23 @@
     "observer_blob": "a17b3c6437e0d40df7e20af683c7df80c01e92b7",
     "recipe_blob": "b3e863c52ec212ef658ac01d71c257ebcec23680",
     "request_blob": "d03c642b1645aaa87fe05c48820a53fbbc0a5dbb",
-    "observed": "Same branch attempt3 adds read-only reference SMP local tick counter, CPU port delivery, SPC F4..F7 reads/writes and native portClock, actual apu_writePortNow and corresponding F4..F7 read/write observers for fields3890..3891. Compute reset FF delivery to first AA/BB readiness, first SPC read of FF and local elapsed intervals, CPU port poll counts and ordered digest. Remove cached APU objects before build; strip both raw port and handshake rows from published logs, retain redacted window and derived summary only. Existing gameplay and comparison controls preserved. Pinned anchors verified on source, hosted compile and observations unverified. Exact push run51682426393 in_progress via Actions collection. No timing edit or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "observed": "Same branch attempt3 adds read-only reference SMP local tick counter, CPU port delivery, SPC F4..F7 reads/writes and native portClock, actual apu_writePortNow and corresponding F4..F7 read/write observers for fields3890..3891. Compute reset FF delivery to first AA/BB readiness, first SPC read of FF and local elapsed intervals, CPU port poll counts and ordered digest. Remove cached APU objects before build; strip both raw port and handshake rows from published logs, retain redacted window and derived summary only. Existing gameplay and comparison controls preserved. Pinned anchors verified on source, hosted compile and observations unverified. Exact push run51682426393 in_progress via Actions collection. No timing edit or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "artifact_id": 17807578972,
+    "artifact_sha256": "29819f91924589b32ce565cb697b1e609a8b99a1d3a18cf766e30e10a19a3953",
+    "job_id": 159761099196,
+    "validate_job_id": 159760879839,
+    "result": "Independently downloaded exact 1256995-byte artifact 17807578972 SHA256 29819f91924589b32ce565cb697b1e609a8b99a1d3a18cf766e30e10a19a3953, all 21 ZIP entries CRC clean; receipt exact source success/unreviewed zero credit. Both exit0, 84 result rows, 7278 preamble pairs each and 35 ordered CPU anchors reproduced. Independently recomputed intervals from redacted event rows; same 11 ordered event kinds/ports and same SPC PCs after delivery. Local reset delivery to first read 29 reference vs22 native, read to reset response at PC0599 13 vs12, response to port2 write at PC04A6 3524 vs2103 (1421 difference), port2 write to first IPL ready0 2429 vs2428, ready0 to ready1 5 vs5; total 6000 vs4570 (1430). Thus 1421/1430 local tick difference concentrated inside driver execution between 0599 and 04A6, not reset delivery or IPL ready path. Native portClock and reference executed SMP ticks are local measures; no absolute phase inference. Exact raw port predicates were runner-derived; redacted rows independently checked, not raw values."
+  },
+  "pending_qa08_spc_reset_path": {
+    "status": "Queued; exact push lookup returned run",
+    "branch": "experiments/fidelity-qa08-upload-preamble-20261224",
+    "base_sha": "8d1befbabe337bfea829ccc2076435aacfd6a616",
+    "source_sha": "3e4833120400ca011a65a8fa66b9bd3fb805d0c4",
+    "run_id": 51691226968,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51691226968",
+    "observer_blob": "42bd11331995c893a7488a2c74bdb09a48c147d0",
+    "recipe_blob": "60b7b39a464e3f341b5f0960698296b50bb95fba",
+    "request_blob": "1d7d270814c955a19aca9a4660f6a32189ebd958",
+    "observed": "Same experiment base for controlled comparison. Added bounded instruction-entry observer at reference opcode_cycle==0 and native apu_cycle before spc_runOpcode, no mutation. Retain only per-interval instruction entry counts, first divergence and PC/gap count differences, exclude boundary instructions, permit empty short intervals, require monotonic clocks and complete coverage, strip raw SPC rows from evidence. Existing 84-field, preamble and handshake controls retained. Request attempt4 printable ASCII. Source anchor checks inspected; hosted compilation and output not verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

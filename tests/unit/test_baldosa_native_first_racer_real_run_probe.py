@@ -314,15 +314,18 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
         self.assertIn("until 009F == BC 1200\n", script)
         words = [line.split()[1:] for line in script.splitlines()
                  if line.startswith("holdword ")]
-        # Preserve the two demonstrated reversals, then try the lower
-        # westbound route and estimated western return without adding frames.
+        # Preserve three demonstrated reversals and lower westbound travel;
+        # probe the two remaining reversals and westernmost return.
         self.assertEqual(words, [["080", "180"]] + [["080", "60"]] * 4 +
                          [["040", "60"]] * 2 + [["080", "60"]] * 2 +
                          [["080", "20"], ["040", "40"], ["040", "60"],
                           ["040", "20"], ["080", "40"], ["080", "60"]] +
                          [["080", "40"], ["040", "20"]] +
-                         [["040", "60"]] * 11 +
-                         [["040", "10"], ["080", "50"]] +
+                         [["040", "60"]] * 6 +
+                         [["040", "20"], ["080", "40"],
+                          ["080", "40"], ["040", "20"]] +
+                         [["040", "60"]] * 3 +
+                         [["040", "30"], ["080", "30"]] +
                          [["080", "60"]] * 3 + [["080", "300"]] * 14 +
                          [["080", "240"]])
         self.assertEqual(sum(int(frames) for _, frames in words), 6300)
@@ -336,8 +339,12 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
                       "dump monster-drive-11\n", script)
         self.assertIn("dump monster-drive-12\nholdword 080 40\n"
                       "holdword 040 20\ndump monster-lower-01\n", script)
-        self.assertIn("dump monster-lower-12\nholdword 040 10\n"
-                      "holdword 080 50\ndump monster-lower-13\n", script)
+        self.assertIn("dump monster-lower-07\nholdword 040 20\n"
+                      "holdword 080 40\ndump monster-lower-08\n"
+                      "holdword 080 40\nholdword 040 20\n"
+                      "dump monster-lower-09\n", script)
+        self.assertIn("dump monster-lower-12\nholdword 040 30\n"
+                      "holdword 080 30\ndump monster-lower-13\n", script)
         labels = [line.split()[1] for line in script.splitlines()
                   if line.startswith("dump ")]
         self.assertEqual(len(labels), len(set(labels)))

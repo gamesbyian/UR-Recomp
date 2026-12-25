@@ -767,14 +767,136 @@ def exercise_fourth_event(exe: Path, rom: Path, fixture: Path, user: Path,
         raise ValueError("Switcher changed profile authority")
 
 
+def monster_attempt_script() -> str:
+    """Bounded exploratory driving, not an authenticated Monster movie.
+
+    The 2014 source replay contains no sustained Monster in the verified
+    post-Switcher window. Reuse the existing UI circuit reconnaissance
+    right/jump rhythm, with a longer right-only tail. Do not edit guest state.
+    """
+    return ("turbo on\nuntil 009F == F6\nwait 300\n" +
+            "press down 2\nwait 30\n" * 4 +
+            "until 009B == 04\npress start 2\nwait 200\npress start 2\n"
+            "until 0313 == 01\nuntil 00CE == 04\ndump monster-active\n" +
+            "press right 30\n" * 6 +
+            ("press right+b 24\npress right 24\n" * 20 +
+             "dump monster-drive\n") * 3 +
+            "press right 30\n" * 100 +
+            "dump monster-terminal\nuntil 009F == BC\ndump monster-result\n"
+            "wait 110\npress a 2\nwait 600\ndump monster-post-result\nquit\n")
+
+
+def monster_snapshot(raw: bytes, typed: bytes, log: str) -> dict:
+    stage = tour_snapshot(raw, typed, log)
+    stage["other_medals_sha256"] = hashlib.sha256(raw[0x069d:0x072c]).hexdigest()
+    words = [int.from_bytes(raw[0x422 + 2*i:0x424 + 2*i], "little")
+             for i in range(150)]
+    holders = list(raw[0x550:0x5e6])
+    stage["monster_ranks"] = [[words[i], holders[i]] for i in (4, 54, 104)]
+    stage["other_ranks_sha256"] = hashlib.sha256(
+        json.dumps([(words[i], holders[i]) for i in range(150)
+                    if i % 50 != 4]).encode()).hexdigest()
+    stage["rank_checksum_valid"] = (
+        sum(words) & 0xffff == int.from_bytes(raw[0x54e:0x550], "little"))
+    return stage
+
+
+def verify_monster_completion(log: str, before: dict, played: dict, cold: dict) -> None:
+    """Require a genuine earned bronze, not a selected course or shutdown alone.
+
+    The separate live medal/retirement checkpoint still needs its own
+    pre-quit witness; this diagnostic demands live Circuit publication and
+    cold completion but does not claim that separate boundary.
+    """
+    prefix = "UR_BALDOSA_NATIVE_TOUR "
+    markers = [prefix + "play_actions_opened=1",
+               prefix + "route_requested=resume rider=0 row=0",
+               prefix + "route_settled=resume menu=f6 rider=0 row=0"]
+    quits = list(re.finditer(r"(?m)^script f=[0-9]+ quit$", log))
+    if (len(quits) != 1 or any(log.count(m) != 1 for m in markers)
+            or [log.index(m) for m in markers] != sorted(log.index(m) for m in markers)
+            or prefix + "route_rejected=" in log
+            or "UR_BALDOSA_NATIVE_RUN CAPTURED=1" in log):
+        raise ValueError("Monster did not follow genuine admitted Resume")
+    prequit = log[:quits[0].start()]
+    for marker in ("monster-active", "monster-result", "monster-post-result"):
+        if len(re.findall(r"(?m)^script f=[0-9]+ dump " + marker + r"(?:\s|$)",
+                          prequit)) != 1:
+            raise ValueError("Missing unique executed Monster boundary: " + marker)
+    if len(re.findall(r"(?m)^UR_BALDOSA_LIVE_CIRCUIT_SAVE .*status=committed.*$",
+                      prequit)) != 1:
+        raise ValueError("Monster did not publish a live circuit record")
+    if (before["flags"] != [1, 1, 1, 1, 0] or before["medal"] != 0
+            or before["continuation"] != "0:0:0:11110"):
+        raise ValueError("Monster prerequisites are not four earned qualifications")
+    for stage in (before, played, cold):
+        if not stage["raw_typed_match"] or not stage["rank_checksum_valid"]:
+            raise ValueError("Monster canonical save or rank checksum invalid")
+    for stage in (played, cold):
+        if (stage["flags"] != [0] * 5 or stage["medal"] != 1
+                or stage["continuation"]
+                or any(stage[key] != before[key] for key in
+                       ("profile", "rider", "other_medals_sha256",
+                        "other_flags_sha256", "other_ranks_sha256"))):
+            raise ValueError("Monster did not durably earn bronze and retire continuation")
+    if (played["generation"] <= before["generation"]
+            or cold["generation"] < played["generation"]
+            or cold["live_tour_saves"] or cold["live_circuit_saves"]
+            or played["monster_ranks"] != cold["monster_ranks"]
+            or not any(0 < time < 60000 and holder == 0
+                       and [time, holder] not in before["monster_ranks"]
+                       for time, holder in played["monster_ranks"])):
+        raise ValueError("Monster did not durably reopen a new ranked lap")
+
+
+def exercise_monster_attempt(exe: Path, rom: Path, fixture: Path, user: Path,
+                             output: Path, *, video: str, timeout: int) -> None:
+    profile = user / "saves" / f"profile-{P1}"
+    raw_path, typed_path = profile / "save.srm", profile / "host-profile.txt"
+    def snapshot(log: str):
+        raw = require_regular_file(raw_path, "Monster raw SRAM")
+        return raw, monster_snapshot(raw, require_regular_file(typed_path, "Monster typed SRAM"), log)
+    initial_records = records_tree(user, P1)
+    initial_selector = {p: sha256(user / p) for p in ("host-state-v1.txt", "profiles-v1.txt")}
+    before_raw, before = snapshot("")
+    script = monster_attempt_script()
+    path = output / "monster-snapshots.json"
+    receipt = {"before": before, "route_kind": "exploratory_controller_policy",
+               "route_sha256": hashlib.sha256(script.encode("ascii")).hexdigest(),
+               "source_qualified_monster_input": False}
+    path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    played_log = run_game(exe, rom, user, output / "resume_and_play_monster", "43",
+                          script, video, timeout)
+    played_raw, played = snapshot(played_log)
+    receipt.update(played=played, records_before=initial_records,
+                   records_played=records_tree(user, P1))
+    path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    verify_named_profile_boot_bytes(played_log, before_raw, profile_id=P1)
+    verify_native_save_codec(fixture, user, timeout)
+    cold_log = run_game(exe, rom, user, output / "cold_after_monster", "1",
+                        "turbo on\nwait 1800\nquit\n", video, timeout)
+    _, cold = snapshot(cold_log)
+    receipt.update(cold=cold, records_cold=records_tree(user, P1))
+    path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    verify_named_profile_boot_bytes(cold_log, played_raw, profile_id=P1)
+    if cold_log.count("UR_BALDOSA_MODERN_ROOT records_opened=1 profile=selected validated=2 unavailable=0") != 1:
+        raise ValueError("Cold Monster Records did not reopen both prior runs")
+    verify_native_save_codec(fixture, user, timeout)
+    verify_monster_completion(played_log, before, played, cold)
+    if (receipt["records_played"] != initial_records or
+            receipt["records_cold"] != initial_records or
+            any(sha256(user / p) != digest for p, digest in initial_selector.items())):
+        raise ValueError("Monster changed previous Race Records or profile authority")
+
+
 def run(exe: Path, rom: Path, fixture: Path, output: Path,
         *, video: str, timeout: int, earned_tour: bool = False,
         tour_actions: bool = False, profile_switch: bool = False,
         second_event: bool = False, third_event: bool = False,
-        fourth_event: bool = False) -> dict[str, object]:
-    if (tour_actions or profile_switch or second_event or third_event or fourth_event) and not earned_tour:
+        fourth_event: bool = False, monster_attempt: bool = False) -> dict[str, object]:
+    if (tour_actions or profile_switch or second_event or third_event or fourth_event or monster_attempt) and not earned_tour:
         raise ValueError("Tour actions require an actually earned continuation")
-    if sum((tour_actions, profile_switch, second_event, third_event, fourth_event)) > 1:
+    if sum((tour_actions, profile_switch, second_event, third_event, fourth_event, monster_attempt)) > 1:
         raise ValueError("Choose one earned-tour extension per run")
     for candidate in (exe, rom, fixture):
         if not candidate.is_file() or candidate.is_symlink():
@@ -921,22 +1043,28 @@ def run(exe: Path, rom: Path, fixture: Path, output: Path,
         if old_anonymous.exists() and (
                 old_anonymous.is_symlink() or sha256(old_anonymous) != anonymous_digest):
             raise ValueError("Profile switch overwrote anonymous SRAM")
-    if second_event or third_event or fourth_event:
+    if second_event or third_event or fourth_event or monster_attempt:
         exercise_second_event(exe, rom, fixture, user, output, video=video, timeout=timeout)
         if old_anonymous.exists() and (old_anonymous.is_symlink() or sha256(old_anonymous) != anonymous_digest):
             raise ValueError("Zoo overwrote anonymous SRAM")
-    if third_event or fourth_event:
+    if third_event or fourth_event or monster_attempt:
         exercise_third_event(exe, rom, fixture, user, output, video=video, timeout=timeout)
         if old_anonymous.exists() and (old_anonymous.is_symlink() or sha256(old_anonymous) != anonymous_digest):
             raise ValueError("Bowl overwrote anonymous SRAM")
-    if fourth_event:
+    if fourth_event or monster_attempt:
         exercise_fourth_event(exe, rom, fixture, user, output, video=video, timeout=timeout)
         if old_anonymous.exists() and (old_anonymous.is_symlink() or sha256(old_anonymous) != anonymous_digest):
             raise ValueError("Switcher overwrote anonymous SRAM")
+    if monster_attempt:
+        exercise_monster_attempt(exe, rom, fixture, user, output, video=video, timeout=timeout)
+        if old_anonymous.exists() and (old_anonymous.is_symlink() or sha256(old_anonymous) != anonymous_digest):
+            raise ValueError("Monster overwrote anonymous SRAM")
     return {
-        "native_fourth_event_earned_and_cold_reopened": fourth_event,
-        "native_third_event_earned_and_cold_reopened": third_event or fourth_event,
-        "native_second_event_earned_and_cold_reopened": second_event or third_event or fourth_event,
+        "native_monster_earned_bronze_and_cold_retirement_verified": monster_attempt,
+        "native_monster_live_medal_retirement_verified": False,
+        "native_fourth_event_earned_and_cold_reopened": fourth_event or monster_attempt,
+        "native_third_event_earned_and_cold_reopened": third_event or fourth_event or monster_attempt,
+        "native_second_event_earned_and_cold_reopened": second_event or third_event or fourth_event or monster_attempt,
         "scope": "actual-native-windows-first-racer-to-earned-one-player-records",
         "native_earned_tour_cross_profile_switch_verified": profile_switch,
         "genuine_tour_qualification_and_cold_continuation_verified": earned_tour,
@@ -966,13 +1094,15 @@ def main() -> int:
     ap.add_argument("--second-event", action="store_true")
     ap.add_argument("--third-event", action="store_true")
     ap.add_argument("--fourth-event", action="store_true")
+    ap.add_argument("--monster-attempt", action="store_true")
     args = ap.parse_args()
     args_list = [getattr(args, key).resolve()
                  for key in ("exe", "rom", "fixture", "out")]
     result = run(*args_list, video=args.video, timeout=args.timeout,
                  earned_tour=args.earned_tour, tour_actions=args.tour_actions,
                  profile_switch=args.profile_switch, second_event=args.second_event,
-                 third_event=args.third_event, fourth_event=args.fourth_event)
+                 third_event=args.third_event, fourth_event=args.fourth_event,
+                 monster_attempt=args.monster_attempt)
     (args_list[-1] / "report.json").write_text(
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print("PASS: empty native first-user root -> named rider -> real played "

@@ -309,6 +309,39 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
         with self.assertRaises(ValueError):
             chain.verify_switcher_records(before, played, before)
 
+    def test_monster_requires_real_result_bronze_and_cold_retirement(self):
+        before = dict(profile="mike", rider=0, medal=0, flags=[1,1,1,1,0],
+                      continuation="0:0:0:11110", generation=10, raw_typed_match=True,
+                      other_medals_sha256="m", other_flags_sha256="f",
+                      other_ranks_sha256="r", rank_checksum_valid=True,
+                      monster_ranks=[[60000,0],[60000,0],[60000,0]])
+        played = dict(before, medal=1, flags=[0]*5, continuation="", generation=12,
+                      monster_ranks=[[2500,0],[60000,0],[60000,0]])
+        cold = dict(played, live_tour_saves=[], live_circuit_saves=[])
+        log = ("UR_BALDOSA_NATIVE_TOUR play_actions_opened=1\n"
+               "UR_BALDOSA_NATIVE_TOUR route_requested=resume rider=0 row=0\n"
+               "UR_BALDOSA_NATIVE_TOUR route_settled=resume menu=f6 rider=0 row=0\n"
+               "script f=1200 dump monster-active\n"
+               "script f=7200 dump monster-result\n"
+               "UR_BALDOSA_LIVE_CIRCUIT_SAVE status=committed\n"
+               "script f=7900 dump monster-post-result\n"
+               "script f=7901 quit\n")
+        chain.verify_monster_completion(log, before, played, cold)
+        for bad in (log.replace("monster-active", "wrong-track"),
+                    log.replace("LIVE_CIRCUIT_SAVE", "NOT_CIRCUIT_SAVE"),
+                    log.replace("route_settled=resume", "route_settled=restart")):
+            with self.assertRaises(ValueError):
+                chain.verify_monster_completion(bad, before, played, cold)
+        for bad in (dict(played, medal=0), dict(played, flags=[1]*5),
+                    dict(played, continuation=before["continuation"]),
+                    dict(played, other_medals_sha256="changed"),
+                    dict(played, monster_ranks=before["monster_ranks"])):
+            with self.assertRaises(ValueError):
+                chain.verify_monster_completion(log, before, bad, cold)
+        with self.assertRaises(ValueError):
+            chain.verify_monster_completion(log, before, played,
+                                            dict(cold, continuation=before["continuation"]))
+
     def test_records_tree_includes_sidecars_and_refuses_redirected_owners(self):
         with tempfile.TemporaryDirectory() as temp:
             user = Path(temp)

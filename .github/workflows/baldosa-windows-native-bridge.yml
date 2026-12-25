@@ -568,6 +568,8 @@ jobs:
             args+=(--third-event)
           elif [[ "$GITHUB_HEAD_REF" == "windows/native-earned-tour-witness-fourth-event" ]]; then
             args+=(--fourth-event)
+          elif [[ "$GITHUB_HEAD_REF" == "windows/native-earned-tour-witness-monster-discovery" ]]; then
+            args+=(--monster-attempt)
           fi
           python tools/baldosa_native_first_racer_real_run_probe.py \
             --exe "baldosa/build-ur-win/UniracersSNESRecomp.exe" \

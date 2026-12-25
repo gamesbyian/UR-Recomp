@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does the sound reset command reach the SPC earlier, or does the SPC itself reach the IPL-ready handshake faster during the 2P route?",
-  "expected": "Compare actual CPU-to-SPC delivery, SPC port reads and ready writes using local cycle intervals and redacted event chronology; preserve 84 result fields, preamble pairs and CPU anchors. No timing edits or acceptance.",
+  "question": "Which SPC instruction path or cycle-count difference explains the 1421-cycle divergence between the reset response at 0599 and port 2 access at 04A6?",
+  "expected": "Compare bounded instruction-entry PC counts and local cycle gaps between the same redacted handshake events; retain prior gameplay controls. Raw SPC trace stays ephemeral; no runtime timing edit or acceptance.",
   "owner": "fidelity",
-  "attempt": 3
+  "attempt": 4
 }

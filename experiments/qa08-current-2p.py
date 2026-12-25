@@ -168,6 +168,10 @@ extern "C" void qa08_ref_spc(unsigned pc,unsigned long long cycle) {
     if (qa08_call_frame<3890 || qa08_call_frame>3891) return;
     fprintf(stderr,"QA08SPC %d %u %llu\n",qa08_call_frame,pc,cycle);
 }
+extern "C" void qa08_ref_loop(int kind,unsigned pc,unsigned adr,unsigned value,unsigned aux,unsigned long long cycle) {
+    if (qa08_call_frame<3890 || qa08_call_frame>3891 || pc<0x0487 || pc>0x04a7) return;
+    fprintf(stderr,"QA08LOOP %d %d %u %u %u %u %llu\n",qa08_call_frame,kind,pc,adr,value,aux,cycle);
+}
 extern "C" void qa08_ref_handshake(int kind,int port,int value,unsigned pc,unsigned long long cycle) {
     if (qa08_call_frame<3890 || qa08_call_frame>3891) return;
     fprintf(stderr,"QA08HS %d %d %d %d %u %llu\n",qa08_call_frame,kind,port,value,pc,cycle);
@@ -269,21 +273,35 @@ void S9xAPUWritePort(int port, uint8 byte)""")
     if hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()!="f5c2e6e6fe5cc086977adb9f1452f3b85148db15":
         raise ValueError("reference SMP source drift")
     replace_once(p,"void SMP::tick() {",r"""static unsigned long long qa08_smp_local;
+static unsigned qa08_loop_pc;
+extern "C" void qa08_ref_loop(int,unsigned,unsigned,unsigned,unsigned,unsigned long long);
 unsigned long long qa08_smp_local_cycle() { return qa08_smp_local; }
 extern "C" void qa08_ref_handshake(int,int,int,unsigned,unsigned long long);
 void SMP::tick() {
   ++qa08_smp_local;""")
     replace_once(p,"void SMP::tick(unsigned clocks) {","void SMP::tick(unsigned clocks) {\n  qa08_smp_local += clocks;")
-    replace_once(p,"    opcode_number = op_readpc();",r"""    qa08_ref_spc(regs.pc,qa08_smp_local);
+    replace_once(p,"    opcode_number = op_readpc();",r"""    qa08_loop_pc=regs.pc;
+    if (qa08_loop_pc>=0x0487 && qa08_loop_pc<=0x04a7)
+      qa08_ref_loop(0,qa08_loop_pc,(unsigned)regs.p,
+        (regs.B.a==0)|((regs.x==0)<<1)|((regs.B.y==0)<<2),status.dsp_addr,qa08_smp_local);
+    qa08_ref_spc(regs.pc,qa08_smp_local);
     opcode_number = op_readpc();""")
     replace_once(p,'extern "C" void qa08_ref_handshake(int,int,int,unsigned,unsigned long long);', 'extern "C" void qa08_ref_handshake(int,int,int,unsigned,unsigned long long);\nextern "C" void qa08_ref_spc(unsigned,unsigned long long);')
     replace_once(p,"  if((addr & 0xfff0) == 0x00f0) return mmio_read(addr);",r"""  if((addr & 0xfff0) == 0x00f0) {
     uint8 v=mmio_read(addr);
+    if (qa08_loop_pc>=0x0487 && qa08_loop_pc<=0x04a7)
+      qa08_ref_loop(1,qa08_loop_pc,addr,v==0,addr==0xf3?status.dsp_addr:0,qa08_smp_local);
     if (addr>=0xf4 && addr<=0xf7) qa08_ref_handshake(1,addr-0xf4,v,regs.pc,qa08_smp_local);
     return v;
   }""")
+    replace_once(p,"  return apuram[addr];",r"""  uint8 v=apuram[addr];
+  if (qa08_loop_pc>=0x0487 && qa08_loop_pc<=0x04a7)
+    qa08_ref_loop(1,qa08_loop_pc,addr,v==0,0,qa08_smp_local);
+  return v;""")
     replace_once(p,"  if((addr & 0xfff0) == 0x00f0) mmio_write(addr, data);",r"""  if((addr & 0xfff0) == 0x00f0) mmio_write(addr, data);
-  if (addr>=0xf4 && addr<=0xf7) qa08_ref_handshake(2,addr-0xf4,data,regs.pc,qa08_smp_local);""")
+  if (addr>=0xf4 && addr<=0xf7) qa08_ref_handshake(2,addr-0xf4,data,regs.pc,qa08_smp_local);
+  if (qa08_loop_pc>=0x0487 && qa08_loop_pc<=0x04a7)
+    qa08_ref_loop(2,qa08_loop_pc,addr,data==0,addr==0xf3?status.dsp_addr:0,qa08_smp_local);""")
 
 def patch_native_ports(root):
     apu=root/"runner/src/snes/apu.c"
@@ -302,6 +320,24 @@ void apu_writePortNow(Apu* apu, uint8_t port, uint8_t val) {""")
         fprintf(stderr,"QA08SPC %d %u %llu\n",snes_frame_counter,
           (unsigned)apu->spc->pc,(unsigned long long)apu->portClock); }
     apu->cpuCyclesLeft = spc_runOpcode(apu->spc);""")
+    spc=root/"runner/src/snes/spc.c"
+    replace_once(spc,"static uint8_t spc_read(Spc* spc, uint16_t adr) {\n  return apu_cpuRead(spc->apu, adr);\n}",r"""static unsigned qa08_loop_pc;
+static void qa08_native_loop(Spc* spc,int kind,unsigned adr,unsigned value,unsigned aux) {
+  extern int snes_frame_counter;
+  if (snes_frame_counter<3890 || snes_frame_counter>3891 || qa08_loop_pc<0x0487 || qa08_loop_pc>0x04a7) return;
+  fprintf(stderr,"QA08LOOP %d %d %u %u %u %u %llu\n",snes_frame_counter,kind,qa08_loop_pc,adr,value,aux,(unsigned long long)spc->apu->portClock);
+}
+static uint8_t spc_read(Spc* spc, uint16_t adr) {
+  uint8_t v=apu_cpuRead(spc->apu, adr);
+  qa08_native_loop(spc,1,adr,v==0,adr==0xf3?spc->apu->dspAdr:0);
+  return v;
+}""")
+    replace_once(spc,"  apu_cpuWrite(spc->apu, adr, val);",r"""  apu_cpuWrite(spc->apu, adr, val);
+  qa08_native_loop(spc,2,adr,val==0,adr==0xf3?spc->apu->dspAdr:0);""")
+    replace_once(spc,"  uint8_t opcode = spc_readOpcode(spc);",r"""  qa08_loop_pc=spc->pc;
+  qa08_native_loop(spc,0,spc_getFlags(spc),
+    (spc->a==0)|((spc->x==0)<<1)|((spc->y==0)<<2),spc->apu->dspAdr);
+  uint8_t opcode = spc_readOpcode(spc);""")
     rtl=root/"runner/src/common_rtl.c"
     replace_once(rtl,"    uint64_t guest_cycle = rtl_apu_guest_cycle();",r"""    uint64_t guest_cycle = rtl_apu_guest_cycle();
     { extern void qa08_native_port(int,int,int,unsigned long long,int,int);
@@ -620,6 +656,41 @@ def verify_spc_path(logdir,out):
     summary["scope"]="PC entry counts and local cycle gaps inside four port-event intervals; boundary instructions excluded, raw trace not published."
     (out/"spc-path-summary.json").write_text(json.dumps(summary,indent=2))
 
+def verify_loop(logdir,out):
+    from collections import Counter
+    result={}
+    for side in ("reference","native"):
+        events=json.loads((out/(side+"-handshake-events.json")).read_text())
+        lo,hi=events[4][-1],events[6][-1]
+        rows=[]
+        for line in (logdir/(side+".log")).open():
+            if not line.startswith("QA08LOOP "): continue
+            t=line.split()
+            if len(t)!=8: raise ValueError("loop trace width")
+            f,k,pc,adr,value,aux,c=map(int,t[1:])
+            if not (3890<=f<=3891 and 0<=k<=2 and 0x487<=pc<=0x4a7 and 0<=adr<=65535 and 0<=aux<=255 and 0<=value<=(7 if k==0 else 1)):
+                raise ValueError("loop trace range")
+            if lo<c<hi: rows.append((k,pc,adr,value,aux,c-lo))
+        if not 0<len(rows)<100000: raise ValueError("loop trace empty or oversized")
+        if any(a[-1]>b[-1] for a,b in zip(rows,rows[1:])): raise ValueError("loop clock order")
+        # Record entry flags/zero predicates and actual operand accesses, never raw bytes.
+        # Fetches excluded by address relative to instruction PC; dummy accesses may differ.
+        entries=Counter(pc for k,pc,adr,v,aux,c in rows if k==0)
+        stats={}
+        for k,pc,adr,v,aux,c in rows:
+            if k==1 and pc<=adr<=pc+2: continue
+            key=(k,pc,adr,aux)
+            stat=stats.setdefault(key,{"count":0,"predicates":Counter(),"first":c,"last":c})
+            stat["count"]+=1
+            stat["predicates"][v]+=1
+            stat["last"]=c
+        if not entries[0x48b] or not entries[0x48d]: raise ValueError("target loop absent")
+        result[side]={"interval_clocks":hi-lo,"entry_counts":dict(entries),
+          "groups":[{"kind":k,"pc":pc,"address_or_flags":adr,"dsp_selector":aux,**stat}
+                    for (k,pc,adr,aux),stat in sorted(stats.items())]}
+    result["scope"]="Reset-response to port2 interval; entry predicates are A/X/Y zero bit mask, bus predicates are zero/nonzero; actual access addresses, no additional reads. Instruction fetch addresses excluded; native atomic opcode accesses and reference cycle accesses are not absolute-phase equivalent."
+    (out/"spc-loop-summary.json").write_text(json.dumps(result,indent=2))
+
 if __name__=="__main__":
     if sys.argv[1]=="patch": patch(Path(sys.argv[2]))
     elif sys.argv[1]=="patch-ref": patch_ref(Path(sys.argv[2]))
@@ -637,4 +708,5 @@ if __name__=="__main__":
     elif sys.argv[1]=="verify-preamble": verify_preamble(Path(sys.argv[2]),Path(sys.argv[3]))
     elif sys.argv[1]=="verify-handshake": verify_handshake(Path(sys.argv[2]),Path(sys.argv[3]))
     elif sys.argv[1]=="verify-spc-path": verify_spc_path(Path(sys.argv[2]),Path(sys.argv[3]))
+    elif sys.argv[1]=="verify-loop": verify_loop(Path(sys.argv[2]),Path(sys.argv[3]))
     else: raise ValueError("unknown command")

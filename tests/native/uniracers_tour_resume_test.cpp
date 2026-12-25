@@ -329,6 +329,56 @@ int main() {
         assert(!sample(0x16, false, 0));
         assert(!bowl_finish());
     }
+    // Switcher trace: F6 -> 16 -> 00; after the loader identifies
+    // course 4, the menu byte contains isolated D7 and 3C samples.
+    auto switcher_start = [&] {
+        fresh_intro();
+        earned.reset();
+        sram[0x1075] = sram[0x1076] = sram[0x1077] = 1;
+        assert(!sample(0xf6, false, 0));
+        assert(!sample(0x16, false, 0));
+    };
+    auto switcher_finish = [&] {
+        assert(!sample(0, false, 4));
+        assert(!sample(0, true, 4));
+        assert(!sample(0x84, true, 4));
+        assert(!sample(0x16, false, 4));
+        assert(!sample(0x99, false, 4));
+        sram[0x1078] = 1;
+        assert(!sample(0x99, false, 4));
+        return sample(0x99, false, 4);
+    };
+    switcher_start();
+    assert(!sample(0, false, 0));
+    for (unsigned menu : {0xfdu, 0x02u, 0x42u, 0x24u, 0xdbu, 0x90u,
+                          0xdeu, 0x1au, 0xd1u, 0x1du, 0xe2u, 0xebu,
+                          0xd7u, 0xf1u, 0x54u, 0x9du, 0xfeu, 0xf5u,
+                          0x15u, 0x8fu, 0x14u, 0xb0u, 0x3au, 0x31u,
+                          0x76u, 0x6au, 0x3eu, 0xafu, 0xb9u, 0xc5u,
+                          0xe0u, 0x59u, 0x15u, 0x8cu, 0x17u, 0x08u,
+                          0x3cu, 0xfeu, 0xd0u, 0xafu, 0x92u, 0xc6u})
+        assert(!sample(menu, false, 4));
+    const auto switcher = switcher_finish();
+    assert(switcher && (switcher->qualified ==
+                        std::array<std::uint8_t, 5>{1, 1, 1, 1, 0}));
+    assert(!sample(0x99, false, 4));
+
+    for (unsigned collision : {0xd7u, 0x3cu}) {
+        for (unsigned interrupted = 0; interrupted < 6; ++interrupted) {
+            switcher_start();
+            if (interrupted != 0) {
+                assert(!sample(0, false, 0));
+                assert(!sample(0xfd, false, 4));
+            }
+            assert(!sample(collision, false, 4));
+            if (interrupted == 1) assert(!sample(collision, false, 4));
+            if (interrupted == 2) assert(!sample(0xf1, false, 5));
+            if (interrupted == 3) assert(!sample(0, true, 4));
+            if (interrupted == 4) assert(!sample(0xf1, false, 4, false));
+            if (interrupted == 5) assert(!sample(0x6d, false, 4));
+            assert(!switcher_finish());
+        }
+    }
     sram = dragster_sram;
 
     // A selected stock wipe is allowed, but unrelated progression is not.

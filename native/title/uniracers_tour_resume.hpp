@@ -216,6 +216,7 @@ private:
     bool candidate_ = false;
     bool intro_loader_seen_ = false;
     bool intro_track_sample_ = false;
+    int intro_frontend_sample_course_ = 0;
 };
 
 }  // namespace ur::title

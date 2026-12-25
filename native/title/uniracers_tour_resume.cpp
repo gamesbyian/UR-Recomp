@@ -169,6 +169,13 @@ std::optional<TourProgress> EarnedTourProgressObserver::observe(
         // interval and explicit frontend/result cancellation.
         if (!(*progress == before_) || ++wait_ > 1800u) {
             stage_ = Stage::Idle;
+        } else if (intro_frontend_sample_course_ != 0 &&
+                   (active || course_index != intro_frontend_sample_course_ ||
+                    menu == 0xf6u || menu == 0xd7u || menu == 0x3cu ||
+                    menu == 0x6du || menu == 0x84u || result)) {
+            // A scratch collision must be followed by another inactive
+            // loader frame for the same course, not a frontend or GO.
+            stage_ = Stage::Idle;
         } else if (active) {
             if (course_index >= 1 && course_index <= 45 &&
                 (course_index - 1) / 5 == progress->tour_row) {
@@ -187,10 +194,20 @@ std::optional<TourProgress> EarnedTourProgressObserver::observe(
                 (course_index - 1) / 5 == progress->tour_row;
             if (!loader_course || intro_track_sample_) stage_ = Stage::Track;
             intro_track_sample_ = true;
-        } else if (menu == 0xd7u || menu == 0x3cu || menu == 0x6du ||
-                   menu == 0x84u || result) {
+        } else if (menu == 0xd7u || menu == 0x3cu) {
+            // Switcher's actual loader transiently reuses both frontend
+            // values after leaving the intro and identifying the course.
+            // A real frontend return before loader entry, a held value,
+            // or a changed course must still abandon this admission.
+            const bool loader_course = intro_loader_seen_ &&
+                course_index >= 1 && course_index <= 45 &&
+                (course_index - 1) / 5 == progress->tour_row;
+            if (!loader_course) stage_ = Stage::Idle;
+            else intro_frontend_sample_course_ = course_index;
+        } else if (menu == 0x6du || menu == 0x84u || result) {
             stage_ = Stage::Idle;
         } else {
+            intro_frontend_sample_course_ = 0;
             intro_track_sample_ = false;
             if (menu == 0u) intro_loader_seen_ = true;
         }
@@ -217,6 +234,7 @@ std::optional<TourProgress> EarnedTourProgressObserver::observe(
         wait_ = 0;
         intro_loader_seen_ = false;
         intro_track_sample_ = false;
+        intro_frontend_sample_course_ = 0;
         return std::nullopt;
     }
     if (stage_ == Stage::TrackConfirm ||

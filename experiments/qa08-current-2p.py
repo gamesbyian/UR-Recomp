@@ -168,6 +168,10 @@ extern "C" void qa08_ref_spc(unsigned pc,unsigned long long cycle) {
     if (qa08_call_frame<3890 || qa08_call_frame>3891) return;
     fprintf(stderr,"QA08SPC %d %u %llu\n",qa08_call_frame,pc,cycle);
 }
+extern "C" void qa08_ref_timer(unsigned kind,unsigned adr,unsigned enable,unsigned target,unsigned phase,unsigned divider,unsigned counter,unsigned long long cycle) {
+    if (qa08_call_frame<3888 || qa08_call_frame>3891) return;
+    fprintf(stderr,"QA08TIMER %d %u %u %u %u %u %u %u %llu\n",qa08_call_frame,kind,adr,enable,target,phase,divider,counter,cycle);
+}
 extern "C" void qa08_ref_loop(int kind,unsigned pc,unsigned adr,unsigned value,unsigned aux,unsigned long long cycle) {
     if (qa08_call_frame<3890 || qa08_call_frame>3891 || pc<0x0487 || pc>0x04a7) return;
     fprintf(stderr,"QA08LOOP %d %d %u %u %u %u %llu\n",qa08_call_frame,kind,pc,adr,value,aux,cycle);
@@ -275,6 +279,7 @@ void S9xAPUWritePort(int port, uint8 byte)""")
     replace_once(p,"void SMP::tick() {",r"""static unsigned long long qa08_smp_local;
 static unsigned qa08_loop_pc;
 extern "C" void qa08_ref_loop(int,unsigned,unsigned,unsigned,unsigned,unsigned long long);
+extern "C" void qa08_ref_timer(unsigned,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned long long);
 unsigned long long qa08_smp_local_cycle() { return qa08_smp_local; }
 extern "C" void qa08_ref_handshake(int,int,int,unsigned,unsigned long long);
 void SMP::tick() {
@@ -288,6 +293,7 @@ void SMP::tick() {
     opcode_number = op_readpc();""")
     replace_once(p,'extern "C" void qa08_ref_handshake(int,int,int,unsigned,unsigned long long);', 'extern "C" void qa08_ref_handshake(int,int,int,unsigned,unsigned long long);\nextern "C" void qa08_ref_spc(unsigned,unsigned long long);')
     replace_once(p,"  if((addr & 0xfff0) == 0x00f0) return mmio_read(addr);",r"""  if((addr & 0xfff0) == 0x00f0) {
+    if (addr==0xff) qa08_ref_timer(0,addr,timer2.enable,timer2.target,timer2.stage1_ticks,timer2.stage2_ticks,timer2.stage3_ticks,qa08_smp_local);
     uint8 v=mmio_read(addr);
     if (qa08_loop_pc>=0x0487 && qa08_loop_pc<=0x04a7)
       qa08_ref_loop(1,qa08_loop_pc,addr,v==0,addr==0xf3?status.dsp_addr:0,qa08_smp_local);
@@ -299,6 +305,7 @@ void SMP::tick() {
     qa08_ref_loop(1,qa08_loop_pc,addr,v==0,0,qa08_smp_local);
   return v;""")
     replace_once(p,"  if((addr & 0xfff0) == 0x00f0) mmio_write(addr, data);",r"""  if((addr & 0xfff0) == 0x00f0) mmio_write(addr, data);
+  if (addr==0xf1 || addr==0xfc) qa08_ref_timer(1,addr,timer2.enable,timer2.target,timer2.stage1_ticks,timer2.stage2_ticks,timer2.stage3_ticks,qa08_smp_local);
   if (addr>=0xf4 && addr<=0xf7) qa08_ref_handshake(2,addr-0xf4,data,regs.pc,qa08_smp_local);
   if (qa08_loop_pc>=0x0487 && qa08_loop_pc<=0x04a7)
     qa08_ref_loop(2,qa08_loop_pc,addr,data==0,addr==0xf3?status.dsp_addr:0,qa08_smp_local);""")
@@ -320,6 +327,16 @@ void apu_writePortNow(Apu* apu, uint8_t port, uint8_t val) {""")
         fprintf(stderr,"QA08SPC %d %u %llu\n",snes_frame_counter,
           (unsigned)apu->spc->pc,(unsigned long long)apu->portClock); }
     apu->cpuCyclesLeft = spc_runOpcode(apu->spc);""")
+    # Timer register snapshots only; before destructive read and after actual write.
+    replace_once(apu,"uint8_t apu_cpuRead(Apu* apu, uint16_t adr) {",r"""static void qa08_native_timer(Apu* apu,unsigned kind,unsigned adr) {
+  extern int snes_frame_counter;
+  if (snes_frame_counter<3888 || snes_frame_counter>3891) return;
+  Timer *t=&apu->timer[2];
+  fprintf(stderr,"QA08TIMER %d %u %u %u %u %u %u %u %llu\n",snes_frame_counter,kind,adr,(unsigned)t->enabled,(unsigned)t->target,(unsigned)t->cycles,(unsigned)t->divider,(unsigned)t->counter,(unsigned long long)apu->portClock);
+}
+uint8_t apu_cpuRead(Apu* apu, uint16_t adr) {
+  if (adr==0xff) qa08_native_timer(apu,0,adr);""")
+    replace_once(apu,"  apu->ram[adr] = val;", "  if (adr==0xf1 || adr==0xfc) qa08_native_timer(apu,1,adr);\n  apu->ram[adr] = val;")
     spc=root/"runner/src/snes/spc.c"
     replace_once(spc,"static uint8_t spc_read(Spc* spc, uint16_t adr) {\n  return apu_cpuRead(spc->apu, adr);\n}",r"""static unsigned qa08_loop_pc;
 static void qa08_native_loop(Spc* spc,int kind,unsigned adr,unsigned value,unsigned aux) {
@@ -691,6 +708,35 @@ def verify_loop(logdir,out):
     result["scope"]="Reset-response to port2 interval; entry predicates are A/X/Y zero bit mask, bus predicates are zero/nonzero; actual access addresses, no additional reads. Instruction fetch addresses excluded; native atomic opcode accesses and reference cycle accesses are not absolute-phase equivalent."
     (out/"spc-loop-summary.json").write_text(json.dumps(result,indent=2))
 
+def verify_timer(logdir,out):
+    result={}
+    for side in ("reference","native"):
+        events=json.loads((out/(side+"-handshake-events.json")).read_text())
+        lo,hi=events[4][-1],events[6][-1]
+        rows=[]
+        for line in (logdir/(side+".log")).open():
+            if not line.startswith("QA08TIMER "): continue
+            t=line.split()
+            if len(t)!=10: raise ValueError("timer trace width")
+            f,k,adr,en,target,phase,divider,counter,c=map(int,t[1:])
+            if not (3888<=f<=3891 and ((k==0 and adr==255) or (k==1 and adr in (241,252))) and en in (0,1) and 0<=target<=255 and 0<=phase<=255 and 0<=divider<=255 and 0<=counter<=15):
+                raise ValueError("timer trace range")
+            rows.append([f,k,adr,en,target,phase,divider,counter,c-lo])
+        if not 0<len(rows)<200000 or any(a[-1]>b[-1] for a,b in zip(rows,rows[1:])):
+            raise ValueError("timer trace missing, oversized or unordered")
+        reads=[r for r in rows if r[1]==0 and 0<r[-1]<hi-lo]
+        if len(reads)<2 or reads[-1][7]==0: raise ValueError("missing timer polling exit")
+        result[side]={"total":len(rows),"interval_clocks":hi-lo,
+          "columns":["field","kind","address","enabled","target","phase","divider","counter_before_clear","relative_clock"],
+          "preceding_control_writes":[r for r in rows if r[1]==1 and r[-1]<=0][-16:],
+          "preceding_reads":[r for r in rows if r[1]==0 and r[-1]<=0][-16:],
+          "interval_control_writes":[r for r in rows if r[1]==1 and 0<r[-1]<hi-lo],
+          "interval_reads":reads,
+          "targets":sorted(set(r[4] for r in reads)),
+          "first":reads[0],"last":reads[-1]}
+    result["scope"]="Timer2 actual FF reads before clear and F1/FC writes after application. Reference phase is elapsed stage1 ticks, native is countdown; instruction bus phases differ. Clock origin is reset response; no absolute clock comparison. No raw program bytes."
+    (out/"spc-timer-summary.json").write_text(json.dumps(result,indent=2))
+
 if __name__=="__main__":
     if sys.argv[1]=="patch": patch(Path(sys.argv[2]))
     elif sys.argv[1]=="patch-ref": patch_ref(Path(sys.argv[2]))
@@ -709,4 +755,5 @@ if __name__=="__main__":
     elif sys.argv[1]=="verify-handshake": verify_handshake(Path(sys.argv[2]),Path(sys.argv[3]))
     elif sys.argv[1]=="verify-spc-path": verify_spc_path(Path(sys.argv[2]),Path(sys.argv[3]))
     elif sys.argv[1]=="verify-loop": verify_loop(Path(sys.argv[2]),Path(sys.argv[3]))
+    elif sys.argv[1]=="verify-timer": verify_timer(Path(sys.argv[2]),Path(sys.argv[3]))
     else: raise ValueError("unknown command")

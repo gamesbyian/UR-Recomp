@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 416,
+  "revision": 417,
   "status": "running",
-  "updated_utc": "2026-12-26T20:58:00Z",
+  "updated_utc": "2026-12-26T22:04:00Z",
   "last_confirmed": {
-    "kind": "qa11_palette_display_state",
-    "source_sha": "999c22a265e9b5f46f7d25867e7e87bcc7fbd9e3",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8103162659",
-    "result": "Exact run52001126450 source999c22a265e9b5f46f7d25867e7e87bcc7fbd9e3 validate160781376321 and script160781527146 success. Independently downloaded 31286-byte artifact17933266695 SHA256 ac3d5be68cda52b273422e02b707d29c38dbc94381c7a3f2484e6712a50b1e22 matches listing, all21 CRC clean; source-bound unreviewed receipt zero credit. 8 forced blank INIDISP128, 1 zero frame7, 1 nonzero dim frame23 INIDISP9, 320 nonzero viewport pixels; frame39 drawn at INIDISP15, 219 changed RGB. 44 drawn, 259 culled, 1 empty; paired 5029 samples, identical records, trace, camera and raw SRAM. Nine suppressions legitimate; visible fade risk confirmed in sampled frame23, no continuous flicker or physical claim. Current main AGENTS and execution guide read; main remains 29986c02a6f2557cfc02bfc1255358648232f08f. QA11 comment8103162659."
+    "kind": "qa11_palette_fade_repair",
+    "source_sha": "62c85965fe6019ab7f9b1371176296ab978ab777",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8104366018",
+    "result": "Exact run52007927102 source62c85965fe6019ab7f9b1371176296ab978ab777 validate160803222307 and script160803377615 success. Independently downloaded artifact17936155231, 31512 bytes SHA256 06d9e06b77f209b2bad03075e9e8922337e300bd28fac6c1776981c9f29431b0 matches listing; all21 entries CRC clean; receipt source-bound unreviewed zero credit. Frame23 INIDISP9 now drawn with 279 changed RGB of320 in-view source pixels. 45 drawn, 259 culled, 1 empty, 9 palette refusals (8 forced blank, 1 zero). Off/Previous 5029 samples, raw SRAM, record and trace equal, paired gameplay/camera exact. 8192 synthetic palette cases and 19 probe tests passed. Full brightness identity exercised in callback. Main AGENTS and execution guide read; main29986c02a6f2557cfc02bfc1255358648232f08f. Clean PR3539 head7184c267b527370b016e00b28f42fa580fff28f7 contains only identical palette callback and compiled persistent synthetic regression. New PR checks pending; no main integration, continuous/physical witness or formal credit."
   },
   "completed_run_ids": [
     45293798231,
@@ -481,13 +481,14 @@
     51965677063,
     51971790274,
     51987185261,
-    52001126450
+    52001126450,
+    52007927102
   ],
   "next": {
-    "work_id": "FIDELITY-QA11-GHOST-FADE-REPAIR",
-    "action": "Resolve exact run52007927102, integrate source-correct repair if verified.",
-    "first_move": "Inspect exact artifact and unit log, confirm frame23 nonzero changed RGB and nine blank/zero refusals, unchanged paired gameplay and previous full-brightness control. If verified, create clean PR from current main with only producer fix and proportionate persistent regression (no experiment logging); integrate after required checks. If failed, inspect exact cause and make one targeted repair if warranted, otherwise defer.",
-    "pass_condition": "Verified actual dim draw, blank/zero suppression, full brightness unchanged, gameplay invariants; clean production PR integrated with proportionate checks, no automatic formal acceptance."
+    "work_id": "FIDELITY-QA11-GHOST-FADE-INTEGRATION",
+    "action": "Integrate verified ghost fade repair PR3539 after proportionate required checks.",
+    "first_move": "Fetch PR3539 live status, exact head7184c267b527370b016e00b28f42fa580fff28f7 workflow runs and results, inspect any failure. Merge clean PR after applicable checks succeed. Then pivot to remaining material product work or exact-candidate QA evidence; no repeat of verified experiment.",
+    "pass_condition": "Production repair merged with required checks; retain verified experiment provenance, no automatic acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2627,7 +2628,7 @@
     "result": "Exact run52001126450 source999c22a265e9b5f46f7d25867e7e87bcc7fbd9e3 validate160781376321 and script160781527146 success. Independently downloaded 31286-byte artifact17933266695 SHA256 ac3d5be68cda52b273422e02b707d29c38dbc94381c7a3f2484e6712a50b1e22 matches listing, all21 CRC clean; source-bound unreviewed receipt zero credit. 8 forced blank INIDISP128, 1 zero frame7, 1 nonzero dim frame23 INIDISP9, 320 nonzero viewport pixels; frame39 drawn at INIDISP15, 219 changed RGB. 44 drawn, 259 culled, 1 empty; paired 5029 samples, identical records, trace, camera and raw SRAM. Nine suppressions legitimate; visible fade risk confirmed in sampled frame23, no continuous flicker or physical claim. Current main AGENTS and execution guide read; main remains 29986c02a6f2557cfc02bfc1255358648232f08f. QA11 comment8103162659."
   },
   "pending_qa11_palette_fade_repair": {
-    "status": "Queued; production candidate only on isolated experiment branch",
+    "status": "Verified experiment; clean production PR open, checks pending",
     "branch": "experiments/fidelity-qa11-palette-visibility-20261226",
     "base_sha": "29986c02a6f2557cfc02bfc1255358648232f08f",
     "source_sha": "62c85965fe6019ab7f9b1371176296ab978ab777",
@@ -2635,6 +2636,13 @@
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52007927102",
     "issue": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8103162659",
     "scope": "Candidate modifies authoritative staged CGRAM producer to admit nonzero unblanked brightness and apply legacy RGB565 rounded five-bit scaling per channel before existing host blend; full brightness identity, zero and forced blank remain fail-closed. Same route checks plus frame23 INIDISP9 actual nonzero RGB change. Synthetic C harness compiles exact callback and exercises 8192 display/colour cases, null and no PPU, rejected output unchanged, independent integer round and full-brightness equality; not yet run. Experiment-only getter/observer not for production. Exact commit pushed, recipe readback and exact queued run confirmed. No main edit or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
-    "follow_up": "Inspect exact artifact and unit log, confirm frame23 nonzero changed RGB and nine blank/zero refusals, unchanged paired gameplay and previous full-brightness control. If verified, create clean PR from current main with only producer fix and proportionate persistent regression (no experiment logging); integrate after required checks. If failed, inspect exact cause and make one targeted repair if warranted, otherwise defer."
+    "follow_up": "Inspect exact-head PR checks, repair actual failure if any, merge only after applicable required checks; then pivot to remaining material product work. No new experiment needed merely to repeat verified result.",
+    "artifact_id": 17936155231,
+    "artifact_sha256": "06d9e06b77f209b2bad03075e9e8922337e300bd28fac6c1776981c9f29431b0",
+    "job_id": 160803377615,
+    "validate_job_id": 160803222307,
+    "pr_number": 3539,
+    "pr_head": "7184c267b527370b016e00b28f42fa580fff28f7",
+    "result": "Exact run52007927102 source62c85965fe6019ab7f9b1371176296ab978ab777 validate160803222307 and script160803377615 success. Independently downloaded artifact17936155231, 31512 bytes SHA256 06d9e06b77f209b2bad03075e9e8922337e300bd28fac6c1776981c9f29431b0 matches listing; all21 entries CRC clean; receipt source-bound unreviewed zero credit. Frame23 INIDISP9 now drawn with 279 changed RGB of320 in-view source pixels. 45 drawn, 259 culled, 1 empty, 9 palette refusals (8 forced blank, 1 zero). Off/Previous 5029 samples, raw SRAM, record and trace equal, paired gameplay/camera exact. 8192 synthetic palette cases and 19 probe tests passed. Full brightness identity exercised in callback. Main AGENTS and execution guide read; main29986c02a6f2557cfc02bfc1255358648232f08f. Clean PR3539 head7184c267b527370b016e00b28f42fa580fff28f7 contains only identical palette callback and compiled persistent synthetic regression. New PR checks pending; no main integration, continuous/physical witness or formal credit."
   }
 }

@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 417,
+  "revision": 418,
   "status": "running",
-  "updated_utc": "2026-12-26T22:04:00Z",
+  "updated_utc": "2026-12-26T22:56:00Z",
   "last_confirmed": {
-    "kind": "qa11_palette_fade_repair",
-    "source_sha": "62c85965fe6019ab7f9b1371176296ab978ab777",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8104366018",
-    "result": "Exact run52007927102 source62c85965fe6019ab7f9b1371176296ab978ab777 validate160803222307 and script160803377615 success. Independently downloaded artifact17936155231, 31512 bytes SHA256 06d9e06b77f209b2bad03075e9e8922337e300bd28fac6c1776981c9f29431b0 matches listing; all21 entries CRC clean; receipt source-bound unreviewed zero credit. Frame23 INIDISP9 now drawn with 279 changed RGB of320 in-view source pixels. 45 drawn, 259 culled, 1 empty, 9 palette refusals (8 forced blank, 1 zero). Off/Previous 5029 samples, raw SRAM, record and trace equal, paired gameplay/camera exact. 8192 synthetic palette cases and 19 probe tests passed. Full brightness identity exercised in callback. Main AGENTS and execution guide read; main29986c02a6f2557cfc02bfc1255358648232f08f. Clean PR3539 head7184c267b527370b016e00b28f42fa580fff28f7 contains only identical palette callback and compiled persistent synthetic regression. New PR checks pending; no main integration, continuous/physical witness or formal credit."
+    "kind": "qa11_ghost_fade_integrated",
+    "source_sha": "a281f7ecfcd3cd5cda8e205b04144a348e591b58",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8105591926",
+    "result": "Read current main AGENTS and execution guide; resumed rev417. Exact head7184c267b527370b016e00b28f42fa580fff28f7 workflows tooling52015288127, hygiene52015288239, seam52015288133 and Windows bridge52015288123 all completed success. No review threads or reviews, PR mergeable; squash merged #3539 at a281f7ecfcd3cd5cda8e205b04144a348e591b58. Prior experimental run52007927102 independently verified in rev417; no new actual gameplay replay or shipping PE qualification. Windows rev508 owns native remapping #3538; no duplicate work or nominee change. Ledger remains 0/45 and 0/12. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -482,13 +482,17 @@
     51971790274,
     51987185261,
     52001126450,
-    52007927102
+    52007927102,
+    52015288127,
+    52015288239,
+    52015288133,
+    52015288123
   ],
   "next": {
-    "work_id": "FIDELITY-QA11-GHOST-FADE-INTEGRATION",
-    "action": "Integrate verified ghost fade repair PR3539 after proportionate required checks.",
-    "first_move": "Fetch PR3539 live status, exact head7184c267b527370b016e00b28f42fa580fff28f7 workflow runs and results, inspect any failure. Merge clean PR after applicable checks succeed. Then pivot to remaining material product work or exact-candidate QA evidence; no repeat of verified experiment.",
-    "pass_condition": "Production repair merged with required checks; retain verified experiment provenance, no automatic acceptance."
+    "work_id": "FIDELITY-QA08-MOVING-SCENE-MATERIALITY",
+    "action": "Inspect retained QA08 moving 2P scene visual discrepancies independently of the deferred one-field audio/upload phase diagnosis; identify an observable defect or pivot to distinct expert-play evidence.",
+    "first_move": "Read live QA08 #974 evidence and pending_qa08_current_2p, inspect earlier distinct raster discrepancy scope and retained evidence (avoid repeating completed result-phase or RD02 edge probes). Identify a falsifiable presentation defect and cheapest discriminating check using current production; if no actionable risk, inspect QA07 expert-play evidence and choose distinct observed behavior. Windows rev508 owns J11 remapping; coordinate candidate without rebuilding for this narrow repair alone.",
+    "pass_condition": "Repair verified and integrated if observable defect demonstrated; otherwise bounded disposition and distinct useful gameplay evidence; no unqualified acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -497,11 +501,11 @@
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
-    "type": "merged_upload_pair_bus_order",
-    "pr_number": 3530,
-    "commit_sha": "b81c9ea961c5d39481313053036e652911119e08",
-    "source_sha": "2ada4684d1f5745c16eac7ebd45fcbef5ebbac96",
-    "gameplay_scope": "Exact PR native Windows bridge successful; 42582 pairs corrected in prior equivalent Linux transform. Results phase unresolved."
+    "type": "merged_ghost_display_brightness",
+    "pr_number": 3539,
+    "commit_sha": "a281f7ecfcd3cd5cda8e205b04144a348e591b58",
+    "source_sha": "7184c267b527370b016e00b28f42fa580fff28f7",
+    "gameplay_scope": "Prior exact experimental witness 52007927102: nonzero fade frame23 now draws 279 changed RGB pixels; nine legitimate blank/zero refusals remain; paired gameplay and persistence equal. Four exact-head production workflows succeeded."
   },
   "first_course": {
     "course": "USA Zoom Zoo Circuit",
@@ -2628,7 +2632,7 @@
     "result": "Exact run52001126450 source999c22a265e9b5f46f7d25867e7e87bcc7fbd9e3 validate160781376321 and script160781527146 success. Independently downloaded 31286-byte artifact17933266695 SHA256 ac3d5be68cda52b273422e02b707d29c38dbc94381c7a3f2484e6712a50b1e22 matches listing, all21 CRC clean; source-bound unreviewed receipt zero credit. 8 forced blank INIDISP128, 1 zero frame7, 1 nonzero dim frame23 INIDISP9, 320 nonzero viewport pixels; frame39 drawn at INIDISP15, 219 changed RGB. 44 drawn, 259 culled, 1 empty; paired 5029 samples, identical records, trace, camera and raw SRAM. Nine suppressions legitimate; visible fade risk confirmed in sampled frame23, no continuous flicker or physical claim. Current main AGENTS and execution guide read; main remains 29986c02a6f2557cfc02bfc1255358648232f08f. QA11 comment8103162659."
   },
   "pending_qa11_palette_fade_repair": {
-    "status": "Verified experiment; clean production PR open, checks pending",
+    "status": "Merged; all four exact-head PR workflows succeeded",
     "branch": "experiments/fidelity-qa11-palette-visibility-20261226",
     "base_sha": "29986c02a6f2557cfc02bfc1255358648232f08f",
     "source_sha": "62c85965fe6019ab7f9b1371176296ab978ab777",
@@ -2636,13 +2640,25 @@
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52007927102",
     "issue": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8103162659",
     "scope": "Candidate modifies authoritative staged CGRAM producer to admit nonzero unblanked brightness and apply legacy RGB565 rounded five-bit scaling per channel before existing host blend; full brightness identity, zero and forced blank remain fail-closed. Same route checks plus frame23 INIDISP9 actual nonzero RGB change. Synthetic C harness compiles exact callback and exercises 8192 display/colour cases, null and no PPU, rejected output unchanged, independent integer round and full-brightness equality; not yet run. Experiment-only getter/observer not for production. Exact commit pushed, recipe readback and exact queued run confirmed. No main edit or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
-    "follow_up": "Inspect exact-head PR checks, repair actual failure if any, merge only after applicable required checks; then pivot to remaining material product work. No new experiment needed merely to repeat verified result.",
+    "follow_up": "Integrated. No repeat of verified route; no physical/continuous presentation or formal acceptance claim.",
     "artifact_id": 17936155231,
     "artifact_sha256": "06d9e06b77f209b2bad03075e9e8922337e300bd28fac6c1776981c9f29431b0",
     "job_id": 160803377615,
     "validate_job_id": 160803222307,
     "pr_number": 3539,
     "pr_head": "7184c267b527370b016e00b28f42fa580fff28f7",
-    "result": "Exact run52007927102 source62c85965fe6019ab7f9b1371176296ab978ab777 validate160803222307 and script160803377615 success. Independently downloaded artifact17936155231, 31512 bytes SHA256 06d9e06b77f209b2bad03075e9e8922337e300bd28fac6c1776981c9f29431b0 matches listing; all21 entries CRC clean; receipt source-bound unreviewed zero credit. Frame23 INIDISP9 now drawn with 279 changed RGB of320 in-view source pixels. 45 drawn, 259 culled, 1 empty, 9 palette refusals (8 forced blank, 1 zero). Off/Previous 5029 samples, raw SRAM, record and trace equal, paired gameplay/camera exact. 8192 synthetic palette cases and 19 probe tests passed. Full brightness identity exercised in callback. Main AGENTS and execution guide read; main29986c02a6f2557cfc02bfc1255358648232f08f. Clean PR3539 head7184c267b527370b016e00b28f42fa580fff28f7 contains only identical palette callback and compiled persistent synthetic regression. New PR checks pending; no main integration, continuous/physical witness or formal credit."
+    "result": "Exact run52007927102 source62c85965fe6019ab7f9b1371176296ab978ab777 validate160803222307 and script160803377615 success. Independently downloaded artifact17936155231, 31512 bytes SHA256 06d9e06b77f209b2bad03075e9e8922337e300bd28fac6c1776981c9f29431b0 matches listing; all21 entries CRC clean; receipt source-bound unreviewed zero credit. Frame23 INIDISP9 now drawn with 279 changed RGB of320 in-view source pixels. 45 drawn, 259 culled, 1 empty, 9 palette refusals (8 forced blank, 1 zero). Off/Previous 5029 samples, raw SRAM, record and trace equal, paired gameplay/camera exact. 8192 synthetic palette cases and 19 probe tests passed. Full brightness identity exercised in callback. Main AGENTS and execution guide read; main29986c02a6f2557cfc02bfc1255358648232f08f. Clean PR3539 head7184c267b527370b016e00b28f42fa580fff28f7 contains only identical palette callback and compiled persistent synthetic regression. New PR checks pending; no main integration, continuous/physical witness or formal credit.",
+    "production": {
+      "pr_number": 3539,
+      "head_sha": "7184c267b527370b016e00b28f42fa580fff28f7",
+      "merge_sha": "a281f7ecfcd3cd5cda8e205b04144a348e591b58",
+      "checks": [
+        52015288127,
+        52015288239,
+        52015288133,
+        52015288123
+      ],
+      "issue": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8105591926"
+    }
   }
 }

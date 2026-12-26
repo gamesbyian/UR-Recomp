@@ -1573,7 +1573,7 @@ jobs:
           echo "PASS: native Modern X/A switches the full verified existing profile selector Mike to Andrew and back only for next launch; fresh source guest boots each stock 8KiB rider. No manufactured guest result, physical gamepad QA or original/native complete-event parity." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Native Options change, restore, defaults and damaged settings across four games
-        if: ${{ (github.event_name != 'pull_request' && inputs.parallel_journeys != true) || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'windows/options-')) }}
+        if: ${{ github.event_name != 'pull_request' && inputs.parallel_journeys != true }}
         run: |
           set -euo pipefail
           # Real P1 semantic gamepad edges through the production root handler:

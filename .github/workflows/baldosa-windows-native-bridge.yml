@@ -1573,7 +1573,7 @@ jobs:
           echo "PASS: native Modern X/A switches the full verified existing profile selector Mike to Andrew and back only for next launch; fresh source guest boots each stock 8KiB rider. No manufactured guest result, physical gamepad QA or original/native complete-event parity." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Native Options change, restore, defaults and damaged settings across four games
-        if: ${{ github.event_name != 'pull_request' && inputs.parallel_journeys != true }}
+        if: ${{ (github.event_name != 'pull_request' && inputs.parallel_journeys != true) || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'windows/options-')) }}
         run: |
           set -euo pipefail
           # Real P1 semantic gamepad edges through the production root handler:
@@ -1618,7 +1618,7 @@ jobs:
       # Only producer reports and the named native source logs of these two
       # probes: no ROM, user directory, save, config root or blanket glob.
       - name: Retain bounded Options and Practice-breadth native evidence
-        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.parallel_journeys == false }}
+        if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.parallel_journeys == false) || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'windows/options-'))) }}
         uses: actions/upload-artifact@v4
         with:
           name: baldosa-win32-native-modern-options-practice-evidence

@@ -39,6 +39,62 @@ def stats(b):
     return dict(pairs=len(pairs),sha256=sha(b),
         rms=math.sqrt(sum(l*l+r*r for l,r in pairs)/(2*len(pairs))),
         band_fraction=band/total if total else 0.)
+def voice_review(folder, raw, maps):
+    # Aggregate only; no PCM, voice register streams, or game content retained.
+    # Raw sample coordinates from capture start; 32 stereo pairs per block.
+    # Native and reference clocks differ slightly, so lag is descriptive.
+    step=32
+    signals={}
+    for side in ("original","native"):
+        st=list(struct.iter_unpack("<25h",(folder/(side+"-state.bin")).read_bytes()))
+        pcm=list(struct.iter_unpack("<hh",raw[side]))
+        if len(st)!=len(pcm): raise ValueError("voice population mismatch")
+        series={"mix":[]}
+        for v in range(8):
+            series[f"env{v}"]=[];series[f"out{v}"]=[]
+        for i in range(0,len(pcm)-step+1,step):
+            sl=st[i:i+step]; p=pcm[i:i+step]
+            series["mix"].append(math.sqrt(sum(l*l+r*r for l,r in p)/(2*step)))
+            for v in range(8):
+                series[f"env{v}"].append(sum(x[9+v] for x in sl)/step)
+                series[f"out{v}"].append(math.sqrt(sum(x[17+v]**2 for x in sl)/step))
+        signals[side]=series
+    def corr(x,y):
+        mx,my=sum(x)/len(x),sum(y)/len(y)
+        a=[v-mx for v in x];b=[v-my for v in y]
+        den=math.sqrt(sum(v*v for v in a)*sum(v*v for v in b))
+        return sum(v*w for v,w in zip(a,b))/den if den else None
+    def score(ref,nat,lo,hi,lag):
+        return corr(ref[lo:hi],nat[lo+lag:hi+lag])
+    # All search lags use an identical reference population; no shrinking
+    # windows, no selection of an arbitrary "pass" correlation.
+    radius=120
+    results=[]
+    for a,b in ((3252,3282),(3282,3312),(3312,3322),(3302,3342),(3332,3362),(3362,3382)):
+        lo=maps["original"][a]//step;hi=maps["original"][b]//step
+        if lo<radius or hi+radius>len(signals["native"]["mix"]): raise ValueError("lag window outside capture")
+        row={"start_frame":a,"end_frame":b,"reference_blocks":hi-lo,"signals":{}}
+        for key,ref in signals["original"].items():
+            nat=signals["native"][key]
+            candidates=[(lag,score(ref,nat,lo,hi,lag)) for lag in range(-radius,radius+1)]
+            valid=[(lag,c) for lag,c in candidates if c is not None]
+            best=max(valid,key=lambda t:(t[1],-abs(t[0]))) if valid else (None,None)
+            r=ref[lo:hi];n=nat[lo:hi]
+            row["signals"][key]={"zero_lag_correlation":score(ref,nat,lo,hi,0),"best_lag_blocks":best[0],"best_correlation":best[1],
+                "reference_mean":sum(r)/len(r),"native_mean_at_zero_lag":sum(n)/len(n),
+                "reference_nonzero_blocks":sum(x!=0 for x in r),"native_nonzero_blocks_at_zero_lag":sum(x!=0 for x in n),
+                "native_mean_at_best_lag":sum(nat[lo+best[0]:hi+best[0]])/len(r) if best[0] is not None else None}
+        # Test whether the lag fitted to the whole mix transfers to the
+        # individual voice features. Per-voice best lags are exploratory.
+        lag=row["signals"]["mix"]["best_lag_blocks"]
+        if lag is not None:
+            for key,ref in signals["original"].items():
+                row["signals"][key]["correlation_at_mix_lag"]=score(ref,signals["native"][key],lo,hi,lag)
+        results.append(row)
+    return {"block_pairs":step,"lag_search_blocks":radius,"lag_sign":"positive means later native relative to original capture start",
+        "method":"Pearson correlation on 32-pair RMS mix/OUTX and mean envelope. Native sampleOut and reference signed OUTX may differ in scale/phase; no absolute cross-engine voice amplitude assertion. Clock drift and periodic aliases remain possible. Independent best lags are exploratory; shared mix lag is a consistency check. No waveform or listening claim.",
+        "rows":results}
+
 def main():
     ap=argparse.ArgumentParser()
     for name in ("work","out","rom","native","core","snesref"):
@@ -102,6 +158,6 @@ def main():
             row["native_vs_"+comp+"_band_db"]=10*math.log10(n["band_fraction"]/r["band_fraction"]) if min(n["band_fraction"],r["band_fraction"])>0 else None
         rows.append(row)
     (out/"transient-review.json").write_text(json.dumps(dict(source_sha=os.environ.get("UR_EXPERIMENT_SOURCE_SHA"),prior_run=50931199634,rom_sha256=rom,input_window_sha256=expected,entry=ENTRY,interval=[START,END],
-        reference_callback_rate=rate,anchors=anchors,rows=rows,method="Raw post-mute DACs versus original callback; frame windows, Hann 2048 half-overlap, pooled stereo band energy; no waveform alignment or physical playback. Only numeric summaries and hashes retained.",course_credit=0),indent=2))
+        reference_callback_rate=rate,anchors=anchors,rows=rows,voice_review=voice_review(folder,raw,maps),method="Raw post-mute DACs versus original callback; frame windows, Hann 2048 half-overlap, pooled stereo band energy; no waveform alignment or physical playback. Only numeric summaries and hashes retained.",course_credit=0),indent=2))
     print("Actual bounded original/native DAC and original callback observations summarized; no raw game audio, state or images uploaded.")
 if __name__=="__main__":main()

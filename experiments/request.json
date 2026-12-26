@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does the isolated Zoo audio excess around f3312..3322 persist at equivalent raw post-mute DAC stages, or only across reference resampling?",
-  "expected": "Capture original/native DAC and original callback over f3237..3397 with authenticated source input and frame anchors; retain numeric window summaries only, no raw game content.",
+  "question": "Is the confirmed Zoo raw-DAC transient excess consistent with a shifted shared mix/voice event, or a distinct voice activity discrepancy?",
+  "expected": "Repeat the same source-bound capture, summarize bounded lag correlations of mix RMS, voice envelope and OUTX around the excess and adjacent controls; retain no raw content, and no product pass threshold.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

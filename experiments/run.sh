@@ -26,6 +26,56 @@ retain() {
 trap retain EXIT
 python3 tools/verify_rom.py "$ROM" > "$OUT/rom-identity.txt"
 python3 -m py_compile experiments/live_camera.py
+# Compile the exact staged callback against synthetic PPU data, not game assets.
+PYTHONPATH=tools python3 - "$TMP" <<'PY'
+import sys
+from pathlib import Path
+from baldosa_modern_profile_activation_spike import patch_source_obj_read, SOURCE_OBJ_ANCHOR
+s = patch_source_obj_read(SOURCE_OBJ_ANCHOR)
+callback = s[s.index("int ur_baldosa_source_obj_palette("):s.index(SOURCE_OBJ_ANCHOR)]
+Path(sys.argv[1], "palette.c").write_text("""
+#include <stdint.h>
+#include <assert.h>
+#include <stdio.h>
+static struct { unsigned inidisp; uint16_t cgram[256]; } ppu, *g_ppu;
+""" + callback + """
+int main(void) {
+  uint16_t out[16];
+  assert(!ur_baldosa_source_obj_palette(out));
+  g_ppu = &ppu;
+  assert(!ur_baldosa_source_obj_palette(0));
+  unsigned cases = 0;
+  for (unsigned d = 0; d < 256; ++d) {
+    ppu.inidisp = d;
+    for (unsigned c = 0; c < 32; ++c) {
+      for (unsigned i = 0; i < 16; ++i) {
+        ppu.cgram[176+i] = 0x8000u | c | (((c+i)%32u)<<5) | (((c+2*i)%32u)<<10);
+        out[i] = 0xffffu;
+      }
+      unsigned br = d & 15u;
+      int admit = !(d & 128u) && br != 0;
+      assert(ur_baldosa_source_obj_palette(out) == admit);
+      for (unsigned i = 0; i < 16; ++i) {
+        if (!admit) { assert(out[i] == 0xffffu); continue; }
+        for (unsigned sh = 0; sh < 15; sh += 5) {
+          unsigned src = (ppu.cgram[176+i] >> sh) & 31u;
+          /* Independent nearest-integer rounding; denominator 15 is odd. */
+          unsigned want = (2u * src * br + 15u) / 30u;
+          assert(((out[i] >> sh) & 31u) == want);
+        }
+        assert(!(out[i] & 0x8000u));
+        if (br == 15u) assert(out[i] == (ppu.cgram[176+i] & 0x7fffu));
+      }
+      ++cases;
+    }
+  }
+  printf("palette callback: %u synthetic display/colour cases passed\\n", cases);
+  return 0;
+}
+""")
+PY
+cc -std=c99 -Wall -Wextra -Werror "$TMP/palette.c" -o "$TMP/palette"
+"$TMP/palette" > "$OUT/palette-unit.log"
 python3 tests/unit/test_baldosa_native_first_racer_real_run_probe.py > "$OUT/unit.log" 2>&1
 (
 sudo apt-get -o Acquire::Retries=3 update

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Are the previously observed in-view ghost palette refusals forced blank, zero brightness, missing PPU, or nonzero dimmed display?",
-  "expected": "Read actual presentation PPU INIDISP at the same renderer call, classify refusals and preserve paired gameplay and live-camera checks. Forced blank/zero brightness does not justify a fade repair; visible nonzero dim is the specific candidate for source-correct brightness treatment. Observation only.",
+  "question": "Does brightness-aware source palette composition restore the observed dimmed ghost draw without drawing during zero or forced blank or changing gameplay?",
+  "expected": "Compile and exercise exact staged producer over synthetic display values and color channels; require previously suppressed frame 23 at INIDISP 9 to produce changed RGB, preserve all existing live-camera and Off/Previous invariants. No qualification.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

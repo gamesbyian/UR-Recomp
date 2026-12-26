@@ -229,7 +229,7 @@ def run(a, report):
         if reason in ("drawn","empty","palette"):
             ready,opaque,display=palette_rows[f].popleft()
             assert -1 <= display <= 255
-            assert bool(ready) == (display >= 0 and (display & 0x8f) == 15)
+            assert bool(ready) == (display >= 0 and not (display & 128) and bool(display & 15))
             assert ready == (reason!="palette")
             assert 0 <= opaque <= 4096
             if reason=="empty": assert opaque==0
@@ -237,6 +237,12 @@ def run(a, report):
         audit_rows.append({"frame":f,"reason":reason,"xy":[x,y],
                            "opaque_in_view":opaque,"rgb_changed":rgb,"inidisp":display})
     assert all(not q for q in palette_rows.values())
+    dim_draws = [row for row in audit_rows if row["inidisp"] is not None
+                 and 0 < (row["inidisp"] & 15) < 15 and not row["inidisp"] & 128]
+    report["dim_draws"] = dim_draws
+    assert any(row["frame"] == 23 and row["inidisp"] == 9
+               and row["reason"] == "drawn" and row["rgb_changed"] > 0
+               for row in dim_draws), "Previously suppressed dim frame not visibly composited"
     refused=[(i,row) for i,row in enumerate(audit_rows) if row["reason"]=="palette"]
     in_view=[row for _,row in refused if row["opaque_in_view"]]
     report["palette_visibility"]={

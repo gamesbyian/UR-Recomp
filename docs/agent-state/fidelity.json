@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 406,
+  "revision": 407,
   "status": "running",
-  "updated_utc": "2026-12-26T09:03:32Z",
+  "updated_utc": "2026-12-26T10:00:28.560Z",
   "last_confirmed": {
-    "kind": "jumps_original_native_sampled_gameplay_and_zero_score_result_equal",
-    "source_sha": "bcd591c2644e0df45e365f04a8492cf03dd6169a",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8088193749",
-    "result": "Current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide reviewed; resumed live rev404. Run51912856395 exact source bcd591c2644e0df45e365f04a8492cf03dd6169a validate160501914349 and script160502057257 success. Independently downloaded artifact17899046280 36225 bytes, SHA256 e8fdf8d1402eaf35be1a2ed4430e3f2a8d49618da35a990c81558628f9d63a68 matches listing, all13 CRC clean, exact success/unreviewed receipt zero credit. Reviewed exact probe/staging and both log prefixes. Same source seed loaded original and copied native by probe; no independent raw seed or consumed words. Independently verified 240 paired samples (120 each scenario), exact relative sample schedule, track12 and every retained sample field equal. Active steer/jump menuD8 first sampled +3284, menu18 +3350, stable score text +3404/+3410 both, scores0/0 threshold220; idle stationary active through +5406 both despite clock rollover. No sampled 2F (not proof absent); original/native stock-route outcome matched under active zero-score stimulus. No nonzero scoring, exact onset, raw snapshot re-decode, full AV, physical or candidate claim. Prior mandatory tally predicate unsuitable. Bounded discriminator closed, no material product discrepancy demonstrated. QA01 comment8088193749. Windows rev497 independently handling QA02/12 and J02; no duplicate. No production edits or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "hunter_practice_invalid_premise_timeout",
+    "source_sha": "8f7001d0964ef87e09db160abaca9e0d400fdf99",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8090282967",
+    "result": "Run51925536993 exact source8f7001d0964ef87e09db160abaca9e0d400fdf99 validate160542543024 success, script160542687293 failure. Independently downloaded artifact17903502518 25036 bytes SHA256 5c39c39046222b42464aef0171b872e1010dadd26bb3d6f27df4d9203149cdbe matches listing; all8 CRC clean. Build linked native executable; single Neon case timed out after150s. Empty route.log, no filtered log or decoded milestones, because run_native writes captured output only after normal return. Exact archived fixture hash matches and selected byte72 outside 0..15. Current main native/title/uniracers_practice_tour_unlock.hpp explicitly excludes Hunter at tier3 and rejects invalid selected rider unless all tier bytes zero; native root projects that mask. Prior expected45-course Quick Practice contract was wrong. Precise timeout stage remains unobserved; no demonstrated production defect, no change to discovery policy. QA01 comment8090282967. No credit."
   },
   "completed_run_ids": [
     45293798231,
@@ -473,13 +473,14 @@
     51887121630,
     51894360660,
     51906264355,
-    51912856395
+    51912856395,
+    51925536993
   ],
   "next": {
-    "work_id": "FIDELITY-HUNTER-NEON-PRACTICE",
-    "action": "Resolve queued archived-Hunter native Neon entry and completion test; repair demonstrated player-facing failure or close bounded functional question.",
-    "first_move": "Read exact source-bound run jobs and authenticate retained receipt. If 45-course availability or Neon source route fails, first inspect fixture selected rider and source stock TOUR_SELECT eligibility and stock mask projection; distinguish legitimate Hunter lock or harness assumption from material missing unlocked course. Repair demonstrated cause, do not force unlock or weaken guard. If entry and completion pass, report exact scope; no genuine unlock, score parity or physical qualification claim. Then prioritize uncovered actual material defect or competitive scoring. Coordinate Windows work independently.",
-    "pass_condition": "Source-verified Neon actual course terminal state and sandbox integrity, or causal repair with proportionate verification; no formal credit absent independent candidate qualification."
+    "work_id": "FIDELITY-HUNTER-STOCK-OUTCOME",
+    "action": "Resolve queued paired stock Hunter Neon entry and bounded gameplay outcome.",
+    "first_move": "Authenticate exact run and artifact, inspect stock tour/rider route and full decoded course identity. Distinguish fixture or menu failure shared by both from native-only product defect. If route valid compare observed gameplay and actual stable score text and timing. Do not repeat invalid Hunter Quick Practice premise or force an unlock. If blocked twice, pivot to distinct material question; coordinate Windows independently.",
+    "pass_condition": "Full course identity and actual bounded original/native gameplay comparison, or causal diagnosis and proportionate repair of demonstrated defect; no formal credit from fixture or experiment alone."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2478,7 +2479,7 @@
     "result": "Current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide reviewed; resumed live rev404. Run51912856395 exact source bcd591c2644e0df45e365f04a8492cf03dd6169a validate160501914349 and script160502057257 success. Independently downloaded artifact17899046280 36225 bytes, SHA256 e8fdf8d1402eaf35be1a2ed4430e3f2a8d49618da35a990c81558628f9d63a68 matches listing, all13 CRC clean, exact success/unreviewed receipt zero credit. Reviewed exact probe/staging and both log prefixes. Same source seed loaded original and copied native by probe; no independent raw seed or consumed words. Independently verified 240 paired samples (120 each scenario), exact relative sample schedule, track12 and every retained sample field equal. Active steer/jump menuD8 first sampled +3284, menu18 +3350, stable score text +3404/+3410 both, scores0/0 threshold220; idle stationary active through +5406 both despite clock rollover. No sampled 2F (not proof absent); original/native stock-route outcome matched under active zero-score stimulus. No nonzero scoring, exact onset, raw snapshot re-decode, full AV, physical or candidate claim. Prior mandatory tally predicate unsuitable. Bounded discriminator closed, no material product discrepancy demonstrated. QA01 comment8088193749. Windows rev497 independently handling QA02/12 and J02; no duplicate. No production edits or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "pending_hunter_neon_practice": {
-    "status": "Queued; no runtime result yet",
+    "status": "Closed invalid Quick Practice premise; timeout, no runtime route evidence",
     "branch": "experiments/fidelity-hunter-neon-20261226",
     "base_sha": "064b58ef0c2b0dd5af5a0f3ad2be5cb257f72033",
     "source_sha": "8f7001d0964ef87e09db160abaca9e0d400fdf99",
@@ -2487,6 +2488,23 @@
     "run_id": 51925536993,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51925536993",
     "scope": "Read current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, plan, open issues and current Windows rev498 (#3536 launcher exit UX). Prior eight ordinary timed Stunt Practice course runs used seeded tier2; secret Hunter was not available. Current repository already contains distinct historical source archive All Silvers - With Hunter.srm, exact blob70ae6b34d30397921a1b1323d7421247e9a4261d. New isolated fresh-main experiment uses the unmodified archived stock save, verifies Git blob identity and records selected rider; targets source course42 zero-based Neon. Existing proven native SDL3 stock picker and 2400-frame archived input prefix, same decoded milestones and save integrity/nonpublication checks, expect 45 courses if selected rider eligible. Archived fixture is not evidence of actually earning unlock in current native game, nor is archived Bowl stimulus a Neon score oracle. No source game content change or raw save upload; source readback only. Exact push run confirmed queued. Older Restart/attract/rematch issue histories already include integrated or pending remedies, no demonstrated current regression inferred from open label. No production edit or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
-    "follow_up": "Read exact source-bound run jobs and authenticate retained receipt. If 45-course availability or Neon source route fails, first inspect fixture selected rider and source stock TOUR_SELECT eligibility and stock mask projection; distinguish legitimate Hunter lock or harness assumption from material missing unlocked course. Repair demonstrated cause, do not force unlock or weaken guard. If entry and completion pass, report exact scope; no genuine unlock, score parity or physical qualification claim. Then prioritize uncovered actual material defect or competitive scoring. Coordinate Windows work independently."
+    "follow_up": "Read exact source-bound run jobs and authenticate retained receipt. If 45-course availability or Neon source route fails, first inspect fixture selected rider and source stock TOUR_SELECT eligibility and stock mask projection; distinguish legitimate Hunter lock or harness assumption from material missing unlocked course. Repair demonstrated cause, do not force unlock or weaken guard. If entry and completion pass, report exact scope; no genuine unlock, score parity or physical qualification claim. Then prioritize uncovered actual material defect or competitive scoring. Coordinate Windows work independently.",
+    "artifact_id": 17903502518,
+    "artifact_sha256": "5c39c39046222b42464aef0171b872e1010dadd26bb3d6f27df4d9203149cdbe",
+    "job_id": 160542687293,
+    "validate_job_id": 160542543024,
+    "result": "Run51925536993 exact source8f7001d0964ef87e09db160abaca9e0d400fdf99 validate160542543024 success, script160542687293 failure. Independently downloaded artifact17903502518 25036 bytes SHA256 5c39c39046222b42464aef0171b872e1010dadd26bb3d6f27df4d9203149cdbe matches listing; all8 CRC clean. Build linked native executable; single Neon case timed out after150s. Empty route.log, no filtered log or decoded milestones, because run_native writes captured output only after normal return. Exact archived fixture hash matches and selected byte72 outside 0..15. Current main native/title/uniracers_practice_tour_unlock.hpp explicitly excludes Hunter at tier3 and rejects invalid selected rider unless all tier bytes zero; native root projects that mask. Prior expected45-course Quick Practice contract was wrong. Precise timeout stage remains unobserved; no demonstrated production defect, no change to discovery policy. QA01 comment8090282967. No credit."
+  },
+  "pending_hunter_stock_outcome": {
+    "status": "Queued; runtime pending",
+    "branch": "experiments/fidelity-hunter-stock-outcome-20261226",
+    "base_sha": "064b58ef0c2b0dd5af5a0f3ad2be5cb257f72033",
+    "source_sha": "4fecb5d8f1141855518587e45d99668affa8ebf1",
+    "probe_blob": "55cbb578cb26068350a73865dbb5399530b02669",
+    "request_blob": "7b61ced47f210de0aad3874756426b9b52dc31d3",
+    "run_id": 51931557194,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51931557194",
+    "scope": "Current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide reviewed; resumed rev406. Fresh main branch stock Hunter Neon through original/native Authentic menu route adapted from existing tier-opponent Hunter probe, existing source-derived synthetic all-gold MIKE tier3 preboot recipe, assert checksum and tier mirror; no in-game writes. Exact decoded course42 identity, same deliberate active stimulus and 60 pairs of samples, stable scored result if observed. Line-buffered logs retained even after timeout. Source readback only, no runtime proof, no actual earned unlock or score attribution/physical/candidate credit. QA01 comment8090282967. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "follow_up": "Authenticate exact run and artifact, inspect stock tour/rider route and full decoded course identity. Distinguish fixture or menu failure shared by both from native-only product defect. If route valid compare observed gameplay and actual stable score text and timing. Do not repeat invalid Hunter Quick Practice premise or force an unlock. If blocked twice, pivot to distinct material question; coordinate Windows independently."
   }
 }

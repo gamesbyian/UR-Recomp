@@ -14,7 +14,7 @@ from qa01_bowl_cold_record import ENTRY
 from extract_menu_visual_language import Dump
 from probe_tier_opponents import screen_texts
 
-CASES = ((2, "BOWL"), (12, "JUMPS"), (22, "HILL CLIMB"), (32, "DOWNER"))
+CASES = ((7, "SKIER"), (17, "CIRCLE"), (27, "SPINE"), (37, "LITTLE DIPPER"))
 PREFIX_FRAMES = 2400
 MOVIE_SHA = "06dce29e9d36997fc2a1fac4bab72180ab6c8096366cfcf05780c1b2dea4b442"
 TAGS = ("stunt-active", "stunt-mid", "stunt-tally", "stunt-result", "stunt-stable")

@@ -23,7 +23,10 @@ CASES = {
                    "press y 2", "press right 300", "press b 2",
                    "press left 120", "press right 300", "wait 450"],
 }
-TAGS = ("race-entered", "stimulus-end", "result-tally", "result-onset", "result-stable")
+TAGS = ("race-entered", "stimulus-end")
+SAMPLE_COUNT = 60
+SAMPLE_STRIDE = 60
+STABLE_GAP = 6
 TRACK = 12
 
 def require(condition, why):
@@ -70,32 +73,67 @@ def run_side(a, side, folder, script, decoded, row):
                l.startswith("script:") or "SRAM" in l]
     (a.receipt.parent / (folder.parent.name + "-" + side + ".filtered.log")).write_text(
         "\n".join(bounded[:200]) + "\n", encoding="utf-8")
+    row["frames"] = {}
+    row["states"] = {}
+    row["samples"] = []
+    def frame(tag):
+        # snesref appends framebuffer/SRAM metadata; native appends "ok".
+        hits = re.findall(r"(?m)^script f=(\d+) dump " + re.escape(tag) + r"(?=\s|$)", "\n".join(lines))
+        require(len(hits) == 1, "missing or duplicate actual dump " + tag)
+        return int(hits[0])
+    def raw(tag):
+        w = (out / (tag + ".wram.bin")).read_bytes()
+        require(len(w) == 0x20000, "short WRAM " + tag)
+        return {"track": w[0xCE], "menu": w[0x9F], "in_race": w[0x313],
+                "clock_raw": [w[i] for i in (0xE0F, 0xE13, 0xE17, 0xE1B, 0xE1F)],
+                "p1_xy": [int.from_bytes(w[i:i+2], "little") for i in (0x411, 0x415)],
+                "p1_vx": int.from_bytes(w[0x4B7:0x4B9], "little", signed=True)}
+    row["frames"]["race-entered"] = frame("race-entered")
+    row["states"]["race-entered"] = event.load_state(out / "race-entered.wram.bin", decoded, TRACK, True)
+    row["frames"]["stimulus-end"] = frame("stimulus-end")
+    row["states"]["stimulus-end"] = raw("stimulus-end")
+    base = row["frames"]["race-entered"]
+    end = row["frames"]["stimulus-end"]
+    row["relative_frames"] = {"race-entered": 0, "stimulus-end": end-base}
+    row["tally_pairs"] = []
+    row["result_pairs"] = []
+    for i in range(SAMPLE_COUNT):
+        tags = (f"sample-{i:03d}", f"sample-{i:03d}-stable")
+        observed = []
+        for j, tag in enumerate(tags):
+            f = frame(tag)
+            require(f == end + (i+1)*SAMPLE_STRIDE + j*STABLE_GAP, "sample timing drift")
+            st = raw(tag)
+            sample = {"frame": f-base, **st}
+            row["samples"].append(sample)
+            observed.append(sample)
+        first, last = observed
+        # Only a same-course, non-race pair can witness a result. A
+        # single scratch-menu value or an unrelated course cannot qualify.
+        if not all(st["track"] == TRACK and st["in_race"] != 1 for st in observed):
+            continue
+        if first["menu"] != last["menu"] or first["menu"] not in (0x2F, 0x18):
+            continue
+        key = "tally_pairs" if first["menu"] == 0x2F else "result_pairs"
+        if not row[key]:
+            texts = [screen_texts(Dump(out, tag)) for tag in tags]
+            tokens = [[v.strip() for v in txt if re.fullmatch(r":\s*\d+", v.strip())] for txt in texts]
+            row[key].append({"first_frame": first["frame"], "last_frame": last["frame"],
+                             "text": texts, "score_tokens": tokens,
+                             "stable_text": texts[0] == texts[1]})
+        # Keep the earliest score-bearing stable result, not just its menu.
+        if key == "result_pairs" and not any(p["stable_text"] and p["score_tokens"][1] for p in row[key]):
+            texts = [screen_texts(Dump(out, tag)) for tag in tags]
+            tokens = [[v.strip() for v in txt if re.fullmatch(r":\s*\d+", v.strip())] for txt in texts]
+            if texts[0] == texts[1] and tokens[1]:
+                row[key].append({"first_frame": first["frame"], "last_frame": last["frame"],
+                                 "text": texts, "score_tokens": tokens, "stable_text": True})
     require(proc.returncode == 0, "guest exited unsuccessfully")
     require(not any("timeout" in l.lower() for l in bounded if l.startswith("script")),
             "guest predicate timed out")
-    row["frames"] = {}
-    row["states"] = {}
-    row["text"] = {}
-    for tag in TAGS:
-        hits = re.findall(r"(?m)^script f=(\d+) dump " + tag + r"(?:\s+ok)?\s*$", "\n".join(lines))
-        require(len(hits) == 1, "missing or duplicate actual dump " + tag)
-        row["frames"][tag] = int(hits[0])
-        path = out / (tag + ".wram.bin")
-        row["states"][tag] = event.load_state(path, decoded, TRACK, tag in TAGS[:2])
-        if tag in TAGS[2:]:
-            row["text"][tag] = screen_texts(Dump(out, tag))
-    times = [row["frames"][t] for t in TAGS]
-    require(times == sorted(set(times)) and times[-1]-times[-2] == 6,
-            "invalid terminal chronology")
-    require(row["states"]["result-tally"]["menu"] == 0x2F, "no real tally")
-    for tag in TAGS[-2:]:
-        st = row["states"][tag]
-        require(st["menu"] == 0x18 and st["in_race"] != 1, "not settled Stunt result")
-    row["score_tokens"] = [s.strip() for s in row["text"]["result-stable"]
-                           if re.fullmatch(r":\s*\d+", s.strip())]
-    require(bool(row["score_tokens"]), "no decoded score token")
-    row["relative_frames"] = {k: v-times[0] for k, v in row["frames"].items()}
-    row["status"] = "observed"
+    row["status"] = "sampled"
+    row["stable_scored_result"] = next((p for p in row["result_pairs"]
+                                         if p["stable_text"] and p["score_tokens"][1]), None)
 
 def main():
     ap = argparse.ArgumentParser()
@@ -114,13 +152,18 @@ def main():
                "native_sha256": digest(a.native), "reference_core_sha256": digest(a.core),
                "reference_runner_sha256": digest(a.snesref),
                "course_id": "course:13", "course": "JUMPS",
-               "scope": "fresh original and native Authentic stock menus; common deliberate script; no guest pokes; sampled terminal observations; no physical hardware",
+               "scope": "fresh original and native Authentic stock menus; common deliberate script; no guest pokes; fixed 60-frame spaced pairs 6 frames apart after stimulus, no assumption of mandatory tally or exact result onset; no physical hardware",
                "release_gate_credit": 0, "cases": []}
     for name, inputs in CASES.items():
         script = prefix + "\n".join(inputs) + "\ndump stimulus-end\n"
-        script += ("until 009F == 2F 9000\ndump result-tally\n"
-                   "until 009F == 18 9000\ndump result-onset\n"
-                   "wait 6\ndump result-stable\nquit\n")
+        # Do not wait on a mandatory menu value which both guests failed
+        # to reach in attempt 1. Observe both bounded timelines, including
+        # non-completion, and never treat missed tally samples as absence.
+        for i in range(SAMPLE_COUNT):
+            script += (f"wait {SAMPLE_STRIDE if i == 0 else SAMPLE_STRIDE-STABLE_GAP}\n"
+                       f"dump sample-{i:03d}\nwait {STABLE_GAP}\n"
+                       f"dump sample-{i:03d}-stable\n")
+        script += "quit\n"
         case = {"name": name, "script_sha256": hashlib.sha256(script.encode("ascii")).hexdigest(),
                 "input_commands": inputs, "sides": {}}
         receipt["cases"].append(case)
@@ -134,20 +177,22 @@ def main():
             finally:
                 record(a.receipt, receipt)
         o, n = (case["sides"][s] for s in ("original", "native"))
-        if o["status"] == n["status"] == "observed":
+        if o["status"] == n["status"] == "sampled":
+            op, np = o["stable_scored_result"], n["stable_scored_result"]
             case["comparison"] = {
                 "entry_state_equal": o["states"]["race-entered"] == n["states"]["race-entered"],
                 "stimulus_elapsed_equal": o["relative_frames"]["stimulus-end"] == n["relative_frames"]["stimulus-end"],
                 "stimulus_end_state_equal": o["states"]["stimulus-end"] == n["states"]["stimulus-end"],
-                "score_tokens_equal": o["score_tokens"] == n["score_tokens"],
-                "settled_text_equal": o["text"]["result-stable"] == n["text"]["result-stable"],
-                "tally_text_equal": o["text"]["result-tally"] == n["text"]["result-tally"],
-                "native_minus_reference_result_frames": n["relative_frames"]["result-onset"]-o["relative_frames"]["result-onset"],
-                "native_minus_reference_tally_frames": n["relative_frames"]["result-tally"]-o["relative_frames"]["result-tally"],
+                "sampled_state_difference_count": sum(x != y for x,y in zip(o["samples"], n["samples"])),
+                "tally_pair_observed": [bool(o["tally_pairs"]), bool(n["tally_pairs"])],
+                "stable_scored_result_observed": [op is not None, np is not None],
+                "score_tokens_equal": op["score_tokens"][1] == np["score_tokens"][1] if op and np else None,
+                "settled_text_equal": op["text"][1] == np["text"][1] if op and np else None,
+                "native_minus_reference_first_scored_sample_frames": np["first_frame"]-op["first_frame"] if op and np else None,
             }
         record(a.receipt, receipt)
-    # A green execution only means both sides actually reached result. A
-    # difference is retained explicitly for product assessment, not waived.
+    # Success means the bounded timelines were collected, not that either
+    # guest completed or that a skipped sampled phase never occurred.
     return 0 if all("comparison" in c for c in receipt["cases"]) else 1
 
 if __name__ == "__main__":

@@ -163,6 +163,8 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
         raise ValueError("DEFAULTS did not persist")
     if config_volume(work2) != 100:
         raise ValueError("DEFAULTS did not restore Volume")
+    if "[Unrelated]\nVolume = 17" not in (work2 / "config.ini").read_text(encoding="utf-8"):
+        raise ValueError("Options altered an unrelated config section")
     receipt("after_game2_restore_defaults", work2)
 
     # Game 3: defaults boot. Game 4: damaged file is reported and kept.
@@ -251,8 +253,9 @@ def run_game_with_config(exe, rom, user, work, smoke, video, timeout, *,
     route = work / "stock-route.txt"
     route.write_text(IDLE, encoding="ascii")
     ini = work / "config.ini"
-    ini.write_text(f"[Sound]\nEnableAudio = 0\nVolume = {volume}\n",
-                   encoding="ascii")
+    # A later, unrelated Volume key must not determine Sound persistence.
+    ini.write_text(f"[Sound]\nEnableAudio = 0\nVolume = {volume}\n"
+                   "[Unrelated]\nVolume = 17\n", encoding="ascii")
     if read_only:
         import stat
         ini.chmod(stat.S_IREAD)

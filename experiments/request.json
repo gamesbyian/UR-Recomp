@@ -4,5 +4,5 @@
   "question": "Does the exact pinned host parser/ticker preserve legacy controls and execute bounded read-only conditional P1 holds with exact boundary, malformed-input and timeout semantics?",
   "expected": "Compile actual extracted pinned host functions, run existing and new selftests, and retain bounded stdout; no gameplay or release acceptance claim.",
   "owner": "windows",
-  "attempt": 2
+  "attempt": 3
 }

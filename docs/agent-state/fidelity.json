@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 405,
+  "revision": 406,
   "status": "running",
-  "updated_utc": "2026-12-26T08:01:37Z",
+  "updated_utc": "2026-12-26T09:03:32Z",
   "last_confirmed": {
     "kind": "jumps_original_native_sampled_gameplay_and_zero_score_result_equal",
     "source_sha": "bcd591c2644e0df45e365f04a8492cf03dd6169a",
@@ -476,10 +476,10 @@
     51912856395
   ],
   "next": {
-    "work_id": "FIDELITY-DISTINCT-PLAYER-OUTCOME",
-    "action": "Advance an uncovered player-facing outcome or material defect, not a repeat of Jumps sampled zero scoring or previous strict phase traces.",
-    "first_move": "Review current open player-facing runtime defects and existing actual evidence before selecting a bounded independent route. Consider genuinely unlocked Hunter course or measured nonzero competitive Stunt input on a previously unverified course; use source-backed route and actual rendered outcomes, avoid repeating established Bowl or Jumps stimuli. Coordinate Windows rev497 ownership and nominate no new candidate merely for diagnostic churn. If no credible new scored route, investigate a distinct demonstrated defect instead.",
-    "pass_condition": "New meaningful actual outcome evidence or causal integrated repair with proportionate verification; no formal credit absent candidate-bound independent acceptance."
+    "work_id": "FIDELITY-HUNTER-NEON-PRACTICE",
+    "action": "Resolve queued archived-Hunter native Neon entry and completion test; repair demonstrated player-facing failure or close bounded functional question.",
+    "first_move": "Read exact source-bound run jobs and authenticate retained receipt. If 45-course availability or Neon source route fails, first inspect fixture selected rider and source stock TOUR_SELECT eligibility and stock mask projection; distinguish legitimate Hunter lock or harness assumption from material missing unlocked course. Repair demonstrated cause, do not force unlock or weaken guard. If entry and completion pass, report exact scope; no genuine unlock, score parity or physical qualification claim. Then prioritize uncovered actual material defect or competitive scoring. Coordinate Windows work independently.",
+    "pass_condition": "Source-verified Neon actual course terminal state and sandbox integrity, or causal repair with proportionate verification; no formal credit absent independent candidate qualification."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2476,5 +2476,17 @@
     "job_id": 160502057257,
     "validate_job_id": 160501914349,
     "result": "Current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide reviewed; resumed live rev404. Run51912856395 exact source bcd591c2644e0df45e365f04a8492cf03dd6169a validate160501914349 and script160502057257 success. Independently downloaded artifact17899046280 36225 bytes, SHA256 e8fdf8d1402eaf35be1a2ed4430e3f2a8d49618da35a990c81558628f9d63a68 matches listing, all13 CRC clean, exact success/unreviewed receipt zero credit. Reviewed exact probe/staging and both log prefixes. Same source seed loaded original and copied native by probe; no independent raw seed or consumed words. Independently verified 240 paired samples (120 each scenario), exact relative sample schedule, track12 and every retained sample field equal. Active steer/jump menuD8 first sampled +3284, menu18 +3350, stable score text +3404/+3410 both, scores0/0 threshold220; idle stationary active through +5406 both despite clock rollover. No sampled 2F (not proof absent); original/native stock-route outcome matched under active zero-score stimulus. No nonzero scoring, exact onset, raw snapshot re-decode, full AV, physical or candidate claim. Prior mandatory tally predicate unsuitable. Bounded discriminator closed, no material product discrepancy demonstrated. QA01 comment8088193749. Windows rev497 independently handling QA02/12 and J02; no duplicate. No production edits or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+  },
+  "pending_hunter_neon_practice": {
+    "status": "Queued; no runtime result yet",
+    "branch": "experiments/fidelity-hunter-neon-20261226",
+    "base_sha": "064b58ef0c2b0dd5af5a0f3ad2be5cb257f72033",
+    "source_sha": "8f7001d0964ef87e09db160abaca9e0d400fdf99",
+    "probe_blob": "b377eabe22d104363233354d1bb9135b8cc65851",
+    "request_blob": "3c9a16d9fca0a18ac4e3f5bbc5c7765706a5ff89",
+    "run_id": 51925536993,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51925536993",
+    "scope": "Read current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, plan, open issues and current Windows rev498 (#3536 launcher exit UX). Prior eight ordinary timed Stunt Practice course runs used seeded tier2; secret Hunter was not available. Current repository already contains distinct historical source archive All Silvers - With Hunter.srm, exact blob70ae6b34d30397921a1b1323d7421247e9a4261d. New isolated fresh-main experiment uses the unmodified archived stock save, verifies Git blob identity and records selected rider; targets source course42 zero-based Neon. Existing proven native SDL3 stock picker and 2400-frame archived input prefix, same decoded milestones and save integrity/nonpublication checks, expect 45 courses if selected rider eligible. Archived fixture is not evidence of actually earning unlock in current native game, nor is archived Bowl stimulus a Neon score oracle. No source game content change or raw save upload; source readback only. Exact push run confirmed queued. Older Restart/attract/rematch issue histories already include integrated or pending remedies, no demonstrated current regression inferred from open label. No production edit or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "follow_up": "Read exact source-bound run jobs and authenticate retained receipt. If 45-course availability or Neon source route fails, first inspect fixture selected rider and source stock TOUR_SELECT eligibility and stock mask projection; distinguish legitimate Hunter lock or harness assumption from material missing unlocked course. Repair demonstrated cause, do not force unlock or weaken guard. If entry and completion pass, report exact scope; no genuine unlock, score parity or physical qualification claim. Then prioritize uncovered actual material defect or competitive scoring. Coordinate Windows work independently."
   }
 }

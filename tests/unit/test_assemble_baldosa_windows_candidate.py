@@ -239,7 +239,7 @@ class BaldosaNativeWindowsCandidateTest(unittest.TestCase):
             'if not "%ERRORLEVEL%"=="0" (set "UR_BALDOSA_EXIT_CODE=%ERRORLEVEL%" '
             '& goto UR-BALDOSA-UNEXPECTED-EXIT)', script)
         block = script.split(":UR-BALDOSA-UNEXPECTED-EXIT\r\n", 1)[1].split(
-            ":UR-BALDOSA-HOLD\r\n", 1)[0]
+            "\r\n:UR-BALDOSA-HOLD\r\n", 1)[0]
         self.assertIn("exit code %UR_BALDOSA_EXIT_CODE%", block)
         self.assertIn("Recent progress may not have been saved", block)
         self.assertIn("No automatic recovery was attempted", block)

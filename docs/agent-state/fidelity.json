@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 398,
+  "revision": 399,
   "status": "running",
-  "updated_utc": "2026-12-26T01:00:00Z",
+  "updated_utc": "2026-12-26T02:00:00Z",
   "last_confirmed": {
-    "kind": "qa11_distinct_live_camera_verified",
-    "source_sha": "3f4d8e4864c3f07910e2779e5bd330846f0aaf5e",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8080851525",
-    "result": "Exact source3f4d8e4864c3f07910e2779e5bd330846f0aaf5e validate160357599147 and script160357784979 success. Independently downloaded 30407-byte artifact17880867284 SHA256 ce07faeede214bca07515d73ce8f6fe6f9aca4f49f6b0cd2be75079966e3fcde matches listing, all20 ZIP members CRC clean. Exact execution receipt success/unreviewed zero credit. Genuine source earned 4469 ticks,5043 input frames,5041 bound samples. Delayed-right live Off/Previous each4457 ticks,5031 input frames,5029 observed camera and trace samples. Probe asserts full live record/trace/camera/raw SRAM bytes identical and source archive/earned career unchanged; retained paired hashes identical. 314 unique sampled draw opportunities: 44 drawn,259 culled,10 palette unavailable,1 empty;12220 changed RGB pixels,23 drawn frames discriminate current vs historical camera. Independently checked all12 retained witness coordinate translation relations and receipt equality. No unsupported-pose or attribute rejection observed; turbo sampled, not all simulation fields, no raw trajectory/raster re-decoding. Isolated fixture is not earned-career restart. No camera or gameplay noninterference defect demonstrated; stop repeating this successful discriminator. 10 palette refusals unresolved, no visibility defect established; inspect actual predicate/contract before new run. QA-11 comment8080851525. Current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide reviewed; one policy-only commit since experiment base. Windows rev490 independently owns genuine final-event Tour retirement, no duplicate work. No production repair or formal credit."
+    "kind": "qa01_product_reconciliation_and_stunt_breadth_dispatched",
+    "source_sha": "d76d0e32f237907e6be5089966bda7b4688bb7b7",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8082052651",
+    "result": "Read live fidelity rev398, current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide, current main a03478bd31c5c9513bd98d26add53adf9a4a3d9a, QA01 census/source register/strict validator and campaign. Reconciled existing independently reviewed evidence without reopening archives: paired Zoo functional completion ff5401513b7f2f6066ed5630833f226b162d4930 run48977815625 actual result +5163 and next Bowl +267 on both, 5444 acknowledgments per engine; distinct native Modern cut/cold run49689502937 source94bb5f387fbbf5503b2fe4b214544b4b04360ce6 actual earned rank persisted and unearned negative, #3472 integrated; 50931199634 source8dd42ea92e9ecfb904a0b44cf5db9072db919f66 5441/5441 raster/color, 12/12 sampled raster/SRAM, 5440/5441 SRAM hashes; raw PCM 26/5440 frame matches, +4883 pairs and distinct output stages mean unresolved product significance. No visual discrepancy on bounded route; separate forced-blank CGRAM observation has no visible effect in stated window, no blanket waiver. Next audio discriminator like-stage actual audible output and music/SFX/time/discontinuity assessment, no repeated instruction-phase archaeology. Strict register and ledger unchanged. QA11 palette source predicate identified in main profile activation transform: !(dst && g_ppu && (inidisp&0x8f)==15); full-brightness-only CGRAM B0..BF. Ten prior refusals could represent blank or dimmed frames; no visible failure established, retain J13 availability limitation; if warranted sample actual INIDISP/raster on rejected opportunities. Recorded #977 comment8082053032. Windows rev491 independently owns final-tour retirement PR3535 and genuine Monster #3533; no overlap. New native Practice timed Stunt completion probe and proven isolated Linux staging dispatched exact source d76d0e32f237907e6be5089966bda7b4688bb7b7 run51881536739 queued. No production change, fresh gameplay, or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -471,10 +471,10 @@
     51867835719
   ],
   "next": {
-    "work_id": "FIDELITY-PRODUCT-QUALITY-RECONCILIATION",
-    "action": "Advance functional course evidence and product qualification under current materiality policy; resolve actual defect if found.",
-    "first_move": "Read current QA01 census/QA campaign and existing audit_original_course_event_coverage.py/source register. First reconcile historical strict data separately from functional completion and product qualification for exact source/build-scoped Zoo evidence; use reviewed PR if changing admission implementation, no auto-credit or weakening invariants. Existing genuine live Zoo rank-cut/cold evidence and original/native AV comparison can bound relevant outcomes; identify remaining actual player-visible discrepancy (audible music/SFX, timing, progression) and cheapest product-relevant discriminator. Do not restart low-level traces or duplicate Windows final-event retirement work. For QA11, retain 10 palette refusals and unsupported-pose scope limitation; inspect palette predicate and established contract before spending compute, only pursue if credible visible failure. Attempt1 tour refusal separate.",
-    "pass_condition": "Concrete source/build-scoped functional evidence and reasoned product discrepancy disposition, or verified production repair; preserve independent exact-candidate acceptance and historical strict outcomes."
+    "work_id": "FIDELITY-COURSE-COMPLETION-STUNT-BREADTH",
+    "action": "Resolve four-course native Practice timed Stunt terminal experiment; advance functional completion or repair demonstrated runtime defect under product materiality standard.",
+    "first_move": "Inspect exact queued run51881536739 source d76d0e32f237907e6be5089966bda7b4688bb7b7 (script_linux), independently authenticate artifact and confirm actual admitted course, active/mid/tally/stable result, decoded score tokens and sandbox integrity. Diagnose missing real checkpoints, distinguish harness constraints from product behavior. No reclassifying strict admission. Continue QA01 functional breadth after verified result; audio significance unresolved pending comparable audible-output assessment, not low-level phase. QA11 palette predicate scope recorded; don't rerun without evidence of visible dimming risk. Coordinate Windows separate final-event work.",
+    "pass_condition": "Genuine source/build-scoped native timed Stunt terminal outcomes with preserved player authority, or verified integrated repair of demonstrated runtime defect; report failures and exact scope, no independent product acceptance by script alone."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2379,5 +2379,20 @@
     "job_id": 160357784979,
     "validate_job_id": 160357599147,
     "result": "Exact source3f4d8e4864c3f07910e2779e5bd330846f0aaf5e validate160357599147 and script160357784979 success. Independently downloaded 30407-byte artifact17880867284 SHA256 ce07faeede214bca07515d73ce8f6fe6f9aca4f49f6b0cd2be75079966e3fcde matches listing, all20 ZIP members CRC clean. Exact execution receipt success/unreviewed zero credit. Genuine source earned 4469 ticks,5043 input frames,5041 bound samples. Delayed-right live Off/Previous each4457 ticks,5031 input frames,5029 observed camera and trace samples. Probe asserts full live record/trace/camera/raw SRAM bytes identical and source archive/earned career unchanged; retained paired hashes identical. 314 unique sampled draw opportunities: 44 drawn,259 culled,10 palette unavailable,1 empty;12220 changed RGB pixels,23 drawn frames discriminate current vs historical camera. Independently checked all12 retained witness coordinate translation relations and receipt equality. No unsupported-pose or attribute rejection observed; turbo sampled, not all simulation fields, no raw trajectory/raster re-decoding. Isolated fixture is not earned-career restart. No camera or gameplay noninterference defect demonstrated; stop repeating this successful discriminator. 10 palette refusals unresolved, no visibility defect established; inspect actual predicate/contract before new run. QA-11 comment8080851525. Current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide reviewed; one policy-only commit since experiment base. Windows rev490 independently owns genuine final-event Tour retirement, no duplicate work. No production repair or formal credit."
+  },
+  "pending_native_stunt_practice_completion": {
+    "status": "Queued; build and runtime unverified",
+    "branch": "experiments/fidelity-stunt-practice-completion-20261225",
+    "base_sha": "a03478bd31c5c9513bd98d26add53adf9a4a3d9a",
+    "source_sha": "d76d0e32f237907e6be5089966bda7b4688bb7b7",
+    "probe_commit": "28c6660892a72a80773380ffbdc02196524d6b61",
+    "probe_blob": "a8cf9b0e82acb1b9771f6143ced533c974192ba6",
+    "recipe_commit": "98140e167df1cd2e150bc39b4255b9fd22de1ef2",
+    "recipe_blob": "45a10919c432af4c746d49feef200f1ccbb2a0a0",
+    "request_blob": "5db0186c73d13add684c76541dcb915a39dba848",
+    "run_id": 51881536739,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51881536739",
+    "scope": "Fresh actual SDL3 Modern Practice routes for Bowl control and Jumps, Hill Climb, Downer (course03,13,23,33) on disposable seeded tier2 save using existing picker/route code. 2400-frame unmodified archived Bowl controller prefix is stimulus, not an oracle for other courses. Actual active and mid guest WRAM, tally menu2F and result18 outside race, six-frame stable score text, course identity, exact prior save and no earned artifacts. Bounded receipt of derived states, hashes, text and filtered markers; no raw ROM/memory/save upload. Individual failures retained, no false score ownership, physical controller, original/native parity or genuine unlock claim. Uses successful exact pinned Linux AOT staging from 51867835719, no production edits. Source readback only; compile/runtime may fail. No formal credit.",
+    "follow_up": "Inspect exact source-bound run jobs, full relevant failed step and independently authenticate bounded output artifact. Count only actual valid course result, and note incomplete cases separately. If failed before gameplay repair proven recipe/route cause, don't weaken scope; if actual product defect establish causal reproduction and integrate. If successful, expand remaining ordinary Stunt courses or use matched source-reference stimuli and targeted result/outcome comparisons. No duplicated Windows final tour or repeat Zoo byte-phase investigations. Source-scoped functional evidence distinct from product qualification."
   }
 }

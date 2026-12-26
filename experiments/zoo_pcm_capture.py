@@ -67,7 +67,7 @@ extern int snes_frame_counter;
 #define UR_RF095_MAX_SAMPLES 100000u
 #define UR_RF095_MAX_ROWS 161u
 static int16_t ur_rf095_native_buffer[UR_RF095_MAX_SAMPLES][2];
-static int16_t ur_dac_native_state[UR_RF095_MAX_SAMPLES][25];
+static int16_t ur_dac_native_state[UR_RF095_MAX_SAMPLES][29];
 
 static struct { int frame; unsigned samples; } ur_rf095_native_rows[UR_RF095_MAX_ROWS];
 static unsigned ur_rf095_native_samples;
@@ -131,6 +131,11 @@ static void ur_rf095_native_stereo_sample(Dsp* dsp, int16_t left, int16_t right)
   for (unsigned i=0;i<8;++i) {
     s[9+i]=dsp->channel[i].gain;
     s[17+i]=dsp->channel[i].sampleOut;
+  }
+  for (unsigned i=6;i<8;++i) {
+    unsigned b=i<<4;
+    s[25+2*(i-6)]=dsp->ram[b+4];
+    s[26+2*(i-6)]=dsp->ram[b+2]|((dsp->ram[b+3]&0x3f)<<8);
   }
   ++ur_rf095_native_samples;
 }

@@ -14,7 +14,7 @@ DECL=r'''
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
-static int16_t ur_dac_orig_pcm[100000][2], ur_dac_orig_state[100000][25];
+static int16_t ur_dac_orig_pcm[100000][2], ur_dac_orig_state[100000][29];
 static unsigned ur_dac_orig_count, ur_dac_orig_frame;
 static unsigned ur_dac_orig_map[161];
 static bool ur_dac_orig_active, ur_dac_orig_failed;
@@ -68,6 +68,11 @@ CAPTURE=r'''
             for (unsigned i=0;i<8;++i) {
                 s[9+i]=m.voices[i].env;
                 s[17+i]=(int8_t)m.regs[(i<<4)+v_outx];
+            }
+            for (unsigned i=6;i<8;++i) {
+                unsigned b=i<<4;
+                s[25+2*(i-6)]=m.regs[b+4];
+                s[26+2*(i-6)]=m.regs[b+2]|((m.regs[b+3]&0x3f)<<8);
             }
         }
     }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Bounded event-aligned pre-resampler DSP comparison, numeric evidence only."""
-import argparse, csv, hashlib, json, math, os, struct, subprocess, sys, wave
+import argparse, bisect, collections, csv, hashlib, json, math, os, struct, subprocess, sys, wave
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 import probe_original_event_complete as p
@@ -46,7 +46,7 @@ def voice_review(folder, raw, maps):
     step=32
     signals={}
     for side in ("original","native"):
-        st=list(struct.iter_unpack("<25h",(folder/(side+"-state.bin")).read_bytes()))
+        st=list(struct.iter_unpack("<29h",(folder/(side+"-state.bin")).read_bytes()))
         pcm=list(struct.iter_unpack("<hh",raw[side]))
         if len(st)!=len(pcm): raise ValueError("voice population mismatch")
         series={"mix":[]}
@@ -95,6 +95,45 @@ def voice_review(folder, raw, maps):
         "method":"Pearson correlation on 32-pair RMS mix/OUTX and mean envelope. Native sampleOut and reference signed OUTX may differ in scale/phase; no absolute cross-engine voice amplitude assertion. Clock drift and periodic aliases remain possible. Independent best lags are exploratory; shared mix lag is a consistency check. No waveform or listening claim.",
         "rows":results}
 
+def effect_review(folder, maps):
+    # Observe programmed SRCN/pitch only, not latched BRR addresses or content.
+    # Per-side frame maps anchor the actual envelope activity in gameplay time.
+    result={}
+    for side in ("original","native"):
+        st=list(struct.iter_unpack("<29h",(folder/(side+"-state.bin")).read_bytes()))
+        boundaries=[maps[side][f] for f in range(START,END+1)]
+        def frame_at(i):
+            f=bisect.bisect_right(boundaries,i)-1
+            return START+f if f==END-START else START+f+(i-boundaries[f])/(boundaries[f+1]-boundaries[f])
+        lanes={}
+        for voice in (6,7):
+            si=25+2*(voice-6)
+            def active(i):
+                row=st[i]
+                if not 0<=row[si]<=255 or not 0<=row[si+1]<=16383 or not 0<=row[9+voice]<=2047:
+                    raise ValueError("bad effect register or envelope")
+                return row[si] if row[9+voice] else None
+            # Active samples grouped by identical programmed source register.
+            # Keep exact run populations but bound publication to aggregate facts.
+            runs=[]; start=0; key=active(0)
+            for i in range(1,len(st)+1):
+                nxt=active(i) if i<len(st) else None
+                if nxt==key and i<len(st): continue
+                if key is not None:
+                    pitches=[row[si+1] for row in st[start:i]]
+                    runs.append(dict(source=key,start_frame=frame_at(start),end_frame=frame_at(i),
+                        samples=i-start,pitch_min=min(pitches),pitch_max=max(pitches)))
+                start=i; key=nxt
+            if len(runs)>256: raise ValueError("effect-run summary exceeds bounded scope")
+            windows=[]
+            for lo in range(START,END,5):
+                counts=collections.Counter(active(i) for i in range(maps[side][lo],maps[side][lo+5]))
+                idle=counts.pop(None,0)
+                windows.append(dict(start=lo,end=lo+5,idle_samples=idle,active_by_source=dict(sorted(counts.items()))))
+            lanes[str(voice)]=dict(runs=runs,windows=windows)
+        result[side]=lanes
+    return dict(method="Nonzero internal envelope grouped by programmed SRCN and pitch register; source numbers do not prove latched playback identity, envelope does not prove audibility. Frame-local timing is descriptive. No BRR data, PCM or raw register stream retained.",sides=result)
+
 def main():
     ap=argparse.ArgumentParser()
     for name in ("work","out","rom","native","core","snesref"):
@@ -140,7 +179,7 @@ def main():
     raw={s:read_pcm(folder/(s+".pcm")) for s in ("original","native")}
     maps={s:load_map(folder/(s+"-map.csv"),START,END,len(raw[s])//4) for s in raw}
     for s in raw:
-        if (folder/(s+"-state.bin")).stat().st_size!=len(raw[s])//4*50:raise ValueError("invalid voice-state capture "+s)
+        if (folder/(s+"-state.bin")).stat().st_size!=len(raw[s])//4*58:raise ValueError("invalid voice-state capture "+s)
     if "UR_DAC_ORIGINAL_CAPTURE samples="+str(len(raw["original"])//4)+" failed=0" not in rl or "QA01RF095NATIVE_" in nl:
         raise ValueError("capture failed")
     with wave.open(str(folder/"snesref_audio.wav"),"rb") as f:
@@ -158,6 +197,6 @@ def main():
             row["native_vs_"+comp+"_band_db"]=10*math.log10(n["band_fraction"]/r["band_fraction"]) if min(n["band_fraction"],r["band_fraction"])>0 else None
         rows.append(row)
     (out/"transient-review.json").write_text(json.dumps(dict(source_sha=os.environ.get("UR_EXPERIMENT_SOURCE_SHA"),prior_run=50931199634,rom_sha256=rom,input_window_sha256=expected,entry=ENTRY,interval=[START,END],
-        reference_callback_rate=rate,anchors=anchors,rows=rows,voice_review=voice_review(folder,raw,maps),method="Raw post-mute DACs versus original callback; frame windows, Hann 2048 half-overlap, pooled stereo band energy; no waveform alignment or physical playback. Only numeric summaries and hashes retained.",course_credit=0),indent=2))
+        reference_callback_rate=rate,anchors=anchors,rows=rows,voice_review=voice_review(folder,raw,maps),effect_review=effect_review(folder,maps),method="Raw post-mute DACs versus original callback; frame windows, Hann 2048 half-overlap, pooled stereo band energy; no waveform alignment or physical playback. Only numeric summaries and hashes retained.",course_credit=0),indent=2))
     print("Actual bounded original/native DAC and original callback observations summarized; no raw game audio, state or images uploaded.")
 if __name__=="__main__":main()

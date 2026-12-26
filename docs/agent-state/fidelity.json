@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 415,
+  "revision": 416,
   "status": "running",
-  "updated_utc": "2026-12-26T20:00:00Z",
+  "updated_utc": "2026-12-26T20:58:00Z",
   "last_confirmed": {
-    "kind": "qa11_palette_transition_scope",
-    "source_sha": "fa5fe7a43c8204921617a82904a833516bdac61a",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8102048264",
-    "result": "Prior invocation reported independent archive inspection: ten in-view palette refusals, 320–329 nonzero source pixels, 44 successful draws, refusals at sampled race boundaries, paired gameplay/record/trace/camera/SRAM equal. This invocation rechecked exact jobs and source-bound artifact listing, not archive bytes. Main staging producer rejects non-full brightness and forced blank; actual INIDISP absent from retained receipt, no continuous/presentation defect established. https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8102048264 Current main AGENTS and execution guide read; main still 29986c02a6f2557cfc02bfc1255358648232f08f. Native legacy RGB565 patch uses five-bit rounded brightness scaling, so dropping gate without brightness treatment would be incorrect. Windows rev505 owns J11 remapping."
+    "kind": "qa11_palette_display_state",
+    "source_sha": "999c22a265e9b5f46f7d25867e7e87bcc7fbd9e3",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8103162659",
+    "result": "Exact run52001126450 source999c22a265e9b5f46f7d25867e7e87bcc7fbd9e3 validate160781376321 and script160781527146 success. Independently downloaded 31286-byte artifact17933266695 SHA256 ac3d5be68cda52b273422e02b707d29c38dbc94381c7a3f2484e6712a50b1e22 matches listing, all21 CRC clean; source-bound unreviewed receipt zero credit. 8 forced blank INIDISP128, 1 zero frame7, 1 nonzero dim frame23 INIDISP9, 320 nonzero viewport pixels; frame39 drawn at INIDISP15, 219 changed RGB. 44 drawn, 259 culled, 1 empty; paired 5029 samples, identical records, trace, camera and raw SRAM. Nine suppressions legitimate; visible fade risk confirmed in sampled frame23, no continuous flicker or physical claim. Current main AGENTS and execution guide read; main remains 29986c02a6f2557cfc02bfc1255358648232f08f. QA11 comment8103162659."
   },
   "completed_run_ids": [
     45293798231,
@@ -480,13 +480,14 @@
     51957986205,
     51965677063,
     51971790274,
-    51987185261
+    51987185261,
+    52001126450
   ],
   "next": {
-    "work_id": "FIDELITY-QA11-GHOST-PALETTE-DISPLAY-STATE",
-    "action": "Resolve exact run52001126450; disposition and source-correct repair only if justified.",
-    "first_move": "Authenticate exact artifact and classify actual INIDISP. If only blank/zero, bound sampled visibility risk and stop. If nonzero dim with credible observable consequence, implement source-correct brightness treatment (legacy RGB565 scaling, forced blank still suppressed), verify integrated comparison. If no actionable cause or material consequence, defer and pivot. No automatic acceptance.",
-    "pass_condition": "Evidence-based disposition or verified integrated fade repair; no automatic acceptance."
+    "work_id": "FIDELITY-QA11-GHOST-FADE-REPAIR",
+    "action": "Resolve exact run52007927102, integrate source-correct repair if verified.",
+    "first_move": "Inspect exact artifact and unit log, confirm frame23 nonzero changed RGB and nine blank/zero refusals, unchanged paired gameplay and previous full-brightness control. If verified, create clean PR from current main with only producer fix and proportionate persistent regression (no experiment logging); integrate after required checks. If failed, inspect exact cause and make one targeted repair if warranted, otherwise defer.",
+    "pass_condition": "Verified actual dim draw, blank/zero suppression, full brightness unchanged, gameplay invariants; clean production PR integrated with proportionate checks, no automatic formal acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2609,7 +2610,7 @@
     "result": "Prior invocation reported independent archive inspection: ten in-view palette refusals, 320–329 nonzero source pixels, 44 successful draws, refusals at sampled race boundaries, paired gameplay/record/trace/camera/SRAM equal. This invocation rechecked exact jobs and source-bound artifact listing, not archive bytes. Main staging producer rejects non-full brightness and forced blank; actual INIDISP absent from retained receipt, no continuous/presentation defect established. https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8102048264"
   },
   "pending_qa11_palette_display_state": {
-    "status": "Queued; exact register observation, no production change",
+    "status": "Completed; one in-view nonzero dim frame suppressed, nine legitimate blank/zero",
     "branch": "experiments/fidelity-qa11-palette-visibility-20261226",
     "base_sha": "29986c02a6f2557cfc02bfc1255358648232f08f",
     "source_sha": "999c22a265e9b5f46f7d25867e7e87bcc7fbd9e3",
@@ -2618,6 +2619,22 @@
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52001126450",
     "issue": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8102048264",
     "scope": "Atomic experiment-only update to previous successful recipe, same current main base verified. Adds a read-only INIDISP getter in staged PPU producer, samples it in same call as palette decision, asserts readiness predicate and classifies in-view refusals as forced blank, zero brightness, missing PPU or nonzero dim. Existing exact paired gameplay checks unchanged. Source tree committed and ref update confirmed, request readback and exact push run queued. No continuous presentation or physical evidence. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
-    "follow_up": "Authenticate exact artifact and classify actual INIDISP. If only blank/zero, bound sampled visibility risk and stop. If nonzero dim with credible observable consequence, implement source-correct brightness treatment (legacy RGB565 scaling, forced blank still suppressed), verify integrated comparison. If no actionable cause or material consequence, defer and pivot. No automatic acceptance."
+    "follow_up": "See pending_qa11_palette_fade_repair.",
+    "artifact_id": 17933266695,
+    "artifact_sha256": "ac3d5be68cda52b273422e02b707d29c38dbc94381c7a3f2484e6712a50b1e22",
+    "job_id": 160781527146,
+    "validate_job_id": 160781376321,
+    "result": "Exact run52001126450 source999c22a265e9b5f46f7d25867e7e87bcc7fbd9e3 validate160781376321 and script160781527146 success. Independently downloaded 31286-byte artifact17933266695 SHA256 ac3d5be68cda52b273422e02b707d29c38dbc94381c7a3f2484e6712a50b1e22 matches listing, all21 CRC clean; source-bound unreviewed receipt zero credit. 8 forced blank INIDISP128, 1 zero frame7, 1 nonzero dim frame23 INIDISP9, 320 nonzero viewport pixels; frame39 drawn at INIDISP15, 219 changed RGB. 44 drawn, 259 culled, 1 empty; paired 5029 samples, identical records, trace, camera and raw SRAM. Nine suppressions legitimate; visible fade risk confirmed in sampled frame23, no continuous flicker or physical claim. Current main AGENTS and execution guide read; main remains 29986c02a6f2557cfc02bfc1255358648232f08f. QA11 comment8103162659."
+  },
+  "pending_qa11_palette_fade_repair": {
+    "status": "Queued; production candidate only on isolated experiment branch",
+    "branch": "experiments/fidelity-qa11-palette-visibility-20261226",
+    "base_sha": "29986c02a6f2557cfc02bfc1255358648232f08f",
+    "source_sha": "62c85965fe6019ab7f9b1371176296ab978ab777",
+    "run_id": 52007927102,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52007927102",
+    "issue": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8103162659",
+    "scope": "Candidate modifies authoritative staged CGRAM producer to admit nonzero unblanked brightness and apply legacy RGB565 rounded five-bit scaling per channel before existing host blend; full brightness identity, zero and forced blank remain fail-closed. Same route checks plus frame23 INIDISP9 actual nonzero RGB change. Synthetic C harness compiles exact callback and exercises 8192 display/colour cases, null and no PPU, rejected output unchanged, independent integer round and full-brightness equality; not yet run. Experiment-only getter/observer not for production. Exact commit pushed, recipe readback and exact queued run confirmed. No main edit or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "follow_up": "Inspect exact artifact and unit log, confirm frame23 nonzero changed RGB and nine blank/zero refusals, unchanged paired gameplay and previous full-brightness control. If verified, create clean PR from current main with only producer fix and proportionate persistent regression (no experiment logging); integrate after required checks. If failed, inspect exact cause and make one targeted repair if warranted, otherwise defer."
   }
 }

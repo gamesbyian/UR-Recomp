@@ -1,5 +1,14 @@
 # QA-01 bounded original/native event campaign
 
+**2026-12-25 policy boundary:** This campaign and its strict comparison
+outputs are retained diagnostic evidence, not an independent statement of
+product acceptance. See [the QA policy](../AGENTS.md) and
+[gate-policy review](QA-BOUNDED-RELEASE-CAMPAIGN.md#december-25-gate-policy-review).
+Do not reinterpret historical strict output, weaken a functional assertion,
+or award acceptance solely because a diagnostic comparison is positive or
+negative. Existing admission tools still enforce their previous evidence
+contract pending a reviewed migration; do not bypass them.
+
 Status: **manual research infrastructure; not a release gate**. Owns orchestration
 only. The existing original/native event producer and strict comparator remain
 authoritative. For current delivery priorities read [WORK-QUEUE.md](WORK-QUEUE.md);

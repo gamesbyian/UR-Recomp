@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does actual native Modern Practice reach a timed Stunt tally and settled score screen on Bowl, Jumps, Hill Climb and Downer without modifying the player save or publishing earned authority?",
-  "expected": "Observe exact course admission, active and mid-course guest states, real tally and result from a bounded source-input stimulus, decoded score text and sandbox integrity; keep independent per-course receipts including failures. No reference parity or gate credit.",
+  "question": "Do the remaining four ordinary timed Stunt courses complete actual native Practice with correct course identity, tally and settled result?",
+  "expected": "Observe Skier, Circle, Spine and Little Dipper terminal states and decoded score tokens, with stock save unchanged and no earned publication.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Can a stock archived Hunter-unlocked save enter Neon through Modern Practice and finish the actual timed event?",
+  "expected": "Observe 45-course availability, correct source track 42, actual tally and settled result, unchanged archived stock save, no earned publication; retain any failure for diagnosis.",
+  "owner": "fidelity",
+  "attempt": 1
 }

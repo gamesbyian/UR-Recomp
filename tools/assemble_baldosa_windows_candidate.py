@@ -139,7 +139,7 @@ def launcher() -> bytes:
         'if "%ERRORLEVEL%"=="9" goto UR-BALDOSA-SWITCH-FAILURE',
         # Capture the native exit code before POPD changes ERRORLEVEL;
         # the cleanup trampoline returns the original status unchanged.
-        'if not "%ERRORLEVEL%"=="0" (set "UR_BALDOSA_EXIT_CODE=%ERRORLEVEL%" & goto UR-BALDOSA-CLEANUP)',
+        'if not "%ERRORLEVEL%"=="0" (set "UR_BALDOSA_EXIT_CODE=%ERRORLEVEL%" & goto UR-BALDOSA-UNEXPECTED-EXIT)',
         'if "%UR_BALDOSA_FIRST_RACER_RELAUNCH%"=="1" if exist "%UR_RECOMP_USER_DATA_ROOT%\\host-state-v1.txt" goto UR-BALDOSA-REBOOT-FIRST-RACER',
         'set "UR_BALDOSA_EXIT_CODE=0"',
         'goto UR-BALDOSA-CLEANUP',
@@ -216,6 +216,13 @@ def launcher() -> bytes:
         'if not "%~1"=="" (set "UR_BALDOSA_EXIT_CODE=8" & goto UR-BALDOSA-CLEANUP)',
         'call :UR-BALDOSA-HOLD',
         'set "UR_BALDOSA_EXIT_CODE=8"',
+        'goto UR-BALDOSA-CLEANUP',
+        ':UR-BALDOSA-UNEXPECTED-EXIT',
+        'echo UR-BALDOSA-UNEXPECTED-EXIT: The game stopped with exit code %UR_BALDOSA_EXIT_CODE%. 1>&2',
+        'echo Review the diagnostic above and preserve your entire user-data folder. 1>&2',
+        'echo Recent progress may not have been saved. No automatic recovery was attempted. 1>&2',
+        'if not "%~1"=="" goto UR-BALDOSA-CLEANUP',
+        'call :UR-BALDOSA-HOLD',
         'goto UR-BALDOSA-CLEANUP',
         ':UR-BALDOSA-HOLD',
         'if defined UR_BALDOSA_NO_HOLD exit /b 0',
@@ -327,7 +334,10 @@ def readme(revision: str) -> bytes:
         "recovering those newer bytes. Failed archival refuses the guest\n"
         "launch rather than discarding the pending intent.\n\n"
         "To report a problem, include the exact startup diagnostic and\n"
-        "reproduction steps, but never share personal ROMs or profile data.\n\n"
+        "reproduction steps, but never share personal ROMs or profile data.\n"
+        "An unexpected game exit also reports its numeric code and keeps the\n"
+        "double-click launcher visible briefly. Preserve your save folder;\n"
+        "no automatic recovery is attempted for unexpected exits.\n\n"
         f"Project source revision: {revision}\n"
     ).encode("utf-8")
 

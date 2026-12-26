@@ -233,6 +233,22 @@ class BaldosaNativeWindowsCandidateTest(unittest.TestCase):
         self.assertNotIn("certutil -addstore", script)
 
 
+    def test_launcher_unexpected_exit_reports_and_holds_without_recovery(self):
+        script = candidate.launcher().decode("utf-8")
+        self.assertIn(
+            'if not "%ERRORLEVEL%"=="0" (set "UR_BALDOSA_EXIT_CODE=%ERRORLEVEL%" '
+            '& goto UR-BALDOSA-UNEXPECTED-EXIT)', script)
+        block = script.split(":UR-BALDOSA-UNEXPECTED-EXIT\r\n", 1)[1].split(
+            ":UR-BALDOSA-HOLD\r\n", 1)[0]
+        self.assertIn("exit code %UR_BALDOSA_EXIT_CODE%", block)
+        self.assertIn("Recent progress may not have been saved", block)
+        self.assertIn("No automatic recovery was attempted", block)
+        self.assertIn('if not "%~1"=="" goto UR-BALDOSA-CLEANUP', block)
+        self.assertIn("call :UR-BALDOSA-HOLD\r\ngoto UR-BALDOSA-CLEANUP", block)
+        self.assertNotIn("set ", block.lower())
+        self.assertNotIn("goto UR-BALDOSA-NATIVE-START", block)
+        self.assertNotIn("goto UR-BALDOSA-RECOVERY", block)
+
     def test_launcher_checks_real_staging_writability_before_guest(self):
         script = candidate.launcher().decode("utf-8")
         # Existing directory existence and pushd are not write permission
@@ -335,6 +351,13 @@ class BaldosaNativeWindowsCandidateTest(unittest.TestCase):
                         timeout=45)
                     output = result.stdout + result.stderr
                     self.assertEqual(result.returncode, code, output)
+                    if code == 23:
+                        self.assertIn(
+                            "UR-BALDOSA-UNEXPECTED-EXIT: The game stopped with exit code 23.",
+                            output)
+                        self.assertIn("No automatic recovery was attempted", output)
+                    else:
+                        self.assertNotIn("UR-BALDOSA-UNEXPECTED-EXIT:", output)
                     # Windows preserves spelling/case from different path APIs.
                     # Compare normalized paths while still asserting the exact
                     # caller directory and every native exit class.

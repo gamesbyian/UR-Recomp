@@ -241,6 +241,11 @@ int ur_baldosa_source_obj_read(uint8_t bank, uint16_t addr,
 }
 
 /* Read the actual presentation PPU, not the CPU-visible CGRAM port. */
+/* Experiment-only raw display admission witness. */
+int ur_fidelity_ghost_inidisp(void) {
+  return g_ppu ? (int)(g_ppu->inidisp & 0xffu) : -1;
+}
+
 int ur_baldosa_source_obj_palette(uint16_t *dst) {
   if (!dst || !g_ppu || (g_ppu->inidisp & 0x8f) != 15) return 0;
   for (unsigned i = 0; i < 16; ++i)

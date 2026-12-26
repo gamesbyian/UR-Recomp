@@ -217,26 +217,34 @@ def run(a, report):
     # Palette refusal is visually relevant only if nontransparent source
     # pixels actually intersect the viewport. Never substitute a guessed palette.
     palette_rows = collections.defaultdict(collections.deque)
-    for f, ready, opaque in re.findall(
-        r"(?m)^UR_FIDELITY_PALETTE frame=(\d+) ready=([01]) opaque_in_view=(\d+)$", on[0]):
-        palette_rows[int(f)].append((int(ready),int(opaque)))
+    for f, ready, opaque, display in re.findall(
+        r"(?m)^UR_FIDELITY_PALETTE frame=(\d+) ready=([01]) opaque_in_view=(\d+) inidisp=(-?\d+)$", on[0]):
+        palette_rows[int(f)].append((int(ready),int(opaque),int(display)))
     audit_rows = []
     for f, reason, x, y, rgb in re.findall(
         r"(?m)^UR_FIDELITY_DRAW frame=(\d+) reason=(\w+) x=(-?\d+) y=(-?\d+) changed=(\d+)$",on[0]):
         f,x,y,rgb=map(int,(f,x,y,rgb))
         opaque=None
+        display=None
         if reason in ("drawn","empty","palette"):
-            ready,opaque=palette_rows[f].popleft()
+            ready,opaque,display=palette_rows[f].popleft()
+            assert -1 <= display <= 255
+            assert bool(ready) == (display >= 0 and (display & 0x8f) == 15)
             assert ready == (reason!="palette")
             assert 0 <= opaque <= 4096
             if reason=="empty": assert opaque==0
             if reason=="drawn": assert opaque>0 and rgb<=opaque
         audit_rows.append({"frame":f,"reason":reason,"xy":[x,y],
-                           "opaque_in_view":opaque,"rgb_changed":rgb})
+                           "opaque_in_view":opaque,"rgb_changed":rgb,"inidisp":display})
     assert all(not q for q in palette_rows.values())
     refused=[(i,row) for i,row in enumerate(audit_rows) if row["reason"]=="palette"]
     in_view=[row for _,row in refused if row["opaque_in_view"]]
     report["palette_visibility"]={
+        "refusal_display_classes":dict(collections.Counter(
+            "missing_ppu" if row["inidisp"] < 0 else
+            "forced_blank" if row["inidisp"] & 128 else
+            "zero_brightness" if not row["inidisp"] & 15 else
+            "nonzero_dim" for row in in_view)),
         "refusal_draw_calls":len(refused),
         "refusal_unique_frames":len({row["frame"] for _,row in refused}),
         "in_view_refusal_draw_calls":len(in_view),

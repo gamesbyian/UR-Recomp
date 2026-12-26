@@ -107,6 +107,7 @@ extern "C" int ur_baldosa_source_obj_read(
     std::uint8_t bank, std::uint16_t addr, std::uint8_t* dst, std::size_t count);
 
 extern "C" int ur_baldosa_source_obj_palette(std::uint16_t* dst);
+extern "C" int ur_fidelity_ghost_inidisp(void);
 
 namespace {
 // Actual loaded-cartridge adapter, with no retained source pointer or guest
@@ -1678,8 +1679,8 @@ extern "C" int ur_baldosa_source_ghost_draw(std::uint8_t* dst, std::size_t pitch
             if (x >= 0 && x < width && y >= 0 && y < height &&
                 pixels[sy*64+sx] != 0) ++opaque_in_view;
         }
-        std::fprintf(stderr,"UR_FIDELITY_PALETTE frame=%llu ready=%d opaque_in_view=%u\n",
-            static_cast<unsigned long long>(frame),palette_ready ? 1 : 0,opaque_in_view);
+        std::fprintf(stderr,"UR_FIDELITY_PALETTE frame=%llu ready=%d opaque_in_view=%u inidisp=%d\n",
+            static_cast<unsigned long long>(frame),palette_ready ? 1 : 0,opaque_in_view,ur_fidelity_ghost_inidisp());
     }
     if (!palette_ready) return audit("palette",xy->first,xy->second);
     ur::presentation::SourceObjPalette palette{};

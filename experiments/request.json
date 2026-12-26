@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Do sampled palette refusals suppress source ghost pixels inside the visible viewport during actual Previous gameplay, and where is the staged palette producer?",
-  "expected": "Record viewport-intersecting nonzero source pixels at palette refusals, adjacent sampled draws and staged symbol locations while preserving the existing exact Off/Previous gameplay comparison; no inferred missing palette or qualification.",
+  "question": "Are the previously observed in-view ghost palette refusals forced blank, zero brightness, missing PPU, or nonzero dimmed display?",
+  "expected": "Read actual presentation PPU INIDISP at the same renderer call, classify refusals and preserve paired gameplay and live-camera checks. Forced blank/zero brightness does not justify a fade repair; visible nonzero dim is the specific candidate for source-correct brightness treatment. Observation only.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

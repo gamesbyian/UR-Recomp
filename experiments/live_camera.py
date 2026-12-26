@@ -84,7 +84,8 @@ def run(a, report):
                      "UR_BALDOSA_NATIVE_RESULT observed=" in x or
                      "UR_BALDOSA_NATIVE_RUN CAPTURED=" in x or
                      "UR_BALDOSA_NATIVE_GHOST saved=" in x or
-                     "UR_QA11_GHOST_INPUT" in x or "UR_QA11_SWITCHER" in x)][:100]
+                     "UR_QA11_GHOST_INPUT" in x or "UR_QA11_SWITCHER" in x or
+                     "UR_BALDOSA_NATIVE_TOUR" in x or "UR_BALDOSA_MODERN_PAD_RACE" in x)][:100]
     def choose(name,root,steps,expected):
         log = play(name,root,"12",QUIET,{"UR_BALDOSA_QA_GHOST_OPTIONS_STEPS":str(steps)})
         marker = (r"options_adjusted row=GHOST .*status=SAVED .*ghost=" if steps else
@@ -94,7 +95,17 @@ def run(a, report):
     require_p2_creation(play("create-andrew",user,"5",QUIET))
     choose("select-previous",user,1,1)
     choose("cold-previous",user,0,1)
+    # Keep the actual pre-race authority, including the real profile identity.
+    # Current main now protects persisted tour continuations; a second Play
+    # from a Switcher-first career was refused before guest admission in
+    # attempt 1. For this ghost-only diagnostic, isolate the archive from
+    # that separate tour state using a disposable, identical pre-race clone.
+    # Do not edit the typed profile, SRAM, or the production admission guard.
+    choose("baseline-cold",user,0,1)
     old = snapshot(user)
+    baseline = a.work / "pre-race-user"
+    shutil.copytree(user,baseline)
+    assert snapshot(baseline)==old
     seedlog = play("earn-seed",user,"32",route)
     verify_five_destination_pad_post_result(seedlog,course="course:04")
     records_freeze(seedlog,2)
@@ -112,16 +123,28 @@ def run(a, report):
     report["source"] = {"samples":len(samples),"record_sha256":sha(record),
                         "trace_sha256":sha(trace),"binding":binding,
                         "observed_camera_frames":len(historical)}
-    choose("normalize-earned",user,0,1)
-    normalized = snapshot(user)
-    assert all(normalized.get(k)==v for k,v in immutable(earned,"mike").items())
-    boot = read_checkpoint(user,"mike")
-    choose("normalize-cold",user,0,1)
-    assert snapshot(user)==normalized and read_checkpoint(user,"mike")==boot
+    assert snapshot(baseline)==old
+    # Import only the two genuinely earned, checksum-bound immutable archive
+    # files into the disposable clone. Keep the original earned career intact.
+    for rel in (path,path+".urghost"):
+        dest=baseline/rel
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        assert not dest.exists()
+        shutil.copy2(user/rel,dest)
+    normalized=snapshot(baseline)
+    assert normalized=={**old,path:earned[path],path+".urghost":earned[path+".urghost"]}
+    assert snapshot(user)==earned
+    boot=read_checkpoint(baseline,"mike")
+    choose("normalize-cold",baseline,0,1)
+    assert snapshot(baseline)==normalized and read_checkpoint(baseline,"mike")==boot
+    report["fixture"]={"kind":"pre-race-profile-clone-plus-real-earned-archive",
+                       "career_untouched":True,"archive_bound":True,
+                       "boot_sram_sha256":sha(boot),
+                       "scope":"isolated ghost behavior, not earned-career continuation"}
     results={}
     for name in ("off","previous"):
         root=a.work/(name+"-user")
-        shutil.copytree(user,root)
+        shutil.copytree(baseline,root)
         if name=="off": choose("off-choose",root,2,0)
         choose(name+"-cold",root,0,0 if name=="off" else 1)
         assert read_checkpoint(root,"mike")==boot
@@ -134,7 +157,7 @@ def run(a, report):
         assert "UR_QA11_GHOST_INPUT slow_start elapsed=180 right=1" in log
         end=snapshot(root)
         assert end[path]==earned[path] and end[path+".urghost"]==earned[path+".urghost"]
-        new=[k for k in set(end)-set(earned) if k.startswith("runs/mike/") and k.endswith(".urrun")]
+        new=[k for k in set(end)-set(normalized) if k.startswith("runs/mike/") and k.endswith(".urrun")]
         assert len(new)==1
         rec=(root/new[0]).read_bytes()
         traj=(root/(new[0]+".urghost")).read_bytes()

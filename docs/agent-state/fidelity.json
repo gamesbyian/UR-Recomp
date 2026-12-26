@@ -10,15 +10,15 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 396,
+  "revision": 397,
   "status": "running",
-  "updated_utc": "2026-12-25T23:00:00Z",
+  "updated_utc": "2026-12-26T00:00:00Z",
   "last_confirmed": {
-    "kind": "qa11_prior_switcher_rgb_independent_archive",
-    "source_sha": "4c033db08e338d32d9b4ffa244a821dab0026826",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51248362246",
-    "result": "Prior #3512 merged 6c662fc5384ddc0a17620c6f6539474639cd8db8. Exact push run51248362246 build158301373393 and rgb158303913439 success. Downloaded 558482-byte artifact17627606781; SHA256 20f83f5f6084a1eae366d616f0fb63655ed828761eb9b806191716c71f0e2ff5 matches listing, all128 ZIP CRC clean. Verified 15 retained log hashes, 56 raw PPM pairs with 14290 changed RGB pixels total (180..320 per pair) and both pixel SHA hashes against receipt. Receipt 122/122 visible projected frames with zero comparator mismatches, 54 positions, 93 discriminating companion frames, 28 primary-only/94 gate1 selector0 frames; 20 sparse actual draw logs each Previous/PB, none Off or seed. Source 5041 samples, bound bfd4fc2a5fec3ff7; identical live Off/Previous/PB race tuple 2247/7290/4469/5043/7 and exact new record+trace hashes, PB single-prior RGB equality across 122. Historical seed and live record identical, seed/live trace hashes differ after normalized boot. No distinct controller stream, complete draw census, unsupported-pose or exact current candidate proof. No gate credit.",
-    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d and execution guide; main08252efe88573bf6fb7ade04da4a161eb6effddd, resumed rev395. Located actual shipping source-OBJ draw in tools/baldosa_native_pause_lifecycle.cpp 1622..1672: prior-frame composition, current sample attributes/world and current live camera, strict selector/gate and palette admission, sampled draw receipts only. Existing PR3512 native evidence covers same-route visible pixels; distinct-camera experiment warranted. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qa11_live_camera_tour_admission_blocker",
+    "source_sha": "4ba4c7a9e6124acb78045bffd00bcb3d63eb7ac0",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51861161832",
+    "result": "Exact source4ba4c7a9e6124acb78045bffd00bcb3d63eb7ac0 validate success, script exit1. Independently downloaded 28207-byte archive SHA256 matches listed digest, all18 ZIP entries CRC clean, execution receipt failure/unreviewed zero credit. Seed actual Switcher race settled 4469 ticks,5043 input frames,7 input runs,5041 bound samples and5041 observed camera frames, binding bfd4fc2a5fec3ff7, record SHA d7febfb744a1ee624750c05ad3b24a46a8a451a02d61023e2f99fdd921afd12f, trace SHA d0c403905d85961488711f27f04b27de0727ce436c7cc45b509021a6f7dfc1e1. Earned and normalized cold profile passed previous checks; second Play in Off case emitted UR_BALDOSA_NATIVE_TOUR play_admission_refused=1 and unchanged checkpoint, no guest admission/result; verifier correctly refused missing source reentry. Current main frontend tri-state refuses a persisted but inadmissible continuation; precise failed predicate not retained, cannot distinguish intended fail-closed behavior for noncanonical Switcher-first career from actual continuation defect. Do not remove guard. Existing Windows tour workstream separate; no ghost evidence from failed live route.",
+    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d, execution guide, main08252efe88573bf6fb7ade04da4a161eb6effddd and live rev396. Experiment-only probe commit eb874adccb2b434599512c0adde6c16d90c78e56 keeps cold normalized pre-race profile clone, earns actual seed on original profile, imports only exact bound .urrun/.urghost into disposable pre-race clone, verifies all other pre-race state and actual earned career untouched. Both live modes clone same fixture and use original seated pad route and comparison; no typed profile/SRAM edits, no production admission bypass, no claim about restarting earned career. Additional bounded tour and pad race log markers. Exact attempt2 push run51867835719 queued via Actions collection. Source review only, no execution/qualification yet. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -467,12 +467,13 @@
     51760448688,
     51767632611,
     51775135650,
-    51248362246
+    51248362246,
+    51861161832
   ],
   "next": {
     "work_id": "FIDELITY-QA11-LIVE-GHOST-CAMERA-POSE",
     "action": "Resolve exact pending run and fix demonstrated defect or bounded recipe failure.",
-    "first_move": "Inspect run51861161832 (source4ba4c7a9e6124acb78045bffd00bcb3d63eb7ac0), actual jobs/artifact and receipt. Distinct slow-start route must settle and compare Off/Previous; if failure inspect logs/partial receipt and adjust only demonstrated harness cause. Count actual drawn/cull/unsupported and live vs historical camera discrimination, no credit for absent pose. Prior PR3512 same-route RGB already independently audited, do not rerun. If two unproductive attempts, pivot per fallback. No broad Windows retries.",
+    "first_move": "Inspect exact pending retry run51867835719 source3f4d8e4864c3f07910e2779e5bd330846f0aaf5e jobs/artifact. Confirm actual isolated Off/Previous settle and compare draw/cull and live camera evidence. If another failure, inspect only actionable cause, pivot per fallback if no causal progress. Separately preserve attempt1 tour admission refusal; coordinate with Windows continuation workstream if canonical route also refuses. No acceptance or earned-career restart claim from archive fixture.",
     "pass_condition": "Actual source-bound live ghost uses current camera, supported frames visibly drawn and unsupported frames fail closed without changing gameplay; resolve demonstrated defect proportionately; preserve exact-candidate independent qualification gap."
   },
   "fallback": {
@@ -2347,7 +2348,7 @@
     "result": "Exact source fb2463a0ce55c334c131685001224f00f21d04b9 run51775135650, validate160061411612 and script160061579766 success. Independently downloaded 34034-byte artifact17845510531 SHA256 5c94921d6aec0f1375958b99107094772c08032ff31bd0fb4a11b2bab5a6ea5b matches listing, all22 entries CRC clean. Execution receipt exact source, success/unreviewed zero credit. Executed observer emits actual replayed world-state samples, probe checks bound FNV, contiguous ordinals and exact encoding equality; 4701 source and replay active samples, 4701 compared, zero mismatches, both SHA256 18c32f168c1d43d688225e1a115086e8040efa244424b4ea781e12a5d6b356f3, both checksum a81e69c8cec2535a, 4703 input frames and 4129 ticks, two inactive tail frames. Exact record settlement, four career authority and six archive hashes equal before/after, saved rank and raw/typed cold readback match played state; no new publication. Independently inspected receipt and comparison implementation, not raw trajectory bytes (not retained). QA-11 comment8065469151. No Win32 or acceptance credit."
   },
   "pending_qa11_distinct_live_camera": {
-    "status": "Queued; experiment source only, runtime result unverified",
+    "status": "Attempt 1 failed before live guest admission; genuine seed earned; distinct-camera comparison not exercised",
     "branch": "experiments/fidelity-qa11-live-camera-20261225",
     "base_sha": "08252efe88573bf6fb7ade04da4a161eb6effddd",
     "source_sha": "4ba4c7a9e6124acb78045bffd00bcb3d63eb7ac0",
@@ -2357,6 +2358,22 @@
     "probe_commit": "75a9cb93e1fd15de480f51293655cda45149f81d",
     "recipe_blob": "e922f5d67cf6406081c5831ef71a6173700722bc",
     "request_blob": "a353cf49367af48cab60c15452fe7931e62de47f",
-    "observed": "Reused exact pinned Linux AOT/SDL3 recipe from successful Switcher replay, new isolated experiment from current main. Experiment-only observer logs race camera on actual after-frame cursor and draw context/reason/actual RGB changes at every eligible source ghost draw, no guest writes or altered return decisions. New probe uses actual mode32 seated SDL Switcher earned seed, GUI Previous/Off preference and normalized cloned saves, 180-frame delayed-right distinct live route; requires canonical bound trace/record checksums and different source vs live record; exact live Off/Previous bytes, camera and raw SRAM equality; independent existing projection oracle against live and historical camera, reason counts, visible discriminating coordinates and actual cull, count naturally encountered unsupported poses rather than fabricate them. Retains aggregate bounded receipts and filtered logs only. Exact push run51861161832 queued. Linux mode32 distinct route not yet validated, no physical Windows, no product changes or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "observed": "Reused exact pinned Linux AOT/SDL3 recipe from successful Switcher replay, new isolated experiment from current main. Experiment-only observer logs race camera on actual after-frame cursor and draw context/reason/actual RGB changes at every eligible source ghost draw, no guest writes or altered return decisions. New probe uses actual mode32 seated SDL Switcher earned seed, GUI Previous/Off preference and normalized cloned saves, 180-frame delayed-right distinct live route; requires canonical bound trace/record checksums and different source vs live record; exact live Off/Previous bytes, camera and raw SRAM equality; independent existing projection oracle against live and historical camera, reason counts, visible discriminating coordinates and actual cull, count naturally encountered unsupported poses rather than fabricate them. Retains aggregate bounded receipts and filtered logs only. Exact push run51861161832 queued. Linux mode32 distinct route not yet validated, no physical Windows, no product changes or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "artifact_id": 17877493344,
+    "artifact_sha256": "96c7181644e403b38f0e2edab6f787f4dda2b363a34ba6720cf9c735c26004e2",
+    "job_id": 160336396603,
+    "validate_job_id": 160336240181,
+    "result": "Exact source4ba4c7a9e6124acb78045bffd00bcb3d63eb7ac0 validate success, script exit1. Independently downloaded 28207-byte archive SHA256 matches listed digest, all18 ZIP entries CRC clean, execution receipt failure/unreviewed zero credit. Seed actual Switcher race settled 4469 ticks,5043 input frames,7 input runs,5041 bound samples and5041 observed camera frames, binding bfd4fc2a5fec3ff7, record SHA d7febfb744a1ee624750c05ad3b24a46a8a451a02d61023e2f99fdd921afd12f, trace SHA d0c403905d85961488711f27f04b27de0727ce436c7cc45b509021a6f7dfc1e1. Earned and normalized cold profile passed previous checks; second Play in Off case emitted UR_BALDOSA_NATIVE_TOUR play_admission_refused=1 and unchanged checkpoint, no guest admission/result; verifier correctly refused missing source reentry. Current main frontend tri-state refuses a persisted but inadmissible continuation; precise failed predicate not retained, cannot distinguish intended fail-closed behavior for noncanonical Switcher-first career from actual continuation defect. Do not remove guard. Existing Windows tour workstream separate; no ghost evidence from failed live route."
+  },
+  "pending_qa11_distinct_live_camera_retry": {
+    "status": "Queued; runtime result unverified",
+    "branch": "experiments/fidelity-qa11-live-camera-20261225",
+    "base_sha": "08252efe88573bf6fb7ade04da4a161eb6effddd",
+    "source_sha": "3f4d8e4864c3f07910e2779e5bd330846f0aaf5e",
+    "run_id": 51867835719,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51867835719",
+    "probe_blob": "db72dceb63d1f3ef870113a26134b7549745e950",
+    "request_blob": "2940ffdf3c9105e8237b76ad61406b27abd9bc01",
+    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d, execution guide, main08252efe88573bf6fb7ade04da4a161eb6effddd and live rev396. Experiment-only probe commit eb874adccb2b434599512c0adde6c16d90c78e56 keeps cold normalized pre-race profile clone, earns actual seed on original profile, imports only exact bound .urrun/.urghost into disposable pre-race clone, verifies all other pre-race state and actual earned career untouched. Both live modes clone same fixture and use original seated pad route and comparison; no typed profile/SRAM edits, no production admission bypass, no claim about restarting earned career. Additional bounded tour and pad race log markers. Exact attempt2 push run51867835719 queued via Actions collection. Source review only, no execution/qualification yet. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

@@ -197,6 +197,43 @@ int main() {
     assert(!sample(0xbc, false, 22));
     assert(!sample(0xbc, false, 22, false)); // lost career ownership
     assert(!sample(0xbc, false, 22));
+    // Stock final award is a separate result, never an unfinished row.
+    // Simulated memory exercises admission, not a genuine Monster win.
+    for (unsigned variant = 0; variant < 8; ++variant) {
+        earned.reset();
+        wram.fill(0);
+        sram.fill(0);
+        seed_context(wram, sram, 0, 0, 0);
+        for (unsigned i = 0; i < 4; ++i) sram[0x1075 + i] = 1;
+        std::optional<TourProgress> completed;
+        auto award_sample = [&](unsigned menu, bool active, int course, bool owned = true) {
+            wram[0x009f] = static_cast<std::uint8_t>(menu);
+            wram[0x0313] = active ? 1 : 0;
+            assert(!earned.observe(owned, ++frame, course, wram.data(), wram.size(),
+                                    sram.data(), sram.size(), &completed));
+        };
+        if (variant != 1) {
+            award_sample(0xf6, false, 0);
+            award_sample(0x16, false, 5);
+            award_sample(0, true, variant == 2 ? 4 : 5);
+        }
+        for (unsigned i = 0; i < 5; ++i) sram[0x1075 + i] = 0;
+        sram[0x069c] = variant == 3 ? 0 : variant == 4 ? 2 : 1;
+        if (variant == 5) sram[0x0748] = 1;
+        if (variant == 6) sram[0x1075] = 1;
+        award_sample(0xbc, false, 5);
+        assert(!completed);
+        award_sample(0xbc, false, 5, variant != 7);
+        assert(!completed);
+        award_sample(0xbc, false, 5);
+        assert(bool(completed) == (variant == 0));
+        if (completed) {
+            assert(completed->rider_index == 0 && completed->tour_row == 0 &&
+                   completed->medal_value == 0 && completed->qualified[4] == 0);
+            award_sample(0xbc, false, 5);
+            assert(!completed);
+        }
+    }
     // Actual Dragster witness: the stock loader clears/reuses the menu
     // byte for 146 inactive frames between leaving the intro and GO.
     // Require a new flag on a settled result, not just a race finish.

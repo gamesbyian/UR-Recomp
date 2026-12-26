@@ -90,7 +90,10 @@ TourResumeApplyStatus apply_tour_resume(
 std::optional<TourProgress> EarnedTourProgressObserver::observe(
     bool owned, unsigned frame, int course_index,
     const std::uint8_t* wram, std::size_t wram_size,
-    const std::uint8_t* sram, std::size_t sram_size) noexcept {
+    const std::uint8_t* sram, std::size_t sram_size,
+    std::optional<TourProgress>* completed) noexcept {
+    if (completed) completed->reset();
+    completion_pending_ = false;
     if (!owned || !wram || wram_size < 0x20000u || sram_size != 8192u) {
         reset();
         return std::nullopt;
@@ -114,7 +117,16 @@ std::optional<TourProgress> EarnedTourProgressObserver::observe(
     const bool result = menu == 0x99u || menu == 0xbcu || menu == 0x18u;
     if (stage_ == Stage::Active || stage_ == Stage::AwaitResult ||
         stage_ == Stage::Result) {
-        if (!same_context() ||
+        // The only admissible medal change is the actual missing event
+        // of a four-qualified row, on the inactive stock result surface.
+        const auto slot = static_cast<std::size_t>((course_ - 1) % 5);
+        const bool award = !active && result && completed &&
+            before_.qualified[slot] == 0u &&
+            progress->rider_index == before_.rider_index &&
+            progress->tour_row == before_.tour_row &&
+            tour_completion_source_matches_sram(before_, sram, sram_size);
+        completion_pending_ = award;
+        if ((!same_context() && !award) ||
             (active && (stage_ != Stage::Active || course_index != course_))) {
             stage_ = Stage::Idle;
             candidate_ = false;
@@ -146,6 +158,17 @@ std::optional<TourProgress> EarnedTourProgressObserver::observe(
             const auto slot = static_cast<std::size_t>((course_ - 1) % 5);
             const bool new_flag = expected.qualified[slot] == 0u;
             expected.qualified[slot] = 1;
+            if (award) {
+                if (candidate_) {
+                    stage_ = Stage::Done;
+                    candidate_ = false;
+                    completion_pending_ = false;
+                    *completed = before_;
+                } else {
+                    candidate_ = true;
+                }
+                return std::nullopt;
+            }
             if (new_flag && valid_unfinished_tour_progress(expected) &&
                 *progress == expected) {
                 if (candidate_) {

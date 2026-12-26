@@ -879,12 +879,16 @@ extern "C" void ur_baldosa_modern_profile_before_run_frame(void) {
 // happens when selection/profile/catalog authority has been lost.
 static int before_native_save(bool live,
     std::optional<ur::product::HostTourContinuation> earned = std::nullopt,
-    std::optional<ur::product::HostTourContinuation> retired = std::nullopt) {
+    std::optional<ur::product::HostTourContinuation> retired = std::nullopt,
+    std::optional<ur::product::HostTourContinuation> completed = std::nullopt) {
     // The first-party Quick Practice contract owns a temporary SRAM image
     // and scratch save root. BEFORE any ordinary native RtlWriteSram, return
     // to the exact active P1/anonymous original SRAM and save-root bytes.
     // A failed restore rejects the write instead of committing practice
     // medals to the player's actual profile.
+    if (completed && (!live || earned || retired || !activated() ||
+                      g_verified_native_profile_id.empty()))
+        return reject("live_completion_no_career_authority");
     if (retired) {
         const ur::title::TourProgress progress{
             retired->rider_index, retired->tour_row, retired->medal_value,
@@ -953,7 +957,7 @@ static int before_native_save(bool live,
         return reject("save_profile_path_changed_under_lock");
     const ur::product::BaldosaSramCheckpoint request{
         g_native_user_root, *g_launch_global, *g_launch_profile,
-        g_sram, static_cast<std::size_t>(g_sram_size), earned, retired};
+        g_sram, static_cast<std::size_t>(g_sram_size), earned, retired, completed};
     if (const auto error =
             ur::product::baldosa_sram_checkpoint_preflight_under_lock(request)) {
         std::fprintf(stderr,
@@ -1103,7 +1107,8 @@ static int before_native_save(bool live,
 // authority. This cannot manufacture Records, a run, or a progression medal.
 static int finish_native_save(int saved, bool live,
     std::optional<ur::product::HostTourContinuation> earned = std::nullopt,
-    std::optional<ur::product::HostTourContinuation> retired = std::nullopt) {
+    std::optional<ur::product::HostTourContinuation> retired = std::nullopt,
+    std::optional<ur::product::HostTourContinuation> completed = std::nullopt) {
     if (!activated() || g_verified_native_profile_id.empty()) return saved ? 1 : 0;
     // Release on EVERY path, including native write failure. This local RAII
     // owner holds the selector lease through the typed CAS below.
@@ -1173,7 +1178,7 @@ static int finish_native_save(int saved, bool live,
     }
     const ur::product::BaldosaSramCheckpoint request{
         g_native_user_root, *g_launch_global, *g_launch_profile,
-        g_sram, static_cast<std::size_t>(g_sram_size), earned, retired};
+        g_sram, static_cast<std::size_t>(g_sram_size), earned, retired, completed};
     const auto result = ur::product::checkpoint_baldosa_native_profile_sram_under_lock(
         request);
     const char* verdict = "rejected";
@@ -1235,7 +1240,8 @@ static int finish_native_save(int saved, bool live,
         if (result == ur::product::BaldosaSramCheckpointStatus::Committed) {
             auto next = ur::product::baldosa_sram_checkpoint_next(
                 request.expected_profile, request.guest_sram,
-                request.guest_sram_size, request.earned_tour, request.retired_tour);
+                request.guest_sram_size, request.earned_tour, request.retired_tour,
+                request.completed_tour);
             if (!next) return reject("live_save_baseline_capture_failed");
             g_launch_profile = std::move(*next);
         }
@@ -1348,4 +1354,20 @@ extern "C" int ur_baldosa_modern_profile_checkpoint_live_tour_restart(
     if (before_native_save(true, std::nullopt, retired) != 1) return 0;
     return finish_native_save(RtlWriteSram(), true, std::nullopt, retired) == 1
         ? 1 : 0;
+}
+
+// Called only from the owned consecutive-frame final-event observer.
+extern "C" int ur_baldosa_modern_profile_checkpoint_live_tour_completion(
+    const ur::title::TourProgress* progress) {
+    if (!progress || !g_sram || g_sram_size != 8192 ||
+        !ur::title::tour_completion_source_matches_sram(
+            *progress, g_sram, static_cast<std::size_t>(g_sram_size)))
+        return 0;
+    const ur::product::HostTourContinuation completed{
+        progress->rider_index, progress->tour_row, progress->medal_value,
+        progress->qualified};
+    if (before_native_save(true, std::nullopt, std::nullopt, completed) != 1)
+        return 0;
+    return finish_native_save(RtlWriteSram(), true, std::nullopt,
+                              std::nullopt, completed) == 1 ? 1 : 0;
 }

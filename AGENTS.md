@@ -37,13 +37,59 @@ only on actual qualified acceptance. No write is needed for an unchanged invocat
 The [execution guide](docs/EXECUTION-FIRST-OPERATING-MODEL.md) contains
 checkpoint mechanics and the hosted experiment runner for work needing compute.
 
+## Product-quality and materiality standard (owner direction, 2026-12-25)
+
+Product QA evaluates observable presentation (visual and auditory), input
+responsiveness, gameplay behavior and outcomes, competitive consistency,
+functional correctness, stability and persistence. Evaluate differences at
+the scale of human perception and observable behavior, including experienced
+and competitive users, edge cases, cumulative effects and long sessions.
+Internal computational equivalence is a diagnostic/research objective;
+measurement alone does not establish product significance, and a lack of
+casual reports does not establish harmlessness.
+
+Apply these dispositions to discrepancies in existing QA evidence:
+
+- **Critical:** data loss, instability, incorrect outcomes or substantial
+  functional failure. Resolve before affected acceptance.
+- **Material:** a meaningful detectable presentation, responsiveness or
+  gameplay difference. Resolve before affected acceptance.
+- **Credible latent risk:** an identified plausible mechanism for a material
+  consequence not yet observed. Investigate proportionately; retain the
+  affected acceptance hold until sufficiently bounded.
+- **Immaterial:** evidence bounds the discrepancy and excludes credible
+  material consequences for the stated scope. Record the rationale; remove
+  from release-critical work, retaining the underlying diagnostic evidence.
+- **Unresolved:** evidence is insufficient to decide. Define the cheapest
+  meaningful discriminator and its decision endpoint; do not pursue open-ended
+  research or silently award acceptance.
+
+Document the observed discrepancy, affected requirement or plausible risk,
+evidence scope, disposition and reason in the existing evidence record or
+handoff. For a materiality inference, specify relevant scenarios and remaining
+limitations; no arbitrary tolerances, blanket masks or unsupported claims.
+Keep exact comparisons useful for diagnosis. Equality of internal state is
+not independently required by product QA; exact integrity, identity and
+provenance assertions remain required where they protect the contract.
+Historical research findings and strict-comparison outcomes remain intact.
+
+Prioritize known material product defects, missing functionality, stability
+and integrity risks, completing player journeys, cost-effective acceptance,
+then optional research. Before another investigation ask what product
+decision the result changes, choose the cheapest meaningful discriminator
+and act on the result. If it changes no product decision, defer it to research.
+Do not restart productive in-flight work merely because policy changes.
+
 ## Formal qualification
 
 When qualifying a release or course, follow the
 [release ledger](docs/RELEASE-QUALITY-LEDGER.json) and its referenced contracts.
 Use exact candidate/source identity, actual behavior and independent evidence
 for the claims required. Consolidate qualification on a stable candidate.
-Unfinished, simulated, skipped or diagnostic checks confer no acceptance.
+Unfinished, simulated, skipped or diagnostic checks confer no acceptance by
+themselves. Product pass claims require sufficient relevant evidence and
+explicit disposition of known discrepancies; a strict diagnostic mismatch
+is never by itself a product failure or a product pass.
 Never self-certify a gate, claim a physical test that did not occur, or
 transfer acceptance to another candidate without evidence satisfying its contract.
 

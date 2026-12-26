@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Do fresh original Snes9x and native Authentic Jumps runs with common stock-menu scripts show the same settled Stunt outcome under idle and steer/jump inputs?",
+  "expected": "Observe actual course identity, entry and stimulus-end state, tally, settled score text, relative terminal timing for both guests. Retain differences separately; no parity claim from execution success or qualification credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

@@ -230,6 +230,25 @@ const char* options_load_name(ur::product::BaldosaOptionsLoad load) {
     }
     return "unknown";
 }
+// Read the actual framework's runtime map, not its default INI or a second
+// binding table. The query is exactly the mask for one physical button held;
+// combinations are deliberately excluded from these SINGLE pages.
+const char* native_pad_single_command(int seat, int button) {
+    constexpr const char* names[] = {
+        "UP", "DOWN", "LEFT", "RIGHT", "SELECT", "START",
+        "SNES A", "SNES B", "SNES X", "SNES Y", "SNES L", "SNES R"
+    };
+    const int cmd = FindCmdForGamepadButton(
+        button + seat * kGamepadBtn_Count, 1u << button);
+    const int first = seat == 0 ? kKeys_Controls : kKeys_ControlsP2;
+    if (cmd >= first && cmd < first + 12) return names[cmd - first];
+    return cmd == kKeys_Null ? "NONE" : "OTHER";
+}
+constexpr const char* kNativePadNames[] = {
+    "SOUTH", "EAST", "WEST", "NORTH", "BACK", "GUIDE", "START", "L3", "R3",
+    "L1", "R1", "D-UP", "D-DOWN", "D-LEFT", "D-RIGHT", "L2", "R2"
+};
+static_assert(sizeof(kNativePadNames) / sizeof(kNativePadNames[0]) == kGamepadBtn_Count);
 void log_options(const char* event) {
     std::fprintf(stderr,
         "UR_BALDOSA_MODERN_ROOT %s row=%s display=%s vsync=%s volume=%d "
@@ -254,6 +273,21 @@ void fill_options_view(
     option_text = ur::product::baldosa_options_row_texts(g_options);
     view.options_open = true;
     view.options_controls_help = g_options.controls_help;
+    view.options_pad_pages_available = true;
+    if (g_options.controls_help && g_options.controls_page > 0 &&
+        g_options.controls_page <= 6) {
+        const unsigned page = g_options.controls_page - 1;
+        const int seat = static_cast<int>(page / 3);
+        const int part = static_cast<int>(page % 3);
+        view.options_pad_page_title = "P" + std::to_string(seat + 1) +
+            " SINGLE " + std::to_string(part + 1) + "/3";
+        for (int i = 0; i < 6; ++i) {
+            const int button = part * 6 + i;
+            if (button >= kGamepadBtn_Count) break;
+            view.options_pad_rows[i] = std::string(kNativePadNames[button]) +
+                ": " + native_pad_single_command(seat, button);
+        }
+    }
     view.options_selected = static_cast<std::size_t>(g_options.selected);
     view.options_row_count = ur::product::baldosa_options_visible_row_count(g_options);
     for (std::size_t i = 0; i < option_text.size(); ++i)
@@ -1601,6 +1635,14 @@ void adjust(int delta) {
     if (!g_options.open || g_confirm_quit || g_stock_target != -1) return;
     ur::product::baldosa_options_adjust(g_options, delta);
     log_options("options_adjusted");
+    if (g_options.controls_help && g_options.controls_page > 0) {
+        const unsigned page = g_options.controls_page - 1;
+        const int seat = static_cast<int>(page / 3);
+        const int part = static_cast<int>(page % 3);
+        std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD page=%u seat=%d first=%s:%s\n",
+            g_options.controls_page, seat + 1, kNativePadNames[part * 6],
+            native_pad_single_command(seat, part * 6));
+    }
 }
 void start_pending_records_replay() {
     using namespace ur::product;

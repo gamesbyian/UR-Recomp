@@ -107,6 +107,9 @@ struct ModernRootOverlayView {
     // options_open false and keep their exact layout.
     bool options_open = false;
     bool options_controls_help = false;
+    bool options_pad_pages_available = false;
+    std::string options_pad_page_title;
+    std::array<std::string, 6> options_pad_rows{};
     std::size_t options_selected = 0;
     std::size_t options_row_count = 0;
     std::array<ModernRootOptionRowView, kModernRootOptionRows> options_rows{};
@@ -158,10 +161,23 @@ inline void render_modern_options_modal(
         const auto cells = modern_overlay_text_cells(panel_w - 30);
         paint.draw_text(pixels, stride, surface_height,
                         bx + 9 * scale, by + 8 * scale,
-                        view.options_controls_help ? "MENU CONTROLS"
-                                                   : "OPTIONS",
+                        view.options_controls_help
+                            ? (view.options_pad_page_title.empty()
+                                ? "MENU CONTROLS" : view.options_pad_page_title.c_str())
+                            : "OPTIONS",
                         palette.title_yellow, scale);
-        if (view.options_controls_help) {
+        if (view.options_controls_help && !view.options_pad_page_title.empty()) {
+            for (std::size_t i = 0; i < view.options_pad_rows.size(); ++i) {
+                if (view.options_pad_rows[i].empty()) continue;
+                paint.draw_text(pixels, stride, surface_height,
+                                bx + 9 * scale, by + (24 + static_cast<int>(i) * 13) * scale,
+                                fit_modern_overlay_text(view.options_pad_rows[i], cells).c_str(),
+                                0xFFFFFFFFu, scale);
+            }
+            paint.draw_text(pixels, stride, surface_height,
+                            bx + 9 * scale, by + 114 * scale,
+                            "L/R PAGE  A/B BACK", palette.cursor_blue, scale);
+        } else if (view.options_controls_help) {
             constexpr const char* kHelp[] = {
                 "UP/DOWN  MOVE",
                 "A/ENTER  SELECT",
@@ -187,7 +203,8 @@ inline void render_modern_options_modal(
             }
             paint.draw_text(pixels, stride, surface_height,
                             bx + 9 * scale, by + 114 * scale,
-                            "A/B BACK", palette.cursor_blue, scale);
+                            view.options_pad_pages_available ? "L/R PAD  A/B BACK" : "A/B BACK",
+                            palette.cursor_blue, scale);
         } else {
             const std::size_t rows = view.options_row_count <
                 kModernRootOptionRows ? view.options_row_count

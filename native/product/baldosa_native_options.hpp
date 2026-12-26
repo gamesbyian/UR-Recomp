@@ -87,6 +87,8 @@ enum class BaldosaOptionsLoad : std::uint8_t {
 struct BaldosaNativeOptions {
     bool open = false;
     bool controls_help = false;
+    // 0 = fixed menu help; pages 1–6 = live single-button pad maps.
+    unsigned controls_page = 0;
     BaldosaOptionsRow selected = BaldosaOptionsRow::Display;
     BaldosaOptionsStatus status = BaldosaOptionsStatus::None;
     HostDisplayMode display = HostDisplayMode::Windowed;
@@ -367,6 +369,7 @@ inline void baldosa_options_open(BaldosaNativeOptions& model) {
         model.path, model.persisted);
     model.open = true;
     model.controls_help = false;
+    model.controls_page = 0;
     model.selected = BaldosaOptionsRow::Display;
     model.status = BaldosaOptionsStatus::None;
 }
@@ -463,7 +466,11 @@ inline void change_volume(BaldosaNativeOptions& model, int percent) {
 // LEFT / RIGHT on the selected row. Enumerations cycle; volume steps and
 // clamps (no surprising jump from silent back to full).
 inline void baldosa_options_adjust(BaldosaNativeOptions& model, int delta) {
-    if (model.controls_help || delta == 0) return;
+    if (delta == 0) return;
+    if (model.controls_help) {
+        model.controls_page = (model.controls_page + (delta > 0 ? 1u : 6u)) % 7u;
+        return;
+    }
     using namespace baldosa_options_detail;
     switch (model.selected) {
     case BaldosaOptionsRow::Display:
@@ -522,6 +529,7 @@ inline void baldosa_options_activate(BaldosaNativeOptions& model) {
         break;
     case BaldosaOptionsRow::Controls:
         model.controls_help = true;
+        model.controls_page = 0;
         model.status = BaldosaOptionsStatus::None;
         break;
     case BaldosaOptionsRow::Reset: {

@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 414,
+  "revision": 415,
   "status": "running",
-  "updated_utc": "2026-12-26T18:06:13Z",
+  "updated_utc": "2026-12-26T20:00:00Z",
   "last_confirmed": {
-    "kind": "zoo_additional_programmed_effect",
-    "source_sha": "3c60701a41bcceb61eb139d41b230d69b4850b7e",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8098551082",
-    "result": "Exact run51971790274 source3c60701a41bcceb61eb139d41b230d69b4850b7e validate160688168895 and script160688292401 success. Independently downloaded artifact17920764766 34112 bytes SHA256 f8c8f8a2fb39c0e13209f9a1eee491c18512e6032f93b12dec094986583b288d matches listing; all12 CRC clean, source-bound unreviewed receipt zero credit. All35 original raw/callback summaries equal, 3/3 paired raster hashes equal; recomputed f3312..3317 and f3317..3322 native +4.002/+5.999dB RMS, latter normalized band +9.206dB. Programmed source21 largely reassigned: original voice6 f3313.174..3351.325 20322 active pairs, native voice7 f3313.796..3351.491 20118 pairs, corresponding pitch ranges2048..6137. Native voice6 simultaneously has programmed source14 f3313.457..3322.275 4709 active pairs (~147ms), pitch1149..3444, absent on both reference effect lanes throughout sampled interval. Other sources15/17/20 corresponding activity. Pure lane reassignment insufficient; credible audible risk from additional programmed effect remains, but source register not latched sample, envelope not audible contribution, no identified defective producer. Stop trace expansion per rev412 endpoint; preserve QA01 affected hold, reopen on actionable cause or comparable listening evidence. No production changes or qualification. Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan; Windows rev505 independently owns J11 remapping. Pivot source audit: prior QA11 run51867835719 has 10 palette-unavailable refusals amongst314 sampled opportunities, but no demonstrated visibility defect. Current docs/GHOST-PRESENTATION-TRACE.md explicitly fail closed when presentation data missing/unsupported; source_obj_ghost_raster.hpp requires authoritative palette; prior tools/check_qa11_native_obj_palette_projection.py is only two-frame palette inference, not authoritative CGRAM readback. Identify live admission predicate and existing source data before running another experiment; avoid broadening unsupported pose admission without evidence. QA01 comment8098551082."
+    "kind": "qa11_palette_transition_scope",
+    "source_sha": "fa5fe7a43c8204921617a82904a833516bdac61a",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8102048264",
+    "result": "Prior invocation reported independent archive inspection: ten in-view palette refusals, 320–329 nonzero source pixels, 44 successful draws, refusals at sampled race boundaries, paired gameplay/record/trace/camera/SRAM equal. This invocation rechecked exact jobs and source-bound artifact listing, not archive bytes. Main staging producer rejects non-full brightness and forced blank; actual INIDISP absent from retained receipt, no continuous/presentation defect established. https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8102048264 Current main AGENTS and execution guide read; main still 29986c02a6f2557cfc02bfc1255358648232f08f. Native legacy RGB565 patch uses five-bit rounded brightness scaling, so dropping gate without brightness treatment would be incorrect. Windows rev505 owns J11 remapping."
   },
   "completed_run_ids": [
     45293798231,
@@ -479,13 +479,14 @@
     51944983926,
     51957986205,
     51965677063,
-    51971790274
+    51971790274,
+    51987185261
   ],
   "next": {
-    "work_id": "FIDELITY-QA11-GHOST-PALETTE-VISIBILITY",
-    "action": "Resolve exact run51987185261 and disposition of any otherwise visible palette refusals.",
-    "first_move": "Authenticate exact run and artifact, check source receipt, staged symbol locations and exact paired gameplay. Inspect counts and adjacent sampled draws; if palette refusal covers nonzero source pixels in viewport, inspect producer authority and determine source-correct repair vs legitimate unsupported/faded scene. Do not guess palette, broaden unsupported poses, or infer continuous flicker from sparse samples. If no in-view refusal, bound this risk for tested scenario; if two substantive attempts without actionable cause, defer with hold and move to useful independent product work.",
-    "pass_condition": "Source-backed visibility disposition, verified integrated repair only if material; no automatic acceptance."
+    "work_id": "FIDELITY-QA11-GHOST-PALETTE-DISPLAY-STATE",
+    "action": "Resolve exact run52001126450; disposition and source-correct repair only if justified.",
+    "first_move": "Authenticate exact artifact and classify actual INIDISP. If only blank/zero, bound sampled visibility risk and stop. If nonzero dim with credible observable consequence, implement source-correct brightness treatment (legacy RGB565 scaling, forced blank still suppressed), verify integrated comparison. If no actionable cause or material consequence, defer and pivot. No automatic acceptance.",
+    "pass_condition": "Evidence-based disposition or verified integrated fade repair; no automatic acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2588,7 +2589,7 @@
     "result": "Exact run51971790274 source3c60701a41bcceb61eb139d41b230d69b4850b7e validate160688168895 and script160688292401 success. Independently downloaded artifact17920764766 34112 bytes SHA256 f8c8f8a2fb39c0e13209f9a1eee491c18512e6032f93b12dec094986583b288d matches listing; all12 CRC clean, source-bound unreviewed receipt zero credit. All35 original raw/callback summaries equal, 3/3 paired raster hashes equal; recomputed f3312..3317 and f3317..3322 native +4.002/+5.999dB RMS, latter normalized band +9.206dB. Programmed source21 largely reassigned: original voice6 f3313.174..3351.325 20322 active pairs, native voice7 f3313.796..3351.491 20118 pairs, corresponding pitch ranges2048..6137. Native voice6 simultaneously has programmed source14 f3313.457..3322.275 4709 active pairs (~147ms), pitch1149..3444, absent on both reference effect lanes throughout sampled interval. Other sources15/17/20 corresponding activity. Pure lane reassignment insufficient; credible audible risk from additional programmed effect remains, but source register not latched sample, envelope not audible contribution, no identified defective producer. Stop trace expansion per rev412 endpoint; preserve QA01 affected hold, reopen on actionable cause or comparable listening evidence. No production changes or qualification. Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan; Windows rev505 independently owns J11 remapping. Pivot source audit: prior QA11 run51867835719 has 10 palette-unavailable refusals amongst314 sampled opportunities, but no demonstrated visibility defect. Current docs/GHOST-PRESENTATION-TRACE.md explicitly fail closed when presentation data missing/unsupported; source_obj_ghost_raster.hpp requires authoritative palette; prior tools/check_qa11_native_obj_palette_projection.py is only two-frame palette inference, not authoritative CGRAM readback. Identify live admission predicate and existing source data before running another experiment; avoid broadening unsupported pose admission without evidence. QA01 comment8098551082."
   },
   "pending_qa11_palette_visibility": {
-    "status": "Running; fresh-main source-bound observation-only experiment",
+    "status": "Completed; in-view suppression at sampled race boundaries, exact display state not retained",
     "branch": "experiments/fidelity-qa11-palette-visibility-20261226",
     "base_sha": "29986c02a6f2557cfc02bfc1255358648232f08f",
     "source_sha": "fa5fe7a43c8204921617a82904a833516bdac61a",
@@ -2600,6 +2601,23 @@
     "request_blob": "76c53110e8a3f373a008cb4caec4215ba5324eb4",
     "issue": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8099783619",
     "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and ghost contract; resumed rev413. Actual main tools/baldosa_native_pause_lifecycle.cpp blob b7a1c7d54621fdc6c3cd796e34f6f114cbb97d8d lines1626-1663 checks historical trace/pose, current projection and source OBJ cell resolution before palette call. Projection acceptance alone does not establish nontransparent on-screen pixels. Prior run51867835719 retained aggregate refusal counts without geometry or timing, and producer definition not located from connector source search. Current main has newer tour-completion authority code; fresh branch transplants only previous observer, preserving current main production code. Adds observation of palette-ready status and actual nonzero source indices inside 256x224 viewport, correlates refusal rows with immediate sampled draw neighbors, retains bounded receipt and staged symbol locations; no palette substitution, guest writes or changed return decisions. Original route asserts actual earned source, exact live Off/Previous record/trace/camera/SRAM and source archive preservation. Turbo samples cannot prove continuous presentation or audibility/visibility on physical screen. Readback exact four blobs and push run in_progress; hosted compile/runtime pending. No product repair or gate credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
-    "follow_up": "Authenticate exact run and artifact, check source receipt, staged symbol locations and exact paired gameplay. Inspect counts and adjacent sampled draws; if palette refusal covers nonzero source pixels in viewport, inspect producer authority and determine source-correct repair vs legitimate unsupported/faded scene. Do not guess palette, broaden unsupported poses, or infer continuous flicker from sparse samples. If no in-view refusal, bound this risk for tested scenario; if two substantive attempts without actionable cause, defer with hold and move to useful independent product work."
+    "follow_up": "See pending_qa11_palette_display_state; no acceptance.",
+    "artifact_id": 17926894658,
+    "artifact_sha256": "e7f6e41fc9ceb6114fd3f4c37ab858d5b18576c07ee185b0358eb3e4c8eb14f6",
+    "job_id": 160737018186,
+    "validate_job_id": 160736835573,
+    "result": "Prior invocation reported independent archive inspection: ten in-view palette refusals, 320–329 nonzero source pixels, 44 successful draws, refusals at sampled race boundaries, paired gameplay/record/trace/camera/SRAM equal. This invocation rechecked exact jobs and source-bound artifact listing, not archive bytes. Main staging producer rejects non-full brightness and forced blank; actual INIDISP absent from retained receipt, no continuous/presentation defect established. https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8102048264"
+  },
+  "pending_qa11_palette_display_state": {
+    "status": "Queued; exact register observation, no production change",
+    "branch": "experiments/fidelity-qa11-palette-visibility-20261226",
+    "base_sha": "29986c02a6f2557cfc02bfc1255358648232f08f",
+    "source_sha": "999c22a265e9b5f46f7d25867e7e87bcc7fbd9e3",
+    "request_blob": "ccfa5858fee4cdc81b87ac6578dd50afb66474dc",
+    "run_id": 52001126450,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52001126450",
+    "issue": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8102048264",
+    "scope": "Atomic experiment-only update to previous successful recipe, same current main base verified. Adds a read-only INIDISP getter in staged PPU producer, samples it in same call as palette decision, asserts readiness predicate and classifies in-view refusals as forced blank, zero brightness, missing PPU or nonzero dim. Existing exact paired gameplay checks unchanged. Source tree committed and ref update confirmed, request readback and exact push run queued. No continuous presentation or physical evidence. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "follow_up": "Authenticate exact artifact and classify actual INIDISP. If only blank/zero, bound sampled visibility risk and stop. If nonzero dim with credible observable consequence, implement source-correct brightness treatment (legacy RGB565 scaling, forced blank still suppressed), verify integrated comparison. If no actionable cause or material consequence, defer and pivot. No automatic acceptance."
   }
 }

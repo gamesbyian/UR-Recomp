@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guard the upstream callback and existing profile components before staging."""
 import sys
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +11,60 @@ import baldosa_modern_profile_activation_spike as probe
 
 
 class BaldosaModernProfileActivationStage(unittest.TestCase):
+    def test_source_obj_palette_respects_display_brightness(self):
+        staged = probe.patch_source_obj_read(probe.SOURCE_OBJ_ANCHOR)
+        callback = staged[staged.index("int ur_baldosa_source_obj_palette("):
+                          staged.index(probe.SOURCE_OBJ_ANCHOR)]
+        # Compile the actual staged callback against synthetic PPU state.
+        # No ROM or captured game data is needed.
+        harness = r"""
+#include <stdint.h>
+#include <assert.h>
+#include <stdio.h>
+static struct { unsigned inidisp; uint16_t cgram[256]; } ppu, *g_ppu;
+""" + callback + r"""
+int main(void) {
+  uint16_t out[16];
+  assert(!ur_baldosa_source_obj_palette(out));
+  g_ppu = &ppu;
+  assert(!ur_baldosa_source_obj_palette(0));
+  unsigned cases = 0;
+  for (unsigned d = 0; d < 256; ++d) {
+    ppu.inidisp = d;
+    for (unsigned c = 0; c < 32; ++c) {
+      for (unsigned i = 0; i < 16; ++i) {
+        ppu.cgram[176+i] = 0x8000u | c | (((c+i)%32u)<<5) | (((c+2*i)%32u)<<10);
+        out[i] = 0xffffu;
+      }
+      unsigned br = d & 15u;
+      int admit = !(d & 128u) && br != 0;
+      assert(ur_baldosa_source_obj_palette(out) == admit);
+      for (unsigned i = 0; i < 16; ++i) {
+        if (!admit) { assert(out[i] == 0xffffu); continue; }
+        for (unsigned sh = 0; sh < 15; sh += 5) {
+          unsigned src = (ppu.cgram[176+i] >> sh) & 31u;
+          /* Independent nearest-integer rounding; denominator 15 is odd. */
+          unsigned want = (2u * src * br + 15u) / 30u;
+          assert(((out[i] >> sh) & 31u) == want);
+        }
+        assert(!(out[i] & 0x8000u));
+        if (br == 15u) assert(out[i] == (ppu.cgram[176+i] & 0x7fffu));
+      }
+      ++cases;
+    }
+  }
+  printf("palette callback: %u synthetic display/colour cases passed\\n", cases);
+  return 0;
+}
+"""
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d) / "palette.cpp"
+            exe = Path(d) / "palette.exe"
+            source.write_text(harness, encoding="utf-8")
+            subprocess.run(["g++", "-std=c++17", "-Wall", "-Wextra",
+                            "-Werror", str(source), "-o", str(exe)], check=True)
+            subprocess.run([str(exe)], check=True)
+
     def test_descriptor_callback_is_owned_by_existing_upstream_host(self):
         main = (
             '#include "host_main.h"\n'

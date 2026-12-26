@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Do sampled palette refusals suppress source ghost pixels inside the visible viewport during actual Previous gameplay, and where is the staged palette producer?",
+  "expected": "Record viewport-intersecting nonzero source pixels at palette refusals, adjacent sampled draws and staged symbol locations while preserving the existing exact Off/Previous gameplay comparison; no inferred missing palette or qualification.",
+  "owner": "fidelity",
+  "attempt": 1
 }

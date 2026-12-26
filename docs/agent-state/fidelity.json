@@ -10,15 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 397,
+  "revision": 398,
   "status": "running",
-  "updated_utc": "2026-12-26T00:00:00Z",
+  "updated_utc": "2026-12-26T01:00:00Z",
   "last_confirmed": {
-    "kind": "qa11_live_camera_tour_admission_blocker",
-    "source_sha": "4ba4c7a9e6124acb78045bffd00bcb3d63eb7ac0",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51861161832",
-    "result": "Exact source4ba4c7a9e6124acb78045bffd00bcb3d63eb7ac0 validate success, script exit1. Independently downloaded 28207-byte archive SHA256 matches listed digest, all18 ZIP entries CRC clean, execution receipt failure/unreviewed zero credit. Seed actual Switcher race settled 4469 ticks,5043 input frames,7 input runs,5041 bound samples and5041 observed camera frames, binding bfd4fc2a5fec3ff7, record SHA d7febfb744a1ee624750c05ad3b24a46a8a451a02d61023e2f99fdd921afd12f, trace SHA d0c403905d85961488711f27f04b27de0727ce436c7cc45b509021a6f7dfc1e1. Earned and normalized cold profile passed previous checks; second Play in Off case emitted UR_BALDOSA_NATIVE_TOUR play_admission_refused=1 and unchanged checkpoint, no guest admission/result; verifier correctly refused missing source reentry. Current main frontend tri-state refuses a persisted but inadmissible continuation; precise failed predicate not retained, cannot distinguish intended fail-closed behavior for noncanonical Switcher-first career from actual continuation defect. Do not remove guard. Existing Windows tour workstream separate; no ghost evidence from failed live route.",
-    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d, execution guide, main08252efe88573bf6fb7ade04da4a161eb6effddd and live rev396. Experiment-only probe commit eb874adccb2b434599512c0adde6c16d90c78e56 keeps cold normalized pre-race profile clone, earns actual seed on original profile, imports only exact bound .urrun/.urghost into disposable pre-race clone, verifies all other pre-race state and actual earned career untouched. Both live modes clone same fixture and use original seated pad route and comparison; no typed profile/SRAM edits, no production admission bypass, no claim about restarting earned career. Additional bounded tour and pad race log markers. Exact attempt2 push run51867835719 queued via Actions collection. Source review only, no execution/qualification yet. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qa11_distinct_live_camera_verified",
+    "source_sha": "3f4d8e4864c3f07910e2779e5bd330846f0aaf5e",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8080851525",
+    "result": "Exact source3f4d8e4864c3f07910e2779e5bd330846f0aaf5e validate160357599147 and script160357784979 success. Independently downloaded 30407-byte artifact17880867284 SHA256 ce07faeede214bca07515d73ce8f6fe6f9aca4f49f6b0cd2be75079966e3fcde matches listing, all20 ZIP members CRC clean. Exact execution receipt success/unreviewed zero credit. Genuine source earned 4469 ticks,5043 input frames,5041 bound samples. Delayed-right live Off/Previous each4457 ticks,5031 input frames,5029 observed camera and trace samples. Probe asserts full live record/trace/camera/raw SRAM bytes identical and source archive/earned career unchanged; retained paired hashes identical. 314 unique sampled draw opportunities: 44 drawn,259 culled,10 palette unavailable,1 empty;12220 changed RGB pixels,23 drawn frames discriminate current vs historical camera. Independently checked all12 retained witness coordinate translation relations and receipt equality. No unsupported-pose or attribute rejection observed; turbo sampled, not all simulation fields, no raw trajectory/raster re-decoding. Isolated fixture is not earned-career restart. No camera or gameplay noninterference defect demonstrated; stop repeating this successful discriminator. 10 palette refusals unresolved, no visibility defect established; inspect actual predicate/contract before new run. QA-11 comment8080851525. Current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide reviewed; one policy-only commit since experiment base. Windows rev490 independently owns genuine final-event Tour retirement, no duplicate work. No production repair or formal credit."
   },
   "completed_run_ids": [
     45293798231,
@@ -468,13 +467,14 @@
     51767632611,
     51775135650,
     51248362246,
-    51861161832
+    51861161832,
+    51867835719
   ],
   "next": {
-    "work_id": "FIDELITY-QA11-LIVE-GHOST-CAMERA-POSE",
-    "action": "Resolve exact pending run and fix demonstrated defect or bounded recipe failure.",
-    "first_move": "Inspect exact pending retry run51867835719 source3f4d8e4864c3f07910e2779e5bd330846f0aaf5e jobs/artifact. Confirm actual isolated Off/Previous settle and compare draw/cull and live camera evidence. If another failure, inspect only actionable cause, pivot per fallback if no causal progress. Separately preserve attempt1 tour admission refusal; coordinate with Windows continuation workstream if canonical route also refuses. No acceptance or earned-career restart claim from archive fixture.",
-    "pass_condition": "Actual source-bound live ghost uses current camera, supported frames visibly drawn and unsupported frames fail closed without changing gameplay; resolve demonstrated defect proportionately; preserve exact-candidate independent qualification gap."
+    "work_id": "FIDELITY-PRODUCT-QUALITY-RECONCILIATION",
+    "action": "Advance functional course evidence and product qualification under current materiality policy; resolve actual defect if found.",
+    "first_move": "Read current QA01 census/QA campaign and existing audit_original_course_event_coverage.py/source register. First reconcile historical strict data separately from functional completion and product qualification for exact source/build-scoped Zoo evidence; use reviewed PR if changing admission implementation, no auto-credit or weakening invariants. Existing genuine live Zoo rank-cut/cold evidence and original/native AV comparison can bound relevant outcomes; identify remaining actual player-visible discrepancy (audible music/SFX, timing, progression) and cheapest product-relevant discriminator. Do not restart low-level traces or duplicate Windows final-event retirement work. For QA11, retain 10 palette refusals and unsupported-pose scope limitation; inspect palette predicate and established contract before spending compute, only pursue if credible visible failure. Attempt1 tour refusal separate.",
+    "pass_condition": "Concrete source/build-scoped functional evidence and reasoned product discrepancy disposition, or verified production repair; preserve independent exact-candidate acceptance and historical strict outcomes."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -687,12 +687,11 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "qa11_pb_sidecar_verified_native_route_selected",
-    "revision": 391,
-    "source_sha": "6a358fef74dad966348da510ba81a69d116df861",
-    "run_id": 51744583601,
-    "related_run_id": 51695168735,
-    "result": "Four byte-identical record/trace comparisons, three PB scenarios pass. Distinct Switcher native route confirmed; active-only native ghost coverage mismatch needs lifecycle evidence, no product fix inferred."
+    "kind": "qa11_distinct_live_camera_verified_policy_pivot",
+    "revision": 398,
+    "source_sha": "3f4d8e4864c3f07910e2779e5bd330846f0aaf5e",
+    "run_id": 51867835719,
+    "result": "Distinct camera and culling verified; no demonstrated production defect. Current policy prioritizes functional completion and product qualification separate from historical strict comparisons; existing 45-row register lacks candidate SHA for four partial observations, current census explicitly calls for reviewed migration."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -2366,7 +2365,7 @@
     "result": "Exact source4ba4c7a9e6124acb78045bffd00bcb3d63eb7ac0 validate success, script exit1. Independently downloaded 28207-byte archive SHA256 matches listed digest, all18 ZIP entries CRC clean, execution receipt failure/unreviewed zero credit. Seed actual Switcher race settled 4469 ticks,5043 input frames,7 input runs,5041 bound samples and5041 observed camera frames, binding bfd4fc2a5fec3ff7, record SHA d7febfb744a1ee624750c05ad3b24a46a8a451a02d61023e2f99fdd921afd12f, trace SHA d0c403905d85961488711f27f04b27de0727ce436c7cc45b509021a6f7dfc1e1. Earned and normalized cold profile passed previous checks; second Play in Off case emitted UR_BALDOSA_NATIVE_TOUR play_admission_refused=1 and unchanged checkpoint, no guest admission/result; verifier correctly refused missing source reentry. Current main frontend tri-state refuses a persisted but inadmissible continuation; precise failed predicate not retained, cannot distinguish intended fail-closed behavior for noncanonical Switcher-first career from actual continuation defect. Do not remove guard. Existing Windows tour workstream separate; no ghost evidence from failed live route."
   },
   "pending_qa11_distinct_live_camera_retry": {
-    "status": "Queued; runtime result unverified",
+    "status": "Completed; distinct live-camera and gameplay noninterference observed",
     "branch": "experiments/fidelity-qa11-live-camera-20261225",
     "base_sha": "08252efe88573bf6fb7ade04da4a161eb6effddd",
     "source_sha": "3f4d8e4864c3f07910e2779e5bd330846f0aaf5e",
@@ -2374,6 +2373,11 @@
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51867835719",
     "probe_blob": "db72dceb63d1f3ef870113a26134b7549745e950",
     "request_blob": "2940ffdf3c9105e8237b76ad61406b27abd9bc01",
-    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d, execution guide, main08252efe88573bf6fb7ade04da4a161eb6effddd and live rev396. Experiment-only probe commit eb874adccb2b434599512c0adde6c16d90c78e56 keeps cold normalized pre-race profile clone, earns actual seed on original profile, imports only exact bound .urrun/.urghost into disposable pre-race clone, verifies all other pre-race state and actual earned career untouched. Both live modes clone same fixture and use original seated pad route and comparison; no typed profile/SRAM edits, no production admission bypass, no claim about restarting earned career. Additional bounded tour and pad race log markers. Exact attempt2 push run51867835719 queued via Actions collection. Source review only, no execution/qualification yet. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "observed": "Read current main AGENTS.md blob58c1d40d09e89e8c5065e5ccccc9e0ee11a8186d, execution guide, main08252efe88573bf6fb7ade04da4a161eb6effddd and live rev396. Experiment-only probe commit eb874adccb2b434599512c0adde6c16d90c78e56 keeps cold normalized pre-race profile clone, earns actual seed on original profile, imports only exact bound .urrun/.urghost into disposable pre-race clone, verifies all other pre-race state and actual earned career untouched. Both live modes clone same fixture and use original seated pad route and comparison; no typed profile/SRAM edits, no production admission bypass, no claim about restarting earned career. Additional bounded tour and pad race log markers. Exact attempt2 push run51867835719 queued via Actions collection. Source review only, no execution/qualification yet. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "artifact_id": 17880867284,
+    "artifact_sha256": "ce07faeede214bca07515d73ce8f6fe6f9aca4f49f6b0cd2be75079966e3fcde",
+    "job_id": 160357784979,
+    "validate_job_id": 160357599147,
+    "result": "Exact source3f4d8e4864c3f07910e2779e5bd330846f0aaf5e validate160357599147 and script160357784979 success. Independently downloaded 30407-byte artifact17880867284 SHA256 ce07faeede214bca07515d73ce8f6fe6f9aca4f49f6b0cd2be75079966e3fcde matches listing, all20 ZIP members CRC clean. Exact execution receipt success/unreviewed zero credit. Genuine source earned 4469 ticks,5043 input frames,5041 bound samples. Delayed-right live Off/Previous each4457 ticks,5031 input frames,5029 observed camera and trace samples. Probe asserts full live record/trace/camera/raw SRAM bytes identical and source archive/earned career unchanged; retained paired hashes identical. 314 unique sampled draw opportunities: 44 drawn,259 culled,10 palette unavailable,1 empty;12220 changed RGB pixels,23 drawn frames discriminate current vs historical camera. Independently checked all12 retained witness coordinate translation relations and receipt equality. No unsupported-pose or attribute rejection observed; turbo sampled, not all simulation fields, no raw trajectory/raster re-decoding. Isolated fixture is not earned-career restart. No camera or gameplay noninterference defect demonstrated; stop repeating this successful discriminator. 10 palette refusals unresolved, no visibility defect established; inspect actual predicate/contract before new run. QA-11 comment8080851525. Current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide reviewed; one policy-only commit since experiment base. Windows rev490 independently owns genuine final-event Tour retirement, no duplicate work. No production repair or formal credit."
   }
 }

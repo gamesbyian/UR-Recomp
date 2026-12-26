@@ -2,7 +2,7 @@
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
   "question": "Does an actually earned Switcher source ghost follow the current camera in a distinct slow-start live run, with unsupported/cull outcomes and exact Off versus Previous gameplay?",
-  "expected": "Census actual source-OBJ draw calls and live camera, compare historical projection, record/trajectory and SRAM bytes, retain bounded counts and counterexamples; no candidate or acceptance credit.",
+  "expected": "Use disposable pre-race clone plus genuinely earned bound archive to isolate ghost from tour admission; compare actual draw/cull, live and historical camera, Off/Previous record, trajectory and SRAM; no gate credit.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

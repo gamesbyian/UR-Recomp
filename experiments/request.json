@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Do fresh original Snes9x and native Authentic Jumps runs with common stock-menu scripts show the same settled Stunt outcome under idle and steer/jump inputs?",
-  "expected": "Observe actual course identity, entry and stimulus-end state, tally, settled score text, relative terminal timing for both guests. Retain differences separately; no parity claim from execution success or qualification credit.",
+  "question": "After both guests time out on a mandatory tally predicate, do fixed paired Jumps observations reveal actual course state, timing and a stable scored result under the same two stimuli?",
+  "expected": "Collect identical-duration post-stimulus pairs, validate decoded entry identity, retain clock/track/menu/position and same-course non-race tally/result text and scores when observed. No exact onset, absent-tally, or qualification claim.",
   "owner": "fidelity",
-  "attempt": 1
+  "attempt": 2
 }

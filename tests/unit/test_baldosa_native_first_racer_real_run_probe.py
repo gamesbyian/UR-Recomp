@@ -403,14 +403,17 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
                       continuation="0:0:0:11110", generation=10, raw_typed_match=True,
                       other_medals_sha256="m", other_flags_sha256="f",
                       other_ranks_sha256="r", rank_checksum_valid=True,
+                      medal_checksum_valid=True,
                       monster_ranks=[[60000,0],[60000,0],[60000,0]])
         played = dict(before, medal=1, flags=[0]*5, continuation="", generation=12,
                       monster_ranks=[[2500,0],[60000,0],[60000,0]])
-        cold = dict(played, live_tour_saves=[], live_circuit_saves=[])
+        cold = dict(played, live_tour_saves=[], live_circuit_saves=[],
+                    live_tour_completions=[])
         log = ("UR_BALDOSA_NATIVE_TOUR play_actions_opened=1\n"
                "UR_BALDOSA_NATIVE_TOUR route_requested=resume rider=0 row=0\n"
                "UR_BALDOSA_NATIVE_TOUR route_settled=resume menu=f6 rider=0 row=0\n"
                "script f=1200 dump monster-active\n"
+               "UR_BALDOSA_LIVE_TOUR_COMPLETION status=committed rider=0 tour=0 host_frame=7100\n"
                "script f=7200 dump monster-result\n"
                "UR_BALDOSA_LIVE_CIRCUIT_SAVE status=committed\n"
                "script f=7900 dump monster-post-result\n"
@@ -418,18 +421,26 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
         chain.verify_monster_completion(log, before, played, cold)
         for bad in (log.replace("monster-active", "wrong-track"),
                     log.replace("LIVE_CIRCUIT_SAVE", "NOT_CIRCUIT_SAVE"),
-                    log.replace("route_settled=resume", "route_settled=restart")):
+                    log.replace("LIVE_TOUR_COMPLETION", "NOT_TOUR_COMPLETION"),
+                    log.replace("status=committed rider=0", "status=refused rider=0"),
+                    log.replace("committed rider=0 tour=0", "committed rider=1 tour=0"),
+                    log.replace("route_settled=resume", "route_settled=restart"),
+                    log + "UR_BALDOSA_LIVE_TOUR_COMPLETION status=committed rider=0 tour=0 host_frame=7902\n"):
             with self.assertRaises(ValueError):
                 chain.verify_monster_completion(bad, before, played, cold)
         for bad in (dict(played, medal=0), dict(played, flags=[1]*5),
                     dict(played, continuation=before["continuation"]),
                     dict(played, other_medals_sha256="changed"),
+                    dict(played, medal_checksum_valid=False),
                     dict(played, monster_ranks=before["monster_ranks"])):
             with self.assertRaises(ValueError):
                 chain.verify_monster_completion(log, before, bad, cold)
         with self.assertRaises(ValueError):
             chain.verify_monster_completion(log, before, played,
                                             dict(cold, continuation=before["continuation"]))
+        with self.assertRaises(ValueError):
+            chain.verify_monster_completion(log, before, played,
+                                            dict(cold, live_tour_completions=["unexpected"]))
 
     def test_records_tree_includes_sidecars_and_refuses_redirected_owners(self):
         with tempfile.TemporaryDirectory() as temp:

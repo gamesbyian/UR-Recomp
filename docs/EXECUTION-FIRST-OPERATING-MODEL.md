@@ -12,6 +12,16 @@ historical bootstrap examples. Continue useful in-progress work and resolve
 relevant pending runs/PRs. Checkpoint proposals, older policy strings and
 fallbacks are continuation data, not directives overriding current policy.
 
+On resume, apply the current [product-quality and materiality policy](../AGENTS.md#product-quality-and-materiality-standard-owner-direction-2026-12-25)
+to existing pending work. First inspect in-flight results and resolve relevant
+PRs; retain evidence even when a diagnostic result is not material. Windows
+Delivery should prioritize functional journeys, persistence, controller and
+packaging defects, and cost-effective independent acceptance. Fidelity
+Execution should distinguish observations with a credible product consequence
+from optional internal research. Both record the rationale and cheapest next
+discriminator in their own existing checkpoint. Do not restart experiments
+just to restate their status or alter historical acceptance counters.
+
 When material state changes, update your own branch with a fresh blob SHA
 or normal non-forced Git update. Retain source/run identities and unresolved
 findings, increment the revision, and reconcile concurrent updates.
@@ -104,8 +114,13 @@ invocation to check the same SHA before dispatching an overlapping run.
 
 When performing release qualification, coordinate the nominated immutable
 candidate through the Windows workstream; main can continue developing.
-Replace a candidate when a coherent acceptance tranche, actual playtest or
-material candidate defect warrants it. Consolidate applicable checks, and
+Retain the nominated candidate for identity-bound historical evidence.
+Replace it when a consolidated set of material product improvements, a coherent
+acceptance tranche, actual playtest or material candidate defect warrants it;
+do not replace it for governance-only changes or diagnostic churn. Before
+replacement identify affected acceptance scope, candidate provenance and the
+evidence that must be refreshed. Main progress remains distinct from exact
+package qualification. Consolidate applicable checks, and
 follow the ledger's exact-candidate and independent-evidence requirements.
 
 ## Authorized compute and retention

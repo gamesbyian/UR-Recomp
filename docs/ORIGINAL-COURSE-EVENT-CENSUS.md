@@ -1,3 +1,24 @@
+> **2026-12-25 evidence administration:** This census preserves historical
+> observations and strict admission results. The prospective product-quality
+> standard is [AGENTS.md](../AGENTS.md); the [release campaign](QA-BOUNDED-RELEASE-CAMPAIGN.md#december-25-gate-policy-review)
+> records the migration boundary. Internal-difference significance requires
+> a reasoned materiality disposition; a diagnostic result is not in itself
+> a product qualification.
+>
+> The existing generated register covers 45 primary rows, plus 90 comparison
+> rows. At this policy baseline, the four primary partial observations have
+> evidence references but no recorded candidate SHA in the source observation
+> register; the other 41 primary entries have no admitted runtime observation
+> in that register. None has been independently re-adjudicated for functional
+> completion or product qualification in this documentation change. Preserve
+> 0/45 historical strict admission and report revised functional and product
+> metrics as not yet adjudicated rather than crediting or failing untested rows.
+> Use the existing evidence references and exact source/build identities to
+> review each row; first establish valid entry/result, progression and
+> applicable persistence, then evaluate relevant product observations and
+> discrepancy materiality. An absent register observation is not proof no
+> useful evidence exists elsewhere in the repository.
+
 > **Independent three-guest Bowl source-memory decision (October 18, 2026; 0/45):** Independently downloaded and SHA-256 rehashed the **78-member genuine 2014-USA Bowl source-movie/Snes9x/Baldosa artifact** from [run 39169304323](https://github.com/gamesbyian/UR-Recomp/actions/runs/39169304323), exact source `d8fc9099ea2827c6a919ec01bd2c49472701803c`, ZIP `c2262b40e43b4e167cbdf291623b0e34207561187e103af39eca7a46fa4b0edc`. Independently reopened all **48** actual 131,072-byte WRAM and 8192-byte SRAM files for the three executions at eight original-source-relative handoff offsets and recomputed **all 24+24 three-way unmasked comparisons**. The historical original 2014 movie and the separately booted **fresh Snes9x already differ at Bowl result +334** by **44 WRAM/71 SRAM bytes**, long before either fresh guest reaches Switcher; movie versus fresh native differs 45 WRAM/73 SRAM. At +334 fresh Snes9x versus Baldosa differs only **2 WRAM addresses (7E:00C6, 7E:00C8) and 3 SRAM offsets (0EF6, 0F31, 0F33)**. At +340 the fresh original/native difference grows to **33 WRAM bytes** and at +341 the fresh original has entered Switcher while native has not, rising to 666 WRAM differences. The actual movie still enters Switcher at result **+342**, fresh original **+341**, native **+344**. **Do not attribute the historical movie↔fresh original offset to Baldosa CPU/APU alone:** those source histories and source/snapshot bytes were not initially equal. Nor does this waive the **real fresh original/native** progression mismatch or justify a controller rephase. [Independent exact-byte 8-offset receipt](../analysis/data/qa01-independently-rehashed-bowl-movie-three-guest-memory-20261018.json). Cause still unproved; unchanged **0/45** official accepted events, **0/12** release gates.
 
 > **Fresh independent original/raw Bowl byte review (same date, 0/45):** Downloaded and locally rehashed [run 39168164480, artifact 12151357791](https://github.com/gamesbyian/UR-Recomp/actions/runs/39168164480/artifacts/12151357791), exact source `9ee3b8cb876f630d259882dde62da07ba6217c8d`, **ZIP SHA256 `2924534f2700714c655647b43e2453c54d4e76f0e258566bcf500439d962ea79`**. Reopened all 24 original/native 128-KiB WRAM plus 24 8-KiB SRAM images and checked their individual SHA-256, source-guest log clocks, scored rank0 764 and full table checksum against the original producer: **3,041 unmasked different WRAM byte occurrences, 0/12 equal full WRAM pairs, 0/12 equal full SRAM pairs**. The exact **same three SRAM bytes** differ at all 12 offsets (`0EF6` 01/00, `0F31` 01/00, `0F33` 05/04), none affecting the earned Bowl record. At observed guest-result offsets **+334/+338/+339**, only two WRAM menu-animation counters `7E:00C6/00C8` differ. At **+340**, still before either observed next-race entry, WRAM divergence expands to **33 bytes** including source-labelled NMI flag, stack, rival setup and sound queue. Fresh original enters the next race at **+341**; native at **+344**, with **666/688/671** differing bytes at +341/+342/+343. **First differing byte is not first *causally relevant* writer**: imported Baldosa labels are unverified runtime hypotheses; CPU/APU owner should qualify the first actual consumed +339→+340 state writer/reader, not mask or rephase the 3-frame transition. [Machine byte census and precise witness scope](../analysis/data/qa01-bowl-independent-raw-byte-review-20261018.json). No Windows disk proof, full instruction parity or accepted USA event. 

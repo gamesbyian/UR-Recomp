@@ -899,6 +899,12 @@ def monster_motion_summary(dumps: Path, *, rom: Path | None = None) -> dict:
 def monster_snapshot(raw: bytes, typed: bytes, log: str) -> dict:
     stage = tour_snapshot(raw, typed, log)
     stage["other_medals_sha256"] = hashlib.sha256(raw[0x069d:0x072c]).hexdigest()
+    stage["medal_checksum_valid"] = (
+        sum(int.from_bytes(raw[i:i+2], "little")
+            for i in range(0x05e8, 0x073c, 2)) & 0xffff
+        == int.from_bytes(raw[0x073c:0x073e], "little"))
+    stage["live_tour_completions"] = re.findall(
+        r"(?m)^UR_BALDOSA_LIVE_TOUR_COMPLETION .*?$", log)
     words = [int.from_bytes(raw[0x422 + 2*i:0x424 + 2*i], "little")
              for i in range(150)]
     holders = list(raw[0x550:0x5e6])
@@ -914,9 +920,9 @@ def monster_snapshot(raw: bytes, typed: bytes, log: str) -> dict:
 def verify_monster_completion(log: str, before: dict, played: dict, cold: dict) -> None:
     """Require a genuine earned bronze, not a selected course or shutdown alone.
 
-    The separate live medal/retirement checkpoint still needs its own
-    pre-quit witness; this diagnostic demands live Circuit publication and
-    cold completion but does not claim that separate boundary.
+    Require the owned live completion transaction introduced by #3535,
+    not merely a shutdown save that happens to contain the award. A live
+    Circuit publication alone is insufficient.
     """
     prefix = "UR_BALDOSA_NATIVE_TOUR "
     markers = [prefix + "play_actions_opened=1",
@@ -933,15 +939,24 @@ def verify_monster_completion(log: str, before: dict, played: dict, cold: dict) 
         if len(re.findall(r"(?m)^script f=[0-9]+ dump " + marker + r"(?:\s|$)",
                           prequit)) != 1:
             raise ValueError("Missing unique executed Monster boundary: " + marker)
-    if len(re.findall(r"(?m)^UR_BALDOSA_LIVE_CIRCUIT_SAVE .*status=committed.*$",
-                      prequit)) != 1:
+    completion = re.findall(r"(?m)^UR_BALDOSA_LIVE_TOUR_COMPLETION .*$", log)
+    if (len(completion) != 1 or completion[0] not in prequit
+            or not re.fullmatch(
+                r"UR_BALDOSA_LIVE_TOUR_COMPLETION status=committed rider=0 tour=0 host_frame=[1-9][0-9]*",
+                completion[0])
+            or prequit.index(completion[0]) < prequit.index(" dump monster-active")):
+        raise ValueError("Monster did not commit an owned live Tour completion")
+    if (len(re.findall(r"(?m)^UR_BALDOSA_LIVE_CIRCUIT_SAVE .*status=committed.*$",
+                       prequit)) != 1
+            or "UR_BALDOSA_LIVE_CIRCUIT_SAVE status=refused" in log):
         raise ValueError("Monster did not publish a live circuit record")
     if (before["flags"] != [1, 1, 1, 1, 0] or before["medal"] != 0
             or before["continuation"] != "0:0:0:11110"):
         raise ValueError("Monster prerequisites are not four earned qualifications")
     for stage in (before, played, cold):
-        if not stage["raw_typed_match"] or not stage["rank_checksum_valid"]:
-            raise ValueError("Monster canonical save or rank checksum invalid")
+        if (not stage["raw_typed_match"] or not stage["rank_checksum_valid"]
+                or not stage["medal_checksum_valid"]):
+            raise ValueError("Monster canonical save, rank or medal checksum invalid")
     for stage in (played, cold):
         if (stage["flags"] != [0] * 5 or stage["medal"] != 1
                 or stage["continuation"]
@@ -952,6 +967,7 @@ def verify_monster_completion(log: str, before: dict, played: dict, cold: dict) 
     if (played["generation"] <= before["generation"]
             or cold["generation"] < played["generation"]
             or cold["live_tour_saves"] or cold["live_circuit_saves"]
+            or cold["live_tour_completions"]
             or played["monster_ranks"] != cold["monster_ranks"]
             or not any(0 < time < 60000 and holder == 0
                        and [time, holder] not in before["monster_ranks"]

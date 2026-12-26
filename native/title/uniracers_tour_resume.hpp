@@ -177,6 +177,49 @@ inline bool tour_route_preserves_other_progression(
     return true;
 }
 
+// Completion is distinct from a Restart wipe: stock increments the active
+// medal cell and clears the full qualified row (83:8805..8838).
+// This byte predicate alone is not authority to retire a continuation.
+inline bool tour_completion_source_matches_sram(
+    const TourProgress& before, const std::uint8_t* sram,
+    std::size_t size) noexcept {
+    using namespace tour_resume_detail;
+    if (!valid_unfinished_tour_progress(before) ||
+        qualified_count(before.qualified) != kTourTrackCount - 1 ||
+        before.medal_value >= 3 || !sram || size <= kSramPlayMode ||
+        sram[kSramRiderIndex] != before.rider_index ||
+        sram[kSramPlayMode] != kTourPlayMode ||
+        sram[medal_offset(before.rider_index, before.tour_row)] !=
+            before.medal_value + 1u) return false;
+    const auto flags = flags_offset(before.tour_row);
+    for (std::size_t i = 0; i < kTourTrackCount; ++i)
+        if (sram[flags + i] != 0) return false;
+    return true;
+}
+
+inline bool tour_completion_preserves_other_progression(
+    const TourProgress& progress, const std::uint8_t* before,
+    const std::uint8_t* after, std::size_t size) noexcept {
+    using namespace tour_resume_detail;
+    if (!before || !tour_completion_source_matches_sram(progress, after, size))
+        return false;
+    const auto selected_medal = medal_offset(progress.rider_index, progress.tour_row);
+    for (std::size_t i = kSramMedalBase;
+         i < kSramMedalBase + kRiderCount * kTourCount; ++i)
+        if (i != selected_medal && before[i] != after[i]) return false;
+    const auto selected = flags_offset(progress.tour_row);
+    for (std::size_t i = kSramTourFlagsBase;
+         i < kSramTourFlagsBase + kTourCount * kTourTrackCount; ++i)
+        if ((i < selected || i >= selected + kTourTrackCount) &&
+            before[i] != after[i]) return false;
+    // Stock checksum for the medal matrix: 170 little-endian words.
+    unsigned sum = 0;
+    for (std::size_t i = 0x05e8; i < 0x073c; i += 2)
+        sum += unsigned(after[i]) | (unsigned(after[i + 1]) << 8);
+    return (sum & 0xffffu) ==
+        (unsigned(after[0x073c]) | (unsigned(after[0x073d]) << 8));
+}
+
 bool tour_qualification_row_empty(
     std::uint8_t tour_row,
     const std::uint8_t* sram,
@@ -204,7 +247,9 @@ public:
     std::optional<TourProgress> observe(
         bool owned, unsigned frame, int course_index,
         const std::uint8_t* wram, std::size_t wram_size,
-        const std::uint8_t* sram, std::size_t sram_size) noexcept;
+        const std::uint8_t* sram, std::size_t sram_size,
+        std::optional<TourProgress>* completed = nullptr) noexcept;
+    bool completion_pending() const noexcept { return completion_pending_; }
 private:
     enum class Stage { Idle, Track, TrackConfirm, Intro, Active, AwaitResult, Result, Done };
     Stage stage_ = Stage::Idle;
@@ -214,6 +259,7 @@ private:
     int course_ = 0;
     TourProgress before_{};
     bool candidate_ = false;
+    bool completion_pending_ = false;
     bool intro_loader_seen_ = false;
     bool intro_track_sample_ = false;
     int intro_frontend_sample_course_ = 0;

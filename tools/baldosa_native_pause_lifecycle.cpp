@@ -89,6 +89,8 @@ const char* ur_baldosa_modern_profile_records_directory(void);
 int ur_baldosa_modern_profile_get_ghost_target(void);
 int ur_baldosa_modern_profile_checkpoint_live_circuit(void);
 int ur_baldosa_modern_profile_checkpoint_live_tour(const ur::title::TourProgress*);
+int ur_baldosa_modern_profile_checkpoint_live_tour_completion(
+    const ur::title::TourProgress*);
 const char* ur_baldosa_modern_profile_selected_id(void);
 int ur_baldosa_native_live_rank_save_allowed(void);
 int ur_baldosa_modern_root_practice_active(void);
@@ -232,6 +234,7 @@ std::optional<std::pair<int,int>> source_ghost_project(std::uint16_t wx, std::ui
 bool g_smoke_initialized;
 ur::product::BaldosaStockCircuitRankObserver g_stock_circuit_rank_observer;
 ur::title::EarnedTourProgressObserver g_earned_tour_progress;
+bool g_deferred_tour_circuit_rank = false;
 ur::product::BaldosaGuestResultObserver g_native_result_observer{
     &ur::product::read_completed_run_ghost_world_sample};
 ur::product::BaldosaPendingOnePlayerRun g_pending_one_player_run;
@@ -307,6 +310,7 @@ void reconcile_after_native_restart() {
     g_native_result_observer.reset();
     g_stock_circuit_rank_observer.reset();
     g_earned_tour_progress.reset();
+    g_deferred_tour_circuit_rank = false;
     ur_baldosa_modern_root_abandon_tournament_attempt();
     g_source_ghost = {};
     ur_baldosa_modern_root_replay_cancel();
@@ -1731,19 +1735,43 @@ extern "C" void ur_baldosa_product_after_run_frame(
             previous = current;
             previous_frame = stats->frame;
         }
+        std::optional<ur::title::TourProgress> completed_tour;
         const auto earned_tour = g_earned_tour_progress.observe(
             circuit_owned && !authentic && rooted_players == 1u &&
                 ur_baldosa_modern_profile_selected_id() != nullptr &&
                 !ur_baldosa_modern_root_replay_only_session(),
             stats->frame, circuit_course.valid ? circuit_course.course_index : 0,
             g_ram, sizeof(g_ram), g_sram,
-            g_sram_size > 0 ? static_cast<std::size_t>(g_sram_size) : 0u);
+            g_sram_size > 0 ? static_cast<std::size_t>(g_sram_size) : 0u,
+            &completed_tour);
         const bool circuit_rank = g_stock_circuit_rank_observer.observe(
                 circuit_owned, stats->frame, g_ram[0x009fu],
                 g_ram[0x0313u] == 1u,
                 ur_uniracers_read_laps_remaining(g_ram, sizeof(g_ram), 0),
                 circuit_course.valid ? circuit_course.course_index : 0,
                 g_sram, g_sram_size > 0 ? static_cast<std::size_t>(g_sram_size) : 0u);
+        // Do not publish the raw award as an ordinary rank-only checkpoint
+        // while the final-event observer is settling the retirement.
+        if (g_earned_tour_progress.completion_pending() && circuit_rank)
+            g_deferred_tour_circuit_rank = true;
+        if (completed_tour) {
+            const int saved = ur_baldosa_modern_profile_checkpoint_live_tour_completion(
+                &*completed_tour);
+            std::fprintf(stderr,
+                "UR_BALDOSA_LIVE_TOUR_COMPLETION status=%s rider=%u tour=%u host_frame=%u\n",
+                saved ? "committed" : "refused",
+                static_cast<unsigned>(completed_tour->rider_index),
+                static_cast<unsigned>(completed_tour->tour_row), stats->frame);
+            if (circuit_rank || g_deferred_tour_circuit_rank)
+                std::fprintf(stderr,
+                    "UR_BALDOSA_LIVE_CIRCUIT_SAVE status=%s host_frame=%u\n",
+                    saved ? "committed" : "refused", stats->frame);
+            std::fflush(stderr);
+            g_deferred_tour_circuit_rank = false;
+        } else if (!g_earned_tour_progress.completion_pending()) {
+            // An interrupted final result cannot confer completion credit.
+            g_deferred_tour_circuit_rank = false;
+        }
         if (earned_tour) {
             const int saved = ur_baldosa_modern_profile_checkpoint_live_tour(
                 &*earned_tour);
@@ -1760,7 +1788,8 @@ extern "C" void ur_baldosa_product_after_run_frame(
                 std::fflush(stderr);
             }
         }
-        if (circuit_rank && !earned_tour) {
+        if (circuit_rank && !earned_tour && !completed_tour &&
+            !g_earned_tour_progress.completion_pending()) {
             const int saved = ur_baldosa_modern_profile_checkpoint_live_circuit();
             std::fprintf(stderr,
                 "UR_BALDOSA_LIVE_CIRCUIT_SAVE status=%s host_frame=%u\n",

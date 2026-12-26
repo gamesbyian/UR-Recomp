@@ -1,5 +1,14 @@
 # Player-journey and cross-feature adversarial acceptance matrix
 
+**2026-12-25 QA authority:** [AGENTS.md](../AGENTS.md) governs discrepancy
+materiality and investigation priority. The actual journey outcomes,
+functional/integrity predicates, independent verification and required hardware
+observations remain mandatory. Distinguish diagnostic equality checks from
+product assertions; report diagnostic negatives with their scope and a
+materiality rationale, without silently promoting or dismissing them. Preserve
+the historical evidence and candidate bindings below. No new journey is
+accepted by this policy revision.
+
 **2026-10-14 actual CI-owned raw pair/Profile proof:** [QA-WINDOWS-FIRST-CREATED-2P-RAW-PAIR-AND-SRAM-20261014.md](QA-WINDOWS-FIRST-CREATED-2P-RAW-PAIR-AND-SRAM-20261014.md) reviews downloaded green native Windows #1536 run 38543163396 artifact 11883577178. The source-scored newly frontend-created MIKE0/MARTIN2 result and both correctly reopened native UI-selected Records now have **real** matching disposable `.urrun/.urmatch` bytes, canonical SHA/FNV decoded frames+results, catalog and two raw 8-KiB SRAM mirrored by typed profile, all rehashed in QA independent source+raw checker. This closes the earlier producer-SHA-only saved-byte gap. Final raw pair snapshot alone does not establish complete pre/post file immutability; physical two-pad/audio/4K/OS faults and strict original-USA 0/45 gate remain unverified.
 
 

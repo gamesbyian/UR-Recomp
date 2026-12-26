@@ -1,5 +1,27 @@
 # Integrated release QA campaign
 
+> **2026-12-25 controlling QA policy:** [AGENTS.md](../AGENTS.md) defines
+> observable product quality and proportionate discrepancy dispositions.
+> Preserve the twelve gate identities, independent witnesses, physical tests,
+> functional and data-integrity invariants, candidate identity, and existing
+> evidence. Exact computational comparisons remain valuable diagnostics;
+> their failure must be linked to a product requirement or credible risk
+> before it obstructs product acceptance. Older unconditional diagnostic
+> thresholds in the historical campaign require reconciliation, not automatic
+> reruns or automatic acceptance. No gate or event credit follows from this
+> policy change alone.
+>
+> Track three separate course measures over the unchanged inventory:
+> functional completion (legitimate entry through result and applicable
+> progression/persistence), product qualification (functional completion plus
+> sufficient observable product evidence and explicit disposition of known
+> discrepancies), and reference-equivalence research. The future headline is
+> product qualification; retain the historical strict count until the existing
+> evidence register and admission implementation are reconciled. Never imply
+> that a policy reclassification is a newly executed test. Preserve a
+> course-specific evidence scope, build identity, scenario/outcome, known
+> discrepancy and rationale, missing evidence and cheapest remaining check.
+
 **2026-12-15 development policy:** [AGENTS.md](../AGENTS.md) supersedes
 historical research timeboxes, agent-hour allocations, checkpoint reviews,
 and procedural admission rules below. These are planning data, not authority
@@ -68,6 +90,49 @@ Windows Busy/crash observations. Preserve QA02 and QA03 P0/L4.
 **Four reusable journeys and a fault overlay:** Campaign A (course/event/reference + expert/replay), B (real tournament/records/storage), C (moving visual/camera/input), D (physical Windows/audio/UX/soak); the earlier Campaign E is *fault-injection cuts layered on B/D*, not an independent full integration suite. Each evidence reuse still requires a named oracle, source independence and an exact identity manifest. A product run may satisfy several gates but never automatically satisfies them all.
 
 **Checkpoints:** after each 100 productive hours, report actual hours by outcome, new full-game results (Race/Circuit/Stunt and tournament), #890/#1052/#1045 disposition, 45-course complete/partial/blocked denominator, physically available testers, remaining P0s and marginal yield. If no new full-event completion, prioritize **entry/terminal-result producers** before any new generalized test harness. At 300h stop automatic expenditure and issue evidence-based reforecast. Keep separate feature implementation, physical-human capacity and legal/public-distribution decisions in the plan.
+
+## December 25 gate-policy review
+
+Review scope: governing QA standard and existing ledger claims, not newly
+executed tests or individual gate certification. All twelve gate identities
+and L4/L5 minima remain unchanged. The ledger is the authority for actual
+admission; historical strict predicates and counters are not silently
+reinterpreted as product evidence.
+
+| Gate | Product concern retained | Internal diagnostic role |
+| --- | --- | --- |
+| QA-01 | Complete functional journeys, valid outcomes, progression and applicable persistence; sufficient reviewed product evidence | Exact internal comparisons are research evidence unless linked to a material risk |
+| QA-02 | Cross-artifact recovery, isolation, durability and data integrity | Exact data/transaction assertions stay mandatory when they protect integrity |
+| QA-03 | Correct tournament outcomes, multi-leg/session completion, persistence | Internal comparison only where it protects actual scoring, ownership or durability |
+| QA-04 | Actual physical Windows consumer-package validation and environment diversity | Hosted or simulated diagnostics cannot substitute for physical tests |
+| QA-05 | Controller functionality, ownership, response and cross-feature navigation | Internal traces aid fault localization; observed response and ownership remain binding |
+| QA-06 | Observable music/SFX correctness and required physical auditory witness | Measured signal differences require a justified product significance assessment |
+| QA-07 | Expert behavior, unusual scenarios and competitive consistency | Targeted deterministic traces can disclose material or latent risks; no generic bit-identity requirement |
+| QA-08 | Observable moving-scene correctness, advertised presentation options and fallback | Pixel/register comparisons remain diagnostics unless they protect an actual requirement |
+| QA-09 | Comprehensible usable and accessible interface on required devices | Internal widget or state equality alone is not usability evidence |
+| QA-10 | Stability, session duration and machine resilience | Exact integrity checks remain binding where they establish corruption or leakage |
+| QA-11 | Correct functioning replay/ghost features and durable records | Exact replay/record identity remains required wherever the contract requires integrity or outcomes; other differences need a materiality decision |
+| QA-12 | Independent, honest, current evidence attribution and package/source identity | Exact hashes and attribution checks remain binding, not optional research |
+
+### Recorded baseline and migration boundary
+
+The December 14 ledger recorded five in-progress gates and seven unverified
+gates, with no passed gates. No hardware certification or release decision
+was recorded. A documentation-only policy change cannot transfer or promote
+any of those statuses. Keep the frozen December 14 candidate as an immutable
+evidence identity, and assess a consolidated successor against material
+product changes and affected journey requirements before a nomination.
+Do not build a replacement solely due to this policy.
+
+The existing course register records four partial primary rows and 41
+unverified rows; its historical strict admission count is 0/45.
+The revised functional and product qualification metrics require independent
+review of actual evidence. Until that review and corresponding tooling
+migration, report **no newly admitted functional or product passes** and
+**45 not adjudicated under the new standard**, rather than asserting 45
+functional failures. Continue to label the old automated 0/45 output as
+historical strict admission, not the new product headline. Progress
+reclassification is distinct from new execution.
 
 ## Objective and budget
 

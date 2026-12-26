@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 404,
+  "revision": 405,
   "status": "running",
-  "updated_utc": "2026-12-26T07:03:30.461Z",
+  "updated_utc": "2026-12-26T08:01:37Z",
   "last_confirmed": {
-    "kind": "all_eight_ordinary_native_stunt_practice_terminal_and_save_checks_observed",
-    "source_sha": "31c91649d085c073130b5571d2bbd749a4f20567",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8085160952",
-    "result": "Read current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live rev401. Exact source31c91649d085c073130b5571d2bbd749a4f20567, validate160442924185 and script160443103297 success. Independently downloaded artifact17890463923 (29616 bytes), SHA256 364fe2f5d462786341f57c928338f1bc9f6dbebc1ceb0998e4e3811b9280da60 matches listing; all12 ZIP members CRC clean. Receipt exact source and success/unreviewed zero credit. Skier/Circle/Spine/Little Dipper source-verified course and correct WRAM track7/17/27/37, 2400 active input frames, tally menu0x2F, settled result0x18 outside race, six additional frames. Entry-to-tally all3303; entry-to-result3683/3763/3763/3763; decoded scores 0/480,0/620,0/620,0/620; qualify308/223/215/302. All four exact seed saves unchanged and no earned run/ghost publication per executed probe. Reviewed exact probe, decoded receipts and filtered route logs; no raw dump re-decoding, score attribution or independent score correctness. Combined with prior four, eight of eight ordinary timed Stunt courses reached native Practice terminal state with save integrity. Hunter not tested, seed tier2 not genuine unlock, no physical Windows or formal credit. QA01 comment8085160952. No product defect established. Do not repeat the breadth test. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "jumps_original_native_sampled_gameplay_and_zero_score_result_equal",
+    "source_sha": "bcd591c2644e0df45e365f04a8492cf03dd6169a",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8088193749",
+    "result": "Current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide reviewed; resumed live rev404. Run51912856395 exact source bcd591c2644e0df45e365f04a8492cf03dd6169a validate160501914349 and script160502057257 success. Independently downloaded artifact17899046280 36225 bytes, SHA256 e8fdf8d1402eaf35be1a2ed4430e3f2a8d49618da35a990c81558628f9d63a68 matches listing, all13 CRC clean, exact success/unreviewed receipt zero credit. Reviewed exact probe/staging and both log prefixes. Same source seed loaded original and copied native by probe; no independent raw seed or consumed words. Independently verified 240 paired samples (120 each scenario), exact relative sample schedule, track12 and every retained sample field equal. Active steer/jump menuD8 first sampled +3284, menu18 +3350, stable score text +3404/+3410 both, scores0/0 threshold220; idle stationary active through +5406 both despite clock rollover. No sampled 2F (not proof absent); original/native stock-route outcome matched under active zero-score stimulus. No nonzero scoring, exact onset, raw snapshot re-decode, full AV, physical or candidate claim. Prior mandatory tally predicate unsuitable. Bounded discriminator closed, no material product discrepancy demonstrated. QA01 comment8088193749. Windows rev497 independently handling QA02/12 and J02; no duplicate. No production edits or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -472,19 +472,20 @@
     51881536739,
     51887121630,
     51894360660,
-    51906264355
+    51906264355,
+    51912856395
   ],
   "next": {
-    "work_id": "FIDELITY-QA01-JUMPS-PAIRED-TIMELINE",
-    "action": "Resolve bounded Jumps paired timeline after symmetric tally timeout",
-    "first_move": "Inspect exact source-bound jobs/artifact and validate entry, sample timing, track/race progression and decoded score-bearing result pairs. Check native seed and source identity before interpreting any difference. If material outcome discrepancy localize and repair cause; if both fail to complete, consider known active input prefix or pivot under fallback rather than repeat failed stimuli. If only internal differences or matched sampled results, disposition at observable scale. No credit from sampling alone.",
-    "pass_condition": "Actual source-bound paired course state and stable scored outcome if observed, or clear bounded negative evidence and pivot; integrate causal product repair only if demonstrated."
+    "work_id": "FIDELITY-DISTINCT-PLAYER-OUTCOME",
+    "action": "Advance an uncovered player-facing outcome or material defect, not a repeat of Jumps sampled zero scoring or previous strict phase traces.",
+    "first_move": "Review current open player-facing runtime defects and existing actual evidence before selecting a bounded independent route. Consider genuinely unlocked Hunter course or measured nonzero competitive Stunt input on a previously unverified course; use source-backed route and actual rendered outcomes, avoid repeating established Bowl or Jumps stimuli. Coordinate Windows rev497 ownership and nominate no new candidate merely for diagnostic churn. If no credible new scored route, investigate a distinct demonstrated defect instead.",
+    "pass_condition": "New meaningful actual outcome evidence or causal integrated repair with proportionate verification; no formal credit absent candidate-bound independent acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
     "action": "Audit source-consumer differences from retained complete AV witness or prepare an exact-candidate Windows route without re-running Linux."
   },
-  "no_progress_attempts": 1,
+  "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
     "type": "merged_upload_pair_bus_order",
@@ -2459,7 +2460,7 @@
     "result": "Read current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide, resumed live rev403. Source9560be14236f082686396b58ab1d585433f8564f validate success script failure. Independently downloaded artifact17894994775 27703 bytes; SHA256 matches listing, all13 ZIP entries CRC clean; receipt exact source failure/unreviewed zero credit. Both guests acknowledged race entry f1024 and stimulus end f2824 idle or f2808 steer/jump; both subsequently timed out after9000 frames waiting for mandatory 0x2F, exit3. Original final menu values 0x00 idle and 0x18 steer/jump; native does not report value. Probe rejected exit before decoding any snapshots; original dump regex also incompatible with original metadata suffix. No validated identity/outcome or product defect. QA01 comment8087183337."
   },
   "pending_jumps_paired_timeline": {
-    "status": "Queued; no runtime result",
+    "status": "Completed; matching paired sampled gameplay and active zero-score result; neutral non-completion symmetric",
     "branch": "experiments/fidelity-jumps-paired-outcome-20261226",
     "base_sha": "064b58ef0c2b0dd5af5a0f3ad2be5cb257f72033",
     "source_sha": "bcd591c2644e0df45e365f04a8492cf03dd6169a",
@@ -2469,6 +2470,11 @@
     "run_id": 51912856395,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51912856395",
     "scope": "Same two input stimuli and stock route; fixed original dump acknowledgment regex, replaced failed mandatory tally predicate with 60 fixed pairs spaced60 frames apart, second sample +6. Decode full entry identity, post-stimulus clock/track/menu/position and non-race same-course score-bearing stable result text when observed. First-scored-sample timing not exact onset; missed tally not absence; shared script commands not consumed-word proof. Success means sampled evidence collected, not course completion. Exact push confirmed queued; source readback only, no production edits. QA01 comment8087183337. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
-    "follow_up": "Inspect exact source-bound jobs/artifact and validate entry, sample timing, track/race progression and decoded score-bearing result pairs. Check native seed and source identity before interpreting any difference. If material outcome discrepancy localize and repair cause; if both fail to complete, consider known active input prefix or pivot under fallback rather than repeat failed stimuli. If only internal differences or matched sampled results, disposition at observable scale. No credit from sampling alone."
+    "follow_up": "Inspect exact source-bound jobs/artifact and validate entry, sample timing, track/race progression and decoded score-bearing result pairs. Check native seed and source identity before interpreting any difference. If material outcome discrepancy localize and repair cause; if both fail to complete, consider known active input prefix or pivot under fallback rather than repeat failed stimuli. If only internal differences or matched sampled results, disposition at observable scale. No credit from sampling alone.",
+    "artifact_id": 17899046280,
+    "artifact_sha256": "e8fdf8d1402eaf35be1a2ed4430e3f2a8d49618da35a990c81558628f9d63a68",
+    "job_id": 160502057257,
+    "validate_job_id": 160501914349,
+    "result": "Current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide reviewed; resumed live rev404. Run51912856395 exact source bcd591c2644e0df45e365f04a8492cf03dd6169a validate160501914349 and script160502057257 success. Independently downloaded artifact17899046280 36225 bytes, SHA256 e8fdf8d1402eaf35be1a2ed4430e3f2a8d49618da35a990c81558628f9d63a68 matches listing, all13 CRC clean, exact success/unreviewed receipt zero credit. Reviewed exact probe/staging and both log prefixes. Same source seed loaded original and copied native by probe; no independent raw seed or consumed words. Independently verified 240 paired samples (120 each scenario), exact relative sample schedule, track12 and every retained sample field equal. Active steer/jump menuD8 first sampled +3284, menu18 +3350, stable score text +3404/+3410 both, scores0/0 threshold220; idle stationary active through +5406 both despite clock rollover. No sampled 2F (not proof absent); original/native stock-route outcome matched under active zero-score stimulus. No nonzero scoring, exact onset, raw snapshot re-decode, full AV, physical or candidate claim. Prior mandatory tally predicate unsuitable. Bounded discriminator closed, no material product discrepancy demonstrated. QA01 comment8088193749. Windows rev497 independently handling QA02/12 and J02; no duplicate. No production edits or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

@@ -313,7 +313,9 @@ def selftest(raw, cc="cc"):
             "holdword 080 36000\nholduntil16 040 00411 >= 0001 1",
         ]
         for line in invalid:
-            assert run("candidate",line+"quit\n")== (3,[]),line
+            script = line.rstrip("\n") + "\nquit\n"
+            actual = run("candidate", script)
+            assert actual == (3, []), (line, actual)
         assert run("candidate","holduntil16 080 00411 >= 0003 2\nquit\n")==(
             3,["ports=1","080","080"])
         assert run("candidate","holdword 001 36000\nquit\n")==(

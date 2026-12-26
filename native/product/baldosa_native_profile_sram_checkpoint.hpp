@@ -60,6 +60,8 @@ struct BaldosaSramCheckpoint {
     // settled TRACK_SELECT, selected row and stock wipe. Ordinary saves
     // must never infer retirement from incidental SRAM changes.
     std::optional<HostTourContinuation> retired_tour = std::nullopt;
+    // Only the owned settled final-event observer may supply this.
+    std::optional<HostTourContinuation> completed_tour = std::nullopt;
 };
 
 // Native Play admission is read-only. A saved continuation must match the
@@ -99,10 +101,25 @@ inline std::optional<HostProfileState> baldosa_sram_checkpoint_next(
     const HostProfileState& previous, const std::uint8_t* data,
     std::size_t size,
     const std::optional<HostTourContinuation>& earned = std::nullopt,
-    const std::optional<HostTourContinuation>& retired = std::nullopt) {
+    const std::optional<HostTourContinuation>& retired = std::nullopt,
+    const std::optional<HostTourContinuation>& completed = std::nullopt) {
     if (!previous.stock_sram || !data || size != kStockSramBytes)
         return std::nullopt;
-    if (earned && retired) return std::nullopt;
+    if (unsigned(bool(earned)) + unsigned(bool(retired)) +
+        unsigned(bool(completed)) > 1u) return std::nullopt;
+    if (completed) {
+        const ur::title::TourProgress progress{
+            completed->rider_index, completed->tour_row, completed->medal_value,
+            completed->qualified};
+        if (previous.tour_continuation != completed ||
+            !previous.racer_identity ||
+            previous.racer_identity->rider_index != completed->rider_index ||
+            !ur::title::tour_resume_frontend_source_matches_sram(
+                progress, previous.stock_sram->data(), kStockSramBytes) ||
+            !ur::title::tour_completion_preserves_other_progression(
+                progress, previous.stock_sram->data(), data, size))
+            return std::nullopt;
+    }
     if (retired) {
         const ur::title::TourProgress progress{
             retired->rider_index, retired->tour_row, retired->medal_value,
@@ -125,7 +142,7 @@ inline std::optional<HostProfileState> baldosa_sram_checkpoint_next(
             return std::nullopt;
     }
     if (std::equal(previous.stock_sram->begin(), previous.stock_sram->end(), data)) {
-        if (retired || (earned && previous.tour_continuation != earned))
+        if (retired || completed || (earned && previous.tour_continuation != earned))
             return std::nullopt;
         return previous;
     }
@@ -133,7 +150,7 @@ inline std::optional<HostProfileState> baldosa_sram_checkpoint_next(
     if (capture_stock_sram_for_profile(ExecutionMode::Modern, next, data, size) !=
         HostProfileTransferStatus::Applied) return std::nullopt;
     if (earned) next.tour_continuation = earned;
-    if (retired) next.tour_continuation.reset();
+    if (retired || completed) next.tour_continuation.reset();
     return next;
 }
 
@@ -225,7 +242,8 @@ inline BaldosaSramCheckpointStatus checkpoint_baldosa_native_profile_sram_under_
 
     const auto updated = baldosa_sram_checkpoint_next(
         request.expected_profile, request.guest_sram,
-        request.guest_sram_size, request.earned_tour, request.retired_tour);
+        request.guest_sram_size, request.earned_tour, request.retired_tour,
+        request.completed_tour);
     if (!updated) return BaldosaSramCheckpointStatus::InvalidContext;
     if (*updated == request.expected_profile)
         return BaldosaSramCheckpointStatus::Unchanged;

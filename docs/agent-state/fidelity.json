@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 402,
+  "revision": 403,
   "status": "running",
-  "updated_utc": "2026-12-26T05:04:14Z",
+  "updated_utc": "2026-12-26T06:00:32.004Z",
   "last_confirmed": {
     "kind": "all_eight_ordinary_native_stunt_practice_terminal_and_save_checks_observed",
     "source_sha": "31c91649d085c073130b5571d2bbd749a4f20567",
@@ -474,10 +474,10 @@
     51894360660
   ],
   "next": {
-    "work_id": "FIDELITY-QA01-OBSERVABLE-OUTCOME",
-    "action": "Advance independent player-facing event outcome or an uncovered functional journey, prioritizing a demonstrated material defect rather than internal equivalence.",
-    "first_move": "Inspect existing original/native event evidence and current main QA-01/J-09/J-15 contracts. Eight ordinary Stunt Practice terminal routes now observed; do not rerun them for breadth. Historical matched Bowl earned 764 already exists; avoid redoing that same historical witness. Choose a different matched original/native outcome or edge scenario (e.g. an unverified race/circuit terminal route or near-simultaneous finish/competitive outcome), or verify an uncovered Practice post-result journey if its product contract requires it. Establish source and stimulus identity and semantic result, with a falsifiable product decision; repair demonstrated defect, preserve unresolved risks. Check current Windows workstream to avoid duplicating its delivery tasks.",
-    "pass_condition": "New source-bound actual gameplay evidence for an uncovered observable outcome/functional journey, or an integrated verified repair; no credit without formal independent acceptance."
+    "work_id": "FIDELITY-QA01-JUMPS-PAIRED-OUTCOME",
+    "action": "Resolve actual original/native Jumps timed Stunt outcome discriminator",
+    "first_move": "Read exact run jobs, authenticate bounded evidence artifact and inspect both guest rows including entry, input-command timing, decoded score tokens, full stable text, tally and relative timing. Check actual seed binding and script semantics before attributing a mismatch. If route or build fails repair demonstrated harness cause. If result/score mismatch with matching entry and stimulus, localize a material observable difference and repair causal defect; do not automatically chase exact internal discrepancies. If matching, close this bounded comparison, note lack of independently captured consumed words, score ownership and candidate qualification; select a distinct edge/event. Do not duplicate Windows Monster.",
+    "pass_condition": "Source-bound actual guest evidence for fresh paired Jumps outcomes on both distinct stimuli or an integrated verified causal repair, with explicit limitations and no formal credit absent independent acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -690,11 +690,10 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "qa11_distinct_live_camera_verified_policy_pivot",
-    "revision": 398,
-    "source_sha": "3f4d8e4864c3f07910e2779e5bd330846f0aaf5e",
-    "run_id": 51867835719,
-    "result": "Distinct camera and culling verified; no demonstrated production defect. Current policy prioritizes functional completion and product qualification separate from historical strict comparisons; existing 45-row register lacks candidate SHA for four partial observations, current census explicitly calls for reviewed migration."
+    "kind": "new_paired_jumps_observable_outcome_experiment",
+    "source_sha": "9560be14236f082686396b58ab1d585433f8564f",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51906264355",
+    "result": "Reviewed current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, QA01/J-09/J-15 and prior source-event evidence. Current main064b58ef0c2b0dd5af5a0f3ad2be5cb257f72033; Windows rev495 handles Monster final-event transport independently. Existing Jumps original/native entry probe stops at +64; ordinary native Practice terminal evidence does not compare source results. New experiment from current main compares fresh Jumps original Snes9x and native Authentic with the same stock menu route, All Silvers-No Hunter seed and two deliberately chosen input scripts (neutral control, steering/jump stimulus), no guest writes. Requires complete decoded course identity at entry and stimulus end, genuine tally and settled score text, relative milestone chronology and actual guest exit. Retains separate entry/stimulus-state equality, score/text equality and result/tally timing deltas; script execution success is not outcome parity. Shared script commands, not independently captured consumed controller words, and no score attribution or physical hardware claim. Reused pinned reference and native build staging; source reviewed, not yet compiled or executed. Exact push run51906264355 confirmed queued. No production edit, no formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -2438,5 +2437,19 @@
     "job_id": 160443103297,
     "validate_job_id": 160442924185,
     "result": "Read current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live rev401. Exact source31c91649d085c073130b5571d2bbd749a4f20567, validate160442924185 and script160443103297 success. Independently downloaded artifact17890463923 (29616 bytes), SHA256 364fe2f5d462786341f57c928338f1bc9f6dbebc1ceb0998e4e3811b9280da60 matches listing; all12 ZIP members CRC clean. Receipt exact source and success/unreviewed zero credit. Skier/Circle/Spine/Little Dipper source-verified course and correct WRAM track7/17/27/37, 2400 active input frames, tally menu0x2F, settled result0x18 outside race, six additional frames. Entry-to-tally all3303; entry-to-result3683/3763/3763/3763; decoded scores 0/480,0/620,0/620,0/620; qualify308/223/215/302. All four exact seed saves unchanged and no earned run/ghost publication per executed probe. Reviewed exact probe, decoded receipts and filtered route logs; no raw dump re-decoding, score attribution or independent score correctness. Combined with prior four, eight of eight ordinary timed Stunt courses reached native Practice terminal state with save integrity. Hunter not tested, seed tier2 not genuine unlock, no physical Windows or formal credit. QA01 comment8085160952. No product defect established. Do not repeat the breadth test. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+  },
+  "pending_jumps_paired_outcome": {
+    "status": "Queued; no runtime result",
+    "branch": "experiments/fidelity-jumps-paired-outcome-20261226",
+    "base_sha": "064b58ef0c2b0dd5af5a0f3ad2be5cb257f72033",
+    "source_sha": "9560be14236f082686396b58ab1d585433f8564f",
+    "recipe_commit": "74999df4473c506fd227e8d4477aaedddc3133f9",
+    "recipe_blob": "3b14a759053c4edd38d998542391faf1cf223237",
+    "probe_commit": "814ffd99fd1876369c766f526cb379a8311996d0",
+    "request_blob": "ec6b22da1750ecdb123ed9862b4e212c20ac4463",
+    "run_id": 51906264355,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51906264355",
+    "scope": "Reviewed current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, QA01/J-09/J-15 and prior source-event evidence. Current main064b58ef0c2b0dd5af5a0f3ad2be5cb257f72033; Windows rev495 handles Monster final-event transport independently. Existing Jumps original/native entry probe stops at +64; ordinary native Practice terminal evidence does not compare source results. New experiment from current main compares fresh Jumps original Snes9x and native Authentic with the same stock menu route, All Silvers-No Hunter seed and two deliberately chosen input scripts (neutral control, steering/jump stimulus), no guest writes. Requires complete decoded course identity at entry and stimulus end, genuine tally and settled score text, relative milestone chronology and actual guest exit. Retains separate entry/stimulus-state equality, score/text equality and result/tally timing deltas; script execution success is not outcome parity. Shared script commands, not independently captured consumed controller words, and no score attribution or physical hardware claim. Reused pinned reference and native build staging; source reviewed, not yet compiled or executed. Exact push run51906264355 confirmed queued. No production edit, no formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "follow_up": "Read exact run jobs, authenticate bounded evidence artifact and inspect both guest rows including entry, input-command timing, decoded score tokens, full stable text, tally and relative timing. Check actual seed binding and script semantics before attributing a mismatch. If route or build fails repair demonstrated harness cause. If result/score mismatch with matching entry and stimulus, localize a material observable difference and repair causal defect; do not automatically chase exact internal discrepancies. If matching, close this bounded comparison, note lack of independently captured consumed words, score ownership and candidate qualification; select a distinct edge/event. Do not duplicate Windows Monster."
   }
 }

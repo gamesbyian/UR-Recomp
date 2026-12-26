@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 409,
+  "revision": 410,
   "status": "running",
-  "updated_utc": "2026-12-26T12:55:16Z",
+  "updated_utc": "2026-12-26T13:56:59Z",
   "last_confirmed": {
     "kind": "zoo_audio_materiality_screen",
     "source_sha": "8dd42ea92e9ecfb904a0b44cf5db9072db919f66",
@@ -480,9 +480,9 @@
   ],
   "next": {
     "work_id": "FIDELITY-ZOO-AUDIO-TRANSIENT",
-    "action": "Determine materiality of isolated event-linked audio energy excess, using comparable delivered stages.",
-    "first_move": "Use prior complete Zoo witness f3312..3322 (relative +2295..2305) and source/input chronology; inspect current audio output stages and existing route/consumer evidence, choose cheapest event-aligned same-stage short comparison on current main or coordinated immutable candidate. Distinguish audible extra sound from stage, clock or shifted timing. No need to repeat full exact PCM campaign or Windows Options work. Preserve independent acceptance; do not infer perceptual threshold from descriptive spectral screen.",
-    "pass_condition": "Bound isolated transient with comparable delivered audio evidence and decide whether causal repair is necessary; if no comparable evidence can be produced in two substantive attempts, retain credible risk and pivot."
+    "action": "Resolve queued same-stage transient discriminator.",
+    "first_move": "Inspect exact jobs and bounded artifact; confirm source receipt, active Zoo frame anchors, complete maps and sample populations, compare f3312..3322 and adjacent controls for raw DAC versus callback. If raw excess persists, distinguish shifted event/music phase from extra sound with voice-level causal summary if decision-changing; if reference callback differs from its own DAC and raw excess collapses, bound stage artifact. Do not claim physical listening, full waveform or current shipping acceptance. If failed, inspect demonstrated recipe cause, allow at most one targeted correction before retaining credible risk and pivot.",
+    "pass_condition": "Bound transient with comparable stage evidence and decide if material causal repair is warranted; after two substantive failed attempts retain unresolved risk and pivot."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -695,10 +695,11 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "new_paired_jumps_observable_outcome_experiment",
-    "source_sha": "9560be14236f082686396b58ab1d585433f8564f",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51906264355",
-    "result": "Reviewed current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, QA01/J-09/J-15 and prior source-event evidence. Current main064b58ef0c2b0dd5af5a0f3ad2be5cb257f72033; Windows rev495 handles Monster final-event transport independently. Existing Jumps original/native entry probe stops at +64; ordinary native Practice terminal evidence does not compare source results. New experiment from current main compares fresh Jumps original Snes9x and native Authentic with the same stock menu route, All Silvers-No Hunter seed and two deliberately chosen input scripts (neutral control, steering/jump stimulus), no guest writes. Requires complete decoded course identity at entry and stimulus end, genuine tally and settled score text, relative milestone chronology and actual guest exit. Retains separate entry/stimulus-state equality, score/text equality and result/tally timing deltas; script execution success is not outcome parity. Shared script commands, not independently captured consumed controller words, and no score attribution or physical hardware claim. Reused pinned reference and native build staging; source reviewed, not yet compiled or executed. Exact push run51906264355 confirmed queued. No production edit, no formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "queued_same_stage_zoo_transient",
+    "source_sha": "e2a7a120522f69c004591f13836fab8668e89828",
+    "run_id": 51957986205,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51957986205",
+    "result": "Read live main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide, resumed live rev409; main5ab8ce3bea659d6d904c20d6f40bf571723fc9fa, Windows rev503 independently owns Options/Controls (#3537). Verified exact current vendor Snes9x apu/apu.cpp blob3d0efb5aa92b4fce4c9f8e288cbd841a04d60ade S9xMixSamples reads SPC resampler; libretro blob6060767b19b5877790ff855f640a3daa29d73f7b delivers that mixed buffer, DSP blob495f4a6dce5c30fbbfd44e22d597df9b6704e702 pushes actual post-mute pair before resampling. Historical matched-stage raw DAC probe (50950417990) covered only first 64 frames, not f3312..3322. Fresh-main isolated experiment reuses proven source identity and DAC instrumentation, moved capture to f3237..3397 around outlier, with same actual movie prefix, three active Zoo raster/state anchor hashes, exact 161 boundary rows and per-5-frame and 60-frame RMS/normalized 500..1000Hz band summaries for raw reference DAC, raw native DAC and reference callback. New Hann/pooled stereo metric is descriptive and not precisely previous Welch estimator. Raw audio, voice state, ROM and saves remain in ephemeral runner, only summaries/hashes retained; no full replay to results, no physical or delivered host callback comparison, no product change. Exact source readback and push run51957986205 queued; script not yet executed. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -2531,5 +2532,19 @@
     "job_id": 160603949475,
     "validate_job_id": 160603805232,
     "result": "Exact source f6b1458c8fd6acb7054106c349046840bc96a5b0, validate success, script failure; independently verified 28825-byte ZIP SHA256 and all 11 CRCs. Native entry f1024/end f3424, 120 samples, stable result relative f3780/3786 SOMEONE 0 MIKE 620 threshold220. P1 entry rider byte0 P2 19, archived MIKE positive predicate cannot prove player attribution. Original exit6, no acknowledged dump, filtered log empty; native-only holdword extension staged, original not equivalently staged, plausible transport incompatibility but exact original diagnostic not retained. No paired result, consumed-word proof or production defect. Close Jumps line under materiality policy, no speculative rerun. https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8093584628"
+  },
+  "pending_zoo_audio_transient": {
+    "status": "Queued; comparable DAC-stage event-window diagnostic",
+    "branch": "experiments/fidelity-zoo-transient-20261226",
+    "base_sha": "5ab8ce3bea659d6d904c20d6f40bf571723fc9fa",
+    "source_sha": "e2a7a120522f69c004591f13836fab8668e89828",
+    "request_blob": "547c19f2777961474afc804461d98d4efae4d81c",
+    "recipe_blob": "c005e7402ed84c9e6e4d30436208798effede8a3",
+    "capture_blob": "ac10753f15d5e5c924e044b019479334e6665519",
+    "run_id": 51957986205,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51957986205",
+    "scope": "Read live main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide, resumed live rev409; main5ab8ce3bea659d6d904c20d6f40bf571723fc9fa, Windows rev503 independently owns Options/Controls (#3537). Verified exact current vendor Snes9x apu/apu.cpp blob3d0efb5aa92b4fce4c9f8e288cbd841a04d60ade S9xMixSamples reads SPC resampler; libretro blob6060767b19b5877790ff855f640a3daa29d73f7b delivers that mixed buffer, DSP blob495f4a6dce5c30fbbfd44e22d597df9b6704e702 pushes actual post-mute pair before resampling. Historical matched-stage raw DAC probe (50950417990) covered only first 64 frames, not f3312..3322. Fresh-main isolated experiment reuses proven source identity and DAC instrumentation, moved capture to f3237..3397 around outlier, with same actual movie prefix, three active Zoo raster/state anchor hashes, exact 161 boundary rows and per-5-frame and 60-frame RMS/normalized 500..1000Hz band summaries for raw reference DAC, raw native DAC and reference callback. New Hann/pooled stereo metric is descriptive and not precisely previous Welch estimator. Raw audio, voice state, ROM and saves remain in ephemeral runner, only summaries/hashes retained; no full replay to results, no physical or delivered host callback comparison, no product change. Exact source readback and push run51957986205 queued; script not yet executed. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "issue": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8094803118",
+    "follow_up": "Inspect exact jobs and bounded artifact; confirm source receipt, active Zoo frame anchors, complete maps and sample populations, compare f3312..3322 and adjacent controls for raw DAC versus callback. If raw excess persists, distinguish shifted event/music phase from extra sound with voice-level causal summary if decision-changing; if reference callback differs from its own DAC and raw excess collapses, bound stage artifact. Do not claim physical listening, full waveform or current shipping acceptance. If failed, inspect demonstrated recipe cause, allow at most one targeted correction before retaining credible risk and pivot."
   }
 }

@@ -242,9 +242,20 @@ int ur_baldosa_source_obj_read(uint8_t bank, uint16_t addr,
 
 /* Read the actual presentation PPU, not the CPU-visible CGRAM port. */
 int ur_baldosa_source_obj_palette(uint16_t *dst) {
-  if (!dst || !g_ppu || (g_ppu->inidisp & 0x8f) != 15) return 0;
-  for (unsigned i = 0; i < 16; ++i)
-    dst[i] = g_ppu->cgram[0xb0u + i] & 0x7fffu;
+  if (!dst || !g_ppu) return 0;
+  const unsigned display = g_ppu->inidisp;
+  const unsigned brightness = display & 15u;
+  if ((display & 128u) || !brightness) return 0;
+  /* The field is already brightness-scaled. Apply the legacy RGB565
+   * renderer's rounded five-bit brightness before host alpha blending.
+   * At full brightness this is exactly the existing palette. */
+  for (unsigned i = 0; i < 16; ++i) {
+    const unsigned color = g_ppu->cgram[0xb0u + i] & 0x7fffu;
+    const unsigned r = ((color & 31u) * brightness + 7u) / 15u;
+    const unsigned g = (((color >> 5) & 31u) * brightness + 7u) / 15u;
+    const unsigned b = (((color >> 10) & 31u) * brightness + 7u) / 15u;
+    dst[i] = (uint16_t)(r | (g << 5) | (b << 10));
+  }
   return 1;
 }
 

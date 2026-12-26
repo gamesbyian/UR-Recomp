@@ -111,13 +111,17 @@ def main():
         receipt["cases"].append(row)
         try:
             practice.STAY = route
-            log = practice.run_native(a.exe, a.rom, user, case, track, "x11", 150)
+            # Native host initialization can change cwd. Bind the dump
+            # destination explicitly to this process's disposable case.
+            log = practice.run_native(a.exe, a.rom, user, case, track, "x11", 150,
+                                      extra_env={"SNESRECOMP_DUMP_DIR": str(case.resolve())})
+            row["save_unchanged"] = save.read_bytes() == seed
+            row["no_earned_artifact"] = not (list(user.rglob("*.urrun")) or
+                                             list(user.rglob("*.urghost")))
+            # Preserve the sandbox observations even if decoding fails.
             inspect_case(log, case, track, name, row)
-            require(save.read_bytes() == seed, "Practice changed stock save")
-            require(not list(user.rglob("*.urrun")) and not list(user.rglob("*.urghost")),
-                    "Practice published earned authority")
-            row["save_unchanged"] = True
-            row["no_earned_artifact"] = True
+            require(row["save_unchanged"], "Practice changed stock save")
+            require(row["no_earned_artifact"], "Practice published earned authority")
             row["status"] = "native_terminal_observed"
         except Exception as exc:
             row["error"] = (type(exc).__name__ + ": " + str(exc))[:600]

@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 408,
+  "revision": 409,
   "status": "running",
-  "updated_utc": "2026-12-26T12:01:12Z",
+  "updated_utc": "2026-12-26T12:55:16Z",
   "last_confirmed": {
-    "kind": "hunter_neon_paired_outcome",
-    "source_sha": "4fecb5d8f1141855518587e45d99668affa8ebf1",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8092489567",
-    "result": "Exact Hunter Neon run51931557194 source4fecb5d8f1141855518587e45d99668affa8ebf1 validate160561547372 and script160561677629 success; artifact17906230855 31373 bytes listed SHA256 7ffa966cbb23643c1cf5e0855056f485e12c0657485d42bdca9cd9c3fe74e639. Previous invocation reported independently authenticated archive, actual paired course identity, 120/120 sampled gameplay states, matching relative result timing and settled score text (zero scores, threshold245); one frame absolute entry difference. This invocation rechecked exact jobs and artifact metadata, did not redownload archive. Synthetic tier3 access not earned unlock. No demonstrated material consequence in bounded scenario, no product edits or credit. QA01 comment8092489567."
+    "kind": "zoo_audio_materiality_screen",
+    "source_sha": "8dd42ea92e9ecfb904a0b44cf5db9072db919f66",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8093584628",
+    "result": "New analysis of complete existing AV witness run50931199634, artifact17494643576 independently authenticated 24545981 bytes SHA256 17994ae4464bbcc44dc48abc3a2c1a3000b1c06a5d393e8a8eb86e0b8268a96e CRC clean. Common frame boundaries f1017..6417, 90 60-frame windows (last40 excluded), stereo RMS median absolute delta0.067dB max1.429dB; Welch 2048 normalized band power, channel mean, 8 bands 40..16020Hz reference labels and active >=1% screen; one >3dB band window f3297..3357 +7.246dB at 500..1000Hz. 5-frame slices f3312..3317 +4.00dB and f3317..3322 +6.00dB RMS; latter normalized band fraction -12.26dB ref vs -1.64dB native. At f3317 identical raster, active track1. Distinct stages and clocks; credible audible transient risk, not playback defect or perceptual pass. No listening, threshold or current candidate credit. Current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide reviewed; Windows rev502 owns Options/Controls. No production changes."
   },
   "completed_run_ids": [
     45293798231,
@@ -475,13 +475,14 @@
     51906264355,
     51912856395,
     51925536993,
-    51931557194
+    51931557194,
+    51944983926
   ],
   "next": {
-    "work_id": "FIDELITY-JUMPS-RECORDED-INPUT",
-    "action": "Resolve paired Jumps scoring under recorded active controller prefix.",
-    "first_move": "Authenticate exact run and inspect artifact; if script fails localize specific cause (including shared holdword transport or elapsed phase) before inferring product defect. If both score, compare player identity, stable result text and relative timing. If symmetric zero or second substantive attempt without useful outcome, pivot to distinct functional or acceptance task; prior Bowl earned record evidence already exists. Do not rerun zero-score Jumps or claim independent consumed inputs without evidence.",
-    "pass_condition": "Actual source-identified bounded paired course and stable gameplay outcome under common archived stimulus, or causal diagnosis of demonstrated product discrepancy; no formal credit from script success."
+    "work_id": "FIDELITY-ZOO-AUDIO-TRANSIENT",
+    "action": "Determine materiality of isolated event-linked audio energy excess, using comparable delivered stages.",
+    "first_move": "Use prior complete Zoo witness f3312..3322 (relative +2295..2305) and source/input chronology; inspect current audio output stages and existing route/consumer evidence, choose cheapest event-aligned same-stage short comparison on current main or coordinated immutable candidate. Distinguish audible extra sound from stage, clock or shifted timing. No need to repeat full exact PCM campaign or Windows Options work. Preserve independent acceptance; do not infer perceptual threshold from descriptive spectral screen.",
+    "pass_condition": "Bound isolated transient with comparable delivered audio evidence and decide whether causal repair is necessary; if no comparable evidence can be produced in two substantive attempts, retain credible risk and pivot."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2514,7 +2515,7 @@
     "result": "Exact Hunter Neon run51931557194 source4fecb5d8f1141855518587e45d99668affa8ebf1 validate160561547372 and script160561677629 success; artifact17906230855 31373 bytes listed SHA256 7ffa966cbb23643c1cf5e0855056f485e12c0657485d42bdca9cd9c3fe74e639. Previous invocation reported independently authenticated archive, actual paired course identity, 120/120 sampled gameplay states, matching relative result timing and settled score text (zero scores, threshold245); one frame absolute entry difference. This invocation rechecked exact jobs and artifact metadata, did not redownload archive. Synthetic tier3 access not earned unlock. No demonstrated material consequence in bounded scenario, no product edits or credit. QA01 comment8092489567."
   },
   "pending_jumps_recorded_input": {
-    "status": "Queued; no runtime evidence yet",
+    "status": "Closed incomplete paired test; native sampled, original failed before first dump",
     "branch": "experiments/fidelity-jumps-recorded-input-20261226",
     "base_sha": "5ab8ce3bea659d6d904c20d6f40bf571723fc9fa",
     "source_sha": "f6b1458c8fd6acb7054106c349046840bc96a5b0",
@@ -2524,6 +2525,11 @@
     "run_id": 51944983926,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51944983926",
     "scope": "Current main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide reviewed. Fresh main experiment reuses proven Jumps stock route and Hunter line-buffered sampler with common 2400-frame archived Bowl active input prefix, exact archive digest, no-gap holdword transport, assert elapsed frames, capture rider byte and MIKE-anchored result token. Archived stimulus previously exercised native Practice, not an independent Jumps score oracle; zero P1 score possible, do not attribute opponent score to player. Original holdword transport and exact current build not yet executed here; source readback and exact queued run confirmed. Existing inherited experiment request had attempt24, updated to25. No production edits or credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
-    "follow_up": "Authenticate exact run and inspect artifact; if script fails localize specific cause (including shared holdword transport or elapsed phase) before inferring product defect. If both score, compare player identity, stable result text and relative timing. If symmetric zero or second substantive attempt without useful outcome, pivot to distinct functional or acceptance task; prior Bowl earned record evidence already exists. Do not rerun zero-score Jumps or claim independent consumed inputs without evidence."
+    "follow_up": "Authenticate exact run and inspect artifact; if script fails localize specific cause (including shared holdword transport or elapsed phase) before inferring product defect. If both score, compare player identity, stable result text and relative timing. If symmetric zero or second substantive attempt without useful outcome, pivot to distinct functional or acceptance task; prior Bowl earned record evidence already exists. Do not rerun zero-score Jumps or claim independent consumed inputs without evidence.",
+    "artifact_id": 17911356791,
+    "artifact_sha256": "9ccb379443bf48e33c14baa8645378e1e256252661b9f0fc95e913162c91eae5",
+    "job_id": 160603949475,
+    "validate_job_id": 160603805232,
+    "result": "Exact source f6b1458c8fd6acb7054106c349046840bc96a5b0, validate success, script failure; independently verified 28825-byte ZIP SHA256 and all 11 CRCs. Native entry f1024/end f3424, 120 samples, stable result relative f3780/3786 SOMEONE 0 MIKE 620 threshold220. P1 entry rider byte0 P2 19, archived MIKE positive predicate cannot prove player attribution. Original exit6, no acknowledged dump, filtered log empty; native-only holdword extension staged, original not equivalently staged, plausible transport incompatibility but exact original diagnostic not retained. No paired result, consumed-word proof or production defect. Close Jumps line under materiality policy, no speculative rerun. https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8093584628"
   }
 }

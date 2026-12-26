@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 400,
+  "revision": 401,
   "status": "running",
-  "updated_utc": "2026-12-26T03:00:00Z",
+  "updated_utc": "2026-12-26T04:04:08Z",
   "last_confirmed": {
-    "kind": "stunt_practice_actual_terminal_predicates_probe_repaired",
+    "kind": "four_native_stunt_practice_terminal_and_save_checks_passed",
     "source_sha": "d348910beac81fa12013148d58ed0bd7fe78082f",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8082972473",
-    "result": "Read current main AGENTS.md and execution guide, resumed live rev399. All four actual source-verified Stunt Practice routes reached tally and result predicates with no timeout; retained artifact and logs authenticated, decoder failed for all four because expected WRAM files missing after acknowledged dumps. Read pinned host ScriptDump and state_dump.c; explicit destination resolves relative cwd ambiguity. Corrected experiment only; attempt2 exact source queued run51887121630. Current main064b58ef0c2b0dd5af5a0f3ad2be5cb257f72033 includes independent Windows #3535 tour retirement repair per Windows rev492, not part of this scope. No production change or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8084131332",
+    "result": "Read current main AGENTS.md and execution guide; resumed live rev400. Exact source d348910beac81fa12013148d58ed0bd7fe78082f, validate160419779409 and script160419912400 success. Independently downloaded artifact17888097487 (29534 bytes), SHA256 1ade9fbbf7bca867d78f288c0044bb647764aea927d2f629cd0098232f2671fe matches listing; all12 ZIP members CRC clean. Receipt exact source and success/unreviewed zero credit. Bowl/Jumps/Hill Climb/Downer each source-verified course and correct WRAM track 2/12/22/32, 2400 input frames, tally menu0x2F, settled result0x18 outside active race and six-frame stable observation. Entry to tally/result host-frame deltas 3303/3763,3303/3763,3308/3464,3303/3763 respectively; decoded score tokens 0/620,0/620,0/143,0/620; qualify 270/220/300/400. All four exact seed save unchanged and no earned run/ghost publication per executed probe. Reviewed decoded receipts and exact probe, raw dumps not retained, no independent score oracle or player attribution. Corrected dump destination solved harness defect. No product defect established; no formal credit. QA01 comment8084131332. Remaining four ordinary cases queued run51894360660 exact source31c91649d085c073130b5571d2bbd749a4f20567. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -469,12 +469,13 @@
     51248362246,
     51861161832,
     51867835719,
-    51881536739
+    51881536739,
+    51887121630
   ],
   "next": {
     "work_id": "FIDELITY-COURSE-COMPLETION-STUNT-BREADTH",
     "action": "Resolve four-course native Practice timed Stunt terminal experiment; advance functional completion or repair demonstrated runtime defect under product materiality standard.",
-    "first_move": "Inspect exact queued run51881536739 source d76d0e32f237907e6be5089966bda7b4688bb7b7 (script_linux), independently authenticate artifact and confirm actual admitted course, active/mid/tally/stable result, decoded score tokens and sandbox integrity. Diagnose missing real checkpoints, distinguish harness constraints from product behavior. No reclassifying strict admission. Continue QA01 functional breadth after verified result; audio significance unresolved pending comparable audible-output assessment, not low-level phase. QA11 palette predicate scope recorded; don't rerun without evidence of visible dimming risk. Coordinate Windows separate final-event work.",
+    "first_move": "Inspect exact queued run51894360660 source31c91649d085c073130b5571d2bbd749a4f20567, authenticate artifact and check actual terminal and sandbox results for remaining four ordinary Stunt courses. Do not repeat already successful first four. Follow materiality policy; after breadth, pivot to a distinct player-visible discriminator, not further internal equivalence. No claim of formal acceptance.",
     "pass_condition": "Genuine source/build-scoped native timed Stunt terminal outcomes with preserved player authority, or verified integrated repair of demonstrated runtime defect; report failures and exact scope, no independent product acceptance by script alone."
   },
   "fallback": {
@@ -2402,7 +2403,7 @@
     "result": "Exact source d76d0e32f237907e6be5089966bda7b4688bb7b7, validate success, script exit1. Independently downloaded 28036-byte artifact; digest matches, 12 ZIP entries CRC clean, execution receipt failure/unreviewed zero credit. All four real native Practice source-verified entries and all five dump acknowledgments, active/track predicates, tally 0x2F, result 0x18, six further frames then quit and SRAM restoration marker. Entry/tally/result host frames: Bowl 1020/4323/4783; Jumps 1051/4354/4814; Hill Climb 1057/4365/4521; Downer 1082/4385/4845. Four independent FileNotFoundError at expected case/stunt-active.wram.bin prevented actual decoded state, score and direct save/no-publication verification. No product failure established; pinned ScriptDump uses SNESRECOMP_DUMP_DIR or relative cwd; host has cwd changes. QA01 comment 8082972473."
   },
   "pending_native_stunt_practice_completion_retry": {
-    "status": "Queued; build and runtime unverified",
+    "status": "Completed; four actual native terminal and sandbox checks passed",
     "branch": "experiments/fidelity-stunt-practice-completion-20261225",
     "base_sha": "a03478bd31c5c9513bd98d26add53adf9a4a3d9a",
     "source_sha": "d348910beac81fa12013148d58ed0bd7fe78082f",
@@ -2412,6 +2413,24 @@
     "run_id": 51887121630,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51887121630",
     "scope": "Same four courses, exact experiment source and proven staging; set absolute per-case SNESRECOMP_DUMP_DIR via existing run_native extra_env and capture independent save/no-earned flags before decoding. All previous assertions intact. No production change.",
-    "follow_up": "Read exact run and authenticated artifact; separate actual terminal predicate observations from decoded score, state and save results. If decoder fails again inspect exact retained reason; do not repeat successful entry-only tests or weaken requirements. If successful extend useful course completion evidence or matched original outcome; coordinate Windows final tour separately."
+    "follow_up": "Read exact run and authenticated artifact; separate actual terminal predicate observations from decoded score, state and save results. If decoder fails again inspect exact retained reason; do not repeat successful entry-only tests or weaken requirements. If successful extend useful course completion evidence or matched original outcome; coordinate Windows final tour separately.",
+    "artifact_id": 17888097487,
+    "artifact_sha256": "1ade9fbbf7bca867d78f288c0044bb647764aea927d2f629cd0098232f2671fe",
+    "job_id": 160419912400,
+    "validate_job_id": 160419779409,
+    "result": "Exact source d348910beac81fa12013148d58ed0bd7fe78082f, validate160419779409 and script160419912400 success. Independently downloaded artifact17888097487 (29534 bytes), SHA256 1ade9fbbf7bca867d78f288c0044bb647764aea927d2f629cd0098232f2671fe matches listing; all12 ZIP members CRC clean. Receipt exact source and success/unreviewed zero credit. Bowl/Jumps/Hill Climb/Downer each source-verified course and correct WRAM track 2/12/22/32, 2400 input frames, tally menu0x2F, settled result0x18 outside active race and six-frame stable observation. Entry to tally/result host-frame deltas 3303/3763,3303/3763,3308/3464,3303/3763 respectively; decoded score tokens 0/620,0/620,0/143,0/620; qualify 270/220/300/400. All four exact seed save unchanged and no earned run/ghost publication per executed probe. Reviewed decoded receipts and exact probe, raw dumps not retained, no independent score oracle or player attribution. Corrected dump destination solved harness defect. No product defect established; no formal credit. QA01 comment8084131332."
+  },
+  "pending_native_stunt_practice_remaining": {
+    "status": "Queued; execution unverified",
+    "branch": "experiments/fidelity-stunt-practice-completion-20261225",
+    "base_sha": "a03478bd31c5c9513bd98d26add53adf9a4a3d9a",
+    "source_sha": "31c91649d085c073130b5571d2bbd749a4f20567",
+    "probe_commit": "d20d630cd34d7323ad843804e78829f48d9f7e56",
+    "probe_blob": "cb8cef9810ca9d1b6d12a4aa8382b7c2047b9c7f",
+    "request_blob": "d050049217ad3b1b0c3be0495fad1090424776b9",
+    "run_id": 51894360660,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51894360660",
+    "scope": "Same verified experiment branch and staging; change only cases to canonical ordinary tracks 8 Skier,18 Circle,28 Spine,38 Little Dipper, confirmed canonical stream ordering from reference/notes/course-order-and-stunt-timer.md and course identity signatures. No repeated prior four. Current main 064b58ef0c2b0dd5af5a0f3ad2be5cb257f72033 differs from experiment base; results remain exact-source scoped, not current candidate qualification. No production changes. Attempt3 exact push confirmed queued.",
+    "follow_up": "Authenticate exact run artifact, inspect terminal and save/publishing results, repair demonstrated cause if failing. If all eight ordinary Stunt complete, pivot to a distinct material question: paired source-reference outcome/timing, or other uncovered functional journey. Hunter requires legitimate unlock evidence; do not manufacture acceptance."
   }
 }

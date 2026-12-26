@@ -32,6 +32,9 @@ def patch(raw):
     s = once(s, "  int hold_frames;  // frames to hold mask (0 = release)",
         "  int hold_frames;  // frames to hold mask (0 = release)\n"
         "  uint8 exact_word_hold; // explicit holdword, no implicit release frame")
+    s = once(s, "  uint8 cond_ne;      // 0: ==, 1: !=",
+        "  uint8 cond_ne;      // 0: ==, 1: !=\n"
+        "  uint8 cond_order;   // 0: equality, 1: <=, 2: >=")
     s = once(s, "static int g_script_count;\n",
         "static int g_script_count;\n"
         "static bool g_script_exact_word_witness;\n")
@@ -64,6 +67,33 @@ static int ParseExactWordHold(const char *line, uint32 *mask, int *duration) {
   return 1;
 }
 
+/* Read-only controller hold until a bounded unsigned LE WRAM observation.
+ * Strict tokens prevent overflow, partial input and ambiguous comparisons. */
+static int ParseConditionalWord(const char *line, uint32 *word, uint32 *addr,
+                                uint16 *value, uint8 *order, int *timeout) {
+  char cmd[64], w[64], a[64], op[64], v[64], n[64];
+  int consumed = 0;
+  if (sscanf(line, " %63s %63s %63s %63s %63s %63s %n",
+             cmd, w, a, op, v, n, &consumed) != 6 ||
+      strcmp(cmd, "holduntil16") || line[consumed] ||
+      strlen(w) != 3 || strlen(a) != 5 || strlen(v) != 4 ||
+      strspn(w, "0123456789abcdefABCDEF") != 3 ||
+      strspn(a, "0123456789abcdefABCDEF") != 5 ||
+      strspn(v, "0123456789abcdefABCDEF") != 4 ||
+      !n[0] || strspn(n, "0123456789") != strlen(n) ||
+      strlen(n) > 5) return 0;
+  unsigned long address = strtoul(a, NULL, 16), frames = strtoul(n, NULL, 10);
+  if (address > 0x1fffeu || frames == 0 || frames > 36000u) return 0;
+  if (!strcmp(op, "<=")) *order = 1;
+  else if (!strcmp(op, ">=")) *order = 2;
+  else return 0;
+  *word = (uint32)strtoul(w, NULL, 16);
+  *addr = (uint32)address;
+  *value = (uint16)strtoul(v, NULL, 16);
+  *timeout = (int)frames;
+  return 1;
+}
+
 static void LoadScript(const char *path) {""")
     s = once(s, "  int pending_wait = 0;\n  while (fgets(line, sizeof(line), f)) {",
         "  int pending_wait = 0;\n  unsigned exact_word_frames = 0;\n"
@@ -74,7 +104,28 @@ static void LoadScript(const char *path) {""")
     s = once(s, '    if (sscanf(line, "%63s %63s %d", cmd, arg1, &n) < 1) continue;\n'
                 '    if (strcmp(cmd, "wait") == 0) {',
         r"""    if (sscanf(line, "%63s %63s", cmd, arg1) < 1) continue;
-    if (strcmp(cmd, "holdword") == 0) {
+    if (strcmp(cmd, "holduntil16") == 0) {
+      uint32 word = 0, address = 0; uint16 value = 0; uint8 order = 0; int timeout = 0;
+      if (truncated || embedded_nul ||
+          !ParseConditionalWord(line, &word, &address, &value, &order, &timeout) ||
+          (unsigned)timeout > 36000u - exact_word_frames) {
+        fprintf(stderr, "script: invalid or excessive holduntil16\n");
+        g_script_failed = g_script_quit = 1;
+        g_script_count = 0;
+        break;
+      }
+      exact_word_frames += (unsigned)timeout;
+      ScriptEntry *e = NewScriptEntry(&cap);
+      e->mask = kScriptUntil | word;
+      e->poke_addr = address;
+      e->cond_width = 2;
+      e->cond_value = value;
+      e->cond_order = order;
+      e->cond_timeout = timeout;
+      e->wait_frames = pending_wait;
+      g_script_controllers |= 1u;
+      pending_wait = 0;
+    } else if (strcmp(cmd, "holdword") == 0) {
       uint32 word = 0; int duration = 0;
       if (truncated || embedded_nul || !ParseExactWordHold(line, &word, &duration) ||
           (unsigned)duration > 36000u - exact_word_frames) {
@@ -94,6 +145,16 @@ static void LoadScript(const char *path) {""")
       g_script_controllers |= 1u; // explicit zero still connects P1
       pending_wait = 0;
     } else if (strcmp(cmd, "wait") == 0) {""")
+    s = once(s, "  return (v == e->cond_value) != (e->cond_ne != 0);",
+        "  if (e->cond_order == 1) return v <= e->cond_value;\n"
+        "  if (e->cond_order == 2) return v >= e->cond_value;\n"
+        "  return (v == e->cond_value) != (e->cond_ne != 0);")
+    s = once(s, "          g_script_quit = 1;\n        }\n        return 0;\n      }\n",
+        "          g_script_quit = 1;\n"
+        "          return 0;\n"
+        "        }\n"
+        "        return e->mask & 0xfffu; // ordinary until still emits neutral\n"
+        "      }\n")
     s = once(s, "    // hold done — advance\n    g_script_index++;",
         "    // Hold done: only explicit exact-word entries omit the release.\n"
         "    const bool exact_word_hold = e->exact_word_hold != 0;\n"
@@ -105,6 +166,8 @@ static void LoadScript(const char *path) {""")
     s = once(s, " *   press <buttons> [N]     hold a+b+... for N frames (default 1)",
         " *   holdword HHH N          explicit P1 word (000..fff), N=1..36000,\n"
         " *                           no implicit release, 36000 total word frames\n"
+        " *   holduntil16 HHH AAAAA <=|>= VVVV N  read-only unsigned LE word condition,\n"
+        " *                           hold P1 until true, fail at N, shared frame budget\n"
         " *   press <buttons> [N]     hold a+b+... for N frames (default 1)")
     s = once(s, " * the same per-frame meaning: every hold-type entry is followed by one idle\n"
                 " * frame, and until/dump/quit consume no frames. */",
@@ -168,6 +231,10 @@ int main(int argc,char **argv) {
   }
   printf("ports=%u\n",g_script_controllers);
   for(unsigned i=0;i<36020;i++) {
+    /* Synthetic observations for extracted-function regression only. */
+    g_ram[0x411]=(uint8)i; g_ram[0x412]=(uint8)(i>>8);
+    unsigned descending=i<100?100-i:0;
+    g_ram[0x415]=(uint8)descending; g_ram[0x416]=(uint8)(descending>>8);
     uint32 word=TickScript();
     if(g_script_quit) return g_script_failed?3:0;
     printf("%03x\n",word);
@@ -214,6 +281,13 @@ def selftest(raw, cc="cc"):
             ("holdword 001 1\nwait 2\nholdword 100 1\nquit\n",
              ["001","000","000","100"]),
             ("holdword AbC 1 # allowed comment\nquit\n",["abc"]),
+            ("holduntil16 080 00411 >= 0003 3\nholdword 040 1\nquit\n",
+             ["080","080","080","040"]),
+            ("holduntil16 040 00415 <= 0062 2\nholdword 080 1\nquit\n",
+             ["040","040","080"]),
+            ("holduntil16 080 00411 >= 0000 1\nholdword 040 1\nquit\n",
+             ["040"]),
+            ("holduntil16 000 00411 >= 0002 2\nquit\n",["000","000"]),
         ]
         for route, expected in cases:
             assert run("candidate",route)==(0,["ports=1"]+expected),route
@@ -226,8 +300,22 @@ def selftest(raw, cc="cc"):
             "holdword 001 1"+" "*256+"extra\n",
             "holdword 001 1\0extra\n",
         ]
+        invalid += [
+            "holduntil16", "holduntil16 080 00411 >= 0001 0",
+            "holduntil16 080 1ffff >= 0001 1",
+            "holduntil16 080 00411 == 0001 1",
+            "holduntil16 +80 00411 >= 0001 1",
+            "holduntil16 080 00411 >= 10000 1",
+            "holduntil16 080 00411 >= 0001 -1",
+            "holduntil16 080 00411 >= 0001 36001",
+            "holduntil16 080 00411 >= 0001 1 extra",
+            "holduntil16 080 00411 >= 0001 1\0extra",
+            "holdword 080 36000\nholduntil16 040 00411 >= 0001 1",
+        ]
         for line in invalid:
             assert run("candidate",line+"quit\n")== (3,[]),line
+        assert run("candidate","holduntil16 080 00411 >= 0003 2\nquit\n")==(
+            3,["ports=1","080","080"])
         assert run("candidate","holdword 001 36000\nquit\n")==(
             0,["ports=1"]+["001"]*36000)
         # A malformed command after a valid hold must fail at load, not

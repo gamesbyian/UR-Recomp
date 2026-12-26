@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 410,
+  "revision": 411,
   "status": "running",
-  "updated_utc": "2026-12-26T13:56:59Z",
+  "updated_utc": "2026-12-26T15:05:00Z",
   "last_confirmed": {
-    "kind": "zoo_audio_materiality_screen",
-    "source_sha": "8dd42ea92e9ecfb904a0b44cf5db9072db919f66",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8093584628",
-    "result": "New analysis of complete existing AV witness run50931199634, artifact17494643576 independently authenticated 24545981 bytes SHA256 17994ae4464bbcc44dc48abc3a2c1a3000b1c06a5d393e8a8eb86e0b8268a96e CRC clean. Common frame boundaries f1017..6417, 90 60-frame windows (last40 excluded), stereo RMS median absolute delta0.067dB max1.429dB; Welch 2048 normalized band power, channel mean, 8 bands 40..16020Hz reference labels and active >=1% screen; one >3dB band window f3297..3357 +7.246dB at 500..1000Hz. 5-frame slices f3312..3317 +4.00dB and f3317..3322 +6.00dB RMS; latter normalized band fraction -12.26dB ref vs -1.64dB native. At f3317 identical raster, active track1. Distinct stages and clocks; credible audible transient risk, not playback defect or perceptual pass. No listening, threshold or current candidate credit. Current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide reviewed; Windows rev502 owns Options/Controls. No production changes."
+    "kind": "zoo_audio_raw_dac_transient",
+    "source_sha": "e2a7a120522f69c004591f13836fab8668e89828",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8096130556",
+    "result": "Exact run51957986205 source e2a7a120522f69c004591f13836fab8668e89828, validate160644579019 and script160644725035 success. Independently downloaded 24234-byte artifact17915998518 SHA256 9e9e1d2c527ccde8820b0525a3caf6fd180520b81574cc0f5337ae24b6669782, all12 CRC clean; source-bound unreviewed receipt zero credit. Script required contiguous 161 boundary rows, voice-state population and three active Zoo anchors; retained all3 paired raster hashes match. All35 retained windows original raw DAC and callback hashes and counts identical. Native raw RMS +4.002dB f3312..3317, +5.999dB f3317..3322; latter normalized 500..1000Hz band +9.206dB. Adjacent 5-frame RMS range -1.526..+1.190dB, pre60/event60/post40 +0.030/+1.429/+0.073dB. Recalculated all raw dB ratios. Native sample population ~0.17% larger. Capture-stage artifact rejected for tested scenario; credible auditory risk remains, no demonstrated audible defect or localization. No physical playback, current shipping or formal credit. Current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide read. Main changes since base limited to Windows Options/Controls workflow/tools; retain same source base to isolate causal analysis. QA01 comment8096130556."
   },
   "completed_run_ids": [
     45293798231,
@@ -476,13 +476,14 @@
     51912856395,
     51925536993,
     51931557194,
-    51944983926
+    51944983926,
+    51957986205
   ],
   "next": {
-    "work_id": "FIDELITY-ZOO-AUDIO-TRANSIENT",
-    "action": "Resolve queued same-stage transient discriminator.",
-    "first_move": "Inspect exact jobs and bounded artifact; confirm source receipt, active Zoo frame anchors, complete maps and sample populations, compare f3312..3322 and adjacent controls for raw DAC versus callback. If raw excess persists, distinguish shifted event/music phase from extra sound with voice-level causal summary if decision-changing; if reference callback differs from its own DAC and raw excess collapses, bound stage artifact. Do not claim physical listening, full waveform or current shipping acceptance. If failed, inspect demonstrated recipe cause, allow at most one targeted correction before retaining credible risk and pivot.",
-    "pass_condition": "Bound transient with comparable stage evidence and decide if material causal repair is warranted; after two substantive failed attempts retain unresolved risk and pivot."
+    "work_id": "FIDELITY-ZOO-AUDIO-CAUSAL",
+    "action": "Inspect one bounded causal discriminator of confirmed raw DAC transient.",
+    "first_move": "Authenticate exact run51965677063 and artifact, verify original comparison reproduced; evaluate mix/voice lag coherence across target and adjacent controls, distinguish consistent shift vs persistent unmatched voice activity. Treat fitted lags and OUTX scale as exploratory; inspect known source consumer if a specific credible mechanism emerges. Repair only a demonstrated product cause with observable regression check. If ambiguous or failed without actionable causal progress, retain credible risk and pivot to a different functional journey or candidate evidence; do not repeat speculative DSP alignment. Coordinate Windows independently.",
+    "pass_condition": "Localized plausible material causal defect with actionable repair or bounded documented unresolved risk and pivot; no automatic gate credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2534,7 +2535,7 @@
     "result": "Exact source f6b1458c8fd6acb7054106c349046840bc96a5b0, validate success, script failure; independently verified 28825-byte ZIP SHA256 and all 11 CRCs. Native entry f1024/end f3424, 120 samples, stable result relative f3780/3786 SOMEONE 0 MIKE 620 threshold220. P1 entry rider byte0 P2 19, archived MIKE positive predicate cannot prove player attribution. Original exit6, no acknowledged dump, filtered log empty; native-only holdword extension staged, original not equivalently staged, plausible transport incompatibility but exact original diagnostic not retained. No paired result, consumed-word proof or production defect. Close Jumps line under materiality policy, no speculative rerun. https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8093584628"
   },
   "pending_zoo_audio_transient": {
-    "status": "Queued; comparable DAC-stage event-window diagnostic",
+    "status": "Completed; confirmed raw DAC transient, stage artifact rejected for sampled scenario",
     "branch": "experiments/fidelity-zoo-transient-20261226",
     "base_sha": "5ab8ce3bea659d6d904c20d6f40bf571723fc9fa",
     "source_sha": "e2a7a120522f69c004591f13836fab8668e89828",
@@ -2545,6 +2546,22 @@
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51957986205",
     "scope": "Read live main AGENTS.md blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide, resumed live rev409; main5ab8ce3bea659d6d904c20d6f40bf571723fc9fa, Windows rev503 independently owns Options/Controls (#3537). Verified exact current vendor Snes9x apu/apu.cpp blob3d0efb5aa92b4fce4c9f8e288cbd841a04d60ade S9xMixSamples reads SPC resampler; libretro blob6060767b19b5877790ff855f640a3daa29d73f7b delivers that mixed buffer, DSP blob495f4a6dce5c30fbbfd44e22d597df9b6704e702 pushes actual post-mute pair before resampling. Historical matched-stage raw DAC probe (50950417990) covered only first 64 frames, not f3312..3322. Fresh-main isolated experiment reuses proven source identity and DAC instrumentation, moved capture to f3237..3397 around outlier, with same actual movie prefix, three active Zoo raster/state anchor hashes, exact 161 boundary rows and per-5-frame and 60-frame RMS/normalized 500..1000Hz band summaries for raw reference DAC, raw native DAC and reference callback. New Hann/pooled stereo metric is descriptive and not precisely previous Welch estimator. Raw audio, voice state, ROM and saves remain in ephemeral runner, only summaries/hashes retained; no full replay to results, no physical or delivered host callback comparison, no product change. Exact source readback and push run51957986205 queued; script not yet executed. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
     "issue": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8094803118",
-    "follow_up": "Inspect exact jobs and bounded artifact; confirm source receipt, active Zoo frame anchors, complete maps and sample populations, compare f3312..3322 and adjacent controls for raw DAC versus callback. If raw excess persists, distinguish shifted event/music phase from extra sound with voice-level causal summary if decision-changing; if reference callback differs from its own DAC and raw excess collapses, bound stage artifact. Do not claim physical listening, full waveform or current shipping acceptance. If failed, inspect demonstrated recipe cause, allow at most one targeted correction before retaining credible risk and pivot."
+    "follow_up": "Inspect exact jobs and bounded artifact; confirm source receipt, active Zoo frame anchors, complete maps and sample populations, compare f3312..3322 and adjacent controls for raw DAC versus callback. If raw excess persists, distinguish shifted event/music phase from extra sound with voice-level causal summary if decision-changing; if reference callback differs from its own DAC and raw excess collapses, bound stage artifact. Do not claim physical listening, full waveform or current shipping acceptance. If failed, inspect demonstrated recipe cause, allow at most one targeted correction before retaining credible risk and pivot.",
+    "artifact_id": 17915998518,
+    "artifact_sha256": "9e9e1d2c527ccde8820b0525a3caf6fd180520b81574cc0f5337ae24b6669782",
+    "job_id": 160644725035,
+    "validate_job_id": 160644579019,
+    "result": "Exact run51957986205 source e2a7a120522f69c004591f13836fab8668e89828, validate160644579019 and script160644725035 success. Independently downloaded 24234-byte artifact17915998518 SHA256 9e9e1d2c527ccde8820b0525a3caf6fd180520b81574cc0f5337ae24b6669782, all12 CRC clean; source-bound unreviewed receipt zero credit. Script required contiguous 161 boundary rows, voice-state population and three active Zoo anchors; retained all3 paired raster hashes match. All35 retained windows original raw DAC and callback hashes and counts identical. Native raw RMS +4.002dB f3312..3317, +5.999dB f3317..3322; latter normalized 500..1000Hz band +9.206dB. Adjacent 5-frame RMS range -1.526..+1.190dB, pre60/event60/post40 +0.030/+1.429/+0.073dB. Recalculated all raw dB ratios. Native sample population ~0.17% larger. Capture-stage artifact rejected for tested scenario; credible auditory risk remains, no demonstrated audible defect or localization. No physical playback, current shipping or formal credit. Current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide read. Main changes since base limited to Windows Options/Controls workflow/tools; retain same source base to isolate causal analysis. QA01 comment8096130556."
+  },
+  "pending_zoo_audio_causal": {
+    "status": "Queued; bounded lag and voice activity discriminator",
+    "branch": "experiments/fidelity-zoo-transient-20261226",
+    "base_sha": "5ab8ce3bea659d6d904c20d6f40bf571723fc9fa",
+    "source_sha": "98ec94ecb7fe8bc78c14484b693f124964e63c38",
+    "capture_blob": "7007b6ac8f3684fd4744a635646d2ce88a8f372b",
+    "request_blob": "24585429620795886e8c373a1dc8e555e83d8cc7",
+    "run_id": 51965677063,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51965677063",
+    "scope": "Same already validated bounded observation pipeline, adds 32-pair block mix RMS, mean per-voice envelope, per-voice OUTX RMS with fixed original populations across +/-120-block lag, controls and target, shared mix lag applied to voices, separate best lags exploratory. Native sampleOut and original signed OUTX may differ in scale/phase; no absolute cross-engine amplitude inference. No raw state/PCM retained, no product edit. Queued exact push; not yet executed. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

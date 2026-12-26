@@ -3261,7 +3261,7 @@ static void drive_root_smoke(unsigned frame) {
         if ((!g_visible && !g_original_attract_visible &&
              !source_return_probe) ||
             !opt || !parse_end || *parse_end != '\0' ||
-            mode < 1 || mode > 47) return;
+            mode < 1 || mode > 48) return;
         // Test-only: stop scripted input after this frame so a human or a
         // screenshot harness can inspect the held screen.
         const char* last = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE_LAST_FRAME");
@@ -3548,7 +3548,10 @@ static void drive_root_smoke(unsigned frame) {
     // B closes it, B closes OPTIONS, then B / A confirms Quit so the
     // normal host shutdown persists nothing it has not already saved.
     // Semantic pad edges only: not physical controller acceptance.
-    if (std::strcmp(opt, "12") == 0) {
+    // Mode 48 follows the same Options journey, with four additional
+    // physical D-pad semantic edges through the live P1/P2 mapping pages.
+    const bool pad_pages_probe = std::strcmp(opt, "48") == 0;
+    if (std::strcmp(opt, "12") == 0 || pad_pages_probe) {
         if (const char* steps = std::getenv("UR_BALDOSA_QA_GHOST_OPTIONS_STEPS")) {
             const int count = std::atoi(steps);
             if (count < 0 || count > 2) std::abort();
@@ -3574,7 +3577,9 @@ static void drive_root_smoke(unsigned frame) {
             frame == 74 ? kGamepadBtn_DpadLeft :
             frame == 76 ? kGamepadBtn_DpadDown :
             frame == 78 ? kGamepadBtn_A :
-            frame == 80 || frame == 82 || frame == 90 ? kGamepadBtn_B :
+            pad_pages_probe && frame >= 79 && frame <= 82 ? kGamepadBtn_DpadRight :
+            (pad_pages_probe ? frame == 84 || frame == 86 :
+                               frame == 80 || frame == 82) || frame == 90 ? kGamepadBtn_B :
             frame == 92 ? kGamepadBtn_A : -1;
         if (button < 0) return;
         if (!ur_baldosa_modern_root_gamepad(0, button, 1) ||

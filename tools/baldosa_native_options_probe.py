@@ -54,6 +54,14 @@ def gamepad_count(log: str) -> int:
     return log.count("UR_BALDOSA_MODERN_ROOT options_gamepad frame=")
 
 
+def verify_pad_pages(log: str) -> None:
+    pages = re.findall(r"(?m)^UR_BALDOSA_OPTIONS_PAD page=(\d+) seat=(\d+) first=([^\r\n]+)$", log)
+    if len(pages) != 4 or [page for page, _, _ in pages] != ["1", "2", "3", "4"]:
+        raise ValueError(f"Unexpected native Controls page journey: {pages}")
+    if pages[0] != ("1", "1", "SOUTH:SNES A") or pages[3] != ("4", "2", "SOUTH:SNES X"):
+        raise ValueError(f"Native Controls did not expose the distinct configured seat maps: {pages}")
+
+
 def config_volume(work: Path) -> int:
     match = re.search(r"(?m)^Volume\s*=\s*(\d+)\s*$",
                       (work / "config.ini").read_text(encoding="utf-8"))
@@ -124,7 +132,9 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
 
     # Game 1: change all three through the real P1 pad handler.
     work1 = out / "game1_change"
-    g1 = run_game(exe, rom, user, work1, "12", IDLE, video, timeout)
+    work1.mkdir()
+    g1 = run_game_with_config(exe, rom, user, work1, "48", video, timeout,
+                              volume=100, custom_pad_maps=True)
     require(g1, "options_boot", display="WINDOWED", vsync="ON",
             volume="100", load="missing")
     require(g1, "options_opened")
@@ -137,7 +147,8 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
     require(g1, "options_activated", row="CONTROLS", help="1")
     require(g1, "options_help_closed", help="0")
     require(g1, "options_closed")
-    if gamepad_count(g1) != 16:
+    verify_pad_pages(g1)
+    if gamepad_count(g1) != 20:
         raise ValueError("Options route did not use the exact pad edges")
     if (user / "host-state-v1.txt").exists():
         raise ValueError("Options touched the racer selector file")
@@ -236,6 +247,7 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
         "file_receipts": receipts,
         "persisted_after_change": {"display": "borderless",
                                    "vsync": "adaptive", "volume": 90},
+        "distinct_configured_pad_pages_verified": True,
         "defaults_restored": True,
         "damaged_file_preserved_aside": True,
         "racer_selector_untouched": True,
@@ -245,7 +257,7 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
 
 
 def run_game_with_config(exe, rom, user, work, smoke, video, timeout, *,
-                         volume, read_only=False):
+                         volume, read_only=False, custom_pad_maps=False):
     """run_game() rewrites config.ini; carry the prior volume forward the way
     the real launcher's persistent config.ini would."""
     import os
@@ -255,7 +267,11 @@ def run_game_with_config(exe, rom, user, work, smoke, video, timeout, *,
     ini = work / "config.ini"
     # A later, unrelated Volume key must not determine Sound persistence.
     ini.write_text(f"[Sound]\nEnableAudio = 0\nVolume = {volume}\n"
-                   "[Unrelated]\nVolume = 17\n", encoding="ascii")
+                   "[Unrelated]\nVolume = 17\n" +
+                   ("[GamepadMap]\n"
+                    "Controls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,A,B,Y,X,L1,R1\n"
+                    "ControlsP2 = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,B,X,A,Y,L1,R1\n"
+                    if custom_pad_maps else ""), encoding="ascii")
     if read_only:
         import stat
         ini.chmod(stat.S_IREAD)

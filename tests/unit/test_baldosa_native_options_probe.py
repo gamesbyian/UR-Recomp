@@ -29,6 +29,19 @@ class OptionsProbeTests(unittest.TestCase):
             probe.require("", "options_boot")
         self.assertEqual(probe.gamepad_count(LOG), 1)
 
+    def test_distinct_live_pad_pages(self):
+        log = ("UR_BALDOSA_OPTIONS_PAD page=1 seat=1 first=SOUTH:SNES A\n"
+               "UR_BALDOSA_OPTIONS_PAD page=2 seat=1 first=START:START\n"
+               "UR_BALDOSA_OPTIONS_PAD page=3 seat=1 first=D-DOWN:DOWN\n"
+               "UR_BALDOSA_OPTIONS_PAD page=4 seat=2 first=SOUTH:SNES X\n")
+        probe.verify_pad_pages(log)
+        for broken in (log.replace("SOUTH:SNES X", "SOUTH:SNES A"),
+                       log.replace("page=4 seat=2", "page=4 seat=1"),
+                       log.replace("page=2", "page=1"),
+                       log.splitlines()[0]):
+            with self.assertRaises(ValueError):
+                probe.verify_pad_pages(broken)
+
     def test_claims_no_hardware_or_release_credit(self):
         text = Path(probe.__file__).read_text()
         self.assertIn('"physical_gamepad_certified": False', text)

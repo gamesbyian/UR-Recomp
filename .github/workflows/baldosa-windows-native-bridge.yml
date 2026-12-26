@@ -1618,7 +1618,7 @@ jobs:
       # Only producer reports and the named native source logs of these two
       # probes: no ROM, user directory, save, config root or blanket glob.
       - name: Retain bounded Options and Practice-breadth native evidence
-        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.parallel_journeys == false }}
+        if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.parallel_journeys == false) || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'windows/options-'))) }}
         uses: actions/upload-artifact@v4
         with:
           name: baldosa-win32-native-modern-options-practice-evidence

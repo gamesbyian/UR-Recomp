@@ -263,7 +263,6 @@ std::optional<NativePadSnapshot> g_pad_swap_confirm;
 const char* g_pad_swap_status = "";
 int g_pad_swap_first = kGamepadBtn_A;
 int g_pad_swap_second = kGamepadBtn_B;
-bool g_pad_swap_selecting = false;
 NativePadSnapshot native_pad_snapshot() {
     NativePadSnapshot result{};
     for (int seat = 0; seat < 2; ++seat)
@@ -293,7 +292,6 @@ void reset_pad_swap_prompt() {
     g_pad_swap_status = "";
     g_pad_swap_first = kGamepadBtn_A;
     g_pad_swap_second = kGamepadBtn_B;
-    g_pad_swap_selecting = false;
 }
 void native_options_move(int delta) {
     if (!native_pad_swap_page() || delta == 0) {
@@ -306,7 +304,6 @@ void native_options_move(int delta) {
         seat, choice, delta, g_pad_swap_confirm ? g_pad_swap_first : -1);
     if (next < 0) return;
     choice = next;
-    g_pad_swap_selecting = true;
     g_pad_swap_status = "";
 }
 void native_options_activate() {
@@ -370,10 +367,19 @@ void native_options_activate() {
     case BaldosaPadSwapResult::ReloadFailedRestored: g_pad_swap_status = "RELOAD FAILED: RESTORED"; break;
     case BaldosaPadSwapResult::Uncertain: g_pad_swap_status = "CHECK CONFIG / RESTART"; break;
     }
-    std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_SWAP seat=%d result=%s south=%s east=%s\n",
-                 seat + 1, g_pad_swap_status,
-                 native_pad_single_command(seat, kGamepadBtn_A),
-                 native_pad_single_command(seat, kGamepadBtn_B));
+    if (g_pad_swap_first == kGamepadBtn_A && g_pad_swap_second == kGamepadBtn_B) {
+        std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_SWAP seat=%d result=%s south=%s east=%s\n",
+                     seat + 1, g_pad_swap_status,
+                     native_pad_single_command(seat, kGamepadBtn_A),
+                     native_pad_single_command(seat, kGamepadBtn_B));
+    } else {
+        std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_PAIR seat=%d result=%s first=%s:%s second=%s:%s\n",
+                     seat + 1, g_pad_swap_status,
+                     kNativePadNames[g_pad_swap_first],
+                     native_pad_single_command(seat, g_pad_swap_first),
+                     kNativePadNames[g_pad_swap_second],
+                     native_pad_single_command(seat, g_pad_swap_second));
+    }
 }
 void native_options_close() {
     if (g_pad_swap_confirm && native_pad_swap_page()) {
@@ -445,10 +451,9 @@ void fill_options_view(
             view.options_pad_rows[3] = native_pad_single_command(seat, g_pad_swap_second);
             view.options_pad_notice = "SWAP SELECTED BINDINGS?";
             view.options_pad_hint = "UP/DN PICK A SWAP B BACK";
-        } else if (g_pad_swap_selecting && view.options_pad_notice.empty()) {
-            view.options_pad_notice = std::string("FIRST: ") + kNativePadNames[g_pad_swap_first];
         } else if (view.options_pad_notice.empty()) {
-            view.options_pad_notice = "FIRST: SOUTH  L/R PAGE";
+            view.options_pad_notice = std::string("FIRST: ") + kNativePadNames[g_pad_swap_first] +
+                "  L/R PAGE";
         }
     }
     view.options_selected = static_cast<std::size_t>(g_options.selected);
@@ -1805,6 +1810,10 @@ void adjust(int delta) {
         std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD page=%u seat=%d first=%s:%s\n",
             g_options.controls_page, seat + 1, kNativePadNames[part * 6],
             native_pad_single_command(seat, part * 6));
+        if (part == 0)
+            std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_READ seat=%d south=%s back=%s\n",
+                         seat + 1, native_pad_single_command(seat, kGamepadBtn_A),
+                         native_pad_single_command(seat, kGamepadBtn_Back));
     }
 }
 void start_pending_records_replay() {
@@ -3720,8 +3729,19 @@ static void drive_root_smoke(unsigned frame) {
         if (const char* stage = pad_pages_probe
                 ? std::getenv("UR_BALDOSA_QA_PAD_SWAP_STAGE") : nullptr) {
             const bool swap = std::strcmp(stage, "swap") == 0;
-            if (!swap && std::strcmp(stage, "cold") != 0) std::abort();
-            const int button =
+            const bool pair = std::strcmp(stage, "pair") == 0;
+            if (!swap && !pair && std::strcmp(stage, "cold") != 0) std::abort();
+            const int button = pair ?
+                (frame >= 60 && frame <= 63 ? kGamepadBtn_DpadDown :
+                 frame == 64 ? kGamepadBtn_A :
+                 frame >= 66 && frame <= 68 ? kGamepadBtn_DpadDown :
+                 frame == 70 ? kGamepadBtn_A :
+                 frame == 72 ? kGamepadBtn_DpadRight :
+                 frame == 74 || frame == 82 ? kGamepadBtn_A :
+                 frame == 76 || frame == 78 || frame == 80 ? kGamepadBtn_DpadDown :
+                 frame == 90 || frame == 92 || frame == 94 ? kGamepadBtn_B :
+                 frame == 96 ? kGamepadBtn_A : -1) :
+
                 frame >= 60 && frame <= 63 ? kGamepadBtn_DpadDown :
                 frame == 64 ? kGamepadBtn_A :
                 frame >= 66 && frame <= 68 ? kGamepadBtn_DpadDown :

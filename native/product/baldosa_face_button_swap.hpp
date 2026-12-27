@@ -85,6 +85,9 @@ inline std::optional<std::string> baldosa_swap_face_buttons_ini(
             const auto token = trim(rest.substr(0, comma));
             std::size_t index = 0;
             while (index < names.size() && !equal(token, names[index])) ++index;
+            // The pinned generated default uses Lb/Rb for L1/R1.
+            if (equal(token, "Lb")) index = 9;
+            if (equal(token, "Rb")) index = 10;
             if (index == names.size() || (used & (1u << index))) return std::nullopt;
             used |= 1u << index;
             if (index == 0) {

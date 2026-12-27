@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 420,
+  "revision": 421,
   "status": "running",
-  "updated_utc": "2026-12-27T01:04:00Z",
+  "updated_utc": "2026-12-27T01:55:35Z",
   "last_confirmed": {
-    "kind": "qa08_moving_raster_materiality",
-    "source_sha": "6870efb3abb08495ed6bed5af81dae311629e2a5",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8108166747",
-    "result": "Exact run52029186927 source6870efb3abb08495ed6bed5af81dae311629e2a5 validate160871244425 and script160871424678 succeeded. Independently downloaded artifact17943763323, 69786 bytes SHA256 513f8789f4b453020dbfa167b82fe6623d4b5b26f9a170c7345af5ddbdf0a7e2 matches listing; all12 CRC clean; source-bound unreviewed zero credit. Both exits0 at5484, native5484 presentations, milestones248/1638/1989/5184 match. 96 same-index OAM/CGRAM equal, 63 full WRAM equal; all96 same-index RGB5 changed-pixel counts lower than both adjacent offsets. Same-index large (>1 channel code) errors26493..26983, median26640.5, vs original adjacent motion2383..9120 median5544. Top32 lines all8192 pixels large on every field; bottom y112..223 zero large on all96. Flags match [0,0,2] twice and [0,0,1] 94 times. Prior archive17761239895 SHA256 8e1498f9eeac86971e7ecef7cb335abd5d241421629d9fc34f43b8ccc661aa91 confirms identical state counts/flags and 0/96 exact; first older exact f3885. Simple adjacent registration explanation rejected for sampled scope; persistent upper-half rendering discrepancy is credible material risk, no demonstrated defective producer or physical/shipping witness. Main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide read. Current main355507b80bb11013b9def27ed88e1d83235afad6 differs from experiment base by one unrelated Options/modern-root commit only; same controlled base retained. https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8108166747"
+    "kind": "qa08_renderer_ab",
+    "source_sha": "b5c1a1c50ada2ea55d544caf8ca4202ee3840aaa",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8109212130",
+    "result": "Exact run52035536024 source b5c1a1c50ada2ea55d544caf8ca4202ee3840aaa validate160891950037 and script160892108524 success. Independently downloaded artifact17946601382 75182 bytes SHA256 883cafaf5d2c9bf569ecbf7873fbbbff290a8680f77ae3fbb194714f70820fb8 matches listing; all15 CRC clean; source-bound unreviewed zero credit. Prior artifact17943763323 digest independently verified; full moving-comparison.json byte-identical (96 fields). Six A/B samples 3680,3682,3700,3720,3750,3775 exact WRAM/OAM/CGRAM patched vs unpatched; zero upper-half pixels changed by removing legacy RGB565 transform, lower-half 2853..3604 small differences introduced (none >1 code) where patched was exact. Both native runs exit5484 with same milestones and presentations. Preserve production RGB565 transform. Dominant ref/native pairs white14→31, gray9→20 suggest ~7/15 versus full brightness; actual register not established. Pinned sources show Snes9x flushes redraw before INIDISP changes; native beam restores baseline/replays raster entries and HDMA before ppu_runLine consumes brightness. Specific producer-state discriminator warranted. Main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide read; main355507b80bb11013b9def27ed88e1d83235afad6 unchanged, controlled base retained. No shipping/physical evidence or acceptance. https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8109212130"
   },
   "completed_run_ids": [
     45293798231,
@@ -487,13 +487,14 @@
     52015288239,
     52015288133,
     52015288123,
-    52029186927
+    52029186927,
+    52035536024
   ],
   "next": {
-    "work_id": "FIDELITY-QA08-LEGACY-RENDERER-AB",
-    "action": "Resolve exact queued controlled renderer A/B experiment.",
-    "first_move": "Verify source-bound result, control hashes vs previous run and matching state; determine if removal affects persistent top-half errors. If causal, repair scoped math only with regression witnesses; otherwise pursue specific evidence of actionable render-state producer or pivot QA07, preserve hold. No global delay or tolerance.",
-    "pass_condition": "Source-bound A/B result and scoped repair if demonstrated, otherwise bounded risk disposition and distinct QA07 progress; no unqualified acceptance."
+    "work_id": "FIDELITY-QA08-BRIGHTNESS-PRODUCER",
+    "action": "Resolve queued render-consumed brightness and write-source discriminator.",
+    "first_move": "Verify exact run, archive and 96-field controls, validate reference core/callback and native simulation/render index mapping. If brightness divergence established, identify actionable writer/replay fault and implement scoped repair with regressions; if no causal difference or no actionable producer, preserve hold and pivot QA07. No forced brightness, blanket masks or global timing change.",
+    "pass_condition": "Source-bound brightness evidence and actionable producer repair if demonstrated, otherwise bounded risk and distinct QA07 progress. No unqualified acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2676,7 +2677,7 @@
     "result": "Exact run52029186927 source6870efb3abb08495ed6bed5af81dae311629e2a5 validate160871244425 and script160871424678 succeeded. Independently downloaded artifact17943763323, 69786 bytes SHA256 513f8789f4b453020dbfa167b82fe6623d4b5b26f9a170c7345af5ddbdf0a7e2 matches listing; all12 CRC clean; source-bound unreviewed zero credit. Both exits0 at5484, native5484 presentations, milestones248/1638/1989/5184 match. 96 same-index OAM/CGRAM equal, 63 full WRAM equal; all96 same-index RGB5 changed-pixel counts lower than both adjacent offsets. Same-index large (>1 channel code) errors26493..26983, median26640.5, vs original adjacent motion2383..9120 median5544. Top32 lines all8192 pixels large on every field; bottom y112..223 zero large on all96. Flags match [0,0,2] twice and [0,0,1] 94 times. Prior archive17761239895 SHA256 8e1498f9eeac86971e7ecef7cb335abd5d241421629d9fc34f43b8ccc661aa91 confirms identical state counts/flags and 0/96 exact; first older exact f3885. Simple adjacent registration explanation rejected for sampled scope; persistent upper-half rendering discrepancy is credible material risk, no demonstrated defective producer or physical/shipping witness. Main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide read. Current main355507b80bb11013b9def27ed88e1d83235afad6 differs from experiment base by one unrelated Options/modern-root commit only; same controlled base retained. https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8108166747"
   },
   "pending_qa08_renderer_ab": {
-    "status": "Queued; source committed, execution not verified",
+    "status": "Completed; existing RGB565 transform ruled out as upper-half cause",
     "branch": "experiments/fidelity-qa08-moving-raster-20261227",
     "base_sha": "a281f7ecfcd3cd5cda8e205b04144a348e591b58",
     "source_sha": "b5c1a1c50ada2ea55d544caf8ca4202ee3840aaa",
@@ -2685,8 +2686,25 @@
     "request_blob": "1d7fc35494178a472777082e4d7f50db81cb57a5",
     "run_id": 52035536024,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52035536024",
-    "issue": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8108166747",
+    "issue": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8109212130",
     "scope": "One bounded A/B causal discriminator: same exact established route and all production transforms, retain current native and reference comparison, rebuild native with only pristine pinned legacy PPU source restored before scoped RGB565 transform, replay same input; six exact fields3680,3682,3700,3720,3750,3775, per-band aggregate BGR5 dominant changed pairs and large-error counts plus paired full WRAM/OAM/CGRAM byte-difference counts. No raw raster or state exported. Native compile, runtime and A/B not verified. No production change or gate credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
-    "follow_up": "Verify source-bound result, control hashes vs previous run and matching state; determine if removal affects persistent top-half errors. If causal, repair scoped math only with regression witnesses; otherwise pursue specific evidence of actionable render-state producer or pivot QA07, preserve hold. No global delay or tolerance."
+    "follow_up": "See pending_qa08_brightness_producer; preserve material-risk hold.",
+    "artifact_id": 17946601382,
+    "artifact_sha256": "883cafaf5d2c9bf569ecbf7873fbbbff290a8680f77ae3fbb194714f70820fb8",
+    "validate_job_id": 160891950037,
+    "job_id": 160892108524,
+    "result": "Exact run52035536024 source b5c1a1c50ada2ea55d544caf8ca4202ee3840aaa validate160891950037 and script160892108524 success. Independently downloaded artifact17946601382 75182 bytes SHA256 883cafaf5d2c9bf569ecbf7873fbbbff290a8680f77ae3fbb194714f70820fb8 matches listing; all15 CRC clean; source-bound unreviewed zero credit. Prior artifact17943763323 digest independently verified; full moving-comparison.json byte-identical (96 fields). Six A/B samples 3680,3682,3700,3720,3750,3775 exact WRAM/OAM/CGRAM patched vs unpatched; zero upper-half pixels changed by removing legacy RGB565 transform, lower-half 2853..3604 small differences introduced (none >1 code) where patched was exact. Both native runs exit5484 with same milestones and presentations. Preserve production RGB565 transform. Dominant ref/native pairs white14→31, gray9→20 suggest ~7/15 versus full brightness; actual register not established. Pinned sources show Snes9x flushes redraw before INIDISP changes; native beam restores baseline/replays raster entries and HDMA before ppu_runLine consumes brightness. Specific producer-state discriminator warranted. Main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide read; main355507b80bb11013b9def27ed88e1d83235afad6 unchanged, controlled base retained. No shipping/physical evidence or acceptance. https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8109212130"
+  },
+  "pending_qa08_brightness_producer": {
+    "status": "Queued; source committed, execution not verified",
+    "branch": "experiments/fidelity-qa08-moving-raster-20261227",
+    "base_sha": "a281f7ecfcd3cd5cda8e205b04144a348e591b58",
+    "source_sha": "2bcedd36b21b387e10a030a31e18b57693838034",
+    "request_blob": "46f69fc1a8dd6404d3755525d8cb122a11dcded3",
+    "run_id": 52041322410,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52041322410",
+    "issue": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8109212130",
+    "scope": "Observation only: staged Snes9x core logs actual S9xUpdateScreen band brightness/blanking plus INIDISP writes indexed by retro_run; native logs consumed per-line INIDISP and writes indexed by simulation counter. Sample f3680,3682,3775 plus neighbors, retain both candidate native counter offsets; existing 96-field raster control unchanged. Same pinned build/route, no raw raster/state exported. Atomic source commit pushed, request readback and exact queued run verified. Compilation, completeness/label alignment and result not yet verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "follow_up": "Verify exact run, archive and 96-field controls, validate reference core/callback and native simulation/render index mapping. If brightness divergence established, identify actionable writer/replay fault and implement scoped repair with regressions; if no causal difference or no actionable producer, preserve hold and pivot QA07. No forced brightness, blanket masks or global timing change."
   }
 }

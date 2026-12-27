@@ -13,7 +13,7 @@ class BeamExecutionStatePatch(unittest.TestCase):
         paths = [root / "snesrecomp/runner/src/beam_frame_driver.c",
                  root / "snesrecomp/runner/src/beam_frame_driver.h",
                  root / "src/game_rtl.c"]
-        texts = ["#include <stdint.h>\nstatic uint32_t s_resume_pc;\nstatic bool s_wai_halted;\n" + repair.OLD + "\n    dma_doHdma(g_snes->dma);\n",
+        texts = ["#include <stdint.h>\nstatic uint32_t s_resume_pc;\nstatic bool s_wai_halted;\n" + "  ppu_rasterRenderBegin(g_ppu);\n  dma_initHdma(g_snes->dma);\n" + repair.OLD + "\n    dma_doHdma(g_snes->dma);\n",
                  "#define SNESRECOMP_BEAM_FRAME_DRIVER_H\nvoid snes_beam_frame_driver_reset(void);\n",
                  "    .session_reset = &GameSessionReset,\n"]
         for p, s in zip(paths, texts):
@@ -33,6 +33,8 @@ class BeamExecutionStatePatch(unittest.TestCase):
                 c, h, g = [p.read_text() for p in paths]
                 self.assertIn(repair.NEW, c)
                 self.assertNotIn(repair.OLD, c)
+                self.assertLess(c.index("ppu_rasterApplyLine(g_ppu, 261);"), c.index("dma_initHdma(g_snes->dma);"))
+                self.assertLess(c.index("dma_startDma(g_snes->dma, vblank_hdmaen, true);"), c.index("dma_initHdma(g_snes->dma);"))
                 self.assertIn("s_resume_pc = pc;", c)
                 self.assertIn("s_wai_halted = b[4] != 0;", c)
                 self.assertIn("if (!pc && b[4]) return 0;", c)

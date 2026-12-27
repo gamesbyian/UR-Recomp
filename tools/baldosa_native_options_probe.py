@@ -328,6 +328,29 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
         raise ValueError("Selected swap did not survive cold readback")
     if (swap_user / "host-state-v1.txt").exists():
         raise ValueError("Selected remap modified racer selection")
+    # Move an existing binding to unused L3, leaving South unbound.
+    (swap_work / "log.txt").rename(swap_work / "pair-cold-log.txt")
+    move_log = run_game_with_config(
+        exe, rom, swap_user, swap_work, "48", video, timeout,
+        volume=100, reuse_config=True, pad_swap_stage="move")
+    move_marker = ("UR_BALDOSA_OPTIONS_PAD_PAIR seat=1 result=MAPPING SAVED "
+                   "first=SOUTH:NONE second=L3:SELECT")
+    if move_log.splitlines().count(move_marker) != 1:
+        raise ValueError("Selected vacant L3 assignment did not apply")
+    move_saved = ini.read_bytes()
+    if move_saved != pair_saved.replace(
+            b"Controls = DpadUp,DpadDown,DpadLeft,DpadRight,A,Start,B,Back,Y,X,L1,R1",
+            b"Controls = DpadUp,DpadDown,DpadLeft,DpadRight,L3,Start,B,Back,Y,X,L1,R1"):
+        raise ValueError("Vacant assignment changed unrelated config bytes")
+    (swap_work / "log.txt").rename(swap_work / "move-log.txt")
+    move_cold = run_game_with_config(
+        exe, rom, swap_user, swap_work, "48", video, timeout,
+        volume=100, reuse_config=True, pad_swap_stage="cold")
+    if ("UR_BALDOSA_OPTIONS_PAD_VACANT_READ seat=1 south=NONE l3=SELECT"
+            not in move_cold.splitlines() or ini.read_bytes() != move_saved):
+        raise ValueError("Vacant assignment did not survive cold readback")
+    if (swap_user / "host-state-v1.txt").exists():
+        raise ValueError("Vacant assignment modified racer selection")
     # Do not seed config.ini: exercise the framework's normal implicit
     # generated config, then the identical production swap and cold readback.
     default_work = out / "game7_implicit_pad_swap"
@@ -386,6 +409,7 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
         "distinct_configured_pad_pages_verified": True,
         "pad_swaps_live_cancel_and_cold_verified": True,
         "selected_nonface_swap_live_and_cold_verified": True,
+        "unused_button_assignment_live_and_cold_verified": True,
         "implicit_generated_pad_swaps_verified": True,
         "defaults_restored": True,
         "damaged_file_preserved_aside": True,

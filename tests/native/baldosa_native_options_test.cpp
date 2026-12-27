@@ -100,6 +100,11 @@ int main() {
         const auto shoulders = baldosa_swap_face_buttons_ini(source, 1, 10, 11, 9, 10);
         assert(shoulders && *shoulders == prefix + p1 +
             "ControlsP2 = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,B,X,A,Y,R1,L1\r\n" + suffix);
+        const auto moved = baldosa_swap_face_buttons_ini(source, 0, 6, -1, 0, 7);
+        assert(moved && *moved == prefix +
+            "Controls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,L3, B,Y,X,L1,R1\r\n" + p2 + suffix);
+        assert(baldosa_swap_face_buttons_ini(*moved, 0, 6, -1, 7, 0) == source);
+        assert(!baldosa_swap_face_buttons_ini(source, 0, 6, -1, 0, 1));
         assert(!baldosa_swap_face_buttons_ini(source, 0, 6, 0, 0, 16));
         assert(!baldosa_swap_face_buttons_ini(source, 0, 6, 0, 0, 0));
         const std::string defaults =
@@ -173,6 +178,33 @@ int main() {
         assert(baldosa_publish_face_button_swap<4>(
             ini, local, 0, 100, before, snapshot, foreign_reload) == Result::Uncertain);
         assert(slurp(ini) == foreign && reloads == 5);
+    }
+
+    // Vacant assignment uses the same all-seat reload/readback contract.
+    {
+        using Result = BaldosaPadSwapResult;
+        const auto ini = root / "pad-move.ini";
+        const auto local = root / "config.local.ini";
+        const std::string original =
+            "[GamepadMap]\nControls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,A,B,Y,X,L1,R1\n";
+        { std::ofstream out(ini, std::ios::binary); out << original; }
+        const auto changed = baldosa_swap_face_buttons_ini(original, 0, 6, -1, 0, 7);
+        assert(changed);
+        std::array<int, 34> live{};
+        live[0] = 106;
+        const auto before = live;
+        auto wanted = before;
+        std::swap(wanted[0], wanted[7]);
+        auto snapshot = [&] { return live; };
+        auto reload = [&] { live = slurp(ini) == *changed ? wanted : before; };
+        assert(baldosa_publish_face_button_swap<17>(
+            ini, local, 0, 100, before, snapshot, reload, 0, 7) == Result::Unsupported);
+        assert(baldosa_publish_face_button_swap<17>(
+            ini, local, 0, 100, before, snapshot, reload, 0, 7, 0) == Result::Saved);
+        assert(slurp(ini) == *changed && live == wanted);
+        assert(baldosa_publish_face_button_swap<17>(
+            ini, local, 0, 100, wanted, snapshot, reload, 7, 0, 0) == Result::Saved);
+        assert(slurp(ini) == original && live == before);
     }
 
     // No file: the framework's own configuration stays authoritative and the

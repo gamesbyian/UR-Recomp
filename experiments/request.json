@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Does the moving upper split-screen discrepancy follow the brightness state actually consumed by the reference and native renderers, and where do their INIDISP writes differ?",
-  "expected": "Retain three exact sampled fields with reference redraw-band brightness, native per-line display state, and bounded INIDISP producer writes. Preserve all production transformations and the 96-field raster control; do not change rendering or award acceptance.",
+  "question": "Does replaying the preceding vblank journal before V=0 HDMA eliminate the upper split-screen brightness discrepancy without changing gameplay or lower-screen presentation?",
+  "expected": "Retain the same 96-field paired raster/state comparison and sampled consumed brightness. Preserve line-zero and subsequent replay, existing timing and RGB565 transformations; compare against prior source-bound control before integration.",
   "owner": "fidelity",
-  "attempt": 3
+  "attempt": 4
 }

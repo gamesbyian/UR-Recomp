@@ -44,6 +44,24 @@ python3 tools/baldosa_decode_symbol_cycle_patch.py "$TMP/baldosa/src/gen/bank01_
 python3 tools/baldosa_upload_pair_bus_order_patch.py --game "$TMP/baldosa" > "$OUT/upload-repair.txt"
 python3 tools/baldosa_hvbjoy_operand_patch.py "$TMP/baldosa/src/gen/bank80_part0f_v2.c" --qualify
 python3 tools/baldosa_beam_execution_state_patch.py --game "$TMP/baldosa"
+# Candidate: replay preceding vblank writes before initializing/consuming V=0 HDMA.
+python3 - "$TMP/baldosa/snesrecomp/runner/src/beam_frame_driver.c" <<'PY'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1])
+s=p.read_text()
+old="  ppu_rasterRenderBegin(g_ppu);\n  dma_initHdma(g_snes->dma);"
+new="""  ppu_rasterRenderBegin(g_ppu);
+  /* Replay the preceding vblank before the first consuming HDMA slot.
+   * Leave line zero's own journal entries in the existing line loop. */
+  ppu_rasterApplyLine(g_ppu, 261);
+  uint8_t vblank_hdmaen;
+  if (ppu_rasterTakeHdmaen(&vblank_hdmaen))
+    dma_startDma(g_snes->dma, vblank_hdmaen, true);
+  dma_initHdma(g_snes->dma);"""
+assert s.count(old)==1
+p.write_text(s.replace(old,new,1))
+PY
 python3 tools/baldosa_apu_rollback_clock_patch.py "$TMP/baldosa/snesrecomp/runner/src/common_rtl.c"
 python3 tools/baldosa_persistent_execution_patch.py --game "$TMP/baldosa"
 python3 tools/baldosa_joy_word_timing_patch.py "$TMP/baldosa/snesrecomp/runner/src/cpu_state.c"

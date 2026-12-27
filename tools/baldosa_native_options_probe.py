@@ -310,32 +310,40 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
     default_work.mkdir()
     default_user = out / "Implicit Pad User"
     default_user.mkdir()
-    default_ini = default_work / "config.ini"
-    # The host may anchor its cwd to the executable; isolate both locations
-    # from the parallel journeys sharing the original build.
-    import shutil
-    default_exe = default_work / exe.name
-    shutil.copy2(exe, default_exe)
+    # The staged host honors SNESRECOMP_USER_DATA_DIR before implicit config
+    # discovery, even when the executable and subprocess cwd are elsewhere.
+    # The ordinary portable launcher uses this same mutable-root authority.
+    default_ini = default_user / "config.ini"
+    if default_ini.exists():
+        raise ValueError("Implicit config journey was not a fresh launch")
     default_before = run_game_with_config(
-        default_exe, rom, default_user, default_work, "48", video, timeout,
+        exe, rom, default_user, default_work, "48", video, timeout,
         volume=100, reuse_config=True, implicit_config=True,
         pad_swap_stage="cold")
     if not default_ini.is_file():
-        raise ValueError("Implicit framework launch did not generate config.ini")
+        raise ValueError("Implicit framework launch did not generate user-root config.ini: "
+                         + default_before[-2000:])
+    default_original = default_ini.read_bytes()
     (default_work / "log.txt").rename(default_work / "before-log.txt")
     default_swap = run_game_with_config(
-        default_exe, rom, default_user, default_work, "48", video, timeout,
+        exe, rom, default_user, default_work, "48", video, timeout,
         volume=100, reuse_config=True, implicit_config=True,
         pad_swap_stage="swap")
     (default_work / "log.txt").rename(default_work / "swap-log.txt")
     default_saved = default_ini.read_bytes()
+    if default_saved == default_original:
+        raise ValueError("Implicit pad swaps did not change generated config bytes")
     default_cold = run_game_with_config(
-        default_exe, rom, default_user, default_work, "48", video, timeout,
+        exe, rom, default_user, default_work, "48", video, timeout,
         volume=100, reuse_config=True, implicit_config=True,
         pad_swap_stage="cold")
     verify_default_pad_swap(default_before, default_swap, default_cold)
     if default_ini.read_bytes() != default_saved:
         raise ValueError("Implicit cold inspection changed the saved config")
+    if (default_work / "config.ini").exists():
+        raise ValueError("Implicit config leaked into subprocess cwd")
+    if (default_user / "host-state-v1.txt").exists():
+        raise ValueError("Implicit pad remapping modified racer selection")
     return {
         "scope": "native-windows-options-semantic-pad-journey",
         "readonly_config_case": "enforced_and_refused" if enforced

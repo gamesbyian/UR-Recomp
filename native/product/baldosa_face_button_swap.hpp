@@ -32,11 +32,12 @@ inline bool equal(std::string_view a, std::string_view b) {
 }
 } // namespace pad_swap_detail
 
-// expected_south/east are offsets within the seat's 12 SNES commands, as read
+// Expected commands are offsets within the seat's 12 SNES commands, as read
 // from FindCmdForGamepadButton. Only explicit unique simple rows are editable.
 // Unsupported spellings, chords, ambiguous rows and stale mappings are refused.
 inline std::optional<std::string> baldosa_swap_face_buttons_ini(
-    std::string_view source, int seat, int expected_south, int expected_east) {
+    std::string_view source, int seat, int expected_south, int expected_east,
+    int first_button = 0, int second_button = 1) {
     using namespace pad_swap_detail;
     if (seat < 0 || seat > 1 || expected_south < 0 || expected_south >= 12 ||
         expected_east < 0 || expected_east >= 12 || expected_south == expected_east ||
@@ -45,9 +46,12 @@ inline std::optional<std::string> baldosa_swap_face_buttons_ini(
     constexpr std::array<std::string_view, 17> names{
         "A", "B", "X", "Y", "Back", "Guide", "Start", "L3", "R3",
         "L1", "R1", "DpadUp", "DpadDown", "DpadLeft", "DpadRight", "L2", "R2"};
+    if (first_button < 0 || second_button < 0 || first_button == second_button ||
+        first_button >= static_cast<int>(names.size()) ||
+        second_button >= static_cast<int>(names.size())) return std::nullopt;
     const std::string_view key = seat == 0 ? "Controls" : "ControlsP2";
     bool in_map = false, seen_map = false, seen_row = false;
-    std::size_t south_pos = 0, east_pos = 0;
+    std::size_t south_pos = 0, east_pos = 0, south_len = 0, east_len = 0;
     for (std::size_t pos = 0; pos < source.size();) {
         const auto nl = source.find('\n', pos);
         const auto end = nl == std::string_view::npos ? source.size() : nl;
@@ -90,23 +94,32 @@ inline std::optional<std::string> baldosa_swap_face_buttons_ini(
             if (equal(token, "Rb")) index = 10;
             if (index == names.size() || (used & (1u << index))) return std::nullopt;
             used |= 1u << index;
-            if (index == 0) {
+            if (index == static_cast<std::size_t>(first_button)) {
                 if (cmd != expected_south) return std::nullopt;
                 south_pos = static_cast<std::size_t>(token.data() - source.data());
-            } else if (index == 1) {
+                south_len = token.size();
+            } else if (index == static_cast<std::size_t>(second_button)) {
                 if (cmd != expected_east) return std::nullopt;
                 east_pos = static_cast<std::size_t>(token.data() - source.data());
+                east_len = token.size();
             }
             if (comma != std::string_view::npos) rest.remove_prefix(comma + 1);
         }
-        if ((used & 3u) != 3u) return std::nullopt;
+        if (!south_len || !east_len) return std::nullopt;
     }
     if (!seen_row) return std::nullopt;
     std::string result(source);
-    const char south = result[south_pos];
-    const char east = result[east_pos];
-    result[south_pos] = east;
-    result[east_pos] = south;
+    const std::string south(source.substr(south_pos, south_len));
+    const std::string east(source.substr(east_pos, east_len));
+    // Replace the later token first so differing token lengths never shift
+    // the earlier offset. Preserve whitespace and the exact token spellings.
+    if (south_pos < east_pos) {
+        result.replace(east_pos, east_len, south);
+        result.replace(south_pos, south_len, east);
+    } else {
+        result.replace(south_pos, south_len, east);
+        result.replace(east_pos, east_len, south);
+    }
     return result;
 }
 
@@ -154,10 +167,13 @@ BaldosaPadSwapResult baldosa_publish_face_button_swap(
     const std::filesystem::path& local_override,
     int seat, int first_command,
     const std::array<int, 2 * Buttons>& expected_live,
-    Snapshot snapshot, Reload reload) {
+    Snapshot snapshot, Reload reload, int first_button = 0, int second_button = 1) {
     using Result = BaldosaPadSwapResult;
     static_assert(Buttons >= 2);
-    if (path.empty() || seat < 0 || seat > 1 ||
+    if (path.empty() || seat < 0 || seat > 1 || first_button < 0 ||
+        second_button < 0 || first_button == second_button ||
+        static_cast<std::size_t>(first_button) >= Buttons ||
+        static_cast<std::size_t>(second_button) >= Buttons ||
         !pad_swap_detail::no_local_override(local_override))
         return Result::Unsupported;
     TournamentLaunchPathLock lock(path, true);
@@ -165,11 +181,11 @@ BaldosaPadSwapResult baldosa_publish_face_button_swap(
     if (snapshot() != expected_live) return Result::ChangedElsewhere;
     const auto source = pad_swap_detail::read_config(path);
     if (!source) return Result::Unsupported;
-    const auto south = static_cast<std::size_t>(seat) * Buttons;
-    const auto east = south + 1;
+    const auto south = static_cast<std::size_t>(seat) * Buttons + first_button;
+    const auto east = static_cast<std::size_t>(seat) * Buttons + second_button;
     const auto updated = baldosa_swap_face_buttons_ini(
         *source, seat, expected_live[south] - first_command,
-        expected_live[east] - first_command);
+        expected_live[east] - first_command, first_button, second_button);
     if (!updated) return Result::Unsupported;
     auto wanted = expected_live;
     std::swap(wanted[south], wanted[east]);

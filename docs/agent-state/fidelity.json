@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 431,
+  "revision": 432,
   "status": "running",
-  "updated_utc": "2026-12-27T11:59:00Z",
+  "updated_utc": "2026-12-27T13:02:29Z",
   "last_confirmed": {
-    "kind": "qa01_current_bowl_competitive_outcome_verified",
-    "source_sha": "19f13fa6fa5fd26a3add80c6f1ad2330cbe56139",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52098438575",
-    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, ledger and QA01 transplant contract; main155047c3388087d728ab1795595c7c87f50ebba3 unchanged. Resumed rev430. Exact run52098438575 source19f13fa6fa5fd26a3add80c6f1ad2330cbe56139 validate161093513374 and script161093657491 success. Independently downloaded artifact17972600344 19664 bytes SHA256 a145ce37123f3ed821f79f69b6d6f568857f97e5d645a6f67d5db93211fa3abf matches listing, ten ZIP entries CRC clean, exact source-bound success/unreviewed zero-credit receipt. Reviewed source observer blob b18c336f1c91304ca43a4e42a2cb41c31b70bfa5 and actual decoded JSON. Both enter Bowl as MIKE, f984/985, tally/result/stable at relative3295/3365/3371, identical displayed score764, MEGA64 and QUALIFY68. Both active Switcher entry relative +341 after result onset; +349/+354 samples active and exact earned rank764 holder0, stored/computed checksum57340, all150 record words/holders agree. Independently compared six paired full SRAM hashes, all six equal including follow-through; historical three saved-menu timing bytes no longer differ in these samples. No cold reload or future generalization. 593 supplied relative nonzero rows each agree, no CPU-consumed proof. Producer exit0. One-frame absolute offset not material in this bounded competitive/progression scenario; no production change warranted. No delivered audio, continuous AV, physical/ship candidate or gate credit. QA01 https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8119764038. Windows rev520 independently owns #3540 modal release repair. Existing Zoo extra effect and other holds retained. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qa01_current_switcher_competitive_experiment_dispatched",
+    "source_sha": "a8f2bcf0df6fd475df3755f816e7f811219308b4",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52112769399",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live fidelity rev431. Main155047c3388087d728ab1795595c7c87f50ebba3. Reviewed QA01 census, missing-witness matrix, archived original Switcher terminal boundary and historical paired Race B result 1:08.81 MIKE (old runtime, no current rank proof). Source entry12327/result17030, verified source terminal prelude; existing producer supports this complete route, unlike Jumps/Hunter. Current post-HDMA build uses proven Bowl staging recipe with Switcher and source-followthrough, independent actual supplied-input reopen, WRAM course/rider/result flags, PPU text decode, full rank table and checksums at entry/result and six follow-through samples +8..72. Observer records new earned rank separately from existing rank, reports state/text mismatch rather than requiring diagnostic equality; no claim of next Monster entry, cold disk or consumed input. Atomic source created from current main, all three exact blobs read back, exact push run52112769399 in progress. Windows rev521 independently owns #3540 modal release; no overlapping repair or nomination change. No compile or runtime result verified, no production change, no physical/exact shipping evidence or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -502,9 +502,9 @@
   ],
   "next": {
     "work_id": "QA01-NONDRAGSTER-COMPETITIVE-OUTCOME",
-    "action": "Select a distinct complete competitive event beyond verified Dragster and Bowl",
-    "first_move": "Review live QA01 census, first-event witness matrix and existing 2014 complete-event producer support for an earned non-Dragster Race (prefer Switcher if a real completed input route exists; otherwise another supported course). Reuse already retained current-source evidence if adequate. Require actual course, distinct competitive result/rank and follow-through, avoid rerunning historical failed Jumps/Hunter stimuli or the known Zoo audio diagnostic. If no usable completed original route, pivot to cheapest concrete observable product or candidate-qualification gap, not internal trace expansion; coordinate with Windows.",
-    "pass_condition": "New bounded original/native complete competitive outcome or specific actionable material defect; preserve formal candidate requirements."
+    "action": "Review exact Switcher experiment outcome and act on material findings",
+    "first_move": "Inspect run52112769399 exact source a8f2bcf0df6fd475df3755f816e7f811219308b4, jobs and artifact receipt; independently review actual result/ranked table and follow-through. Historical expected MIKE 1:08.81; no historical rank assumption. Diagnose material mismatches or observer failure; if bounded positive, record existing QA01 issue, then prioritize cheapest remaining observable product/candidate qualification gap with Windows coordination rather than internal trace expansion.",
+    "pass_condition": "Independent bounded competitive result and rank/follow-through disposition or targeted fix for demonstrated defect; no formal credit without required independent exact candidate evidence."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2831,5 +2831,18 @@
     "job_id": 161093657491,
     "issue": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8119764038",
     "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, ledger and QA01 transplant contract; main155047c3388087d728ab1795595c7c87f50ebba3 unchanged. Resumed rev430. Exact run52098438575 source19f13fa6fa5fd26a3add80c6f1ad2330cbe56139 validate161093513374 and script161093657491 success. Independently downloaded artifact17972600344 19664 bytes SHA256 a145ce37123f3ed821f79f69b6d6f568857f97e5d645a6f67d5db93211fa3abf matches listing, ten ZIP entries CRC clean, exact source-bound success/unreviewed zero-credit receipt. Reviewed source observer blob b18c336f1c91304ca43a4e42a2cb41c31b70bfa5 and actual decoded JSON. Both enter Bowl as MIKE, f984/985, tally/result/stable at relative3295/3365/3371, identical displayed score764, MEGA64 and QUALIFY68. Both active Switcher entry relative +341 after result onset; +349/+354 samples active and exact earned rank764 holder0, stored/computed checksum57340, all150 record words/holders agree. Independently compared six paired full SRAM hashes, all six equal including follow-through; historical three saved-menu timing bytes no longer differ in these samples. No cold reload or future generalization. 593 supplied relative nonzero rows each agree, no CPU-consumed proof. Producer exit0. One-frame absolute offset not material in this bounded competitive/progression scenario; no production change warranted. No delivered audio, continuous AV, physical/ship candidate or gate credit. QA01 https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8119764038. Windows rev520 independently owns #3540 modal release repair. Existing Zoo extra effect and other holds retained. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+  },
+  "pending_switcher_competitive_outcome": {
+    "status": "Dispatched; exact push run in progress",
+    "branch": "experiments/fidelity-switcher-competitive-outcome-20261227",
+    "base_sha": "155047c3388087d728ab1795595c7c87f50ebba3",
+    "source_sha": "a8f2bcf0df6fd475df3755f816e7f811219308b4",
+    "run_id": 52112769399,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52112769399",
+    "request_blob": "56afa23d4f5071061026114e99f5dbade2fc75e6",
+    "recipe_blob": "271f3173de7f2a3a928efbb511722f9853014003",
+    "observer_blob": "2b33992a645329dfbcd6bff585405f5d6380a012",
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live fidelity rev431. Main155047c3388087d728ab1795595c7c87f50ebba3. Reviewed QA01 census, missing-witness matrix, archived original Switcher terminal boundary and historical paired Race B result 1:08.81 MIKE (old runtime, no current rank proof). Source entry12327/result17030, verified source terminal prelude; existing producer supports this complete route, unlike Jumps/Hunter. Current post-HDMA build uses proven Bowl staging recipe with Switcher and source-followthrough, independent actual supplied-input reopen, WRAM course/rider/result flags, PPU text decode, full rank table and checksums at entry/result and six follow-through samples +8..72. Observer records new earned rank separately from existing rank, reports state/text mismatch rather than requiring diagnostic equality; no claim of next Monster entry, cold disk or consumed input. Atomic source created from current main, all three exact blobs read back, exact push run52112769399 in progress. Windows rev521 independently owns #3540 modal release; no overlapping repair or nomination change. No compile or runtime result verified, no production change, no physical/exact shipping evidence or acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "follow_up": "Inspect exact source-bound receipt and actual decoded result, ranks and follow-through. Distinguish observer/producer failures from real product differences; if new earned rank is absent inspect original initial and final table before classifying; do not claim next course or acceptance."
   }
 }

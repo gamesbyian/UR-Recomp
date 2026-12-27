@@ -313,13 +313,16 @@ void native_options_activate() {
     case BaldosaPadSwapResult::ReloadFailedRestored: g_pad_swap_status = "RELOAD FAILED: RESTORED"; break;
     case BaldosaPadSwapResult::Uncertain: g_pad_swap_status = "CHECK CONFIG / RESTART"; break;
     }
-    std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_SWAP seat=%d result=%s\n",
-                 seat + 1, g_pad_swap_status);
+    std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_SWAP seat=%d result=%s south=%s east=%s\n",
+                 seat + 1, g_pad_swap_status,
+                 native_pad_single_command(seat, kGamepadBtn_A),
+                 native_pad_single_command(seat, kGamepadBtn_B));
 }
 void native_options_close() {
     if (g_pad_swap_confirm && native_pad_swap_page()) {
         g_pad_swap_confirm.reset();
         g_pad_swap_status = "SWAP CANCELLED";
+        std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_SWAP_CANCELLED\n");
         return;
     }
     reset_pad_swap_prompt();
@@ -3642,6 +3645,30 @@ static void drive_root_smoke(unsigned frame) {
     // physical D-pad semantic edges through the live P1/P2 mapping pages.
     const bool pad_pages_probe = std::strcmp(opt, "48") == 0;
     if (std::strcmp(opt, "12") == 0 || pad_pages_probe) {
+        // Separate cold/rebind journey: no volume or display change can
+        // rewrite the fixture config before the production swap transaction.
+        if (const char* stage = pad_pages_probe
+                ? std::getenv("UR_BALDOSA_QA_PAD_SWAP_STAGE") : nullptr) {
+            const bool swap = std::strcmp(stage, "swap") == 0;
+            if (!swap && std::strcmp(stage, "cold") != 0) std::abort();
+            const int button =
+                frame >= 60 && frame <= 63 ? kGamepadBtn_DpadDown :
+                frame == 64 ? kGamepadBtn_A :
+                frame >= 66 && frame <= 68 ? kGamepadBtn_DpadDown :
+                frame == 70 ? kGamepadBtn_A :
+                frame == 72 ? kGamepadBtn_DpadRight :
+                swap && (frame == 74 || frame == 78 || frame == 80 ||
+                         frame == 86 || frame == 88) ? kGamepadBtn_A :
+                swap && frame == 76 ? kGamepadBtn_B :
+                (swap ? frame >= 82 && frame <= 84 :
+                        frame >= 74 && frame <= 76) ? kGamepadBtn_DpadRight :
+                frame == 90 || frame == 92 || frame == 94 ? kGamepadBtn_B :
+                frame == 96 ? kGamepadBtn_A : -1;
+            if (button >= 0 &&
+                (!ur_baldosa_modern_root_gamepad(0, button, 1) ||
+                 !ur_baldosa_modern_root_gamepad(0, button, 0))) std::abort();
+            return;
+        }
         if (const char* steps = std::getenv("UR_BALDOSA_QA_GHOST_OPTIONS_STEPS")) {
             const int count = std::atoi(steps);
             if (count < 0 || count > 2) std::abort();

@@ -360,7 +360,7 @@ class CiTriggerPolicyTest(unittest.TestCase):
         )
         self.assertIn("|| inputs.run_on_draft == true", header)
         self.assertIn("runs-on: windows-2022", header)
-        self.assertIn("timeout-minutes: 35", header)
+        self.assertIn("timeout-minutes: 45", header)
         # Cancelling superseded PR jobs stays enabled and manual calls do
         # not cancel one another. The expensive Windows journey is still
         # present and reachable for non-draft PRs and dispatched branches.

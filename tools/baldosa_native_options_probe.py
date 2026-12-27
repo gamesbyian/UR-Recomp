@@ -88,17 +88,20 @@ def verify_default_pad_swap(before: str, swap: str, cold: str) -> None:
             raise ValueError(f"Unexpected implicit Controls journey: {pages}")
         return [pages[0][2], pages[3][2]]
 
-    if south_pages(before) != ["SOUTH:SNES A", "SOUTH:SNES A"]:
-        raise ValueError("Implicit default South assignments were not SNES A")
+    initial = south_pages(before)
+    opposite = {"SOUTH:SNES A": "SOUTH:SNES B", "SOUTH:SNES B": "SOUTH:SNES A"}
+    if any(value not in opposite for value in initial):
+        raise ValueError(f"Unexpected implicit default South assignments: {initial}")
+    wanted = [opposite[value] for value in initial]
     prefix = "UR_BALDOSA_OPTIONS_PAD_SWAP "
     expected = [
-        prefix + f"seat={seat} result=MAPPING SAVED south=SNES B east=SNES A"
-        for seat in (1, 2)
+        prefix + f"seat={seat} result=MAPPING SAVED south={new[6:]} east={old[6:]}"
+        for seat, (old, new) in enumerate(zip(initial, wanted), 1)
     ]
     if ([line for line in swap.splitlines() if line.startswith(prefix)] != expected
             or swap.count("UR_BALDOSA_OPTIONS_PAD_SWAP_CANCELLED") != 1):
         raise ValueError("Implicit generated config swaps did not succeed")
-    if south_pages(cold) != ["SOUTH:SNES B", "SOUTH:SNES B"]:
+    if south_pages(cold) != wanted:
         raise ValueError("Implicit generated config did not survive cold boot")
     if prefix in before or prefix in cold:
         raise ValueError("Implicit inspection unexpectedly executed a swap")

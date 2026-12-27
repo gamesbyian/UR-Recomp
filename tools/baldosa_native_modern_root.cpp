@@ -94,6 +94,7 @@ int snesrecomp_desktop_product_apply_display(int fullscreen, int vsync);
 int snesrecomp_desktop_product_get_volume(void);
 int snesrecomp_desktop_product_set_volume(int percent);
 const char* snesrecomp_desktop_product_pad_config(void);
+int snesrecomp_desktop_product_pad_swap_ready(int seat);
 void snesrecomp_desktop_product_reload_pad_config(void);
 // Staged by tools/baldosa_sdl_controller_lifecycle_spike.py: the SDL
 // instance holding a seat (-1 when none), and moving a seated pad to an
@@ -290,6 +291,16 @@ void native_options_activate() {
     const int seat = g_options.controls_page == 1 ? 0 : 1;
     const auto expected = *g_pad_swap_confirm;
     g_pad_swap_confirm.reset();
+    // A guest-owned held face command keeps its old mapping until release.
+    // Refuse before writing or reloading; a fresh confirmation can retry.
+    if (!snesrecomp_desktop_product_pad_swap_ready(seat)) {
+        g_pad_swap_status = "RELEASE SOUTH / EAST";
+        std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_SWAP seat=%d result=%s south=%s east=%s\n",
+                     seat + 1, g_pad_swap_status,
+                     native_pad_single_command(seat, kGamepadBtn_A),
+                     native_pad_single_command(seat, kGamepadBtn_B));
+        return;
+    }
     auto result = BaldosaPadSwapResult::Unsupported;
     const char* config = snesrecomp_desktop_product_pad_config();
     if (config && *config) {

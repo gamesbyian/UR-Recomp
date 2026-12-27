@@ -143,6 +143,15 @@ SEAM = (
     "  /* The no-launcher default path is config.ini in the host-anchored cwd. */\n"
     "  return g_active_config_file ? g_active_config_file : \"config.ini\";\n"
     "}\n"
+    "/* A live remap must not alias an earlier guest-owned held command.\n"
+    " * The menu Confirm itself has no guest command latch. */\n"
+    "int snesrecomp_desktop_product_pad_swap_ready(int seat) {\n"
+    "  if (seat < 0 || seat >= 2) return 0;\n"
+    "  const GamepadInfo *gi = &g_gamepad[seat];\n"
+    "  if (gi->joystick_id == -1) return 1;\n"
+    "  return !(((gi->modifiers & (1u << kGamepadBtn_A)) && gi->last_cmd[kGamepadBtn_A]) ||\n"
+    "           ((gi->modifiers & (1u << kGamepadBtn_B)) && gi->last_cmd[kGamepadBtn_B]));\n"
+    "}\n"
     "void snesrecomp_desktop_product_reload_pad_config(void) {\n"
     "  const char *path = snesrecomp_desktop_product_pad_config();\n"
     "  if (path) ConfigReloadGamepadMap(path);\n"
@@ -155,6 +164,7 @@ DECLARATIONS = (
     "int snesrecomp_desktop_product_get_volume(void);\n"
     "int snesrecomp_desktop_product_set_volume(int percent);\n"
     "const char *snesrecomp_desktop_product_pad_config(void);\n"
+    "int snesrecomp_desktop_product_pad_swap_ready(int seat);\n"
     "void snesrecomp_desktop_product_reload_pad_config(void);\n"
 )
 

@@ -56,6 +56,11 @@ class BaldosaModernOptionsSpikeTests(unittest.TestCase):
         self.assertIn("if (g_product_local_override_loaded) return NULL;", staged)
         self.assertIn('g_active_config_file ? g_active_config_file : "config.ini"', staged)
         self.assertIn("ConfigReloadGamepadMap(path);", staged)
+        self.assertIn("const GamepadInfo *gi = &g_gamepad[seat];", staged)
+        self.assertIn("gi->joystick_id == -1", staged)
+        for button in ("A", "B"):
+            self.assertIn(f"(gi->modifiers & (1u << kGamepadBtn_{button})) && gi->last_cmd[kGamepadBtn_{button}]", staged)
+        self.assertEqual(staged.count("int snesrecomp_desktop_product_pad_swap_ready("), 1)
         self.assertEqual(staged.count("const char *snesrecomp_desktop_product_pad_config("), 1)
         self.assertEqual(staged.count("void snesrecomp_desktop_product_reload_pad_config("), 1)
         # No guest, simulation or save code is reachable from here.
@@ -96,6 +101,10 @@ class BaldosaModernOptionsSpikeTests(unittest.TestCase):
                      "snesrecomp_desktop_product_get_volume",
                      "snesrecomp_desktop_product_set_volume"):
             self.assertIn(name, root)
+        activation = root.split("void native_options_activate()", 1)[1].split("void ", 1)[0]
+        self.assertLess(activation.index("snesrecomp_desktop_product_pad_swap_ready(seat)"),
+                        activation.index("baldosa_publish_face_button_swap"))
+        self.assertIn("RELEASE SOUTH / EAST", activation)
         self.assertIn("ModernRootDestination::Options", root.split(
             "kNativeRootAvailable", 1)[1].split(";", 1)[0])
         model = (ROOT / "native/product/baldosa_native_options.hpp").read_text()

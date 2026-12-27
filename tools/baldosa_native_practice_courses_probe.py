@@ -169,6 +169,9 @@ def pause_options_env(mode: int) -> dict:
         "UR_BALDOSA_PHYSICAL_PAUSE_SMOKE": "1",
         "UR_BALDOSA_PAUSE_OPTIONS_SMOKE": str(mode),
         "UR_BALDOSA_QA_MODAL_PAD_RELEASE": "1" if mode == 1 else "0",
+        # Hosted parallel windows need not have focus. The lifecycle adapter
+        # explicitly permits background pad events only for such test runs.
+        "UR_BACKGROUND_PAD_INPUT": "1" if mode == 1 else "0",
         "UR_BALDOSA_PAUSE_SMOKE_AT_FRAME": "2500",
         "UR_BALDOSA_PAUSE_REQUIRE_RACE": "1",
     }

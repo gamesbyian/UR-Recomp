@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 438,
+  "revision": 439,
   "status": "running",
-  "updated_utc": "2026-12-27T18:59:00Z",
+  "updated_utc": "2026-12-27T20:04:00Z",
   "last_confirmed": {
-    "kind": "native_windows_pr_package_independent_byte_audit",
-    "source_sha": "1d4cbb599183a80d5dfd021b4402dc8dde12256b",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8128041669",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; main branch endpoint155047c3388087d728ab1795595c7c87f50ebba3; resumed rev437. Windows rev528 #3540 exact head b5137cfc8e811a500a08f001cb33dc4b961ce779 open, six applicable automatic workflows successful, visual skipped. Native run52153247225 job161268866523 success including parallel journeys, actual full NTFS and package binding; tested merge source1d4cbb599183a80d5dfd021b4402dc8dde12256b. Independently downloaded three artifacts, all outer SHA256 match listing and CRCs clean. Package17994785794 size6344214 outer SHA256 325c49fac74873b4c47402cb2f3b48b2f81c0c839eb3dccc1a7ea09981d371d1; binding17994202218 size691 outer58040183599f835d948604590a58ed49a275aaace462893a1b6dde5c51209549. Inner ZIP6352435 bytes SHA256 b2595e6ef3e2c13033eb19cdff97accea11ea83e6d61b6368c728c33e5daa44e; MZ PE21016064 bytes fc788f047f17327007007070627a7c34d3125181929e78f2927355b6c46da59b. Exact four members, all three immutable lengths and hashes equal manifest/binding, source and ZIP sidecar match. Earned artifact17994955353 size1425 outer f4d57349703d5b2f15199f928fa5aef8b7a5c212a55461bc232788b39c7343f0; both manifest members lengths/hashes match; canonical course:01 race-1p elapsed_ticks60 1679 and producer report third separate game read-only exact reopen. No independent raw journey proof, not forced cut or cold Zoo ranked SRAM evidence. Native job reusable-input export explicitly skipped and no qa-baldosa-native-export among all30 artifacts; corrected Zoo-cut harness cannot admit this package alone. Windows owns integration; do not duplicate export before merge. Nominee unchanged, no production edit/credit. Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8128041669. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "consolidated_windows_export_dispatched",
+    "source_sha": "0020f1d232a113fc4a965c2d0dbb1f60fe63c656",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8129293996",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live rev438. Windows rev529 and PR3540 confirmed merged e9fbcdf82738dee87c4ede50f9272e4a693d8d0e, all15 changed blobs match tested synthetic merge (Windows review). Main branch endpoint confirms exact merge SHA. Main native smoke52160459415 succeeded, artifact17996780946 only windows-native-smoke; no reusable cohort. Recent Actions listing had no consolidated export in flight. Prior coordination #978 now actionable; created dedicated branch from exact main, replaced inherited experiments/request.json only, verified compare ahead1 behind0 only request file. Standing windows_candidate workflow export_campaign_inputs=true; exact request source0020f1d232a113fc4a965c2d0dbb1f60fe63c656, blob7ad671b0e2b946634a870b58a8c6c785ff4f0747, push run52164119025 confirmed queued. Handoff #978 comment8129293996 asks Windows reuse this one export; nomination remains Windows-owned, frozen nominee unchanged. No actual new runtime result, production edit or formal credit yet. Preserve prior QA08 residual and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -505,8 +505,8 @@
   ],
   "next": {
     "work_id": "QA01-EXACT-CANDIDATE-PERSISTENCE",
-    "action": "Prioritize actual candidate-bound cold-save qualification on consolidated Windows candidate; preserve QA08 residual and Zoo auditory holds.",
-    "first_move": "Check Windows checkpoint and #3540 integration, coordinate one consolidated exact-main export with required five-file qa-baldosa-native-export cohort and separate candidate binding. Do not rerun tested PR package merely to repeat byte audit. On nominated exact candidate execute existing corrected Zoo-cut harness; preserve independent and physical acceptance limitations.",
+    "action": "Resolve consolidated Windows export 52164119025 and advance cold-save qualification; preserve QA08 residual and Zoo auditory holds.",
+    "first_move": "Inspect exact run jobs and artifacts. Independently verify five-file qa-baldosa-native-export and separate same-run binding, package/source identity and producer outcomes; coordinate candidate nomination with Windows before formal qualification. Execute existing corrected Zoo-cut harness on admitted cohort; report actual evidence and independent/physical limits. If export fails repair specific cause, do not duplicate unrelated successful work.",
     "pass_condition": "Actual exact-candidate earned-record cold-save evidence or concrete verified runtime repair, with independent qualification limitations retained."
   },
   "fallback": {
@@ -2874,5 +2874,15 @@
     "job_id": 161233464786,
     "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; main155047c3388087d728ab1795595c7c87f50ebba3 unchanged; resumed rev436. Exact run52142132445 source7a34b69d466c2d4a104848f9dde1c682aaed8d92 validate161233304825 and script161233464786 success. Independently downloaded artifact17989621498 34019 bytes SHA256 d90dfd213dc815ddfaec7c5a40a1d87d13a2363ec55dc8d93143362b0bb6e918 matches listing; all11 CRC clean, exact source-bound success/unreviewed zero-credit receipt. Reviewed source observer and recipe; five paired raster anchors match. Recounted43 interior fields: 19 exact same-index,16 adjacent-only exact,8 nonexact all offsets. Seven best+1 residuals: 256..315 >1-channel-code pixels classified chromatic (not necessarily chromatic-only causes), x202..230/y91..153; f5196/f5220 identical large mask and counts. Consistent with historic medal-region hold, not proven sprite identity or producer. f5202 same/previous tie195 wrong,183 large (151 gray,32 chromatic), distinct x122..134/y90..197. Best captured CGRAM equal in all8; OAM5..10 differing bytes; no consumed-register or causality proof. f5190/f5211 scene-level same-index 25142/24545 wrong reduce to312/325 at+1. All named flags agree. Localized residual and distinct temporal transition remain unresolved, not an immateriality finding or demonstrated material producer defect. No global offset, palette remap or speculative edit; no repeat whole route merely to refine counts. QA08 https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8126935985. Windows rev527 #3540 remains open at9df02c4e, earlier 13/13 actual native journeys passed but overall job timed out on upload, workstream owns timeout retry and merge. No new nominee, no redundant export. Exact candidate-bound cold-save and physical presentation remain priority. No production edits or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
     "issue": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8126935985"
+  },
+  "pending_consolidated_windows_export": {
+    "status": "Queued; exact push confirmed",
+    "branch": "experiments/fidelity-consolidated-windows-20261227",
+    "base_sha": "e9fbcdf82738dee87c4ede50f9272e4a693d8d0e",
+    "source_sha": "0020f1d232a113fc4a965c2d0dbb1f60fe63c656",
+    "request_blob": "7ad671b0e2b946634a870b58a8c6c785ff4f0747",
+    "run_id": 52164119025,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52164119025",
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live rev438. Windows rev529 and PR3540 confirmed merged e9fbcdf82738dee87c4ede50f9272e4a693d8d0e, all15 changed blobs match tested synthetic merge (Windows review). Main branch endpoint confirms exact merge SHA. Main native smoke52160459415 succeeded, artifact17996780946 only windows-native-smoke; no reusable cohort. Recent Actions listing had no consolidated export in flight. Prior coordination #978 now actionable; created dedicated branch from exact main, replaced inherited experiments/request.json only, verified compare ahead1 behind0 only request file. Standing windows_candidate workflow export_campaign_inputs=true; exact request source0020f1d232a113fc4a965c2d0dbb1f60fe63c656, blob7ad671b0e2b946634a870b58a8c6c785ff4f0747, push run52164119025 confirmed queued. Handoff #978 comment8129293996 asks Windows reuse this one export; nomination remains Windows-owned, frozen nominee unchanged. No actual new runtime result, production edit or formal credit yet. Preserve prior QA08 residual and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

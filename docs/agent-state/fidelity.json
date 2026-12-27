@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 427,
+  "revision": 428,
   "status": "running",
-  "updated_utc": "2026-12-27T08:02:00Z",
+  "updated_utc": "2026-12-27T09:01:47Z",
   "last_confirmed": {
     "kind": "dragster_competitive_outcome_verified",
     "source_sha": "1fa59cda03a75c4bdcf2303718b19d984da13e68",
@@ -500,9 +500,9 @@
   ],
   "next": {
     "work_id": "FIDELITY-DISTINCT-COMPETITIVE-OUTCOME",
-    "action": "Select a distinct material competitive or functional coverage gap, not another strict diagnostic repeat.",
-    "first_move": "Review existing QA08 paired actual two-player result text and seat-attributed outcomes from retained full route evidence first. If not already covered, choose a bounded original/native comparison of settled winner, per-seat time/score and progression with distinct active P1/P2 stimulus, using existing validated stock route. Check current main and Windows checkpoint; avoid duplicating #3540 or tournament host work. If existing evidence is sufficient, pivot to another uncovered player journey or coordinated exact candidate evidence. Do not re-run Dragster, prior zero-score Jumps, or 96-field HDMA proof without a new product question.",
-    "pass_condition": "New actionable product defect or distinct source-bound observable player outcome evidence; no unqualified acceptance."
+    "action": "Inspect exact queued two-seat race experiment, independently review decoded result and final progression.",
+    "first_move": "Check run52085348635 source6ca1cbd6914a07c87ff7178e912165e9ba03e669 jobs and evidence, verify receipt and artifact integrity, review actual per-seat names/times or winner/score tokens and stable menu flags, distinguish missing decoder evidence from product discrepancy. If observer fails repair only demonstrated issue, if result matches record bounded outcome in existing QA issue; do not infer winner from equal generic text. Avoid duplicating Windows #3540 or prior timing research.",
+    "pass_condition": "Distinct source-bound seat-attributed actual outcome evidence or actionable runtime defect; no unqualified acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2791,5 +2791,17 @@
     "job_id": 161009262867,
     "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and project plan; main155047c3388087d728ab1795595c7c87f50ebba3 unchanged, resumed rev426. Exact run52072117536 validate161009145699 and script161009262867 success. Independently downloaded artifact17960919090 19205 bytes SHA256 455af5af3e3baac40b7f5cedfb0fb7b515daaf9048c20cf4ba6c61489fce1de0 matches listing, all10 ZIP entries CRC clean, exact source-bound success/unreviewed zero-credit receipt. Reviewed source observer and actual decoded results. Both enter f945 P1 MIKE rider0, rank initial60000 cs holder16; results f3026/3025 and stable f3032/3031, identical displayed MIKE 0:25.08 and three NO TIME rows. Both progress to active Zoo f3362/3361, rank2508 holder0, stored/computed checksum64620, full ranked word/holder hashes identical. 311 relative nonzero supplied rows match, raw input hashes differ by format, no independent CPU-consumed proof. Producer exit0. The observed one-frame milestone difference has no earned time/rank/progression consequence in this bounded route; actual input latency not tested. Final full SRAM/WRAM hashes differ, no material defect inferred from internal hash mismatch. No cold reload, exact shipping PE, physical or gate evidence. Existing 2P results timing and Zoo transient holds preserved. Windows rev516 owns #3540 controls and persistence; nominee unchanged. QA01 comment8115441455. No production edits required by observed result. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
     "issue": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8115441455"
+  },
+  "pending_qa08_competitive_outcome": {
+    "status": "Queued; actual two-seat result and progression witness",
+    "branch": "experiments/fidelity-qa08-competitive-outcome-20261227",
+    "base_sha": "155047c3388087d728ab1795595c7c87f50ebba3",
+    "source_sha": "6ca1cbd6914a07c87ff7178e912165e9ba03e669",
+    "run_id": 52085348635,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52085348635",
+    "request_blob": "2fb448bdd804f6b7e13ce1d7ccd89fea07073191",
+    "recipe_blob": "7235f5a5be4c27c8188a4a33a578f8be97e11fa2",
+    "observer_blob": "87970c2edd275325ed2668450438c0ef391574a8",
+    "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live rev427; main155047c3388087d728ab1795595c7c87f50ebba3 unchanged. Windows rev517 independently owns #3540 input ownership/remap/persistence. Reviewed prior QA08 retained checkpoint summaries, issue974 comments and analysis/data listing: raster/phase evidence does not establish independently decoded seat-specific competitive outcome. New bounded experiment reuses last successful post-HDMA staged build recipe and stock race_2p route (cmp pinned upstream), distinct rider selections and P1 A/P2 B, P1 Up/P2 Down stimulus. Same derived script both engines, turbo removed, inserted race-entry dump and split final held input at 400 and 500 frames for two settled result dumps, end dump retained. Splitting press commands may alter input-boundary semantics relative to stock route; no equivalence or CPU-consumed input claim. Existing decoder reads direct PPU result text and positions and WRAM rider/track/menu/race flags; requires distinct riders, two settled samples, matching text and stable candidate outcome tokens, final progression flags. Review actual names/times/winner attribution before stronger claims; script does not independently prove winner. Raw dumps remain ephemeral. Exact source pushed and run queued; verified three blobs. No compilation or runtime verified, no production change, physical/shipping evidence or credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

@@ -294,6 +294,29 @@ def execute(exe, rom, root, out, fixture):
     assert typed_changed and durable and cold_earned and cold_exit_earned and report["live_raw_exact_guest"],"actual earned rank not durable through external termination and cold recovery"
 
 
+def verify_export_cohort(fixture, source_sha, exe_sha256, zip_sha256, fixture_sha256):
+    """Bind the fixture to the existing exact-source reusable Windows export."""
+    root = fixture.parent
+    names = {EXE: exe_sha256,
+             "ur-baldosa-modern-profile-fixture.exe": fixture_sha256,
+             "UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip": zip_sha256}
+    expected = set(names) | {"source-commit.txt", "SHA256SUMS"}
+    assert fixture.name == "ur-baldosa-modern-profile-fixture.exe"
+    assert {p.name for p in root.iterdir()} == expected
+    assert all((root / n).is_file() and not (root / n).is_symlink() for n in expected)
+    assert (root / "source-commit.txt").read_text(encoding="ascii").splitlines() == [source_sha]
+    checksums = {}
+    for line in (root / "SHA256SUMS").read_text(encoding="ascii").splitlines():
+        match = re.fullmatch(r"([0-9a-f]{64}) [ *](.+)", line)
+        assert match is not None and match[2] not in checksums
+        checksums[match[2]] = match[1]
+    assert checksums == names
+    for name, expected_sha in names.items():
+        assert hashlib.sha256((root / name).read_bytes()).hexdigest() == expected_sha
+    return {name: hashlib.sha256((root / name).read_bytes()).hexdigest()
+            for name in ("source-commit.txt", "SHA256SUMS")}
+
+
 def main():
     if os.name != "nt" or not __debug__:
         raise RuntimeError("requires Win32 and enabled strict assertions")
@@ -319,7 +342,7 @@ def main():
     assert digest(archive)==args.zip_sha256==receipt["zip_sha256"]
     assert receipt["source_revision"]==args.source_sha
     assert receipt["journey_and_packaged_executable_sha256"]==args.exe_sha256
-    assert digest(args.fixture.read_bytes())==args.fixture_sha256
+    cohort_receipts=verify_export_cohort(args.fixture,args.source_sha,args.exe_sha256,args.zip_sha256,args.fixture_sha256)
     with zipfile.ZipFile(io.BytesIO(archive)) as z:
         assert z.testzip() is None
         assert len(z.namelist())==len(set(z.namelist()))
@@ -345,6 +368,7 @@ def main():
             "binding_artifact_id":args.binding_artifact_id,"fixture_artifact_id":args.fixture_artifact_id,
             "exe_sha256":args.exe_sha256,"fixture_sha256":args.fixture_sha256,
             "binding_sha256":digest(args.binding.read_bytes()),
+            "fixture_export_receipt_sha256":cohort_receipts,
             "usa_course_credit":0,"physical":False,"passed":False,
             "scope":"producer-side bounded diagnostic; no independent adjudication or private raw retention"}
     with tempfile.TemporaryDirectory(prefix="ur-zoo-cut-") as tmp:

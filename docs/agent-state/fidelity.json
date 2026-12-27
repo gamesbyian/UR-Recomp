@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 423,
+  "revision": 424,
   "status": "running",
-  "updated_utc": "2026-12-27T04:04:00Z",
+  "updated_utc": "2026-12-27T05:00:00Z",
   "last_confirmed": {
     "kind": "qa08_vblank_replay_repair",
     "source_sha": "f9b7fd7fca5c9927c411bc830ecd578409a53763",
@@ -490,13 +490,17 @@
     52029186927,
     52035536024,
     52041322410,
-    52047852071
+    52047852071,
+    52054308175,
+    52054308156,
+    52054308182,
+    52054308429
   ],
   "next": {
-    "work_id": "FIDELITY-QA08-VBLANK-REPLAY-INTEGRATE",
-    "action": "Qualify and integrate PR3541.",
-    "first_move": "Check exact PR head workflows incl pinned HDMA source oracle. For shared impact, exercise one independent single-player route and 2P results boundary (use existing comparable witness/route, compare repaired vs pre-repair staged host for meaningful presentation/gameplay regressions; do not rerun 96-field successful reproduction merely for parity). Fix actual failures before merge. Record exact identities and no physical/acceptance claims.",
-    "pass_condition": "Proportionate verified regressions and integrated repair, no material introduced failures; no formal credit absent contract evidence."
+    "work_id": "FIDELITY-QA08-HDMA-ROUTE-REGRESSION",
+    "action": "Qualify bounded shared-impact route regression and integrate PR3541.",
+    "first_move": "Inspect exact queued run52060115323 source0281835399f53cef881812449bff4afddf320e01; check jobs and independently inspect artifacts, route milestones/coverage and before/after vs reference. Resolve material regressions or recipe failure; merge exact green head if evidence sufficient. Preserve known results discrepancies and no physical/acceptance claims.",
+    "pass_condition": "Independent route evidence bounds shared-impact risk and exact verified PR integrates, or a demonstrated regression is isolated and repaired."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2715,7 +2719,7 @@
     "result": "Exact run52041322410 source2bcedd36b21b387e10a030a31e18b57693838034 validate160910493669 and script160910624842 success. Independently downloaded artifact17947893865 86382 bytes SHA256 4698b10e4c5e69dc31cf6acdebb8c8d8aa0c93909994eed1386bad3bb8e70e8f matches listing; all13 CRC clean; source-bound unreviewed zero credit. Prior artifact17946601382 digest verified; entire 96-field moving-comparison.json byte-identical. Both engines exit0. f3680,3682,3775 both native counter offsets: 111 upper scanlines reference brightness7 vs native15, one zero line agrees, lower112 agree, no duplicate native lines. Reference HDMA writes7 at V0,0 at V111,7 at V113. Native HDMA7 then replay128,15 before line1, HDMA0,7, later CPU128,15. Pinned beam driver consumes first HDMA before ppu_rasterApplyLine(0), which drains preceding vblank entries keys0..36, overwriting first transfer. Candidate replays through V261 and applies pending HDMAEN before init/first HDMA; preserves existing line0 and later replay positions. Main355507b80bb11013b9def27ed88e1d83235afad6 unchanged; main AGENTS and execution guide read. No shipping/physical evidence or acceptance. https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8110385562"
   },
   "pending_qa08_vblank_replay_repair": {
-    "status": "Runtime verified; production PR open, verification pending",
+    "status": "Runtime verified; all four exact-head production checks passed; shared-impact route regression queued before merge",
     "branch": "experiments/fidelity-qa08-moving-raster-20261227",
     "base_sha": "a281f7ecfcd3cd5cda8e205b04144a348e591b58",
     "source_sha": "f9b7fd7fca5c9927c411bc830ecd578409a53763",
@@ -2723,7 +2727,7 @@
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52047852071",
     "issue": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8110385562",
     "scope": "Targeted staged beam driver change only: apply preceding vblank journal through V261 before initializing and consuming first HDMA; apply pending vblank HDMAEN before init. Keep V0 and later entries in existing loop. Existing timing and RGB565 transformations and sampled brightness/96-field raster/state observer unchanged. Controlled base retained, not shipping build. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
-    "follow_up": "Check exact-head PR workflows, then proportionate route regression for shared PPU/HDMA order before merge; do not repeat the successful moving raster experiment.",
+    "follow_up": "See pending_qa08_hdma_route_regression; resolve shared-impact regression before merge.",
     "artifact_id": 17951711529,
     "artifact_sha256": "a7a788e01af8b31dd41fcbc24dbec08a570d8f8e6466f15b487b6e950c0c0f77",
     "validate_job_id": 160931596466,
@@ -2733,7 +2737,27 @@
       "pr_number": 3541,
       "head_sha": "c1b5f7bb0f0ad172ec0479fa7a6cca7ee42b70fc",
       "url": "https://github.com/gamesbyian/UR-Recomp/pull/3541",
-      "issue": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8111435016"
+      "issue": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8111435016",
+      "checks": [
+        52054308175,
+        52054308156,
+        52054308182,
+        52054308429
+      ],
+      "check_result": "All completed success on exact PR head c1b5f7bb0f0ad172ec0479fa7a6cca7ee42b70fc; PR open mergeable, not merged."
     }
+  },
+  "pending_qa08_hdma_route_regression": {
+    "status": "Queued, not executed or verified",
+    "branch": "experiments/fidelity-qa08-hdma-regression-20261227",
+    "base_sha": "355507b80bb11013b9def27ed88e1d83235afad6",
+    "source_sha": "0281835399f53cef881812449bff4afddf320e01",
+    "run_id": 52060115323,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52060115323",
+    "pr_number": 3541,
+    "pr_head": "c1b5f7bb0f0ad172ec0479fa7a6cca7ee42b70fc",
+    "issue": "https://github.com/gamesbyian/UR-Recomp/pull/3541#issuecomment-8112424105",
+    "scope": "Read main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed rev423. All four exact-head PR workflows succeeded. Main confirmed 355507b80bb11013b9def27ed88e1d83235afad6. Fresh experiment branch from current main, atomic commit with prior validated staging recipe adapted to build unmodified pre-repair beam then apply exact candidate first-slot change and rebuild. Cold stock race_1p and race_2p routes (pinned upstream cmp, turbo removed both sides), original and before/after staged native with separate working dirs; route exits required. Compare same-index reference callback/phase identity, RGB5 mismatch counts and 16-line band large differences, full WRAM/OAM/CGRAM counts and flags for fields1800..1880 (1P) and 5150..5230 (2P result transition); retain logs and hashes only. Exact request readback and push-triggered queued run confirmed. No compile or route result verified. Review route phase coverage via logs; A/B native state differences are diagnostic, not independently product defects. No repeat of previous moving 96-field window. No main change, physical or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "follow_up": "Inspect run jobs and independently inspect artifact, actual phase coverage, route exits/milestones and reference/old/new visual summaries. Fix any material regression or recipe defect. If bounded evidence supports integration and exact current head is green, merge PR3541; then pivot to competitive gameplay or remaining known material presentation defects."
   }
 }

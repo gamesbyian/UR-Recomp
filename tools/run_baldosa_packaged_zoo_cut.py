@@ -143,8 +143,10 @@ def execute(exe, rom, root, out, fixture):
         route=work/(name+".script");route.write_text(script,encoding="ascii")
         env=dict(os.environ,SNESRECOMP_USER_DATA_DIR=str(user),UR_EXECUTION_MODE="modern",UR_BALDOSA_MODERN_ROOT="1",UR_BALDOSA_MODERN_ROOT_KEY_SMOKE="1",UR_BALDOSA_MODERN_PROFILE_SELECT="1",UR_BALDOSA_PROFILE_BOOT_SRAM_WITNESS="1",UR_BALDOSA_MODERN_INPUT="1",UR_BALDOSA_PAUSE_SMOKE="0",UR_NOGAP_GUEST_WITNESS="1",SDL_AUDIODRIVER="dummy",SDL_VIDEODRIVER="windows",SNESRECOMP_DUMP_DIR=str(dump),SNESRECOMP_FRAMEDUMP_PIXELS="0")
         boot=disk.read_bytes()
-        result=subprocess.run([str(exe),"--no-launcher","--config",str(config),"--script",str(route),str(rom)],cwd=work,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=900)
-        log=result.stdout.decode(errors="replace")
+        result=subprocess.run([str(exe),"--no-launcher","--config",str(config),"--script",str(route),str(rom)],cwd=work,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding="utf-8",errors="replace",timeout=900)
+        # Text capture normalizes Win32 CRLF just as cut() read_text does.
+        # Keep the strict line-anchored boot/ownership checks unchanged.
+        log=result.stdout
         (out/(name+".log")).write_text(log)
         assert result.returncode==0,(name,result.returncode,log[-1000:])
         verify_handoff(log,boot)

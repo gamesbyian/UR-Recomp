@@ -95,6 +95,7 @@ int snesrecomp_desktop_product_get_volume(void);
 int snesrecomp_desktop_product_set_volume(int percent);
 const char* snesrecomp_desktop_product_pad_config(void);
 int snesrecomp_desktop_product_pad_swap_ready(int seat);
+int snesrecomp_desktop_product_pad_pair_ready(int seat, int first, int second);
 void snesrecomp_desktop_product_reload_pad_config(void);
 // Staged by tools/baldosa_sdl_controller_lifecycle_spike.py: the SDL
 // instance holding a seat (-1 when none), and moving a seated pad to an
@@ -254,12 +255,15 @@ constexpr const char* kNativePadNames[] = {
 };
 static_assert(sizeof(kNativePadNames) / sizeof(kNativePadNames[0]) == kGamepadBtn_Count);
 
-// P1/P2 first mapping page exposes a deliberately bounded reversible swap.
+// P1/P2 first mapping page selects a reversible swap of two existing bindings.
 // Both root and pause call these same helpers. Confirmation owns a snapshot
 // of the actual mappings, not a separate editable binding table.
 using NativePadSnapshot = std::array<int, 2 * kGamepadBtn_Count>;
 std::optional<NativePadSnapshot> g_pad_swap_confirm;
 const char* g_pad_swap_status = "";
+int g_pad_swap_first = kGamepadBtn_A;
+int g_pad_swap_second = kGamepadBtn_B;
+bool g_pad_swap_selecting = false;
 NativePadSnapshot native_pad_snapshot() {
     NativePadSnapshot result{};
     for (int seat = 0; seat < 2; ++seat)
@@ -272,8 +276,37 @@ bool native_pad_swap_page() {
     return g_options.controls_help &&
         (g_options.controls_page == 1 || g_options.controls_page == 4);
 }
+int native_pad_swap_seat() { return g_options.controls_page == 1 ? 0 : 1; }
+int native_pad_next_bound(int seat, int from, int delta, int excluded) {
+    const int first = seat == 0 ? kKeys_Controls : kKeys_ControlsP2;
+    for (int i = 0; i < kGamepadBtn_Count; ++i) {
+        from = (from + kGamepadBtn_Count + (delta > 0 ? 1 : -1)) % kGamepadBtn_Count;
+        if (from == excluded) continue;
+        const int cmd = FindCmdForGamepadButton(
+            from + seat * kGamepadBtn_Count, 1u << from);
+        if (cmd >= first && cmd < first + 12) return from;
+    }
+    return -1;
+}
 void reset_pad_swap_prompt() {
     g_pad_swap_confirm.reset();
+    g_pad_swap_status = "";
+    g_pad_swap_first = kGamepadBtn_A;
+    g_pad_swap_second = kGamepadBtn_B;
+    g_pad_swap_selecting = false;
+}
+void native_options_move(int delta) {
+    if (!native_pad_swap_page() || delta == 0) {
+        ur::product::baldosa_options_move(g_options, delta);
+        return;
+    }
+    const int seat = native_pad_swap_seat();
+    int& choice = g_pad_swap_confirm ? g_pad_swap_second : g_pad_swap_first;
+    const int next = native_pad_next_bound(
+        seat, choice, delta, g_pad_swap_confirm ? g_pad_swap_first : -1);
+    if (next < 0) return;
+    choice = next;
+    g_pad_swap_selecting = true;
     g_pad_swap_status = "";
 }
 void native_options_activate() {
@@ -284,17 +317,29 @@ void native_options_activate() {
         return;
     }
     if (!g_pad_swap_confirm) {
-        g_pad_swap_confirm = native_pad_snapshot();
-        g_pad_swap_status = "SWAP SOUTH / EAST?";
+        const int seat = native_pad_swap_seat();
+        const int first_cmd = seat == 0 ? kKeys_Controls : kKeys_ControlsP2;
+        const auto live = native_pad_snapshot();
+        const int command = live[seat * kGamepadBtn_Count + g_pad_swap_first];
+        if (command < first_cmd || command >= first_cmd + 12) {
+            const int first = native_pad_next_bound(seat, g_pad_swap_first, 1, -1);
+            if (first < 0) { g_pad_swap_status = "NO EDITABLE BINDINGS"; return; }
+            g_pad_swap_first = first;
+        }
+        const int second = native_pad_next_bound(seat, g_pad_swap_first, 1, g_pad_swap_first);
+        if (second < 0) { g_pad_swap_status = "NO SECOND BINDING"; return; }
+        g_pad_swap_second = second;
+        g_pad_swap_confirm = live;
+        g_pad_swap_status = "";
         return;
     }
-    const int seat = g_options.controls_page == 1 ? 0 : 1;
+    const int seat = native_pad_swap_seat();
     const auto expected = *g_pad_swap_confirm;
     g_pad_swap_confirm.reset();
-    // A guest-owned held face command keeps its old mapping until release.
+    // A guest-owned held command keeps its old mapping until release.
     // Refuse before writing or reloading; a fresh confirmation can retry.
-    if (!snesrecomp_desktop_product_pad_swap_ready(seat)) {
-        g_pad_swap_status = "RELEASE SOUTH / EAST";
+    if (!snesrecomp_desktop_product_pad_pair_ready(seat, g_pad_swap_first, g_pad_swap_second)) {
+        g_pad_swap_status = "RELEASE SELECTED BUTTONS";
         std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_SWAP seat=%d result=%s south=%s east=%s\n",
                      seat + 1, g_pad_swap_status,
                      native_pad_single_command(seat, kGamepadBtn_A),
@@ -310,7 +355,8 @@ void native_options_activate() {
             result = baldosa_publish_face_button_swap<kGamepadBtn_Count>(
                 std::filesystem::path(config), std::filesystem::path("config.local.ini"),
                 seat, seat == 0 ? kKeys_Controls : kKeys_ControlsP2,
-                expected, native_pad_snapshot, snesrecomp_desktop_product_reload_pad_config);
+                expected, native_pad_snapshot, snesrecomp_desktop_product_reload_pad_config,
+                g_pad_swap_first, g_pad_swap_second);
         } catch (const std::filesystem::filesystem_error&) {
             result = BaldosaPadSwapResult::Uncertain;
         }
@@ -389,8 +435,21 @@ void fill_options_view(
     }
     if (native_pad_swap_page()) {
         view.options_pad_notice = g_pad_swap_status;
-        view.options_pad_hint = g_pad_swap_confirm
-            ? "A SWAP  B CANCEL" : "A SWAP  B BACK  L/R";
+        view.options_pad_hint = "UP/DN PICK A NEXT B BACK";
+        const int seat = native_pad_swap_seat();
+        if (g_pad_swap_confirm) {
+            view.options_pad_rows = {};
+            view.options_pad_rows[0] = std::string("FIRST: ") + kNativePadNames[g_pad_swap_first];
+            view.options_pad_rows[1] = native_pad_single_command(seat, g_pad_swap_first);
+            view.options_pad_rows[2] = std::string("SECOND: ") + kNativePadNames[g_pad_swap_second];
+            view.options_pad_rows[3] = native_pad_single_command(seat, g_pad_swap_second);
+            view.options_pad_notice = "SWAP SELECTED BINDINGS?";
+            view.options_pad_hint = "UP/DN PICK A SWAP B BACK";
+        } else if (g_pad_swap_selecting && view.options_pad_notice.empty()) {
+            view.options_pad_notice = std::string("FIRST: ") + kNativePadNames[g_pad_swap_first];
+        } else if (view.options_pad_notice.empty()) {
+            view.options_pad_notice = "FIRST: SOUTH  L/R PAGE";
+        }
     }
     view.options_selected = static_cast<std::size_t>(g_options.selected);
     view.options_row_count = ur::product::baldosa_options_visible_row_count(g_options);
@@ -1596,7 +1655,7 @@ void navigate(int delta) {
         ur::product::quick_practice_launch_owns_player_input(g_practice_launch) ||
         g_unbound_two_player_warning_open) return;
     if (g_options.open) {
-        ur::product::baldosa_options_move(g_options, delta);
+        native_options_move(delta);
         if (g_options.selected == ur::product::BaldosaOptionsRow::Ghost &&
             g_options.ghost >= 0) g_ghost_options_visited = true;
         log_options("options_row");
@@ -6163,8 +6222,8 @@ extern "C" void ur_baldosa_modern_root_pause_options_close(void) {
 extern "C" int ur_baldosa_modern_root_pause_options_input(int action) {
     if (!ur_baldosa_modern_root_pause_options_active()) return 0;
     switch (action) {
-    case 0: ur::product::baldosa_options_move(g_options, -1); break;
-    case 1: ur::product::baldosa_options_move(g_options, 1); break;
+    case 0: native_options_move(-1); break;
+    case 1: native_options_move(1); break;
     case 2: native_options_activate(); break;
     case 3:
         native_options_close();

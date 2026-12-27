@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "After accounting for the known one-field result-animation lead, do periodic residuals at frames 5190, 5196, 5202 and 5211 show a distinct visible defect rather than normal original motion?",
+  "expected": "Compare actual source/native result fields at -1/0/+1; bound residual size, recurring chromatic mask, grayscale contribution and state changes, without rerunning unrelated scenes or claiming perceptual pass.",
+  "owner": "fidelity",
+  "attempt": 1
 }

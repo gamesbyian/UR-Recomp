@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 439,
+  "revision": 440,
   "status": "running",
-  "updated_utc": "2026-12-27T20:04:00Z",
+  "updated_utc": "2026-12-27T21:00:00Z",
   "last_confirmed": {
-    "kind": "consolidated_windows_export_dispatched",
+    "kind": "consolidated_windows_export_verified",
     "source_sha": "0020f1d232a113fc4a965c2d0dbb1f60fe63c656",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8129293996",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live rev438. Windows rev529 and PR3540 confirmed merged e9fbcdf82738dee87c4ede50f9272e4a693d8d0e, all15 changed blobs match tested synthetic merge (Windows review). Main branch endpoint confirms exact merge SHA. Main native smoke52160459415 succeeded, artifact17996780946 only windows-native-smoke; no reusable cohort. Recent Actions listing had no consolidated export in flight. Prior coordination #978 now actionable; created dedicated branch from exact main, replaced inherited experiments/request.json only, verified compare ahead1 behind0 only request file. Standing windows_candidate workflow export_campaign_inputs=true; exact request source0020f1d232a113fc4a965c2d0dbb1f60fe63c656, blob7ad671b0e2b946634a870b58a8c6c785ff4f0747, push run52164119025 confirmed queued. Handoff #978 comment8129293996 asks Windows reuse this one export; nomination remains Windows-owned, frozen nominee unchanged. No actual new runtime result, production edit or formal credit yet. Preserve prior QA08 residual and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8130401137",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live rev439; main e9fbcdf82738dee87c4ede50f9272e4a693d8d0e unchanged. Exact run52164119025 validate161303656874 and native161303816953 completed success, all13 native journeys, package binding, fault and export steps succeeded. Independently downloaded same-run cohort17999502461 (13461542 bytes SHA256 bb15b2c0be6fe95727a3022ab78d1ae5049171eeb6673cf1a89fb3e0b8cc047a) and binding17998938137 (693 bytes SHA256 f2b03cf492dda388b0a37ee399e1a75705cb1e91d80663b9eb27fcc9cd46ffdb); both match listing, all CRCs clean. Exactly5 cohort files, source0020f1d232a113fc4a965c2d0dbb1f60fe63c656, all3 checksum rows independently verified, fixture27b7f14e0c877b4cc64bc964367377322e9294445b7ecd999e61d72b18921656, PE354dd3a4b0e5fa12468e5776789c3c7315fffc9b03df353f6ad343bbd6b377db, ZIP0fb7650880683303aad2f7b2108f00070f7fa212bc7e524ceab497dc95cdaf69. Both x64 PE32+, exact four inner members, immutable hashes match binding and packaged PE equals exported PE. Independently downloaded crash17999031974, overlap17999049314, earned17999092821; all outer hashes match listing and CRCs clean; all32 retained stage byte hashes/lengths independently verified. Injected _Exit86 postraw pretyped changes28 raw bytes, leaves typed/roster/selector unchanged and cold refusal preserves all four; distinct from external cut. Overlap four post-save stages identical across all four files; producer reports stale first exit8 before raw write, third/fourth cold exit0. Earned1P both member hashes/lengths match; producer reports third process read-only reopen, not Zoo rank. Harness9db84167 three imported helper blobs unchanged and package constants identical despite assembler changes. Standing dispatcher supports Windows export but no arbitrary exact existing cohort native script profile; connector no custom job dispatch, no owner-PC authorization. Coordinated nomination and bounded native execution route using these artifacts before Jan3 expiry, no redundant build. Windows rev530 #3542 in flight, frozen nominee unchanged. No actual Zoo-cut execution, new production repair or formal acceptance credit. Preserve QA08 and Zoo audio holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -501,13 +501,14 @@
     52098438575,
     52112769399,
     52142132445,
-    52153247225
+    52153247225,
+    52164119025
   ],
   "next": {
     "work_id": "QA01-EXACT-CANDIDATE-PERSISTENCE",
-    "action": "Resolve consolidated Windows export 52164119025 and advance cold-save qualification; preserve QA08 residual and Zoo auditory holds.",
-    "first_move": "Inspect exact run jobs and artifacts. Independently verify five-file qa-baldosa-native-export and separate same-run binding, package/source identity and producer outcomes; coordinate candidate nomination with Windows before formal qualification. Execute existing corrected Zoo-cut harness on admitted cohort; report actual evidence and independent/physical limits. If export fails repair specific cause, do not duplicate unrelated successful work.",
-    "pass_condition": "Actual exact-candidate earned-record cold-save evidence or concrete verified runtime repair, with independent qualification limitations retained."
+    "action": "Obtain bounded hosted Windows execution of existing corrected Zoo-cut harness against verified reusable cohort and coordinate nomination; preserve QA08 and Zoo auditory holds.",
+    "first_move": "Read latest Windows checkpoint/#978 for nomination and authorized exact-cohort hosted route. Existing artifacts 17999502461 and 17998938137 from run52164119025 expire Jan3; reuse without rebuilding. If no compatible route, advance an ordinary reviewed bounded Windows runner capability for existing cohort consumption (not an ad hoc dispatch by workflow edit), or pivot useful independent material work; do not access owner PC or duplicate the existing successful export. Actual external cut verdict and independent physical/qualification limits required.",
+    "pass_condition": "Actual exact-candidate earned-rank external termination and cold recovery evidence or concrete verified runtime repair, with independent qualification limitations retained."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2876,13 +2877,27 @@
     "issue": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8126935985"
   },
   "pending_consolidated_windows_export": {
-    "status": "Queued; exact push confirmed",
+    "status": "Completed; verified exact cohort and bounded persistence evidence; Zoo external-cut remains pending",
     "branch": "experiments/fidelity-consolidated-windows-20261227",
     "base_sha": "e9fbcdf82738dee87c4ede50f9272e4a693d8d0e",
     "source_sha": "0020f1d232a113fc4a965c2d0dbb1f60fe63c656",
     "request_blob": "7ad671b0e2b946634a870b58a8c6c785ff4f0747",
     "run_id": 52164119025,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52164119025",
-    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live rev438. Windows rev529 and PR3540 confirmed merged e9fbcdf82738dee87c4ede50f9272e4a693d8d0e, all15 changed blobs match tested synthetic merge (Windows review). Main branch endpoint confirms exact merge SHA. Main native smoke52160459415 succeeded, artifact17996780946 only windows-native-smoke; no reusable cohort. Recent Actions listing had no consolidated export in flight. Prior coordination #978 now actionable; created dedicated branch from exact main, replaced inherited experiments/request.json only, verified compare ahead1 behind0 only request file. Standing windows_candidate workflow export_campaign_inputs=true; exact request source0020f1d232a113fc4a965c2d0dbb1f60fe63c656, blob7ad671b0e2b946634a870b58a8c6c785ff4f0747, push run52164119025 confirmed queued. Handoff #978 comment8129293996 asks Windows reuse this one export; nomination remains Windows-owned, frozen nominee unchanged. No actual new runtime result, production edit or formal credit yet. Preserve prior QA08 residual and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live rev438. Windows rev529 and PR3540 confirmed merged e9fbcdf82738dee87c4ede50f9272e4a693d8d0e, all15 changed blobs match tested synthetic merge (Windows review). Main branch endpoint confirms exact merge SHA. Main native smoke52160459415 succeeded, artifact17996780946 only windows-native-smoke; no reusable cohort. Recent Actions listing had no consolidated export in flight. Prior coordination #978 now actionable; created dedicated branch from exact main, replaced inherited experiments/request.json only, verified compare ahead1 behind0 only request file. Standing windows_candidate workflow export_campaign_inputs=true; exact request source0020f1d232a113fc4a965c2d0dbb1f60fe63c656, blob7ad671b0e2b946634a870b58a8c6c785ff4f0747, push run52164119025 confirmed queued. Handoff #978 comment8129293996 asks Windows reuse this one export; nomination remains Windows-owned, frozen nominee unchanged. No actual new runtime result, production edit or formal credit yet. Preserve prior QA08 residual and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "artifact_id": 17999502461,
+    "binding_artifact_id": 17998938137,
+    "artifact_sha256": "bb15b2c0be6fe95727a3022ab78d1ae5049171eeb6673cf1a89fb3e0b8cc047a",
+    "binding_artifact_sha256": "f2b03cf492dda388b0a37ee399e1a75705cb1e91d80663b9eb27fcc9cd46ffdb",
+    "validate_job_id": 161303656874,
+    "job_id": 161303816953,
+    "fixture_sha256": "27b7f14e0c877b4cc64bc964367377322e9294445b7ecd999e61d72b18921656",
+    "exe_sha256": "354dd3a4b0e5fa12468e5776789c3c7315fffc9b03df353f6ad343bbd6b377db",
+    "zip_sha256": "0fb7650880683303aad2f7b2108f00070f7fa212bc7e524ceab497dc95cdaf69",
+    "crash_artifact_id": 17999031974,
+    "overlap_artifact_id": 17999049314,
+    "earned_artifact_id": 17999092821,
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live rev439; main e9fbcdf82738dee87c4ede50f9272e4a693d8d0e unchanged. Exact run52164119025 validate161303656874 and native161303816953 completed success, all13 native journeys, package binding, fault and export steps succeeded. Independently downloaded same-run cohort17999502461 (13461542 bytes SHA256 bb15b2c0be6fe95727a3022ab78d1ae5049171eeb6673cf1a89fb3e0b8cc047a) and binding17998938137 (693 bytes SHA256 f2b03cf492dda388b0a37ee399e1a75705cb1e91d80663b9eb27fcc9cd46ffdb); both match listing, all CRCs clean. Exactly5 cohort files, source0020f1d232a113fc4a965c2d0dbb1f60fe63c656, all3 checksum rows independently verified, fixture27b7f14e0c877b4cc64bc964367377322e9294445b7ecd999e61d72b18921656, PE354dd3a4b0e5fa12468e5776789c3c7315fffc9b03df353f6ad343bbd6b377db, ZIP0fb7650880683303aad2f7b2108f00070f7fa212bc7e524ceab497dc95cdaf69. Both x64 PE32+, exact four inner members, immutable hashes match binding and packaged PE equals exported PE. Independently downloaded crash17999031974, overlap17999049314, earned17999092821; all outer hashes match listing and CRCs clean; all32 retained stage byte hashes/lengths independently verified. Injected _Exit86 postraw pretyped changes28 raw bytes, leaves typed/roster/selector unchanged and cold refusal preserves all four; distinct from external cut. Overlap four post-save stages identical across all four files; producer reports stale first exit8 before raw write, third/fourth cold exit0. Earned1P both member hashes/lengths match; producer reports third process read-only reopen, not Zoo rank. Harness9db84167 three imported helper blobs unchanged and package constants identical despite assembler changes. Standing dispatcher supports Windows export but no arbitrary exact existing cohort native script profile; connector no custom job dispatch, no owner-PC authorization. Coordinated nomination and bounded native execution route using these artifacts before Jan3 expiry, no redundant build. Windows rev530 #3542 in flight, frozen nominee unchanged. No actual Zoo-cut execution, new production repair or formal acceptance credit. Preserve QA08 and Zoo audio holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "issue": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8130401137"
   }
 }

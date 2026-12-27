@@ -53,8 +53,9 @@ class BaldosaModernOptionsSpikeTests(unittest.TestCase):
         # Reload is scoped to the framework mapping authority. Boot-time local
         # overrides remain an exclusion even if the file is removed later.
         self.assertIn("g_product_local_override_loaded = true;", staged)
-        self.assertIn("g_product_local_override_loaded ? NULL : g_active_config_file", staged)
-        self.assertIn("ConfigReloadGamepadMap(g_active_config_file);", staged)
+        self.assertIn("if (g_product_local_override_loaded) return NULL;", staged)
+        self.assertIn('g_active_config_file ? g_active_config_file : "config.ini"', staged)
+        self.assertIn("ConfigReloadGamepadMap(path);", staged)
         self.assertEqual(staged.count("const char *snesrecomp_desktop_product_pad_config("), 1)
         self.assertEqual(staged.count("void snesrecomp_desktop_product_reload_pad_config("), 1)
         # No guest, simulation or save code is reachable from here.

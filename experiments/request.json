@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does current integrated native timing reproduce the independently archived player-earned 25.08-second Dragster result, rank holder, and transition to Zoom Zoo versus the original engine?",
+  "expected": "Two executed source-bound routes, independently decoded positive MIKE result, valid newly earned rank, actual next-course state and separately reopened supplied input rows; no gate credit or CPU-consumption claim.",
+  "owner": "fidelity",
+  "attempt": 1
 }

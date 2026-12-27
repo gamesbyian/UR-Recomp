@@ -157,8 +157,17 @@ def patch_host_source(source: str) -> str:
         PAD_EVENT
         + "  if (g_game->product_system_gamepad &&\n"
           "      g_game->product_system_gamepad(gi->index, button, pressed ? 1 : 0)) {\n"
-          "    /* Clear legacy command latch on a consumed physical edge. */\n"
-          "    gi->last_cmd[button] = 0;\n"
+          "    /* A modal may consume release of an earlier gameplay press. */\n"
+          "    const uint32 mask = 1u << button;\n"
+          "    if (!pressed) {\n"
+          "      if ((gi->modifiers & mask) && gi->last_cmd[button])\n"
+          "        SetPadButtonOrFallthrough(gi->last_cmd[button], false);\n"
+          "      gi->modifiers &= ~mask;\n"
+          "      gi->last_cmd[button] = 0;\n"
+          "    } else if (!(gi->modifiers & mask)) {\n"
+          "      /* Menu-only press: do not establish a guest command. */\n"
+          "      gi->last_cmd[button] = 0;\n"
+          "    }\n"
           "    return;\n"
           "  }\n")
     # Reuse the pinned framework's existing frozen renderer. The Modern

@@ -255,7 +255,7 @@ constexpr const char* kNativePadNames[] = {
 };
 static_assert(sizeof(kNativePadNames) / sizeof(kNativePadNames[0]) == kGamepadBtn_Count);
 
-// P1/P2 first mapping page selects a reversible swap of two existing bindings.
+// P1/P2 first mapping page selects a bound button and a swap or move destination.
 // Both root and pause call these same helpers. Confirmation owns a snapshot
 // of the actual mappings, not a separate editable binding table.
 using NativePadSnapshot = std::array<int, 2 * kGamepadBtn_Count>;
@@ -276,14 +276,16 @@ bool native_pad_swap_page() {
         (g_options.controls_page == 1 || g_options.controls_page == 4);
 }
 int native_pad_swap_seat() { return g_options.controls_page == 1 ? 0 : 1; }
-int native_pad_next_bound(int seat, int from, int delta, int excluded) {
+int native_pad_next_bound(int seat, int from, int delta, int excluded,
+                          bool allow_vacant = false) {
     const int first = seat == 0 ? kKeys_Controls : kKeys_ControlsP2;
     for (int i = 0; i < kGamepadBtn_Count; ++i) {
         from = (from + kGamepadBtn_Count + (delta > 0 ? 1 : -1)) % kGamepadBtn_Count;
         if (from == excluded) continue;
         const int cmd = FindCmdForGamepadButton(
             from + seat * kGamepadBtn_Count, 1u << from);
-        if (cmd >= first && cmd < first + 12) return from;
+        if ((cmd >= first && cmd < first + 12) ||
+            (allow_vacant && cmd == kKeys_Null && from != kGamepadBtn_Guide)) return from;
     }
     return -1;
 }
@@ -301,7 +303,8 @@ void native_options_move(int delta) {
     const int seat = native_pad_swap_seat();
     int& choice = g_pad_swap_confirm ? g_pad_swap_second : g_pad_swap_first;
     const int next = native_pad_next_bound(
-        seat, choice, delta, g_pad_swap_confirm ? g_pad_swap_first : -1);
+        seat, choice, delta, g_pad_swap_confirm ? g_pad_swap_first : -1,
+        g_pad_swap_confirm.has_value());
     if (next < 0) return;
     choice = next;
     g_pad_swap_status = "";
@@ -322,8 +325,10 @@ void native_options_activate() {
             const int first = native_pad_next_bound(seat, g_pad_swap_first, 1, -1);
             if (first < 0) { g_pad_swap_status = "NO EDITABLE BINDINGS"; return; }
             g_pad_swap_first = first;
+            g_pad_swap_status = "PICK FIRST BINDING";
+            return;
         }
-        const int second = native_pad_next_bound(seat, g_pad_swap_first, 1, g_pad_swap_first);
+        const int second = native_pad_next_bound(seat, g_pad_swap_first, 1, g_pad_swap_first, true);
         if (second < 0) { g_pad_swap_status = "NO SECOND BINDING"; return; }
         g_pad_swap_second = second;
         g_pad_swap_confirm = live;
@@ -353,7 +358,7 @@ void native_options_activate() {
                 std::filesystem::path(config), std::filesystem::path("config.local.ini"),
                 seat, seat == 0 ? kKeys_Controls : kKeys_ControlsP2,
                 expected, native_pad_snapshot, snesrecomp_desktop_product_reload_pad_config,
-                g_pad_swap_first, g_pad_swap_second);
+                g_pad_swap_first, g_pad_swap_second, kKeys_Null);
         } catch (const std::filesystem::filesystem_error&) {
             result = BaldosaPadSwapResult::Uncertain;
         }
@@ -380,6 +385,9 @@ void native_options_activate() {
                      kNativePadNames[g_pad_swap_second],
                      native_pad_single_command(seat, g_pad_swap_second));
     }
+    if (result == BaldosaPadSwapResult::Saved &&
+        expected[seat * kGamepadBtn_Count + g_pad_swap_second] == kKeys_Null)
+        g_pad_swap_first = g_pad_swap_second;
 }
 void native_options_close() {
     if (g_pad_swap_confirm && native_pad_swap_page()) {
@@ -449,8 +457,10 @@ void fill_options_view(
             view.options_pad_rows[1] = native_pad_single_command(seat, g_pad_swap_first);
             view.options_pad_rows[2] = std::string("SECOND: ") + kNativePadNames[g_pad_swap_second];
             view.options_pad_rows[3] = native_pad_single_command(seat, g_pad_swap_second);
-            view.options_pad_notice = "SWAP SELECTED BINDINGS?";
-            view.options_pad_hint = "UP/DN PICK A SWAP B BACK";
+            const bool move = (*g_pad_swap_confirm)[seat * kGamepadBtn_Count +
+                g_pad_swap_second] == kKeys_Null;
+            view.options_pad_notice = move ? "MOVE TO UNUSED BUTTON?" : "SWAP SELECTED BINDINGS?";
+            view.options_pad_hint = move ? "UP/DN PICK A MOVE B BACK" : "UP/DN PICK A SWAP B BACK";
         } else if (view.options_pad_notice.empty()) {
             view.options_pad_notice = std::string("FIRST: ") + kNativePadNames[g_pad_swap_first] +
                 "  L/R PAGE";
@@ -1814,6 +1824,10 @@ void adjust(int delta) {
             std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_READ seat=%d south=%s back=%s\n",
                          seat + 1, native_pad_single_command(seat, kGamepadBtn_A),
                          native_pad_single_command(seat, kGamepadBtn_Back));
+        if (part == 0)
+            std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_VACANT_READ seat=%d south=%s l3=%s\n",
+                         seat + 1, native_pad_single_command(seat, kGamepadBtn_A),
+                         native_pad_single_command(seat, kGamepadBtn_L3));
     }
 }
 void start_pending_records_replay() {
@@ -3730,8 +3744,19 @@ static void drive_root_smoke(unsigned frame) {
                 ? std::getenv("UR_BALDOSA_QA_PAD_SWAP_STAGE") : nullptr) {
             const bool swap = std::strcmp(stage, "swap") == 0;
             const bool pair = std::strcmp(stage, "pair") == 0;
-            if (!swap && !pair && std::strcmp(stage, "cold") != 0) std::abort();
-            const int button = pair ?
+            const bool move = std::strcmp(stage, "move") == 0;
+            if (!swap && !pair && !move && std::strcmp(stage, "cold") != 0) std::abort();
+            const int button = move ?
+                (frame >= 60 && frame <= 63 ? kGamepadBtn_DpadDown :
+                 frame == 64 ? kGamepadBtn_A :
+                 frame >= 66 && frame <= 68 ? kGamepadBtn_DpadDown :
+                 frame == 70 ? kGamepadBtn_A :
+                 frame == 72 ? kGamepadBtn_DpadRight :
+                 frame == 74 || frame == 86 ? kGamepadBtn_A :
+                 frame == 76 || frame == 78 || frame == 80 ||
+                 frame == 82 || frame == 84 ? kGamepadBtn_DpadDown :
+                 frame == 90 || frame == 92 || frame == 94 ? kGamepadBtn_B :
+                 frame == 96 ? kGamepadBtn_A : -1) : pair ?
                 (frame >= 60 && frame <= 63 ? kGamepadBtn_DpadDown :
                  frame == 64 ? kGamepadBtn_A :
                  frame >= 66 && frame <= 68 ? kGamepadBtn_DpadDown :

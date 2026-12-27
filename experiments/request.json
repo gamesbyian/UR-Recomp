@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "script_linux",
-  "question": "Is the persistent upper split-screen RGB5 discrepancy caused by the scoped legacy RGB565 presentation transform, or does it survive the pristine legacy renderer?",
-  "expected": "Compare six exact fields on production-transformed and pristine legacy renderers, preserving all other transforms and route; retain per-band large-error counts, dominant aggregate BGR5 pairs and WRAM/OAM/CGRAM controls. No raw imagery or gate credit.",
+  "question": "Does the moving upper split-screen discrepancy follow the brightness state actually consumed by the reference and native renderers, and where do their INIDISP writes differ?",
+  "expected": "Retain three exact sampled fields with reference redraw-band brightness, native per-line display state, and bounded INIDISP producer writes. Preserve all production transformations and the 96-field raster control; do not change rendering or award acceptance.",
   "owner": "fidelity",
-  "attempt": 2
+  "attempt": 3
 }

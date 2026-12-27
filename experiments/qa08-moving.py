@@ -162,10 +162,111 @@ def compare_ab(root,out):
     (out/"renderer-ab.json").write_text(json.dumps(dict(rows=rows,
         scope="Six exact fields; production legacy RGB565 transform versus pinned pristine legacy source, identical route and all other transforms; BGR5 aggregates, no raw assets; no shipping or acceptance claim"),indent=2))
 
+
+def patch_brightness_ref(root):
+    # Index actual core calls, zero-based like the callback raster files.
+    lib=root/"libretro/libretro.cpp"
+    replace_once(lib,"void retro_run()\n{",
+        "int ur_qa08_frame = -1;\nvoid retro_run()\n{\n    ++ur_qa08_frame;")
+    gfx=root/"gfx.cpp"
+    replace_once(gfx,"void S9xUpdateScreen (void)\n{",
+        "extern int ur_qa08_frame;\nvoid S9xUpdateScreen (void)\n{")
+    anchor="\t\tGFX.EndY = PPU.ScreenHeight - 1;\n"
+    replace_once(gfx,anchor,anchor+"""
+    if ((ur_qa08_frame >= 3678 && ur_qa08_frame <= 3685) ||
+        (ur_qa08_frame >= 3773 && ur_qa08_frame <= 3777))
+        fprintf(stderr, "UR_QA08_REF_BAND %d %d %d %u %u\\n", ur_qa08_frame,
+                (int)GFX.StartY, (int)GFX.EndY, (unsigned)PPU.Brightness,
+                (unsigned)PPU.ForcedBlanking);
+""")
+    ppu=root/"ppu.cpp"
+    anchor="case 0x2100: // INIDISP\n"
+    replace_once(ppu,anchor,anchor+"""
+                {
+                    extern int ur_qa08_frame;
+                    if ((ur_qa08_frame >= 3678 && ur_qa08_frame <= 3685) ||
+                        (ur_qa08_frame >= 3773 && ur_qa08_frame <= 3777))
+                        fprintf(stderr, "UR_QA08_REF_WRITE %d %u %u %u\\n",
+                                ur_qa08_frame, (unsigned)CPU.V_Counter,
+                                (unsigned)Byte, (unsigned)CPU.InDMAorHDMA);
+                }
+""")
+
+def patch_brightness_native(root):
+    ppu=root/"runner/src/snes/ppu.c"
+    anchor="void ppu_runLine(Ppu* ppu, int line) {\n"
+    replace_once(ppu,anchor,anchor+"""
+  if (((snes_frame_counter >= 3678 && snes_frame_counter <= 3686) ||
+       (snes_frame_counter >= 3773 && snes_frame_counter <= 3778)) &&
+       line >= 1 && line <= 224)
+    fprintf(stderr, "UR_QA08_NATIVE_LINE %u %d %u\\n",
+            (unsigned)snes_frame_counter, line - 1, (unsigned)ppu->inidisp);
+""")
+    anchor="void ppu_write(Ppu* ppu, uint8_t adr, uint8_t val) {\n"
+    replace_once(ppu,anchor,anchor+"""
+  if (adr == 0 && ((snes_frame_counter >= 3678 && snes_frame_counter <= 3686) ||
+                   (snes_frame_counter >= 3773 && snes_frame_counter <= 3778)))
+    fprintf(stderr, "UR_QA08_NATIVE_WRITE %u %d %u %u\\n",
+            (unsigned)snes_frame_counter, (int)g_snes->vPos, (unsigned)val,
+            (unsigned)g_ppu_wlog_src);
+""")
+
+def brightness_summary(out):
+    from collections import Counter
+    ref=(out/"reference.log").read_text(errors="replace")
+    native=(out/"native.log").read_text(errors="replace")
+    def records(s,tag,n):
+        found=[]
+        for line in s.splitlines():
+            if not line.startswith(tag+" "): continue
+            values=list(map(int,line.split()[1:]))
+            assert len(values)==n
+            found.append(values)
+        assert found, tag
+        return found
+    bands=records(ref,"UR_QA08_REF_BAND",5)
+    lines=records(native,"UR_QA08_NATIVE_LINE",3)
+    rw=records(ref,"UR_QA08_REF_WRITE",4)
+    nw=records(native,"UR_QA08_NATIVE_WRITE",4)
+    results=[]
+    for f in (3680,3682,3775):
+        rb={}
+        for frame,lo,hi,br,blank in bands:
+            if frame==f:
+                assert 0<=br<=15 and blank in (0,1)
+                for y in range(max(0,lo),min(223,hi)+1):
+                    rb[y]=(br,blank)
+        assert len(rb)==224, ("incomplete reference field",f,len(rb))
+        offsets=[]
+        for nf in (f,f+1):
+            nb={}
+            counts=Counter()
+            for frame,y,val in lines:
+                if frame==nf:
+                    assert 0<=y<224 and 0<=val<=255
+                    nb[y]=(val&15,int(bool(val&128)))
+                    counts[y]+=1
+            assert len(nb)==224, ("incomplete native field",nf,len(nb))
+            comparisons=[]
+            for lo,hi in ((0,32),(32,64),(64,96),(96,112),(112,224)):
+                rc=Counter(rb[y] for y in range(lo,hi))
+                nc=Counter(nb[y] for y in range(lo,hi))
+                comparisons.append(dict(band=[lo,hi],reference=sorted(rc.items()),
+                    native=sorted(nc.items()),different=sum(rb[y]!=nb[y] for y in range(lo,hi))))
+            offsets.append(dict(native_counter=nf,duplicates=sum(v-1 for v in counts.values()),
+                                bands=comparisons))
+        results.append(dict(reference_callback_frame=f,native_offsets=offsets))
+    (out/"brightness-summary.json").write_text(json.dumps(dict(
+        results=results, reference_writes=rw,native_writes=nw,
+        scope="Reference actual redraw bands and native consumed INIDISP lines. Native simulation counter may be one ahead of completed raster; retain both, no product correction or qualification."),indent=2))
+
 if __name__=="__main__":
     cmd=sys.argv[1]
     if cmd=="patch": patch(Path(sys.argv[2]))
     elif cmd=="patch-ref": patch_ref(Path(sys.argv[2]))
     elif cmd=="compare-moving": compare_moving(Path(sys.argv[2]),Path(sys.argv[3]))
     elif cmd=="compare-ab": compare_ab(Path(sys.argv[2]),Path(sys.argv[3]))
+    elif cmd=="patch-brightness-ref": patch_brightness_ref(Path(sys.argv[2]))
+    elif cmd=="patch-brightness-native": patch_brightness_native(Path(sys.argv[2]))
+    elif cmd=="brightness-summary": brightness_summary(Path(sys.argv[2]))
     else: raise ValueError("unknown command")

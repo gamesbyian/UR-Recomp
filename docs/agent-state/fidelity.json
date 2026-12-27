@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 419,
+  "revision": 420,
   "status": "running",
-  "updated_utc": "2026-12-27T00:03:52Z",
+  "updated_utc": "2026-12-27T01:04:00Z",
   "last_confirmed": {
-    "kind": "qa11_ghost_fade_integrated",
-    "source_sha": "a281f7ecfcd3cd5cda8e205b04144a348e591b58",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8105591926",
-    "result": "Read current main AGENTS and execution guide; resumed rev417. Exact head7184c267b527370b016e00b28f42fa580fff28f7 workflows tooling52015288127, hygiene52015288239, seam52015288133 and Windows bridge52015288123 all completed success. No review threads or reviews, PR mergeable; squash merged #3539 at a281f7ecfcd3cd5cda8e205b04144a348e591b58. Prior experimental run52007927102 independently verified in rev417; no new actual gameplay replay or shipping PE qualification. Windows rev508 owns native remapping #3538; no duplicate work or nominee change. Ledger remains 0/45 and 0/12. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qa08_moving_raster_materiality",
+    "source_sha": "6870efb3abb08495ed6bed5af81dae311629e2a5",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8108166747",
+    "result": "Exact run52029186927 source6870efb3abb08495ed6bed5af81dae311629e2a5 validate160871244425 and script160871424678 succeeded. Independently downloaded artifact17943763323, 69786 bytes SHA256 513f8789f4b453020dbfa167b82fe6623d4b5b26f9a170c7345af5ddbdf0a7e2 matches listing; all12 CRC clean; source-bound unreviewed zero credit. Both exits0 at5484, native5484 presentations, milestones248/1638/1989/5184 match. 96 same-index OAM/CGRAM equal, 63 full WRAM equal; all96 same-index RGB5 changed-pixel counts lower than both adjacent offsets. Same-index large (>1 channel code) errors26493..26983, median26640.5, vs original adjacent motion2383..9120 median5544. Top32 lines all8192 pixels large on every field; bottom y112..223 zero large on all96. Flags match [0,0,2] twice and [0,0,1] 94 times. Prior archive17761239895 SHA256 8e1498f9eeac86971e7ecef7cb335abd5d241421629d9fc34f43b8ccc661aa91 confirms identical state counts/flags and 0/96 exact; first older exact f3885. Simple adjacent registration explanation rejected for sampled scope; persistent upper-half rendering discrepancy is credible material risk, no demonstrated defective producer or physical/shipping witness. Main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide read. Current main355507b80bb11013b9def27ed88e1d83235afad6 differs from experiment base by one unrelated Options/modern-root commit only; same controlled base retained. https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8108166747"
   },
   "completed_run_ids": [
     45293798231,
@@ -486,13 +486,14 @@
     52015288127,
     52015288239,
     52015288133,
-    52015288123
+    52015288123,
+    52029186927
   ],
   "next": {
-    "work_id": "FIDELITY-QA08-MOVING-SCENE-MATERIALITY",
-    "action": "Resolve exact queued dense moving raster experiment before any further experiment.",
-    "first_move": "Inspect run52029186927 exact source6870efb3abb08495ed6bed5af81dae311629e2a5 and independent retained result; confirm route milestones and actual race flags, compare same versus adjacent state/raster and original temporal baseline. If demonstrated actionable presentation defect repair proportionately; otherwise pivot to QA07, keeping earlier phase holds.",
-    "pass_condition": "Verified integrated material repair or bounded disposition and distinct productive gameplay evidence; no unqualified acceptance."
+    "work_id": "FIDELITY-QA08-LEGACY-RENDERER-AB",
+    "action": "Resolve exact queued controlled renderer A/B experiment.",
+    "first_move": "Verify source-bound result, control hashes vs previous run and matching state; determine if removal affects persistent top-half errors. If causal, repair scoped math only with regression witnesses; otherwise pursue specific evidence of actionable render-state producer or pivot QA07, preserve hold. No global delay or tolerance.",
+    "pass_condition": "Source-bound A/B result and scoped repair if demonstrated, otherwise bounded risk disposition and distinct QA07 progress; no unqualified acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2657,7 +2658,7 @@
     }
   },
   "pending_qa08_moving_raster": {
-    "status": "Queued; exact current-main-based source, no execution verified",
+    "status": "Completed; independently verified persistent upper-half raster mismatch",
     "branch": "experiments/fidelity-qa08-moving-raster-20261227",
     "base_sha": "a281f7ecfcd3cd5cda8e205b04144a348e591b58",
     "source_sha": "6870efb3abb08495ed6bed5af81dae311629e2a5",
@@ -2667,6 +2668,25 @@
     "run_id": 52029186927,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52029186927",
     "scope": "Read main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed rev418. QA08 #974, historical #1774/#1996 and retained rev370 evidence: fields3680..3971 had identical same-index OAM/CGRAM on all292 fields, but only87 exact RGB5; separate late result medal/gray issues and deferred upload phase are not this discriminator. Current main confirmed a281f7ec. Staged earlier validated legacy Linux recipe using current production clock/PPU/DSP transforms including merged upload-pair bus repair (not the full shipping host), exact imported route with turbo removed both sides and pacing disabled for dense native capture. Observer cross-checks original callback/postrun f+1 label and normalized raster, captures 96 consecutive f3680..3775, native f3679..3776. Compares same/adjacent native RGB5 magnitude, gray subset and 16x16 tile counts, full WRAM/OAM/CGRAM difference counts and menu/track/race flags, against original adjacent motion. No raw assets or state retained. Not a perceptual threshold or beam ownership proof; phase offsets diagnostic only. Read back exact three blobs and confirmed exact queued push run. No compile, actual gameplay, production repair, candidate replacement or acceptance verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
-    "follow_up": "Inspect exact run/jobs and retained aggregate; verify all route fields and whether in_race is active, find repeated spatially coherent residual with matched scene state. If no material discriminator or actual moving scope, pivot to QA07 expert play instead of expanding raster/clock research; no generic tolerances or global shifts."
+    "follow_up": "See pending_qa08_renderer_ab; no acceptance.",
+    "artifact_id": 17943763323,
+    "artifact_sha256": "513f8789f4b453020dbfa167b82fe6623d4b5b26f9a170c7345af5ddbdf0a7e2",
+    "job_id": 160871424678,
+    "validate_job_id": 160871244425,
+    "result": "Exact run52029186927 source6870efb3abb08495ed6bed5af81dae311629e2a5 validate160871244425 and script160871424678 succeeded. Independently downloaded artifact17943763323, 69786 bytes SHA256 513f8789f4b453020dbfa167b82fe6623d4b5b26f9a170c7345af5ddbdf0a7e2 matches listing; all12 CRC clean; source-bound unreviewed zero credit. Both exits0 at5484, native5484 presentations, milestones248/1638/1989/5184 match. 96 same-index OAM/CGRAM equal, 63 full WRAM equal; all96 same-index RGB5 changed-pixel counts lower than both adjacent offsets. Same-index large (>1 channel code) errors26493..26983, median26640.5, vs original adjacent motion2383..9120 median5544. Top32 lines all8192 pixels large on every field; bottom y112..223 zero large on all96. Flags match [0,0,2] twice and [0,0,1] 94 times. Prior archive17761239895 SHA256 8e1498f9eeac86971e7ecef7cb335abd5d241421629d9fc34f43b8ccc661aa91 confirms identical state counts/flags and 0/96 exact; first older exact f3885. Simple adjacent registration explanation rejected for sampled scope; persistent upper-half rendering discrepancy is credible material risk, no demonstrated defective producer or physical/shipping witness. Main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide read. Current main355507b80bb11013b9def27ed88e1d83235afad6 differs from experiment base by one unrelated Options/modern-root commit only; same controlled base retained. https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8108166747"
+  },
+  "pending_qa08_renderer_ab": {
+    "status": "Queued; source committed, execution not verified",
+    "branch": "experiments/fidelity-qa08-moving-raster-20261227",
+    "base_sha": "a281f7ecfcd3cd5cda8e205b04144a348e591b58",
+    "source_sha": "b5c1a1c50ada2ea55d544caf8ca4202ee3840aaa",
+    "observer_blob": "d8f481fa4e3f8aafe039c881730155eeffee4652",
+    "recipe_blob": "34fb34251c4947b8de0bdf9d3ebb028dbceadbc3",
+    "request_blob": "1d7fc35494178a472777082e4d7f50db81cb57a5",
+    "run_id": 52035536024,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52035536024",
+    "issue": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8108166747",
+    "scope": "One bounded A/B causal discriminator: same exact established route and all production transforms, retain current native and reference comparison, rebuild native with only pristine pinned legacy PPU source restored before scoped RGB565 transform, replay same input; six exact fields3680,3682,3700,3720,3750,3775, per-band aggregate BGR5 dominant changed pairs and large-error counts plus paired full WRAM/OAM/CGRAM byte-difference counts. No raw raster or state exported. Native compile, runtime and A/B not verified. No production change or gate credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "follow_up": "Verify source-bound result, control hashes vs previous run and matching state; determine if removal affects persistent top-half errors. If causal, repair scoped math only with regression witnesses; otherwise pursue specific evidence of actionable render-state producer or pivot QA07, preserve hold. No global delay or tolerance."
   }
 }

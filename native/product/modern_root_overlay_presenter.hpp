@@ -110,7 +110,7 @@ struct ModernRootOverlayView {
     bool options_pad_pages_available = false;
     std::string options_pad_page_title;
     std::array<std::string, 6> options_pad_rows{};
-    std::string_view options_pad_notice{};
+    std::string options_pad_notice{};
     std::string_view options_pad_hint{};
     std::size_t options_selected = 0;
     std::size_t options_row_count = 0;

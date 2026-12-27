@@ -56,6 +56,8 @@ int ur_baldosa_modern_root_pause_options_input(int action);
 int ur_baldosa_modern_root_pause_options_draw(
     std::uint8_t* pixels, std::size_t pitch, int width, int height);
 int snesrecomp_desktop_product_get_volume(void);
+int snesrecomp_desktop_product_pad_swap_ready(int seat);
+unsigned snesrecomp_desktop_product_pad_bits(void);
 int snesrecomp_desktop_product_get_display(int* fullscreen, int* vsync);
 // Staged by baldosa_sdl_controller_lifecycle_spike.py: read-only seat view.
 long long snesrecomp_desktop_product_seat_source(int seat);
@@ -606,6 +608,18 @@ SDL_Joystick* lifecycle_attach_pad(SDL_JoystickID& id, unsigned product,
     return id ? SDL_OpenJoystick(id) : nullptr;
 }
 #endif
+
+#if SNESRECOMP_SDL3
+// Opt-in on the existing real Practice pause/Options route. Do not modify
+// the guest script, synthesize guest bits or reuse a semantic menu edge.
+SDL_JoystickID g_modal_release_id;
+SDL_Joystick* g_modal_release_pad;
+unsigned g_modal_right_bits, g_modal_south_bits;
+#endif
+bool modal_release_smoke() {
+    const char* enabled = std::getenv("UR_BALDOSA_QA_MODAL_PAD_RELEASE");
+    return enabled && std::strcmp(enabled, "1") == 0;
+}
 
 int lifecycle_smoke_mode() {
     if (g_lps_mode < 0) {
@@ -2061,6 +2075,38 @@ extern "C" void ur_baldosa_product_after_run_frame(
     require(stats != nullptr, "missing_frame_statistics");
 #if SNESRECOMP_SDL3
     qa05_p2_frame(stats->frame);
+    if (modal_release_smoke()) {
+        require(g_physical_smoke && g_pause_options_smoke == 1 &&
+                g_pause_at_frame > 16u, "modal_release_needs_practice_options");
+        const unsigned frame = stats->frame;
+        if (frame == g_pause_at_frame - 16u) {
+            require(g_native_live_race, "modal_release_not_live");
+            g_modal_release_pad = lifecycle_attach_pad(g_modal_release_id, 0x5510,
+                                                       "UR modal release P1");
+            require(g_modal_release_pad != nullptr, "modal_release_pad_attach");
+        }
+        if (frame == g_pause_at_frame - 8u) {
+            require(snesrecomp_desktop_product_seat_source(0) == g_modal_release_id &&
+                    (snesrecomp_desktop_product_pad_bits() & 0xfffu) == 0u,
+                    "modal_release_initial_seat_not_neutral");
+            require(SDL_SetJoystickVirtualButton(g_modal_release_pad,
+                    SDL_GAMEPAD_BUTTON_DPAD_RIGHT, true), "modal_release_right_down");
+        }
+        if (frame == g_pause_at_frame - 4u) {
+            g_modal_right_bits = snesrecomp_desktop_product_pad_bits() & 0xfffu;
+            require(g_modal_right_bits != 0u, "modal_release_right_not_mapped");
+            require(SDL_SetJoystickVirtualButton(g_modal_release_pad,
+                    SDL_GAMEPAD_BUTTON_SOUTH, true), "modal_release_south_down");
+        }
+        if (frame == g_pause_at_frame) {
+            const unsigned bits = snesrecomp_desktop_product_pad_bits() & 0xfffu;
+            g_modal_south_bits = bits & ~g_modal_right_bits;
+            require((bits & g_modal_right_bits) == g_modal_right_bits &&
+                    g_modal_south_bits != 0u &&
+                    !snesrecomp_desktop_product_pad_swap_ready(0),
+                    "modal_release_guest_face_and_direction_not_held");
+        }
+    }
 #endif
 
     if (g_resumed && stats->frame == g_guest_frame + 1) {
@@ -2213,6 +2259,32 @@ extern "C" void ur_baldosa_product_host_tick(void) {
         }
     }
     if (g_physical_smoke && g_pause_options_smoke) {
+#if SNESRECOMP_SDL3
+        if (modal_release_smoke()) {
+            const unsigned bits = snesrecomp_desktop_product_pad_bits() & 0xfffu;
+            if (g_frozen_ticks == 8) {
+                require(ur_baldosa_modern_root_pause_options_active() &&
+                        bits == (g_modal_right_bits | g_modal_south_bits),
+                        "modal_release_options_not_open_or_bits_lost");
+                // D-pad release is consumed by paused Options even when its
+                // original press belonged to gameplay; the host must clear it.
+                require(SDL_SetJoystickVirtualButton(g_modal_release_pad,
+                        SDL_GAMEPAD_BUTTON_DPAD_RIGHT, false), "modal_release_right_up");
+            }
+            if (g_frozen_ticks == 10)
+                require(bits == g_modal_south_bits &&
+                        !snesrecomp_desktop_product_pad_swap_ready(0),
+                        "modal_release_direction_stuck_or_face_cleared");
+            if (g_frozen_ticks == 12)
+                require(SDL_SetJoystickVirtualButton(g_modal_release_pad,
+                        SDL_GAMEPAD_BUTTON_SOUTH, false), "modal_release_south_up");
+            if (g_frozen_ticks == 14) {
+                require(bits == 0u && snesrecomp_desktop_product_pad_swap_ready(0),
+                        "modal_release_face_stuck_or_remap_blocked");
+                std::fprintf(stderr, "UR_BALDOSA_MODAL_PAD_RELEASE direction_cleared=1 face_preserved=1 neutral=1 ready=1\n");
+            }
+        }
+#endif
         // Real SDL key edges through the paused menu into the shared native
         // Options panel: Down, Down (Resume -> Restart -> Options), Enter,
         // Down, Down (Display -> VSync -> Volume), Left (volume 100 -> 90),

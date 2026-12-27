@@ -152,6 +152,8 @@ SEAM = (
     "  return !(((gi->modifiers & (1u << kGamepadBtn_A)) && gi->last_cmd[kGamepadBtn_A]) ||\n"
     "           ((gi->modifiers & (1u << kGamepadBtn_B)) && gi->last_cmd[kGamepadBtn_B]));\n"
     "}\n"
+    "/* Read-only raw SDL pad state for native hosted regression witnesses. */\n"
+    "unsigned snesrecomp_desktop_product_pad_bits(void) { return g_pad_buttons; }\n"
     "void snesrecomp_desktop_product_reload_pad_config(void) {\n"
     "  const char *path = snesrecomp_desktop_product_pad_config();\n"
     "  if (path) ConfigReloadGamepadMap(path);\n"
@@ -165,6 +167,7 @@ DECLARATIONS = (
     "int snesrecomp_desktop_product_set_volume(int percent);\n"
     "const char *snesrecomp_desktop_product_pad_config(void);\n"
     "int snesrecomp_desktop_product_pad_swap_ready(int seat);\n"
+    "unsigned snesrecomp_desktop_product_pad_bits(void);\n"
     "void snesrecomp_desktop_product_reload_pad_config(void);\n"
 )
 

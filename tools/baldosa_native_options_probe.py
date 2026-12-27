@@ -79,6 +79,31 @@ def verify_pad_swap(swap: str, cold: str) -> None:
         raise ValueError(f"Cold process did not load independently saved pad maps: {pages}")
 
 
+def verify_default_pad_swap(before: str, swap: str, cold: str) -> None:
+    def south_pages(log: str) -> list[str]:
+        pages = re.findall(
+            r"(?m)^UR_BALDOSA_OPTIONS_PAD page=(\\d+) seat=(\\d+) first=([^\\r\\n]+)$", log)
+        if ([p for p, _, _ in pages] != ["1", "2", "3", "4"]
+                or [s for _, s, _ in pages] != ["1", "1", "1", "2"]):
+            raise ValueError(f"Unexpected implicit Controls journey: {pages}")
+        return [pages[0][2], pages[3][2]]
+
+    if south_pages(before) != ["SOUTH:SNES A", "SOUTH:SNES A"]:
+        raise ValueError("Implicit default South assignments were not SNES A")
+    prefix = "UR_BALDOSA_OPTIONS_PAD_SWAP "
+    expected = [
+        prefix + f"seat={seat} result=MAPPING SAVED south=SNES B east=SNES A"
+        for seat in (1, 2)
+    ]
+    if ([line for line in swap.splitlines() if line.startswith(prefix)] != expected
+            or swap.count("UR_BALDOSA_OPTIONS_PAD_SWAP_CANCELLED") != 1):
+        raise ValueError("Implicit generated config swaps did not succeed")
+    if south_pages(cold) != ["SOUTH:SNES B", "SOUTH:SNES B"]:
+        raise ValueError("Implicit generated config did not survive cold boot")
+    if prefix in before or prefix in cold:
+        raise ValueError("Implicit inspection unexpectedly executed a swap")
+
+
 def config_volume(work: Path) -> int:
     match = re.search(r"(?m)^Volume\s*=\s*(\d+)\s*$",
                       (work / "config.ini").read_text(encoding="utf-8"))
@@ -276,11 +301,38 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
         raise ValueError("Cold pad inspection modified saved config bytes")
     if (swap_user / "host-state-v1.txt").exists():
         raise ValueError("Pad remapping modified racer selection")
+    # Do not seed config.ini: exercise the framework's normal implicit
+    # generated config, then the identical production swap and cold readback.
+    default_work = out / "game7_implicit_pad_swap"
+    default_work.mkdir()
+    default_user = out / "Implicit Pad User"
+    default_user.mkdir()
+    default_ini = default_work / "config.ini"
+    default_before = run_game_with_config(
+        exe, rom, default_user, default_work, "48", video, timeout,
+        volume=100, reuse_config=True, implicit_config=True,
+        pad_swap_stage="cold")
+    if not default_ini.is_file():
+        raise ValueError("Implicit framework launch did not generate config.ini")
+    (default_work / "log.txt").rename(default_work / "before-log.txt")
+    default_swap = run_game_with_config(
+        exe, rom, default_user, default_work, "48", video, timeout,
+        volume=100, reuse_config=True, implicit_config=True,
+        pad_swap_stage="swap")
+    (default_work / "log.txt").rename(default_work / "swap-log.txt")
+    default_saved = default_ini.read_bytes()
+    default_cold = run_game_with_config(
+        exe, rom, default_user, default_work, "48", video, timeout,
+        volume=100, reuse_config=True, implicit_config=True,
+        pad_swap_stage="cold")
+    verify_default_pad_swap(default_before, default_swap, default_cold)
+    if default_ini.read_bytes() != default_saved:
+        raise ValueError("Implicit cold inspection changed the saved config")
     return {
         "scope": "native-windows-options-semantic-pad-journey",
         "readonly_config_case": "enforced_and_refused" if enforced
         else "skipped_account_can_write_readonly_files",
-        "games": 7 + (1 if enforced else 0),
+        "games": 10 + (1 if enforced else 0),
         "non_acp_unicode_root_exercised": True,
         "post_quarantine_cold_reopen_verified": True,
         "source_binding": {
@@ -293,6 +345,7 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
                                    "vsync": "adaptive", "volume": 90},
         "distinct_configured_pad_pages_verified": True,
         "pad_swaps_live_cancel_and_cold_verified": True,
+        "implicit_generated_pad_swaps_verified": True,
         "defaults_restored": True,
         "damaged_file_preserved_aside": True,
         "racer_selector_untouched": True,
@@ -303,7 +356,7 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
 
 def run_game_with_config(exe, rom, user, work, smoke, video, timeout, *,
                          volume, read_only=False, custom_pad_maps=False,
-                         reuse_config=False, pad_swap_stage=None):
+                         reuse_config=False, pad_swap_stage=None, implicit_config=False):
     """run_game() rewrites config.ini; carry the prior volume forward the way
     the real launcher's persistent config.ini would."""
     import os
@@ -334,8 +387,9 @@ def run_game_with_config(exe, rom, user, work, smoke, video, timeout, *,
         env.pop("UR_BALDOSA_QA_PAD_SWAP_STAGE", None)
     try:
         proc = subprocess.run(
-            [str(exe), "--no-launcher", "--config", str(ini),
-             "--script", str(route), str(rom)],
+            [str(exe), "--no-launcher"] +
+            ([] if implicit_config else ["--config", str(ini)]) +
+            ["--script", str(route), str(rom)],
             cwd=work, env=env, capture_output=True, text=True,
             errors="replace", timeout=timeout)
     finally:

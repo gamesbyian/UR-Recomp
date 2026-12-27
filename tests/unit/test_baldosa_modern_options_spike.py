@@ -19,11 +19,12 @@ HOST_STUB = (
     "static int VSyncInterval(void) { return 1; }\n"
     "static void ApplyLiveSettings(const Config *before) {\n}\n\n"
     + seam.ANCHOR + "static void Next(void) {}\n"
+    + 'static void Boot(void) {\n      ParseConfigFile("config.local.ini");\n}\n'
 )
 
 
 class BaldosaModernOptionsSpikeTests(unittest.TestCase):
-    def test_seam_is_idempotent_and_exports_only_four_bounded_functions(self):
+    def test_seam_is_idempotent_and_exports_bounded_functions(self):
         staged = seam.patch_host_main(HOST_STUB)
         self.assertEqual(seam.patch_host_main(staged), staged)
         self.assertEqual(staged.count(seam.MARK), 1)
@@ -49,7 +50,14 @@ class BaldosaModernOptionsSpikeTests(unittest.TestCase):
         self.assertIn("g_config.volume = previous;", staged)
         # Volume is made durable at once, so a hard kill keeps what was heard.
         self.assertIn("WriteConfigFile(g_active_config_file)", staged)
-        # No guest, simulation, input or save code is reachable from here.
+        # Reload is scoped to the framework mapping authority. Boot-time local
+        # overrides remain an exclusion even if the file is removed later.
+        self.assertIn("g_product_local_override_loaded = true;", staged)
+        self.assertIn("g_product_local_override_loaded ? NULL : g_active_config_file", staged)
+        self.assertIn("ConfigReloadGamepadMap(g_active_config_file);", staged)
+        self.assertEqual(staged.count("const char *snesrecomp_desktop_product_pad_config("), 1)
+        self.assertEqual(staged.count("void snesrecomp_desktop_product_reload_pad_config("), 1)
+        # No guest, simulation or save code is reachable from here.
         for forbidden in ("RtlRunFrame", "g_ram", "g_sram", "SetPadButton",
                           "RtlWriteSram", "keybinds_init"):
             self.assertNotIn(forbidden, staged.split(seam.MARK, 1)[1]

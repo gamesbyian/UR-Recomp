@@ -92,6 +92,16 @@ int main() {
         assert(two && *two == prefix + p1 +
             "ControlsP2 = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,A,X,B,Y,L1,R1\r\n" + suffix);
         assert(baldosa_swap_face_buttons_ini(*one, 0, 7, 6) == source);
+        // Different token lengths, both source orders and both seats.
+        const auto direction = baldosa_swap_face_buttons_ini(source, 0, 6, 0, 0, 11);
+        assert(direction && *direction == prefix +
+            "Controls = A,DpadDown,DpadLeft,DpadRight,Back,Start,DpadUp, B,Y,X,L1,R1\r\n" + p2 + suffix);
+        assert(baldosa_swap_face_buttons_ini(*direction, 0, 0, 6, 0, 11) == source);
+        const auto shoulders = baldosa_swap_face_buttons_ini(source, 1, 10, 11, 9, 10);
+        assert(shoulders && *shoulders == prefix + p1 +
+            "ControlsP2 = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,B,X,A,Y,R1,L1\r\n" + suffix);
+        assert(!baldosa_swap_face_buttons_ini(source, 0, 6, 0, 0, 16));
+        assert(!baldosa_swap_face_buttons_ini(source, 0, 6, 0, 0, 0));
         const std::string defaults =
             "Controls =   DpadUp, DpadDown, DpadLeft, DpadRight, Back, Start, B, A, Y, X, Lb, Rb\n";
         assert(baldosa_swap_face_buttons_ini("[GamepadMap]\n" + defaults, 0, 7, 6) ==

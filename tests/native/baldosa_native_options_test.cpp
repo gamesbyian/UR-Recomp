@@ -1,4 +1,5 @@
 #include "baldosa_native_options.hpp"
+#include "baldosa_face_button_swap.hpp"
 
 #include <cassert>
 #include <chrono>
@@ -76,6 +77,32 @@ int main() {
         ("ur-native-options-" + std::to_string(stamp));
     assert(fs::create_directory(root));
     const std::string path = baldosa_options_path(root).string();
+
+    // Preserve other seat, comments, unrelated sections and CRLF exactly.
+    {
+        const std::string p1 = "Controls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,A, B,Y,X,L1,R1\r\n";
+        const std::string p2 = "ControlsP2 = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,B,X,A,Y,L1,R1\r\n";
+        const std::string prefix = "; comment\r\n[Sound]\r\nVolume = 17\r\n[GamepadMap]\r\n";
+        const std::string suffix = "[Unrelated]\r\nControls = unchanged\r\n";
+        const auto source = prefix + p1 + p2 + suffix;
+        const auto one = baldosa_swap_face_buttons_ini(source, 0, 6, 7);
+        const auto two = baldosa_swap_face_buttons_ini(source, 1, 8, 6);
+        assert(one && *one == prefix +
+            "Controls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,B, A,Y,X,L1,R1\r\n" + p2 + suffix);
+        assert(two && *two == prefix + p1 +
+            "ControlsP2 = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,A,X,B,Y,L1,R1\r\n" + suffix);
+        assert(baldosa_swap_face_buttons_ini(*one, 0, 7, 6) == source);
+        assert(!baldosa_swap_face_buttons_ini(source, 0, 7, 6));
+        assert(!baldosa_swap_face_buttons_ini(source, 2, 6, 7));
+        assert(!baldosa_swap_face_buttons_ini(prefix + p2, 0, 6, 7));
+        assert(!baldosa_swap_face_buttons_ini(prefix + p1 + p1, 0, 6, 7));
+        assert(!baldosa_swap_face_buttons_ini(prefix + p1 + "[GamepadMap]\r\n" + p2, 0, 6, 7));
+        assert(!baldosa_swap_face_buttons_ini(prefix + p1 + "Save = Back+A\r\n", 0, 6, 7));
+        assert(!baldosa_swap_face_buttons_ini(prefix +
+            "Controls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,A,A,Y,X,L1,R1\r\n", 0, 6, 7));
+        assert(!baldosa_swap_face_buttons_ini(prefix +
+            "Controls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,A,B,Y,X,L1\r\n", 0, 6, 7));
+    }
 
     // No file: the framework's own configuration stays authoritative and the
     // host is never forced to defaults. Nothing is written by merely booting

@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 429,
+  "revision": 430,
   "status": "running",
-  "updated_utc": "2026-12-27T09:58:16.337Z",
+  "updated_utc": "2026-12-27T10:58:00Z",
   "last_confirmed": {
-    "kind": "qa08_distinct_displayed_competitive_outcome_verified",
-    "source_sha": "6ca1cbd6914a07c87ff7178e912165e9ba03e669",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8117462757",
-    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and project plan; main155047c3388087d728ab1795595c7c87f50ebba3 unchanged; resumed rev428. Run52085348635 validate161051430073 success, script161051730930 failed final observer assertion after both producers completed. Artifact17967090040 18463 bytes SHA256 8a33a186231c700fcfb37c146ca8766fe6ff1273793216d142b2d4687773464e matches listing, all10 CRC clean, exact source-bound failure/unreviewed zero-credit receipt. Actual JSON, logs, observer and stock route reviewed. Both entry f1989 P1 rider0 Mike/P2 rider2 Martin per route comments; both complete f4084 menu249 MARTIN 0:27.57 and MIKE 0:27.61, identical positions and three NO TIME rows. P2 faster by0.04s both. Both f4185 menu90 next/same/select track/select tour/quit and f5486 same flags/riders/text; both quit, native5486 simulations/presentations. Same derived 24-command route, inserted press boundaries differ from historical route; no CPU-consumed input proof. Failure because second sample f4185 already follow-through menu; stable two-sample predicate not met. Bounded single-sample displayed outcome and subsequent menu agreement, no independent winner flag or physical/exact shipping/qualification evidence. Do not rerun merely to pass observer; if future stability question take earlier second sample. No production defect demonstrated, prior results-boundary and Zoo auditory holds preserved. QA08 https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8117462757. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qa01_current_bowl_score_and_progression_experiment_queued",
+    "source_sha": "19f13fa6fa5fd26a3add80c6f1ad2330cbe56139",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52098438575",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, historic QA01 witness matrix and Bowl scored Stunt and Switcher handoff protocol; main155047c3388087d728ab1795595c7c87f50ebba3 unchanged. Windows rev519 owns #3540 controls. Historical Bowl actual paired 764 MIKE on older binaries, eight ordinary native Stunt Practice completions on older main do not establish current scored competitive parity. Reuse successful post-HDMA Dragster pinned Linux staging recipe, existing original 2014 Bowl input route and independent raw PPU decoder, read-only existing course-2 ranked SRAM decoder, actual original/native track/menu/rider/tally/result flags, stable 6-frame result and active Switcher samples +349/+354, full rank tables and checksums; report tally text and transition brackets without requiring exact internal equivalence. Same supplied relative controller rows, no consumed-input claim. Atomic source commit pushed, three exact blobs read back, exact push run queued. No build/runtime, new product repair, physical/shipping or acceptance verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -500,10 +500,10 @@
     52085348635
   ],
   "next": {
-    "work_id": "FIDELITY-NEXT-OBSERVABLE-COMPETITIVE-GAP",
-    "action": "Select distinct high-value observable gameplay or presentation gap from current QA and retained witnesses; prioritize complete course/outcome or actual material defect over repeat internal comparisons.",
-    "first_move": "Review current QA01 course witness matrix, QA08/QA11 coverage and Windows live checkpoint. Identify next unverified actual gameplay behavior (e.g. non-Dragster course or stunt/scoring result) with reusable route and independent decoder. Prefer retained relevant evidence before another build. Avoid Windows-owned remapping/persistence, repeating two-seat sample, reopening Zoo transient or results-boundary without a specific material discriminator. Prioritize demonstrated product defects.",
-    "pass_condition": "New independently comparable observable result or actionable runtime defect with proportionate verification; no diagnostic-only acceptance."
+    "work_id": "QA01-CURRENT-BOWL-COMPETITIVE-OUTCOME",
+    "action": "Review current scored Stunt and follow-on progression",
+    "first_move": "Inspect exact run52098438575 source19f13fa6fa5fd26a3add80c6f1ad2330cbe56139 and artifact. Verify actual score, qualifying/MEGA text, earned holder/checksum and active next Switcher in both engines. Inspect any failed producer/observer cause; record bounded materiality and integrate demonstrated defect repair or pivot to untested competitive outcome. Avoid retry for strict timing/WRAM alone.",
+    "pass_condition": "Current independently comparable observable scored Stunt and follow-on result or specific actionable defect, no diagnostic-only acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2811,5 +2811,18 @@
     "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and project plan; main155047c3388087d728ab1795595c7c87f50ebba3 unchanged; resumed rev428. Run52085348635 validate161051430073 success, script161051730930 failed final observer assertion after both producers completed. Artifact17967090040 18463 bytes SHA256 8a33a186231c700fcfb37c146ca8766fe6ff1273793216d142b2d4687773464e matches listing, all10 CRC clean, exact source-bound failure/unreviewed zero-credit receipt. Actual JSON, logs, observer and stock route reviewed. Both entry f1989 P1 rider0 Mike/P2 rider2 Martin per route comments; both complete f4084 menu249 MARTIN 0:27.57 and MIKE 0:27.61, identical positions and three NO TIME rows. P2 faster by0.04s both. Both f4185 menu90 next/same/select track/select tour/quit and f5486 same flags/riders/text; both quit, native5486 simulations/presentations. Same derived 24-command route, inserted press boundaries differ from historical route; no CPU-consumed input proof. Failure because second sample f4185 already follow-through menu; stable two-sample predicate not met. Bounded single-sample displayed outcome and subsequent menu agreement, no independent winner flag or physical/exact shipping/qualification evidence. Do not rerun merely to pass observer; if future stability question take earlier second sample. No production defect demonstrated, prior results-boundary and Zoo auditory holds preserved. QA08 https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8117462757. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
     "issue": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8117462757",
     "follow_up": "Closed bounded single-sample outcome; no two-sample stability or independent winner flag. Preserve failed receipt; do not rerun absent material decision."
+  },
+  "pending_bowl_competitive_outcome": {
+    "status": "Queued; verify actual experiment output",
+    "branch": "experiments/fidelity-bowl-competitive-outcome-20261227",
+    "base_sha": "155047c3388087d728ab1795595c7c87f50ebba3",
+    "source_sha": "19f13fa6fa5fd26a3add80c6f1ad2330cbe56139",
+    "run_id": 52098438575,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52098438575",
+    "request_blob": "279306bbb6031416d1e941cd3c24118ee4339707",
+    "recipe_blob": "583e12a7aae99efbeba89df9f6b0d3e3decaba33",
+    "observer_blob": "b18c336f1c91304ca43a4e42a2cb41c31b70bfa5",
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, historic QA01 witness matrix and Bowl scored Stunt and Switcher handoff protocol; main155047c3388087d728ab1795595c7c87f50ebba3 unchanged. Windows rev519 owns #3540 controls. Historical Bowl actual paired 764 MIKE on older binaries, eight ordinary native Stunt Practice completions on older main do not establish current scored competitive parity. Reuse successful post-HDMA Dragster pinned Linux staging recipe, existing original 2014 Bowl input route and independent raw PPU decoder, read-only existing course-2 ranked SRAM decoder, actual original/native track/menu/rider/tally/result flags, stable 6-frame result and active Switcher samples +349/+354, full rank tables and checksums; report tally text and transition brackets without requiring exact internal equivalence. Same supplied relative controller rows, no consumed-input claim. Atomic source commit pushed, three exact blobs read back, exact push run queued. No build/runtime, new product repair, physical/shipping or acceptance verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "follow_up": "Inspect exact jobs and independently authenticate bounded output. Distinguish positive score, tally/presentation and ranked outcomes from actual next-course progression. If observer fails on overly narrow expectation, inspect actual data before calling it product defect. One-frame phase alone is not actionable absent credible observable risk. No raw export, no formal credit."
   }
 }

@@ -751,6 +751,16 @@ int main() {
     assert(contains("EAST: SNES A"));
     assert(contains("L/R PAGE  A/B BACK"));
     assert(!contains("MENU CONTROLS"));
+    painted.clear();
+    view.options_pad_notice = "SWAP SOUTH / EAST?";
+    view.options_pad_hint = "A SWAP  B CANCEL";
+    assert(render_modern_root_overlay(painter,pixels,256,224,1,240,
+                                      old_view,view));
+    assert(contains("SWAP SOUTH / EAST?"));
+    assert(contains("A SWAP  B CANCEL"));
+    assert(!contains("L/R PAGE  A/B BACK"));
+    view.options_pad_notice = {};
+    view.options_pad_hint = {};
     view.options_pad_page_title.clear();
     view.options_pad_pages_available = false;
     // A host cannot over-declare rows past the fixed bound.

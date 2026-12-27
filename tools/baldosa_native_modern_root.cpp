@@ -5654,6 +5654,27 @@ static void drive_root_smoke(unsigned frame) {
                         static_cast<unsigned>(g_ram[0x0313u]),
                         static_cast<unsigned>(g_ram[0x0e1fu]));
                 }
+                // Exercise the actual pinned-host remap guard using the
+                // existing physical SDL stunt edges on both live seats.
+                // No extra guest input or changes to the established result route.
+                // Sample away from the event-pump boundaries, before the
+                // press, during the hold and after the matching release.
+                if (std::strcmp(opt, "34") == 0 &&
+                        (elapsed == 798u || elapsed == 812u || elapsed == 840u)) {
+                    const bool held = elapsed == 812u;
+                    const bool p1_down = SDL_GetJoystickButton(
+                        pads[0], SDL_GAMEPAD_BUTTON_SOUTH);
+                    const bool p2_down = SDL_GetJoystickButton(
+                        pads[1], SDL_GAMEPAD_BUTTON_EAST);
+                    const bool p1_ready = snesrecomp_desktop_product_pad_swap_ready(0) != 0;
+                    const bool p2_ready = snesrecomp_desktop_product_pad_swap_ready(1) != 0;
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TWO_PAD_SWAP_GUARD elapsed=%u p1_down=%d p2_down=%d p1_ready=%d p2_ready=%d\n",
+                        elapsed, p1_down, p2_down, p1_ready, p2_ready);
+                    if (p1_down != held || p2_down != held ||
+                        p1_ready == held || p2_ready == held)
+                        std::abort();
+                }
                 const bool stunt = elapsed >= 800u && elapsed < 830u;
                 const bool turn = elapsed >= 1630u && elapsed < 1690u;
                 if (!SDL_SetJoystickVirtualButton(

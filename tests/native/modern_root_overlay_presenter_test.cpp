@@ -739,6 +739,20 @@ int main() {
     assert(contains("X  RACER SETUP"));
     view.first_racer_shortcut_available = false;
     view.racer_shortcuts_available = true;
+    painted.clear();
+    view.options_pad_pages_available = true;
+    view.options_pad_page_title = "P2 SINGLE 1/3";
+    view.options_pad_rows[0] = "SOUTH: SNES B";
+    view.options_pad_rows[1] = "EAST: SNES A";
+    assert(render_modern_root_overlay(painter,pixels,256,224,1,240,
+                                      old_view,view));
+    assert(contains("P2 SINGLE 1/3"));
+    assert(contains("SOUTH: SNES B"));
+    assert(contains("EAST: SNES A"));
+    assert(contains("L/R PAGE  A/B BACK"));
+    assert(!contains("MENU CONTROLS"));
+    view.options_pad_page_title.clear();
+    view.options_pad_pages_available = false;
     // A host cannot over-declare rows past the fixed bound.
     painted.clear();
     view.options_controls_help = false;

@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 424,
+  "revision": 425,
   "status": "running",
-  "updated_utc": "2026-12-27T05:00:00Z",
+  "updated_utc": "2026-12-27T05:59:00Z",
   "last_confirmed": {
-    "kind": "qa08_vblank_replay_repair",
-    "source_sha": "f9b7fd7fca5c9927c411bc830ecd578409a53763",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8111435016",
-    "result": "Exact run52047852071 source f9b7fd7fca5c9927c411bc830ecd578409a53763 validate160931596466 and Linux160931737664 success. Independently downloaded artifact17951711529 79677 bytes SHA256 a7a788e01af8b31dd41fcbc24dbec08a570d8f8e6466f15b487b6e950c0c0f77 matches listing; all13 entries CRC clean; receipt source-bound unreviewed zero credit. Prior artifact17947893865 digest verified. 96/96 exact same-index RGB5 vs 0/96 before, zero wrong or large pixels including lower half. All reference RGB5 hashes, flags and all WRAM/OAM/CGRAM difference counts at all three offsets unchanged vs prior control; 63/96 WRAM exact, 96/96 OAM/CGRAM exact. Three sampled fields all224 lines agree at both native offsets. Both engines exit0 at5484. Current main355507b80bb11013b9def27ed88e1d83235afad6 and AGENTS, execution guide read. Production PR3541 head c1b5f7bb0f0ad172ec0479fa7a6cca7ee42b70fc ports identical change into pinned beam transform, adds compiled source oracle and transform tests; not yet run. No physical/shipping evidence or acceptance. https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8111435016"
+    "kind": "qa08_hdma_shared_impact_regression_and_merge",
+    "source_sha": "0281835399f53cef881812449bff4afddf320e01",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8113384095",
+    "result": "Exact run52060115323 source0281835399f53cef881812449bff4afddf320e01 validate160970949530 and script160971082235 succeeded. Independently downloaded artifact17955808996 37136 bytes SHA256 25a97d24b7be944ed0ddbc63fd750a51fd29bf7b4f749a761fda31fe0a727860 matches listing; all17 ZIP entries CRC clean; exact source-bound success/unreviewed zero-credit receipt. Both native A/B and reference completed routes 5447 (1P) and 5484 (2P), native matched until milestones 248/1369/1720/5147 and 248/1638/1989/5184 respectively. All162 sampled fields old/new exact RGB5 and WRAM/OAM/CGRAM, identical flags and reference mismatch counts; 1P81/81 reference exact, 2P29/81 same-index exact both and 65/80 next-reference-field match, max13141 large pixels unchanged. Existing results-boundary temporal discrepancy retained, no broad phase patch or claim of closure. All four exact-head production checks reconfirmed success; PR3541 squash merged 155047c3388087d728ab1795595c7c87f50ebba3. Bounded shared-impact risk accepted for ordinary integration only, no exact shipping or physical or formal acceptance. Main AGENTS reviewed. https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8113384095"
   },
   "completed_run_ids": [
     45293798231,
@@ -494,13 +494,14 @@
     52054308175,
     52054308156,
     52054308182,
-    52054308429
+    52054308429,
+    52060115323
   ],
   "next": {
-    "work_id": "FIDELITY-QA08-HDMA-ROUTE-REGRESSION",
-    "action": "Qualify bounded shared-impact route regression and integrate PR3541.",
-    "first_move": "Inspect exact queued run52060115323 source0281835399f53cef881812449bff4afddf320e01; check jobs and independently inspect artifacts, route milestones/coverage and before/after vs reference. Resolve material regressions or recipe failure; merge exact green head if evidence sufficient. Preserve known results discrepancies and no physical/acceptance claims.",
-    "pass_condition": "Independent route evidence bounds shared-impact risk and exact verified PR integrates, or a demonstrated regression is isolated and repaired."
+    "work_id": "FIDELITY-COMPETITIVE-OUTCOME-NEXT",
+    "action": "Advance an independent observable competitive gameplay or player-journey witness; do not reopen closed trace lines without new causal evidence.",
+    "first_move": "Read live main AGENTS and current Windows checkpoint for overlap and candidate identity; inspect QA01/QA08 outstanding material risks and existing nonzero player-owned race/circuit stimulus and route evidence. Prefer an existing verified active input sequence with actual player attribution, score/time/outcome and independent consumed input on both engines, rather than another symmetric zero-score Stunt test or generic internal trace. If available exact candidate and authorization allow, prioritize the first-course acceptance gap using matching retained witness; otherwise choose a distinct uncovered functional journey with bounded pass/fail and actual gameplay. Preserve pre-existing 2P results one-field discrepancy and Zoo transient hold; no global phase correction.",
+    "pass_condition": "Actual independent observable competitive outcome evidence or integrated repair of demonstrated material discrepancy; no formal gate claim without contract."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -509,11 +510,11 @@
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
-    "type": "merged_ghost_display_brightness",
-    "pr_number": 3539,
-    "commit_sha": "a281f7ecfcd3cd5cda8e205b04144a348e591b58",
-    "source_sha": "7184c267b527370b016e00b28f42fa580fff28f7",
-    "gameplay_scope": "Prior exact experimental witness 52007927102: nonzero fade frame23 now draws 279 changed RGB pixels; nine legitimate blank/zero refusals remain; paired gameplay and persistence equal. Four exact-head production workflows succeeded."
+    "type": "merged_qa08_vblank_hdma_order",
+    "pr_number": 3541,
+    "commit_sha": "155047c3388087d728ab1795595c7c87f50ebba3",
+    "source_sha": "c1b5f7bb0f0ad172ec0479fa7a6cca7ee42b70fc",
+    "gameplay_scope": "96 moving split-screen fields corrected; 162 A/B independent route regression samples unchanged; four exact-head PR checks passed."
   },
   "first_course": {
     "course": "USA Zoom Zoo Circuit",
@@ -712,7 +713,7 @@
     "disposition": "Prepared on separate branch, not dispatched or merged. Reuses proven exact movie registration and named profile route, pins source/ZIP/PE/fixture and artifact locators, queries actual Popen process image on Win32, reads live raw/typed before TerminateProcess, requires cold load rank and exact registered 5195 completed words; negative one explicit zero frame at entry, no phantom Race publication. Actual private raw/log/input/profile scratch never uploaded; only SHA and bounded derived receipt, so independent raw verification needs authorized private retention or controlled independent execution. Needs actual Python/Win32 validation and coordinated candidate fixture before use. Direct container GitHub DNS unavailable; supported connector fallback succeeded. Dec19 refinement fd0d6af1: old earned typed-change assertion aborted before cold on coherent stale raw/typed seed (the demonstrated historical failure). Record typed_changed, require it for final success instead; retain fail-closed authority checks and unearned refusal. Require only index1 in all150 word and holder deltas; verify ROM/profile-free archive exact member set and each manifest byte length/digest against binding. Independently read back committed file; local synthetic copied logic passed valid archive + 4 refusal cases and three rank-index cases; no full Python harness execution or Win32 validation. Separate branch only, no merge or acceptance.",
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
-  "last_continuation": "Rev419 staged and confirmed queued QA08 moving-raster discriminator; no verified execution or production change. See pending_qa08_moving_raster. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+  "last_continuation": "Rev425 independently verified shared-impact regression, integrated PR3541, recorded QA08 outcome and pivot to competitive outcome/player journey. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
     "base_sha": "40b4faefde46098d064877d9675b0edcab048cf9",
@@ -2719,7 +2720,7 @@
     "result": "Exact run52041322410 source2bcedd36b21b387e10a030a31e18b57693838034 validate160910493669 and script160910624842 success. Independently downloaded artifact17947893865 86382 bytes SHA256 4698b10e4c5e69dc31cf6acdebb8c8d8aa0c93909994eed1386bad3bb8e70e8f matches listing; all13 CRC clean; source-bound unreviewed zero credit. Prior artifact17946601382 digest verified; entire 96-field moving-comparison.json byte-identical. Both engines exit0. f3680,3682,3775 both native counter offsets: 111 upper scanlines reference brightness7 vs native15, one zero line agrees, lower112 agree, no duplicate native lines. Reference HDMA writes7 at V0,0 at V111,7 at V113. Native HDMA7 then replay128,15 before line1, HDMA0,7, later CPU128,15. Pinned beam driver consumes first HDMA before ppu_rasterApplyLine(0), which drains preceding vblank entries keys0..36, overwriting first transfer. Candidate replays through V261 and applies pending HDMAEN before init/first HDMA; preserves existing line0 and later replay positions. Main355507b80bb11013b9def27ed88e1d83235afad6 unchanged; main AGENTS and execution guide read. No shipping/physical evidence or acceptance. https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8110385562"
   },
   "pending_qa08_vblank_replay_repair": {
-    "status": "Runtime verified; all four exact-head production checks passed; shared-impact route regression queued before merge",
+    "status": "Verified and merged",
     "branch": "experiments/fidelity-qa08-moving-raster-20261227",
     "base_sha": "a281f7ecfcd3cd5cda8e205b04144a348e591b58",
     "source_sha": "f9b7fd7fca5c9927c411bc830ecd578409a53763",
@@ -2744,11 +2745,12 @@
         52054308182,
         52054308429
       ],
-      "check_result": "All completed success on exact PR head c1b5f7bb0f0ad172ec0479fa7a6cca7ee42b70fc; PR open mergeable, not merged."
+      "check_result": "Four exact-head checks passed; bounded shared-impact regression independently reviewed; merged.",
+      "merge_sha": "155047c3388087d728ab1795595c7c87f50ebba3"
     }
   },
   "pending_qa08_hdma_route_regression": {
-    "status": "Queued, not executed or verified",
+    "status": "Completed; bounded regression clean; production repair integrated",
     "branch": "experiments/fidelity-qa08-hdma-regression-20261227",
     "base_sha": "355507b80bb11013b9def27ed88e1d83235afad6",
     "source_sha": "0281835399f53cef881812449bff4afddf320e01",
@@ -2758,6 +2760,11 @@
     "pr_head": "c1b5f7bb0f0ad172ec0479fa7a6cca7ee42b70fc",
     "issue": "https://github.com/gamesbyian/UR-Recomp/pull/3541#issuecomment-8112424105",
     "scope": "Read main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed rev423. All four exact-head PR workflows succeeded. Main confirmed 355507b80bb11013b9def27ed88e1d83235afad6. Fresh experiment branch from current main, atomic commit with prior validated staging recipe adapted to build unmodified pre-repair beam then apply exact candidate first-slot change and rebuild. Cold stock race_1p and race_2p routes (pinned upstream cmp, turbo removed both sides), original and before/after staged native with separate working dirs; route exits required. Compare same-index reference callback/phase identity, RGB5 mismatch counts and 16-line band large differences, full WRAM/OAM/CGRAM counts and flags for fields1800..1880 (1P) and 5150..5230 (2P result transition); retain logs and hashes only. Exact request readback and push-triggered queued run confirmed. No compile or route result verified. Review route phase coverage via logs; A/B native state differences are diagnostic, not independently product defects. No repeat of previous moving 96-field window. No main change, physical or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
-    "follow_up": "Inspect run jobs and independently inspect artifact, actual phase coverage, route exits/milestones and reference/old/new visual summaries. Fix any material regression or recipe defect. If bounded evidence supports integration and exact current head is green, merge PR3541; then pivot to competitive gameplay or remaining known material presentation defects."
+    "follow_up": "Closed as integration regression; preserve prior results-boundary hold, do not repeat without new material question.",
+    "artifact_id": 17955808996,
+    "artifact_sha256": "25a97d24b7be944ed0ddbc63fd750a51fd29bf7b4f749a761fda31fe0a727860",
+    "validate_job_id": 160970949530,
+    "job_id": 160971082235,
+    "result": "Exact run52060115323 source0281835399f53cef881812449bff4afddf320e01 validate160970949530 and script160971082235 succeeded. Independently downloaded artifact17955808996 37136 bytes SHA256 25a97d24b7be944ed0ddbc63fd750a51fd29bf7b4f749a761fda31fe0a727860 matches listing; all17 ZIP entries CRC clean; exact source-bound success/unreviewed zero-credit receipt. Both native A/B and reference completed routes 5447 (1P) and 5484 (2P), native matched until milestones 248/1369/1720/5147 and 248/1638/1989/5184 respectively. All162 sampled fields old/new exact RGB5 and WRAM/OAM/CGRAM, identical flags and reference mismatch counts; 1P81/81 reference exact, 2P29/81 same-index exact both and 65/80 next-reference-field match, max13141 large pixels unchanged. Existing results-boundary temporal discrepancy retained, no broad phase patch or claim of closure. All four exact-head production checks reconfirmed success; PR3541 squash merged 155047c3388087d728ab1795595c7c87f50ebba3. Bounded shared-impact risk accepted for ordinary integration only, no exact shipping or physical or formal acceptance. Main AGENTS reviewed. https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8113384095"
   }
 }

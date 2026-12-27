@@ -50,6 +50,7 @@ python3 tools/baldosa_dsp_signed_mix_patch.py --game "$TMP/baldosa" --reference 
 python3 tools/baldosa_dsp_streaming_patch.py --game "$TMP/baldosa"
 python3 experiments/qa08-moving.py patch "$TMP/baldosa/snesrecomp"
 cmake -S "$TMP/baldosa" -B "$TMP/baldosa/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SDL_BACKEND=SDL2 -DSNESRECOMP_SDL3_FETCH=OFF -DRECOMP_UI_SDL3=OFF
+cp "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c" "$TMP/pristine-ppu-legacy.c"
 python3 tools/baldosa_legacy_rgb565_patch.py "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"
 cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3
 ) > "$OUT/build.log" 2>&1
@@ -69,4 +70,14 @@ set -e
 printf '%s %s\n' "$R" "$N" > "$OUT/exit-status.txt"
 test "$R" = 0 && test "$N" = 0
 python3 experiments/qa08-moving.py compare-moving "$TMP" "$OUT"
+# Counterfactual: remove only the scoped RGB565 renderer transform.
+cp "$TMP/pristine-ppu-legacy.c" "$TMP/baldosa/snesrecomp/runner/src/snes/ppu_legacy.c"
+cmake --build "$TMP/baldosa/build" --target UniracersSNESRecomp -j3 > "$OUT/unpatched-build.log" 2>&1
+sha256sum "$NATIVE" >> "$OUT/source-identities.txt"
+mkdir -p "$TMP/unpatched/frames" "$TMP/unpatched/state"
+cp "$TMP/native/config.ini" "$TMP/unpatched/config.ini"
+(cd "$TMP/unpatched"; SDL_AUDIODRIVER=dummy SNESRECOMP_FRAMEDUMP_PIXELS=1 SNESRECOMP_FRAMEDUMP_VIDEO=1 SNESRECOMP_FRAMEDUMP_START=3680 SNESRECOMP_FRAMEDUMP_END=3775 SNESRECOMP_DUMP_DIR="$TMP/unpatched/state" timeout 300 xvfb-run -a "$NATIVE" --no-launcher --config "$TMP/unpatched/config.ini" --script "$TMP/ref/route.script" --framedump "$TMP/unpatched/frames" "$ROM") > "$OUT/unpatched.log" 2>&1
+grep -F 'new_renderer=0' "$OUT/unpatched.log"
+grep -F 'exit: script quit after 5484 frames' "$OUT/unpatched.log"
+python3 experiments/qa08-moving.py compare-ab "$TMP" "$OUT"
 test "$(du -sb "$OUT" | cut -f1)" -lt 62914560

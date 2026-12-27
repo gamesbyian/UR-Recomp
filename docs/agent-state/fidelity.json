@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 418,
+  "revision": 419,
   "status": "running",
-  "updated_utc": "2026-12-26T22:56:00Z",
+  "updated_utc": "2026-12-27T00:03:52Z",
   "last_confirmed": {
     "kind": "qa11_ghost_fade_integrated",
     "source_sha": "a281f7ecfcd3cd5cda8e205b04144a348e591b58",
@@ -490,9 +490,9 @@
   ],
   "next": {
     "work_id": "FIDELITY-QA08-MOVING-SCENE-MATERIALITY",
-    "action": "Inspect retained QA08 moving 2P scene visual discrepancies independently of the deferred one-field audio/upload phase diagnosis; identify an observable defect or pivot to distinct expert-play evidence.",
-    "first_move": "Read live QA08 #974 evidence and pending_qa08_current_2p, inspect earlier distinct raster discrepancy scope and retained evidence (avoid repeating completed result-phase or RD02 edge probes). Identify a falsifiable presentation defect and cheapest discriminating check using current production; if no actionable risk, inspect QA07 expert-play evidence and choose distinct observed behavior. Windows rev508 owns J11 remapping; coordinate candidate without rebuilding for this narrow repair alone.",
-    "pass_condition": "Repair verified and integrated if observable defect demonstrated; otherwise bounded disposition and distinct useful gameplay evidence; no unqualified acceptance."
+    "action": "Resolve exact queued dense moving raster experiment before any further experiment.",
+    "first_move": "Inspect run52029186927 exact source6870efb3abb08495ed6bed5af81dae311629e2a5 and independent retained result; confirm route milestones and actual race flags, compare same versus adjacent state/raster and original temporal baseline. If demonstrated actionable presentation defect repair proportionately; otherwise pivot to QA07, keeping earlier phase holds.",
+    "pass_condition": "Verified integrated material repair or bounded disposition and distinct productive gameplay evidence; no unqualified acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -704,12 +704,7 @@
     "disposition": "Prepared on separate branch, not dispatched or merged. Reuses proven exact movie registration and named profile route, pins source/ZIP/PE/fixture and artifact locators, queries actual Popen process image on Win32, reads live raw/typed before TerminateProcess, requires cold load rank and exact registered 5195 completed words; negative one explicit zero frame at entry, no phantom Race publication. Actual private raw/log/input/profile scratch never uploaded; only SHA and bounded derived receipt, so independent raw verification needs authorized private retention or controlled independent execution. Needs actual Python/Win32 validation and coordinated candidate fixture before use. Direct container GitHub DNS unavailable; supported connector fallback succeeded. Dec19 refinement fd0d6af1: old earned typed-change assertion aborted before cold on coherent stale raw/typed seed (the demonstrated historical failure). Record typed_changed, require it for final success instead; retain fail-closed authority checks and unearned refusal. Require only index1 in all150 word and holder deltas; verify ROM/profile-free archive exact member set and each manifest byte length/digest against binding. Independently read back committed file; local synthetic copied logic passed valid archive + 4 refusal cases and three rank-index cases; no full Python harness execution or Win32 validation. Separate branch only, no merge or acceptance.",
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
-  "last_continuation": {
-    "kind": "qa11_palette_visibility_experiment",
-    "source_sha": "fa5fe7a43c8204921617a82904a833516bdac61a",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51987185261",
-    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and ghost contract; resumed rev413. Actual main tools/baldosa_native_pause_lifecycle.cpp blob b7a1c7d54621fdc6c3cd796e34f6f114cbb97d8d lines1626-1663 checks historical trace/pose, current projection and source OBJ cell resolution before palette call. Projection acceptance alone does not establish nontransparent on-screen pixels. Prior run51867835719 retained aggregate refusal counts without geometry or timing, and producer definition not located from connector source search. Current main has newer tour-completion authority code; fresh branch transplants only previous observer, preserving current main production code. Adds observation of palette-ready status and actual nonzero source indices inside 256x224 viewport, correlates refusal rows with immediate sampled draw neighbors, retains bounded receipt and staged symbol locations; no palette substitution, guest writes or changed return decisions. Original route asserts actual earned source, exact live Off/Previous record/trace/camera/SRAM and source archive preservation. Turbo samples cannot prove continuous presentation or audibility/visibility on physical screen. Readback exact four blobs and push run in_progress; hosted compile/runtime pending. No product repair or gate credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
-  },
+  "last_continuation": "Rev419 staged and confirmed queued QA08 moving-raster discriminator; no verified execution or production change. See pending_qa08_moving_raster. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
     "base_sha": "40b4faefde46098d064877d9675b0edcab048cf9",
@@ -2660,5 +2655,18 @@
       ],
       "issue": "https://github.com/gamesbyian/UR-Recomp/issues/977#issuecomment-8105591926"
     }
+  },
+  "pending_qa08_moving_raster": {
+    "status": "Queued; exact current-main-based source, no execution verified",
+    "branch": "experiments/fidelity-qa08-moving-raster-20261227",
+    "base_sha": "a281f7ecfcd3cd5cda8e205b04144a348e591b58",
+    "source_sha": "6870efb3abb08495ed6bed5af81dae311629e2a5",
+    "observer_blob": "5f2cc39fc5f4d741c637f7f457889e10420f20a6",
+    "recipe_blob": "cf70ccb95b8fcc44ec832cfa72d6b8c6e4ad08be",
+    "request_blob": "b1900d8a53e67ab882b23352190ec772dcd5d66f",
+    "run_id": 52029186927,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52029186927",
+    "scope": "Read main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed rev418. QA08 #974, historical #1774/#1996 and retained rev370 evidence: fields3680..3971 had identical same-index OAM/CGRAM on all292 fields, but only87 exact RGB5; separate late result medal/gray issues and deferred upload phase are not this discriminator. Current main confirmed a281f7ec. Staged earlier validated legacy Linux recipe using current production clock/PPU/DSP transforms including merged upload-pair bus repair (not the full shipping host), exact imported route with turbo removed both sides and pacing disabled for dense native capture. Observer cross-checks original callback/postrun f+1 label and normalized raster, captures 96 consecutive f3680..3775, native f3679..3776. Compares same/adjacent native RGB5 magnitude, gray subset and 16x16 tile counts, full WRAM/OAM/CGRAM difference counts and menu/track/race flags, against original adjacent motion. No raw assets or state retained. Not a perceptual threshold or beam ownership proof; phase offsets diagnostic only. Read back exact three blobs and confirmed exact queued push run. No compile, actual gameplay, production repair, candidate replacement or acceptance verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "follow_up": "Inspect exact run/jobs and retained aggregate; verify all route fields and whether in_race is active, find repeated spatially coherent residual with matched scene state. If no material discriminator or actual moving scope, pivot to QA07 expert play instead of expanding raster/clock research; no generic tolerances or global shifts."
   }
 }

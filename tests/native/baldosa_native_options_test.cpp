@@ -104,6 +104,62 @@ int main() {
             "Controls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,A,B,Y,X,L1\r\n", 0, 6, 7));
     }
 
+    // Real staged config publication with injected framework readback.
+    // This tests disk and rollback boundaries, not native controller input.
+    {
+        using Result = BaldosaPadSwapResult;
+        const auto ini = root / "pad-config.ini";
+        const auto local = root / "config.local.ini";
+        const std::string original =
+            "[GamepadMap]\nControls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,A,B,Y,X,L1,R1\n"
+            "ControlsP2 = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,B,X,A,Y,L1,R1\n";
+        const auto changed = baldosa_swap_face_buttons_ini(original, 0, 6, 7);
+        assert(changed);
+        const std::array<int, 8> before{106,107,109,108,208,206,207,209};
+        auto live = before;
+        auto wanted = before;
+        std::swap(wanted[0], wanted[1]);
+        auto write = [&](const std::string& bytes) {
+            std::ofstream out(ini, std::ios::binary | std::ios::trunc);
+            out << bytes;
+            assert(out.good());
+        };
+        auto snapshot = [&] { return live; };
+        int reloads = 0;
+        auto normal_reload = [&] {
+            ++reloads;
+            live = slurp(ini) == *changed ? wanted : before;
+        };
+        write(original);
+        assert(baldosa_publish_face_button_swap<4>(
+            ini, local, 0, 100, before, snapshot, normal_reload) == Result::Saved);
+        assert(slurp(ini) == *changed && live == wanted && reloads == 1);
+        assert(baldosa_publish_face_button_swap<4>(
+            ini, local, 0, 100, wanted, snapshot, normal_reload) == Result::Saved);
+        assert(slurp(ini) == original && live == before && reloads == 2);
+        // Stale confirmed map is refused before writing or reloading.
+        assert(baldosa_publish_face_button_swap<4>(
+            ini, local, 0, 100, wanted, snapshot, normal_reload) == Result::ChangedElsewhere);
+        assert(slurp(ini) == original && reloads == 2);
+        // A local override is excluded even if unrelated to the selected seat.
+        { std::ofstream f(local); f << "[Sound]\nVolume = 10\n"; }
+        assert(baldosa_publish_face_button_swap<4>(
+            ini, local, 0, 100, before, snapshot, normal_reload) == Result::Unsupported);
+        assert(slurp(ini) == original && reloads == 2);
+        assert(fs::remove(local));
+        // A parser which fails to apply the new bindings is rolled back.
+        auto no_reload = [&] { ++reloads; };
+        assert(baldosa_publish_face_button_swap<4>(
+            ini, local, 0, 100, before, snapshot, no_reload) == Result::ReloadFailedRestored);
+        assert(slurp(ini) == original && live == before && reloads == 4);
+        // A newer external edit must not be overwritten by rollback.
+        const std::string foreign = original + "; external edit\n";
+        auto foreign_reload = [&] { ++reloads; write(foreign); };
+        assert(baldosa_publish_face_button_swap<4>(
+            ini, local, 0, 100, before, snapshot, foreign_reload) == Result::Uncertain);
+        assert(slurp(ini) == foreign && reloads == 5);
+    }
+
     // No file: the framework's own configuration stays authoritative and the
     // host is never forced to defaults. Nothing is written by merely booting
     // or opening the panel.

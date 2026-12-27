@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 421,
+  "revision": 422,
   "status": "running",
-  "updated_utc": "2026-12-27T01:55:35Z",
+  "updated_utc": "2026-12-27T03:02:00Z",
   "last_confirmed": {
-    "kind": "qa08_renderer_ab",
-    "source_sha": "b5c1a1c50ada2ea55d544caf8ca4202ee3840aaa",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8109212130",
-    "result": "Exact run52035536024 source b5c1a1c50ada2ea55d544caf8ca4202ee3840aaa validate160891950037 and script160892108524 success. Independently downloaded artifact17946601382 75182 bytes SHA256 883cafaf5d2c9bf569ecbf7873fbbbff290a8680f77ae3fbb194714f70820fb8 matches listing; all15 CRC clean; source-bound unreviewed zero credit. Prior artifact17943763323 digest independently verified; full moving-comparison.json byte-identical (96 fields). Six A/B samples 3680,3682,3700,3720,3750,3775 exact WRAM/OAM/CGRAM patched vs unpatched; zero upper-half pixels changed by removing legacy RGB565 transform, lower-half 2853..3604 small differences introduced (none >1 code) where patched was exact. Both native runs exit5484 with same milestones and presentations. Preserve production RGB565 transform. Dominant ref/native pairs white14→31, gray9→20 suggest ~7/15 versus full brightness; actual register not established. Pinned sources show Snes9x flushes redraw before INIDISP changes; native beam restores baseline/replays raster entries and HDMA before ppu_runLine consumes brightness. Specific producer-state discriminator warranted. Main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide read; main355507b80bb11013b9def27ed88e1d83235afad6 unchanged, controlled base retained. No shipping/physical evidence or acceptance. https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8109212130"
+    "kind": "qa08_brightness_producer",
+    "source_sha": "2bcedd36b21b387e10a030a31e18b57693838034",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8110385562",
+    "result": "Exact run52041322410 source2bcedd36b21b387e10a030a31e18b57693838034 validate160910493669 and script160910624842 success. Independently downloaded artifact17947893865 86382 bytes SHA256 4698b10e4c5e69dc31cf6acdebb8c8d8aa0c93909994eed1386bad3bb8e70e8f matches listing; all13 CRC clean; source-bound unreviewed zero credit. Prior artifact17946601382 digest verified; entire 96-field moving-comparison.json byte-identical. Both engines exit0. f3680,3682,3775 both native counter offsets: 111 upper scanlines reference brightness7 vs native15, one zero line agrees, lower112 agree, no duplicate native lines. Reference HDMA writes7 at V0,0 at V111,7 at V113. Native HDMA7 then replay128,15 before line1, HDMA0,7, later CPU128,15. Pinned beam driver consumes first HDMA before ppu_rasterApplyLine(0), which drains preceding vblank entries keys0..36, overwriting first transfer. Candidate replays through V261 and applies pending HDMAEN before init/first HDMA; preserves existing line0 and later replay positions. Main355507b80bb11013b9def27ed88e1d83235afad6 unchanged; main AGENTS and execution guide read. No shipping/physical evidence or acceptance. https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8110385562"
   },
   "completed_run_ids": [
     45293798231,
@@ -488,13 +488,14 @@
     52015288133,
     52015288123,
     52029186927,
-    52035536024
+    52035536024,
+    52041322410
   ],
   "next": {
-    "work_id": "FIDELITY-QA08-BRIGHTNESS-PRODUCER",
-    "action": "Resolve queued render-consumed brightness and write-source discriminator.",
-    "first_move": "Verify exact run, archive and 96-field controls, validate reference core/callback and native simulation/render index mapping. If brightness divergence established, identify actionable writer/replay fault and implement scoped repair with regressions; if no causal difference or no actionable producer, preserve hold and pivot QA07. No forced brightness, blanket masks or global timing change.",
-    "pass_condition": "Source-bound brightness evidence and actionable producer repair if demonstrated, otherwise bounded risk and distinct QA07 progress. No unqualified acceptance."
+    "work_id": "FIDELITY-QA08-VBLANK-REPLAY-REPAIR",
+    "action": "Verify targeted vblank replay order repair.",
+    "first_move": "Verify exact run/artifact and compare all 96 fields and sampled brightness against prior control; inspect gameplay/state and lower screen regressions. If successful, add targeted regression and broaden route checks proportionately before production integration. If harmful, isolate vblank HDMAEN vs ordering; do not force brightness or loosen gates.",
+    "pass_condition": "Evidence of restored upper brightness and visual presentation with no material regressions; integrate scoped repair only after proportionate verification. No unqualified acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2696,15 +2697,31 @@
     "result": "Exact run52035536024 source b5c1a1c50ada2ea55d544caf8ca4202ee3840aaa validate160891950037 and script160892108524 success. Independently downloaded artifact17946601382 75182 bytes SHA256 883cafaf5d2c9bf569ecbf7873fbbbff290a8680f77ae3fbb194714f70820fb8 matches listing; all15 CRC clean; source-bound unreviewed zero credit. Prior artifact17943763323 digest independently verified; full moving-comparison.json byte-identical (96 fields). Six A/B samples 3680,3682,3700,3720,3750,3775 exact WRAM/OAM/CGRAM patched vs unpatched; zero upper-half pixels changed by removing legacy RGB565 transform, lower-half 2853..3604 small differences introduced (none >1 code) where patched was exact. Both native runs exit5484 with same milestones and presentations. Preserve production RGB565 transform. Dominant ref/native pairs white14→31, gray9→20 suggest ~7/15 versus full brightness; actual register not established. Pinned sources show Snes9x flushes redraw before INIDISP changes; native beam restores baseline/replays raster entries and HDMA before ppu_runLine consumes brightness. Specific producer-state discriminator warranted. Main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide read; main355507b80bb11013b9def27ed88e1d83235afad6 unchanged, controlled base retained. No shipping/physical evidence or acceptance. https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8109212130"
   },
   "pending_qa08_brightness_producer": {
-    "status": "Queued; source committed, execution not verified",
+    "status": "Completed; confirmed upper-half brightness divergence and replay order cause",
     "branch": "experiments/fidelity-qa08-moving-raster-20261227",
     "base_sha": "a281f7ecfcd3cd5cda8e205b04144a348e591b58",
     "source_sha": "2bcedd36b21b387e10a030a31e18b57693838034",
     "request_blob": "46f69fc1a8dd6404d3755525d8cb122a11dcded3",
     "run_id": 52041322410,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52041322410",
-    "issue": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8109212130",
+    "issue": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8110385562",
     "scope": "Observation only: staged Snes9x core logs actual S9xUpdateScreen band brightness/blanking plus INIDISP writes indexed by retro_run; native logs consumed per-line INIDISP and writes indexed by simulation counter. Sample f3680,3682,3775 plus neighbors, retain both candidate native counter offsets; existing 96-field raster control unchanged. Same pinned build/route, no raw raster/state exported. Atomic source commit pushed, request readback and exact queued run verified. Compilation, completeness/label alignment and result not yet verified. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
-    "follow_up": "Verify exact run, archive and 96-field controls, validate reference core/callback and native simulation/render index mapping. If brightness divergence established, identify actionable writer/replay fault and implement scoped repair with regressions; if no causal difference or no actionable producer, preserve hold and pivot QA07. No forced brightness, blanket masks or global timing change."
+    "follow_up": "See pending_qa08_vblank_replay_repair.",
+    "artifact_id": 17947893865,
+    "artifact_sha256": "4698b10e4c5e69dc31cf6acdebb8c8d8aa0c93909994eed1386bad3bb8e70e8f",
+    "validate_job_id": 160910493669,
+    "job_id": 160910624842,
+    "result": "Exact run52041322410 source2bcedd36b21b387e10a030a31e18b57693838034 validate160910493669 and script160910624842 success. Independently downloaded artifact17947893865 86382 bytes SHA256 4698b10e4c5e69dc31cf6acdebb8c8d8aa0c93909994eed1386bad3bb8e70e8f matches listing; all13 CRC clean; source-bound unreviewed zero credit. Prior artifact17946601382 digest verified; entire 96-field moving-comparison.json byte-identical. Both engines exit0. f3680,3682,3775 both native counter offsets: 111 upper scanlines reference brightness7 vs native15, one zero line agrees, lower112 agree, no duplicate native lines. Reference HDMA writes7 at V0,0 at V111,7 at V113. Native HDMA7 then replay128,15 before line1, HDMA0,7, later CPU128,15. Pinned beam driver consumes first HDMA before ppu_rasterApplyLine(0), which drains preceding vblank entries keys0..36, overwriting first transfer. Candidate replays through V261 and applies pending HDMAEN before init/first HDMA; preserves existing line0 and later replay positions. Main355507b80bb11013b9def27ed88e1d83235afad6 unchanged; main AGENTS and execution guide read. No shipping/physical evidence or acceptance. https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8110385562"
+  },
+  "pending_qa08_vblank_replay_repair": {
+    "status": "In progress; candidate committed, exact push run confirmed",
+    "branch": "experiments/fidelity-qa08-moving-raster-20261227",
+    "base_sha": "a281f7ecfcd3cd5cda8e205b04144a348e591b58",
+    "source_sha": "f9b7fd7fca5c9927c411bc830ecd578409a53763",
+    "run_id": 52047852071,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52047852071",
+    "issue": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8110385562",
+    "scope": "Targeted staged beam driver change only: apply preceding vblank journal through V261 before initializing and consuming first HDMA; apply pending vblank HDMAEN before init. Keep V0 and later entries in existing loop. Existing timing and RGB565 transformations and sampled brightness/96-field raster/state observer unchanged. Controlled base retained, not shipping build. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "follow_up": "Verify exact run/artifact and compare all 96 fields and sampled brightness against prior control; inspect gameplay/state and lower screen regressions. If successful, add targeted regression and broaden route checks proportionately before production integration. If harmful, isolate vblank HDMAEN vs ordering; do not force brightness or loosen gates."
   }
 }

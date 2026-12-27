@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 428,
+  "revision": 429,
   "status": "running",
-  "updated_utc": "2026-12-27T09:01:47Z",
+  "updated_utc": "2026-12-27T09:58:16.337Z",
   "last_confirmed": {
-    "kind": "dragster_competitive_outcome_verified",
-    "source_sha": "1fa59cda03a75c4bdcf2303718b19d984da13e68",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8115441455",
-    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and project plan; main155047c3388087d728ab1795595c7c87f50ebba3 unchanged, resumed rev426. Exact run52072117536 validate161009145699 and script161009262867 success. Independently downloaded artifact17960919090 19205 bytes SHA256 455af5af3e3baac40b7f5cedfb0fb7b515daaf9048c20cf4ba6c61489fce1de0 matches listing, all10 ZIP entries CRC clean, exact source-bound success/unreviewed zero-credit receipt. Reviewed source observer and actual decoded results. Both enter f945 P1 MIKE rider0, rank initial60000 cs holder16; results f3026/3025 and stable f3032/3031, identical displayed MIKE 0:25.08 and three NO TIME rows. Both progress to active Zoo f3362/3361, rank2508 holder0, stored/computed checksum64620, full ranked word/holder hashes identical. 311 relative nonzero supplied rows match, raw input hashes differ by format, no independent CPU-consumed proof. Producer exit0. The observed one-frame milestone difference has no earned time/rank/progression consequence in this bounded route; actual input latency not tested. Final full SRAM/WRAM hashes differ, no material defect inferred from internal hash mismatch. No cold reload, exact shipping PE, physical or gate evidence. Existing 2P results timing and Zoo transient holds preserved. Windows rev516 owns #3540 controls and persistence; nominee unchanged. QA01 comment8115441455. No production edits required by observed result. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qa08_distinct_displayed_competitive_outcome_verified",
+    "source_sha": "6ca1cbd6914a07c87ff7178e912165e9ba03e669",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8117462757",
+    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and project plan; main155047c3388087d728ab1795595c7c87f50ebba3 unchanged; resumed rev428. Run52085348635 validate161051430073 success, script161051730930 failed final observer assertion after both producers completed. Artifact17967090040 18463 bytes SHA256 8a33a186231c700fcfb37c146ca8766fe6ff1273793216d142b2d4687773464e matches listing, all10 CRC clean, exact source-bound failure/unreviewed zero-credit receipt. Actual JSON, logs, observer and stock route reviewed. Both entry f1989 P1 rider0 Mike/P2 rider2 Martin per route comments; both complete f4084 menu249 MARTIN 0:27.57 and MIKE 0:27.61, identical positions and three NO TIME rows. P2 faster by0.04s both. Both f4185 menu90 next/same/select track/select tour/quit and f5486 same flags/riders/text; both quit, native5486 simulations/presentations. Same derived 24-command route, inserted press boundaries differ from historical route; no CPU-consumed input proof. Failure because second sample f4185 already follow-through menu; stable two-sample predicate not met. Bounded single-sample displayed outcome and subsequent menu agreement, no independent winner flag or physical/exact shipping/qualification evidence. Do not rerun merely to pass observer; if future stability question take earlier second sample. No production defect demonstrated, prior results-boundary and Zoo auditory holds preserved. QA08 https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8117462757. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -496,13 +496,14 @@
     52054308182,
     52054308429,
     52060115323,
-    52072117536
+    52072117536,
+    52085348635
   ],
   "next": {
-    "work_id": "FIDELITY-DISTINCT-COMPETITIVE-OUTCOME",
-    "action": "Inspect exact queued two-seat race experiment, independently review decoded result and final progression.",
-    "first_move": "Check run52085348635 source6ca1cbd6914a07c87ff7178e912165e9ba03e669 jobs and evidence, verify receipt and artifact integrity, review actual per-seat names/times or winner/score tokens and stable menu flags, distinguish missing decoder evidence from product discrepancy. If observer fails repair only demonstrated issue, if result matches record bounded outcome in existing QA issue; do not infer winner from equal generic text. Avoid duplicating Windows #3540 or prior timing research.",
-    "pass_condition": "Distinct source-bound seat-attributed actual outcome evidence or actionable runtime defect; no unqualified acceptance."
+    "work_id": "FIDELITY-NEXT-OBSERVABLE-COMPETITIVE-GAP",
+    "action": "Select distinct high-value observable gameplay or presentation gap from current QA and retained witnesses; prioritize complete course/outcome or actual material defect over repeat internal comparisons.",
+    "first_move": "Review current QA01 course witness matrix, QA08/QA11 coverage and Windows live checkpoint. Identify next unverified actual gameplay behavior (e.g. non-Dragster course or stunt/scoring result) with reusable route and independent decoder. Prefer retained relevant evidence before another build. Avoid Windows-owned remapping/persistence, repeating two-seat sample, reopening Zoo transient or results-boundary without a specific material discriminator. Prioritize demonstrated product defects.",
+    "pass_condition": "New independently comparable observable result or actionable runtime defect with proportionate verification; no diagnostic-only acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -715,10 +716,10 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
   "last_continuation": {
-    "kind": "dragster_competitive_outcome_verified",
-    "source_sha": "1fa59cda03a75c4bdcf2303718b19d984da13e68",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8115441455",
-    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and project plan; main155047c3388087d728ab1795595c7c87f50ebba3 unchanged, resumed rev426. Exact run52072117536 validate161009145699 and script161009262867 success. Independently downloaded artifact17960919090 19205 bytes SHA256 455af5af3e3baac40b7f5cedfb0fb7b515daaf9048c20cf4ba6c61489fce1de0 matches listing, all10 ZIP entries CRC clean, exact source-bound success/unreviewed zero-credit receipt. Reviewed source observer and actual decoded results. Both enter f945 P1 MIKE rider0, rank initial60000 cs holder16; results f3026/3025 and stable f3032/3031, identical displayed MIKE 0:25.08 and three NO TIME rows. Both progress to active Zoo f3362/3361, rank2508 holder0, stored/computed checksum64620, full ranked word/holder hashes identical. 311 relative nonzero supplied rows match, raw input hashes differ by format, no independent CPU-consumed proof. Producer exit0. The observed one-frame milestone difference has no earned time/rank/progression consequence in this bounded route; actual input latency not tested. Final full SRAM/WRAM hashes differ, no material defect inferred from internal hash mismatch. No cold reload, exact shipping PE, physical or gate evidence. Existing 2P results timing and Zoo transient holds preserved. Windows rev516 owns #3540 controls and persistence; nominee unchanged. QA01 comment8115441455. No production edits required by observed result. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qa08_distinct_displayed_competitive_outcome_verified",
+    "source_sha": "6ca1cbd6914a07c87ff7178e912165e9ba03e669",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8117462757",
+    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and project plan; main155047c3388087d728ab1795595c7c87f50ebba3 unchanged; resumed rev428. Run52085348635 validate161051430073 success, script161051730930 failed final observer assertion after both producers completed. Artifact17967090040 18463 bytes SHA256 8a33a186231c700fcfb37c146ca8766fe6ff1273793216d142b2d4687773464e matches listing, all10 CRC clean, exact source-bound failure/unreviewed zero-credit receipt. Actual JSON, logs, observer and stock route reviewed. Both entry f1989 P1 rider0 Mike/P2 rider2 Martin per route comments; both complete f4084 menu249 MARTIN 0:27.57 and MIKE 0:27.61, identical positions and three NO TIME rows. P2 faster by0.04s both. Both f4185 menu90 next/same/select track/select tour/quit and f5486 same flags/riders/text; both quit, native5486 simulations/presentations. Same derived 24-command route, inserted press boundaries differ from historical route; no CPU-consumed input proof. Failure because second sample f4185 already follow-through menu; stable two-sample predicate not met. Bounded single-sample displayed outcome and subsequent menu agreement, no independent winner flag or physical/exact shipping/qualification evidence. Do not rerun merely to pass observer; if future stability question take earlier second sample. No production defect demonstrated, prior results-boundary and Zoo auditory holds preserved. QA08 https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8117462757. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -2793,7 +2794,7 @@
     "issue": "https://github.com/gamesbyian/UR-Recomp/issues/967#issuecomment-8115441455"
   },
   "pending_qa08_competitive_outcome": {
-    "status": "Queued; actual two-seat result and progression witness",
+    "status": "Completed; bounded displayed outcome agrees; observer failed on sample timing",
     "branch": "experiments/fidelity-qa08-competitive-outcome-20261227",
     "base_sha": "155047c3388087d728ab1795595c7c87f50ebba3",
     "source_sha": "6ca1cbd6914a07c87ff7178e912165e9ba03e669",
@@ -2802,6 +2803,13 @@
     "request_blob": "2fb448bdd804f6b7e13ce1d7ccd89fea07073191",
     "recipe_blob": "7235f5a5be4c27c8188a4a33a578f8be97e11fa2",
     "observer_blob": "87970c2edd275325ed2668450438c0ef391574a8",
-    "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live rev427; main155047c3388087d728ab1795595c7c87f50ebba3 unchanged. Windows rev517 independently owns #3540 input ownership/remap/persistence. Reviewed prior QA08 retained checkpoint summaries, issue974 comments and analysis/data listing: raster/phase evidence does not establish independently decoded seat-specific competitive outcome. New bounded experiment reuses last successful post-HDMA staged build recipe and stock race_2p route (cmp pinned upstream), distinct rider selections and P1 A/P2 B, P1 Up/P2 Down stimulus. Same derived script both engines, turbo removed, inserted race-entry dump and split final held input at 400 and 500 frames for two settled result dumps, end dump retained. Splitting press commands may alter input-boundary semantics relative to stock route; no equivalence or CPU-consumed input claim. Existing decoder reads direct PPU result text and positions and WRAM rider/track/menu/race flags; requires distinct riders, two settled samples, matching text and stable candidate outcome tokens, final progression flags. Review actual names/times/winner attribution before stronger claims; script does not independently prove winner. Raw dumps remain ephemeral. Exact source pushed and run queued; verified three blobs. No compilation or runtime verified, no production change, physical/shipping evidence or credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live rev427; main155047c3388087d728ab1795595c7c87f50ebba3 unchanged. Windows rev517 independently owns #3540 input ownership/remap/persistence. Reviewed prior QA08 retained checkpoint summaries, issue974 comments and analysis/data listing: raster/phase evidence does not establish independently decoded seat-specific competitive outcome. New bounded experiment reuses last successful post-HDMA staged build recipe and stock race_2p route (cmp pinned upstream), distinct rider selections and P1 A/P2 B, P1 Up/P2 Down stimulus. Same derived script both engines, turbo removed, inserted race-entry dump and split final held input at 400 and 500 frames for two settled result dumps, end dump retained. Splitting press commands may alter input-boundary semantics relative to stock route; no equivalence or CPU-consumed input claim. Existing decoder reads direct PPU result text and positions and WRAM rider/track/menu/race flags; requires distinct riders, two settled samples, matching text and stable candidate outcome tokens, final progression flags. Review actual names/times/winner attribution before stronger claims; script does not independently prove winner. Raw dumps remain ephemeral. Exact source pushed and run queued; verified three blobs. No compilation or runtime verified, no production change, physical/shipping evidence or credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "artifact_id": 17967090040,
+    "artifact_sha256": "8a33a186231c700fcfb37c146ca8766fe6ff1273793216d142b2d4687773464e",
+    "validate_job_id": 161051430073,
+    "job_id": 161051730930,
+    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and project plan; main155047c3388087d728ab1795595c7c87f50ebba3 unchanged; resumed rev428. Run52085348635 validate161051430073 success, script161051730930 failed final observer assertion after both producers completed. Artifact17967090040 18463 bytes SHA256 8a33a186231c700fcfb37c146ca8766fe6ff1273793216d142b2d4687773464e matches listing, all10 CRC clean, exact source-bound failure/unreviewed zero-credit receipt. Actual JSON, logs, observer and stock route reviewed. Both entry f1989 P1 rider0 Mike/P2 rider2 Martin per route comments; both complete f4084 menu249 MARTIN 0:27.57 and MIKE 0:27.61, identical positions and three NO TIME rows. P2 faster by0.04s both. Both f4185 menu90 next/same/select track/select tour/quit and f5486 same flags/riders/text; both quit, native5486 simulations/presentations. Same derived 24-command route, inserted press boundaries differ from historical route; no CPU-consumed input proof. Failure because second sample f4185 already follow-through menu; stable two-sample predicate not met. Bounded single-sample displayed outcome and subsequent menu agreement, no independent winner flag or physical/exact shipping/qualification evidence. Do not rerun merely to pass observer; if future stability question take earlier second sample. No production defect demonstrated, prior results-boundary and Zoo auditory holds preserved. QA08 https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8117462757. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "issue": "https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8117462757",
+    "follow_up": "Closed bounded single-sample outcome; no two-sample stability or independent winner flag. Preserve failed receipt; do not rerun absent material decision."
   }
 }

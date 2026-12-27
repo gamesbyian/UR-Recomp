@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does current integrated native Switcher reproduce the independently observed MIKE 1:08.81 race result, ranked records and bounded post-result progression against a fresh original run?",
+  "expected": "Actual paired settled time, ranked-table checksum and holders, result-relative follow-through text/state through +72; preserve differences and distinguish a new earned rank from an existing one. No formal credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 441,
+  "revision": 442,
   "status": "running",
-  "updated_utc": "2026-12-27T22:05:00Z",
+  "updated_utc": "2026-12-27T23:03:00Z",
   "last_confirmed": {
-    "kind": "bounded_windows_cohort_runner_pr_opened",
-    "source_sha": "480df2ad764e57f72ef7a58743a1f98771b25637",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3543",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev440 and Windows rev531. #3542 integrated cc42250286cf0e57626897c4452b49c1a9302a58, no nominee change. Verified existing run52164119025 cohort17999502461 and binding17998938137 metadata still unexpired, same run/head/repo. No compatible standing exact-cohort Win32 route. Opened ordinary six-file tooling PR #3543 from exact current main cc422502, head480df2ad764e57f72ef7a58743a1f98771b25637: fixed windows_zoo_cut dispatcher, strict nine-field manifest, successful same-repo/source/run and artifact metadata identity, outer hash and bounded flat archive validation, separate read-only retrieval token and fixed diagnostic execution, bounded receipt only, adversarial tests and execution guide. Existing corrected harness copied byte-identically (blob7506c53e174f2a51e0a7843b667abf8dbf224c3b). Repository hygiene52178444805 and tooling52178444847 queued; not yet executed/merged. Need check actual gh api ZIP retrieval, Windows setup and runtime verdict in real experiment after normal integration. Existing cohort predates #3542, diagnostic only; preserve frozen nomination and QA08/Zoo auditory holds. No new production change, native execution, rebuild or gate credit. Coordinated #978 comment8131603603. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "windows_zoo_runner_integrated_and_exact_cohort_queued",
+    "source_sha": "c948e4a9c31fc00be7bce312f484ebdad21babc6",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52185368743",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev441. #3543 exact head480df2ad764e57f72ef7a58743a1f98771b25637 hygiene52178444805 (including actionlint/zizmor) and tooling52178444847 (full dependency-free sharded units) completed success; reviewed fixed dispatcher/manifest/consumer and merged with expected-head guard at 4b0bba9735da86f5486b591b51e42e9155eb8eda. Verified main at merge SHA. Rechecked producer artifacts17999502461 and17998938137 same run52164119025/source0020f1d232a113fc4a965c2d0dbb1f60fe63c656, digest/size and unexpired through Jan3. Created experiments/fidelity-windows-zoo-cut-20261227 from exact main, manifest commit9aacf9b23118e786c8f79b4f3a660358e799e38b then request commit c948e4a9c31fc00be7bce312f484ebdad21babc6 blob e94a73fe037d8c715da220d5ff717871d7ac405f; exact push run52185368743 queued, confirmed via Actions listing. Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8132724815. No rebuild, nominee change, new runtime repair or formal acceptance. Actual gh ZIP retrieval, Win32 setup and genuine external-cut result remain pending. Cohort predates #3542; retain diagnostic scope and physical/QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -502,12 +502,14 @@
     52112769399,
     52142132445,
     52153247225,
-    52164119025
+    52164119025,
+    52178444805,
+    52178444847
   ],
   "next": {
     "work_id": "QA01-EXACT-CANDIDATE-PERSISTENCE",
-    "action": "Verify and integrate bounded Windows existing-cohort consumer then execute existing prepared Zoo-cut harness.",
-    "first_move": "Check #3543 exact head automatic hygiene/tooling results and review; repair actual failures and integrate normally. Once on main create dedicated experiments/* branch with exact nine-field manifest from pending_consolidated_windows_export and standard request kind windows_zoo_cut, push manifest before request to trigger once. Inspect exact run artifact and failure stage; preserve raw/private restrictions. Existing cohort expires Jan3 and predates #3542; diagnostic, not nominee; no duplicate export. Coordinate candidate nomination separately with Windows.",
+    "action": "Adjudicate actual existing-cohort Windows Zoo-cut runtime diagnostic, repair demonstrated failures.",
+    "first_move": "Inspect run 52185368743 exact source c948e4a9c31fc00be7bce312f484ebdad21babc6 jobs and bounded windows-zoo-cut-receipt artifact; verify outer hash and receipt source/run/cohort/exe/fixture identity, unearned control, actual external termination, earned live/cold result and any failure stage. Fix demonstrated infrastructure or product defect proportionately; do not rebuild unless runtime repair or new consolidated candidate requires it. Preserve prior candidate nomination and zero formal credit absent independent qualification.",
     "pass_condition": "Actual source-bound native external termination and cold recovery verdict or demonstrated runtime defect with a repair path; independent physical/qualification requirements remain."
   },
   "fallback": {
@@ -2909,8 +2911,15 @@
       52178444805,
       52178444847
     ],
-    "status": "open_pending_verification",
-    "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8131603603",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev440 and Windows rev531. #3542 integrated cc42250286cf0e57626897c4452b49c1a9302a58, no nominee change. Verified existing run52164119025 cohort17999502461 and binding17998938137 metadata still unexpired, same run/head/repo. No compatible standing exact-cohort Win32 route. Opened ordinary six-file tooling PR #3543 from exact current main cc422502, head480df2ad764e57f72ef7a58743a1f98771b25637: fixed windows_zoo_cut dispatcher, strict nine-field manifest, successful same-repo/source/run and artifact metadata identity, outer hash and bounded flat archive validation, separate read-only retrieval token and fixed diagnostic execution, bounded receipt only, adversarial tests and execution guide. Existing corrected harness copied byte-identically (blob7506c53e174f2a51e0a7843b667abf8dbf224c3b). Repository hygiene52178444805 and tooling52178444847 queued; not yet executed/merged. Need check actual gh api ZIP retrieval, Windows setup and runtime verdict in real experiment after normal integration. Existing cohort predates #3542, diagnostic only; preserve frozen nomination and QA08/Zoo auditory holds. No new production change, native execution, rebuild or gate credit. Coordinated #978 comment8131603603. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "status": "integrated_exact_cohort_run_queued",
+    "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8132724815",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev440 and Windows rev531. #3542 integrated cc42250286cf0e57626897c4452b49c1a9302a58, no nominee change. Verified existing run52164119025 cohort17999502461 and binding17998938137 metadata still unexpired, same run/head/repo. No compatible standing exact-cohort Win32 route. Opened ordinary six-file tooling PR #3543 from exact current main cc422502, head480df2ad764e57f72ef7a58743a1f98771b25637: fixed windows_zoo_cut dispatcher, strict nine-field manifest, successful same-repo/source/run and artifact metadata identity, outer hash and bounded flat archive validation, separate read-only retrieval token and fixed diagnostic execution, bounded receipt only, adversarial tests and execution guide. Existing corrected harness copied byte-identically (blob7506c53e174f2a51e0a7843b667abf8dbf224c3b). Repository hygiene52178444805 and tooling52178444847 queued; not yet executed/merged. Need check actual gh api ZIP retrieval, Windows setup and runtime verdict in real experiment after normal integration. Existing cohort predates #3542, diagnostic only; preserve frozen nomination and QA08/Zoo auditory holds. No new production change, native execution, rebuild or gate credit. Coordinated #978 comment8131603603. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "merge_sha": "4b0bba9735da86f5486b591b51e42e9155eb8eda",
+    "experiment_branch": "experiments/fidelity-windows-zoo-cut-20261227",
+    "manifest_commit": "9aacf9b23118e786c8f79b4f3a660358e799e38b",
+    "experiment_source_sha": "c948e4a9c31fc00be7bce312f484ebdad21babc6",
+    "run_id": 52185368743,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52185368743",
+    "continuation": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev441. #3543 exact head480df2ad764e57f72ef7a58743a1f98771b25637 hygiene52178444805 (including actionlint/zizmor) and tooling52178444847 (full dependency-free sharded units) completed success; reviewed fixed dispatcher/manifest/consumer and merged with expected-head guard at 4b0bba9735da86f5486b591b51e42e9155eb8eda. Verified main at merge SHA. Rechecked producer artifacts17999502461 and17998938137 same run52164119025/source0020f1d232a113fc4a965c2d0dbb1f60fe63c656, digest/size and unexpired through Jan3. Created experiments/fidelity-windows-zoo-cut-20261227 from exact main, manifest commit9aacf9b23118e786c8f79b4f3a660358e799e38b then request commit c948e4a9c31fc00be7bce312f484ebdad21babc6 blob e94a73fe037d8c715da220d5ff717871d7ac405f; exact push run52185368743 queued, confirmed via Actions listing. Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8132724815. No rebuild, nominee change, new runtime repair or formal acceptance. Actual gh ZIP retrieval, Win32 setup and genuine external-cut result remain pending. Cohort predates #3542; retain diagnostic scope and physical/QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

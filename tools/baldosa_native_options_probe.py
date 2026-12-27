@@ -311,21 +311,26 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
     default_user = out / "Implicit Pad User"
     default_user.mkdir()
     default_ini = default_work / "config.ini"
+    # The host may anchor its cwd to the executable; isolate both locations
+    # from the parallel journeys sharing the original build.
+    import shutil
+    default_exe = default_work / exe.name
+    shutil.copy2(exe, default_exe)
     default_before = run_game_with_config(
-        exe, rom, default_user, default_work, "48", video, timeout,
+        default_exe, rom, default_user, default_work, "48", video, timeout,
         volume=100, reuse_config=True, implicit_config=True,
         pad_swap_stage="cold")
     if not default_ini.is_file():
         raise ValueError("Implicit framework launch did not generate config.ini")
     (default_work / "log.txt").rename(default_work / "before-log.txt")
     default_swap = run_game_with_config(
-        exe, rom, default_user, default_work, "48", video, timeout,
+        default_exe, rom, default_user, default_work, "48", video, timeout,
         volume=100, reuse_config=True, implicit_config=True,
         pad_swap_stage="swap")
     (default_work / "log.txt").rename(default_work / "swap-log.txt")
     default_saved = default_ini.read_bytes()
     default_cold = run_game_with_config(
-        exe, rom, default_user, default_work, "48", video, timeout,
+        default_exe, rom, default_user, default_work, "48", video, timeout,
         volume=100, reuse_config=True, implicit_config=True,
         pad_swap_stage="cold")
     verify_default_pad_swap(default_before, default_swap, default_cold)

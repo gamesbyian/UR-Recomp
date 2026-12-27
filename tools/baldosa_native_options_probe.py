@@ -82,7 +82,7 @@ def verify_pad_swap(swap: str, cold: str) -> None:
 def verify_default_pad_swap(before: str, swap: str, cold: str) -> None:
     def south_pages(log: str) -> list[str]:
         pages = re.findall(
-            r"(?m)^UR_BALDOSA_OPTIONS_PAD page=(\\d+) seat=(\\d+) first=([^\\r\\n]+)$", log)
+            r"(?m)^UR_BALDOSA_OPTIONS_PAD page=(\d+) seat=(\d+) first=([^\r\n]+)$", log)
         if ([p for p, _, _ in pages] != ["1", "2", "3", "4"]
                 or [s for _, s, _ in pages] != ["1", "1", "1", "2"]):
             raise ValueError(f"Unexpected implicit Controls journey: {pages}")

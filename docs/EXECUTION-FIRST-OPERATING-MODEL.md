@@ -56,9 +56,20 @@ Allowed \`kind\` values:
 - \`qa01_rf095_pcm\`: actual paired original/native Zoo result audio;
 - \`qa01_zoo\`: actual original/native Zoo through Bowl follow-through;
 - \`windows_candidate\`: native Win32 hosted journeys and candidate export;
+- \`windows_zoo_cut\`: fixed native Win32 external-termination probe against an existing immutable Windows export, without rebuilding;
 - \`script_linux\`: **general-purpose source-controlled experiment recipe**,
   edited and rerun entirely by the agent without a workflow edit, PR,
   merge or owner intervention per attempt.
+
+For `windows_zoo_cut`, supply a regular `experiments/windows-zoo-cohort.json`
+alongside the normal request. It has exactly these fields: `source_sha`,
+`run_id`, `cohort_id`, `binding_id`, `cohort_sha256`, `binding_sha256`,
+`zip_sha256`, `exe_sha256`, `fixture_sha256`. Supply exact producer-run
+artifact identities and SHA-256 values. The consumer verifies same-repository,
+successful producer provenance, both outer archive digests and exact member
+sets. The read-only token is scoped to retrieval; the fixed diagnostic runs
+in a separate step. Only the bounded diagnostic receipt is retained. No
+candidate nomination, physical testing or formal acceptance is inferred.
 
 For \`script_linux\`, supply \`experiments/run.sh\` on that experiment branch
 alongside \`experiments/request.json\`. The JSON uses the same exact six

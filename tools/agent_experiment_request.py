@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 
 SCHEMA = "ur-agent-experiment-request/1"
-KINDS = frozenset(("qa01_zoo", "qa01_rf095_pcm", "windows_candidate", "script_linux"))
+KINDS = frozenset(("qa01_zoo", "qa01_rf095_pcm", "windows_candidate", "windows_zoo_cut", "script_linux"))
 FIELDS = frozenset(("schema", "kind", "question", "expected", "owner", "attempt"))
 HEX_SHA = re.compile(r"[0-9a-f]{40}\Z")
 OWNER = re.compile(r"[A-Za-z0-9._-]{1,48}\Z")

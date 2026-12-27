@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 425,
+  "revision": 426,
   "status": "running",
-  "updated_utc": "2026-12-27T05:59:00Z",
+  "updated_utc": "2026-12-27T06:56:00Z",
   "last_confirmed": {
     "kind": "qa08_hdma_shared_impact_regression_and_merge",
     "source_sha": "0281835399f53cef881812449bff4afddf320e01",
@@ -498,10 +498,10 @@
     52060115323
   ],
   "next": {
-    "work_id": "FIDELITY-COMPETITIVE-OUTCOME-NEXT",
-    "action": "Advance an independent observable competitive gameplay or player-journey witness; do not reopen closed trace lines without new causal evidence.",
-    "first_move": "Read live main AGENTS and current Windows checkpoint for overlap and candidate identity; inspect QA01/QA08 outstanding material risks and existing nonzero player-owned race/circuit stimulus and route evidence. Prefer an existing verified active input sequence with actual player attribution, score/time/outcome and independent consumed input on both engines, rather than another symmetric zero-score Stunt test or generic internal trace. If available exact candidate and authorization allow, prioritize the first-course acceptance gap using matching retained witness; otherwise choose a distinct uncovered functional journey with bounded pass/fail and actual gameplay. Preserve pre-existing 2P results one-field discrepancy and Zoo transient hold; no global phase correction.",
-    "pass_condition": "Actual independent observable competitive outcome evidence or integrated repair of demonstrated material discrepancy; no formal gate claim without contract."
+    "work_id": "FIDELITY-DRAGSTER-COMPETITIVE-OUTCOME",
+    "action": "Resolve queued bounded competitive outcome experiment; repair demonstrated material defects or pivot to distinct coverage.",
+    "first_move": "Inspect exact run52072117536 and authenticated artifact as described in pending_dragster_competitive_outcome. Check current main policy and Windows checkpoint before work. Do not infer a defect solely from old strict producer exit or frame difference, nor award acceptance from staged Linux evidence.",
+    "pass_condition": "Actual source-bound original/native positive P1 result and valid earned rank with next-course behavior, or integrated repair of demonstrated defect; zero unqualified credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -713,7 +713,12 @@
     "disposition": "Prepared on separate branch, not dispatched or merged. Reuses proven exact movie registration and named profile route, pins source/ZIP/PE/fixture and artifact locators, queries actual Popen process image on Win32, reads live raw/typed before TerminateProcess, requires cold load rank and exact registered 5195 completed words; negative one explicit zero frame at entry, no phantom Race publication. Actual private raw/log/input/profile scratch never uploaded; only SHA and bounded derived receipt, so independent raw verification needs authorized private retention or controlled independent execution. Needs actual Python/Win32 validation and coordinated candidate fixture before use. Direct container GitHub DNS unavailable; supported connector fallback succeeded. Dec19 refinement fd0d6af1: old earned typed-change assertion aborted before cold on coherent stale raw/typed seed (the demonstrated historical failure). Record typed_changed, require it for final success instead; retain fail-closed authority checks and unearned refusal. Require only index1 in all150 word and holder deltas; verify ROM/profile-free archive exact member set and each manifest byte length/digest against binding. Independently read back committed file; local synthetic copied logic passed valid archive + 4 refusal cases and three rank-index cases; no full Python harness execution or Win32 validation. Separate branch only, no merge or acceptance.",
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6"
   },
-  "last_continuation": "Rev425 independently verified shared-impact regression, integrated PR3541, recorded QA08 outcome and pivot to competitive outcome/player journey. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+  "last_continuation": {
+    "kind": "competitive_outcome_experiment_dispatch",
+    "source_sha": "1fa59cda03a75c4bdcf2303718b19d984da13e68",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52072117536",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live rev425. Main155047c3388087d728ab1795595c7c87f50ebba3. Windows rev515 independently owns #3540 remapping/persistence and has unchanged nominee; no overlap or replacement. Historical Dragster source result 25.08s MIKE rank holder0 confirmed by analysis/data/qa01-dragster-cold-205-final-independent-20261018.json; current post-HDMA staged runtime lacks this exact competitive witness. Fresh bounded experiment compiled from current main transforms with previously proven pinned Linux staging, reuses verified 2014 Dragster input and stock original/native menu route into next Zoo. Independent observer reopens both actual supplied relative controller files, direct WRAM and SRAM entry/result/followthrough captures and PPU result text, requires positive player-owned newly earned rank with valid checksum and same full ranked-table hashes and 25.08s outcome. No CPU-consumed input claim. Exact request commit pushed and exact queued run confirmed. No compilation, gameplay result, production repair, shipping or acceptance credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+  },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
     "base_sha": "40b4faefde46098d064877d9675b0edcab048cf9",
@@ -2766,5 +2771,18 @@
     "validate_job_id": 160970949530,
     "job_id": 160971082235,
     "result": "Exact run52060115323 source0281835399f53cef881812449bff4afddf320e01 validate160970949530 and script160971082235 succeeded. Independently downloaded artifact17955808996 37136 bytes SHA256 25a97d24b7be944ed0ddbc63fd750a51fd29bf7b4f749a761fda31fe0a727860 matches listing; all17 ZIP entries CRC clean; exact source-bound success/unreviewed zero-credit receipt. Both native A/B and reference completed routes 5447 (1P) and 5484 (2P), native matched until milestones 248/1369/1720/5147 and 248/1638/1989/5184 respectively. All162 sampled fields old/new exact RGB5 and WRAM/OAM/CGRAM, identical flags and reference mismatch counts; 1P81/81 reference exact, 2P29/81 same-index exact both and 65/80 next-reference-field match, max13141 large pixels unchanged. Existing results-boundary temporal discrepancy retained, no broad phase patch or claim of closure. All four exact-head production checks reconfirmed success; PR3541 squash merged 155047c3388087d728ab1795595c7c87f50ebba3. Bounded shared-impact risk accepted for ordinary integration only, no exact shipping or physical or formal acceptance. Main AGENTS reviewed. https://github.com/gamesbyian/UR-Recomp/issues/974#issuecomment-8113384095"
+  },
+  "pending_dragster_competitive_outcome": {
+    "status": "Queued; no results verified",
+    "branch": "experiments/fidelity-dragster-competitive-outcome-20261227",
+    "base_sha": "155047c3388087d728ab1795595c7c87f50ebba3",
+    "source_sha": "1fa59cda03a75c4bdcf2303718b19d984da13e68",
+    "run_id": 52072117536,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52072117536",
+    "recipe_blob": "6b5318422ea31d5ba14854cc3fa3ce14a74479a1",
+    "observer_blob": "ec2050c4e846d5e1fb41892870261dc7aca3b060",
+    "request_blob": "e91a5258c059bde0abb3729e475c65870ffb222f",
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live rev425. Main155047c3388087d728ab1795595c7c87f50ebba3. Windows rev515 independently owns #3540 remapping/persistence and has unchanged nominee; no overlap or replacement. Historical Dragster source result 25.08s MIKE rank holder0 confirmed by analysis/data/qa01-dragster-cold-205-final-independent-20261018.json; current post-HDMA staged runtime lacks this exact competitive witness. Fresh bounded experiment compiled from current main transforms with previously proven pinned Linux staging, reuses verified 2014 Dragster input and stock original/native menu route into next Zoo. Independent observer reopens both actual supplied relative controller files, direct WRAM and SRAM entry/result/followthrough captures and PPU result text, requires positive player-owned newly earned rank with valid checksum and same full ranked-table hashes and 25.08s outcome. No CPU-consumed input claim. Exact request commit pushed and exact queued run confirmed. No compilation, gameplay result, production repair, shipping or acceptance credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "follow_up": "Review exact job and authenticated artifact. Distinguish actual result or rank divergence from observer or route failure, use existing independent archived evidence rather than arbitrary phase equality. Check actual per-side MIKE attribution, result token, rank checksum, and next Zoo state; supplied input rows are not independent CPU consumption. On mismatch investigate cause proportionately; on match pivot to a distinct uncovered competitive scenario or exact candidate if authorized, do not repeat without new material question. Keep Zoo transient and 2P results residual holds."
   }
 }

@@ -25,6 +25,19 @@ def patch_hdma_first_slot(src):
     return src.replace(OLD, NEW, 1)
 
 
+def patch_vblank_replay(src):
+    return replace_once(src,
+        "  ppu_rasterRenderBegin(g_ppu);\n  dma_initHdma(g_snes->dma);",
+        """  ppu_rasterRenderBegin(g_ppu);
+  /* Replay the preceding vblank before the first consuming HDMA slot.
+   * Leave line zero's own journal entries in the existing line loop. */
+  ppu_rasterApplyLine(g_ppu, 261);
+  uint8_t vblank_hdmaen;
+  if (ppu_rasterTakeHdmaen(&vblank_hdmaen))
+    dma_startDma(g_snes->dma, vblank_hdmaen, true);
+  dma_initHdma(g_snes->dma);""")
+
+
 def patch(game):
     paths = [game / "snesrecomp/runner/src/beam_frame_driver.c",
              game / "snesrecomp/runner/src/beam_frame_driver.h", game / "src/game_rtl.c"]
@@ -36,7 +49,7 @@ def patch(game):
         if git_blob(raw) != pin:
             raise ValueError("source pin mismatch: " + str(p))
     c, h, g = [raw.decode() for raw in data]
-    c = patch_hdma_first_slot(c)
+    c = patch_vblank_replay(patch_hdma_first_slot(c))
     c = replace_once(c, '#include <stdint.h>', '#include <stdint.h>\n#include <stddef.h>')
     c += r'''
 /* Explicit private snapshot bytes. No ABI padding, pointer, or persistent RTLS

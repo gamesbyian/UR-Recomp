@@ -5,7 +5,7 @@ import tempfile
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from baldosa_beam_execution_state_patch import patch_hdma_first_slot, git_blob
+from baldosa_beam_execution_state_patch import patch_hdma_first_slot, patch_vblank_replay, git_blob
 
 def extract(src,start,end):
     a=src.index(start)
@@ -27,7 +27,7 @@ def qualify(beam,dma,ref,dma_header):
     functions=extract(dma,"static void dma_hdmaLoadDescriptor(","/* ── HDMA")
     offsets=extract(dma,"static const int bAdrOffsets","static void dma_transferByte")
     driver=extract(beam,"void snes_beam_frame_driver_draw_ppu_frame(void)","void snes_beam_frame_driver_reset(void)")
-    candidate=extract(patch_hdma_first_slot(beam),"void snes_beam_frame_driver_draw_ppu_frame(void)","void snes_beam_frame_driver_reset(void)")
+    candidate=extract(patch_vblank_replay(patch_hdma_first_slot(beam)),"void snes_beam_frame_driver_draw_ppu_frame(void)","void snes_beam_frame_driver_reset(void)")
     reset=extract(beam,"void snes_beam_frame_driver_reset(void)","\n}")+"\n}\n"
     dma_reset=extract(dma,"void dma_reset(Dma* dma)","void dma_saveload(")
     header=r"""
@@ -51,6 +51,8 @@ enum {kPpuWlogCpu,kPpuWlogHdma};
 static int g_ppu_wlog_src;
 static uint8_t mem[65536], port[256], pixels[225], logv[2048], logb[2048];
 static unsigned writes, pending_at;
+static uint8_t pending_mask;
+static bool vblank_pending, line_zero_pending;
 static uint8_t snes_read(Snes *s,uint32_t addr) { (void)s; return mem[addr&65535]; }
 static void dma_transferByte(Dma*d,uint16_t a,uint8_t bank,uint8_t b,bool from,int ch) {
  (void)d;(void)bank;(void)from;(void)ch; assert(writes<2048); logb[writes]=b;logv[writes++]=mem[a];port[b]=mem[a];
@@ -59,13 +61,18 @@ static void snes_set_hdma_beam_enabled(Snes*s,bool v){(void)s;assert(!v);}
 static void ppu_rasterRenderBegin(Ppu*p){(void)p;}
 static void ppu_rasterRenderEnd(Ppu*p){(void)p;}
 static unsigned row;
-static void ppu_rasterApplyLine(Ppu*p,int n){(void)p;row=n;}
-static bool ppu_rasterTakeHdmaen(uint8_t *m){if(pending_at && row==pending_at){*m=3;return true;}return false;}
+static void ppu_rasterApplyLine(Ppu*p,int n){
+ (void)p;row=n;
+ /* The preceding vblank sorts before V=0 in the pinned journal. */
+ if((n==261||n==0)&&vblank_pending){port[0x26]=15;vblank_pending=false;}
+ if(n==0&&line_zero_pending){port[0x26]=99;line_zero_pending=false;}
+}
+static bool ppu_rasterTakeHdmaen(uint8_t *m){if(pending_at && row==pending_at){*m=pending_mask;return true;}return false;}
 static void dma_startDma(Dma*d,uint8_t m,bool h){assert(h);for(int i=0;i<8;i++){bool on=(m&(1<<i))!=0;if(on&&!d->channel[i].hdmaActive)d->hdmaPendingInit|=1<<i;else if(!on)d->hdmaPendingInit&=~(1<<i);d->channel[i].hdmaActive=on;}}
 static void ppu_runLine(Ppu*p,int n){(void)p; pixels[n]=port[0x26];}
 static void setup(void){
  memset(&unit,0,sizeof unit);unit.snes=&snes;memset(&ppu,0,sizeof ppu);
- memset(mem,0,sizeof mem);memset(port,0,sizeof port);memset(pixels,0,sizeof pixels);writes=0;pending_at=0;
+ memset(mem,0,sizeof mem);memset(port,0,sizeof port);memset(pixels,0,sizeof pixels);writes=0;pending_at=0;pending_mask=3;vblank_pending=false;line_zero_pending=false;
  unit.channel[0].hdmaActive=true;unit.channel[0].bAdr=0x26;unit.channel[0].aAdr=0x100;
 }
 """
@@ -76,6 +83,19 @@ int main(void) {
  setup(); mem[0x100]=0x83;mem[0x101]=11;mem[0x102]=22;mem[0x103]=33;
  candidate();assert(pixels[1]==11&&pixels[2]==22&&pixels[3]==33&&pixels[224]==33);
  assert(writes==3&&unit.channel[0].terminated&&unit.channel[0].tableAdr==0x105);
+ /* A preceding vblank write must be consumed before the first HDMA
+    transfer, not overwrite it just before the first visible row. */
+ setup();vblank_pending=true;mem[0x100]=0x82;mem[0x101]=7;mem[0x102]=8;
+ candidate();assert(pixels[1]==7&&pixels[2]==8&&!vblank_pending);
+ /* V=0 CPU writes retain their prior position relative to HDMA. */
+ setup();vblank_pending=true;line_zero_pending=true;mem[0x100]=0x82;mem[0x101]=7;mem[0x102]=8;
+ candidate();assert(pixels[1]==99&&pixels[2]==8&&!line_zero_pending);
+ /* The final vblank HDMAEN is applied before initialization, including
+    enabling a previously inactive channel and disabling an active one. */
+ setup();unit.channel[0].hdmaActive=false;pending_at=261;pending_mask=1;
+ mem[0x100]=1;mem[0x101]=7;candidate();assert(pixels[1]==7&&writes==1&&!unit.hdmaPendingInit);
+ setup();pending_at=261;pending_mask=0;mem[0x100]=1;mem[0x101]=7;
+ candidate();assert(writes==0&&pixels[1]==0&&!unit.channel[0].hdmaActive);
  /* Non-repeat holds the port for the full descriptor, then transfers anew. */
  setup();mem[0x100]=3;mem[0x101]=41;mem[0x102]=1;mem[0x103]=42;
  candidate();assert(pixels[1]==41&&pixels[2]==41&&pixels[3]==41&&pixels[4]==42&&writes==2);

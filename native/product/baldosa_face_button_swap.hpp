@@ -2,7 +2,12 @@
 // Conservative byte-preserving edit of the framework's existing GamepadMap.
 // Caller must check the live map, exclude local overrides, and atomically
 // publish/reload the result. This is not a second runtime mapping authority.
+#include "local_tournament_atomic_replace.hpp"
+#include "local_tournament_launch_path_lock.hpp"
+
 #include <array>
+#include <fstream>
+#include <utility>
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -101,4 +106,92 @@ inline std::optional<std::string> baldosa_swap_face_buttons_ini(
     result[east_pos] = south;
     return result;
 }
+
+// Persistence deliberately uses the existing product staged writer and
+// nonblocking per-path lock. The lock protects cooperating remap operations;
+// a foreign editor does not honor it, so also check exact bytes before
+// publishing and before any compensating rollback.
+enum class BaldosaPadSwapResult {
+    Saved, Unsupported, Busy, ChangedElsewhere, WriteFailed,
+    ReloadFailedRestored, Uncertain
+};
+
+namespace pad_swap_detail {
+inline bool no_local_override(const std::filesystem::path& local) {
+    if (local.empty()) return false;
+    std::error_code ec;
+    const auto status = std::filesystem::symlink_status(local, ec);
+    return status.type() == std::filesystem::file_type::not_found &&
+        (!ec || ec == std::errc::no_such_file_or_directory);
+}
+
+inline std::optional<std::string> read_config(const std::filesystem::path& path) {
+    constexpr std::size_t limit = 256 * 1024;
+    std::error_code ec;
+    const auto status = std::filesystem::symlink_status(path, ec);
+    if (ec || !std::filesystem::is_regular_file(status)) return std::nullopt;
+    std::ifstream file(path, std::ios::binary);
+    if (!file) return std::nullopt;
+    std::string bytes(limit + 1, '\0');
+    file.read(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+    const auto length = file.gcount();
+    if (file.bad() || !file.eof() || length <= 0 ||
+        static_cast<std::size_t>(length) > limit) return std::nullopt;
+    bytes.resize(static_cast<std::size_t>(length));
+    return bytes;
+}
+} // namespace pad_swap_detail
+
+// The snapshot returns the framework's raw command for each physical button
+// (both seats, single-button masks). The reload callback invokes its actual
+// parser. No alternate mapping state is retained by the product.
+template <std::size_t Buttons, typename Snapshot, typename Reload>
+BaldosaPadSwapResult baldosa_publish_face_button_swap(
+    const std::filesystem::path& path,
+    const std::filesystem::path& local_override,
+    int seat, int first_command,
+    const std::array<int, 2 * Buttons>& expected_live,
+    Snapshot snapshot, Reload reload) {
+    using Result = BaldosaPadSwapResult;
+    static_assert(Buttons >= 2);
+    if (path.empty() || seat < 0 || seat > 1 ||
+        !pad_swap_detail::no_local_override(local_override))
+        return Result::Unsupported;
+    TournamentLaunchPathLock lock(path, true);
+    if (!lock.acquired()) return lock.busy() ? Result::Busy : Result::WriteFailed;
+    if (snapshot() != expected_live) return Result::ChangedElsewhere;
+    const auto source = pad_swap_detail::read_config(path);
+    if (!source) return Result::Unsupported;
+    const auto south = static_cast<std::size_t>(seat) * Buttons;
+    const auto east = south + 1;
+    const auto updated = baldosa_swap_face_buttons_ini(
+        *source, seat, expected_live[south] - first_command,
+        expected_live[east] - first_command);
+    if (!updated) return Result::Unsupported;
+    auto wanted = expected_live;
+    std::swap(wanted[south], wanted[east]);
+    if (!pad_swap_detail::no_local_override(local_override) ||
+        pad_swap_detail::read_config(path) != source ||
+        snapshot() != expected_live) return Result::ChangedElsewhere;
+    if (!write_host_replace_staged(path, *updated, "urpad"))
+        return Result::WriteFailed;
+    reload();
+    if (pad_swap_detail::read_config(path) == updated &&
+        pad_swap_detail::no_local_override(local_override) &&
+        snapshot() == wanted) return Result::Saved;
+
+    // Never erase a newer foreign edit. If our exact bytes still own the
+    // file, restore the previous config then reload and verify every single
+    // button. Uncertain is deliberately not reported as a successful change.
+    if (!pad_swap_detail::no_local_override(local_override) ||
+        pad_swap_detail::read_config(path) != updated ||
+        !write_host_replace_staged(path, *source, "urpad"))
+        return Result::Uncertain;
+    reload();
+    return pad_swap_detail::read_config(path) == source &&
+        pad_swap_detail::no_local_override(local_override) &&
+        snapshot() == expected_live
+        ? Result::ReloadFailedRestored : Result::Uncertain;
+}
+
 } // namespace ur::product

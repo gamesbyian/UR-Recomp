@@ -304,6 +304,30 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
         raise ValueError("Cold pad inspection modified saved config bytes")
     if (swap_user / "host-state-v1.txt").exists():
         raise ValueError("Pad remapping modified racer selection")
+    # Select a non-face binding with the same production controller menu.
+    # South is now SNES B from the earlier swap; Back is Select.
+    (swap_work / "log.txt").rename(swap_work / "cold-log.txt")
+    pair_log = run_game_with_config(
+        exe, rom, swap_user, swap_work, "48", video, timeout,
+        volume=100, reuse_config=True, pad_swap_stage="pair")
+    pair_marker = ("UR_BALDOSA_OPTIONS_PAD_PAIR seat=1 result=MAPPING SAVED "
+                   "first=SOUTH:SELECT second=BACK:SNES B")
+    if pair_log.splitlines().count(pair_marker) != 1:
+        raise ValueError("Selected South/Back swap did not apply")
+    pair_saved = ini.read_bytes()
+    if pair_saved != saved_pad_config.replace(
+            b"Controls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,B,A,Y,X,L1,R1",
+            b"Controls = DpadUp,DpadDown,DpadLeft,DpadRight,A,Start,B,Back,Y,X,L1,R1"):
+        raise ValueError("Selected swap changed unrelated config bytes")
+    (swap_work / "log.txt").rename(swap_work / "pair-log.txt")
+    pair_cold = run_game_with_config(
+        exe, rom, swap_user, swap_work, "48", video, timeout,
+        volume=100, reuse_config=True, pad_swap_stage="cold")
+    if ("UR_BALDOSA_OPTIONS_PAD_READ seat=1 south=SELECT back=SNES B"
+            not in pair_cold.splitlines() or ini.read_bytes() != pair_saved):
+        raise ValueError("Selected swap did not survive cold readback")
+    if (swap_user / "host-state-v1.txt").exists():
+        raise ValueError("Selected remap modified racer selection")
     # Do not seed config.ini: exercise the framework's normal implicit
     # generated config, then the identical production swap and cold readback.
     default_work = out / "game7_implicit_pad_swap"
@@ -348,7 +372,7 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
         "scope": "native-windows-options-semantic-pad-journey",
         "readonly_config_case": "enforced_and_refused" if enforced
         else "skipped_account_can_write_readonly_files",
-        "games": 10 + (1 if enforced else 0),
+        "games": 12 + (1 if enforced else 0),
         "non_acp_unicode_root_exercised": True,
         "post_quarantine_cold_reopen_verified": True,
         "source_binding": {
@@ -361,6 +385,7 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
                                    "vsync": "adaptive", "volume": 90},
         "distinct_configured_pad_pages_verified": True,
         "pad_swaps_live_cancel_and_cold_verified": True,
+        "selected_nonface_swap_live_and_cold_verified": True,
         "implicit_generated_pad_swaps_verified": True,
         "defaults_restored": True,
         "damaged_file_preserved_aside": True,

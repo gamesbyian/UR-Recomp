@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "windows_zoo_cut",
+  "question": "Does a genuinely earned Zoo Circuit rank survive external Win32 process termination and cold profile reopen in the existing exact Windows export?",
+  "expected": "Verify immutable producer and matching fixture, exercise unearned control and genuine earned rank, retain bounded external-cut and cold recovery verdict or precise failure stage without raw evidence or gate credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

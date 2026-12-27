@@ -105,16 +105,22 @@ class NativePauseIntegrationTest(unittest.TestCase):
 
     def test_modal_release_retires_only_preexisting_guest_command(self):
         host = spike.patch_host_source(self.host)
-        hook = host[host.index("g_game->product_system_gamepad(gi->index"):
-                    host.index("if (!!(gi->modifiers & (1 << button))")]
-        self.assertIn("if (!pressed) {", hook)
-        self.assertIn("if ((gi->modifiers & mask) && gi->last_cmd[button])", hook)
+        start = host.index("g_game->product_system_gamepad(gi->index")
+        end = host.index("\n  }\n", start)
+        hook = host[start:end]
+        # The actual staged hook follows the pinned duplicate-edge guard and
+        # modifier XOR. A released button's modifier is already clear.
+        self.assertLess(host.index("if (!!(gi->modifiers & (1 << button))"),
+                        host.index("gi->modifiers ^= 1 << button;"))
+        self.assertLess(host.index("gi->modifiers ^= 1 << button;"), start)
+        self.assertIn("if (!pressed && gi->last_cmd[button])", hook)
         self.assertIn("SetPadButtonOrFallthrough(gi->last_cmd[button], false);", hook)
         self.assertLess(hook.index("SetPadButtonOrFallthrough"),
-                        hook.index("gi->modifiers &= ~mask;"))
-        self.assertIn("else if (!(gi->modifiers & mask))", hook)
+                        hook.index("gi->last_cmd[button] = 0;"))
+        self.assertNotIn("gi->modifiers", hook)
         self.assertNotIn("SetPadButtonOrFallthrough(gi->last_cmd[button], true)", hook)
         self.assertIn("return;", hook)
+
 
     def test_initial_audio_waits_for_real_pcm_and_preserves_pause(self):
         initial, pause, producer = spike.AUDIO_PREFILL_ANCHORS

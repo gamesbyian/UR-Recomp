@@ -4,8 +4,7 @@
 The visible Modern root owns the Options panel, the controller/keyboard
 navigation, the persisted ``HostSettings`` (``options-v1.txt``) and every
 message the player sees.  The pinned framework only owns the window, swap
-interval and mixer.  This disposable-checkout patch exports exactly four
-narrow, bounds-checked C functions over the framework's *existing* machinery:
+interval and mixer.  This disposable-checkout patch exports narrow C functions over the framework's *existing* machinery:
 
 * ``snesrecomp_desktop_product_get_display`` / ``..._apply_display`` re-use
   the same fullscreen and swap-interval transitions the framework's own
@@ -14,7 +13,9 @@ narrow, bounds-checked C functions over the framework's *existing* machinery:
 * ``snesrecomp_desktop_product_get_volume`` / ``..._set_volume`` re-use
   ``ApplyVolume`` and the framework's own ``[Sound] Volume`` persistence.
 
-No guest, simulation, input or save code is touched.  Only controls that this
+The controller swap seam exposes the active config path and invokes the
+framework's existing gamepad-map reload, refusing boot-time local overrides.
+No guest, simulation or save code is touched.  Only controls that this
 host genuinely applies are exported: nothing here is a placeholder.  The
 patch is guarded, atomic across files and idempotent.
 """
@@ -134,6 +135,28 @@ SEAM = (
     "  }\n"
     "  g_volume_changed = true;\n"
     "  return g_config.volume;\n"
+    "}\n"
+    "/* The product may edit only the exact config selected by the host. A\n"
+    " * boot-time local override remains a refusal even if later removed. */\n"
+    "const char *snesrecomp_desktop_product_pad_config(void) {\n"
+    "  if (g_product_local_override_loaded) return NULL;\n"
+    "  /* The no-launcher default path is config.ini in the host-anchored cwd. */\n"
+    "  return g_active_config_file ? g_active_config_file : \"config.ini\";\n"
+    "}\n"
+    "/* A live remap must not alias an earlier guest-owned held command.\n"
+    " * The menu Confirm itself has no guest command latch. */\n"
+    "int snesrecomp_desktop_product_pad_swap_ready(int seat) {\n"
+    "  if (seat < 0 || seat >= 2) return 0;\n"
+    "  const GamepadInfo *gi = &g_gamepad[seat];\n"
+    "  if (gi->joystick_id == -1) return 1;\n"
+    "  return !(((gi->modifiers & (1u << kGamepadBtn_A)) && gi->last_cmd[kGamepadBtn_A]) ||\n"
+    "           ((gi->modifiers & (1u << kGamepadBtn_B)) && gi->last_cmd[kGamepadBtn_B]));\n"
+    "}\n"
+    "/* Read-only raw SDL pad state for native hosted regression witnesses. */\n"
+    "unsigned snesrecomp_desktop_product_pad_bits(void) { return g_pad_buttons; }\n"
+    "void snesrecomp_desktop_product_reload_pad_config(void) {\n"
+    "  const char *path = snesrecomp_desktop_product_pad_config();\n"
+    "  if (path) ConfigReloadGamepadMap(path);\n"
     "}\n\n"
 )
 
@@ -142,6 +165,10 @@ DECLARATIONS = (
     "int snesrecomp_desktop_product_apply_display(int fullscreen, int vsync);\n"
     "int snesrecomp_desktop_product_get_volume(void);\n"
     "int snesrecomp_desktop_product_set_volume(int percent);\n"
+    "const char *snesrecomp_desktop_product_pad_config(void);\n"
+    "int snesrecomp_desktop_product_pad_swap_ready(int seat);\n"
+    "unsigned snesrecomp_desktop_product_pad_bits(void);\n"
+    "void snesrecomp_desktop_product_reload_pad_config(void);\n"
 )
 
 HEADER_ANCHOR = "int snesrecomp_desktop_frame_width(void);\n"
@@ -166,6 +193,12 @@ def patch_host_main(source: str) -> str:
         if source.count(needed) != 1:
             raise ValueError(
                 f"Pinned native Baldosa host diverged: {needed[:100]!r}")
+    source = once(source, "static const char *g_active_config_file;\n",
+                  "static const char *g_active_config_file;\n"
+                  "static bool g_product_local_override_loaded;\n")
+    source = once(source, '      ParseConfigFile("config.local.ini");\n',
+                  '      g_product_local_override_loaded = true;\n'
+                  '      ParseConfigFile("config.local.ini");\n')
     return once(source, ANCHOR, SEAM + ANCHOR)
 
 

@@ -157,7 +157,12 @@ def patch_host_source(source: str) -> str:
         PAD_EVENT
         + "  if (g_game->product_system_gamepad &&\n"
           "      g_game->product_system_gamepad(gi->index, button, pressed ? 1 : 0)) {\n"
-          "    /* Clear legacy command latch on a consumed physical edge. */\n"
+          "    /* A modal may consume release of an earlier gameplay press. */\n"
+          "    /* The pinned duplicate-edge guard and modifier XOR already ran.\n"
+          "     * Only a previously guest-owned command may need release. */\n"
+          "    if (!pressed && gi->last_cmd[button])\n"
+          "      SetPadButtonOrFallthrough(gi->last_cmd[button], false);\n"
+          "    /* A consumed press establishes no guest command. */\n"
           "    gi->last_cmd[button] = 0;\n"
           "    return;\n"
           "  }\n")

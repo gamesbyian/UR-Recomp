@@ -100,6 +100,7 @@ on:
       - "tests/unit/test_baldosa_native_options_probe.py"
       - "tests/unit/test_baldosa_modern_options_spike.py"
       - "native/product/baldosa_native_options.hpp"
+      - "native/product/baldosa_face_button_swap.hpp"
       - "tests/native/baldosa_native_options_test.cpp"
       - "tests/unit/test_baldosa_native_options_cpp.py"
       - "tools/baldosa_native_modern_root.cpp"
@@ -325,7 +326,7 @@ concurrency:
 jobs:
   native-windows-x64:
     # Draft computational PRs may opt into this exact-source Windows route via
-    # workflow_dispatch. The automatic 35-minute job is deferred until review,
+    # workflow_dispatch. The automatic Windows job is deferred until review,
     # then ready_for_review invokes the full unmodified source+Windows journeys.
     # A reusable workflow inherits its caller event. Its default-true
     # workflow_call run_on_draft input explicitly preserves called campaigns.
@@ -333,7 +334,9 @@ jobs:
     # Converting a running PR back to draft cancels its superseded run.
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || inputs.run_on_draft == true
     runs-on: windows-2022
-    timeout-minutes: 35
+    # The full journeys and package passed at the 35-minute ceiling, but
+    # late evidence upload was cancelled. Leave bounded upload headroom.
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash

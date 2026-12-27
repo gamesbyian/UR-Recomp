@@ -22,6 +22,7 @@
 #include "local_tournament_tokens.hpp"
 #include "widescreen_output_composition.hpp"
 #include "baldosa_native_options.hpp"
+#include "baldosa_face_button_swap.hpp"
 #include "modern_pause_overlay_presenter.hpp"
 #include "modern_menu_motion.hpp"
 #include "modern_reduced_motion_preference.hpp"
@@ -92,6 +93,9 @@ int snesrecomp_desktop_product_get_display(int* fullscreen, int* vsync);
 int snesrecomp_desktop_product_apply_display(int fullscreen, int vsync);
 int snesrecomp_desktop_product_get_volume(void);
 int snesrecomp_desktop_product_set_volume(int percent);
+const char* snesrecomp_desktop_product_pad_config(void);
+int snesrecomp_desktop_product_pad_swap_ready(int seat);
+void snesrecomp_desktop_product_reload_pad_config(void);
 // Staged by tools/baldosa_sdl_controller_lifecycle_spike.py: the SDL
 // instance holding a seat (-1 when none), and moving a seated pad to an
 // empty enabled seat (0 when refused).
@@ -249,6 +253,101 @@ constexpr const char* kNativePadNames[] = {
     "L1", "R1", "D-UP", "D-DOWN", "D-LEFT", "D-RIGHT", "L2", "R2"
 };
 static_assert(sizeof(kNativePadNames) / sizeof(kNativePadNames[0]) == kGamepadBtn_Count);
+
+// P1/P2 first mapping page exposes a deliberately bounded reversible swap.
+// Both root and pause call these same helpers. Confirmation owns a snapshot
+// of the actual mappings, not a separate editable binding table.
+using NativePadSnapshot = std::array<int, 2 * kGamepadBtn_Count>;
+std::optional<NativePadSnapshot> g_pad_swap_confirm;
+const char* g_pad_swap_status = "";
+NativePadSnapshot native_pad_snapshot() {
+    NativePadSnapshot result{};
+    for (int seat = 0; seat < 2; ++seat)
+        for (int button = 0; button < kGamepadBtn_Count; ++button)
+            result[seat * kGamepadBtn_Count + button] =
+                FindCmdForGamepadButton(button + seat * kGamepadBtn_Count, 1u << button);
+    return result;
+}
+bool native_pad_swap_page() {
+    return g_options.controls_help &&
+        (g_options.controls_page == 1 || g_options.controls_page == 4);
+}
+void reset_pad_swap_prompt() {
+    g_pad_swap_confirm.reset();
+    g_pad_swap_status = "";
+}
+void native_options_activate() {
+    using namespace ur::product;
+    if (!native_pad_swap_page()) {
+        reset_pad_swap_prompt();
+        baldosa_options_activate(g_options);
+        return;
+    }
+    if (!g_pad_swap_confirm) {
+        g_pad_swap_confirm = native_pad_snapshot();
+        g_pad_swap_status = "SWAP SOUTH / EAST?";
+        return;
+    }
+    const int seat = g_options.controls_page == 1 ? 0 : 1;
+    const auto expected = *g_pad_swap_confirm;
+    g_pad_swap_confirm.reset();
+    // A guest-owned held face command keeps its old mapping until release.
+    // Refuse before writing or reloading; a fresh confirmation can retry.
+    if (!snesrecomp_desktop_product_pad_swap_ready(seat)) {
+        g_pad_swap_status = "RELEASE SOUTH / EAST";
+        std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_SWAP seat=%d result=%s south=%s east=%s\n",
+                     seat + 1, g_pad_swap_status,
+                     native_pad_single_command(seat, kGamepadBtn_A),
+                     native_pad_single_command(seat, kGamepadBtn_B));
+        return;
+    }
+    auto result = BaldosaPadSwapResult::Unsupported;
+    const char* config = snesrecomp_desktop_product_pad_config();
+    if (config && *config) {
+        try {
+            // The C framework opens this narrow path itself; match its path
+            // semantics rather than guessing a different portable config.
+            result = baldosa_publish_face_button_swap<kGamepadBtn_Count>(
+                std::filesystem::path(config), std::filesystem::path("config.local.ini"),
+                seat, seat == 0 ? kKeys_Controls : kKeys_ControlsP2,
+                expected, native_pad_snapshot, snesrecomp_desktop_product_reload_pad_config);
+        } catch (const std::filesystem::filesystem_error&) {
+            result = BaldosaPadSwapResult::Uncertain;
+        }
+    }
+    switch (result) {
+    case BaldosaPadSwapResult::Saved: g_pad_swap_status = "MAPPING SAVED"; break;
+    case BaldosaPadSwapResult::Unsupported: g_pad_swap_status = "CONFIG NOT EDITABLE"; break;
+    case BaldosaPadSwapResult::Busy: g_pad_swap_status = "CONFIG BUSY"; break;
+    case BaldosaPadSwapResult::ChangedElsewhere: g_pad_swap_status = "MAPPING CHANGED"; break;
+    case BaldosaPadSwapResult::WriteFailed: g_pad_swap_status = "SAVE FAILED"; break;
+    case BaldosaPadSwapResult::ReloadFailedRestored: g_pad_swap_status = "RELOAD FAILED: RESTORED"; break;
+    case BaldosaPadSwapResult::Uncertain: g_pad_swap_status = "CHECK CONFIG / RESTART"; break;
+    }
+    std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_SWAP seat=%d result=%s south=%s east=%s\n",
+                 seat + 1, g_pad_swap_status,
+                 native_pad_single_command(seat, kGamepadBtn_A),
+                 native_pad_single_command(seat, kGamepadBtn_B));
+}
+void native_options_close() {
+    if (g_pad_swap_confirm && native_pad_swap_page()) {
+        g_pad_swap_confirm.reset();
+        g_pad_swap_status = "SWAP CANCELLED";
+        std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_SWAP_CANCELLED\n");
+        return;
+    }
+    reset_pad_swap_prompt();
+    ur::product::baldosa_options_close(g_options);
+}
+void native_options_adjust(int delta) {
+    reset_pad_swap_prompt();
+    ur::product::baldosa_options_adjust(g_options, delta);
+}
+void native_options_open() {
+    reset_pad_swap_prompt();
+    ur::product::baldosa_options_open(g_options);
+}
+
 void log_options(const char* event) {
     std::fprintf(stderr,
         "UR_BALDOSA_MODERN_ROOT %s row=%s display=%s vsync=%s volume=%d "
@@ -287,6 +386,11 @@ void fill_options_view(
             view.options_pad_rows[i] = std::string(kNativePadNames[button]) +
                 ": " + native_pad_single_command(seat, button);
         }
+    }
+    if (native_pad_swap_page()) {
+        view.options_pad_notice = g_pad_swap_status;
+        view.options_pad_hint = g_pad_swap_confirm
+            ? "A SWAP  B CANCEL" : "A SWAP  B BACK  L/R";
     }
     view.options_selected = static_cast<std::size_t>(g_options.selected);
     view.options_row_count = ur::product::baldosa_options_visible_row_count(g_options);
@@ -1222,7 +1326,7 @@ void choose() {
         ur::product::quick_practice_launch_owns_player_input(g_practice_launch))
         return;
     if (g_options.open) {
-        ur::product::baldosa_options_activate(g_options);
+        native_options_activate();
         log_options("options_activated");
         return;
     }
@@ -1395,7 +1499,7 @@ void choose() {
     if (selected == ModernRootDestination::Options) {
         // Settings never depend on a racer: a stale or absent profile must
         // not lock the player out of volume or display recovery.
-        ur::product::baldosa_options_open(g_options);
+        native_options_open();
         log_options("options_opened");
         return;
     }
@@ -1633,7 +1737,7 @@ void adjust(int delta) {
         return;
     }
     if (!g_options.open || g_confirm_quit || g_stock_target != -1) return;
-    ur::product::baldosa_options_adjust(g_options, delta);
+    native_options_adjust(delta);
     log_options("options_adjusted");
     if (g_options.controls_help && g_options.controls_page > 0) {
         const unsigned page = g_options.controls_page - 1;
@@ -1705,7 +1809,7 @@ void back() {
         return;
     }
     if (g_options.open) {
-        ur::product::baldosa_options_close(g_options);
+        native_options_close();
         log_options(g_options.open ? "options_help_closed"
                                    : "options_closed");
         return;
@@ -3552,6 +3656,30 @@ static void drive_root_smoke(unsigned frame) {
     // physical D-pad semantic edges through the live P1/P2 mapping pages.
     const bool pad_pages_probe = std::strcmp(opt, "48") == 0;
     if (std::strcmp(opt, "12") == 0 || pad_pages_probe) {
+        // Separate cold/rebind journey: no volume or display change can
+        // rewrite the fixture config before the production swap transaction.
+        if (const char* stage = pad_pages_probe
+                ? std::getenv("UR_BALDOSA_QA_PAD_SWAP_STAGE") : nullptr) {
+            const bool swap = std::strcmp(stage, "swap") == 0;
+            if (!swap && std::strcmp(stage, "cold") != 0) std::abort();
+            const int button =
+                frame >= 60 && frame <= 63 ? kGamepadBtn_DpadDown :
+                frame == 64 ? kGamepadBtn_A :
+                frame >= 66 && frame <= 68 ? kGamepadBtn_DpadDown :
+                frame == 70 ? kGamepadBtn_A :
+                frame == 72 ? kGamepadBtn_DpadRight :
+                swap && (frame == 74 || frame == 78 || frame == 80 ||
+                         frame == 86 || frame == 88) ? kGamepadBtn_A :
+                swap && frame == 76 ? kGamepadBtn_B :
+                (swap ? frame >= 82 && frame <= 84 :
+                        frame >= 74 && frame <= 76) ? kGamepadBtn_DpadRight :
+                frame == 90 || frame == 92 || frame == 94 ? kGamepadBtn_B :
+                frame == 96 ? kGamepadBtn_A : -1;
+            if (button >= 0 &&
+                (!ur_baldosa_modern_root_gamepad(0, button, 1) ||
+                 !ur_baldosa_modern_root_gamepad(0, button, 0))) std::abort();
+            return;
+        }
         if (const char* steps = std::getenv("UR_BALDOSA_QA_GHOST_OPTIONS_STEPS")) {
             const int count = std::atoi(steps);
             if (count < 0 || count > 2) std::abort();
@@ -5526,6 +5654,27 @@ static void drive_root_smoke(unsigned frame) {
                         static_cast<unsigned>(g_ram[0x0313u]),
                         static_cast<unsigned>(g_ram[0x0e1fu]));
                 }
+                // Exercise the actual pinned-host remap guard using the
+                // existing physical SDL stunt edges on both live seats.
+                // No extra guest input or changes to the established result route.
+                // Sample away from the event-pump boundaries, before the
+                // press, during the hold and after the matching release.
+                if (std::strcmp(opt, "34") == 0 &&
+                        (elapsed == 798u || elapsed == 812u || elapsed == 840u)) {
+                    const bool held = elapsed == 812u;
+                    const bool p1_down = SDL_GetJoystickButton(
+                        pads[0], SDL_GAMEPAD_BUTTON_SOUTH);
+                    const bool p2_down = SDL_GetJoystickButton(
+                        pads[1], SDL_GAMEPAD_BUTTON_EAST);
+                    const bool p1_ready = snesrecomp_desktop_product_pad_swap_ready(0) != 0;
+                    const bool p2_ready = snesrecomp_desktop_product_pad_swap_ready(1) != 0;
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TWO_PAD_SWAP_GUARD elapsed=%u p1_down=%d p2_down=%d p1_ready=%d p2_ready=%d\n",
+                        elapsed, p1_down, p2_down, p1_ready, p2_ready);
+                    if (p1_down != held || p2_down != held ||
+                        p1_ready == held || p2_ready == held)
+                        std::abort();
+                }
                 const bool stunt = elapsed >= 800u && elapsed < 830u;
                 const bool turn = elapsed >= 1630u && elapsed < 1690u;
                 if (!SDL_SetJoystickVirtualButton(
@@ -5994,7 +6143,7 @@ extern "C" unsigned ur_baldosa_modern_root_guest_players(void) {
 // while the guest is frozen; nothing here steps or writes the guest.
 extern "C" int ur_baldosa_modern_root_pause_options_open(void) {
     if (!configured()) return 0;
-    ur::product::baldosa_options_open(g_options);
+    native_options_open();
     g_pause_options_open = true;
     log_options("pause_options_opened");
     return 1;
@@ -6007,6 +6156,7 @@ extern "C" void ur_baldosa_modern_root_pause_options_close(void) {
     g_options.open = false;
     g_options.controls_help = false;
     g_options.status = ur::product::BaldosaOptionsStatus::None;
+    reset_pad_swap_prompt();
     g_pause_options_open = false;
 }
 // action: 0 up, 1 down, 2 activate, 3 cancel, 4 left, 5 right.
@@ -6015,13 +6165,13 @@ extern "C" int ur_baldosa_modern_root_pause_options_input(int action) {
     switch (action) {
     case 0: ur::product::baldosa_options_move(g_options, -1); break;
     case 1: ur::product::baldosa_options_move(g_options, 1); break;
-    case 2: ur::product::baldosa_options_activate(g_options); break;
+    case 2: native_options_activate(); break;
     case 3:
-        ur::product::baldosa_options_close(g_options);
+        native_options_close();
         if (!g_options.open) g_pause_options_open = false;
         break;
-    case 4: ur::product::baldosa_options_adjust(g_options, -1); break;
-    case 5: ur::product::baldosa_options_adjust(g_options, 1); break;
+    case 4: native_options_adjust(-1); break;
+    case 5: native_options_adjust(1); break;
     default: return 1;
     }
     log_options(action == 3 ? "pause_options_back" : "pause_options_input");

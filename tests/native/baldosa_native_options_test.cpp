@@ -1,4 +1,5 @@
 #include "baldosa_native_options.hpp"
+#include "baldosa_face_button_swap.hpp"
 
 #include <cassert>
 #include <chrono>
@@ -76,6 +77,93 @@ int main() {
         ("ur-native-options-" + std::to_string(stamp));
     assert(fs::create_directory(root));
     const std::string path = baldosa_options_path(root).string();
+
+    // Preserve other seat, comments, unrelated sections and CRLF exactly.
+    {
+        const std::string p1 = "Controls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,A, B,Y,X,L1,R1\r\n";
+        const std::string p2 = "ControlsP2 = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,B,X,A,Y,L1,R1\r\n";
+        const std::string prefix = "; comment\r\n[Sound]\r\nVolume = 17\r\n[GamepadMap]\r\n";
+        const std::string suffix = "[Unrelated]\r\nControls = unchanged\r\n";
+        const auto source = prefix + p1 + p2 + suffix;
+        const auto one = baldosa_swap_face_buttons_ini(source, 0, 6, 7);
+        const auto two = baldosa_swap_face_buttons_ini(source, 1, 8, 6);
+        assert(one && *one == prefix +
+            "Controls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,B, A,Y,X,L1,R1\r\n" + p2 + suffix);
+        assert(two && *two == prefix + p1 +
+            "ControlsP2 = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,A,X,B,Y,L1,R1\r\n" + suffix);
+        assert(baldosa_swap_face_buttons_ini(*one, 0, 7, 6) == source);
+        const std::string defaults =
+            "Controls =   DpadUp, DpadDown, DpadLeft, DpadRight, Back, Start, B, A, Y, X, Lb, Rb\n";
+        assert(baldosa_swap_face_buttons_ini("[GamepadMap]\n" + defaults, 0, 7, 6) ==
+            "[GamepadMap]\nControls =   DpadUp, DpadDown, DpadLeft, DpadRight, Back, Start, A, B, Y, X, Lb, Rb\n");
+        assert(!baldosa_swap_face_buttons_ini("[GamepadMap]\nControls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,A,B,Y,X,Lb,L1\n", 0, 6, 7));
+        assert(!baldosa_swap_face_buttons_ini(source, 0, 7, 6));
+        assert(!baldosa_swap_face_buttons_ini(source, 2, 6, 7));
+        assert(!baldosa_swap_face_buttons_ini(prefix + p2, 0, 6, 7));
+        assert(!baldosa_swap_face_buttons_ini(prefix + p1 + p1, 0, 6, 7));
+        assert(!baldosa_swap_face_buttons_ini(prefix + p1 + "[GamepadMap]\r\n" + p2, 0, 6, 7));
+        assert(!baldosa_swap_face_buttons_ini(prefix + p1 + "Save = Back+A\r\n", 0, 6, 7));
+        assert(!baldosa_swap_face_buttons_ini(prefix +
+            "Controls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,A,A,Y,X,L1,R1\r\n", 0, 6, 7));
+        assert(!baldosa_swap_face_buttons_ini(prefix +
+            "Controls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,A,B,Y,X,L1\r\n", 0, 6, 7));
+    }
+
+    // Real staged config publication with injected framework readback.
+    // This tests disk and rollback boundaries, not native controller input.
+    {
+        using Result = BaldosaPadSwapResult;
+        const auto ini = root / "pad-config.ini";
+        const auto local = root / "config.local.ini";
+        const std::string original =
+            "[GamepadMap]\nControls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,A,B,Y,X,L1,R1\n"
+            "ControlsP2 = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,B,X,A,Y,L1,R1\n";
+        const auto changed = baldosa_swap_face_buttons_ini(original, 0, 6, 7);
+        assert(changed);
+        const std::array<int, 8> before{106,107,109,108,208,206,207,209};
+        auto live = before;
+        auto wanted = before;
+        std::swap(wanted[0], wanted[1]);
+        auto write = [&](const std::string& bytes) {
+            std::ofstream out(ini, std::ios::binary | std::ios::trunc);
+            out << bytes;
+            assert(out.good());
+        };
+        auto snapshot = [&] { return live; };
+        int reloads = 0;
+        auto normal_reload = [&] {
+            ++reloads;
+            live = slurp(ini) == *changed ? wanted : before;
+        };
+        write(original);
+        assert(baldosa_publish_face_button_swap<4>(
+            ini, local, 0, 100, before, snapshot, normal_reload) == Result::Saved);
+        assert(slurp(ini) == *changed && live == wanted && reloads == 1);
+        assert(baldosa_publish_face_button_swap<4>(
+            ini, local, 0, 100, wanted, snapshot, normal_reload) == Result::Saved);
+        assert(slurp(ini) == original && live == before && reloads == 2);
+        // Stale confirmed map is refused before writing or reloading.
+        assert(baldosa_publish_face_button_swap<4>(
+            ini, local, 0, 100, wanted, snapshot, normal_reload) == Result::ChangedElsewhere);
+        assert(slurp(ini) == original && reloads == 2);
+        // A local override is excluded even if unrelated to the selected seat.
+        { std::ofstream f(local); f << "[Sound]\nVolume = 10\n"; }
+        assert(baldosa_publish_face_button_swap<4>(
+            ini, local, 0, 100, before, snapshot, normal_reload) == Result::Unsupported);
+        assert(slurp(ini) == original && reloads == 2);
+        assert(fs::remove(local));
+        // A parser which fails to apply the new bindings is rolled back.
+        auto no_reload = [&] { ++reloads; };
+        assert(baldosa_publish_face_button_swap<4>(
+            ini, local, 0, 100, before, snapshot, no_reload) == Result::ReloadFailedRestored);
+        assert(slurp(ini) == original && live == before && reloads == 4);
+        // A newer external edit must not be overwritten by rollback.
+        const std::string foreign = original + "; external edit\n";
+        auto foreign_reload = [&] { ++reloads; write(foreign); };
+        assert(baldosa_publish_face_button_swap<4>(
+            ini, local, 0, 100, before, snapshot, foreign_reload) == Result::Uncertain);
+        assert(slurp(ini) == foreign && reloads == 5);
+    }
 
     // No file: the framework's own configuration stays authoritative and the
     // host is never forced to defaults. Nothing is written by merely booting

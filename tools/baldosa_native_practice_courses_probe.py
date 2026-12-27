@@ -168,6 +168,11 @@ def pause_options_env(mode: int) -> dict:
         "UR_BALDOSA_PAUSE_SMOKE": "1",
         "UR_BALDOSA_PHYSICAL_PAUSE_SMOKE": "1",
         "UR_BALDOSA_PAUSE_OPTIONS_SMOKE": str(mode),
+        "UR_BALDOSA_QA_MODAL_PAD_RELEASE": "1" if mode == 1 else "0",
+        # HostGetenv("UR_BACKGROUND_PAD_INPUT") reads SNESRECOMP_<name>
+        # (or the game's prefixed alias), not the bare name. Hosted parallel
+        # windows need not have focus; opt in only for the virtual-pad case.
+        "SNESRECOMP_UR_BACKGROUND_PAD_INPUT": "1" if mode == 1 else "0",
         "UR_BALDOSA_PAUSE_SMOKE_AT_FRAME": "2500",
         "UR_BALDOSA_PAUSE_REQUIRE_RACE": "1",
     }
@@ -236,6 +241,10 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
         log = run_native(exe, rom, user, out / f"pause-options-{label}", 0,
                          video, timeout, pause_options_env(mode))
         verify_pause_options(log, mode)
+        if mode == 1 and log.count(
+                "UR_BALDOSA_MODAL_PAD_RELEASE direction_cleared=1 face_preserved=1 "
+                "neutral=1 ready=1") != 1:
+            raise ValueError("Physical SDL pad release across paused Options was not verified")
         config = (out / f"pause-options-{label}" / "config.ini").read_text(
             encoding="utf-8")
         if not re.search(r"(?m)^Volume\s*=\s*90\s*$", config):

@@ -42,6 +42,43 @@ class OptionsProbeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 probe.verify_pad_pages(broken)
 
+    def test_pad_swap_and_cold_readback_are_both_required(self):
+        swap = (
+            "UR_BALDOSA_OPTIONS_PAD_SWAP_CANCELLED\n"
+            "UR_BALDOSA_OPTIONS_PAD_SWAP seat=1 result=MAPPING SAVED south=SNES B east=SNES A\n"
+            "UR_BALDOSA_OPTIONS_PAD_SWAP seat=2 result=MAPPING SAVED south=SNES A east=SNES X\n")
+        cold = ("UR_BALDOSA_OPTIONS_PAD page=1 seat=1 first=SOUTH:SNES B\n"
+                "UR_BALDOSA_OPTIONS_PAD page=2 seat=1 first=START:START\n"
+                "UR_BALDOSA_OPTIONS_PAD page=3 seat=1 first=D-DOWN:DOWN\n"
+                "UR_BALDOSA_OPTIONS_PAD page=4 seat=2 first=SOUTH:SNES A\n")
+        probe.verify_pad_swap(swap, cold)
+        for a, b in ((swap.replace("MAPPING SAVED", "SAVE FAILED", 1), cold),
+                     (swap.replace("PAD_SWAP_CANCELLED", "OTHER"), cold),
+                     (swap, cold.replace("SOUTH:SNES B", "SOUTH:SNES A")),
+                     (swap, cold + swap)):
+            with self.assertRaises(ValueError):
+                probe.verify_pad_swap(a, b)
+
+    def test_implicit_default_swap_requires_both_seats_and_cold_readback(self):
+        def pages(p1, p2):
+            return (
+                f"UR_BALDOSA_OPTIONS_PAD page=1 seat=1 first=SOUTH:SNES {p1}\n"
+                "UR_BALDOSA_OPTIONS_PAD page=2 seat=1 first=START:START\n"
+                "UR_BALDOSA_OPTIONS_PAD page=3 seat=1 first=D-DOWN:DOWN\n"
+                f"UR_BALDOSA_OPTIONS_PAD page=4 seat=2 first=SOUTH:SNES {p2}\n")
+        before, cold = pages("B", "B"), pages("A", "A")
+        swap = (
+            "UR_BALDOSA_OPTIONS_PAD_SWAP_CANCELLED\n"
+            "UR_BALDOSA_OPTIONS_PAD_SWAP seat=1 result=MAPPING SAVED south=SNES A east=SNES B\n"
+            "UR_BALDOSA_OPTIONS_PAD_SWAP seat=2 result=MAPPING SAVED south=SNES A east=SNES B\n")
+        probe.verify_default_pad_swap(before, swap, cold)
+        for a, b, c in ((before, swap, before),
+                        (before, swap.replace("seat=2", "seat=1"), cold),
+                        (before, swap.replace("MAPPING SAVED", "SAVE FAILED", 1), cold),
+                        (pages("X", "B"), swap, cold)):
+            with self.assertRaises(ValueError):
+                probe.verify_default_pad_swap(a, b, c)
+
     def test_claims_no_hardware_or_release_credit(self):
         text = Path(probe.__file__).read_text()
         self.assertIn('"physical_gamepad_certified": False', text)

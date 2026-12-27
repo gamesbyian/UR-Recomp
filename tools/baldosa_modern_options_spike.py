@@ -139,11 +139,13 @@ SEAM = (
     "/* The product may edit only the exact config selected by the host. A\n"
     " * boot-time local override remains a refusal even if later removed. */\n"
     "const char *snesrecomp_desktop_product_pad_config(void) {\n"
-    "  return g_product_local_override_loaded ? NULL : g_active_config_file;\n"
+    "  if (g_product_local_override_loaded) return NULL;\n"
+    "  /* The no-launcher default path is config.ini in the host-anchored cwd. */\n"
+    "  return g_active_config_file ? g_active_config_file : \"config.ini\";\n"
     "}\n"
     "void snesrecomp_desktop_product_reload_pad_config(void) {\n"
-    "  if (snesrecomp_desktop_product_pad_config())\n"
-    "    ConfigReloadGamepadMap(g_active_config_file);\n"
+    "  const char *path = snesrecomp_desktop_product_pad_config();\n"
+    "  if (path) ConfigReloadGamepadMap(path);\n"
     "}\n\n"
 )
 

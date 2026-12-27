@@ -1363,7 +1363,18 @@ extern "C" int ur_baldosa_product_system_key(int key, int pressed) {
 
 extern "C" int ur_baldosa_product_system_gamepad(
     int player, int button, int pressed) {
-    if (ur_baldosa_modern_root_gamepad(player, button, pressed)) return 1;
+    const int root_owned = ur_baldosa_modern_root_gamepad(player, button, pressed);
+    if (modal_release_smoke() && player == 0 &&
+        (button == kGamepadBtn_DpadRight || button == kGamepadBtn_A)) {
+        std::fprintf(stderr,
+            "UR_BALDOSA_MODAL_PAD_DISPATCH button=%d pressed=%d root_owned=%d paused=%d options=%d map=%d raw=0x%x\n",
+            button, pressed, root_owned, snesrecomp_desktop_product_is_paused(),
+            ur_baldosa_modern_root_pause_options_active(),
+            FindCmdForGamepadButton(button, 1u << button),
+            snesrecomp_desktop_product_pad_bits());
+        std::fflush(stderr);
+    }
+    if (root_owned) return 1;
     // Bounded diagnostic: identify the actual host dispatch seat before
     // the independent P2 recovery and ordinary P1 menu routes.
     if (((lifecycle_smoke_mode() == 5 && g_lps_stage == 4) ||
@@ -2094,6 +2105,13 @@ extern "C" void ur_baldosa_product_after_run_frame(
         }
         if (frame == g_pause_at_frame - 4u) {
             g_modal_right_bits = snesrecomp_desktop_product_pad_bits() & 0xfffu;
+            std::fprintf(stderr,
+                "UR_BALDOSA_MODAL_PAD_PRECONDITION right_physical=%d right_map=%d raw=0x%x seat=%lld\n",
+                SDL_GetJoystickButton(g_modal_release_pad, SDL_GAMEPAD_BUTTON_DPAD_RIGHT),
+                FindCmdForGamepadButton(kGamepadBtn_DpadRight, 1u << kGamepadBtn_DpadRight),
+                snesrecomp_desktop_product_pad_bits(),
+                snesrecomp_desktop_product_seat_source(0));
+            std::fflush(stderr);
             require(g_modal_right_bits != 0u, "modal_release_right_not_mapped");
             require(SDL_SetJoystickVirtualButton(g_modal_release_pad,
                     SDL_GAMEPAD_BUTTON_SOUTH, true), "modal_release_south_down");

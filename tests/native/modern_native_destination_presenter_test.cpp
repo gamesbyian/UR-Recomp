@@ -296,7 +296,7 @@ int main() {
 
     v.read_only_records_open = false;
     v.options_open = true;
-    v.options_row_count = 99; // bounded, never dereference a sixth row
+    v.options_row_count = 5; // preserve the five-row layout contract
     v.options_selected = 1;
     v.options_rows[0] = {"DISPLAY","WINDOWED",true};
     v.options_rows[1] = {"VSYNC","ON",true};
@@ -456,7 +456,55 @@ int main() {
     assert(has("B BACK"));
     assert(!has("A SELECT   B BACK"));
     clear();
+    // The seven-row shipped view must preserve both messages and the
+    // selected last row; an oversized count must still clamp to the array.
     v.options_row_count = 99;
+    v.options_rows[5] = {"MOTION","REDUCED",true};
+    v.options_rows[6] = {"GHOST","ON",true};
+    v.options_selected = 6;
+    v.options_notice = "SAVED OPTIONS DAMAGED";
+    assert(render_modern_native_destination(painter,scratch,256,224,
+                                             1,240,original,v));
+    assert(has_at("> GHOST    < ON >", 19, 162, 1,
+                  kModernStockMenuPalette.title_yellow));
+    assert(has_at("SAVED OPTIONS DAMAGED", 19, 174, 1,
+                  kModernMenuCheckerLegibleGrey));
+    assert(has_at("SAVED", 19, 185, 1,
+                  kModernStockMenuPalette.title_yellow));
+    assert(has_at("L/R CHANGE   B BACK", 19, 199, 1,
+                  kModernStockMenuPalette.cursor_blue));
+    bounds(256,224);
+    clear();
+    v.options_selected = 5;
+    assert(render_modern_native_destination(painter,scratch,342,224,
+                                             1,320,wide,v));
+    assert(has_at("> MOTION", 22, 151, 1,
+                  kModernStockMenuPalette.title_yellow));
+    assert(has_at("< REDUCED >", 196, 151, 1,
+                  kModernStockMenuPalette.title_yellow));
+    assert(has_at("SAVED OPTIONS DAMAGED", 22, 174, 1,
+                  kModernMenuCheckerLegibleGrey));
+    assert(has_at("SAVED", 22, 185, 1,
+                  kModernStockMenuPalette.title_yellow));
+    assert(has_at("L/R CHANGE   B BACK", 22, 199, 1,
+                  kModernStockMenuPalette.cursor_blue));
+    bounds(342,224);
+    clear();
+    assert(render_modern_native_pause_destination(
+        painter,scratch,1368,1368,896,v));
+    assert(has_at("> MOTION", 88, 604, 4,
+                  kModernStockMenuPalette.title_yellow));
+    assert(has_at("< REDUCED >", 784, 604, 4,
+                  kModernStockMenuPalette.title_yellow));
+    assert(has_at("SAVED OPTIONS DAMAGED", 88, 696, 4,
+                  kModernMenuCheckerLegibleGrey));
+    assert(has_at("SAVED", 88, 740, 4,
+                  kModernStockMenuPalette.title_yellow));
+    assert(has_at("L/R CHANGE   B BACK", 88, 796, 4,
+                  kModernStockMenuPalette.cursor_blue));
+    bounds(1368,896);
+    clear();
+    v.options_notice = {};
     v.options_selected = 1;
     v.options_controls_help = true;
     assert(render_modern_native_destination(painter,scratch,256,224,

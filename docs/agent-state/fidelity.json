@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 457,
+  "revision": 458,
   "status": "running",
-  "updated_utc": "2026-12-28T14:07:00Z",
+  "updated_utc": "2026-12-28T14:57:54Z",
   "last_confirmed": {
-    "kind": "switcher_private_replay_passed_regression_submitted",
-    "source_sha": "8321a9b185511100b7dabb05ec668abf60d925d0",
+    "kind": "switcher_private_replay_regression_integrated",
+    "source_sha": "c78626783353b78230936eecf677be9a6073ebe4",
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3557",
-    "result": "Read main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide, resumed live rev456. Main7202661ca2bac11980fb42b6f952985fcbc3b0dd unchanged at harness submission. Exact experiment8321a9b185511100b7dabb05ec668abf60d925d0 run52300797096 validate161746912465 and native161747129090 succeeded. Independently downloaded receipt18052906048, 14652 bytes SHA256 5bcd1e54239dc030c8ec6df3e4aa0f0d87b11cc7910a913b4efb05db3636dac3 matches listing/upload, sole JSON CRC clean. Producer52228545506, package18024659186, binding18025720916, executable/fixture/package identities match. Actual cold Records -> Replay of sole earned course:04 race-1p archive, valid record checksum, 4703 frames, 4129 ticks60, source-bound ghost 4701 ordered unique frame samples and 4161 distinct positions. All six required markers exactly once (Records opened, armed, admitted, settled exact record bytes, restored practice SRAM, career baseline preserved), zero refusal and publication markers. All four career authority hashes and archive census/hashes unchanged, original source user preserved. No demonstrated new runtime defect. Submitted byte-identical successful harness c362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac in #3557 head50be468d422e2ff4af6e423063901c1f18e35807, tooling52311393994 and hygiene52311393999 queued. No redundant rebuild, production edit, nominee change, physical or formal credit; ghost data movement is not independent visual fidelity. Retain QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide, project plan and live fidelity rev457. Exact #3557 head50be468d422e2ff4af6e423063901c1f18e35807 tooling52311393994 and hygiene52311393999 successful. Main pre-merge harness equals base05fe1bc2923e19436d3519b792b9ef72179f43ee; tested source and PR head both c362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac. Expected-head squash merged c78626783353b78230936eecf677be9a6073ebe4; integrated main blob confirmed equal to native-executed harness. Windows rev548 owns safe keyboard editing; #3556 merged. Reviewed remaining issue scopes: historical #1751 save refusal source repair already integrated and requires independent physical qualification, #1998 archive resurrection is expressly proposed/approval-dependent, RD02 edge ambiguity exhausted two attempts, QA08 result residual and Zoo audible risk remain unresolved; do not repeat those traces or restart old source corrections. No new runtime defect, production edit, build, nominee change or formal credit. Ghost data and replay settlement verified, visible Windows ghost presentation not independently established. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -524,13 +524,15 @@
     52272168955,
     52280503834,
     52280503836,
-    52300797096
+    52300797096,
+    52311393994,
+    52311393999
   ],
   "next": {
-    "work_id": "FIDELITY-QA11-SWITCHER-PRIVATE-REPLAY-INTEGRATE",
-    "action": "Integrate the successfully native-tested regression after required checks; choose another material product-quality question.",
-    "first_move": "Read current main AGENTS and live checkpoint; check exact PR3557 head and required checks, confirm no conflicting harness changes, merge when verified. Do not repeat successful replay or tour experiments without distinct product consequence. Inspect known material unresolved gaps and current Windows workstream to avoid overlap.",
-    "pass_condition": "Verified integration of the tested regression, then useful distinct runtime repair or evidence. Retain independent formal acceptance holds."
+    "work_id": "FIDELITY-NEXT-MATERIAL-PLAYER-JOURNEY",
+    "action": "Select a distinct actual player-facing verification gap; prioritize completing software over more diagnostic counts.",
+    "first_move": "Review QA05/QA10/QA11 native product journey evidence and current Windows checkpoint, especially whether a genuine source-bound live Previous ghost is visibly drawn under the Windows renderer (prior Linux live-camera and palette experiments already passed). Inspect existing native capture/ghost draw receipt paths first; only dispatch an exact reusable package experiment if it distinguishes a credible visible failure or missing required player behavior from unsupported/cull/blank states. If already covered, pivot to uncovered consequential lifecycle/player journey or actionable source defect. Do not repeat tour/private replay or trace-only QA08/Zoo runs. Preserve QA08 and auditory holds.",
+    "pass_condition": "New demonstrated player behavior or targeted repair with proportionate verification, not a repeat or fabricated acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -3113,6 +3115,8 @@
       52311393994,
       52311393999
     ],
-    "harness_status": "open_checks_pending"
+    "harness_status": "merged",
+    "harness_merge": "c78626783353b78230936eecf677be9a6073ebe4",
+    "integration_result": "Exact #3557 head50be468d422e2ff4af6e423063901c1f18e35807 tooling52311393994 and hygiene52311393999 successful. Main pre-merge harness equals base05fe1bc2923e19436d3519b792b9ef72179f43ee; tested source and PR head both c362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac. Expected-head squash merged c78626783353b78230936eecf677be9a6073ebe4; integrated main blob confirmed equal to native-executed harness."
   }
 }

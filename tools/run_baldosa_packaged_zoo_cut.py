@@ -540,6 +540,138 @@ def execute(exe, rom, root, out, fixture):
     best=bowl_rank["crawler_record_three_ranks"][0]
     assert best["holder_index"]==identity["rider"] and best["value_word"]>0,"earned Bowl rank missing"
 
+    # Distinct Race-family journey: cold resume after two genuinely earned
+    # flags, then complete Switcher using the registered original input.
+    # Survey the selection cursor on an isolated copy, not on the save
+    # subsequently used for the gameplay process.
+    bowl_user=user
+    bowl_before={rel:sha(bowl_user/rel) for rel in rels}
+    survey_work=root/"cold-switcher-survey"
+    survey_work.mkdir()
+    survey_user=survey_work/"user"
+    shutil.copytree(bowl_user,survey_user)
+    assert all(sha(survey_user/rel)==v for rel,v in bowl_before.items())
+    work,user=survey_work,survey_user
+    save=user/"saves"/("profile-"+profile)
+    disk=save/"save.srm"
+    config=work/"config.ini"
+    config.write_text("[Sound]\nEnableAudio = 0\n[General]\nDisableFrameDelay = 1\n",encoding="ascii")
+    survey_log,survey_dump=run("switcher-survey",
+        "turbo on\nuntil 009F == D7 3600\nwait 1200\ndump switcher-select\nquit\n",
+        smoke="43",require_stock=False)
+    survey_state=guest_progress(survey_dump,"switcher-select")
+    survey_cursor=(survey_dump/"switcher-select.wram.bin").read_bytes()[0x9b]
+    switcher_receipt={"survey_state":survey_state,"survey_cursor":survey_cursor,
+        "survey_events":tour_events(survey_log),"source_movie_entry":12327,
+        "source_movie_result":17030,"reference_run":52112769399,
+        "scope":"actual cold resume after Zoo and Bowl, followed by ordinary Switcher selection and original input; result timing and score are not assumed"}
+    (out/"resumed-switcher.json").write_text(json.dumps(switcher_receipt,indent=2)+"\n")
+    assert any("route_settled=resume" in line for line in switcher_receipt["survey_events"])
+    assert survey_state["menu"]==0xf6 and survey_state["flags"]==end_flags
+    assert 0<=survey_cursor<5
+    race_work=root/"cold-next-switcher"
+    race_work.mkdir()
+    race_user=race_work/"user"
+    shutil.copytree(bowl_user,race_user)
+    assert all(sha(race_user/rel)==v for rel,v in bowl_before.items())
+    work,user=race_work,race_user
+    save=user/"saves"/("profile-"+profile)
+    disk=save/"save.srm"
+    config=work/"config.ini"
+    config.write_text("[Sound]\nEnableAudio = 0\n[General]\nDisableFrameDelay = 1\n",encoding="ascii")
+    select_switcher="".join("press "+("down" if survey_cursor<3 else "up")+" 2\nwait 12\n"
+                          for _ in range(abs(3-survey_cursor)))
+    race_entry,race_duration,race_tail=12327,4703,72
+    off=meta["controller_data_offset"]+2*race_entry
+    race_raw=data[off:off+2*(race_duration+race_tail)]
+    race_words=[movie.translate_mask(v[0]) for v in struct.iter_unpack("<H",race_raw)]
+    assert len(race_words)==race_duration+race_tail
+    race_script=("turbo on\nuntil 009F == D7 3600\nwait 1200\ndump switcher-select\n"
+        "until 009F == F6 1\n"+f"until 009B == {survey_cursor:02X} 1\n"+
+        select_switcher+"until 009B == 03 600\nwait 30\npress a 2\n"
+        "until 009F == 16 1200\nwait 60\npress a 2\n"
+        "until 0313 == 01 1800\ndump switcher-entry\n"+
+        encode(race_words[:race_duration])+"dump switcher-result\n"+
+        encode(race_words[race_duration:race_duration+8])+"dump switcher-plus8\n"+
+        encode(race_words[race_duration+8:race_duration+32])+"dump switcher-plus32\n"+
+        encode(race_words[race_duration+32:])+"dump switcher-follow\nquit\n")
+    switcher_receipt.update(source_window_sha256=hashlib.sha256(race_raw).hexdigest(),
+        expected_input_frames=len(race_words))
+    before_runs={str(p.relative_to(user)):sha(p) for p in user.rglob("*.urrun") if p.is_file()}
+    race_samples={}
+    try:
+        race_log,race_dump=run("next-switcher",race_script,smoke="43",require_stock=False)
+    finally:
+        race_dump=work/"next-switcher-dump"
+        race_log_path=out/"next-switcher.log"
+        race_log=race_log_path.read_text(errors="replace") if race_log_path.exists() else ""
+        switcher_receipt["events"]=tour_events(race_log)
+        switcher_receipt["observer_transitions"]=observer_lines(race_log)
+        for tag in ("switcher-select","switcher-entry","switcher-result","switcher-plus8",
+                    "switcher-plus32","switcher-follow"):
+            if not all((race_dump/(tag+ext)).is_file() for ext in (".sram.bin",".wram.bin")):
+                continue
+            state=guest_progress(race_dump,tag)
+            w=(race_dump/(tag+".wram.bin")).read_bytes()
+            state.update(track=w[0xce],
+                ranks={str(t):p.decode_qa01_crawler_battery_sram(race_dump/(tag+".sram.bin"),t)
+                       for t in (1,2,3)})
+            race_samples[tag]=state
+        switcher_receipt["samples"]=race_samples
+        switcher_receipt["typed_after_exit"]=typed_progress(save/"host-profile.txt")
+        switcher_receipt["disk_after_exit"]=progress(disk.read_bytes(),0)
+        after_runs={str(p.relative_to(user)):sha(p) for p in user.rglob("*.urrun") if p.is_file()}
+        switcher_receipt["run_files"]={"before_count":len(before_runs),"after_count":len(after_runs),
+            "previous_preserved":all(after_runs.get(k)==v for k,v in before_runs.items()),
+            "new_sha256":[v for k,v in after_runs.items() if k not in before_runs]}
+        if "switcher-entry" in race_samples and "switcher-follow" in race_samples:
+            start=p.observed_dump_frame(race_log,"switcher-entry")
+            finish=p.observed_dump_frame(race_log,"switcher-follow")
+            actual_race=[(int(f),int(w,16)) for f,w in re.findall(
+                r"^UR_NOGAP_GUEST frame=(\d+) word=([0-9a-fA-F]{8})$",race_log,re.M)
+                if start<int(f)<=finish]
+            switcher_receipt["actual_input_frames"]=len(actual_race)
+            switcher_receipt["input_match"]=(finish-start==len(race_words) and
+                actual_race==[(start+i+1,0x40000000|w) for i,w in enumerate(race_words)])
+        (out/"resumed-switcher.json").write_text(json.dumps(switcher_receipt,indent=2)+"\n")
+    assert any("route_settled=resume" in line for line in switcher_receipt["events"])
+    assert race_samples["switcher-entry"]["track"]==3 and race_samples["switcher-entry"]["active"]==1
+    assert switcher_receipt["input_match"]
+    for tag in ("switcher-select","switcher-entry","switcher-follow"):
+        s=race_samples[tag]
+        assert s["row"]==0 and s["rider"]==0 and s["flags"][1:3]==[1,1]
+        assert s["ranks"]["1"]["crawler_record_three_ranks"]==earned["crawler_record_three_ranks"]
+        assert s["ranks"]["2"]["crawler_record_three_ranks"]==bowl_rank["crawler_record_three_ranks"]
+    # Distinguish a missed observation window or different outcome from
+    # persistence failure. Keep all sampled states in the bounded receipt.
+    switcher_receipt["settled_result_observed"]=any(
+        race_samples[tag]["menu"]==0x99 and race_samples[tag]["active"]!=1
+        for tag in ("switcher-result","switcher-plus8","switcher-plus32","switcher-follow"))
+    race_final=race_samples["switcher-follow"]
+    switcher_receipt["new_switcher_qualification"]=race_final["flags"][3]==1
+    expected_race_identity={**identity,"flags":race_final["flags"]}
+    switcher_receipt["preserved_on_exit"]=(switcher_receipt["typed_after_exit"]==expected_race_identity
+        and all(switcher_receipt["disk_after_exit"][k]==expected_race_identity[k]
+                for k in ("row","rider","medal","flags")))
+    (out/"resumed-switcher.json").write_text(json.dumps(switcher_receipt,indent=2)+"\n")
+    assert switcher_receipt["settled_result_observed"],"Switcher result not observed within registered window"
+    # This registered cold route has actually earned Switcher qualification.
+    # A different outcome warrants investigation; do not silently accept
+    # a route that no longer demonstrates the qualifying journey.
+    assert race_samples["switcher-entry"]["flags"][3]==0 and switcher_receipt["new_switcher_qualification"],"expected newly earned Switcher qualification not observed"
+    assert race_final["menu"]==0xf6,"Switcher did not return to tour selection"
+    assert switcher_receipt["preserved_on_exit"],"resumed Race tour progression not preserved"
+    assert switcher_receipt["run_files"]["previous_preserved"]
+    race_rank=race_final["ranks"]["3"]
+    assert race_rank["record_table_checksum_matches_at_sample"]
+    best_race=race_rank["crawler_record_three_ranks"][0]
+    assert best_race["holder_index"]==identity["rider"] and 0<best_race["value_word"]<60000,"earned Switcher rank missing"
+    assert len(switcher_receipt["run_files"]["new_sha256"])==1,"expected one new completed Race archive"
+    # A changed outcome is not itself a persistence failure. Compare the
+    # actual earned rank at follow-through with the fresh on-disk table.
+    assert p.decode_qa01_crawler_battery_sram(disk,3)["crawler_record_three_ranks"]==race_rank["crawler_record_three_ranks"]
+
+
 
 def verify_export_cohort(fixture, source_sha, exe_sha256, zip_sha256, fixture_sha256):
     """Bind the fixture to the existing exact-source reusable Windows export."""
@@ -633,7 +765,7 @@ def main():
             public["failure_line"]=traceback.extract_tb(exc.__traceback__)[-1].lineno
             raise RuntimeError("Zoo cut diagnostic failed; inspect bounded receipt") from None
         finally:
-            for name in ("cut-verdict","unearned-cut","earned-cut","tour-progression","resumed-bowl"):
+            for name in ("cut-verdict","unearned-cut","earned-cut","tour-progression","resumed-bowl","resumed-switcher"):
                 path=raw/(name+".json")
                 if path.is_file():
                     public[name]=json.loads(path.read_text(encoding="utf-8"))

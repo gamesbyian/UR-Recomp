@@ -310,7 +310,7 @@ inline bool render_modern_native_destination(
             for (std::size_t i = 0; i < count; ++i) {
                 const auto& row = v.options_rows[i];
                 const bool selected = i == v.options_selected;
-                const int row_y = 36 + static_cast<int>(i) * 15;
+                const int row_y = 36 + static_cast<int>(i) * (count > 5 ? 11 : 15);
                 if (c.wide) {
                     // Native-wide Options has real fixed columns, not a
                     // padded engineering string. The stock focus still
@@ -348,19 +348,19 @@ inline bool render_modern_native_destination(
             if (notice)
                 modern_native_destination_line(
                     p, pixels, stride, surface_height, c,
-                    status ? 109 : 112, v.options_notice,
+                    status ? (count > 6 ? 114 : 109) : (count > 6 ? 116 : 112), v.options_notice,
                     kModernMenuCheckerLegibleGrey);
             if (status)
                 modern_native_destination_line(
                     p, pixels, stride, surface_height, c,
-                    notice ? 120 : 112, v.options_status,
+                    notice ? (count > 6 ? 125 : 120) : (count > 6 ? 116 : 112), v.options_status,
                     col.title_yellow);
             const bool has_selection = v.options_selected < count;
             const bool adjustable = has_selection &&
                 v.options_rows[v.options_selected].adjustable;
             modern_native_destination_line(
                 p, pixels, stride, surface_height, c,
-                status && notice ? 138 : 125, !has_selection
+                status && notice ? (count > 6 ? 139 : 138) : (count > 6 ? 132 : 125), !has_selection
                     ? "B BACK" : adjustable
                         ? "L/R CHANGE   B BACK" : "A SELECT   B BACK",
                 col.cursor_blue);

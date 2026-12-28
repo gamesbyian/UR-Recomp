@@ -422,6 +422,13 @@ void log_options(const char* event) {
                   g_options.status),
         g_options.controls_help ? 1 : 0,
         options_load_name(g_options.load), g_options.ghost);
+    if (std::getenv("UR_BALDOSA_QA_MOTION_OPTIONS_STAGE")) {
+        std::fprintf(stderr, "UR_BALDOSA_OPTIONS_MOTION event=%s saved=%s effective=%d title=%d\n",
+            event, !g_options.motion ? "system" : *g_options.motion ? "reduced" : "full",
+            ur::product::modern_reduced_motion_preference(
+                std::getenv("UR_REDUCED_MOTION"), g_options.motion) ? 1 : 0,
+            g_title.reduced_motion ? 1 : 0);
+    }
 }
 // The in-race pause menu can open the same Options model (guest frozen).
 bool g_pause_options_open = false;
@@ -2062,7 +2069,7 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
         std::strcmp(fixture, "21") != 0 &&
         std::strcmp(fixture, "22") != 0 &&
         std::strcmp(fixture, "23") != 0),
-        reduced && std::strcmp(reduced, "1") == 0);
+        false); // resolved after loading saved Options below
     g_title_logged = false;
     g_title_painted_reported = false;
     g_title_intro_captured = false;
@@ -2100,6 +2107,11 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
             : std::string{};
         ur::product::baldosa_options_boot(
             g_options, options_path, options_host());
+        g_options.motion_override = reduced && std::strcmp(reduced, "1") == 0 ? 1 :
+            reduced && std::strcmp(reduced, "0") == 0 ? 0 : -1;
+        g_title = ur::product::modern_title_boot(
+            ur::product::modern_title_active(g_title),
+            ur::product::modern_reduced_motion_preference(reduced, g_options.motion));
         log_options("options_boot");
     }
     g_unbound_two_player_warning_open = false;
@@ -2200,7 +2212,9 @@ void wake_original_stock_attract() {
     g_original_attract_visible = false;
     g_original_attract_woken = true;
     g_visible = true;
-    g_title = ur::product::modern_title_boot(true, g_title.reduced_motion);
+    g_title = ur::product::modern_title_boot(true,
+        ur::product::modern_reduced_motion_preference(
+            std::getenv("UR_REDUCED_MOTION"), g_options.motion));
     g_title.age = 40; // restored settled title, not a second opening flourish
     g_title_logged = false;
     g_title_painted_reported = false;
@@ -2842,7 +2856,7 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
             std::strcmp(capture_advance, "1") == 0;
         const bool reduced_motion =
             ur::product::modern_reduced_motion_preference(
-                std::getenv("UR_REDUCED_MOTION"));
+                std::getenv("UR_REDUCED_MOTION"), g_options.motion);
         const char* seed = std::getenv("UR_MODERN_MENU_TEST_TICK60");
         std::uint64_t parsed_seed = 0;
         const bool provenance_log = stepped_capture &&
@@ -3786,6 +3800,22 @@ static void drive_root_smoke(unsigned frame) {
                         frame >= 74 && frame <= 76) ? kGamepadBtn_DpadRight :
                 frame == 90 || frame == 92 || frame == 94 ? kGamepadBtn_B :
                 frame == 96 ? kGamepadBtn_A : -1;
+            if (button >= 0 &&
+                (!ur_baldosa_modern_root_gamepad(0, button, 1) ||
+                 !ur_baldosa_modern_root_gamepad(0, button, 0))) std::abort();
+            return;
+        }
+        if (const char* stage = std::getenv("UR_BALDOSA_QA_MOTION_OPTIONS_STAGE")) {
+            const bool save = std::strcmp(stage, "save") == 0;
+            if (!save && std::strcmp(stage, "cold") != 0) std::abort();
+            // Anonymous racer: Up from Display selects Motion, not Ghost.
+            const int button =
+                frame >= 60 && frame <= 63 ? kGamepadBtn_DpadDown :
+                frame == 64 ? kGamepadBtn_A :
+                frame == 66 ? kGamepadBtn_DpadUp :
+                save && frame == 68 ? kGamepadBtn_DpadRight :
+                frame == 80 || frame == 90 ? kGamepadBtn_B :
+                frame == 92 ? kGamepadBtn_A : -1;
             if (button >= 0 &&
                 (!ur_baldosa_modern_root_gamepad(0, button, 1) ||
                  !ur_baldosa_modern_root_gamepad(0, button, 0))) std::abort();

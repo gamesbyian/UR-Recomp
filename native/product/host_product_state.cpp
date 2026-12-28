@@ -327,6 +327,8 @@ std::string encode_host_product_state(const HostProductState& state) {
     out << "output_resolution=" << output_resolution << '\n';
     out << "widescreen=" << widescreen << '\n';
     out << "internal_render_scale=" << internal_render_scale << '\n';
+    if (state.settings.reduced_motion.has_value())
+        out << "reduced_motion=" << (*state.settings.reduced_motion ? '1' : '0') << '\n';
     return out.str();
 }
 
@@ -385,7 +387,7 @@ DecodeResult decode_host_product_state(std::string_view encoded) {
     static constexpr std::string_view allowed_v6[] = {
         "profile", "pause_on_focus_loss", "vibration_enabled", "display_mode", "vsync",
         "presentation_fps", "output_resolution", "widescreen", "internal_render_scale",
-        "regional_presentation"
+        "regional_presentation", "reduced_motion"
     };
 
     const std::string_view* required = required_v6_core;
@@ -497,6 +499,13 @@ DecodeResult decode_host_product_state(std::string_view encoded) {
         return {std::nullopt, "invalid host internal render scale"};
     }
 
+    const auto motion = fields.find("reduced_motion");
+    if (motion != fields.end()) {
+        bool value = false;
+        if (!parse_bool(motion->second, value))
+            return {std::nullopt, "invalid reduced motion preference"};
+        state.settings.reduced_motion = value;
+    }
     return {state, {}};
 }
 

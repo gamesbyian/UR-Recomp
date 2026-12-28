@@ -42,7 +42,7 @@ struct ModernRootOptionRowView {
     std::string_view value{};
     bool adjustable = false;
 };
-inline constexpr std::size_t kModernRootOptionRows = 6;
+inline constexpr std::size_t kModernRootOptionRows = 7;
 
 struct ModernRootOverlayView {
     ModernRootMenu menu{};
@@ -220,12 +220,12 @@ inline void render_modern_options_modal(
                                       : kModernRootOptionRows;
             for (std::size_t i = 0; i < rows; ++i) {
                 const bool selected = i == view.options_selected;
-                const int row_y = by + (24 + static_cast<int>(i) * (rows > 5 ? 11 : 14)) * scale;
+                const int row_y = by + (24 + static_cast<int>(i) * (rows > 6 ? 10 : rows > 5 ? 11 : 14)) * scale;
                 if (selected)
                     modern_menu_paint_focus_band(
                         paint, pixels, stride, surface_height,
                         bx + 4 * scale, row_y - 3 * scale,
-                        bw - 8 * scale, (rows > 5 ? 10 : 13) * scale, scale);
+                        bw - 8 * scale, (rows > 6 ? 9 : rows > 5 ? 10 : 13) * scale, scale);
                 const auto& row = view.options_rows[i];
                 std::string value(row.value);
                 if (row.adjustable && selected) value = "< " + value + " >";
@@ -281,14 +281,14 @@ inline void render_modern_options_modal(
             if (has_notice)
                 paint.draw_text(pixels, stride, surface_height,
                                 bx + 9 * scale,
-                                by + (has_status ? 91 : 98) * scale,
+                                by + (has_status ? (rows > 6 ? 94 : 91) : 98) * scale,
                                 fit_modern_overlay_text(view.options_notice,
                                                         cells).c_str(),
                                 kModernMenuCheckerLegibleGrey, scale);
             if (has_status)
                 paint.draw_text(pixels, stride, surface_height,
                                 bx + 9 * scale,
-                                by + (has_notice ? 102 : 98) * scale,
+                                by + (has_notice ? (rows > 6 ? 104 : 102) : 98) * scale,
                                 fit_modern_overlay_text(view.options_status,
                                                         cells).c_str(),
                                 palette.title_yellow, scale);

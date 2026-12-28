@@ -420,11 +420,13 @@ int main() {
         assert(fake.fullscreen == 0 && fake.vsync == 1 && fake.volume == 100);
         assert(model.display == HostDisplayMode::Windowed &&
                model.vsync == HostVSyncMode::On && model.volume == 100);
-        // Wrapping upward from DEFAULTS returns to DISPLAY.
+        // MOTION follows DEFAULTS, then wraps to DISPLAY.
+        baldosa_options_move(model, 1);
+        assert(model.selected == BaldosaOptionsRow::Motion);
         baldosa_options_move(model, 1);
         assert(model.selected == BaldosaOptionsRow::Display);
         baldosa_options_move(model, -1);
-        assert(model.selected == BaldosaOptionsRow::Reset);
+        assert(model.selected == BaldosaOptionsRow::Motion);
     }
 
     // DEFAULTS is all-or-nothing in both failure directions.
@@ -674,6 +676,43 @@ int main() {
             assert(row.label.size() + row.value.size() <= 20);
     }
 
+    // Motion is an additive Options preference, not a guest setting.
+    {
+        FakeHost fake;
+        BaldosaNativeOptions model;
+        const auto motion_path = (root / "motion.txt").string();
+        baldosa_options_boot(model, motion_path, make_host(fake));
+        baldosa_options_open(model);
+        assert(!model.motion && baldosa_options_row_texts(model)[5].value == "SYSTEM");
+        baldosa_options_move(model, -1);
+        assert(model.selected == BaldosaOptionsRow::Motion);
+        baldosa_options_adjust(model, 1);
+        assert(model.status == BaldosaOptionsStatus::Saved && model.motion == true);
+        BaldosaNativeOptions cold;
+        baldosa_options_boot(cold, motion_path, make_host(fake));
+        baldosa_options_open(cold);
+        assert(cold.motion == true);
+        baldosa_options_move(cold, -1);
+        baldosa_options_activate(cold);
+        assert(cold.motion == false);
+        baldosa_options_open(model); // reload explicit full
+        assert(model.motion == false);
+        model.motion_override = 1;
+        baldosa_options_move(model, -1);
+        const auto before = slurp(motion_path);
+        baldosa_options_activate(model);
+        assert(slurp(motion_path) == before && model.motion == false);
+        assert(!baldosa_options_row_texts(model)[5].adjustable);
+        model.motion_override = -1;
+        baldosa_options_adjust(model, 1);
+        assert(!model.motion && slurp(motion_path).find("reduced_motion=") == std::string::npos);
+        baldosa_options_adjust(model, 1);
+        assert(model.motion == true);
+        baldosa_options_move(model, -1);
+        baldosa_options_activate(model);
+        assert(!model.motion && model.status == BaldosaOptionsStatus::DefaultsRestored);
+    }
+
     // Named-profile option is appended only when the live bridge is available.
     {
         FakeHost fake;
@@ -693,20 +732,20 @@ int main() {
         BaldosaNativeOptions model;
         baldosa_options_boot(model, root.string() + "/ghost-missing.txt", host);
         baldosa_options_open(model);
-        assert(baldosa_options_visible_row_count(model) == 6);
+        assert(baldosa_options_visible_row_count(model) == 7);
         baldosa_options_move(model, -1);
         assert(model.selected == BaldosaOptionsRow::Ghost);
         baldosa_options_adjust(model, 1);
         assert(state.target == 1 && model.ghost == 1);
         baldosa_options_activate(model);
         assert(state.target == 2 && model.ghost == 2);
-        assert(baldosa_options_row_texts(model)[5].value == "PERSONAL BEST");
+        assert(baldosa_options_row_texts(model)[6].value == "PERSONAL BEST");
         state.reject = true;
         baldosa_options_adjust(model, 1);
         assert(model.ghost == 2 && model.status == BaldosaOptionsStatus::SaveFailed);
         state.target = -1;
         baldosa_options_open(model);
-        assert(baldosa_options_visible_row_count(model) == 5);
+        assert(baldosa_options_visible_row_count(model) == 6);
     }
     fs::remove_all(root);
     std::puts("PASS: native Options apply, persist, roll back and recover");

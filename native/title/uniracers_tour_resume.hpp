@@ -177,24 +177,41 @@ inline bool tour_route_preserves_other_progression(
     return true;
 }
 
+inline bool tour_medal_checksum_valid(
+    const std::uint8_t* sram, std::size_t size) noexcept {
+    if (!sram || size <= 0x073du) return false;
+    unsigned sum = 0;
+    for (std::size_t i = 0x05e8; i < 0x073c; i += 2)
+        sum += unsigned(sram[i]) | (unsigned(sram[i + 1]) << 8);
+    return (sum & 0xffffu) ==
+        (unsigned(sram[0x073c]) | (unsigned(sram[0x073d]) << 8));
+}
+
 // Completion is distinct from a Restart wipe: stock increments the active
 // medal cell and clears the full qualified row (83:8805..8838).
 // This byte predicate alone is not authority to retire a continuation.
-inline bool tour_completion_source_matches_sram(
+inline bool tour_completion_award_bytes_match(
     const TourProgress& before, const std::uint8_t* sram,
     std::size_t size) noexcept {
     using namespace tour_resume_detail;
     if (!valid_unfinished_tour_progress(before) ||
         qualified_count(before.qualified) != kTourTrackCount - 1 ||
         before.medal_value >= 3 || !sram || size <= kSramPlayMode ||
-        sram[kSramRiderIndex] != before.rider_index ||
-        sram[kSramPlayMode] != kTourPlayMode ||
         sram[medal_offset(before.rider_index, before.tour_row)] !=
             before.medal_value + 1u) return false;
     const auto flags = flags_offset(before.tour_row);
     for (std::size_t i = 0; i < kTourTrackCount; ++i)
         if (sram[flags + i] != 0) return false;
     return true;
+}
+
+inline bool tour_completion_source_matches_sram(
+    const TourProgress& before, const std::uint8_t* sram,
+    std::size_t size) noexcept {
+    using namespace tour_resume_detail;
+    return tour_completion_award_bytes_match(before, sram, size) &&
+        sram[kSramRiderIndex] == before.rider_index &&
+        sram[kSramPlayMode] == kTourPlayMode;
 }
 
 inline bool tour_completion_preserves_other_progression(
@@ -213,11 +230,7 @@ inline bool tour_completion_preserves_other_progression(
         if ((i < selected || i >= selected + kTourTrackCount) &&
             before[i] != after[i]) return false;
     // Stock checksum for the medal matrix: 170 little-endian words.
-    unsigned sum = 0;
-    for (std::size_t i = 0x05e8; i < 0x073c; i += 2)
-        sum += unsigned(after[i]) | (unsigned(after[i + 1]) << 8);
-    return (sum & 0xffffu) ==
-        (unsigned(after[0x073c]) | (unsigned(after[0x073d]) << 8));
+    return tour_medal_checksum_valid(after, size);
 }
 
 bool tour_qualification_row_empty(
@@ -252,7 +265,7 @@ public:
     bool completion_pending() const noexcept { return completion_pending_; }
 private:
     enum class Stage { Idle, Track, TrackConfirm, TrackAwaitRider, IntroAwaitRider,
-                       Intro, Active, AwaitResult, Result, Done };
+                       Intro, Active, AwaitResult, Result, AwaitAwardChecksum, Done };
     Stage stage_ = Stage::Idle;
     bool have_frame_ = false;
     unsigned frame_ = 0;

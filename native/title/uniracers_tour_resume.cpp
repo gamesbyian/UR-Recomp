@@ -163,6 +163,29 @@ std::optional<TourProgress> EarnedTourProgressObserver::observe(
                progress->medal_value == before_.medal_value;
     };
     const bool result = menu == 0x99u || menu == 0xbcu || menu == 0x18u;
+    if (stage_ == Stage::AwaitAwardChecksum) {
+        // Native Bowl run 52342426062: the award is visible on QUALIFY,
+        // but stock writes its medal checksum only on acknowledgement,
+        // at TOUR_SELECT (0x6d), before the host relinquishes ownership.
+        // Keep the already proven award only on that contiguous owned
+        // result/acknowledgement route, with unchanged rider/row/award.
+        // A player may leave the result visible for any length of time.
+        if (!completed || active || (!result && menu != 0x6du) ||
+            progress->rider_index != before_.rider_index ||
+            progress->tour_row != before_.tour_row ||
+            !tour_completion_source_matches_sram(before_, sram, sram_size)) {
+            stage_ = Stage::Idle;
+            candidate_ = false;
+            return std::nullopt;
+        }
+        completion_pending_ = true;
+        if (tour_medal_checksum_valid(sram, sram_size)) {
+            stage_ = Stage::Done;
+            completion_pending_ = false;
+            *completed = before_;
+        }
+        return std::nullopt;
+    }
     if (stage_ == Stage::Active || stage_ == Stage::AwaitResult ||
         stage_ == Stage::Result) {
         // The only admissible medal change is the actual missing event
@@ -208,10 +231,16 @@ std::optional<TourProgress> EarnedTourProgressObserver::observe(
             expected.qualified[slot] = 1;
             if (award) {
                 if (candidate_) {
-                    stage_ = Stage::Done;
                     candidate_ = false;
-                    completion_pending_ = false;
-                    *completed = before_;
+                    if (tour_medal_checksum_valid(sram, sram_size)) {
+                        stage_ = Stage::Done;
+                        completion_pending_ = false;
+                        *completed = before_;
+                    } else {
+                        // The award is real, but its guest-owned checksum
+                        // has not settled. Do not consume the witness yet.
+                        stage_ = Stage::AwaitAwardChecksum;
+                    }
                 } else {
                     candidate_ = true;
                 }

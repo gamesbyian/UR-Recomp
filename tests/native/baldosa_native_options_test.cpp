@@ -78,6 +78,22 @@ int main() {
     assert(fs::create_directory(root));
     const std::string path = baldosa_options_path(root).string();
 
+    // The selected physical source remains visible across all inspection
+    // groups, with its current command (including after a move to L3).
+    {
+        constexpr const char* names[] = {
+            "SOUTH", "EAST", "WEST", "NORTH", "BACK", "GUIDE", "START",
+            "L3", "R3", "L1", "R1", "D-UP", "D-DOWN", "D-LEFT", "D-RIGHT", "L2", "R2"};
+        auto command = [](int button) { return button == 7 ? "SELECT" : "NONE"; };
+        const auto first = baldosa_pad_selected_rows(names, 0, command);
+        assert(first[0] == "> SOUTH: NONE" && first[5] == "  GUIDE: NONE");
+        const auto moved = baldosa_pad_selected_rows(names, 7, command);
+        assert(moved[0] == "  START: NONE" && moved[1] == "> L3: SELECT");
+        const auto last = baldosa_pad_selected_rows(names, 16, command);
+        assert(last[4] == "> R2: NONE" && last[5].empty());
+        assert(baldosa_pad_selected_rows(names, -1, command)[0].empty());
+    }
+
     // Preserve other seat, comments, unrelated sections and CRLF exactly.
     {
         const std::string p1 = "Controls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,A, B,Y,X,L1,R1\r\n";

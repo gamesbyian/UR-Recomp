@@ -14,6 +14,24 @@
 #include <string_view>
 
 namespace ur::product {
+
+// Keep the current editable physical button visible even when it is outside
+// the first six inspection rows. The caller supplies the live command reader;
+// this is presentation only, with no independent mapping state.
+template <std::size_t N, typename ReadCommand>
+inline std::array<std::string, 6> baldosa_pad_selected_rows(
+    const char* const (&names)[N], int selected, ReadCommand read_command) {
+    std::array<std::string, 6> rows{};
+    if (selected < 0 || static_cast<std::size_t>(selected) >= N) return rows;
+    const auto start = static_cast<std::size_t>(selected) / rows.size() * rows.size();
+    for (std::size_t i = 0; i < rows.size() && start + i < N; ++i) {
+        const auto button = start + i;
+        rows[i] = std::string(button == static_cast<std::size_t>(selected) ? "> " : "  ") +
+            names[button] + ": " + read_command(static_cast<int>(button));
+    }
+    return rows;
+}
+
 namespace pad_swap_detail {
 inline std::string_view trim(std::string_view s) {
     while (!s.empty() && (s.front() == ' ' || s.front() == '\t' || s.front() == '\r'))

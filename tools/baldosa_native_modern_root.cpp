@@ -461,9 +461,16 @@ void fill_options_view(
                 g_pad_swap_second] == kKeys_Null;
             view.options_pad_notice = move ? "MOVE TO UNUSED BUTTON?" : "SWAP SELECTED BINDINGS?";
             view.options_pad_hint = move ? "UP/DN PICK A MOVE B BACK" : "UP/DN PICK A SWAP B BACK";
-        } else if (view.options_pad_notice.empty()) {
-            view.options_pad_notice = std::string("FIRST: ") + kNativePadNames[g_pad_swap_first] +
-                "  L/R PAGE";
+        } else {
+            // Source selection spans every physical button, not just the
+            // six on the first inspection page. Keep its live command and
+            // focus visible even after a move, cancellation or save failure.
+            view.options_pad_page_title = "P" + std::to_string(seat + 1) + " EDIT SINGLE";
+            view.options_pad_rows = ur::product::baldosa_pad_selected_rows(
+                kNativePadNames, g_pad_swap_first,
+                [seat](int button) { return native_pad_single_command(seat, button); });
+            if (view.options_pad_notice.empty())
+                view.options_pad_notice = "L/R PAGE";
         }
     }
     view.options_selected = static_cast<std::size_t>(g_options.selected);

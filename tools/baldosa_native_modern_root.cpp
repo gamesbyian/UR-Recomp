@@ -337,9 +337,9 @@ void native_options_activate() {
     }
     const int seat = native_pad_swap_seat();
     const auto expected = *g_pad_swap_confirm;
-    g_pad_swap_confirm.reset();
     // A guest-owned held command keeps its old mapping until release.
-    // Refuse before writing or reloading; a fresh confirmation can retry.
+    // Keep the exact selected pair and snapshot for an explicit retry;
+    // never write or reload while either selected command is guest-held.
     if (!snesrecomp_desktop_product_pad_pair_ready(seat, g_pad_swap_first, g_pad_swap_second)) {
         g_pad_swap_status = "RELEASE SELECTED BUTTONS";
         std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_SWAP seat=%d result=%s south=%s east=%s\n",
@@ -363,6 +363,10 @@ void native_options_activate() {
             result = BaldosaPadSwapResult::Uncertain;
         }
     }
+    // Busy never writes or reloads. Keep the original confirmation for
+    // an explicit retry; the publisher still rejects a stale live snapshot.
+    // All other outcomes require a new selection/confirmation.
+    if (result != BaldosaPadSwapResult::Busy) g_pad_swap_confirm.reset();
     switch (result) {
     case BaldosaPadSwapResult::Saved: g_pad_swap_status = "MAPPING SAVED"; break;
     case BaldosaPadSwapResult::Unsupported: g_pad_swap_status = "CONFIG NOT EDITABLE"; break;
@@ -466,8 +470,11 @@ void fill_options_view(
             view.options_pad_rows[3] = native_pad_single_command(seat, g_pad_swap_second);
             const bool move = (*g_pad_swap_confirm)[seat * kGamepadBtn_Count +
                 g_pad_swap_second] == kKeys_Null;
-            view.options_pad_notice = move ? "MOVE TO UNUSED BUTTON?" : "SWAP SELECTED BINDINGS?";
-            view.options_pad_hint = move ? "UP/DN PICK A MOVE B BACK" : "UP/DN PICK A SWAP B BACK";
+            const bool retry = *g_pad_swap_status != '\0';
+            view.options_pad_notice = retry ? g_pad_swap_status :
+                (move ? "MOVE TO UNUSED BUTTON?" : "SWAP SELECTED BINDINGS?");
+            view.options_pad_hint = retry ? (move ? "A RETRY MOVE B BACK" : "A RETRY SWAP B BACK") :
+                (move ? "UP/DN PICK A MOVE B BACK" : "UP/DN PICK A SWAP B BACK");
         } else {
             // Source selection spans every physical button, not just the
             // six on the first inspection page. Keep its live command and
@@ -3783,7 +3790,7 @@ static void drive_root_smoke(unsigned frame) {
                  frame >= 66 && frame <= 68 ? kGamepadBtn_DpadDown :
                  frame == 70 ? kGamepadBtn_A :
                  frame == 72 ? kGamepadBtn_DpadRight :
-                 frame == 74 || frame == 82 ? kGamepadBtn_A :
+                 frame == 74 || frame == 82 || frame == 84 ? kGamepadBtn_A :
                  frame == 76 || frame == 78 || frame == 80 ? kGamepadBtn_DpadDown :
                  frame == 90 || frame == 92 || frame == 94 ? kGamepadBtn_B :
                  frame == 96 ? kGamepadBtn_A : -1) :
@@ -3800,6 +3807,28 @@ static void drive_root_smoke(unsigned frame) {
                         frame >= 74 && frame <= 76) ? kGamepadBtn_DpadRight :
                 frame == 90 || frame == 92 || frame == 94 ? kGamepadBtn_B :
                 frame == 96 ? kGamepadBtn_A : -1;
+            if (pair && frame == 82) {
+                // Hold the real configuration lock over the first explicit
+                // confirmation. No mock mapping or forced result: exercise
+                // the actual publisher and retain the pair for frame 84.
+                const char* config = snesrecomp_desktop_product_pad_config();
+                if (!config || !*config || !g_pad_swap_confirm) std::abort();
+                const std::filesystem::path path(config);
+                const auto before = ur::product::pad_swap_detail::read_config(path);
+                const auto snapshot = *g_pad_swap_confirm;
+                const int first = g_pad_swap_first, second = g_pad_swap_second;
+                ur::product::TournamentLaunchPathLock lock(path, true);
+                if (!before || !lock.acquired() ||
+                    !ur_baldosa_modern_root_gamepad(0, button, 1) ||
+                    !ur_baldosa_modern_root_gamepad(0, button, 0) ||
+                    !g_pad_swap_confirm || *g_pad_swap_confirm != snapshot ||
+                    g_pad_swap_first != first || g_pad_swap_second != second ||
+                    std::strcmp(g_pad_swap_status, "CONFIG BUSY") != 0 ||
+                    native_pad_snapshot() != snapshot ||
+                    ur::product::pad_swap_detail::read_config(path) != before)
+                    std::abort();
+                return;
+            }
             if (button >= 0 &&
                 (!ur_baldosa_modern_root_gamepad(0, button, 1) ||
                  !ur_baldosa_modern_root_gamepad(0, button, 0))) std::abort();

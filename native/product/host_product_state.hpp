@@ -92,6 +92,9 @@ struct HostSettings {
     HostInternalRenderScale internal_render_scale =
         HostInternalRenderScale::X4;
 
+    // Absent follows the OS; explicit values override the OS preference.
+    std::optional<bool> reduced_motion;
+
     bool operator==(const HostSettings& other) const noexcept {
         return vibration_enabled == other.vibration_enabled &&
                pause_on_focus_loss == other.pause_on_focus_loss &&
@@ -100,7 +103,8 @@ struct HostSettings {
                presentation_fps_mode == other.presentation_fps_mode &&
                output_resolution == other.output_resolution &&
                widescreen_mode == other.widescreen_mode &&
-               internal_render_scale == other.internal_render_scale;
+               internal_render_scale == other.internal_render_scale &&
+               reduced_motion == other.reduced_motion;
     }
 };
 

@@ -178,6 +178,46 @@ DECLARATIONS = (
 
 HEADER_ANCHOR = "int snesrecomp_desktop_frame_width(void);\n"
 
+KEY_MARK = "UR_BALDOSA_MODERN_KEYBOARD_EDIT"
+KEY_ANCHOR = "const KeyBinds *keybinds_get(void) {\n"
+KEY_HEADER_ANCHOR = "void         keybinds_save(void);\n"
+KEY_DECLARATIONS = (
+    "const char *keybinds_product_config_path(void);\n"
+    "int keybinds_product_decode(const char *name, int *scancode);\n"
+    "int keybinds_product_pair_released(int before, int after);\n"
+)
+KEY_SEAM = (
+    "/* " + KEY_MARK + ": the framework owns this resolved path and parser. */\n"
+    "const char *keybinds_product_config_path(void) {\n"
+    "  return s_ini_path[0] ? s_ini_path : NULL;\n"
+    "}\n"
+    "/* Reject malformed names, rather than treating them as deliberate None. */\n"
+    "int keybinds_product_decode(const char *name, int *scancode) {\n"
+    "  if (!name || !scancode) return 0;\n"
+    "  SDL_Scancode sc = name_to_scancode(name);\n"
+    "  if (sc == SDL_SCANCODE_UNKNOWN) {\n"
+    "    char lower[5] = {0};\n"
+    "    size_t len = strlen(name);\n"
+    "    if (len != 0 && len != 4) return 0;\n"
+    "    for (size_t i = 0; i < len; ++i)\n"
+    "      lower[i] = (char)tolower((unsigned char)name[i]);\n"
+    "    if (len && strcmp(lower, \"none\")) return 0;\n"
+    "  }\n"
+    "  *scancode = (int)sc;\n"
+    "  return 1;\n"
+    "}\n"
+    "/* SDL polling, not event ownership, is the controller input authority.\n"
+    " * Require keyboard focus and both affected keys released at commit. */\n"
+    "int keybinds_product_pair_released(int before, int after) {\n"
+    "  int count = 0;\n"
+    "  if (!SDL_GetKeyboardFocus()) return 0;\n"
+    "  const void *state = SDL_GetKeyboardState(&count);\n"
+    "  if (!state || before < 0 || after < 0 || before >= count || after >= count) return 0;\n"
+    "  const uint8_t *keys = snesrecomp_sdl_get_keyboard_state();\n"
+    "  return keys && (!before || !keys[before]) && (!after || !keys[after]);\n"
+    "}\n\n"
+)
+
 
 def once(source: str, needle: str, replacement: str) -> str:
     if source.count(needle) != 1:
@@ -216,10 +256,31 @@ def patch_host_header(source: str) -> str:
         + DECLARATIONS + HEADER_ANCHOR)
 
 
+def patch_keybinds(source: str) -> str:
+    if KEY_MARK in source:
+        return source
+    for needed in ("static char s_ini_path[512] = {0};",
+                   "static SDL_Scancode name_to_scancode(const char *name)",
+                   "void keybinds_init(const char *exe_path)"):
+        if source.count(needed) != 1:
+            raise ValueError(f"Pinned native Baldosa host diverged: {needed!r}")
+    return once(source, KEY_ANCHOR, KEY_SEAM + KEY_ANCHOR)
+
+
+def patch_keybinds_header(source: str) -> str:
+    if KEY_MARK in source:
+        return source
+    return once(source, KEY_HEADER_ANCHOR,
+                KEY_HEADER_ANCHOR + "/* " + KEY_MARK + " */\n"
+                + KEY_DECLARATIONS)
+
+
 def plan(game: Path):
     paths = (
         (game / "snesrecomp/runner/src/desktop/host_main.c", patch_host_main),
         (game / "snesrecomp/runner/src/desktop/host_main.h", patch_host_header),
+        (game / "snesrecomp/runner/src/keybinds.c", patch_keybinds),
+        (game / "snesrecomp/runner/src/keybinds.h", patch_keybinds_header),
     )
     pending = []
     # Atomic preparation: verify ALL pinned seams before changing any file.

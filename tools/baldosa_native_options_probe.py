@@ -417,6 +417,23 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
         raise ValueError("Implicit config leaked into subprocess cwd")
     if (default_user / "host-state-v1.txt").exists():
         raise ValueError("Implicit pad remapping modified racer selection")
+    # Exercise the new editor against the actual framework-generated keyboard
+    # configuration, in the same isolated mutable root as the pad journey.
+    (default_work / "log.txt").rename(default_work / "cold-log.txt")
+    key_log = run_game_with_config(
+        exe, rom, default_user, default_work, "48", video, timeout,
+        volume=100, reuse_config=True, implicit_config=True, key_edit_stage="save")
+    key_saved = re.findall(r"(?m)^UR_BALDOSA_KEY_PROBE saved=(\d+) cancelled=1 busy_retry=1 exact_bytes=1$", key_log)
+    if len(key_saved) != 1:
+        raise ValueError("Native keyboard editor did not cancel, retry and save exactly one binding")
+    (default_work / "log.txt").rename(default_work / "key-save-log.txt")
+    key_cold = run_game_with_config(
+        exe, rom, default_user, default_work, "48", video, timeout,
+        volume=100, reuse_config=True, implicit_config=True, key_edit_stage="cold")
+    if re.findall(r"(?m)^UR_BALDOSA_KEY_PROBE cold=(\d+)$", key_cold) != key_saved:
+        raise ValueError("Cold framework keyboard readback differed from the saved binding")
+    if default_ini.read_bytes() != default_saved or (default_user / "host-state-v1.txt").exists():
+        raise ValueError("Keyboard editing changed unrelated pad config or racer selection")
     # Set reduced motion through the real root Options, then cold boot the
     # same typed store. No environment override is allowed for this journey.
     motion_work = out / "game8_motion"
@@ -445,7 +462,7 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
         "scope": "native-windows-options-semantic-pad-journey",
         "readonly_config_case": "enforced_and_refused" if enforced
         else "skipped_account_can_write_readonly_files",
-        "games": 14 + (1 if enforced else 0),
+        "games": 16 + (1 if enforced else 0),
         "motion_preference_live_and_cold_verified": True,
         "non_acp_unicode_root_exercised": True,
         "post_quarantine_cold_reopen_verified": True,
@@ -459,6 +476,8 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
                                    "vsync": "adaptive", "volume": 90},
         "distinct_configured_pad_pages_verified": True,
         "keyboard_readback_pages_visited": True,
+        "keyboard_edit_cancel_busy_retry_live_and_cold_verified": True,
+        "physical_keyboard_certified": False,
         "pad_swaps_live_cancel_and_cold_verified": True,
         "selected_nonface_swap_live_and_cold_verified": True,
         "unused_button_assignment_live_and_cold_verified": True,
@@ -474,7 +493,7 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
 def run_game_with_config(exe, rom, user, work, smoke, video, timeout, *,
                          volume, read_only=False, custom_pad_maps=False,
                          reuse_config=False, pad_swap_stage=None, implicit_config=False,
-                         motion_stage=None):
+                         motion_stage=None, key_edit_stage=None):
     """run_game() rewrites config.ini; carry the prior volume forward the way
     the real launcher's persistent config.ini would."""
     import os
@@ -499,6 +518,10 @@ def run_game_with_config(exe, rom, user, work, smoke, video, timeout, *,
            "UR_BALDOSA_MODERN_PROFILE_SELECT": "1",
            "UR_BALDOSA_MODERN_INPUT": "1", "UR_BALDOSA_PAUSE_SMOKE": "0",
            "SDL_VIDEODRIVER": video, "SDL_AUDIODRIVER": "dummy"}
+    if key_edit_stage:
+        env["UR_BALDOSA_QA_KEY_EDIT_STAGE"] = key_edit_stage
+    else:
+        env.pop("UR_BALDOSA_QA_KEY_EDIT_STAGE", None)
     if motion_stage:
         env["UR_BALDOSA_QA_MOTION_OPTIONS_STAGE"] = motion_stage
         env.pop("UR_REDUCED_MOTION", None)

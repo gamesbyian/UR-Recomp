@@ -304,7 +304,7 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
         raise ValueError("Cold pad inspection modified saved config bytes")
     if (swap_user / "host-state-v1.txt").exists():
         raise ValueError("Pad remapping modified racer selection")
-    # Select a non-face binding with the same production controller menu.
+    # Select a non-face binding with the direct physical-position picker.
     # South is now SNES B from the earlier swap; Back is Select.
     (swap_work / "log.txt").rename(swap_work / "cold-log.txt")
     pair_log = run_game_with_config(
@@ -315,7 +315,8 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
     busy_marker = ("UR_BALDOSA_OPTIONS_PAD_PAIR seat=1 result=CONFIG BUSY "
                    "first=SOUTH:SNES B second=BACK:SELECT")
     pair_lines = pair_log.splitlines()
-    if (pair_lines.count(busy_marker) != 1 or pair_lines.count(pair_marker) != 1
+    if (pair_lines.count("UR_BALDOSA_OPTIONS_PAD_DIRECT destination=BACK") != 1
+            or pair_lines.count(busy_marker) != 1 or pair_lines.count(pair_marker) != 1
             or pair_lines.index(busy_marker) >= pair_lines.index(pair_marker)):
         raise ValueError("Selected South/Back swap did not retain and retry the busy confirmation")
     pair_saved = ini.read_bytes()
@@ -339,7 +340,8 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
         volume=100, reuse_config=True, pad_swap_stage="move")
     move_marker = ("UR_BALDOSA_OPTIONS_PAD_PAIR seat=1 result=MAPPING SAVED "
                    "first=SOUTH:NONE second=L3:SELECT")
-    if move_log.splitlines().count(move_marker) != 1:
+    if (move_log.splitlines().count("UR_BALDOSA_OPTIONS_PAD_DIRECT destination=L3") != 1
+            or move_log.splitlines().count(move_marker) != 1):
         raise ValueError("Selected vacant L3 assignment did not apply")
     move_saved = ini.read_bytes()
     if move_saved != pair_saved.replace(

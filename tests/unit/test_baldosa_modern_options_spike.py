@@ -85,6 +85,34 @@ class BaldosaModernOptionsSpikeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "diverged"):
             seam.patch_host_header("")
 
+    def test_keyboard_seam_uses_framework_path_parser_and_polling(self):
+        source = (
+            "static char s_ini_path[512] = {0};\n"
+            "static SDL_Scancode name_to_scancode(const char *name) { return 0; }\n"
+            "void keybinds_init(const char *exe_path) {}\n"
+            + seam.KEY_ANCHOR + "return 0;\n}\n")
+        staged = seam.patch_keybinds(source)
+        self.assertEqual(seam.patch_keybinds(staged), staged)
+        self.assertEqual(staged.count(seam.KEY_MARK), 1)
+        self.assertIn("return s_ini_path[0] ? s_ini_path : NULL;", staged)
+        self.assertIn("SDL_Scancode sc = name_to_scancode(name);", staged)
+        self.assertIn('if (len && strcmp(lower, "none")) return 0;', staged)
+        self.assertIn("if (!SDL_GetKeyboardFocus()) return 0;", staged)
+        self.assertIn("before >= count || after >= count", staged)
+        self.assertIn("(!before || !keys[before]) && (!after || !keys[after])", staged)
+        added = staged.split(seam.KEY_MARK, 1)[1].split(seam.KEY_ANCHOR, 1)[0]
+        for forbidden in ("keybinds_save(", "keybinds_init(", "write_defaults(", "fopen("):
+            self.assertNotIn(forbidden, added)
+        header = seam.patch_keybinds_header(seam.KEY_HEADER_ANCHOR)
+        self.assertEqual(seam.patch_keybinds_header(header), header)
+        for name in ("keybinds_product_config_path", "keybinds_product_decode",
+                     "keybinds_product_pair_released"):
+            self.assertEqual(header.count(name), 1)
+        with self.assertRaisesRegex(ValueError, "diverged"):
+            seam.patch_keybinds(source.replace(seam.KEY_ANCHOR, ""))
+        with self.assertRaisesRegex(ValueError, "diverged"):
+            seam.patch_keybinds_header("")
+
     def test_plan_changes_nothing_when_any_file_is_missing(self):
         with tempfile.TemporaryDirectory() as d:
             game = Path(d)

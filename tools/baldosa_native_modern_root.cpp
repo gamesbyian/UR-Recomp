@@ -277,6 +277,7 @@ std::string native_keyboard_binding_row(int player, int binding) {
     return label;
 }
 // Shared root/pause keyboard editor. Only the real framework table is authoritative.
+bool g_visible = false;
 bool g_pause_options_open = false;
 struct NativeKeyEdit {
     int player = 1, button = 0, replacement = -1;
@@ -847,7 +848,6 @@ long long g_join_p2_source = -1;
 // pad goes back to seat 1 and its player can use the menu again.
 long long g_join_moved_source = -1;
 std::string g_racer_name = "STOCK RACER - NO PROFILE";
-bool g_visible = false;
 bool g_confirm_quit = false;
 bool g_records_open = false;
 // Root Records, Options and Tournament share an acknowledged guest freeze, separate

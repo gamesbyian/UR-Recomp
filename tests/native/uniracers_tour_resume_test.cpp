@@ -307,6 +307,56 @@ int main() {
                    std::array<std::uint8_t, 5>{1, 1, 0, 0, 0}));
     assert(!sample(0xbc, false, 2));
 
+    // Fresh-profile Zoo native witness (run 52214424952): stock rider
+    // was out of range through Track Select and intro, settled at inactive
+    // menu 00 before the loader identified course 2, then earned flag 1.
+    // This must arm only after the owned route and valid pre-GO baseline.
+    for (unsigned variant = 0; variant < 9; ++variant) {
+        earned.reset();
+        wram.fill(0);
+        sram.fill(0);
+        seed_context(wram, sram, 0, 0, 0);
+        sram[0x0748] = 72;
+        if (variant != 1) {
+            assert(!sample(0xf6, false, 0));
+            assert(!sample(0xf6, false, 0));
+        }
+        if (variant != 2) {
+            assert(!sample(0x16, false, 0));
+            assert(!sample(0x16, false, 0));
+        }
+        if (variant == 3) assert(!sample(0xd7, false, 0));
+        if (variant == 4) assert(!sample(0x16, false, 0, false));
+        if (variant == 5) ++frame;
+        if (variant == 6) {
+            wram[0x00d0] = 1;
+            assert(!sample(0x16, false, 0));
+            wram[0x00d0] = 0;
+        }
+        if (variant == 7) {
+            for (unsigned i = 0; i < 1801; ++i)
+                assert(!sample(0x16, false, 0));
+        }
+        if (variant != 8) sram[0x0748] = 0;
+        assert(!sample(0, false, 0));
+        if (variant != 8) zoo_loader();
+        if (variant == 8) sram[0x0748] = 0; // settlement only at GO
+        assert(!sample(0, true, 2));
+        assert(!sample(0x84, true, 2));
+        assert(!sample(0x16, false, 2));
+        assert(!sample(0xbc, false, 2));
+        sram[0x1076] = 1;
+        assert(!sample(0xbc, false, 2));
+        const auto first_zoo = sample(0xbc, false, 2);
+        assert(bool(first_zoo) == (variant == 0));
+        if (first_zoo) {
+            assert(first_zoo->rider_index == 0 && first_zoo->tour_row == 0);
+            assert((first_zoo->qualified ==
+                    std::array<std::uint8_t, 5>{0, 1, 0, 0, 0}));
+            assert(!sample(0xbc, false, 2));
+        }
+    }
+
     // A sustained return to Track Select, or F6 before loader entry,
     // requires a new intro. Active/result alone cannot arm a save.
     for (unsigned early = 0; early < 2; ++early) {

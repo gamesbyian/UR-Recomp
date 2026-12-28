@@ -94,7 +94,7 @@ std::optional<TourProgress> EarnedTourProgressObserver::observe(
     std::optional<TourProgress>* completed) noexcept {
     if (completed) completed->reset();
     completion_pending_ = false;
-    if (!owned || !wram || wram_size < 0x20000u || sram_size != 8192u) {
+    if (!owned || !wram || !sram || wram_size < 0x20000u || sram_size != 8192u) {
         reset();
         return std::nullopt;
     }
@@ -104,6 +104,54 @@ std::optional<TourProgress> EarnedTourProgressObserver::observe(
     const bool active = wram[0x0313u] == 1u;
     const auto menu = wram[0x009fu];
     const auto progress = observe_tour_progress(wram, wram_size, sram, sram_size);
+    // On a fresh stock Tour, Track Select and the intro can precede
+    // settlement of the battery-backed rider index. In the actual first-Zoo
+    // journey, the index is out of range until the inactive menu-00 loader
+    // frame. Remember the owned menu route, not an invalid rider identity.
+    // Require a valid baseline before GO; active/result alone never arms.
+    const bool pending_rider = !active && course_index == 0 &&
+        sram[kSramPlayMode] == kTourPlayMode &&
+        wram[kWramTourRow] < kTourCount;
+    const bool unsettled_rider = pending_rider &&
+        sram[kSramRiderIndex] >= kRiderCount;
+    if (stage_ == Stage::TrackAwaitRider ||
+        stage_ == Stage::IntroAwaitRider) {
+        const bool same_row = wram[kWramTourRow] == before_.tour_row;
+        if (pending_rider && same_row) {
+            if (stage_ == Stage::TrackAwaitRider && menu == 0xf6u) {
+                if (unsettled_rider) return std::nullopt;
+                // A real settled Track Select can use the ordinary route.
+            } else if (stage_ == Stage::TrackAwaitRider &&
+                       menu == 0x16u && unsettled_rider) {
+                stage_ = Stage::IntroAwaitRider;
+                wait_ = 0;
+                return std::nullopt;
+            } else if (stage_ == Stage::IntroAwaitRider &&
+                       ++wait_ <= 1800u) {
+                if (unsettled_rider && (menu == 0x16u || menu == 0u))
+                    return std::nullopt;
+                if (progress && menu == 0u) {
+                    before_ = *progress;
+                    stage_ = Stage::Intro;
+                    wait_ = 0;
+                    intro_loader_seen_ = true;
+                    intro_track_sample_ = false;
+                    intro_frontend_sample_course_ = 0;
+                    return std::nullopt;
+                }
+            }
+        }
+        // Abandon the deferred route on any other transition, loss of
+        // mode/row, or an invalid baseline that persists into GO.
+        stage_ = Stage::Idle;
+        candidate_ = false;
+    }
+    if (!progress && stage_ == Stage::Idle && unsettled_rider &&
+        menu == 0xf6u) {
+        before_.tour_row = wram[kWramTourRow];
+        stage_ = Stage::TrackAwaitRider;
+        return std::nullopt;
+    }
     if (!progress) {
         stage_ = Stage::Idle;
         candidate_ = false;

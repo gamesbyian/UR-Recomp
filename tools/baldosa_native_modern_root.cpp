@@ -23,6 +23,7 @@
 #include "widescreen_output_composition.hpp"
 #include "baldosa_native_options.hpp"
 #include "baldosa_face_button_swap.hpp"
+#include "baldosa_keyboard_binding_edit.hpp"
 #include "modern_pause_overlay_presenter.hpp"
 #include "modern_menu_motion.hpp"
 #include "modern_reduced_motion_preference.hpp"
@@ -275,6 +276,149 @@ std::string native_keyboard_binding_row(int player, int binding) {
     }
     return label;
 }
+// Shared root/pause keyboard editor. Only the real framework table is authoritative.
+bool g_pause_options_open = false;
+struct NativeKeyEdit {
+    int player = 1, button = 0, replacement = -1;
+    std::filesystem::path path;
+    std::string bytes, name;
+    ur::product::BaldosaKeyboardSnapshot live{};
+};
+std::optional<NativeKeyEdit> g_key_edit;
+int g_key_row = 0;
+const char* g_key_status = "";
+std::unordered_set<int> g_key_down, g_key_owned, g_key_wait;
+bool g_key_confirm_release = false;
+
+ur::product::BaldosaKeyboardSnapshot native_key_snapshot() {
+    ur::product::BaldosaKeyboardSnapshot live{};
+    for (int player = 1; player <= 2; ++player)
+        for (int button = 0; button < 12; ++button)
+            live[(player - 1) * 12 + button] =
+                static_cast<int>(keybinds_get_button(player, button));
+    return live;
+}
+std::optional<int> native_key_decode(std::string_view name) {
+    int code = 0;
+    const std::string value(name);
+    if (!keybinds_product_decode(value.c_str(), &code)) return std::nullopt;
+    return code;
+}
+void reset_key_prompt(bool reset_row = true) {
+    g_key_edit.reset();
+    g_key_wait.clear();
+    g_key_confirm_release = false;
+    g_key_status = "";
+    if (reset_row) g_key_row = 0;
+    // Captured releases remain owned even after editor closure.
+}
+bool native_key_editor_active() {
+    return g_options.open && native_keyboard_page() &&
+        (g_visible || (g_pause_options_open && snesrecomp_desktop_product_is_paused()));
+}
+void native_key_activate() {
+    using namespace ur::product;
+    if (!g_key_edit) {
+        const char* path = keybinds_product_config_path();
+        if (!path || !*path) { g_key_status = "CONFIG NOT EDITABLE"; return; }
+        NativeKeyEdit edit;
+        const unsigned page = g_options.controls_page - 7;
+        edit.player = static_cast<int>(page / 2) + 1;
+        edit.button = static_cast<int>(page % 2) * 6 + g_key_row;
+        edit.path = std::filesystem::path(path);
+        const auto bytes = pad_swap_detail::read_config(edit.path);
+        if (!bytes) { g_key_status = "CONFIG NOT EDITABLE"; return; }
+        edit.live = native_key_snapshot();
+        const auto parsed = keyboard_edit_detail::parse(*bytes, native_key_decode);
+        if (!parsed || parsed->bindings != edit.live) {
+            g_key_status = "CONFIG NOT EDITABLE";
+            return;
+        }
+        edit.bytes = *bytes;
+        g_key_edit = std::move(edit);
+        g_key_wait = g_key_down;
+        g_key_status = "RELEASE KEYS / PICK KEY";
+        return;
+    }
+    auto& edit = *g_key_edit;
+    if (edit.replacement < 0) return;
+    const int old = edit.live[(edit.player - 1) * 12 + edit.button];
+    auto result = BaldosaKeyboardEditResult::Unsupported;
+    try {
+        result = baldosa_publish_keyboard_binding(
+            edit.path, edit.player, edit.button, edit.replacement, edit.name,
+            edit.bytes, edit.live, native_key_decode, native_key_snapshot,
+            [](int p, int b, int code) {
+                keybinds_set_button(p, b, static_cast<SDL_Scancode>(code));
+            },
+            [&] { return keybinds_product_pair_released(old, edit.replacement) != 0; });
+    } catch (const std::filesystem::filesystem_error&) {
+        result = BaldosaKeyboardEditResult::Uncertain;
+    }
+    switch (result) {
+    case BaldosaKeyboardEditResult::Saved: g_key_status = "KEY SAVED"; break;
+    case BaldosaKeyboardEditResult::Unsupported: g_key_status = "CONFIG NOT EDITABLE"; break;
+    case BaldosaKeyboardEditResult::Busy: g_key_status = "CONFIG BUSY / RETRY"; break;
+    case BaldosaKeyboardEditResult::Held: g_key_status = "RELEASE KEYS / RETRY"; break;
+    case BaldosaKeyboardEditResult::ChangedElsewhere: g_key_status = "MAPPING CHANGED"; break;
+    case BaldosaKeyboardEditResult::WriteFailed: g_key_status = "SAVE FAILED"; break;
+    case BaldosaKeyboardEditResult::ApplyFailedRestored: g_key_status = "RELOAD FAILED: RESTORED"; break;
+    case BaldosaKeyboardEditResult::Uncertain: g_key_status = "CHECK CONFIG / RESTART"; break;
+    }
+    std::fprintf(stderr, "UR_BALDOSA_OPTIONS_KEY_EDIT seat=%d button=%d result=%s live=%d\n",
+        edit.player, edit.button, g_key_status,
+        static_cast<int>(keybinds_get_button(edit.player, edit.button)));
+    if (result != BaldosaKeyboardEditResult::Busy && result != BaldosaKeyboardEditResult::Held)
+        g_key_edit.reset();
+}
+bool native_key_capture(int scancode, bool pressed, bool repeat) {
+    if (!pressed) {
+        g_key_down.erase(scancode);
+        g_key_wait.erase(scancode);
+        const bool owned = g_key_owned.erase(scancode) != 0;
+        if (owned && scancode == SDL_SCANCODE_RETURN && g_key_confirm_release) {
+            g_key_confirm_release = false;
+            if (native_key_editor_active() && g_key_edit && g_key_edit->replacement >= 0)
+                native_key_activate();
+        }
+        return owned;
+    }
+    if (g_key_owned.count(scancode)) return true;
+    const bool fresh = g_key_down.insert(scancode).second && !repeat;
+    if (!native_key_editor_active() || !g_key_edit || !fresh) return false;
+    auto& edit = *g_key_edit;
+    // Keyboard confirmation is committed on the fresh Return release, so
+    // Return itself can be selected without a permanently held-key refusal.
+    if (edit.replacement >= 0) {
+        if (scancode != SDL_SCANCODE_RETURN) return false;
+        g_key_owned.insert(scancode);
+        g_key_confirm_release = true;
+        return true;
+    }
+    g_key_owned.insert(scancode);
+    if (!g_key_wait.empty()) {
+        g_key_wait.insert(scancode);
+        return true;
+    }
+    const char* name = SDL_GetScancodeName(static_cast<SDL_Scancode>(scancode));
+    const int index = (edit.player - 1) * 12 + edit.button;
+    if (scancode <= 0 || !name || !*name ||
+        native_key_decode(name) != std::optional<int>(scancode) ||
+        edit.live[index] == scancode) {
+        g_key_status = "PICK A DIFFERENT KEY";
+        return true;
+    }
+    // Avoid silently making one key drive two actions or both seats.
+    if (std::find(edit.live.begin(), edit.live.end(), scancode) != edit.live.end()) {
+        g_key_status = "KEY IN USE / PICK ANOTHER";
+        return true;
+    }
+    edit.replacement = scancode;
+    edit.name = name;
+    g_key_status = "CONFIRM NEW KEY?";
+    return true;
+}
+
 // P1/P2 first mapping page selects a bound button and a swap or move destination.
 // Both root and pause call these same helpers. Confirmation owns a snapshot
 // of the actual mappings, not a separate editable binding table.
@@ -391,6 +535,13 @@ void reset_pad_swap_prompt() {
     g_pad_swap_second = kGamepadBtn_B;
 }
 void native_options_move(int delta) {
+    if (native_keyboard_page()) {
+        if (!g_key_edit && delta) {
+            g_key_row = (g_key_row + (delta > 0 ? 1 : 5)) % 6;
+            g_key_status = "";
+        }
+        return;
+    }
     g_pad_capture_armed = false;
     if (!native_pad_swap_page() || delta == 0) {
         ur::product::baldosa_options_move(g_options, delta);
@@ -408,6 +559,7 @@ void native_options_move(int delta) {
 }
 void native_options_activate() {
     using namespace ur::product;
+    if (native_keyboard_page()) { native_key_activate(); return; }
     if (g_pad_capture_armed) {
         g_pad_capture_armed = false;
         return;
@@ -499,6 +651,12 @@ void native_options_activate() {
         g_pad_swap_first = g_pad_swap_second;
 }
 void native_options_close() {
+    if (native_keyboard_page() && g_key_edit) {
+        reset_key_prompt(false);
+        g_key_status = "EDIT CANCELLED";
+        return;
+    }
+    reset_key_prompt();
     if (g_pad_capture_armed) {
         g_pad_capture_armed = false;
         return;
@@ -514,10 +672,13 @@ void native_options_close() {
     ur::product::baldosa_options_close(g_options);
 }
 void native_options_adjust(int delta) {
+    if (g_key_edit) return;
+    reset_key_prompt();
     reset_pad_swap_prompt();
     ur::product::baldosa_options_adjust(g_options, delta);
 }
 void native_options_open() {
+    reset_key_prompt();
     reset_pad_swap_prompt();
     ur::product::baldosa_options_open(g_options);
 }
@@ -545,7 +706,6 @@ void log_options(const char* event) {
     }
 }
 // The in-race pause menu can open the same Options model (guest frozen).
-bool g_pause_options_open = false;
 void fill_options_view(
     ModernRootOverlayView& view,
     std::array<ur::product::BaldosaOptionsRowText,
@@ -576,7 +736,18 @@ void fill_options_view(
             " KEYS " + std::to_string(part + 1) + "/2";
         for (int i = 0; i < 6; ++i)
             view.options_pad_rows[i] = native_keyboard_binding_row(player, part * 6 + i);
-        view.options_pad_notice = "VIEW ONLY / KEYBINDS.INI";
+        view.options_pad_rows[g_key_row] = "> " + view.options_pad_rows[g_key_row];
+        view.options_pad_notice = *g_key_status ? g_key_status : "UP/DN SELECT  L/R PAGE";
+        view.options_pad_hint = "A EDIT / B BACK";
+        if (g_key_edit) {
+            const auto& edit = *g_key_edit;
+            view.options_pad_rows = {};
+            view.options_pad_rows[0] = native_keyboard_binding_row(edit.player, edit.button);
+            view.options_pad_rows[2] = edit.replacement < 0 ? "PRESS A NEW KEY" :
+                "NEW: " + edit.name;
+            view.options_pad_hint = edit.replacement < 0 ?
+                "PICK KEY / PAD B CANCEL" : "A/ENTER SAVE  B/ESC BACK";
+        }
     }
     if (native_pad_swap_page()) {
         view.options_pad_notice = g_pad_swap_status;
@@ -2241,6 +2412,9 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
     g_pad_direct_owned.fill(false);
     g_pad_direct_source = -1;
     g_pad_capture_armed = false;
+    reset_key_prompt();
+    g_key_down.clear();
+    g_key_owned.clear();
     g_p2_join_edges.reset();
     g_two_seat_join.cancel();
     g_practice_picker = {};
@@ -2376,6 +2550,14 @@ void wake_original_stock_attract() {
         g_title_guest_frame);
 }
 
+// The staged main SDL loop calls this BEFORE keycode hotkeys and menu navigation.
+extern "C" int ur_baldosa_product_keyboard_capture(int scancode, int pressed, int repeat) {
+    return native_key_capture(scancode, pressed != 0, repeat != 0) ? 1 : 0;
+}
+extern "C" void ur_baldosa_product_keyboard_filter(std::uint8_t* keys, int count) {
+    for (const int code : g_key_owned)
+        if (code > 0 && code < count) keys[code] = 0;
+}
 extern "C" int ur_baldosa_modern_root_key(int key, int pressed) {
     // A keyboard Return that actually started the guest demo must also
     // release its guest Start bit, even if Modern focus changes meanwhile.
@@ -6576,6 +6758,7 @@ extern "C" void ur_baldosa_modern_root_pause_options_close(void) {
     g_options.controls_help = false;
     g_options.status = ur::product::BaldosaOptionsStatus::None;
     reset_pad_swap_prompt();
+    reset_key_prompt();
     g_pause_options_open = false;
 }
 // action: 0 up, 1 down, 2 activate, 3 cancel, 4 left, 5 right.

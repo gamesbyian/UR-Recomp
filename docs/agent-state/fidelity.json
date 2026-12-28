@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 445,
+  "revision": 446,
   "status": "running",
-  "updated_utc": "2026-12-28T02:05:03Z",
+  "updated_utc": "2026-12-28T03:03:34Z",
   "last_confirmed": {
-    "kind": "zoo_save_frame_harness_integrated_progression_risk_bounded",
-    "source_sha": "7c999c47fa59d4d2d3e106dd5f485114d2432ac5",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3546",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live rev444; Windows rev535 #3545 integrated c1e5817f, frozen nominee unchanged. #3546 exact head587e987d1eb8c155f8575643f1831f458a40615f hygiene52198993563 and tooling52198993619 completed success; reviewed patch and merged with expected-head guard 7c999c47fa59d4d2d3e106dd5f485114d2432ac5, verified main and merged harness blob dabfc0ff311ca7aad165be488a295851481df258 identical to tested run52192174789. Source review of progression knowledge, Modern contract, uniracers_tour_resume.{hpp,cpp}, baldosa_native_profile_sram_checkpoint.hpp, tools/baldosa_native_pause_lifecycle.cpp and tools/baldosa_modern_profile_activation.cpp: 0x1076 is Crawler event slot1 qualification flag; Modern Resume Tour explicitly persists an unfinished row. Rank-only checkpoint can omit earned continuation; separate owned observer requires stable qualifying row on consecutive result observations and checkpoint publishes typed continuation only when it matches raw. The previous save at +12 precedes flag change +13, and cut disk equals +12. Earlier evidence proves rank integrity but not earned progression durability. Credible bounded risk, not confirmed general data-loss defect. Next discriminate actual qualification row and typed continuation, cold Play/Resume surface and observer admission; no arbitrary raw equivalence or repeat solely for offsets. Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8136322179. No new production edit or runtime run or formal acceptance; preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "zoo_cold_progression_probe_dispatched",
+    "source_sha": "f998979cd1f7f1d2c84327f15c745b7d7001d49f",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52214424952",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live fidelity rev445. Exact main 7c999c47fa59d4d2d3e106dd5f485114d2432ac5. Reviewed actual producer 0020f1d232a113fc4a965c2d0dbb1f60fe63c656 source: existing mode43 ordinary Play/Resume key path, bounded earned-tour trace, typed tour_resume codec. Created experiments/fidelity-zoo-cold-progression-20261228 from exact main; harness d7e0507bfb25a432ebd079763784676966f28d55, source f998979cd1f7f1d2c84327f15c745b7d7001d49f, request blob4a2543a549a932282346e62818f03ad9c3ec0dbc. Exact push run 52214424952 queued. Reuses exact existing Windows cohort, preserves rank and acknowledged publication controls, reports selected row/rider/medal/flags at six frames and cut disk, typed continuation, bounded observer/route lines; verifies raw and metadata hashes on isolated profile fork before cold mode43 Play/Resume key route. Fixed post-root observation can show ordinary stock fallback if no continuation; distinguish harness timing from actual failed resume. No execution result or production edit yet, no redundant build, nominee or formal acceptance change; preserve QA08 and Zoo auditory holds. Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8137508109. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -512,9 +512,9 @@
   ],
   "next": {
     "work_id": "QA01-ZOO-MODERN-TOUR-COLD-PROGRESSION",
-    "action": "Discriminate whether actual earned Zoo qualification survives a forced cut and fresh Modern Play/Resume, separately from already established rank durability.",
-    "first_move": "Use same immutable Windows cohort before Jan3 expiry and corrected hosted windows_zoo_cut runner. Extend experiment only to report bounded selected row/rider/medal/flag values at entry/save/+1/+32, typed tour_resume at cut and cold start, actual cold Play/Resume or stock route outcome, and earned-tour observer trace/commit/refusal lines. Preserve exact input, rank, negative and acknowledged publication checks; keep evidence bounded and no private raw export. If actual qualification is lost or observer refuses, fix cause in production with focused regression. If no earned qualification obligation is demonstrated, document scope and defer unrelated raw deltas. Coordinate exact candidate with Windows; no duplicate build.",
-    "pass_condition": "Actual qualifying row and typed continuation cold behavior verified or demonstrated concrete defect isolated and repaired; prior rank evidence intact. Formal/physical acceptance unchanged unless separately qualified."
+    "action": "Inspect exact run and bounded progression receipt; discriminate earned continuation durability versus observer or harness failure.",
+    "first_move": "Check https://github.com/gamesbyian/UR-Recomp/actions/runs/52214424952 jobs/artifacts; inspect rank controls, six samples, typed cut, mode43 cold route, observer transitions. If qualified row actually earned and lost, isolate and repair production observer/checkpoint cause with focused regression; if diagnostic fixed window fails to capture route, repair harness rather than claiming product defect. No duplicate build or gate credit.",
+    "pass_condition": "Actual earned qualifying row and typed continuation cold behavior verified or demonstrated concrete defect isolated and repaired; retain prior rank evidence and formal/physical holds."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2958,5 +2958,15 @@
     "tested_blob": "dabfc0ff311ca7aad165be488a295851481df258",
     "tested_run": 52192174789,
     "merge_sha": "7c999c47fa59d4d2d3e106dd5f485114d2432ac5"
+  },
+  "pending_windows_zoo_cold_progression": {
+    "status": "queued",
+    "branch": "experiments/fidelity-zoo-cold-progression-20261228",
+    "base_sha": "7c999c47fa59d4d2d3e106dd5f485114d2432ac5",
+    "source_sha": "f998979cd1f7f1d2c84327f15c745b7d7001d49f",
+    "run_id": 52214424952,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52214424952",
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live fidelity rev445. Exact main 7c999c47fa59d4d2d3e106dd5f485114d2432ac5. Reviewed actual producer 0020f1d232a113fc4a965c2d0dbb1f60fe63c656 source: existing mode43 ordinary Play/Resume key path, bounded earned-tour trace, typed tour_resume codec. Created experiments/fidelity-zoo-cold-progression-20261228 from exact main; harness d7e0507bfb25a432ebd079763784676966f28d55, source f998979cd1f7f1d2c84327f15c745b7d7001d49f, request blob4a2543a549a932282346e62818f03ad9c3ec0dbc. Exact push run 52214424952 queued. Reuses exact existing Windows cohort, preserves rank and acknowledged publication controls, reports selected row/rider/medal/flags at six frames and cut disk, typed continuation, bounded observer/route lines; verifies raw and metadata hashes on isolated profile fork before cold mode43 Play/Resume key route. Fixed post-root observation can show ordinary stock fallback if no continuation; distinguish harness timing from actual failed resume. No execution result or production edit yet, no redundant build, nominee or formal acceptance change; preserve QA08 and Zoo auditory holds. Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8137508109. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "issue": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8137508109"
   }
 }

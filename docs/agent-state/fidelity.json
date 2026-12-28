@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 449,
+  "revision": 450,
   "status": "running",
-  "updated_utc": "2026-12-28T06:01:02Z",
+  "updated_utc": "2026-12-28T07:04:00Z",
   "last_confirmed": {
-    "kind": "repaired_windows_export_verified_cold_resume_probe_dispatched",
+    "kind": "repaired_zoo_cold_resume_passed_regression_pr_open",
     "source_sha": "aca5c571ceecea20848c84dd750ea654b9ec95b1",
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52235923305",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, resumed rev448. Main 8e8d7d4dd96dfeda8429200f811a08efd5ce5519 unchanged. Exact export run52228545506 validate161510764312 and native161510917377 both success; native journeys, packaged CMD, fault and export steps passed, specific earned tour step skipped. Independently downloaded cohort18024659186 and binding18025720916; verified outer SHA256/length, CRCs, 5 cohort members, 3 SHA256SUMS rows, both x64 PE32+, 4 inner package members, identical packaged/exported PE and binding source/ZIP/PE identity. Four imported helper blobs match producer; reviewed fixed-tail generation and cold rank decoder, not syntax-tested. Manifest committed 08831644d6b3603e2f692435ccc448798d9ab0a9 and request aca5c571ceecea20848c84dd750ea654b9ec95b1; exact push run52235923305 queued. No duplicate build, production change, physical test or formal acceptance. Preserve frozen nominee, QA08 and Zoo auditory holds. Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8140933621\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and project plan, resumed live rev449 and Windows rev540. Main0fda41de06036fa9d323ace54cd015341da7da5a includes #3549 options change. Run52235923305 exact request aca5c571ceecea20848c84dd750ea654b9ec95b1 validate161534082183 and native161534295976 success. Independently downloaded receipt18026880149, 8137 bytes SHA256 370122cd9ce2e0e6e9e1edd1a801ec8e02adf7fe8f0c0a19b79bd7e623077bc9 matches listing, sole JSON CRC clean. Producer/cohort/fixture/exe identities match rev449. Both actual external Popen cuts alive before TerminateProcess, exit1, no session end/quit, raw and metadata equal pre/post kill. 5195 input frames matched, 25.10s holder0; all150 rank words/holders and checksum64622 equal live/follow/cold/exit, only index1 changed. Negative seed preserved, no phantom rank. Rank save6837, earned flag6838, tour save6839; exact latest raw8192 matches tail-14 frame6839. Typed and raw earned rider0 row0 medal0 flags[0,1,0,0,0]; cold actual route_requested and route_settled resume menu f6, same row and typed identity. Observed #3548 lost-qualification defect resolved on this cohort; no independent raw adjudication, physical test or broader scope claimed. Submitted byte-identical tested harness blob a02810e539907c1b82e9d5943fc5df4a9f137715 in #3550 head4ccf0ae18e8288a9a357f6769fed01611120f751 from current main; tooling52244457277 and hygiene52244457335 in progress. No new production edit, redundant build, nominee change or formal acceptance. Preserve QA08 and Zoo auditory holds. Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8142315424\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -514,13 +514,14 @@
     52221055467,
     52221055477,
     52221055575,
-    52228545506
+    52228545506,
+    52235923305
   ],
   "next": {
-    "work_id": "QA01-ZOO-FIRST-TOUR-RIDER-SETTLEMENT",
-    "action": "Inspect actual repaired cold Zoo qualification against verified new Windows cohort; resolve any demonstrated failure.",
-    "first_move": "Inspect exact run52235923305 jobs and bounded receipt. Independently verify digest, exact source/cohort/exe/fixture identity, 5195 matched inputs, negative cut, rank and latest acknowledged save, genuine positive tour save and settled cold Resume. If failure, distinguish harness/route timing from production; repair cause, reuse cohort if sufficient. Coordinate Windows; preserve QA08 and Zoo auditory holds.",
-    "pass_condition": "Actual packaged fresh-profile Zoo qualification persisted to exact latest acknowledged disk bytes and restored through settled cold Resume Tour; genuine 5195 input and earned/unearned rank controls preserved. No formal credit without ledger requirements."
+    "work_id": "QA01-ZOO-COLD-RESUME-REGRESSION",
+    "action": "Integrate tested cold-resume harness, then advance the most concrete remaining player-journey defect or qualification blocker.",
+    "first_move": "Check #3550 exact head and hygiene/tooling jobs; integrate with expected-head guard if green. Do not rerun successful Zoo cut solely to restate result. Review current QA journey evidence and work queue with Windows ownership; prioritize demonstrated functional/stability/persistence defect or a distinct meaningful next-event continuation journey not already evidenced. Preserve QA08/Zoo auditory holds; reopen only on actionable cause or comparable presentation witness.",
+    "pass_condition": "Regression integrated with proportionate verification; next concrete product risk resolved or distinct evidence advanced, no formal credit without ledger."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2981,7 +2982,7 @@
     "repair_pr": 3548,
     "repair_head": "0b7d7436a7ce4056ff05092ba3eb300808de928b",
     "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8138566511",
-    "repair_status": "merged_regressions_verified_native_zoo_pending",
+    "repair_status": "merged_and_native_reproduction_passed",
     "repair_merge": "8e8d7d4dd96dfeda8429200f811a08efd5ce5519",
     "repair_runs": [
       52221055464,
@@ -2996,7 +2997,7 @@
     ]
   },
   "pending_windows_zoo_repaired_export": {
-    "status": "verified_probe_queued",
+    "status": "passed_repaired_earned_cold_resume",
     "branch": "experiments/fidelity-zoo-tour-repaired-export-20261228",
     "base_sha": "8e8d7d4dd96dfeda8429200f811a08efd5ce5519",
     "source_sha": "583b54ed7d38fb08b1f903485db06abac8748bf7",
@@ -3005,7 +3006,7 @@
     "probe_branch": "experiments/fidelity-zoo-repaired-cold-cut-20261228",
     "probe_source_sha": "400258dcefe66f39cfa9abadaf1637aad68ff4e0",
     "probe_blob": "a02810e539907c1b82e9d5943fc5df4a9f137715",
-    "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8139765517",
+    "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8142315424",
     "scope": "Fresh current-main consolidated export including #3548 and #3547; prepared probe requires exact latest acknowledged save plus genuine rank, actual settled cold Resume and negative controls. Probe not yet dispatched; review syntax and cold rank decoding when binding manifest.",
     "cohort_id": 18024659186,
     "binding_id": 18025720916,
@@ -3018,6 +3019,16 @@
     "probe_request_commit": "aca5c571ceecea20848c84dd750ea654b9ec95b1",
     "probe_run_id": 52235923305,
     "probe_url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52235923305",
-    "continuation_handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8140933621"
+    "continuation_handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8140933621",
+    "probe_artifact_id": 18026880149,
+    "probe_artifact_sha256": "370122cd9ce2e0e6e9e1edd1a801ec8e02adf7fe8f0c0a19b79bd7e623077bc9",
+    "probe_job_id": 161534295976,
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and project plan, resumed live rev449 and Windows rev540. Main0fda41de06036fa9d323ace54cd015341da7da5a includes #3549 options change. Run52235923305 exact request aca5c571ceecea20848c84dd750ea654b9ec95b1 validate161534082183 and native161534295976 success. Independently downloaded receipt18026880149, 8137 bytes SHA256 370122cd9ce2e0e6e9e1edd1a801ec8e02adf7fe8f0c0a19b79bd7e623077bc9 matches listing, sole JSON CRC clean. Producer/cohort/fixture/exe identities match rev449. Both actual external Popen cuts alive before TerminateProcess, exit1, no session end/quit, raw and metadata equal pre/post kill. 5195 input frames matched, 25.10s holder0; all150 rank words/holders and checksum64622 equal live/follow/cold/exit, only index1 changed. Negative seed preserved, no phantom rank. Rank save6837, earned flag6838, tour save6839; exact latest raw8192 matches tail-14 frame6839. Typed and raw earned rider0 row0 medal0 flags[0,1,0,0,0]; cold actual route_requested and route_settled resume menu f6, same row and typed identity. Observed #3548 lost-qualification defect resolved on this cohort; no independent raw adjudication, physical test or broader scope claimed. Submitted byte-identical tested harness blob a02810e539907c1b82e9d5943fc5df4a9f137715 in #3550 head4ccf0ae18e8288a9a357f6769fed01611120f751 from current main; tooling52244457277 and hygiene52244457335 in progress. No new production edit, redundant build, nominee change or formal acceptance. Preserve QA08 and Zoo auditory holds. Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8142315424\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "harness_pr": 3550,
+    "harness_head": "4ccf0ae18e8288a9a357f6769fed01611120f751",
+    "harness_runs": [
+      52244457277,
+      52244457335
+    ]
   }
 }

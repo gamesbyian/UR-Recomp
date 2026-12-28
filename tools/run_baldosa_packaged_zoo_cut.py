@@ -671,6 +671,100 @@ def execute(exe, rom, root, out, fixture):
     # actual earned rank at follow-through with the fresh on-disk table.
     assert p.decode_qa01_crawler_battery_sram(disk,3)["crawler_record_three_ranks"]==race_rank["crawler_record_three_ranks"]
 
+    # New QA11 discriminator: use the actual earned Switcher archive above
+    # as the source of a cold Records -> Replay journey. Do not inject a run,
+    # fabricate a qualification, or alter the source user's authority.
+    replay_receipt={"scope":"cold private replay of genuinely earned Switcher archive",
+                    "passed":False}
+    receipt_path=out/"switcher-replay.json"
+    def retain_replay():
+        receipt_path.write_text(json.dumps(replay_receipt,indent=2)+"\n")
+    retain_replay()
+    source_runs=list((user/"runs"/profile).glob("*.urrun"))
+    replay_receipt["source_count"]=len(source_runs)
+    retain_replay()
+    assert len(source_runs)==1 and source_runs[0].is_file() and not source_runs[0].is_symlink()
+    source=source_runs[0]
+    record_lines=source.read_bytes().decode("ascii").splitlines()
+    fields=dict(line.split(" ",1) for line in record_lines if " " in line)
+    def checksum(lines,value):
+        for byte in ("\n".join(lines)+"\n").encode("ascii"):
+            value=((value^byte)*1099511628211)&0xffffffffffffffff
+        return f"checksum {value:016x}"
+    replay_receipt.update(course=fields.get("course"),mode=fields.get("mode"),
+        record_sha256=sha(source),
+        record_checksum_valid=record_lines[-1]==checksum(record_lines[:-1],14695981039346656037))
+    retain_replay()
+    assert replay_receipt["course"]=="course:04" and replay_receipt["mode"]=="race-1p"
+    assert replay_receipt["record_checksum_valid"]
+    frame_count=int(fields["frame_count"])
+    ticks=int(fields["elapsed_ticks60"])
+    assert frame_count>0 and ticks>0
+    replay_receipt.update(frame_count=frame_count,finish_ticks60=ticks)
+    ghost=Path(str(source)+".urghost")
+    replay_receipt["ghost_present"]=ghost.is_file() and not ghost.is_symlink()
+    if replay_receipt["ghost_present"]:
+        ghost_lines=ghost.read_bytes().decode("ascii").splitlines()
+        bound=(len(ghost_lines)>=4 and ghost_lines[0]=="URRUN_GHOST_TRACE 1"
+            and ghost_lines[1]=="run_checksum "+fields["checksum"]
+            and ghost_lines[-2]=="END"
+            and ghost_lines[-1]==checksum(ghost_lines[:-1],1469598103934665603))
+        rows=[line.split() for line in ghost_lines[2:-2]]
+        samples=[tuple(map(int,row[1:])) for row in rows
+                 if len(row)==16 and row[0]=="sample"]
+        frames=[row[0] for row in samples]
+        replay_receipt.update(ghost_sha256=sha(ghost),ghost_bound=bound,
+            ghost_samples=len(samples),ghost_distinct_positions=len({row[1:3] for row in samples}),
+            ghost_frame_aligned=(len(rows)==len(samples) and len(frames)>=100
+                and frames==sorted(set(frames)) and frames[0]==0 and frames[-1]<frame_count))
+    retain_replay()
+    def archive_snapshot(folder):
+        return {str(p.relative_to(folder)):sha(p)
+                for p in (folder/"runs"/profile).rglob("*") if p.is_file()}
+    original_user=user
+    authority_before={rel:sha(user/rel) for rel in rels}
+    archive_before=archive_snapshot(user)
+    work=root/"cold-switcher-private-replay"
+    work.mkdir()
+    user=work/"user"
+    shutil.copytree(original_user,user)
+    save=user/"saves"/("profile-"+profile)
+    disk=save/"save.srm"
+    config=work/"config.ini"
+    config.write_text("[Sound]\nEnableAudio = 0\n[General]\nDisableFrameDelay = 1\n",encoding="ascii")
+    assert authority_before=={rel:sha(user/rel) for rel in rels}
+    assert archive_before==archive_snapshot(user)
+    required=("UR_BALDOSA_MODERN_ROOT records_opened=1 profile=selected validated=1 unavailable=0",
+        "UR_BALDOSA_PRIVATE_REPLAY armed=1 course=4",
+        "UR_BALDOSA_PRIVATE_REPLAY admitted=1",
+        "UR_BALDOSA_PRIVATE_REPLAY settled=1 exact_record_bytes=1",
+        "practice_sram_restored=1",
+        "UR_BALDOSA_PRIVATE_REPLAY career_baseline_preserved=1")
+    prohibited=("UR_BALDOSA_NATIVE_RUN CAPTURED=1","UR_BALDOSA_NATIVE_RESULT observed=1",
+        "UR_BALDOSA_NATIVE_GHOST saved=1")
+    try:
+        replay_log,_=run("switcher-private-replay","turbo on\nwait 12000\nquit\n",
+                         smoke="38",require_stock=False)
+    finally:
+        log_path=out/"switcher-private-replay.log"
+        replay_log=log_path.read_text(errors="replace") if log_path.is_file() else ""
+        replay_receipt.update(required_marker_counts={m:replay_log.count(m) for m in required},
+            prohibited_marker_counts={m:replay_log.count(m) for m in prohibited},
+            replay_refused_count=replay_log.count("replay_refused="),
+            authority_preserved=all((user/rel).is_file() and sha(user/rel)==v
+                                    for rel,v in authority_before.items()),
+            archives_preserved=archive_before==archive_snapshot(user),
+            source_user_preserved=(authority_before=={rel:sha(original_user/rel) for rel in rels}
+                and archive_before==archive_snapshot(original_user)))
+        retain_replay()
+    assert all(v==1 for v in replay_receipt["required_marker_counts"].values()),"private replay did not settle"
+    assert not any(replay_receipt["prohibited_marker_counts"].values()),"private replay published career evidence"
+    assert replay_receipt["authority_preserved"] and replay_receipt["archives_preserved"] and replay_receipt["source_user_preserved"]
+    assert replay_receipt.get("ghost_bound") and replay_receipt.get("ghost_frame_aligned") and replay_receipt.get("ghost_distinct_positions",0)>=10,"missing bound moving source ghost"
+    replay_receipt["passed"]=True
+    retain_replay()
+
+
 
 
 def verify_export_cohort(fixture, source_sha, exe_sha256, zip_sha256, fixture_sha256):
@@ -765,7 +859,7 @@ def main():
             public["failure_line"]=traceback.extract_tb(exc.__traceback__)[-1].lineno
             raise RuntimeError("Zoo cut diagnostic failed; inspect bounded receipt") from None
         finally:
-            for name in ("cut-verdict","unearned-cut","earned-cut","tour-progression","resumed-bowl","resumed-switcher"):
+            for name in ("cut-verdict","unearned-cut","earned-cut","tour-progression","resumed-bowl","resumed-switcher","switcher-replay"):
                 path=raw/(name+".json")
                 if path.is_file():
                     public[name]=json.loads(path.read_text(encoding="utf-8"))

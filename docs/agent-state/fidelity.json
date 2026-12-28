@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 459,
+  "revision": 460,
   "status": "running",
-  "updated_utc": "2026-12-28T16:00:00Z",
+  "updated_utc": "2026-12-28T16:56:33Z",
   "last_confirmed": {
-    "kind": "existing_ghost_visual_evidence_reconciled_final_award_probe_dispatched",
-    "source_sha": "c78626783353b78230936eecf677be9a6073ebe4",
+    "kind": "native_final_award_refused_and_raw_typed_divergence",
+    "source_sha": "b71cc709059c28f3477aae9367d5742fc161706a",
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52333257187",
-    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev458; Windows rev549 independently owns #3558 keyboard work. Reconciled existing native ghost visibility evidence from Windows checkpoint: #3512/run51248362246 independently verified 56 raw stock/ghost RGB pairs, 122 matched source frames, zero oracle mismatches, 93 companion-visible frames across 41 positions, 94 visible pose tuples, equal source-bound Off/Previous/PB guest outcomes; #3510/run51228159584 covers SDL drawable resize and two ghost rendering witnesses. This is prior evidence, not a new independent review or current-package physical qualification. Avoid redundant ghost run. #3535 integrated completion retirement and simulated journal/chronology checks; actual final award remains unverified and prior Monster qualification routes failed. Dispatched bounded controlled final Bowl award probe on exact existing Windows export52228545506. Isolated clone of genuinely earned Zoo profile adds three flags to reach four-of-five leaving Bowl open; raw and typed fixture checked by native codec; actual cold Resume and recorded guest Bowl inputs must earn medal, retire continuation and preserve unrelated authority. Not a genuine five-event journey. No new production edits, rebuild, nominee change or formal credit; experiment not executed yet. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed fidelity rev459. Authenticated failed final award receipt; actual guest Bowl qualification awarded medal but live retirement refused, raw/typed discrepancy at exit. Current production checksum guard and two-frame observer inspected. Dispatched bounded acknowledgement/checksum/rejection discriminator run52342426062; no production patch until mechanism is established. Preserve QA08 and Zoo auditory holds, no candidate change/physical/formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -526,13 +526,14 @@
     52280503836,
     52300797096,
     52311393994,
-    52311393999
+    52311393999,
+    52333257187
   ],
   "next": {
-    "work_id": "FIDELITY-NATIVE-FINAL-AWARD",
-    "action": "Adjudicate actual final-event award and continuation retirement.",
-    "first_move": "Read run52333257187 jobs and bounded zoo-cut receipt; authenticate exact producer and artifact bytes. If a real medal/zero-row award occurs but continuation or live commit fails, diagnose actual production defect and repair with targeted regression. If no award, distinguish seed/route/input/qualification/timing from persistence; do not infer a defect or fabricate a five-event result. If successful, consider integrating reusable focused regression without duplicating the existing long tour harness. Retain QA08 and Zoo auditory holds. Windows keyboard work separate.",
-    "pass_condition": "Actual guest-earned final medal and correctly retired continuation or demonstrated failure with targeted repair; explicitly seeded setup and no unsupported formal credit."
+    "work_id": "FIDELITY-NATIVE-FINAL-AWARD-REPAIR",
+    "action": "Resolve demonstrated native final-medal completion persistence defect.",
+    "first_move": "Inspect run52342426062 exact retry receipt, compare calculated/stored checksum at award, late and post-ack samples; verify profile rejection reasons. If checksum settles on later guest boundary, defer final completion observer until actual valid settlement with bounded route authority and suppress unsafe ordinary saves during pending award; if not, investigate stock checksum writer and guest parity before changing integrity policy. Diagnose raw/typed divergence on refused completion and enforce transactional safety. Use focused regressions plus native repair witness; don't claim full tour or formal acceptance.",
+    "pass_condition": "Actual guest award with valid durable medal checksum, correctly retired typed continuation and matching raw/typed authority; unrelated career progression preserved. Negative cases retain integrity and do not lose progress or award fabricated results."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -3120,7 +3121,7 @@
     "integration_result": "Exact #3557 head50be468d422e2ff4af6e423063901c1f18e35807 tooling52311393994 and hygiene52311393999 successful. Main pre-merge harness equals base05fe1bc2923e19436d3519b792b9ef72179f43ee; tested source and PR head both c362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac. Expected-head squash merged c78626783353b78230936eecf677be9a6073ebe4; integrated main blob confirmed equal to native-executed harness."
   },
   "pending_native_final_award": {
-    "status": "queued",
+    "status": "runtime_completion_refused_checksum_invalid_raw_typed_divergence_retry_queued",
     "branch": "experiments/fidelity-final-tour-award-20261228",
     "base_sha": "c78626783353b78230936eecf677be9a6073ebe4",
     "source_sha": "c97b869dee75db678a4dc5eebcfa9155260eb98a",
@@ -3129,6 +3130,20 @@
     "run_id": 52333257187,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52333257187",
     "producer_run_id": 52228545506,
-    "scope": "Controlled seeded continuation only. Native fixture verifies paired raw/typed state; three extra flags on disposable copy of actual Zoo cut. Separate cursor survey then ordinary cold Resume and original 3397-frame Bowl input, genuine guest award required, live completion commit, retired typed continuation, zero row flags, medal checksum, unrelated flags/medals and source profile preservation. Bounded receipt. No genuine five-event tour, physical or formal claim. Source reviewed; runtime untested."
+    "scope": "Controlled seeded continuation only. Native fixture verifies paired raw/typed state; three extra flags on disposable copy of actual Zoo cut. Separate cursor survey then ordinary cold Resume and original 3397-frame Bowl input, genuine guest award required, live completion commit, retired typed continuation, zero row flags, medal checksum, unrelated flags/medals and source profile preservation. Bounded receipt. No genuine five-event tour, physical or formal claim. Source reviewed; runtime untested.",
+    "job_id": 161857715859,
+    "artifact_id": 18065472512,
+    "artifact_sha256": "711a0e0d823caccd32a0c26ab7fe226b7a2833e022d3ad1d3ffe4e1ab464f5fd",
+    "result": "Run52333257187 validate161857463929 passed; native161857715859 failed assertion line537 (commit refused). Downloaded 10810-byte ZIP18065472512; SHA256 matches listing and upload, sole JSON CRC clean. Exact producer52228545506/package18024659186/binding18025720916/exe/fixture hashes match checkpoint. Controlled cold Resume, all 3397 guest words matched, final Bowl actual rank764 holder0 valid records checksum; guest medal 0→1 and all five row flags cleared f5298. Live completion refused f5299. Medal checksum valid at select/entry/tally/result, invalid at follow and late f~5441, and raw disk after ordinary exit. Typed continuation still medal0 flags[1,1,0,1,1] while disk medal1 flags[0,0,0,0,0]; unrelated medals/flags and source user preserved. This is a real career persistence defect in tested controlled cohort, not a missed qualification or a full five-event journey. Current main still checks medal checksum in tour_completion_preserves_other_progression; observer emits completion after two consecutive result frames then Done. Need distinguish checksum settlement after result acknowledgement vs never valid and identify exact rejected preflight; no assumption that checksum check alone caused refusal. Prior stock progression acceptance has valid checksum after award/reload. Do not weaken integrity or fabricate checksum; also address raw/typed divergence on refused live completion/ordinary exit. No production edit yet.",
+    "retry": {
+      "source_sha": "a104181f0c6302a2218c18314625d7fa82bacf95",
+      "harness_commit": "ad643f93a26bacdfd5982c1900b9a97f4f353036",
+      "harness_blob": "25ce71142dc80f85ec1c753b93329d7c40b77e35",
+      "request_blob": "a89366771fa01017de8022d8e2f5c65c5871aec6",
+      "run_id": 52342426062,
+      "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52342426062",
+      "status": "queued",
+      "scope": "Same exact package, controlled seed and final input; extend through two ordinary A acknowledgements and sample both, report stored/calculated medal checksum and bounded profile rejection reasons. Original commit/retirement/preservation assertions retained; no new build. Source reviewed, unexecuted."
+    }
   }
 }

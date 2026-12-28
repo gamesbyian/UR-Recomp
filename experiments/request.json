@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "windows_zoo_cut",
+  "question": "Does a genuinely earned Zoo qualification survive forced termination and ordinary cold Modern Play/Resume?",
+  "expected": "Retain exact previous rank and save boundary controls; report bounded row/rider/medal/flag projections, typed continuation, observer admission and actual cold Play/Resume route.",
+  "owner": "fidelity",
+  "attempt": 1
 }

@@ -298,6 +298,8 @@ std::array<bool, kGamepadBtn_Count> g_pad_direct_down{};
 std::array<bool, kGamepadBtn_Count> g_pad_direct_owned{};
 long long g_pad_direct_source = -1;
 bool g_pad_capture_armed = false;
+// An invalid physical pick must never confirm the previous valid choice.
+bool g_pad_selection_invalid = false;
 bool native_pad_direct_edge(int button, bool pressed, bool editor_active) {
     if (button < 0 || button >= kGamepadBtn_Count) return false;
     const auto source = snesrecomp_desktop_product_seat_source(0);
@@ -325,6 +327,7 @@ bool native_pad_direct_edge(int button, bool pressed, bool editor_active) {
             return true; // still holding the capture initiator
         g_pad_capture_armed = false;
         if (button == kGamepadBtn_Guide) {
+            g_pad_selection_invalid = true;
             g_pad_swap_status = "BUTTON NOT EDITABLE";
             return true;
         }
@@ -350,15 +353,18 @@ bool native_pad_direct_edge(int button, bool pressed, bool editor_active) {
     if ((!g_pad_swap_confirm && !bound) ||
         (g_pad_swap_confirm && (button == g_pad_swap_first ||
             (!bound && cmd != kKeys_Null)))) {
+        g_pad_selection_invalid = true;
         g_pad_swap_status = "BUTTON NOT EDITABLE";
         return true;
     }
     (g_pad_swap_confirm ? g_pad_swap_second : g_pad_swap_first) = button;
+    g_pad_selection_invalid = false;
     g_pad_swap_status = "";
     return true;
 }
 void reset_pad_swap_prompt() {
     g_pad_capture_armed = false;
+    g_pad_selection_invalid = false;
     g_pad_swap_confirm.reset();
     g_pad_swap_status = "";
     g_pad_swap_first = kGamepadBtn_A;
@@ -377,6 +383,7 @@ void native_options_move(int delta) {
         g_pad_swap_confirm.has_value());
     if (next < 0) return;
     choice = next;
+    g_pad_selection_invalid = false;
     g_pad_swap_status = "";
 }
 void native_options_activate() {
@@ -388,6 +395,10 @@ void native_options_activate() {
     if (!native_pad_swap_page()) {
         reset_pad_swap_prompt();
         baldosa_options_activate(g_options);
+        return;
+    }
+    if (g_pad_selection_invalid) {
+        g_pad_swap_status = "PICK EDITABLE BUTTON";
         return;
     }
     if (!g_pad_swap_confirm) {
@@ -473,6 +484,7 @@ void native_options_close() {
         return;
     }
     if (g_pad_swap_confirm && native_pad_swap_page()) {
+        g_pad_selection_invalid = false;
         g_pad_swap_confirm.reset();
         g_pad_swap_status = "SWAP CANCELLED";
         std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_SWAP_CANCELLED\n");
@@ -566,6 +578,9 @@ void fill_options_view(
             if (view.options_pad_notice.empty())
                 view.options_pad_notice = "START CAPTURE  L/R PAGE";
         }
+    }
+    if (native_pad_swap_page() && g_pad_selection_invalid) {
+        view.options_pad_hint = "PICK VALID BUTTON / B BACK";
     }
     if (native_pad_swap_page() && g_pad_capture_armed) {
         view.options_pad_notice = "RELEASE START, PICK BUTTON";
@@ -3899,6 +3914,17 @@ static void drive_root_smoke(unsigned frame) {
                 frame == 96 ? kGamepadBtn_A : -1;
             if (pair && frame == 73) {
                 const auto before = native_pad_snapshot();
+                // An unavailable source must not confirm the old South selection.
+                const auto tap_invalid = [](int b) {
+                    if (!ur_baldosa_modern_root_gamepad(0, b, 1) ||
+                        !ur_baldosa_modern_root_gamepad(0, b, 0)) std::abort();
+                };
+                tap_invalid(kGamepadBtn_L3);
+                tap_invalid(kGamepadBtn_A);
+                if (!g_pad_selection_invalid || g_pad_swap_confirm ||
+                    g_pad_swap_first != kGamepadBtn_A || native_pad_snapshot() != before)
+                    std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_INVALID source_blocked=1\n");
                 // Direct source pick, followed by the existing directional
                 // selection back to South. No mapping publication yet.
                 if (!ur_baldosa_modern_root_gamepad(0, kGamepadBtn_X, 1) ||
@@ -3949,9 +3975,18 @@ static void drive_root_smoke(unsigned frame) {
                         if (!ur_baldosa_modern_root_gamepad(0, b, 1) ||
                             !ur_baldosa_modern_root_gamepad(0, b, 0)) std::abort();
                     };
+                    // Selecting the source again as destination is invalid.
+                    // Confirm must not publish the earlier destination.
+                    tap(kGamepadBtn_Start);
+                    tap(kGamepadBtn_A);
+                    tap(kGamepadBtn_A);
+                    if (!g_pad_selection_invalid || !g_pad_swap_confirm ||
+                        *g_pad_swap_confirm != before || native_pad_snapshot() != before)
+                        std::abort();
+                    std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_INVALID destination_blocked=1\n");
                     tap(kGamepadBtn_Start);
                     tap(kGamepadBtn_B);
-                    if (g_pad_capture_armed || !g_pad_swap_confirm ||
+                    if (g_pad_selection_invalid || g_pad_capture_armed || !g_pad_swap_confirm ||
                         g_pad_swap_second != kGamepadBtn_B ||
                         *g_pad_swap_confirm != before || native_pad_snapshot() != before)
                         std::abort();

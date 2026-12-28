@@ -1,5 +1,8 @@
 #include "baldosa_native_options.hpp"
 #include "baldosa_face_button_swap.hpp"
+#include "baldosa_keyboard_binding_edit.hpp"
+
+#include <algorithm>
 
 #include <cassert>
 #include <chrono>
@@ -753,6 +756,87 @@ int main() {
         state.target = -1;
         baldosa_options_open(model);
         assert(baldosa_options_visible_row_count(model) == 6);
+    }
+    // Keyboard edits preserve unrelated bytes and the full two-seat snapshot.
+    {
+        const auto keys = root / "keybinds.ini";
+        const auto decode = [](std::string_view name) -> std::optional<int> {
+            if (name == "None" || name.empty()) return 0;
+            if (name == "X") return 27;
+            if (name == "Z") return 29;
+            if (name == "Q") return 20;
+            return std::nullopt;
+        };
+        std::string original = "# user's comment\r\n[player1]\r\n";
+        for (const auto name : keyboard_edit_detail::names)
+            original += std::string(name) + " \t= X \t\r\n";
+        original += "\r\n[other]\r\nprivate = keep\r\n[player2]\r\n";
+        for (const auto name : keyboard_edit_detail::names)
+            original += std::string(name) + " = Z\n";
+        const auto put = [&](const std::string& bytes) {
+            std::ofstream out(keys, std::ios::binary | std::ios::trunc);
+            out << bytes;
+            assert(out.good());
+        };
+        BaldosaKeyboardSnapshot baseline{};
+        std::fill_n(baseline.begin(), 12, 27);
+        std::fill_n(baseline.begin() + 12, 12, 29);
+        auto live = baseline;
+        bool held = false, refuse_apply = false, foreign_edit = false;
+        int applies = 0;
+        const auto snapshot = [&] { return live; };
+        const auto apply = [&](int player, int button, int code) {
+            ++applies;
+            if (!refuse_apply) live[(player - 1) * 12 + button] = code;
+            if (foreign_edit) put("# newer external edit\n");
+        };
+        const auto ready = [&] { return !held; };
+        using Result = BaldosaKeyboardEditResult;
+        const auto edit = [&](const std::string& expected, int player = 1,
+                              int button = 0) {
+            return baldosa_publish_keyboard_binding(keys, player, button, 20, "Q",
+                expected, baseline, decode, snapshot, apply, ready);
+        };
+        put(original);
+        {
+            TournamentLaunchPathLock busy(keys, true);
+            assert(busy.acquired());
+            assert(edit(original) == Result::Busy);
+        }
+        held = true;
+        assert(edit(original) == Result::Held);
+        held = false;
+        assert(edit(original + "# stale") == Result::ChangedElsewhere);
+        live[13] = 0;
+        assert(edit(original) == Result::ChangedElsewhere);
+        live = baseline;
+        assert(applies == 0 && slurp(keys) == original);
+        for (const auto& broken : {original + "[player2]\na = Z\n",
+                                  original + "RIGHT = Z\n",
+                                  original + "[broken\n",
+                                  original + std::string(256, 'x') + "\n"}) {
+            put(broken);
+            assert(edit(broken) == Result::Unsupported);
+            assert(slurp(keys) == broken && applies == 0);
+        }
+        put(original);
+        refuse_apply = true;
+        assert(edit(original) == Result::ApplyFailedRestored);
+        assert(live == baseline && slurp(keys) == original && applies == 2);
+        refuse_apply = false;
+        assert(edit(original, 2, 11) == Result::Saved);
+        auto expected = original;
+        expected.replace(expected.rfind("right = Z"), 9, "right = Q");
+        auto wanted = baseline;
+        wanted[23] = 20;
+        assert(slurp(keys) == expected && live == wanted);
+        assert(keyboard_edit_detail::parse(expected, decode)->bindings == wanted);
+        // A foreign write during live application must survive rollback.
+        put(original);
+        live = baseline;
+        foreign_edit = true;
+        assert(edit(original) == Result::Uncertain);
+        assert(slurp(keys) == "# newer external edit\n");
     }
     fs::remove_all(root);
     std::puts("PASS: native Options apply, persist, roll back and recover");

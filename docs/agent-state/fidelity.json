@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 464,
+  "revision": 465,
   "status": "running",
-  "updated_utc": "2026-12-28T20:57:00Z",
+  "updated_utc": "2026-12-28T21:59:00Z",
   "last_confirmed": {
-    "kind": "final_award_repaired_export_success_consumer_queued",
+    "kind": "final_award_repair_verified_native_harness_submitted",
     "source_sha": "6b9853341a2a711cc80569d7402e4ac1893da28d",
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52384271113",
-    "result": "Read live fidelity rev463, main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. Main 984192ab687355c8f0ff3f61475d1329cf2f3e61; producer cc93029cec5dbc568e9d460c3f0b3ef84700e02a ahead1/behind0 request-only. Exact export52374675726 validate161999534809/native161999773934 success; main smoke52374548017/52374547908 success. Producer listing and upload log match cohort18086271758 SHA256 2d49fc07cd78d87757115c63362d3b7e353c6c743e63f50c0c292af9006cebd8 and binding18085267559 SHA256 a3ea908a7041c64cbf06ac2b4d8539aea2727fb28feb616b36155d3edcfc04b4; both unexpired Jan4. Log package ea4514be505f34a81ae078d3f4ea339e4a64125e1cb835b7ac653b80fe76b011, exe7499444dd28c6288c5cd296590bdc1c1223db5a18a162d9b46fcd9e5519f433f, fixture cc81c0c1f3c65be062f6033a952f746cef68b9ef4c8258b707bc713005be840a. Actual bytes not independently downloaded this invocation; consumer enforces same-run successful provenance, outer archive/member hashes and exact member sets. Fresh-main consumer commit6b9853341a2a711cc80569d7402e4ac1893da28d, prepared harness blob96fed6c04e55c57629d1d3a8737128b4515dfdb4, exact push run52384271113 queued. Controlled genuine final Bowl award, once-only delayed commit, cold raw/typed agreement and no resurrected continuation; no five-event full-tour proof. Windows rev554 owns #3561; handoff #978 comment8164115581 shares export. No further build, product edit, nominee or formal/physical credit. QA08 and Zoo auditory holds preserved. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "result": "Read live fidelity rev464, main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. Main984192ab687355c8f0ff3f61475d1329cf2f3e61 unchanged. Exact consumer6b9853341a2a711cc80569d7402e4ac1893da28d run52384271113 validate162032402510 and native162032650848 success; actual receipt18087461468 independently downloaded, 11350 bytes SHA256 41754d1279f073ffbac4698e4a209de0eb2af7e5a31d3430fc3f9cbc83a2d338 matches listing/upload, sole JSON member CRC clean. Exact producer52374675726, package18086271758, binding18085267559 and executable/package/fixture hashes agree; consumer validated same-run outer digests and member sets. Actual cold Resume, 3397/3397 input words matched, Bowl764 rank holder0 valid record checksum, medal0→1 at frame5298; late f5441 checksum calculated46132/stored46131, exactly one completion committed f5599, acknowledgement f5624 valid46132/46132; no profile rejection. Cold boot after ordinary exit: guest/disk medal1, valid checksums, row flags zero, typed continuation absent, no new completion event, unrelated medals/flags and original source profile preserved. Repair verified in controlled four-qualification fixture (three seeded, Zoo and final Bowl earned); not full five-event tour, physical or formal qualification. Submitted #3562 head54e921d5ca42e14c1f1396e6692845433cf0b4ea blob a5ba5e50629c78076b135949a7044d1adcff8235 retaining the exact executed final-award block after prior private replay and all existing assertions, receipt adds only final-award JSON. Combined harness not native-executed. Tooling52394341329 and hygiene52394341374 queued. Windows rev555 owns #3561, no overlap. Handoff #978 comment8165631573. No redundant build, production edit, nominee change or formal credit. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -537,13 +537,14 @@
     52354383882,
     52374675726,
     52374548017,
-    52374547908
+    52374547908,
+    52384271113
   ],
   "next": {
-    "work_id": "FIDELITY-NATIVE-FINAL-AWARD-REPAIR",
-    "action": "Resolve demonstrated native final-medal completion persistence defect.",
-    "first_move": "Inspect exact consumer run52384271113 source6b9853341a2a711cc80569d7402e4ac1893da28d. Independently authenticate retained bounded receipt and verify actual final Bowl guest award, one commit after valid checksum, cold raw/typed agreement and retired continuation with unrelated progression intact. If failed, distinguish provenance/recipe issue from real repaired runtime defect and resolve cause. If passes, integrate applicable harness via proportionate checks; no new candidate build or formal credit.",
-    "pass_condition": "Actual guest award with valid durable medal checksum, correctly retired typed continuation and matching raw/typed authority; unrelated career progression preserved. Negative cases retain integrity and do not lose progress or award fabricated results."
+    "work_id": "FIDELITY-NATIVE-FINAL-AWARD-REGRESSION-INTEGRATION",
+    "action": "Integrate retained final-award regression and advance distinct material player journey or known defect.",
+    "first_move": "Check exact #3562 head54e921d5ca42e14c1f1396e6692845433cf0b4ea tooling52394341329 and hygiene52394341374, verify current main harness remains baseline c362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac, then integrate expected-head after applicable checks. Preserve all earlier regression assertions. Combined harness is not yet native-executed; reuse matching package if a new material journey merits execution, rather than rerun completed final-award proof solely for status. Then select distinct genuine player journey (e.g. remaining tour courses/next unlock if registered original input is available) or demonstrated material defect per main policy; coordinate Windows workstream. Preserve QA08/Zoo auditory holds, no formal credit.",
+    "pass_condition": "Previously proven native final-award block retained without removing existing checks; subsequent work answers a distinct product-relevant question or resolves a demonstrated defect."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -552,11 +553,11 @@
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
-    "type": "merged_qa08_vblank_hdma_order",
-    "pr_number": 3541,
-    "commit_sha": "155047c3388087d728ab1795595c7c87f50ebba3",
-    "source_sha": "c1b5f7bb0f0ad172ec0479fa7a6cca7ee42b70fc",
-    "gameplay_scope": "96 moving split-screen fields corrected; 162 A/B independent route regression samples unchanged; four exact-head PR checks passed."
+    "type": "merged_native_final_tour_award_settlement_verified",
+    "pr_number": 3560,
+    "commit_sha": "984192ab687355c8f0ff3f61475d1329cf2f3e61",
+    "source_sha": "6b9853341a2a711cc80569d7402e4ac1893da28d",
+    "gameplay_scope": "Controlled final Bowl 764, 3397 matched input words, delayed once-only medal commit and cold persistence/retirement confirmed; no full tour or formal credit."
   },
   "first_course": {
     "course": "USA Zoom Zoo Circuit",
@@ -3131,7 +3132,7 @@
     "integration_result": "Exact #3557 head50be468d422e2ff4af6e423063901c1f18e35807 tooling52311393994 and hygiene52311393999 successful. Main pre-merge harness equals base05fe1bc2923e19436d3519b792b9ef72179f43ee; tested source and PR head both c362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac. Expected-head squash merged c78626783353b78230936eecf677be9a6073ebe4; integrated main blob confirmed equal to native-executed harness."
   },
   "pending_native_final_award": {
-    "status": "repair_integrated_native_witness_queued",
+    "status": "repair_verified_native_regression_pr_pending",
     "branch": "experiments/fidelity-final-tour-award-20261228",
     "base_sha": "c78626783353b78230936eecf677be9a6073ebe4",
     "source_sha": "c97b869dee75db678a4dc5eebcfa9155260eb98a",
@@ -3164,7 +3165,7 @@
       "head": "e437d2f4fac0ead7ba4a303cc5f92ffb6ac9f805",
       "base": "b71cc709059c28f3477aae9367d5742fc161706a",
       "branch": "fix/fidelity-final-tour-award-settlement-20261228",
-      "status": "merged_verified_pending_native_final_award_witness",
+      "status": "merged_native_final_award_verified",
       "scope": "Await actual checksum in contiguous owned result or 6d acknowledgement after two award samples; retain ownership/frame/rider/row guards; ordinary checkpoint rejects award-shaped raw bytes without completion authority; focused regression tests. No execution yet.",
       "runs": [
         52354383585,
@@ -3203,9 +3204,22 @@
         "base_sha": "984192ab687355c8f0ff3f61475d1329cf2f3e61",
         "harness_blob": "96fed6c04e55c57629d1d3a8737128b4515dfdb4",
         "run_id": 52384271113,
-        "status": "queued",
+        "status": "passed_authenticated_native_final_award_cold",
         "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52384271113",
-        "scope": "Read live fidelity rev463, main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. Main 984192ab687355c8f0ff3f61475d1329cf2f3e61; producer cc93029cec5dbc568e9d460c3f0b3ef84700e02a ahead1/behind0 request-only. Exact export52374675726 validate161999534809/native161999773934 success; main smoke52374548017/52374547908 success. Producer listing and upload log match cohort18086271758 SHA256 2d49fc07cd78d87757115c63362d3b7e353c6c743e63f50c0c292af9006cebd8 and binding18085267559 SHA256 a3ea908a7041c64cbf06ac2b4d8539aea2727fb28feb616b36155d3edcfc04b4; both unexpired Jan4. Log package ea4514be505f34a81ae078d3f4ea339e4a64125e1cb835b7ac653b80fe76b011, exe7499444dd28c6288c5cd296590bdc1c1223db5a18a162d9b46fcd9e5519f433f, fixture cc81c0c1f3c65be062f6033a952f746cef68b9ef4c8258b707bc713005be840a. Actual bytes not independently downloaded this invocation; consumer enforces same-run successful provenance, outer archive/member hashes and exact member sets. Fresh-main consumer commit6b9853341a2a711cc80569d7402e4ac1893da28d, prepared harness blob96fed6c04e55c57629d1d3a8737128b4515dfdb4, exact push run52384271113 queued. Controlled genuine final Bowl award, once-only delayed commit, cold raw/typed agreement and no resurrected continuation; no five-event full-tour proof. Windows rev554 owns #3561; handoff #978 comment8164115581 shares export. No further build, product edit, nominee or formal/physical credit. QA08 and Zoo auditory holds preserved. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+        "scope": "Read live fidelity rev463, main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. Main 984192ab687355c8f0ff3f61475d1329cf2f3e61; producer cc93029cec5dbc568e9d460c3f0b3ef84700e02a ahead1/behind0 request-only. Exact export52374675726 validate161999534809/native161999773934 success; main smoke52374548017/52374547908 success. Producer listing and upload log match cohort18086271758 SHA256 2d49fc07cd78d87757115c63362d3b7e353c6c743e63f50c0c292af9006cebd8 and binding18085267559 SHA256 a3ea908a7041c64cbf06ac2b4d8539aea2727fb28feb616b36155d3edcfc04b4; both unexpired Jan4. Log package ea4514be505f34a81ae078d3f4ea339e4a64125e1cb835b7ac653b80fe76b011, exe7499444dd28c6288c5cd296590bdc1c1223db5a18a162d9b46fcd9e5519f433f, fixture cc81c0c1f3c65be062f6033a952f746cef68b9ef4c8258b707bc713005be840a. Actual bytes not independently downloaded this invocation; consumer enforces same-run successful provenance, outer archive/member hashes and exact member sets. Fresh-main consumer commit6b9853341a2a711cc80569d7402e4ac1893da28d, prepared harness blob96fed6c04e55c57629d1d3a8737128b4515dfdb4, exact push run52384271113 queued. Controlled genuine final Bowl award, once-only delayed commit, cold raw/typed agreement and no resurrected continuation; no five-event full-tour proof. Windows rev554 owns #3561; handoff #978 comment8164115581 shares export. No further build, product edit, nominee or formal/physical credit. QA08 and Zoo auditory holds preserved. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+        "job_id": 162032650848,
+        "artifact_id": 18087461468,
+        "artifact_sha256": "41754d1279f073ffbac4698e4a209de0eb2af7e5a31d3430fc3f9cbc83a2d338",
+        "result": "Read live fidelity rev464, main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. Main984192ab687355c8f0ff3f61475d1329cf2f3e61 unchanged. Exact consumer6b9853341a2a711cc80569d7402e4ac1893da28d run52384271113 validate162032402510 and native162032650848 success; actual receipt18087461468 independently downloaded, 11350 bytes SHA256 41754d1279f073ffbac4698e4a209de0eb2af7e5a31d3430fc3f9cbc83a2d338 matches listing/upload, sole JSON member CRC clean. Exact producer52374675726, package18086271758, binding18085267559 and executable/package/fixture hashes agree; consumer validated same-run outer digests and member sets. Actual cold Resume, 3397/3397 input words matched, Bowl764 rank holder0 valid record checksum, medal0→1 at frame5298; late f5441 checksum calculated46132/stored46131, exactly one completion committed f5599, acknowledgement f5624 valid46132/46132; no profile rejection. Cold boot after ordinary exit: guest/disk medal1, valid checksums, row flags zero, typed continuation absent, no new completion event, unrelated medals/flags and original source profile preserved. Repair verified in controlled four-qualification fixture (three seeded, Zoo and final Bowl earned); not full five-event tour, physical or formal qualification. Submitted #3562 head54e921d5ca42e14c1f1396e6692845433cf0b4ea blob a5ba5e50629c78076b135949a7044d1adcff8235 retaining the exact executed final-award block after prior private replay and all existing assertions, receipt adds only final-award JSON. Combined harness not native-executed. Tooling52394341329 and hygiene52394341374 queued. Windows rev555 owns #3561, no overlap. Handoff #978 comment8165631573. No redundant build, production edit, nominee change or formal credit. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+        "harness_pr": 3562,
+        "harness_head": "54e921d5ca42e14c1f1396e6692845433cf0b4ea",
+        "harness_blob_proposed": "a5ba5e50629c78076b135949a7044d1adcff8235",
+        "harness_runs": [
+          52394341329,
+          52394341374
+        ],
+        "harness_status": "open",
+        "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8165631573"
       }
     }
   }

@@ -4293,6 +4293,101 @@ static void drive_root_smoke(unsigned frame) {
                  !ur_baldosa_modern_root_gamepad(0, button, 0))) std::abort();
             return;
         }
+        // Synthetic scancode edges through the production capture handler.
+        // No physical-keyboard certification or substitute mapping table.
+        if (const char* stage = pad_pages_probe
+                ? std::getenv("UR_BALDOSA_QA_KEY_EDIT_STAGE") : nullptr) {
+            const bool save = std::strcmp(stage, "save") == 0;
+            if (!save && std::strcmp(stage, "cold") != 0) std::abort();
+            const auto tap = [](int b) {
+                if (!ur_baldosa_modern_root_gamepad(0, b, 1) ||
+                    !ur_baldosa_modern_root_gamepad(0, b, 0)) std::abort();
+            };
+            if (frame == 80) {
+                if (!native_key_editor_active() || g_options.controls_page != 7 ||
+                    g_key_row != 0) std::abort();
+                const auto before = native_key_snapshot();
+                const char* config = keybinds_product_config_path();
+                if (!config || !*config) std::abort();
+                const std::filesystem::path path(config);
+                const auto bytes = ur::product::pad_swap_detail::read_config(path);
+                if (!bytes) std::abort();
+                if (!save) {
+                    std::fprintf(stderr, "UR_BALDOSA_KEY_PROBE cold=%d\n", before[0]);
+                    return;
+                }
+                if (!SDL_GetKeyboardFocus()) {
+                    std::fprintf(stderr, "UR_BALDOSA_KEY_PROBE no_keyboard_focus\n");
+                    std::abort();
+                }
+                int replacement = 0;
+                for (int code = SDL_SCANCODE_F1; code <= SDL_SCANCODE_F12; ++code) {
+                    const char* name = SDL_GetScancodeName(static_cast<SDL_Scancode>(code));
+                    if (name && *name &&
+                        native_key_decode(name) == std::optional<int>(code) &&
+                        std::find(before.begin(), before.end(), code) == before.end() &&
+                        keybinds_product_pair_released(before[0], code)) {
+                        replacement = code;
+                        break;
+                    }
+                }
+                if (!replacement) std::abort();
+                const auto edge = [](int code, bool down) {
+                    if (!native_key_capture(code, down, false)) std::abort();
+                };
+                // Arm and cancel without altering the file or live table.
+                tap(kGamepadBtn_A);
+                if (!g_key_edit) std::abort();
+                edge(SDL_SCANCODE_ESCAPE, true);
+                edge(SDL_SCANCODE_ESCAPE, false);
+                if (g_key_edit || native_key_snapshot() != before ||
+                    ur::product::pad_swap_detail::read_config(path) != bytes)
+                    std::abort();
+                tap(kGamepadBtn_A);
+                if (!g_key_edit || !g_key_wait.empty()) std::abort();
+                edge(replacement, true);
+                if (!g_key_edit || g_key_edit->replacement != replacement ||
+                    !g_key_owned.count(replacement)) std::abort();
+                edge(replacement, false);
+                if (g_key_owned.count(replacement) || native_key_snapshot() != before ||
+                    ur::product::pad_swap_detail::read_config(path) != bytes)
+                    std::abort();
+                {
+                    ur::product::TournamentLaunchPathLock lock(path, true);
+                    if (!lock.acquired()) std::abort();
+                    tap(kGamepadBtn_A);
+                    if (!g_key_edit || std::strcmp(g_key_status, "CONFIG BUSY / RETRY") ||
+                        native_key_snapshot() != before ||
+                        ur::product::pad_swap_detail::read_config(path) != bytes)
+                        std::abort();
+                }
+                const auto parsed = ur::product::keyboard_edit_detail::parse(*bytes, native_key_decode);
+                if (!parsed) std::abort();
+                std::string wanted_bytes = *bytes;
+                wanted_bytes.replace(parsed->offset[0], parsed->length[0], g_key_edit->name);
+                auto wanted = before;
+                wanted[0] = replacement;
+                tap(kGamepadBtn_A);
+                if (g_key_edit || std::strcmp(g_key_status, "KEY SAVED") ||
+                    native_key_snapshot() != wanted ||
+                    ur::product::pad_swap_detail::read_config(path) !=
+                        std::optional<std::string>(wanted_bytes))
+                    std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_KEY_PROBE saved=%d cancelled=1 busy_retry=1 exact_bytes=1\n",
+                             replacement);
+                return;
+            }
+            const int button =
+                frame >= 60 && frame <= 63 ? kGamepadBtn_DpadDown :
+                frame == 64 ? kGamepadBtn_A :
+                frame >= 66 && frame <= 68 ? kGamepadBtn_DpadDown :
+                frame == 70 ? kGamepadBtn_A :
+                frame >= 72 && frame <= 78 ? kGamepadBtn_DpadRight :
+                frame == 90 || frame == 92 || frame == 94 ? kGamepadBtn_B :
+                frame == 96 ? kGamepadBtn_A : -1;
+            if (button >= 0) tap(button);
+            return;
+        }
         if (const char* stage = std::getenv("UR_BALDOSA_QA_MOTION_OPTIONS_STAGE")) {
             const bool save = std::strcmp(stage, "save") == 0;
             if (!save && std::strcmp(stage, "cold") != 0) std::abort();

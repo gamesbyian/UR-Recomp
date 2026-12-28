@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 462,
+  "revision": 463,
   "status": "running",
-  "updated_utc": "2026-12-28T19:00:00Z",
+  "updated_utc": "2026-12-28T20:01:05Z",
   "last_confirmed": {
-    "kind": "final_award_repair_ci_partial_and_cold_harness_prepared",
-    "source_sha": "e437d2f4fac0ead7ba4a303cc5f92ffb6ac9f805",
+    "kind": "final_award_repair_integrated_repaired_export_running",
+    "source_sha": "984192ab687355c8f0ff3f61475d1329cf2f3e61",
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3560",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live rev461. Main a85d19122aa26fc6b3ae382bbb2f3ee73c60a355 advanced only unrelated keyboard adapter tooling since PR base. Reviewed exact-head observer ownership, frame continuity, award/context checks and ordinary journal guard. Hygiene52354383585, tooling52354383624, boot52354383633, native seam52354383663, Windows bridge52354383510 all success. Heavy router52354383882: build, replay, progression, ghost-target, ordinary-2p, isolation and profile-panel success; only results-navigation-selection cancelled during checkout. Retried only job161931614829; attempt2 job161961645784 in progress, deterministic model step passed, real route step running. No required-check bypass, no merge. Prepared stronger follow-up harness on existing experiment branch without changing request or starting obsolete build; commit c86429c2b85785318be17cb293b7461a5a3cbc9c, blob96fed6c04e55c57629d1d3a8737128b4515dfdb4; re-read timing/cold reload code, not executed. Windows rev552 independently owns keyboard controls; coordinated #978 comment8161052170 for one compatible repaired export after integration. Frozen nominee and acceptance unchanged; preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "result": "Read live fidelity rev462 and main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide. Exact #3560 head e437d2f4fac0ead7ba4a303cc5f92ffb6ac9f805: all six workflows completed success, heavy52354383882 targeted selection retry passed, successful siblings preserved. Main base delta only unrelated keyboard adapter tooling. Expected-head squash merged 984192ab687355c8f0ff3f61475d1329cf2f3e61; all five changed source/test blobs independently matched tested PR head. Windows rev553 independently owns #3561, current checks failed. PR Windows bridge52354383510 has candidate/binding but no reusable campaign cohort; no other compatible export in flight. Started one fresh-main windows_candidate export branch experiments/fidelity-final-award-repaired-export-20261228, request source cc93029cec5dbc568e9d460c3f0b3ef84700e02a blob64604581f8c54a5f4ec87477396139151284dbfc, ahead1 behind0 only request, exact push run52374675726 in progress. Main automatic smoke runs52374548017/52374547908 in progress. Reuse export where compatible; handoff #978 comment8162673498. Prepared harness c86429c2b85785318be17cb293b7461a5a3cbc9c remains unexecuted; wait for authenticated cohort and bind fresh-main consumer. No native final-award repair witness yet, no nomination, physical or formal credit; QA08 and Zoo auditory holds preserved. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -528,12 +528,18 @@
     52311393994,
     52311393999,
     52333257187,
-    52342426062
+    52342426062,
+    52354383585,
+    52354383624,
+    52354383633,
+    52354383663,
+    52354383510,
+    52354383882
   ],
   "next": {
     "work_id": "FIDELITY-NATIVE-FINAL-AWARD-REPAIR",
     "action": "Resolve demonstrated native final-medal completion persistence defect.",
-    "first_move": "Inspect heavy router 52354383882 attempt 2 exact-head selection job161961645784; preserve successful siblings, repair any real failures. Verify main/PR source and required checks; expected-head merge #3560 when green. Coordinate one compatible repaired Windows reusable cohort, then bind fresh-main consumer experiment to exact authenticated package/fixture using prepared harness blob96fed6c04e55c57629d1d3a8737128b4515dfdb4 (commit c86429c2b85785318be17cb293b7461a5a3cbc9c). New assertions require exactly one committed completion after late invalid checksum and by first valid acknowledgement sample, successful fresh-process boot-byte and raw/typed consistency, retained medal and unrelated progression, no reappearing continuation. Inspect receipt before claiming runtime success; no full tour or formal credit. If cold route assertion fails distinguish harness from production. No extra build if compatible export exists.",
+    "first_move": "Inspect exact export run52374675726 source cc93029cec5dbc568e9d460c3f0b3ef84700e02a; verify successful same-source cohort/binding and member hashes, then bind fresh-main consumer with prepared harness blob96fed6c04e55c57629d1d3a8737128b4515dfdb4 (commit c86429c2b85785318be17cb293b7461a5a3cbc9c). Require actual earned final award on controlled fixture, exactly one completion after valid checksum, cold boot/raw/typed consistency, medal and unrelated progression preserved, no reappearing continuation. If export fails, inspect exact cause and reuse compatible successful cohort before retry. Coordinate with Windows, no redundant build, no full-tour/physical/formal credit.",
     "pass_condition": "Actual guest award with valid durable medal checksum, correctly retired typed continuation and matching raw/typed authority; unrelated career progression preserved. Negative cases retain integrity and do not lose progress or award fabricated results."
   },
   "fallback": {
@@ -3122,7 +3128,7 @@
     "integration_result": "Exact #3557 head50be468d422e2ff4af6e423063901c1f18e35807 tooling52311393994 and hygiene52311393999 successful. Main pre-merge harness equals base05fe1bc2923e19436d3519b792b9ef72179f43ee; tested source and PR head both c362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac. Expected-head squash merged c78626783353b78230936eecf677be9a6073ebe4; integrated main blob confirmed equal to native-executed harness."
   },
   "pending_native_final_award": {
-    "status": "repair_pr_open_pending_checks_native_witness",
+    "status": "repair_integrated_export_running",
     "branch": "experiments/fidelity-final-tour-award-20261228",
     "base_sha": "c78626783353b78230936eecf677be9a6073ebe4",
     "source_sha": "c97b869dee75db678a4dc5eebcfa9155260eb98a",
@@ -3155,7 +3161,7 @@
       "head": "e437d2f4fac0ead7ba4a303cc5f92ffb6ac9f805",
       "base": "b71cc709059c28f3477aae9367d5742fc161706a",
       "branch": "fix/fidelity-final-tour-award-settlement-20261228",
-      "status": "five_workflows_green_heavy_selection_retry_in_progress",
+      "status": "merged_verified_pending_native_final_award_witness",
       "scope": "Await actual checksum in contiguous owned result or 6d acknowledgement after two award samples; retain ownership/frame/rider/row guards; ordinary checkpoint rejects award-shaped raw bytes without completion authority; focused regression tests. No execution yet.",
       "runs": [
         52354383585,
@@ -3168,7 +3174,19 @@
       "retry_job": 161961645784,
       "consumer_harness_commit": "c86429c2b85785318be17cb293b7461a5a3cbc9c",
       "consumer_harness_blob": "96fed6c04e55c57629d1d3a8737128b4515dfdb4",
-      "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8161052170"
+      "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8161052170",
+      "merged_sha": "984192ab687355c8f0ff3f61475d1329cf2f3e61",
+      "result": "Read live fidelity rev462 and main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide. Exact #3560 head e437d2f4fac0ead7ba4a303cc5f92ffb6ac9f805: all six workflows completed success, heavy52354383882 targeted selection retry passed, successful siblings preserved. Main base delta only unrelated keyboard adapter tooling. Expected-head squash merged 984192ab687355c8f0ff3f61475d1329cf2f3e61; all five changed source/test blobs independently matched tested PR head. Windows rev553 independently owns #3561, current checks failed. PR Windows bridge52354383510 has candidate/binding but no reusable campaign cohort; no other compatible export in flight. Started one fresh-main windows_candidate export branch experiments/fidelity-final-award-repaired-export-20261228, request source cc93029cec5dbc568e9d460c3f0b3ef84700e02a blob64604581f8c54a5f4ec87477396139151284dbfc, ahead1 behind0 only request, exact push run52374675726 in progress. Main automatic smoke runs52374548017/52374547908 in progress. Reuse export where compatible; handoff #978 comment8162673498. Prepared harness c86429c2b85785318be17cb293b7461a5a3cbc9c remains unexecuted; wait for authenticated cohort and bind fresh-main consumer. No native final-award repair witness yet, no nomination, physical or formal credit; QA08 and Zoo auditory holds preserved. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+      "export": {
+        "branch": "experiments/fidelity-final-award-repaired-export-20261228",
+        "base_sha": "984192ab687355c8f0ff3f61475d1329cf2f3e61",
+        "source_sha": "cc93029cec5dbc568e9d460c3f0b3ef84700e02a",
+        "request_blob": "64604581f8c54a5f4ec87477396139151284dbfc",
+        "run_id": 52374675726,
+        "status": "in_progress",
+        "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52374675726",
+        "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8162673498"
+      }
     }
   }
 }

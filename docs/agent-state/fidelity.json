@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 458,
+  "revision": 459,
   "status": "running",
-  "updated_utc": "2026-12-28T14:57:54Z",
+  "updated_utc": "2026-12-28T16:00:00Z",
   "last_confirmed": {
-    "kind": "switcher_private_replay_regression_integrated",
+    "kind": "existing_ghost_visual_evidence_reconciled_final_award_probe_dispatched",
     "source_sha": "c78626783353b78230936eecf677be9a6073ebe4",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3557",
-    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide, project plan and live fidelity rev457. Exact #3557 head50be468d422e2ff4af6e423063901c1f18e35807 tooling52311393994 and hygiene52311393999 successful. Main pre-merge harness equals base05fe1bc2923e19436d3519b792b9ef72179f43ee; tested source and PR head both c362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac. Expected-head squash merged c78626783353b78230936eecf677be9a6073ebe4; integrated main blob confirmed equal to native-executed harness. Windows rev548 owns safe keyboard editing; #3556 merged. Reviewed remaining issue scopes: historical #1751 save refusal source repair already integrated and requires independent physical qualification, #1998 archive resurrection is expressly proposed/approval-dependent, RD02 edge ambiguity exhausted two attempts, QA08 result residual and Zoo audible risk remain unresolved; do not repeat those traces or restart old source corrections. No new runtime defect, production edit, build, nominee change or formal credit. Ghost data and replay settlement verified, visible Windows ghost presentation not independently established. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52333257187",
+    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev458; Windows rev549 independently owns #3558 keyboard work. Reconciled existing native ghost visibility evidence from Windows checkpoint: #3512/run51248362246 independently verified 56 raw stock/ghost RGB pairs, 122 matched source frames, zero oracle mismatches, 93 companion-visible frames across 41 positions, 94 visible pose tuples, equal source-bound Off/Previous/PB guest outcomes; #3510/run51228159584 covers SDL drawable resize and two ghost rendering witnesses. This is prior evidence, not a new independent review or current-package physical qualification. Avoid redundant ghost run. #3535 integrated completion retirement and simulated journal/chronology checks; actual final award remains unverified and prior Monster qualification routes failed. Dispatched bounded controlled final Bowl award probe on exact existing Windows export52228545506. Isolated clone of genuinely earned Zoo profile adds three flags to reach four-of-five leaving Bowl open; raw and typed fixture checked by native codec; actual cold Resume and recorded guest Bowl inputs must earn medal, retire continuation and preserve unrelated authority. Not a genuine five-event journey. No new production edits, rebuild, nominee change or formal credit; experiment not executed yet. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -529,10 +529,10 @@
     52311393999
   ],
   "next": {
-    "work_id": "FIDELITY-NEXT-MATERIAL-PLAYER-JOURNEY",
-    "action": "Select a distinct actual player-facing verification gap; prioritize completing software over more diagnostic counts.",
-    "first_move": "Review QA05/QA10/QA11 native product journey evidence and current Windows checkpoint, especially whether a genuine source-bound live Previous ghost is visibly drawn under the Windows renderer (prior Linux live-camera and palette experiments already passed). Inspect existing native capture/ghost draw receipt paths first; only dispatch an exact reusable package experiment if it distinguishes a credible visible failure or missing required player behavior from unsupported/cull/blank states. If already covered, pivot to uncovered consequential lifecycle/player journey or actionable source defect. Do not repeat tour/private replay or trace-only QA08/Zoo runs. Preserve QA08 and auditory holds.",
-    "pass_condition": "New demonstrated player behavior or targeted repair with proportionate verification, not a repeat or fabricated acceptance."
+    "work_id": "FIDELITY-NATIVE-FINAL-AWARD",
+    "action": "Adjudicate actual final-event award and continuation retirement.",
+    "first_move": "Read run52333257187 jobs and bounded zoo-cut receipt; authenticate exact producer and artifact bytes. If a real medal/zero-row award occurs but continuation or live commit fails, diagnose actual production defect and repair with targeted regression. If no award, distinguish seed/route/input/qualification/timing from persistence; do not infer a defect or fabricate a five-event result. If successful, consider integrating reusable focused regression without duplicating the existing long tour harness. Retain QA08 and Zoo auditory holds. Windows keyboard work separate.",
+    "pass_condition": "Actual guest-earned final medal and correctly retired continuation or demonstrated failure with targeted repair; explicitly seeded setup and no unsupported formal credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -3118,5 +3118,17 @@
     "harness_status": "merged",
     "harness_merge": "c78626783353b78230936eecf677be9a6073ebe4",
     "integration_result": "Exact #3557 head50be468d422e2ff4af6e423063901c1f18e35807 tooling52311393994 and hygiene52311393999 successful. Main pre-merge harness equals base05fe1bc2923e19436d3519b792b9ef72179f43ee; tested source and PR head both c362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac. Expected-head squash merged c78626783353b78230936eecf677be9a6073ebe4; integrated main blob confirmed equal to native-executed harness."
+  },
+  "pending_native_final_award": {
+    "status": "queued",
+    "branch": "experiments/fidelity-final-tour-award-20261228",
+    "base_sha": "c78626783353b78230936eecf677be9a6073ebe4",
+    "source_sha": "c97b869dee75db678a4dc5eebcfa9155260eb98a",
+    "harness_blob": "d20e4ecdd2c5e84464f91a80086433391d1f3777",
+    "request_blob": "c131e15925da4673b388ecef8b3d70d9b33b8617",
+    "run_id": 52333257187,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52333257187",
+    "producer_run_id": 52228545506,
+    "scope": "Controlled seeded continuation only. Native fixture verifies paired raw/typed state; three extra flags on disposable copy of actual Zoo cut. Separate cursor survey then ordinary cold Resume and original 3397-frame Bowl input, genuine guest award required, live completion commit, retired typed continuation, zero row flags, medal checksum, unrelated flags/medals and source profile preservation. Bounded receipt. No genuine five-event tour, physical or formal claim. Source reviewed; runtime untested."
   }
 }

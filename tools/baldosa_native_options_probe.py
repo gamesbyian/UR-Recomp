@@ -54,12 +54,27 @@ def gamepad_count(log: str) -> int:
     return log.count("UR_BALDOSA_MODERN_ROOT options_gamepad frame=")
 
 
-def verify_pad_pages(log: str) -> None:
+def verify_pad_pages(log: str, *, extended: bool = False) -> None:
     pages = re.findall(r"(?m)^UR_BALDOSA_OPTIONS_PAD page=(\d+) seat=(\d+) first=([^\r\n]+)$", log)
-    if len(pages) != 4 or [page for page, _, _ in pages] != ["1", "2", "3", "4"]:
+    expected_pages = [str(i) for i in range(1, 7 if extended else 5)]
+    if [page for page, _, _ in pages] != expected_pages:
         raise ValueError(f"Unexpected native Controls page journey: {pages}")
     if pages[0] != ("1", "1", "SOUTH:SNES A") or pages[3] != ("4", "2", "SOUTH:SNES X"):
         raise ValueError(f"Native Controls did not expose the distinct configured seat maps: {pages}")
+
+
+def verify_keyboard_pages(log: str) -> None:
+    pages = re.findall(
+        r"(?m)^UR_BALDOSA_OPTIONS_KEYS page=(\d+) seat=(\d+) first=([^\r\n]+?) last=([^\r\n]+)$", log)
+    expected = [("7", "1", "A: ", "R: "), ("8", "1", "START: ", "RIGHT: "),
+                ("9", "2", "A: ", "R: "), ("10", "2", "START: ", "RIGHT: ")]
+    if len(pages) != len(expected) or any(
+            (page, seat) != (want_page, want_seat)
+            or not first.startswith(first_label) or not first[len(first_label):].strip()
+            or not last.startswith(last_label) or not last[len(last_label):].strip()
+            for (page, seat, first, last), (want_page, want_seat, first_label, last_label)
+            in zip(pages, expected)):
+        raise ValueError(f"Missing live keyboard readback pages: {pages}")
 
 
 def verify_pad_swap(swap: str, cold: str) -> None:
@@ -192,8 +207,9 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
     require(g1, "options_activated", row="CONTROLS", help="1")
     require(g1, "options_help_closed", help="0")
     require(g1, "options_closed")
-    verify_pad_pages(g1)
-    if gamepad_count(g1) != 20:
+    verify_pad_pages(g1, extended=True)
+    verify_keyboard_pages(g1)
+    if gamepad_count(g1) != 26:
         raise ValueError("Options route did not use the exact pad edges")
     if (user / "host-state-v1.txt").exists():
         raise ValueError("Options touched the racer selector file")
@@ -442,6 +458,7 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
         "persisted_after_change": {"display": "borderless",
                                    "vsync": "adaptive", "volume": 90},
         "distinct_configured_pad_pages_verified": True,
+        "keyboard_readback_pages_visited": True,
         "pad_swaps_live_cancel_and_cold_verified": True,
         "selected_nonface_swap_live_and_cold_verified": True,
         "unused_button_assignment_live_and_cold_verified": True,

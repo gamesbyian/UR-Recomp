@@ -78,8 +78,10 @@ Rows that really change the game, and nothing else:
 | Display | windowed, borderless, fullscreen | next value |
 | VSync | on, off, adaptive | next value |
 | Volume | 0-100 in steps of 10, no wrap | +10, wraps full to silent |
-| Controls | - | shows menu controls |
+| Controls | - | shows menu controls, live pad maps and read-only keyboard maps |
 | Defaults | - | restores Display, VSync and Volume together or not at all |
+
+Within Controls, Left/Right cycles menu help, the six P1/P2 pad pages and four P1/P2 keyboard pages. The keyboard pages show the framework's live controller scancode assignments (including unbound keys), not system hotkeys or a second mapping table. They are inspection only; they do not change which player is assigned a keyboard or edit `keybinds.ini`.
 
 Status line: `SAVED`, `DEFAULTS RESTORED`, `NOT APPLIED` (the window system or
 config file refused it; nothing changed), `NOT SAVED - CHECK DATA`, `CHANGED

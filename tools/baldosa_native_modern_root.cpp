@@ -53,6 +53,7 @@
 extern "C" {
 #include "desktop/config.h"
 #include "desktop/sdl_compat.h"
+#include "keybinds.h"
 #include "snes_overlay_draw.h"
 void RtlSetSaveRoot(const char*);
 const char* RtlSaveRoot(void);
@@ -255,6 +256,25 @@ constexpr const char* kNativePadNames[] = {
 };
 static_assert(sizeof(kNativePadNames) / sizeof(kNativePadNames[0]) == kGamepadBtn_Count);
 
+// Read the same scancode table that the pinned framework polls for gameplay.
+// Do not confuse keybinds.ini controller bindings with [KeyMap] system hotkeys.
+bool native_keyboard_page() {
+    return g_options.controls_help && g_options.controls_page >= 7 &&
+        g_options.controls_page <= 10;
+}
+std::string native_keyboard_binding_row(int player, int binding) {
+    const auto sc = keybinds_get_button(player, binding);
+    const char* name = SDL_GetScancodeName(sc);
+    std::string label = keybinds_button_name(binding);
+    label += ": ";
+    if (sc == SDL_SCANCODE_UNKNOWN) label += "NONE";
+    else if (name && *name) label += name;
+    else label += "SCANCODE " + std::to_string(static_cast<int>(sc));
+    for (char& c : label) {
+        if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+    }
+    return label;
+}
 // P1/P2 first mapping page selects a bound button and a swap or move destination.
 // Both root and pause call these same helpers. Confirmation owns a snapshot
 // of the actual mappings, not a separate editable binding table.
@@ -547,6 +567,16 @@ void fill_options_view(
             view.options_pad_rows[i] = std::string(kNativePadNames[button]) +
                 ": " + native_pad_single_command(seat, button);
         }
+    }
+    if (native_keyboard_page()) {
+        const unsigned page = g_options.controls_page - 7;
+        const int player = static_cast<int>(page / 2) + 1;
+        const int part = static_cast<int>(page % 2);
+        view.options_pad_page_title = "P" + std::to_string(player) +
+            " KEYS " + std::to_string(part + 1) + "/2";
+        for (int i = 0; i < 6; ++i)
+            view.options_pad_rows[i] = native_keyboard_binding_row(player, part * 6 + i);
+        view.options_pad_notice = "VIEW ONLY / KEYBINDS.INI";
     }
     if (native_pad_swap_page()) {
         view.options_pad_notice = g_pad_swap_status;
@@ -1933,7 +1963,17 @@ void adjust(int delta) {
     if (!g_options.open || g_confirm_quit || g_stock_target != -1) return;
     native_options_adjust(delta);
     log_options("options_adjusted");
-    if (g_options.controls_help && g_options.controls_page > 0) {
+    if (native_keyboard_page()) {
+        const unsigned page = g_options.controls_page - 7;
+        const int player = static_cast<int>(page / 2) + 1;
+        const int part = static_cast<int>(page % 2);
+        std::fprintf(stderr, "UR_BALDOSA_OPTIONS_KEYS page=%u seat=%d first=%s last=%s\n",
+            g_options.controls_page, player,
+            native_keyboard_binding_row(player, part * 6).c_str(),
+            native_keyboard_binding_row(player, part * 6 + 5).c_str());
+    }
+    if (g_options.controls_help && g_options.controls_page > 0 &&
+        g_options.controls_page <= 6) {
         const unsigned page = g_options.controls_page - 1;
         const int seat = static_cast<int>(page / 3);
         const int part = static_cast<int>(page % 3);
@@ -3870,8 +3910,8 @@ static void drive_root_smoke(unsigned frame) {
     // B closes it, B closes OPTIONS, then B / A confirms Quit so the
     // normal host shutdown persists nothing it has not already saved.
     // Semantic pad edges only: not physical controller acceptance.
-    // Mode 48 follows the same Options journey, with four additional
-    // physical D-pad semantic edges through the live P1/P2 mapping pages.
+    // Mode 48 follows the same Options journey, visiting all six pad
+    // and four keyboard readback pages with semantic D-pad edges.
     const bool pad_pages_probe = std::strcmp(opt, "48") == 0;
     if (std::strcmp(opt, "12") == 0 || pad_pages_probe) {
         // Separate cold/rebind journey: no volume or display change can
@@ -4084,10 +4124,10 @@ static void drive_root_smoke(unsigned frame) {
             frame == 74 ? kGamepadBtn_DpadLeft :
             frame == 76 ? kGamepadBtn_DpadDown :
             frame == 78 ? kGamepadBtn_A :
-            pad_pages_probe && frame >= 79 && frame <= 82 ? kGamepadBtn_DpadRight :
-            (pad_pages_probe ? frame == 84 || frame == 86 :
-                               frame == 80 || frame == 82) || frame == 90 ? kGamepadBtn_B :
-            frame == 92 ? kGamepadBtn_A : -1;
+            pad_pages_probe && frame >= 79 && frame <= 88 ? kGamepadBtn_DpadRight :
+            (pad_pages_probe ? frame == 90 || frame == 92 || frame == 94 :
+                               frame == 80 || frame == 82 || frame == 90) ? kGamepadBtn_B :
+            (pad_pages_probe ? frame == 96 : frame == 92) ? kGamepadBtn_A : -1;
         if (button < 0) return;
         if (!ur_baldosa_modern_root_gamepad(0, button, 1) ||
             !ur_baldosa_modern_root_gamepad(0, button, 0))

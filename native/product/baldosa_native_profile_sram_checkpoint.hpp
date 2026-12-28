@@ -107,6 +107,17 @@ inline std::optional<HostProfileState> baldosa_sram_checkpoint_next(
         return std::nullopt;
     if (unsigned(bool(earned)) + unsigned(bool(retired)) +
         unsigned(bool(completed)) > 1u) return std::nullopt;
+    // An ordinary save must not publish an award while retaining its
+    // obsolete typed 4/5 continuation, even if stock has not yet written
+    // the checksum or has already changed frontend mode/rider. Only the
+    // owned completion transaction may retire this exact continuation.
+    if (!earned && !retired && !completed && previous.tour_continuation) {
+        const auto& saved = *previous.tour_continuation;
+        const ur::title::TourProgress progress{
+            saved.rider_index, saved.tour_row, saved.medal_value, saved.qualified};
+        if (ur::title::tour_completion_award_bytes_match(progress, data, size))
+            return std::nullopt;
+    }
     if (completed) {
         const ur::title::TourProgress progress{
             completed->rider_index, completed->tour_row, completed->medal_value,

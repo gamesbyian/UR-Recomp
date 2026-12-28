@@ -219,6 +219,7 @@ int main() {
         }
         for (unsigned i = 0; i < 5; ++i) sram[0x1075 + i] = 0;
         sram[0x069c] = variant == 3 ? 0 : variant == 4 ? 2 : 1;
+        sram[0x073c] = sram[0x069c]; // settled stock medal checksum
         if (variant == 5) sram[0x0748] = 1;
         if (variant == 6) sram[0x1075] = 1;
         award_sample(0xbc, false, 5);
@@ -234,6 +235,52 @@ int main() {
             assert(!completed);
         }
     }
+    // Actual Bowl final award: checksum remains one behind until
+    // acknowledgement. Require the original owned event and two award
+    // samples; never fabricate the missing checksum or admit a cold award.
+    for (unsigned variant = 0; variant < 6; ++variant) {
+        earned.reset();
+        wram.fill(0);
+        sram.fill(0);
+        seed_context(wram, sram, 0, 0, 0);
+        for (unsigned i = 0; i < 5; ++i) sram[0x1075 + i] = i != 2;
+        std::optional<TourProgress> completed;
+        auto award_sample = [&](unsigned menu, bool active, int course, bool owned = true) {
+            wram[0x009f] = static_cast<std::uint8_t>(menu);
+            wram[0x0313] = active ? 1 : 0;
+            assert(!earned.observe(owned, ++frame, course, wram.data(), wram.size(),
+                                    sram.data(), sram.size(), &completed));
+        };
+        award_sample(0xf6, false, 0);
+        award_sample(0x16, false, 3);
+        award_sample(0, true, 3);
+        award_sample(0x18, false, 3);
+        for (unsigned i = 0; i < 5; ++i) sram[0x1075 + i] = 0;
+        sram[0x069c] = 1;
+        award_sample(0x18, false, 3);
+        assert(!completed && earned.completion_pending());
+        award_sample(0x18, false, 3);
+        assert(!completed && earned.completion_pending());
+        for (unsigned i = 0; i < 2000; ++i) {
+            award_sample(0x18, false, 3);
+            assert(!completed && earned.completion_pending());
+        }
+        if (variant == 1) award_sample(0xd7, false, 3);
+        if (variant == 2) award_sample(0x18, false, 3, false);
+        if (variant == 3) ++frame;
+        if (variant == 4) sram[0x0748] = 1;
+        if (variant != 5) sram[0x073c] = 1;
+        award_sample(0x6d, false, 3);
+        assert(bool(completed) == (variant == 0));
+        if (completed) {
+            assert(completed->qualified[2] == 0 && completed->medal_value == 0);
+            assert(!earned.completion_pending());
+        }
+        // Invalid checksum and subsequent ownership loss cannot confer credit.
+        award_sample(0x6d, false, 3, false);
+        assert(!completed && !earned.completion_pending());
+    }
+
     // Actual Dragster witness: the stock loader clears/reuses the menu
     // byte for 146 inactive frames between leaving the intro and GO.
     // Require a new flag on a settled result, not just a race finish.

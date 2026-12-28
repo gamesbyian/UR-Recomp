@@ -508,9 +508,15 @@ int main() {
             baseline, f.live.data(), f.live.size(), std::nullopt, std::nullopt, earned);
         assert(next && !next->tour_continuation && next->stock_sram == f.live &&
                next->autosave_generation == baseline.autosave_generation + 1);
-        const auto ordinary = baldosa_sram_checkpoint_next(
-            baseline, f.live.data(), f.live.size());
-        assert(ordinary && ordinary->tour_continuation == earned);
+        assert(!baldosa_sram_checkpoint_next(
+            baseline, f.live.data(), f.live.size()));
+        auto unsettled_award = f.live;
+        unsettled_award[0x073c] ^= 1;
+        assert(!baldosa_sram_checkpoint_next(
+            baseline, unsettled_award.data(), unsettled_award.size()));
+        unsettled_award[0x10ad] = 0;
+        assert(!baldosa_sram_checkpoint_next(
+            baseline, unsettled_award.data(), unsettled_award.size()));
         assert(!baldosa_sram_checkpoint_next(
             baseline, f.live.data(), f.live.size(), std::nullopt, earned));
         for (unsigned offset : {0x0748u, 0x069cu, 0x069du, 0x1075u, 0x107au, 0x10adu}) {

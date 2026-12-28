@@ -2062,7 +2062,7 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
         std::strcmp(fixture, "21") != 0 &&
         std::strcmp(fixture, "22") != 0 &&
         std::strcmp(fixture, "23") != 0),
-        reduced && std::strcmp(reduced, "1") == 0);
+        false); // resolved after loading saved Options below
     g_title_logged = false;
     g_title_painted_reported = false;
     g_title_intro_captured = false;
@@ -2100,6 +2100,11 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
             : std::string{};
         ur::product::baldosa_options_boot(
             g_options, options_path, options_host());
+        g_options.motion_override = reduced && std::strcmp(reduced, "1") == 0 ? 1 :
+            reduced && std::strcmp(reduced, "0") == 0 ? 0 : -1;
+        g_title = ur::product::modern_title_boot(
+            ur::product::modern_title_active(g_title),
+            ur::product::modern_reduced_motion_preference(reduced, g_options.motion));
         log_options("options_boot");
     }
     g_unbound_two_player_warning_open = false;
@@ -2200,7 +2205,9 @@ void wake_original_stock_attract() {
     g_original_attract_visible = false;
     g_original_attract_woken = true;
     g_visible = true;
-    g_title = ur::product::modern_title_boot(true, g_title.reduced_motion);
+    g_title = ur::product::modern_title_boot(true,
+        ur::product::modern_reduced_motion_preference(
+            std::getenv("UR_REDUCED_MOTION"), g_options.motion));
     g_title.age = 40; // restored settled title, not a second opening flourish
     g_title_logged = false;
     g_title_painted_reported = false;
@@ -2842,7 +2849,7 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
             std::strcmp(capture_advance, "1") == 0;
         const bool reduced_motion =
             ur::product::modern_reduced_motion_preference(
-                std::getenv("UR_REDUCED_MOTION"));
+                std::getenv("UR_REDUCED_MOTION"), g_options.motion);
         const char* seed = std::getenv("UR_MODERN_MENU_TEST_TICK60");
         std::uint64_t parsed_seed = 0;
         const bool provenance_log = stepped_capture &&

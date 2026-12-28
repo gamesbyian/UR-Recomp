@@ -251,7 +251,8 @@ public:
         std::optional<TourProgress>* completed = nullptr) noexcept;
     bool completion_pending() const noexcept { return completion_pending_; }
 private:
-    enum class Stage { Idle, Track, TrackConfirm, Intro, Active, AwaitResult, Result, Done };
+    enum class Stage { Idle, Track, TrackConfirm, TrackAwaitRider, IntroAwaitRider,
+                       Intro, Active, AwaitResult, Result, Done };
     Stage stage_ = Stage::Idle;
     bool have_frame_ = false;
     unsigned frame_ = 0;

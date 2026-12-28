@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "question": "Can integrated main containing the final-tour medal checksum settlement repair export an exact native Windows cohort for the controlled final Bowl award and cold-restart witness?",
+  "expected": "Retain successful native Windows package and matching fixture/binding for one bounded final-award consumer; share the cohort with Windows workstream where compatible. No release nomination or formal gate credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

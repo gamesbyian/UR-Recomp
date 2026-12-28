@@ -429,6 +429,106 @@ def execute(exe, rom, root, out, fixture):
     assert projection["selected_row_at_cut"]["flags"]==identity["flags"],"raw tour row was not published"
 
 
+    # Distinct player journey: start the next actual event from the same
+    # genuinely earned cut, rather than treating a settled menu as play.
+    # Reuse the first cold route's observed cursor; assert it on the new
+    # isolated copy before issuing ordinary directional/confirm input.
+    next_work=root/"cold-next-bowl"
+    next_work.mkdir()
+    next_user=next_work/"user"
+    cut_user=root/"earned"/"user"
+    shutil.copytree(cut_user,next_user)
+    rels=("host-state-v1.txt","profiles-v1.txt",
+          "saves/profile-"+profile+"/save.srm",
+          "saves/profile-"+profile+"/host-profile.txt")
+    assert all(sha(cut_user/rel)==sha(next_user/rel) for rel in rels)
+    work,user=next_work,next_user
+    save=user/"saves"/("profile-"+profile)
+    disk=save/"save.srm"
+    assert sha(disk)==sha(out/"earned-live-disk.sram.bin")
+    config=work/"config.ini"
+    config.write_text("[Sound]\nEnableAudio = 0\n[General]\nDisableFrameDelay = 1\n",encoding="ascii")
+    cursor=(resume_dump/"resume-follow.wram.bin").read_bytes()[0x9b]
+    assert 0<=cursor<5
+    selection="".join("press "+("down" if cursor<2 else "up")+" 2\nwait 12\n"
+                      for _ in range(abs(2-cursor)))
+    # Bowl source entry 8620, scored Stunt result 11985; prior paired
+    # reference/native run 52098438575 yielded 764, but the new cold
+    # route has a different history. Do not assume that score.
+    bowl_entry,bowl_duration,bowl_tail=8620,3365,32
+    off=meta["controller_data_offset"]+2*bowl_entry
+    bowl_raw=data[off:off+2*(bowl_duration+bowl_tail)]
+    bowl_words=[movie.translate_mask(v[0]) for v in struct.iter_unpack("<H",bowl_raw)]
+    assert len(bowl_words)==bowl_duration+bowl_tail
+    next_script=("turbo on\nuntil 009F == D7 3600\ndump next-root\n"
+        "wait 1200\ndump next-select\nuntil 009F == F6 1\n"
+        +f"until 009B == {cursor:02X} 1\n"+selection+
+        "until 009B == 02 600\nwait 30\npress a 2\n"
+        "until 009F == 16 1200\nwait 60\npress a 2\n"
+        "until 0313 == 01 1800\ndump next-entry\n"+
+        encode(bowl_words[:3295])+"dump next-tally\n"+
+        encode(bowl_words[3295:bowl_duration])+"dump next-result\n"+
+        encode(bowl_words[bowl_duration:])+"dump next-follow\nquit\n")
+    next_receipt={"source_movie_entry":bowl_entry,"source_movie_result":11985,
+        "reference_run":52098438575,"observed_selection_cursor":cursor,
+        "source_window_sha256":hashlib.sha256(bowl_raw).hexdigest(),
+        "expected_input_frames":len(bowl_words),"scope":
+        "actual cold resume followed by ordinary Bowl selection and recorded inputs; score may differ from earlier continuous original route"}
+    try:
+        next_log,next_dump=run("next-bowl",next_script,smoke="43",require_stock=False)
+    finally:
+        next_dump=work/"next-bowl-dump"
+        next_log_path=out/"next-bowl.log"
+        next_log=next_log_path.read_text(errors="replace") if next_log_path.exists() else ""
+        next_receipt["events"]=tour_events(next_log)
+        next_receipt["observer_transitions"]=observer_lines(next_log)
+        next_receipt["route_commands"]=[line for line in next_log.splitlines()
+            if re.fullmatch(r"script f=\d+ (?:dump next-[a-z]+ ok|quit)",line)][:16]
+        next_samples={}
+        for tag in ("next-root","next-select","next-entry","next-tally","next-result","next-follow"):
+            if not all((next_dump/(tag+ext)).is_file() for ext in (".sram.bin",".wram.bin")):
+                continue
+            state=guest_progress(next_dump,tag)
+            w=(next_dump/(tag+".wram.bin")).read_bytes()
+            state.update(cursor=w[0x9b],track=w[0xce],
+                zoo_rank=p.decode_qa01_crawler_battery_sram(next_dump/(tag+".sram.bin"),1),
+                bowl_rank=p.decode_qa01_crawler_battery_sram(next_dump/(tag+".sram.bin"),2))
+            next_samples[tag]=state
+        next_receipt["samples"]=next_samples
+        next_receipt["typed_after_exit"]=typed_progress(save/"host-profile.txt")
+        next_receipt["disk_after_exit"]=progress(disk.read_bytes(),0)
+        if "next-entry" in next_samples and "next-follow" in next_samples:
+            start=p.observed_dump_frame(next_log,"next-entry")
+            finish=p.observed_dump_frame(next_log,"next-follow")
+            actual_bowl=[(int(f),int(w,16)) for f,w in re.findall(
+                r"^UR_NOGAP_GUEST frame=(\d+) word=([0-9a-fA-F]{8})$",next_log,re.M)
+                if start<int(f)<=finish]
+            next_receipt["actual_input_frames"]=len(actual_bowl)
+            next_receipt["input_match"]=(finish-start==len(bowl_words) and
+                actual_bowl==[(start+i+1,0x40000000|w) for i,w in enumerate(bowl_words)])
+        (out/"resumed-bowl.json").write_text(json.dumps(next_receipt,indent=2)+"\n")
+    assert any("route_settled=resume" in line for line in next_receipt["events"])
+    for tag in ("next-select","next-entry","next-follow"):
+        assert next_samples[tag]["flags"][1]==1, "earned Zoo flag lost after cold resume"
+        assert next_samples[tag]["row"]==0 and next_samples[tag]["rider"]==0
+        assert next_samples[tag]["zoo_rank"]["crawler_record_three_ranks"]==earned["crawler_record_three_ranks"]
+    assert next_samples["next-entry"]["track"]==2 and next_samples["next-entry"]["active"]==1
+    assert next_receipt["input_match"]
+    # A different score/settlement timing is a diagnostic outcome, not by
+    # itself a defect; require a genuine terminal state before claiming one.
+    if next_samples["next-result"]["menu"]==0x18 and next_samples["next-result"]["active"]!=1:
+        next_receipt["settled_result_observed"]=True
+    else:
+        next_receipt["settled_result_observed"]=False
+    end_flags=next_samples["next-follow"]["flags"]
+    expected_identity={**identity,"flags":end_flags}
+    next_receipt["new_bowl_qualification"]=end_flags[2]==1
+    next_receipt["preserved_on_exit"]=(next_receipt["typed_after_exit"]==expected_identity
+        and next_receipt["disk_after_exit"]["flags"]==end_flags)
+    (out/"resumed-bowl.json").write_text(json.dumps(next_receipt,indent=2)+"\n")
+    assert next_receipt["preserved_on_exit"],"resumed tour progression not preserved on normal exit"
+
+
 def verify_export_cohort(fixture, source_sha, exe_sha256, zip_sha256, fixture_sha256):
     """Bind the fixture to the existing exact-source reusable Windows export."""
     root = fixture.parent
@@ -521,7 +621,7 @@ def main():
             public["failure_line"]=traceback.extract_tb(exc.__traceback__)[-1].lineno
             raise RuntimeError("Zoo cut diagnostic failed; inspect bounded receipt") from None
         finally:
-            for name in ("cut-verdict","unearned-cut","earned-cut","tour-progression"):
+            for name in ("cut-verdict","unearned-cut","earned-cut","tour-progression","resumed-bowl"):
                 path=raw/(name+".json")
                 if path.is_file():
                     public[name]=json.loads(path.read_text(encoding="utf-8"))

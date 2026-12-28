@@ -121,7 +121,10 @@ class BaldosaModernOptionsSpikeTests(unittest.TestCase):
         self.assertIn("((event).key.scancode)", staged)
         self.assertIn("((event).key.keysym.scancode)", staged)
         self.assertEqual(staged.count("if (ur_baldosa_product_keyboard_capture("), 2)
-        self.assertIn("memcpy(product_keys, keys, sizeof(product_keys));", staged)
+        self.assertIn("memcpy(product_keys, keys, n);", staged)
+        self.assertIn("PollKeyboardControls(product_keys);", staged)
+        self.assertIn("SDL_GetKeyboardState(&key_count);", staged)
+        self.assertIn("g_netplay_exit_requested = 1;", staged)
         self.assertIn("ur_baldosa_product_keyboard_filter(product_keys", staged)
         self.assertNotIn("SDL_GetScancodeFromKey", staged)
         for anchor in (seam.CAPTURE_DOWN, seam.CAPTURE_UP, seam.CAPTURE_POLL):

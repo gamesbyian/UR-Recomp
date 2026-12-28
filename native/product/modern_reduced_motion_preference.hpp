@@ -2,8 +2,9 @@
 
 // Reduced-motion preference resolution for Modern presentation. The player's
 // explicit UR_REDUCED_MOTION override ("1" on, "0" off) always wins; when it
-// is unset or unrecognised the operating-system "show animations" setting
-// decides, so a player who disabled client-area animations in Windows gets
+// is unset or unrecognised, a saved explicit Options choice wins. Otherwise
+// the operating-system "show animations" setting decides, so a player who
+// disabled client-area animations in Windows gets
 // reduced motion without discovering an environment variable. Presentation
 // policy only: it never reads or writes guest state, and a failed OS query
 // leaves motion at its previous (full) behaviour rather than guessing.

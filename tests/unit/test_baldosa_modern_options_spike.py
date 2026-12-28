@@ -113,15 +113,31 @@ class BaldosaModernOptionsSpikeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "diverged"):
             seam.patch_keybinds_header("")
 
+    def test_capture_uses_raw_event_and_masks_only_copied_poll(self):
+        source = (seam.ANCHOR + seam.CAPTURE_DOWN + seam.CAPTURE_UP +
+                  seam.CAPTURE_POLL)
+        staged = seam.patch_keyboard_capture(source)
+        self.assertEqual(seam.patch_keyboard_capture(staged), staged)
+        self.assertIn("((event).key.scancode)", staged)
+        self.assertIn("((event).key.keysym.scancode)", staged)
+        self.assertEqual(staged.count("if (ur_baldosa_product_keyboard_capture("), 2)
+        self.assertIn("memcpy(product_keys, keys, sizeof(product_keys));", staged)
+        self.assertIn("ur_baldosa_product_keyboard_filter(product_keys", staged)
+        self.assertNotIn("SDL_GetScancodeFromKey", staged)
+        for anchor in (seam.CAPTURE_DOWN, seam.CAPTURE_UP, seam.CAPTURE_POLL):
+            with self.assertRaisesRegex(ValueError, "diverged"):
+                seam.patch_keyboard_capture(source.replace(anchor, ""))
+
     def test_plan_changes_nothing_when_any_file_is_missing(self):
         with tempfile.TemporaryDirectory() as d:
             game = Path(d)
             host = game / "snesrecomp/runner/src/desktop/host_main.c"
             host.parent.mkdir(parents=True)
-            host.write_text(HOST_STUB, encoding="utf-8")
+            host.write_text(HOST_STUB + seam.CAPTURE_DOWN + seam.CAPTURE_UP + seam.CAPTURE_POLL, encoding="utf-8")
             with self.assertRaises(FileNotFoundError):
                 seam.plan(game)
-            self.assertEqual(host.read_text(encoding="utf-8"), HOST_STUB)
+            self.assertEqual(host.read_text(encoding="utf-8"),
+                             HOST_STUB + seam.CAPTURE_DOWN + seam.CAPTURE_UP + seam.CAPTURE_POLL)
 
     def test_native_root_binds_the_seam_and_hides_nothing_it_cannot_do(self):
         root = (ROOT / "tools/baldosa_native_modern_root.cpp").read_text()

@@ -101,6 +101,7 @@ on:
       - "tests/unit/test_baldosa_modern_options_spike.py"
       - "native/product/baldosa_native_options.hpp"
       - "native/product/baldosa_face_button_swap.hpp"
+      - "native/product/baldosa_keyboard_binding_edit.hpp"
       - "tests/native/baldosa_native_options_test.cpp"
       - "tests/unit/test_baldosa_native_options_cpp.py"
       - "tools/baldosa_native_modern_root.cpp"

@@ -390,11 +390,18 @@ int main() {
         baldosa_options_activate(model);
         assert(model.controls_help && model.controls_page == 0);
         baldosa_options_adjust(model, -1);
-        assert(model.controls_page == 6);
+        assert(model.controls_page == 10);
         baldosa_options_adjust(model, 1);
         assert(model.controls_page == 0);
         baldosa_options_adjust(model, 1);
         assert(model.controls_page == 1);
+        for (unsigned page = 2; page <= 10; ++page) {
+            baldosa_options_adjust(model, 1);
+            assert(model.controls_page == page);
+        }
+        baldosa_options_adjust(model, 1);
+        assert(model.controls_page == 0);
+        baldosa_options_adjust(model, 1);
         baldosa_options_move(model, 1);
         assert(model.controls_page == 1);
         assert(model.selected == BaldosaOptionsRow::Controls);

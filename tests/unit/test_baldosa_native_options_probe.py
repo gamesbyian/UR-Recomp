@@ -42,6 +42,20 @@ class OptionsProbeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 probe.verify_pad_pages(broken)
 
+    def test_keyboard_readback_pages(self):
+        log = (
+            "UR_BALDOSA_OPTIONS_KEYS page=7 seat=1 first=A: X last=R: V\n"
+            "UR_BALDOSA_OPTIONS_KEYS page=8 seat=1 first=START: RETURN last=RIGHT: RIGHT\n"
+            "UR_BALDOSA_OPTIONS_KEYS page=9 seat=2 first=A: NONE last=R: K\n"
+            "UR_BALDOSA_OPTIONS_KEYS page=10 seat=2 first=START: TAB last=RIGHT: L\n")
+        probe.verify_keyboard_pages(log)
+        for broken in (log.replace("page=9 seat=2", "page=9 seat=1"),
+                       log.replace("first=A: NONE", "first=A: "),
+                       log.replace("last=RIGHT: L", "last=DOWN: L"),
+                       log.splitlines()[0], log + log):
+            with self.assertRaises(ValueError):
+                probe.verify_keyboard_pages(broken)
+
     def test_pad_swap_and_cold_readback_are_both_required(self):
         swap = (
             "UR_BALDOSA_OPTIONS_PAD_SWAP_CANCELLED\n"

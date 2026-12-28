@@ -212,7 +212,7 @@ inline void render_modern_options_modal(
             }
             paint.draw_text(pixels, stride, surface_height,
                             bx + 9 * scale, by + 114 * scale,
-                            view.options_pad_pages_available ? "L/R PAD  A/B BACK" : "A/B BACK",
+                            view.options_pad_pages_available ? "L/R MAPS  A/B BACK" : "A/B BACK",
                             palette.cursor_blue, scale);
         } else {
             const std::size_t rows = view.options_row_count <

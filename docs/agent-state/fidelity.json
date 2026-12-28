@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 451,
+  "revision": 452,
   "status": "running",
-  "updated_utc": "2026-12-28T08:04:00Z",
+  "updated_utc": "2026-12-28T09:04:00Z",
   "last_confirmed": {
-    "kind": "cold_resume_regression_merged_next_bowl_probe_queued",
-    "source_sha": "b00e888eed007cab6b17e7aafa9b386bbc6b6d4b",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3550",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, queue, QA journeys, ledger and Modern Tour Resume contract; resumed live rev450, Windows rev541 owns #3551. #3550 exact head4ccf0ae18e8288a9a357f6769fed01611120f751 tooling52244457277 and hygiene52244457335 success; merged expected-head guard b00e888eed007cab6b17e7aafa9b386bbc6b6d4b; verified integrated harness blob a02810e539907c1b82e9d5943fc5df4a9f137715 equals successful Win32 experiment. Distinct next-event continuation experiment on fresh main, reuses unexpired exact producer52228545506 cohort18024659186 and binding18025720916 (listing hashes agree). From actual earned cut copy, exercise cold Resume, observed-cursor normal Bowl choice, source archived 8620..11985+32 input, bounded entry/tally/result/follow/rank/typed/disk receipt. Preserve Zoo rank/flag and actual input, distinguish a different cold-route score or timing from defect; no synthetic qualification, no repeated build. Harness blob3ee5d396f5d707f336ea74087b9dfc7b66a9c9b3, manifest commit e40e1776869b92e38934b825e4720641ef1fbeb8, exact request a76147c7a18a53caad8d6d3112d4bf4b808d47bd blob3d78e3049c60b1bc0888ff6970292630638a532b, push run52252787348 queued. New extension unexecuted; if cursor/route or fixed capture fails, inspect actual bounded receipt before runtime repair. No new production edits, physical/nominee/formal credit; retain QA08 and Zoo auditory holds. Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8143632010. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "resumed_bowl_actual_qualification_preserved",
+    "source_sha": "583b54ed7d38fb08b1f903485db06abac8748bf7",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52252787348",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan and live fidelity rev451; Windows rev542 integrated #3551, main fbc095cee741f6cfc9671fc28ff20951c26402fc. Run52252787348 exact request a76147c7a18a53caad8d6d3112d4bf4b808d47bd validate161587735208 and native161587953110 successful. Independently downloaded receipt18033366061 10753 bytes SHA256 9d6bcb2bf7542f001886bff6539004cb1eefa0a83754b2588f9b2a78a9375bd0 matches listing/upload, sole JSON CRC clean; exact producer/exe/fixture/package identities agree. Cold Resume settled f6, Bowl entry1924 tally5219 result5289 follow5321, all3397 input words matched. New qualification5298, committed5299, returned f6; Zoo2510 holder0 preserved, new Bowl764 holder0 checksum valid, raw/typed exit rider0 row0 medal0 flags[0,1,1,0,0]. No demonstrated new runtime defect. #3552 from fresh main submits tested extension plus fail-closed result/new qualification/raw identity/earned rank assertions; all added predicates independently evaluated against authenticated receipt, revised script not executed on Windows. PR head4045408c2f3d3c358ac2a8673d1bf0698a698686 blob9a4eac1a9d473d797e8f0385e1fdcf5e803103f5, tooling52262214785 and hygiene52262214817 queued. Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8145124571. No redundant build, production edit, nominee, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -517,13 +517,14 @@
     52228545506,
     52235923305,
     52244457277,
-    52244457335
+    52244457335,
+    52252787348
   ],
   "next": {
-    "work_id": "QA01-RESUMED-BOWL-JOURNEY",
-    "action": "Inspect actual cold Resume-to-Bowl gameplay and preservation receipt; resolve demonstrated defect or harness failure.",
-    "first_move": "Check exact push run52252787348; independently authenticate bounded receipt; distinguish settled next-event state, prior earned qualification/rank preservation and actual new qualification from fixture/cursor/timing failure. Do not assume score764 from continuous route. If no new qualification, determine whether actual result qualifies before calling defect. Avoid redundant builds; coordinate Windows #3551. Preserve QA08/Zoo auditory holds.",
-    "pass_condition": "Genuine resumed Bowl gameplay with original Zoo progress intact through exit, or demonstrated defect repaired and verified; no formal credit without ledger."
+    "work_id": "QA01-RESUMED-BOWL-REGRESSION-INTEGRATION",
+    "action": "Integrate proportionately verified resumed Bowl regression; advance next material product gap.",
+    "first_move": "Inspect #3552 exact-head tooling and hygiene, confirm no concurrent conflicting harness change, integrate after checks. Added assertion predicates passed against actual authenticated receipt; revised script has not executed as code on Windows. Do not rerun same journey solely to repeat evidence; only run revised probe if needed for distinct product decision. Inspect current work queue and QA player journeys for next material runtime defect or incomplete player journey, coordinate Windows rev542+; preserve QA08/Zoo auditory holds and nominee identity.",
+    "pass_condition": "Regression integrated or concrete failure addressed; useful next material player-facing work initiated or completed. No formal credit without ledger."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -3036,7 +3037,7 @@
     "harness_merge": "b00e888eed007cab6b17e7aafa9b386bbc6b6d4b"
   },
   "pending_resumed_bowl": {
-    "status": "queued",
+    "status": "passed_actual_resumed_bowl_qualification_and_preservation",
     "branch": "experiments/fidelity-resumed-bowl-20261228",
     "base_sha": "b00e888eed007cab6b17e7aafa9b386bbc6b6d4b",
     "source_sha": "a76147c7a18a53caad8d6d3112d4bf4b808d47bd",
@@ -3044,6 +3045,18 @@
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52252787348",
     "harness_blob": "3ee5d396f5d707f336ea74087b9dfc7b66a9c9b3",
     "producer_run_id": 52228545506,
-    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, queue, QA journeys, ledger and Modern Tour Resume contract; resumed live rev450, Windows rev541 owns #3551. #3550 exact head4ccf0ae18e8288a9a357f6769fed01611120f751 tooling52244457277 and hygiene52244457335 success; merged expected-head guard b00e888eed007cab6b17e7aafa9b386bbc6b6d4b; verified integrated harness blob a02810e539907c1b82e9d5943fc5df4a9f137715 equals successful Win32 experiment. Distinct next-event continuation experiment on fresh main, reuses unexpired exact producer52228545506 cohort18024659186 and binding18025720916 (listing hashes agree). From actual earned cut copy, exercise cold Resume, observed-cursor normal Bowl choice, source archived 8620..11985+32 input, bounded entry/tally/result/follow/rank/typed/disk receipt. Preserve Zoo rank/flag and actual input, distinguish a different cold-route score or timing from defect; no synthetic qualification, no repeated build. Harness blob3ee5d396f5d707f336ea74087b9dfc7b66a9c9b3, manifest commit e40e1776869b92e38934b825e4720641ef1fbeb8, exact request a76147c7a18a53caad8d6d3112d4bf4b808d47bd blob3d78e3049c60b1bc0888ff6970292630638a532b, push run52252787348 queued. New extension unexecuted; if cursor/route or fixed capture fails, inspect actual bounded receipt before runtime repair. No new production edits, physical/nominee/formal credit; retain QA08 and Zoo auditory holds. Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8143632010. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, queue, QA journeys, ledger and Modern Tour Resume contract; resumed live rev450, Windows rev541 owns #3551. #3550 exact head4ccf0ae18e8288a9a357f6769fed01611120f751 tooling52244457277 and hygiene52244457335 success; merged expected-head guard b00e888eed007cab6b17e7aafa9b386bbc6b6d4b; verified integrated harness blob a02810e539907c1b82e9d5943fc5df4a9f137715 equals successful Win32 experiment. Distinct next-event continuation experiment on fresh main, reuses unexpired exact producer52228545506 cohort18024659186 and binding18025720916 (listing hashes agree). From actual earned cut copy, exercise cold Resume, observed-cursor normal Bowl choice, source archived 8620..11985+32 input, bounded entry/tally/result/follow/rank/typed/disk receipt. Preserve Zoo rank/flag and actual input, distinguish a different cold-route score or timing from defect; no synthetic qualification, no repeated build. Harness blob3ee5d396f5d707f336ea74087b9dfc7b66a9c9b3, manifest commit e40e1776869b92e38934b825e4720641ef1fbeb8, exact request a76147c7a18a53caad8d6d3112d4bf4b808d47bd blob3d78e3049c60b1bc0888ff6970292630638a532b, push run52252787348 queued. New extension unexecuted; if cursor/route or fixed capture fails, inspect actual bounded receipt before runtime repair. No new production edits, physical/nominee/formal credit; retain QA08 and Zoo auditory holds. Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8143632010. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "artifact_id": 18033366061,
+    "artifact_sha256": "9d6bcb2bf7542f001886bff6539004cb1eefa0a83754b2588f9b2a78a9375bd0",
+    "job_id": 161587953110,
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan and live fidelity rev451; Windows rev542 integrated #3551, main fbc095cee741f6cfc9671fc28ff20951c26402fc. Run52252787348 exact request a76147c7a18a53caad8d6d3112d4bf4b808d47bd validate161587735208 and native161587953110 successful. Independently downloaded receipt18033366061 10753 bytes SHA256 9d6bcb2bf7542f001886bff6539004cb1eefa0a83754b2588f9b2a78a9375bd0 matches listing/upload, sole JSON CRC clean; exact producer/exe/fixture/package identities agree. Cold Resume settled f6, Bowl entry1924 tally5219 result5289 follow5321, all3397 input words matched. New qualification5298, committed5299, returned f6; Zoo2510 holder0 preserved, new Bowl764 holder0 checksum valid, raw/typed exit rider0 row0 medal0 flags[0,1,1,0,0]. No demonstrated new runtime defect. #3552 from fresh main submits tested extension plus fail-closed result/new qualification/raw identity/earned rank assertions; all added predicates independently evaluated against authenticated receipt, revised script not executed on Windows. PR head4045408c2f3d3c358ac2a8673d1bf0698a698686 blob9a4eac1a9d473d797e8f0385e1fdcf5e803103f5, tooling52262214785 and hygiene52262214817 queued. Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8145124571. No redundant build, production edit, nominee, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "harness_pr": 3552,
+    "harness_head": "4045408c2f3d3c358ac2a8673d1bf0698a698686",
+    "harness_blob_proposed": "9a4eac1a9d473d797e8f0385e1fdcf5e803103f5",
+    "harness_runs": [
+      52262214785,
+      52262214817
+    ],
+    "harness_status": "open_checks_queued"
   }
 }

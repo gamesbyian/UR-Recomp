@@ -515,7 +515,8 @@ def execute(exe, rom, root, out, fixture):
             state=guest_progress(final_dump,tag)
             b=(final_dump/(tag+".sram.bin")).read_bytes()
             w=(final_dump/(tag+".wram.bin")).read_bytes()
-            state.update(track=w[0xce],medal_checksum=medal_checksum(b),
+            state.update(track=w[0xce],host_frame=p.observed_dump_frame(final_log,tag),
+                         medal_checksum=medal_checksum(b),
                          medal_checksum_words=medal_checksum_words(b),
                          bowl_rank=p.decode_qa01_crawler_battery_sram(final_dump/(tag+".sram.bin"),2))
             samples[tag]=state
@@ -549,6 +550,41 @@ def execute(exe, rom, root, out, fixture):
     assert receipt["disk_after_exit"]["medal"]==1 and receipt["disk_after_exit"]["flags"]==[0]*5
     assert receipt["disk_medal_checksum"] and receipt["unrelated_medals_preserved"] and receipt["unrelated_flags_preserved"]
     assert receipt["source_user_preserved"]
+    # Acknowledgement must settle the guest checksum before the host
+    # consumes the completion witness; the known delayed route is not a
+    # license to accept a pre-ack publication.
+    event=re.fullmatch(r"UR_BALDOSA_LIVE_TOUR_COMPLETION status=committed rider=0 tour=0 host_frame=(\d+)",
+                       receipt["completion_events"][0])
+    assert event
+    commit_frame=int(event[1])
+    assert samples["final-ack-1"]["medal_checksum"]
+    if not samples["final-late"]["medal_checksum"]:
+        assert samples["final-late"]["host_frame"]<commit_frame<=samples["final-ack-1"]["host_frame"]
+    assert not any("native_sram_intent_not_durable" in line for line in receipt["profile_rejections"])
+    # Fresh process with the completed profile. Verify raw/typed authority
+    # via the existing fixture verifier and guest boot-byte witness; no
+    # continuation may reappear on ordinary Play or shutdown.
+    receipt["completion_frame"]=commit_frame
+    (out/"final-award.json").write_text(json.dumps(receipt,indent=2)+"\n")
+    cold_log,cold_dump=run("final-award-cold","turbo on\nuntil 009F == D7 3600\ndump cold-completed\nquit\n",
+                           require_stock=False)
+    cold=(cold_dump/"cold-completed.sram.bin").read_bytes()
+    cold_disk=disk.read_bytes()
+    receipt["cold"]={"guest_medal":cold[0x69c],
+        "guest_medal_checksum":medal_checksum(cold),
+        "disk_medal":cold_disk[0x69c],
+        "disk_medal_checksum":medal_checksum(cold_disk),
+        "disk_flags":list(cold_disk[0x1075:0x107a]),
+        "typed":typed_progress(typed),
+        "events":tour_events(cold_log),
+        "unrelated_medals_preserved":cold_disk[0x69d:0x72c]==seeded[0x69d:0x72c],
+        "unrelated_flags_preserved":cold_disk[0x107a:0x10a2]==seeded[0x107a:0x10a2]}
+    (out/"final-award.json").write_text(json.dumps(receipt,indent=2)+"\n")
+    assert receipt["cold"]["guest_medal"]==receipt["cold"]["disk_medal"]==1
+    assert receipt["cold"]["guest_medal_checksum"] and receipt["cold"]["disk_medal_checksum"]
+    assert receipt["cold"]["typed"] is None and receipt["cold"]["disk_flags"]==[0]*5
+    assert receipt["cold"]["unrelated_medals_preserved"] and receipt["cold"]["unrelated_flags_preserved"]
+    assert not any("UR_BALDOSA_LIVE_TOUR_COMPLETION" in line for line in receipt["cold"]["events"])
  
 
 def verify_export_cohort(fixture, source_sha, exe_sha256, zip_sha256, fixture_sha256):

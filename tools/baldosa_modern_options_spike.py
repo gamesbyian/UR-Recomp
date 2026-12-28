@@ -281,12 +281,19 @@ def patch_keybinds_header(source: str) -> str:
 # the same captured keys are masked in the controller poll until release.
 CAPTURE_MARK = "UR_BALDOSA_NATIVE_KEY_CAPTURE"
 CAPTURE_DOWN = ("      case SDL_KEYDOWN:\n"
+                "#if defined(SNES_HAS_LOBBY_CLIENT)\n"
+                "        if (g_netplay_session && SNESRECOMP_SDL_EVENT_KEY(event) == SDLK_ESCAPE) {\n"
+                "          g_netplay_exit_requested = 1;\n"
+                "          break;\n"
+                "        }\n"
+                "#endif\n"
                 "        HandleInput(SNESRECOMP_SDL_EVENT_KEY(event),\n"
                 "                    SNESRECOMP_SDL_EVENT_MOD(event), true);\n")
 CAPTURE_UP = ("      case SDL_KEYUP:\n"
               "        HandleInput(SNESRECOMP_SDL_EVENT_KEY(event),\n"
               "                    SNESRECOMP_SDL_EVENT_MOD(event), false);\n")
-CAPTURE_POLL = "      const uint8_t *keys = snesrecomp_sdl_get_keyboard_state();\n"
+CAPTURE_POLL = ("    /* Input-source assignments apply to each keyboard map independently. */\n"
+                "    PollKeyboardControls(snesrecomp_sdl_get_keyboard_state());\n")
 
 
 def patch_keyboard_capture(source: str) -> str:
@@ -312,11 +319,21 @@ def patch_keyboard_capture(source: str) -> str:
                       "                (int)UR_PRODUCT_SCANCODE(event), "
                       + str(pressed) + ", SNESRECOMP_SDL_EVENT_REPEAT(event))) break;\n"
                       + remainder)
-    return once(source, CAPTURE_POLL, CAPTURE_POLL +
-                "      uint8_t product_keys[UR_PRODUCT_SCANCODE_COUNT];\n"
-                "      memcpy(product_keys, keys, sizeof(product_keys));\n"
+    return once(source, CAPTURE_POLL,
+                "    /* Mask owned physical keys in a copy, never in SDL state. */\n"
+                "    {\n"
+                "      int key_count = 0;\n"
+                "      SDL_GetKeyboardState(&key_count);\n"
+                "      const uint8_t *keys = snesrecomp_sdl_get_keyboard_state();\n"
+                "      uint8_t product_keys[UR_PRODUCT_SCANCODE_COUNT] = {0};\n"
+                "      if (keys && key_count > 0) {\n"
+                "        size_t n = (size_t)key_count;\n"
+                "        if (n > sizeof(product_keys)) n = sizeof(product_keys);\n"
+                "        memcpy(product_keys, keys, n);\n"
+                "      }\n"
                 "      ur_baldosa_product_keyboard_filter(product_keys, sizeof(product_keys));\n"
-                "      keys = product_keys;\n")
+                "      PollKeyboardControls(product_keys);\n"
+                "    }\n")
 
 
 def plan(game: Path):

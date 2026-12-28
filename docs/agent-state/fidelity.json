@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 447,
+  "revision": 448,
   "status": "running",
-  "updated_utc": "2026-12-28T04:01:24Z",
+  "updated_utc": "2026-12-28T05:03:24Z",
   "last_confirmed": {
-    "kind": "zoo_first_tour_progression_loss_reproduced_repair_pr",
-    "source_sha": "0b7d7436a7ce4056ff05092ba3eb300808de928b",
+    "kind": "zoo_first_tour_observer_repair_integrated",
+    "source_sha": "8e8d7d4dd96dfeda8429200f811a08efd5ce5519",
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3548",
-    "result": "Read live main AGENTS and execution guide, resumed rev446; main 7c999c47fa59d4d2d3e106dd5f485114d2432ac5. Native Windows experiment 52214424952 confirms a player-facing lost unfinished Zoo qualification: all 5195 input frames matched, record save 6837 exact 8192 bytes, qualification flag 1 appeared at 6838 and stayed set through 6857; disk cut row remained empty, typed_at_cut and typed_after_cold null, cold mode43 Play took stock fallback (menu 3C), not Resume. Receipt 18017837250 independently downloaded (6444 bytes, SHA256 b7569e9000bf2baa289cf41ce673a425fe8954170b54a6ba31e5958626bb6adc, CRC clean). The actual producer and main have identical tour observer blob 3d9ae969f722c710d127a799d94a39b2c0f9d837; rider 72 is invalid during owned Track Select and intro, settles at inactive menu 00 before GO, so original observer cannot arm. Proposed narrow chronology repair with negative controls in #3548. Pending CI, merge and exact new Windows cohort; coordinate export with Windows workstream rather than duplicate build. Existing probe's final raw comparison must distinguish legitimate subsequent tour save from circuit save. No formal credit or nominee change.\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable). Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8138566511"
+    "result": "Read current main AGENTS and execution guide, resumed live rev447. Exact-head #3548 all four workflows passed (hygiene, full sharded tooling, Linux Modern heavy native, Win32 bridge); specific native earned-tour step skipped. Main had only disjoint #3547 motion changes. Squash merged #3548 and verified all three merged blob SHAs match tested head. No repaired Zoo runtime result yet. Requested single consolidated native export 52228545506 from exact merged main plus experiment request, source 583b54ed7d38fb08b1f903485db06abac8748bf7, in progress; coordinated Windows in #978 comment8139765517. Prepared follow-up probe branch experiments/fidelity-zoo-repaired-cold-cut-20261228 commit 400258dcefe66f39cfa9abadaf1637aad68ff4e0, harness blob a02810e539907c1b82e9d5943fc5df4a9f137715: sample all remaining fixed-tail guest frames, bind final disk to last acknowledged save, verify rank at rank-save frame, require real positive tour save and settled cold mode43 Resume (the previous ordinary cold Play path would now show the continuation panel), negative controls retained. Source reviewed but probe has not run or been syntax-tested; no manifest/request yet. Frozen nominee and formal acceptance unchanged. Preserve QA08 and Zoo auditory holds.\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable). Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8139765517"
   },
   "completed_run_ids": [
     45293798231,
@@ -509,13 +509,17 @@
     52192174789,
     52198993563,
     52198993619,
-    52214424952
+    52214424952,
+    52221055464,
+    52221055467,
+    52221055477,
+    52221055575
   ],
   "next": {
     "work_id": "QA01-ZOO-FIRST-TOUR-RIDER-SETTLEMENT",
-    "action": "Review #3548 focused tests and hygiene, repair failures at cause, integrate verified change. Coordinate one new current-main Windows export and update probe for legitimate tour save after earlier circuit save.",
-    "first_move": "Inspect PR #3548 exact head checks; verify baseline/negative tests and source, ensure no route or ownership weakening. For native qualification, inspect existing harness circuit-save witness count and final raw comparison; require correct latest acknowledged save and typed continuation/actual settled cold resume, with negative rank control. Avoid duplicate build; preserve QA08 and Zoo auditory holds.",
-    "pass_condition": "Integrated tested observer repair and actual packaged fresh-profile Zoo qualification persisted and restored on cold Resume Tour; no formal credit without ledger requirements."
+    "action": "Complete exact cohort export and dispatch prepared repaired cold Zoo probe.",
+    "first_move": "Inspect 52228545506 actual jobs and artifact metadata, obtain exact source/cohort/binding/ZIP/PE/fixture SHA256 from verified export, review prepared probe (including fixed-tail dump syntax and cold Resume rank decoding), bind manifest on prepared branch then update experiments/request.json to windows_zoo_cut. Inspect actual receipt and repair demonstrated failure at cause; no duplicate builds. Coordinate Windows, preserve QA08 and Zoo auditory holds.",
+    "pass_condition": "Actual packaged fresh-profile Zoo qualification persisted to exact latest acknowledged disk bytes and restored through settled cold Resume Tour; genuine 5195 input and earned/unearned rank controls preserved. No formal credit without ledger requirements."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2975,6 +2979,32 @@
     "result": "Native Windows experiment 52214424952 confirms a player-facing lost unfinished Zoo qualification: all 5195 input frames matched, record save 6837 exact 8192 bytes, qualification flag 1 appeared at 6838 and stayed set through 6857; disk cut row remained empty, typed_at_cut and typed_after_cold null, cold mode43 Play took stock fallback (menu 3C), not Resume. Receipt 18017837250 independently downloaded (6444 bytes, SHA256 b7569e9000bf2baa289cf41ce673a425fe8954170b54a6ba31e5958626bb6adc, CRC clean). The actual producer and main have identical tour observer blob 3d9ae969f722c710d127a799d94a39b2c0f9d837; rider 72 is invalid during owned Track Select and intro, settles at inactive menu 00 before GO, so original observer cannot arm. Proposed narrow chronology repair with negative controls in #3548. Pending CI, merge and exact new Windows cohort; coordinate export with Windows workstream rather than duplicate build. Existing probe's final raw comparison must distinguish legitimate subsequent tour save from circuit save. No formal credit or nominee change.\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable).",
     "repair_pr": 3548,
     "repair_head": "0b7d7436a7ce4056ff05092ba3eb300808de928b",
-    "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8138566511"
+    "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8138566511",
+    "repair_status": "merged_regressions_verified_native_zoo_pending",
+    "repair_merge": "8e8d7d4dd96dfeda8429200f811a08efd5ce5519",
+    "repair_runs": [
+      52221055464,
+      52221055467,
+      52221055477,
+      52221055575
+    ],
+    "repair_verified_blobs": [
+      "37fbe8fa56287e88a2afda5c0bfe7ea3d1cfc00c",
+      "6ac978ac2b7c708f7ee339e2bd69dab479c06544",
+      "3f24d96aa0a5fae45258d564d268236501f0613a"
+    ]
+  },
+  "pending_windows_zoo_repaired_export": {
+    "status": "in_progress",
+    "branch": "experiments/fidelity-zoo-tour-repaired-export-20261228",
+    "base_sha": "8e8d7d4dd96dfeda8429200f811a08efd5ce5519",
+    "source_sha": "583b54ed7d38fb08b1f903485db06abac8748bf7",
+    "run_id": 52228545506,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52228545506",
+    "probe_branch": "experiments/fidelity-zoo-repaired-cold-cut-20261228",
+    "probe_source_sha": "400258dcefe66f39cfa9abadaf1637aad68ff4e0",
+    "probe_blob": "a02810e539907c1b82e9d5943fc5df4a9f137715",
+    "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8139765517",
+    "scope": "Fresh current-main consolidated export including #3548 and #3547; prepared probe requires exact latest acknowledged save plus genuine rank, actual settled cold Resume and negative controls. Probe not yet dispatched; review syntax and cold rank decoding when binding manifest."
   }
 }

@@ -422,6 +422,13 @@ void log_options(const char* event) {
                   g_options.status),
         g_options.controls_help ? 1 : 0,
         options_load_name(g_options.load), g_options.ghost);
+    if (std::getenv("UR_BALDOSA_QA_MOTION_OPTIONS_STAGE")) {
+        std::fprintf(stderr, "UR_BALDOSA_OPTIONS_MOTION event=%s saved=%s effective=%d title=%d\n",
+            event, !g_options.motion ? "system" : *g_options.motion ? "reduced" : "full",
+            ur::product::modern_reduced_motion_preference(
+                std::getenv("UR_REDUCED_MOTION"), g_options.motion) ? 1 : 0,
+            g_title.reduced_motion ? 1 : 0);
+    }
 }
 // The in-race pause menu can open the same Options model (guest frozen).
 bool g_pause_options_open = false;
@@ -3793,6 +3800,22 @@ static void drive_root_smoke(unsigned frame) {
                         frame >= 74 && frame <= 76) ? kGamepadBtn_DpadRight :
                 frame == 90 || frame == 92 || frame == 94 ? kGamepadBtn_B :
                 frame == 96 ? kGamepadBtn_A : -1;
+            if (button >= 0 &&
+                (!ur_baldosa_modern_root_gamepad(0, button, 1) ||
+                 !ur_baldosa_modern_root_gamepad(0, button, 0))) std::abort();
+            return;
+        }
+        if (const char* stage = std::getenv("UR_BALDOSA_QA_MOTION_OPTIONS_STAGE")) {
+            const bool save = std::strcmp(stage, "save") == 0;
+            if (!save && std::strcmp(stage, "cold") != 0) std::abort();
+            // Anonymous racer: Up from Display selects Motion, not Ghost.
+            const int button =
+                frame >= 60 && frame <= 63 ? kGamepadBtn_DpadDown :
+                frame == 64 ? kGamepadBtn_A :
+                frame == 66 ? kGamepadBtn_DpadUp :
+                save && frame == 68 ? kGamepadBtn_DpadRight :
+                frame == 80 || frame == 90 ? kGamepadBtn_B :
+                frame == 92 ? kGamepadBtn_A : -1;
             if (button >= 0 &&
                 (!ur_baldosa_modern_root_gamepad(0, button, 1) ||
                  !ur_baldosa_modern_root_gamepad(0, button, 0))) std::abort();

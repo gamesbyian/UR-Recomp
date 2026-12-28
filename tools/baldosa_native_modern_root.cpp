@@ -289,27 +289,23 @@ int native_pad_next_bound(int seat, int from, int delta, int excluded,
     }
     return -1;
 }
-// Non-navigation pad buttons can directly pick a physical position for either
-// seat's editor. Directional selection remains available for every button,
-// including those that own menu Confirm, Back and paging. Explicit confirmation
-// still owns publication; a direct pick never changes the live map or disk.
+// P1 can directly pick non-navigation buttons for either seat. Start
+// arms one-shot capture of the next fresh physical press (including Start,
+// Confirm, Back and D-pad). Capture is selection only, not publication.
+// The initiating press must be released; owned releases never leak to the
+// menu or guest, even if the editor is closed before the release.
 std::array<bool, kGamepadBtn_Count> g_pad_direct_down{};
 std::array<bool, kGamepadBtn_Count> g_pad_direct_owned{};
 long long g_pad_direct_source = -1;
+bool g_pad_capture_armed = false;
 bool native_pad_direct_edge(int button, bool pressed, bool editor_active) {
     if (button < 0 || button >= kGamepadBtn_Count) return false;
-    switch (button) {
-    case kGamepadBtn_A: case kGamepadBtn_B: case kGamepadBtn_Start:
-    case kGamepadBtn_Guide:
-    case kGamepadBtn_DpadUp: case kGamepadBtn_DpadDown:
-    case kGamepadBtn_DpadLeft: case kGamepadBtn_DpadRight: return false;
-    default: break;
-    }
     const auto source = snesrecomp_desktop_product_seat_source(0);
     if (source != g_pad_direct_source) {
         g_pad_direct_source = source;
         g_pad_direct_down.fill(false);
         g_pad_direct_owned.fill(false);
+        g_pad_capture_armed = false;
     }
     if (!pressed) {
         const bool owned = g_pad_direct_owned[button];
@@ -319,8 +315,33 @@ bool native_pad_direct_edge(int button, bool pressed, bool editor_active) {
     }
     if (g_pad_direct_down[button]) return g_pad_direct_owned[button];
     g_pad_direct_down[button] = true;
-    if (!editor_active || !g_options.open || !native_pad_swap_page()) return false;
-    g_pad_direct_owned[button] = true;
+    if (!editor_active || !g_options.open || !native_pad_swap_page()) {
+        g_pad_capture_armed = false;
+        return false;
+    }
+    if (g_pad_capture_armed) {
+        g_pad_direct_owned[button] = true;
+        if (button != kGamepadBtn_Start && g_pad_direct_down[kGamepadBtn_Start])
+            return true; // still holding the capture initiator
+        g_pad_capture_armed = false;
+        if (button == kGamepadBtn_Guide) {
+            g_pad_swap_status = "BUTTON NOT EDITABLE";
+            return true;
+        }
+    } else if (button == kGamepadBtn_Start) {
+        g_pad_direct_owned[button] = true;
+        g_pad_capture_armed = true;
+        g_pad_swap_status = "";
+        return true;
+    } else {
+        switch (button) {
+        case kGamepadBtn_A: case kGamepadBtn_B: case kGamepadBtn_Guide:
+        case kGamepadBtn_DpadUp: case kGamepadBtn_DpadDown:
+        case kGamepadBtn_DpadLeft: case kGamepadBtn_DpadRight: return false;
+        default: break;
+        }
+        g_pad_direct_owned[button] = true;
+    }
     const int seat = native_pad_swap_seat();
     const int first = seat == 0 ? kKeys_Controls : kKeys_ControlsP2;
     const int cmd = FindCmdForGamepadButton(
@@ -328,18 +349,23 @@ bool native_pad_direct_edge(int button, bool pressed, bool editor_active) {
     const bool bound = cmd >= first && cmd < first + 12;
     if ((!g_pad_swap_confirm && !bound) ||
         (g_pad_swap_confirm && (button == g_pad_swap_first ||
-            (!bound && cmd != kKeys_Null)))) return true;
+            (!bound && cmd != kKeys_Null)))) {
+        g_pad_swap_status = "BUTTON NOT EDITABLE";
+        return true;
+    }
     (g_pad_swap_confirm ? g_pad_swap_second : g_pad_swap_first) = button;
     g_pad_swap_status = "";
     return true;
 }
 void reset_pad_swap_prompt() {
+    g_pad_capture_armed = false;
     g_pad_swap_confirm.reset();
     g_pad_swap_status = "";
     g_pad_swap_first = kGamepadBtn_A;
     g_pad_swap_second = kGamepadBtn_B;
 }
 void native_options_move(int delta) {
+    g_pad_capture_armed = false;
     if (!native_pad_swap_page() || delta == 0) {
         ur::product::baldosa_options_move(g_options, delta);
         return;
@@ -355,6 +381,10 @@ void native_options_move(int delta) {
 }
 void native_options_activate() {
     using namespace ur::product;
+    if (g_pad_capture_armed) {
+        g_pad_capture_armed = false;
+        return;
+    }
     if (!native_pad_swap_page()) {
         reset_pad_swap_prompt();
         baldosa_options_activate(g_options);
@@ -438,6 +468,10 @@ void native_options_activate() {
         g_pad_swap_first = g_pad_swap_second;
 }
 void native_options_close() {
+    if (g_pad_capture_armed) {
+        g_pad_capture_armed = false;
+        return;
+    }
     if (g_pad_swap_confirm && native_pad_swap_page()) {
         g_pad_swap_confirm.reset();
         g_pad_swap_status = "SWAP CANCELLED";
@@ -512,7 +546,8 @@ void fill_options_view(
             view.options_pad_rows[1] = native_pad_single_command(seat, g_pad_swap_first);
             view.options_pad_rows[2] = std::string("SECOND: ") + kNativePadNames[g_pad_swap_second];
             view.options_pad_rows[3] = native_pad_single_command(seat, g_pad_swap_second);
-            view.options_pad_rows[4] = "X/Y ETC ALSO PICK";
+            view.options_pad_rows[4] = "START CAPTURE";
+            view.options_pad_rows[5] = "X/Y ETC ALSO PICK";
             const bool move = (*g_pad_swap_confirm)[seat * kGamepadBtn_Count +
                 g_pad_swap_second] == kKeys_Null;
             const bool retry = *g_pad_swap_status != '\0';
@@ -529,8 +564,12 @@ void fill_options_view(
                 kNativePadNames, g_pad_swap_first,
                 [seat](int button) { return native_pad_single_command(seat, button); });
             if (view.options_pad_notice.empty())
-                view.options_pad_notice = "L/R PAGE  X/Y ETC PICK";
+                view.options_pad_notice = "START CAPTURE  L/R PAGE";
         }
+    }
+    if (native_pad_swap_page() && g_pad_capture_armed) {
+        view.options_pad_notice = "RELEASE START, PICK BUTTON";
+        view.options_pad_hint = "PICK THEN A NEXT / B BACK";
     }
     view.options_selected = static_cast<std::size_t>(g_options.selected);
     view.options_row_count = ur::product::baldosa_options_visible_row_count(g_options);
@@ -2143,6 +2182,10 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
     g_original_attract_unknown_key_releases.clear();
     g_original_attract_unknown_pad_releases.clear();
     g_navigation_edges.reset();
+    g_pad_direct_down.fill(false);
+    g_pad_direct_owned.fill(false);
+    g_pad_direct_source = -1;
+    g_pad_capture_armed = false;
     g_p2_join_edges.reset();
     g_two_seat_join.cancel();
     g_practice_picker = {};
@@ -3867,12 +3910,53 @@ static void drive_root_smoke(unsigned frame) {
                         !ur_baldosa_modern_root_gamepad(0, kGamepadBtn_DpadUp, 0))
                         std::abort();
                 if (g_pad_swap_first != kGamepadBtn_A) std::abort();
+                // Start arms capture, not confirmation. A button pressed
+                // before the initiator is released must not select.
+                const auto edge = [](int b, int p) {
+                    if (!ur_baldosa_modern_root_gamepad(0, b, p)) std::abort();
+                };
+                const auto tap = [&](int b) { edge(b, 1); edge(b, 0); };
+                edge(kGamepadBtn_Start, 1);
+                tap(kGamepadBtn_DpadUp);
+                if (!g_pad_capture_armed || g_pad_swap_first != kGamepadBtn_A)
+                    std::abort();
+                edge(kGamepadBtn_Start, 0);
+                tap(kGamepadBtn_DpadUp);
+                if (g_pad_capture_armed || g_pad_swap_first != kGamepadBtn_DpadUp)
+                    std::abort();
+                tap(kGamepadBtn_Start);
+                tap(kGamepadBtn_Start);
+                if (g_pad_capture_armed || g_pad_swap_first != kGamepadBtn_Start)
+                    std::abort();
+                tap(kGamepadBtn_Start);
+                tap(kGamepadBtn_B);
+                if (g_pad_capture_armed || g_pad_swap_first != kGamepadBtn_B ||
+                    !g_options.controls_help) std::abort();
+                tap(kGamepadBtn_Start);
+                tap(kGamepadBtn_A);
+                if (g_pad_capture_armed || g_pad_swap_first != kGamepadBtn_A ||
+                    g_pad_swap_confirm || native_pad_snapshot() != before)
+                    std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_CAPTURE navigation=1 selection_only=1\n");
                 return;
             }
             if ((pair || move) && frame == 76) {
                 const int direct = pair ? kGamepadBtn_Back : kGamepadBtn_L3;
                 if (!g_pad_swap_confirm) std::abort();
                 const auto before = *g_pad_swap_confirm;
+                if (pair) {
+                    const auto tap = [](int b) {
+                        if (!ur_baldosa_modern_root_gamepad(0, b, 1) ||
+                            !ur_baldosa_modern_root_gamepad(0, b, 0)) std::abort();
+                    };
+                    tap(kGamepadBtn_Start);
+                    tap(kGamepadBtn_B);
+                    if (g_pad_capture_armed || !g_pad_swap_confirm ||
+                        g_pad_swap_second != kGamepadBtn_B ||
+                        *g_pad_swap_confirm != before || native_pad_snapshot() != before)
+                        std::abort();
+                    std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_CAPTURE destination=EAST\n");
+                }
                 if (!ur_baldosa_modern_root_gamepad(0, direct, 1) ||
                     g_pad_swap_second != direct ||
                     !ur_baldosa_modern_root_gamepad(0, direct, 1) ||

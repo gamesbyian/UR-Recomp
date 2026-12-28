@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 456,
+  "revision": 457,
   "status": "running",
-  "updated_utc": "2026-12-28T13:00:30Z",
+  "updated_utc": "2026-12-28T14:07:00Z",
   "last_confirmed": {
-    "kind": "switcher_private_replay_experiment_dispatched",
+    "kind": "switcher_private_replay_passed_regression_submitted",
     "source_sha": "8321a9b185511100b7dabb05ec668abf60d925d0",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52300797096",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live rev455 and Windows rev546 (keyboard remapping separately owned, #3555 integrated). Exact main7202661ca2bac11980fb42b6f952985fcbc3b0dd. Historical P2 Restart #2990 merged 2026-11-01; #890 physical acceptance remains open but old source gap not a fresh runtime defect. #2758 rapid attract wake merged; #983 read/compare/unlink source now uses shared path lock. Do not redo these source fixes. Selected distinct QA11 cold private Replay from the genuinely earned Switcher archive because prior broad diagnostic51760448688 timed out before the witness. Reuse exact successful producer52228545506 with unexpired cohort18024659186 and binding18025720916 verified listing digests. New experiment branch from current main, harness blobc362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac, exact request8321a9b185511100b7dabb05ec668abf60d925d0, run52300797096 queued. Existing tour steps serve only to create genuine source archive; new cold mode38 ordinary Records action in isolated copy checks source course/mode/record checksum, source-bound moving ghost, replay admission/exact record settlement, no new publication and all four career authority plus archive hashes unchanged. Bounded public receipt; no independent visible ghost comparison, audio, or physical claim. New Python source reviewed, not executed yet. If missing marker, distinguish source record/ghost failure, replay refusal, timing/transport or actual replay/storage defect. No production edits, rebuild, nominee change or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3557",
+    "result": "Read main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide, resumed live rev456. Main7202661ca2bac11980fb42b6f952985fcbc3b0dd unchanged at harness submission. Exact experiment8321a9b185511100b7dabb05ec668abf60d925d0 run52300797096 validate161746912465 and native161747129090 succeeded. Independently downloaded receipt18052906048, 14652 bytes SHA256 5bcd1e54239dc030c8ec6df3e4aa0f0d87b11cc7910a913b4efb05db3636dac3 matches listing/upload, sole JSON CRC clean. Producer52228545506, package18024659186, binding18025720916, executable/fixture/package identities match. Actual cold Records -> Replay of sole earned course:04 race-1p archive, valid record checksum, 4703 frames, 4129 ticks60, source-bound ghost 4701 ordered unique frame samples and 4161 distinct positions. All six required markers exactly once (Records opened, armed, admitted, settled exact record bytes, restored practice SRAM, career baseline preserved), zero refusal and publication markers. All four career authority hashes and archive census/hashes unchanged, original source user preserved. No demonstrated new runtime defect. Submitted byte-identical successful harness c362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac in #3557 head50be468d422e2ff4af6e423063901c1f18e35807, tooling52311393994 and hygiene52311393999 queued. No redundant rebuild, production edit, nominee change, physical or formal credit; ghost data movement is not independent visual fidelity. Retain QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -523,13 +523,14 @@
     52262214785,
     52272168955,
     52280503834,
-    52280503836
+    52280503836,
+    52300797096
   ],
   "next": {
-    "work_id": "FIDELITY-QA11-SWITCHER-PRIVATE-REPLAY",
-    "action": "Inspect actual source-earned Switcher replay and isolation result; repair demonstrated runtime defect or integrate useful regression with proportionate verification.",
-    "first_move": "Read main AGENTS and live checkpoints, inspect exact run52300797096 job and independently authenticate receipt. If diagnostic fails distinguish missing ghost, integrity, route refusal, actual playback settlement or career mutation from test setup/timeouts. No repeated build or unrelated tour work.",
-    "pass_condition": "Concrete replay result with source archive and authority identity, or demonstrated defect repaired and verified. Retain independent formal acceptance holds."
+    "work_id": "FIDELITY-QA11-SWITCHER-PRIVATE-REPLAY-INTEGRATE",
+    "action": "Integrate the successfully native-tested regression after required checks; choose another material product-quality question.",
+    "first_move": "Read current main AGENTS and live checkpoint; check exact PR3557 head and required checks, confirm no conflicting harness changes, merge when verified. Do not repeat successful replay or tour experiments without distinct product consequence. Inspect known material unresolved gaps and current Windows workstream to avoid overlap.",
+    "pass_condition": "Verified integration of the tested regression, then useful distinct runtime repair or evidence. Retain independent formal acceptance holds."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -3092,7 +3093,7 @@
     "harness_merge": "a0f7e220b7428f8ba99be055bb95578a6d8cc01d"
   },
   "pending_switcher_private_replay": {
-    "status": "queued",
+    "status": "passed_private_replay_and_isolation",
     "branch": "experiments/fidelity-switcher-private-replay-20261228",
     "base_sha": "7202661ca2bac11980fb42b6f952985fcbc3b0dd",
     "source_sha": "8321a9b185511100b7dabb05ec668abf60d925d0",
@@ -3101,6 +3102,17 @@
     "run_id": 52300797096,
     "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52300797096",
     "producer_run_id": 52228545506,
-    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live rev455 and Windows rev546 (keyboard remapping separately owned, #3555 integrated). Exact main7202661ca2bac11980fb42b6f952985fcbc3b0dd. Historical P2 Restart #2990 merged 2026-11-01; #890 physical acceptance remains open but old source gap not a fresh runtime defect. #2758 rapid attract wake merged; #983 read/compare/unlink source now uses shared path lock. Do not redo these source fixes. Selected distinct QA11 cold private Replay from the genuinely earned Switcher archive because prior broad diagnostic51760448688 timed out before the witness. Reuse exact successful producer52228545506 with unexpired cohort18024659186 and binding18025720916 verified listing digests. New experiment branch from current main, harness blobc362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac, exact request8321a9b185511100b7dabb05ec668abf60d925d0, run52300797096 queued. Existing tour steps serve only to create genuine source archive; new cold mode38 ordinary Records action in isolated copy checks source course/mode/record checksum, source-bound moving ghost, replay admission/exact record settlement, no new publication and all four career authority plus archive hashes unchanged. Bounded public receipt; no independent visible ghost comparison, audio, or physical claim. New Python source reviewed, not executed yet. If missing marker, distinguish source record/ghost failure, replay refusal, timing/transport or actual replay/storage defect. No production edits, rebuild, nominee change or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live rev455 and Windows rev546 (keyboard remapping separately owned, #3555 integrated). Exact main7202661ca2bac11980fb42b6f952985fcbc3b0dd. Historical P2 Restart #2990 merged 2026-11-01; #890 physical acceptance remains open but old source gap not a fresh runtime defect. #2758 rapid attract wake merged; #983 read/compare/unlink source now uses shared path lock. Do not redo these source fixes. Selected distinct QA11 cold private Replay from the genuinely earned Switcher archive because prior broad diagnostic51760448688 timed out before the witness. Reuse exact successful producer52228545506 with unexpired cohort18024659186 and binding18025720916 verified listing digests. New experiment branch from current main, harness blobc362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac, exact request8321a9b185511100b7dabb05ec668abf60d925d0, run52300797096 queued. Existing tour steps serve only to create genuine source archive; new cold mode38 ordinary Records action in isolated copy checks source course/mode/record checksum, source-bound moving ghost, replay admission/exact record settlement, no new publication and all four career authority plus archive hashes unchanged. Bounded public receipt; no independent visible ghost comparison, audio, or physical claim. New Python source reviewed, not executed yet. If missing marker, distinguish source record/ghost failure, replay refusal, timing/transport or actual replay/storage defect. No production edits, rebuild, nominee change or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "artifact_id": 18052906048,
+    "artifact_sha256": "5bcd1e54239dc030c8ec6df3e4aa0f0d87b11cc7910a913b4efb05db3636dac3",
+    "job_id": 161747129090,
+    "result": "Read main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide, resumed live rev456. Main7202661ca2bac11980fb42b6f952985fcbc3b0dd unchanged at harness submission. Exact experiment8321a9b185511100b7dabb05ec668abf60d925d0 run52300797096 validate161746912465 and native161747129090 succeeded. Independently downloaded receipt18052906048, 14652 bytes SHA256 5bcd1e54239dc030c8ec6df3e4aa0f0d87b11cc7910a913b4efb05db3636dac3 matches listing/upload, sole JSON CRC clean. Producer52228545506, package18024659186, binding18025720916, executable/fixture/package identities match. Actual cold Records -> Replay of sole earned course:04 race-1p archive, valid record checksum, 4703 frames, 4129 ticks60, source-bound ghost 4701 ordered unique frame samples and 4161 distinct positions. All six required markers exactly once (Records opened, armed, admitted, settled exact record bytes, restored practice SRAM, career baseline preserved), zero refusal and publication markers. All four career authority hashes and archive census/hashes unchanged, original source user preserved. No demonstrated new runtime defect. Submitted byte-identical successful harness c362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac in #3557 head50be468d422e2ff4af6e423063901c1f18e35807, tooling52311393994 and hygiene52311393999 queued. No redundant rebuild, production edit, nominee change, physical or formal credit; ghost data movement is not independent visual fidelity. Retain QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "harness_pr": 3557,
+    "harness_head": "50be468d422e2ff4af6e423063901c1f18e35807",
+    "harness_runs": [
+      52311393994,
+      52311393999
+    ],
+    "harness_status": "open_checks_pending"
   }
 }

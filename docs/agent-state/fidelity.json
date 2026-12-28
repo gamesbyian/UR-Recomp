@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 454,
+  "revision": 455,
   "status": "running",
-  "updated_utc": "2026-12-28T10:58:00Z",
+  "updated_utc": "2026-12-28T11:56:00Z",
   "last_confirmed": {
-    "kind": "resumed_switcher_race_progression_passed",
-    "source_sha": "03a1efdd7b4166d74beedbe35a5336853b0f60c6",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52272168955",
-    "result": "Read live fidelity rev453, main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, and Windows rev544 (keyboard remapping separately owned). Main31d6e9d91a0ebcd4679202242789875d2492423c. Exact experiment source03a1efdd7b4166d74beedbe35a5336853b0f60c6 run52272168955 validate161651602695 and native161651819852 success. Independently downloaded receipt18041156610, 14058 bytes SHA256 179168a5477069866ae4e9b3a3c695a8f9201af870345955f4ab7ec1954a4f6f matches listing/upload, sole JSON CRC clean. Exact producer52228545506/exe/fixture/package identity agrees. Cold Resume from genuine Zoo+Bowl flags; 4775/4775 words, entry2019, settled result6722, earned flag6776, committed6777, returned tour selection6780. Zoo2510 and Bowl764 sampled ranks preserved, Switcher6881 holder0 checksum valid and disk rank agrees, raw/typed identity rider0 row0 medal0 flags[0,1,1,1,0] on exit. One new .urrun, no prior archive. No demonstrated new defect. Submitted #3554 head0c78092e56b877d8e399fa479a872b0c1dcbdb8a blob05fe1bc2923e19436d3519b792b9ef72179f43ee (tested extension plus four stronger assertions independently evaluated against actual receipt, revised code not yet native-executed); tooling52280503834 and hygiene52280503836 in progress. No redundant build, production change, nominee, physical or formal credit. Prior ranks sampled, not independently cold-read after Switcher; do not claim broader independent qualification. Avoid repeating this proven route unless a distinct material question warrants. Preserve QA08 and Zoo auditory holds. Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8147974190. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "resumed_switcher_regression_integrated",
+    "source_sha": "a0f7e220b7428f8ba99be055bb95578a6d8cc01d",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3554",
+    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed rev454, Windows rev545 separately owns controller #3555 and keyboard remapping. Exact #3554 head0c78092e56b877d8e399fa479a872b0c1dcbdb8a, tooling52280503834 and hygiene52280503836 success; single-file harness main/base blob9a4eac1a9d473d797e8f0385e1fdcf5e803103f5 unchanged. Expected-head squash merged a0f7e220b7428f8ba99be055bb95578a6d8cc01d, main blob05fe1bc2923e19436d3519b792b9ef72179f43ee equals reviewed head. Strengthened assertions evaluated against previous authenticated receipt, not native-executed as revised code. Reviewed historical work queue, current open bug issues and prior evidence: #2103 original namespace and ADS defects already integrated, #890 prior P2 restart fix candidate #2990 requires current status before any reopening. QA08 residual has localized chromatic/gray regions with no causality; Zoo additional programmed effect remains credible auditory risk, no new cause. Choose distinct functional route or a decision-changing presentation discriminator, no repeat of demonstrated three-family tour or generic trace expansion. No new production edits, redundant builds, physical/nominee/formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -521,13 +521,15 @@
     52252787348,
     52262214817,
     52262214785,
-    52272168955
+    52272168955,
+    52280503834,
+    52280503836
   ],
   "next": {
-    "work_id": "QA01-RESUMED-SWITCHER-INTEGRATION-NEXT-MATERIAL",
-    "action": "Integrate verified resumed Race regression, then choose next material product-quality issue from current work queue and evidence.",
-    "first_move": "Check exact #3554 head and applicable workflows, preserve required checks, merge if verified and main harness unchanged. Then review current work queue and known material QA08/Zoo auditory holds, select cheapest product-relevant discriminator or repair; no automatic repetition of successful Zoo/Bowl/Switcher route. Coordinate with Windows checkpoint and preserve frozen nominee.",
-    "pass_condition": "Regression integrated with proportionate verification and next distinct player-facing issue advanced; no false acceptance."
+    "work_id": "FIDELITY-NEXT-MATERIAL-PRODUCT",
+    "action": "Select and advance a distinct actionable product-quality defect or missing functional journey after three-family Tour regression integration.",
+    "first_move": "Read current main AGENTS and both live checkpoints. Check #2990 disposition before considering old #890; do not re-open fixed #2103 or collide with Windows controls. Prefer a current material defect or concrete missing acceptance witness; for QA08 use targeted sprite/display chronology only if a specific product decision is affected, for Zoo auditory reopen only with actionable producer cause or comparable perceptual witness. Do not repeat successful Zoo/Bowl/Switcher route.",
+    "pass_condition": "A demonstrated product repair or new distinct behavior witness with proportionate verification; no unsupported formal credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -3085,7 +3087,8 @@
       52280503834,
       52280503836
     ],
-    "harness_status": "pending_checks",
-    "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8147974190"
+    "harness_status": "merged",
+    "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8147974190",
+    "harness_merge": "a0f7e220b7428f8ba99be055bb95578a6d8cc01d"
   }
 }

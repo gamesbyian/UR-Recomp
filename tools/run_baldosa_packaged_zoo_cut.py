@@ -485,13 +485,19 @@ def execute(exe, rom, root, out, fixture):
         "until 0313 == 01 1800\ndump final-entry\n"+
         encode(words[:3295])+"dump final-tally\n"+
         encode(words[3295:duration])+"dump final-result\n"+
-        encode(words[duration:])+"dump final-follow\nwait 120\ndump final-late\nquit\n")
+        encode(words[duration:])+"dump final-follow\nwait 120\ndump final-late\n"
+        "press a 2\nwait 180\ndump final-ack-1\n"
+        "press a 2\nwait 360\ndump final-ack-2\nquit\n")
     receipt={"scope":"controlled four-qualification fixture; only Zoo genuinely earned before final Bowl; not a five-event tour",
              "seed_flags":[1,1,0,1,1],"seed_raw_sha256":sha(disk),
              "observed_selection_cursor":cursor,"expected_input_frames":len(words),
              "source_window_sha256":hashlib.sha256(bowl_raw).hexdigest()}
+    def medal_checksum_words(b):
+        return {"calculated":sum(struct.unpack("<170H",b[0x05e8:0x073c]))&0xffff,
+                "stored":int.from_bytes(b[0x073c:0x073e],"little")}
     def medal_checksum(b):
-        return (sum(struct.unpack("<170H",b[0x05e8:0x073c]))&0xffff)==int.from_bytes(b[0x073c:0x073e],"little")
+        words=medal_checksum_words(b)
+        return words["calculated"]==words["stored"]
     try:
         final_log,final_dump=run("final-award",script,smoke="43",require_stock=False)
     finally:
@@ -500,20 +506,24 @@ def execute(exe, rom, root, out, fixture):
         final_log=log_path.read_text(errors="replace") if log_path.exists() else ""
         receipt["events"]=tour_events(final_log)
         receipt["observer_transitions"]=observer_lines(final_log)
+        receipt["profile_rejections"]=[line for line in final_log.splitlines()
+            if re.fullmatch(r"UR_BALDOSA_NATIVE_PROFILE (?:REJECTED reason=[a-z_0-9]+|PREFLIGHT_REJECTED status=\d+)",line)][:32]
         samples={}
-        for tag in ("final-select","final-entry","final-tally","final-result","final-follow","final-late"):
+        for tag in ("final-select","final-entry","final-tally","final-result","final-follow","final-late","final-ack-1","final-ack-2"):
             if not all((final_dump/(tag+ext)).is_file() for ext in (".sram.bin",".wram.bin")):
                 continue
             state=guest_progress(final_dump,tag)
             b=(final_dump/(tag+".sram.bin")).read_bytes()
             w=(final_dump/(tag+".wram.bin")).read_bytes()
             state.update(track=w[0xce],medal_checksum=medal_checksum(b),
+                         medal_checksum_words=medal_checksum_words(b),
                          bowl_rank=p.decode_qa01_crawler_battery_sram(final_dump/(tag+".sram.bin"),2))
             samples[tag]=state
         receipt["samples"]=samples
         end=disk.read_bytes()
         receipt["disk_after_exit"]=progress(end,0)
         receipt["disk_medal_checksum"]=medal_checksum(end)
+        receipt["disk_medal_checksum_words"]=medal_checksum_words(end)
         receipt["unrelated_medals_preserved"]=end[0x69d:0x72c]==seeded[0x69d:0x72c]
         receipt["unrelated_flags_preserved"]=end[0x107a:0x10a2]==seeded[0x107a:0x10a2]
         receipt["typed_after_exit"]=typed_progress(typed)

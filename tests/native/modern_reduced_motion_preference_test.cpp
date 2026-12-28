@@ -20,6 +20,10 @@ static_assert(modern_reduced_motion_resolve("", 0));
 static_assert(modern_reduced_motion_resolve("yes", 0));
 static_assert(!modern_reduced_motion_resolve("11", 1));
 static_assert(!modern_reduced_motion_resolve("10", -1));
+static_assert(modern_reduced_motion_resolve(nullptr, 1, true));
+static_assert(!modern_reduced_motion_resolve(nullptr, 0, false));
+static_assert(!modern_reduced_motion_resolve("0", 0, true));
+static_assert(modern_reduced_motion_resolve("1", 1, false));
 
 int main() {
     // The host-facing entry point honours the same override without

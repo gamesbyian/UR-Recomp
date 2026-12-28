@@ -138,10 +138,10 @@ def execute(exe, rom, root, out, fixture):
     user,save,disk=init_named(work)
     config=work/"config.ini"
     config.write_text("[Sound]\nEnableAudio = 0\n[General]\nDisableFrameDelay = 1\n",encoding="ascii")
-    def run(name,script):
+    def run(name,script,smoke="1",require_stock=True):
         dump=work/(name+"-dump");dump.mkdir()
         route=work/(name+".script");route.write_text(script,encoding="ascii")
-        env=dict(os.environ,SNESRECOMP_USER_DATA_DIR=str(user),UR_EXECUTION_MODE="modern",UR_BALDOSA_MODERN_ROOT="1",UR_BALDOSA_MODERN_ROOT_KEY_SMOKE="1",UR_BALDOSA_MODERN_PROFILE_SELECT="1",UR_BALDOSA_PROFILE_BOOT_SRAM_WITNESS="1",UR_BALDOSA_MODERN_INPUT="1",UR_BALDOSA_PAUSE_SMOKE="0",UR_NOGAP_GUEST_WITNESS="1",SDL_AUDIODRIVER="dummy",SDL_VIDEODRIVER="windows",SNESRECOMP_DUMP_DIR=str(dump),SNESRECOMP_FRAMEDUMP_PIXELS="0")
+        env=dict(os.environ,SNESRECOMP_USER_DATA_DIR=str(user),UR_EXECUTION_MODE="modern",UR_BALDOSA_MODERN_ROOT="1",UR_BALDOSA_MODERN_ROOT_KEY_SMOKE=smoke,UR_BALDOSA_MODERN_PROFILE_SELECT="1",UR_BALDOSA_PROFILE_BOOT_SRAM_WITNESS="1",UR_BALDOSA_MODERN_INPUT="1",UR_BALDOSA_PAUSE_SMOKE="0",UR_BALDOSA_EARNED_TOUR_TRACE="1",UR_NOGAP_GUEST_WITNESS="1",SDL_AUDIODRIVER="dummy",SDL_VIDEODRIVER="windows",SNESRECOMP_DUMP_DIR=str(dump),SNESRECOMP_FRAMEDUMP_PIXELS="0")
         boot=disk.read_bytes()
         result=subprocess.run([str(exe),"--no-launcher","--config",str(config),"--script",str(route),str(rom)],cwd=work,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding="utf-8",errors="replace",timeout=900)
         # Text capture normalizes Win32 CRLF just as cut() read_text does.
@@ -149,7 +149,10 @@ def execute(exe, rom, root, out, fixture):
         log=result.stdout
         (out/(name+".log")).write_text(log)
         assert result.returncode==0,(name,result.returncode,log[-1000:])
-        verify_handoff(log,boot)
+        if require_stock:
+            verify_handoff(log,boot)
+        else:
+            verify_named_profile_boot_bytes(log,boot,profile)
         verify_typed(user,name)
         for item in dump.iterdir():
             if item.name.endswith((".wram.bin",".sram.bin",".info.json")):
@@ -160,7 +163,7 @@ def execute(exe, rom, root, out, fixture):
     def cut(name,route_script,tag):
         dump=work/(name+"-dump");dump.mkdir()
         route=work/(name+".script");route.write_text(route_script,encoding="ascii")
-        env=dict(os.environ,SNESRECOMP_USER_DATA_DIR=str(user),UR_EXECUTION_MODE="modern",UR_BALDOSA_MODERN_ROOT="1",UR_BALDOSA_MODERN_ROOT_KEY_SMOKE="1",UR_BALDOSA_MODERN_PROFILE_SELECT="1",UR_BALDOSA_PROFILE_BOOT_SRAM_WITNESS="1",UR_BALDOSA_MODERN_INPUT="1",UR_BALDOSA_PAUSE_SMOKE="0",UR_NOGAP_GUEST_WITNESS="1",SDL_AUDIODRIVER="dummy",SDL_VIDEODRIVER="windows",SNESRECOMP_DUMP_DIR=str(dump),SNESRECOMP_FRAMEDUMP_PIXELS="0")
+        env=dict(os.environ,SNESRECOMP_USER_DATA_DIR=str(user),UR_EXECUTION_MODE="modern",UR_BALDOSA_MODERN_ROOT="1",UR_BALDOSA_MODERN_ROOT_KEY_SMOKE="1",UR_BALDOSA_MODERN_PROFILE_SELECT="1",UR_BALDOSA_PROFILE_BOOT_SRAM_WITNESS="1",UR_BALDOSA_MODERN_INPUT="1",UR_BALDOSA_PAUSE_SMOKE="0",UR_BALDOSA_EARNED_TOUR_TRACE="1",UR_NOGAP_GUEST_WITNESS="1",SDL_AUDIODRIVER="dummy",SDL_VIDEODRIVER="windows",SNESRECOMP_DUMP_DIR=str(dump),SNESRECOMP_FRAMEDUMP_PIXELS="0")
         logfile=out/(name+".log")
         boot=disk.read_bytes()
         meta_paths={"typed":save/"host-profile.txt","selector":user/"host-state-v1.txt","catalog":user/"profiles-v1.txt"}
@@ -257,6 +260,67 @@ def execute(exe, rom, root, out, fixture):
     # Raw disk may still be the uninitialized seed: that is evidence of
     # nondurability, not a reason to abort before the cold-process witness.
     assert sha(disk)==sha(out/"earned-live-disk.sram.bin")
+    # Preserve an exact isolated copy of the terminated profile before
+    # either cold journey writes it. No reseeding or synthetic progression.
+    resume_work=root/"cold-resume"
+    resume_work.mkdir()
+    resume_user=resume_work/"user"
+    shutil.copytree(user,resume_user)
+    resume_save=resume_user/"saves"/("profile-"+profile)
+    resume_disk=resume_save/"save.srm"
+    assert all(sha(user/rel)==sha(resume_user/rel) for rel in (
+        "host-state-v1.txt","profiles-v1.txt",
+        "saves/profile-"+profile+"/save.srm",
+        "saves/profile-"+profile+"/host-profile.txt"))
+
+    def progress(raw,row):
+        assert len(raw)==8192
+        rider=raw[0x748]
+        return {"row":row,"rider":rider,"mode":raw[0x10ad],
+                "medal":raw[0x69c+16*row+rider] if row<9 and rider<16 else None,
+                "flags":list(raw[0x1075+5*row:0x107a+5*row]) if row<9 else None}
+
+    def guest_progress(directory,tag):
+        w=(directory/(tag+".wram.bin")).read_bytes()
+        return dict(progress((directory/(tag+".sram.bin")).read_bytes(),w[0xd0]),
+                    menu=w[0x9f],active=w[0x313])
+
+    def typed_progress(path):
+        matches=re.findall(r"^tour_resume=([^\r\n]*)$",path.read_text(),re.M)
+        assert len(matches)==1
+        if not matches[0]: return None
+        match=re.fullmatch(r"([0-9]{1,2}):([0-8]):([0-3]):([01]{5})",matches[0])
+        assert match and int(match[1])<16
+        flags=[int(f) for f in match[4]]
+        assert 0<sum(flags)<5
+        return {"rider":int(match[1]),"row":int(match[2]),
+                "medal":int(match[3]),"flags":flags}
+
+    def observer_lines(log):
+        return re.findall(r"^UR_BALDOSA_EARNED_TOUR_TRACE frame=\d+ previous_frame=\d+ menu=[0-9a-f]{2} active=\d+ course=\d+ players=\d+ owned=[01] authentic=[01] named=[01] replay=[01] mode=\d+ row=\d+ rider=\d+ medal=\d+ flags=[0-9a-f]{2}$",log,re.M)[:512]
+
+    def tour_events(log):
+        patterns=(
+            r"^UR_BALDOSA_LIVE_TOUR_(?:SAVE|COMPLETION) status=(?:committed|refused) rider=\d+ tour=\d+ host_frame=\d+$",
+            r"^UR_BALDOSA_NATIVE_TOUR (?:play_actions_opened=1|play_admission_refused=1|route_requested=(?:resume|restart) rider=\d+ row=\d+|route_settled=(?:resume|restart) menu=f6 rider=\d+ row=\d+|route_rejected=[a-z_0-9-]+ snapshot_retained=1)$",
+            r"^UR_BALDOSA_MODERN_ROOT stock_entered players=\d+ menu=[0-9a-f]{2}$",
+            r"^UR_BALDOSA_TOUR_WITNESS mode=43 edge=\d+ panel=\d+$")
+        return [line for line in log.splitlines()
+                if any(re.fullmatch(pattern,line) for pattern in patterns)][:64]
+
+    samples={tag:guest_progress(dump,tag) for tag in
+             ("race-entered","result-onset","save-minus-one","save-frame",
+              "save-plus-one","original-follow-32")}
+    final=samples["original-follow-32"]
+    row=final["row"]
+    projection={"samples":samples,
+                "zoo_row_at_cut":progress(resume_disk.read_bytes(),0),
+                "selected_row_at_cut":progress(resume_disk.read_bytes(),row),
+                "typed_at_cut":typed_progress(resume_save/"host-profile.txt"),
+                "observer_transitions":observer_lines(log),
+                "observer_trace_capped":"UR_BALDOSA_EARNED_TOUR_TRACE capped=1" in log,
+                "tour_events":tour_events(log)}
+    (out/"tour-progression.json").write_text(json.dumps(projection,indent=2)+"\n")
     coldlog,colddump=run("cold",modern_crawler_script()+"quit\n")
     loaded=p.decode_qa01_crawler_battery_sram(colddump/"race-entered.sram.bin",1)
     shutil.copyfile(disk,out/"cold-exit.sram.bin")
@@ -313,6 +377,37 @@ def execute(exe, rom, root, out, fixture):
     assert len(writes)==1 and writes[0][0]=="committed" and result<int(writes[0][1])<=follow,writes
     assert changed_words==[1] and changed_holders==[1],"unexpected ranked table mutation"
     assert typed_changed and durable and cold_earned and cold_exit_earned and report["live_raw_exact_commit_frame"],"earned rank recovery or exact acknowledged save-frame identity failed"
+
+    # Existing native mode 43 uses ordinary Play and Resume key edges.
+    # Observe either Resume or ordinary stock route without presupposing
+    # that a continuation exists. The rank controls above stay unchanged.
+    work,user,save,disk=resume_work,resume_user,resume_save,resume_disk
+    config=work/"config.ini"
+    config.write_text("[Sound]\nEnableAudio = 0\n[General]\nDisableFrameDelay = 1\n",encoding="ascii")
+    resume_log,resume_dump=run("resume-cold",
+        "turbo on\nuntil 009F == D7 3600\ndump resume-root\nwait 1200\ndump resume-follow\nquit\n",
+        smoke="43",require_stock=False)
+    projection["cold_root"]=guest_progress(resume_dump,"resume-root")
+    projection["cold_follow"]=guest_progress(resume_dump,"resume-follow")
+    projection["cold_events"]=tour_events(resume_log)
+    projection["cold_observer_transitions"]=observer_lines(resume_log)
+    projection["typed_after_cold"]=typed_progress(save/"host-profile.txt")
+    identity={k:final[k] for k in ("rider","row","medal","flags")}
+    baseline_row=samples["race-entered"]
+    earned_qualification=(final["mode"]==1 and final["rider"]<16
+        and row==0 and final["medal"] in range(4)
+        and all(f in (0,1) for f in final["flags"])
+        and 0<sum(final["flags"])<5 and final["flags"][1]==1
+        and baseline_row["row"]==row and baseline_row["flags"][1]==0)
+    projection["earned_unfinished_zoo_qualification"]=earned_qualification
+    projection["typed_matches_earned"]=projection["typed_at_cut"]==identity
+    projection["cold_resume_settled"]=any(
+        "route_settled=resume" in line for line in projection["cold_events"])
+    projection["cold_row_matches_earned"]=all(
+        projection["cold_follow"][k]==identity[k] for k in identity)
+    (out/"tour-progression.json").write_text(json.dumps(projection,indent=2)+"\n")
+    if earned_qualification:
+        assert projection["typed_matches_earned"] and projection["cold_resume_settled"] and projection["cold_row_matches_earned"],"earned tour continuation missing or not resumed"
 
 
 def verify_export_cohort(fixture, source_sha, exe_sha256, zip_sha256, fixture_sha256):
@@ -407,7 +502,7 @@ def main():
             public["failure_line"]=traceback.extract_tb(exc.__traceback__)[-1].lineno
             raise RuntimeError("Zoo cut diagnostic failed; inspect bounded receipt") from None
         finally:
-            for name in ("cut-verdict","unearned-cut","earned-cut"):
+            for name in ("cut-verdict","unearned-cut","earned-cut","tour-progression"):
                 path=raw/(name+".json")
                 if path.is_file():
                     public[name]=json.loads(path.read_text(encoding="utf-8"))

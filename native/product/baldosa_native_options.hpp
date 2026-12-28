@@ -39,9 +39,10 @@ enum class BaldosaOptionsRow : std::uint8_t {
     Volume = 2,
     Controls = 3,
     Reset = 4,
-    Ghost = 5,
+    Motion = 5,
+    Ghost = 6,
 };
-inline constexpr std::size_t kBaldosaOptionsRowCount = 6;
+inline constexpr std::size_t kBaldosaOptionsRowCount = 7;
 inline constexpr int kBaldosaOptionsVolumeStep = 10;
 inline constexpr int kBaldosaOptionsDefaultVolume = 100;
 
@@ -96,6 +97,8 @@ struct BaldosaNativeOptions {
     bool live_display_known = false;
     int volume = kBaldosaOptionsDefaultVolume;
     int ghost = -1; // no active named profile
+    std::optional<bool> motion; // absent = system preference
+    int motion_override = -1; // explicit environment override, if any
     BaldosaOptionsLoad load = BaldosaOptionsLoad::Missing;
     // Exact complete state last read from / written to disk: the CAS token.
     std::optional<HostProductState> persisted;
@@ -142,6 +145,7 @@ constexpr const char* baldosa_options_row_label(
     case BaldosaOptionsRow::Controls: return "CONTROLS";
     case BaldosaOptionsRow::Reset: return "DEFAULTS";
     case BaldosaOptionsRow::Ghost: return "GHOST";
+    case BaldosaOptionsRow::Motion: return "MOTION";
     }
     return "";
 }
@@ -266,10 +270,11 @@ inline bool quarantine_damaged(const std::string& path) {
 // exact state last observed; nullopt means create-only.
 inline BaldosaOptionsStatus persist(
     BaldosaNativeOptions& model, HostDisplayMode display, HostVSyncMode vsync,
-    bool quarantine_first) {
+    bool quarantine_first, std::optional<bool> motion) {
     HostProductState next = model.persisted.value_or(HostProductState{});
     next.settings.display_mode = display;
     next.settings.vsync_mode = vsync;
+    next.settings.reduced_motion = motion;
     std::optional<HostProductState> expected = model.persisted;
     BaldosaOptionsStatus damaged_note = BaldosaOptionsStatus::None;
     if (quarantine_first) {
@@ -282,6 +287,7 @@ inline BaldosaOptionsStatus persist(
         model.path, expected, next)) {
     case HostProductSaveStatus::Saved:
         model.persisted = next;
+        model.motion = next.settings.reduced_motion;
         model.load = BaldosaOptionsLoad::Loaded;
         return damaged_note != BaldosaOptionsStatus::None
             ? damaged_note : BaldosaOptionsStatus::Saved;
@@ -290,6 +296,7 @@ inline BaldosaOptionsStatus persist(
         std::optional<HostProductState> current;
         const auto load = read_state(model.path, current);
         model.persisted = current;
+        model.motion = current ? current->settings.reduced_motion : std::nullopt;
         model.load = load;
         return BaldosaOptionsStatus::ChangedElsewhere;
     }
@@ -312,6 +319,7 @@ inline void baldosa_options_boot(
     model.path = path;
     model.host = host;
     model.load = baldosa_options_detail::read_state(path, model.persisted);
+    model.motion = model.persisted ? model.persisted->settings.reduced_motion : std::nullopt;
     if (model.load == BaldosaOptionsLoad::Loaded && host.valid()) {
         const auto& settings = model.persisted->settings;
         (void)host.apply_display(
@@ -367,6 +375,7 @@ inline void baldosa_options_open(BaldosaNativeOptions& model) {
     baldosa_options_detail::pull_live(model);
     model.load = baldosa_options_detail::read_state(
         model.path, model.persisted);
+    model.motion = model.persisted ? model.persisted->settings.reduced_motion : std::nullopt;
     model.open = true;
     model.controls_help = false;
     model.controls_page = 0;
@@ -409,7 +418,9 @@ inline void change_display_vsync(
         return;
     }
     const bool quarantine = model.load == BaldosaOptionsLoad::Damaged;
-    auto status = persist(model, display, vsync, quarantine);
+    auto status = persist(model, display, vsync, quarantine,
+        success_status == BaldosaOptionsStatus::DefaultsRestored
+            ? std::nullopt : model.motion);
     if (status == BaldosaOptionsStatus::Saved ||
         status == BaldosaOptionsStatus::DamagedQuarantined) {
         model.display = display;
@@ -502,6 +513,18 @@ inline void baldosa_options_adjust(BaldosaNativeOptions& model, int delta) {
         }
         break;
     }
+    case BaldosaOptionsRow::Motion: {
+        if (model.motion_override >= 0) break;
+        const int index = !model.motion ? 0 : *model.motion ? 1 : 2;
+        const int next = (index + (delta > 0 ? 1 : 2)) % 3;
+        const std::optional<bool> motion = next == 0 ? std::nullopt : std::optional<bool>(next == 1);
+        // Preserve the stored display settings if the host refused them.
+        model.status = persist(model,
+            model.persisted ? model.persisted->settings.display_mode : model.display,
+            model.persisted ? model.persisted->settings.vsync_mode : model.vsync,
+            model.load == BaldosaOptionsLoad::Damaged, motion);
+        break;
+    }
     case BaldosaOptionsRow::Controls:
     case BaldosaOptionsRow::Reset:
         break;
@@ -521,6 +544,7 @@ inline void baldosa_options_activate(BaldosaNativeOptions& model) {
     case BaldosaOptionsRow::Display:
     case BaldosaOptionsRow::VSync:
     case BaldosaOptionsRow::Ghost:
+    case BaldosaOptionsRow::Motion:
         baldosa_options_adjust(model, 1);
         break;
     case BaldosaOptionsRow::Volume:
@@ -594,8 +618,11 @@ baldosa_options_row_texts(const BaldosaNativeOptions& model) {
                "SHOW", false};
     rows[4] = {baldosa_options_row_label(BaldosaOptionsRow::Reset),
                "RESTORE", false};
+    rows[5] = {"MOTION", model.motion_override == 1 ? "ENV REDUCED" :
+        model.motion_override == 0 ? "ENV FULL" : !model.motion ? "SYSTEM" :
+        *model.motion ? "REDUCED" : "FULL", model.motion_override < 0};
     if (model.ghost >= 0)
-        rows[5] = {"GHOST", baldosa_options_ghost_label(model.ghost), true};
+        rows[6] = {"GHOST", baldosa_options_ghost_label(model.ghost), true};
     return rows;
 }
 

@@ -391,11 +391,36 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
         raise ValueError("Implicit config leaked into subprocess cwd")
     if (default_user / "host-state-v1.txt").exists():
         raise ValueError("Implicit pad remapping modified racer selection")
+    # Set reduced motion through the real root Options, then cold boot the
+    # same typed store. No environment override is allowed for this journey.
+    motion_work = out / "game8_motion"
+    motion_work.mkdir()
+    motion_user = out / "Motion User"
+    motion_user.mkdir()
+    motion_log = run_game_with_config(
+        exe, rom, motion_user, motion_work, "48", video, timeout,
+        volume=100, motion_stage="save")
+    require(motion_log, "options_adjusted", row="MOTION", status="SAVED")
+    if "UR_BALDOSA_OPTIONS_MOTION event=options_adjusted saved=reduced effective=1" not in motion_log:
+        raise ValueError("Native motion setting was not applied")
+    motion_file = motion_user / "options-v1.txt"
+    motion_bytes = motion_file.read_bytes()
+    if settings_of(motion_file).get("reduced_motion") != "1":
+        raise ValueError("Native motion preference was not persisted")
+    (motion_work / "log.txt").rename(motion_work / "save-log.txt")
+    motion_cold = run_game_with_config(
+        exe, rom, motion_user, motion_work, "48", video, timeout,
+        volume=100, reuse_config=True, motion_stage="cold")
+    if ("UR_BALDOSA_OPTIONS_MOTION event=options_boot saved=reduced effective=1 title=1" not in motion_cold
+            or motion_file.read_bytes() != motion_bytes
+            or (motion_user / "host-state-v1.txt").exists()):
+        raise ValueError("Cold native motion preference or title consumer failed")
     return {
         "scope": "native-windows-options-semantic-pad-journey",
         "readonly_config_case": "enforced_and_refused" if enforced
         else "skipped_account_can_write_readonly_files",
-        "games": 12 + (1 if enforced else 0),
+        "games": 14 + (1 if enforced else 0),
+        "motion_preference_live_and_cold_verified": True,
         "non_acp_unicode_root_exercised": True,
         "post_quarantine_cold_reopen_verified": True,
         "source_binding": {
@@ -421,7 +446,8 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
 
 def run_game_with_config(exe, rom, user, work, smoke, video, timeout, *,
                          volume, read_only=False, custom_pad_maps=False,
-                         reuse_config=False, pad_swap_stage=None, implicit_config=False):
+                         reuse_config=False, pad_swap_stage=None, implicit_config=False,
+                         motion_stage=None):
     """run_game() rewrites config.ini; carry the prior volume forward the way
     the real launcher's persistent config.ini would."""
     import os
@@ -446,6 +472,11 @@ def run_game_with_config(exe, rom, user, work, smoke, video, timeout, *,
            "UR_BALDOSA_MODERN_PROFILE_SELECT": "1",
            "UR_BALDOSA_MODERN_INPUT": "1", "UR_BALDOSA_PAUSE_SMOKE": "0",
            "SDL_VIDEODRIVER": video, "SDL_AUDIODRIVER": "dummy"}
+    if motion_stage:
+        env["UR_BALDOSA_QA_MOTION_OPTIONS_STAGE"] = motion_stage
+        env.pop("UR_REDUCED_MOTION", None)
+    else:
+        env.pop("UR_BALDOSA_QA_MOTION_OPTIONS_STAGE", None)
     if pad_swap_stage:
         env["UR_BALDOSA_QA_PAD_SWAP_STAGE"] = pad_swap_stage
     else:

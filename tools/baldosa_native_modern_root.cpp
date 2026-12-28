@@ -3883,6 +3883,20 @@ static void drive_root_smoke(unsigned frame) {
                              kNativePadNames[direct]);
                 return;
             }
+            if (pair && frame == 88) {
+                // A direct pick held across closing the editor must retain
+                // its release ownership without committing another edit.
+                if (!ur_baldosa_modern_root_gamepad(0, kGamepadBtn_Back, 1) ||
+                    g_pad_swap_confirm || g_pad_swap_first != kGamepadBtn_Back)
+                    std::abort();
+                return;
+            }
+            if (pair && frame == 91) {
+                if (g_options.controls_help ||
+                    !ur_baldosa_modern_root_gamepad(0, kGamepadBtn_Back, 0) ||
+                    g_pad_direct_owned[kGamepadBtn_Back]) std::abort();
+                return;
+            }
             if (pair && frame == 82) {
                 // Hold the real configuration lock over the first explicit
                 // confirmation. No mock mapping or forced result: exercise

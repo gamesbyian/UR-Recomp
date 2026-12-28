@@ -312,8 +312,12 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
         volume=100, reuse_config=True, pad_swap_stage="pair")
     pair_marker = ("UR_BALDOSA_OPTIONS_PAD_PAIR seat=1 result=MAPPING SAVED "
                    "first=SOUTH:SELECT second=BACK:SNES B")
-    if pair_log.splitlines().count(pair_marker) != 1:
-        raise ValueError("Selected South/Back swap did not apply")
+    busy_marker = ("UR_BALDOSA_OPTIONS_PAD_PAIR seat=1 result=CONFIG BUSY "
+                   "first=SOUTH:SNES B second=BACK:SELECT")
+    pair_lines = pair_log.splitlines()
+    if (pair_lines.count(busy_marker) != 1 or pair_lines.count(pair_marker) != 1
+            or pair_lines.index(busy_marker) >= pair_lines.index(pair_marker)):
+        raise ValueError("Selected South/Back swap did not retain and retry the busy confirmation")
     pair_saved = ini.read_bytes()
     if pair_saved != saved_pad_config.replace(
             b"Controls = DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,B,A,Y,X,L1,R1",

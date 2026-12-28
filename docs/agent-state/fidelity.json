@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 465,
+  "revision": 466,
   "status": "running",
-  "updated_utc": "2026-12-28T21:59:00Z",
+  "updated_utc": "2026-12-28T22:56:24Z",
   "last_confirmed": {
-    "kind": "final_award_repair_verified_native_harness_submitted",
-    "source_sha": "6b9853341a2a711cc80569d7402e4ac1893da28d",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52384271113",
-    "result": "Read live fidelity rev464, main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. Main984192ab687355c8f0ff3f61475d1329cf2f3e61 unchanged. Exact consumer6b9853341a2a711cc80569d7402e4ac1893da28d run52384271113 validate162032402510 and native162032650848 success; actual receipt18087461468 independently downloaded, 11350 bytes SHA256 41754d1279f073ffbac4698e4a209de0eb2af7e5a31d3430fc3f9cbc83a2d338 matches listing/upload, sole JSON member CRC clean. Exact producer52374675726, package18086271758, binding18085267559 and executable/package/fixture hashes agree; consumer validated same-run outer digests and member sets. Actual cold Resume, 3397/3397 input words matched, Bowl764 rank holder0 valid record checksum, medal0→1 at frame5298; late f5441 checksum calculated46132/stored46131, exactly one completion committed f5599, acknowledgement f5624 valid46132/46132; no profile rejection. Cold boot after ordinary exit: guest/disk medal1, valid checksums, row flags zero, typed continuation absent, no new completion event, unrelated medals/flags and original source profile preserved. Repair verified in controlled four-qualification fixture (three seeded, Zoo and final Bowl earned); not full five-event tour, physical or formal qualification. Submitted #3562 head54e921d5ca42e14c1f1396e6692845433cf0b4ea blob a5ba5e50629c78076b135949a7044d1adcff8235 retaining the exact executed final-award block after prior private replay and all existing assertions, receipt adds only final-award JSON. Combined harness not native-executed. Tooling52394341329 and hygiene52394341374 queued. Windows rev555 owns #3561, no overlap. Handoff #978 comment8165631573. No redundant build, production edit, nominee change or formal credit. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "final_award_regression_integrated_four_earned_qualification_queued",
+    "source_sha": "17993821b0d6d03f4b2b26ede0d36d831c9a1c87",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52404030255",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan and live rev465. #3562 exact head54e921d5ca42e14c1f1396e6692845433cf0b4ea tooling52394341329 and hygiene52394341374 succeeded; premerge main harness c362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac and proposed a5ba5e50629c78076b135949a7044d1adcff8235 matched checkpoint. Expected-head squash merged fb602c1060cabd0fc59a0c32a26eea70201e385b and main harness blob confirmed identical to tested PR. Combined native harness not executed as a unit. Windows rev556 independently owns #3561 controls. New distinct experiment uses exact same repaired Windows package cohort18086271758 and binding18085267559 (listing digests match, unexpired); no rebuild. Branch experiments/fidelity-four-earned-crawler-20261228 from merged main, harness blob403b983085f93e99793d8974889a4b14e98cad2b, cohort blob51ea372a0de35059a1be84e0dec47935d78ed27e, request blob39193c04f893aa81931817682af7573700bddf34, exact source17993821b0d6d03f4b2b26ede0d36d831c9a1c87, push run52404030255 queued. Recreate genuine Zoo/Bowl/Switcher as necessary setup; no seeded extra flags; isolated cold Dragster survey and actual selection, registered original entry794/result2874 (paired positive original/native run52072117536), 2152 exact supplied words, samples through result and settle, fourth flag, valid earned rank, new archive and preservation of previous three ranks/archives and source authority, cold Resume with four flags. New route and score not assumed; if failure distinguish selection/input/result sampling from actual persistence defect. Replay/final-award blocks omitted only on experiment branch to avoid unnecessary repeats; main retains them. No runtime verification of new recipe yet, no production edit, nominee change, physical or formal credit; retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -538,13 +538,15 @@
     52374675726,
     52374548017,
     52374547908,
-    52384271113
+    52384271113,
+    52394341329,
+    52394341374
   ],
   "next": {
-    "work_id": "FIDELITY-NATIVE-FINAL-AWARD-REGRESSION-INTEGRATION",
-    "action": "Integrate retained final-award regression and advance distinct material player journey or known defect.",
-    "first_move": "Check exact #3562 head54e921d5ca42e14c1f1396e6692845433cf0b4ea tooling52394341329 and hygiene52394341374, verify current main harness remains baseline c362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac, then integrate expected-head after applicable checks. Preserve all earlier regression assertions. Combined harness is not yet native-executed; reuse matching package if a new material journey merits execution, rather than rerun completed final-award proof solely for status. Then select distinct genuine player journey (e.g. remaining tour courses/next unlock if registered original input is available) or demonstrated material defect per main policy; coordinate Windows workstream. Preserve QA08/Zoo auditory holds, no formal credit.",
-    "pass_condition": "Previously proven native final-award block retained without removing existing checks; subsequent work answers a distinct product-relevant question or resolves a demonstrated defect."
+    "work_id": "FIDELITY-FOUR-EARNED-CRAWLER",
+    "action": "Inspect new genuinely earned fourth qualification, repair actual material failures, and advance toward a complete tour.",
+    "first_move": "Check exact run52404030255 jobs/artifact and authenticate bounded receipt. If failure distinguish prerequisite, cursor/track, recorded input/result observation and actual guest-owned persistence. If successful retain verified evidence, assess registered Monster original input and final genuine tour feasibility. Do not rerun previous final-award proof or build unnecessarily. Coordinate Windows workstream and preserve QA08/Zoo auditory holds.",
+    "pass_condition": "Fourth genuine earned Dragster flag and rank persisted with prior three, cold Resume, source and existing archives preserved; no full tour claim without Monster."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -3218,9 +3220,23 @@
           52394341329,
           52394341374
         ],
-        "harness_status": "open",
-        "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8165631573"
+        "harness_status": "merged",
+        "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8165631573",
+        "harness_merge": "fb602c1060cabd0fc59a0c32a26eea70201e385b",
+        "integration_result": "Exact head tooling and hygiene passed; expected-head squash, postmerge blob equals a5ba5e50629c78076b135949a7044d1adcff8235. Combined native harness not executed."
       }
     }
+  },
+  "pending_four_earned_crawler": {
+    "status": "queued",
+    "branch": "experiments/fidelity-four-earned-crawler-20261228",
+    "base_sha": "fb602c1060cabd0fc59a0c32a26eea70201e385b",
+    "source_sha": "17993821b0d6d03f4b2b26ede0d36d831c9a1c87",
+    "harness_blob": "403b983085f93e99793d8974889a4b14e98cad2b",
+    "request_blob": "39193c04f893aa81931817682af7573700bddf34",
+    "run_id": 52404030255,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52404030255",
+    "producer_run_id": 52374675726,
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan and live rev465. #3562 exact head54e921d5ca42e14c1f1396e6692845433cf0b4ea tooling52394341329 and hygiene52394341374 succeeded; premerge main harness c362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac and proposed a5ba5e50629c78076b135949a7044d1adcff8235 matched checkpoint. Expected-head squash merged fb602c1060cabd0fc59a0c32a26eea70201e385b and main harness blob confirmed identical to tested PR. Combined native harness not executed as a unit. Windows rev556 independently owns #3561 controls. New distinct experiment uses exact same repaired Windows package cohort18086271758 and binding18085267559 (listing digests match, unexpired); no rebuild. Branch experiments/fidelity-four-earned-crawler-20261228 from merged main, harness blob403b983085f93e99793d8974889a4b14e98cad2b, cohort blob51ea372a0de35059a1be84e0dec47935d78ed27e, request blob39193c04f893aa81931817682af7573700bddf34, exact source17993821b0d6d03f4b2b26ede0d36d831c9a1c87, push run52404030255 queued. Recreate genuine Zoo/Bowl/Switcher as necessary setup; no seeded extra flags; isolated cold Dragster survey and actual selection, registered original entry794/result2874 (paired positive original/native run52072117536), 2152 exact supplied words, samples through result and settle, fourth flag, valid earned rank, new archive and preservation of previous three ranks/archives and source authority, cold Resume with four flags. New route and score not assumed; if failure distinguish selection/input/result sampling from actual persistence defect. Replay/final-award blocks omitted only on experiment branch to avoid unnecessary repeats; main retains them. No runtime verification of new recipe yet, no production edit, nominee change, physical or formal credit; retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

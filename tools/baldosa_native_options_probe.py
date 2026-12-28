@@ -315,7 +315,9 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
     busy_marker = ("UR_BALDOSA_OPTIONS_PAD_PAIR seat=1 result=CONFIG BUSY "
                    "first=SOUTH:SNES B second=BACK:SELECT")
     pair_lines = pair_log.splitlines()
-    if (pair_lines.count("UR_BALDOSA_OPTIONS_PAD_CAPTURE navigation=1 selection_only=1") != 1
+    if (pair_lines.count("UR_BALDOSA_OPTIONS_PAD_INVALID source_blocked=1") != 1
+            or pair_lines.count("UR_BALDOSA_OPTIONS_PAD_INVALID destination_blocked=1") != 1
+            or pair_lines.count("UR_BALDOSA_OPTIONS_PAD_CAPTURE navigation=1 selection_only=1") != 1
             or pair_lines.count("UR_BALDOSA_OPTIONS_PAD_CAPTURE destination=EAST") != 1
             or pair_lines.count("UR_BALDOSA_OPTIONS_PAD_DIRECT destination=BACK") != 1
             or pair_lines.count(busy_marker) != 1 or pair_lines.count(pair_marker) != 1

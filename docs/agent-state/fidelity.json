@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 448,
+  "revision": 449,
   "status": "running",
-  "updated_utc": "2026-12-28T05:03:24Z",
+  "updated_utc": "2026-12-28T06:01:02Z",
   "last_confirmed": {
-    "kind": "zoo_first_tour_observer_repair_integrated",
-    "source_sha": "8e8d7d4dd96dfeda8429200f811a08efd5ce5519",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3548",
-    "result": "Read current main AGENTS and execution guide, resumed live rev447. Exact-head #3548 all four workflows passed (hygiene, full sharded tooling, Linux Modern heavy native, Win32 bridge); specific native earned-tour step skipped. Main had only disjoint #3547 motion changes. Squash merged #3548 and verified all three merged blob SHAs match tested head. No repaired Zoo runtime result yet. Requested single consolidated native export 52228545506 from exact merged main plus experiment request, source 583b54ed7d38fb08b1f903485db06abac8748bf7, in progress; coordinated Windows in #978 comment8139765517. Prepared follow-up probe branch experiments/fidelity-zoo-repaired-cold-cut-20261228 commit 400258dcefe66f39cfa9abadaf1637aad68ff4e0, harness blob a02810e539907c1b82e9d5943fc5df4a9f137715: sample all remaining fixed-tail guest frames, bind final disk to last acknowledged save, verify rank at rank-save frame, require real positive tour save and settled cold mode43 Resume (the previous ordinary cold Play path would now show the continuation panel), negative controls retained. Source reviewed but probe has not run or been syntax-tested; no manifest/request yet. Frozen nominee and formal acceptance unchanged. Preserve QA08 and Zoo auditory holds.\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable). Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8139765517"
+    "kind": "repaired_windows_export_verified_cold_resume_probe_dispatched",
+    "source_sha": "aca5c571ceecea20848c84dd750ea654b9ec95b1",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52235923305",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, resumed rev448. Main 8e8d7d4dd96dfeda8429200f811a08efd5ce5519 unchanged. Exact export run52228545506 validate161510764312 and native161510917377 both success; native journeys, packaged CMD, fault and export steps passed, specific earned tour step skipped. Independently downloaded cohort18024659186 and binding18025720916; verified outer SHA256/length, CRCs, 5 cohort members, 3 SHA256SUMS rows, both x64 PE32+, 4 inner package members, identical packaged/exported PE and binding source/ZIP/PE identity. Four imported helper blobs match producer; reviewed fixed-tail generation and cold rank decoder, not syntax-tested. Manifest committed 08831644d6b3603e2f692435ccc448798d9ab0a9 and request aca5c571ceecea20848c84dd750ea654b9ec95b1; exact push run52235923305 queued. No duplicate build, production change, physical test or formal acceptance. Preserve frozen nominee, QA08 and Zoo auditory holds. Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8140933621\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -513,12 +513,13 @@
     52221055464,
     52221055467,
     52221055477,
-    52221055575
+    52221055575,
+    52228545506
   ],
   "next": {
     "work_id": "QA01-ZOO-FIRST-TOUR-RIDER-SETTLEMENT",
-    "action": "Complete exact cohort export and dispatch prepared repaired cold Zoo probe.",
-    "first_move": "Inspect 52228545506 actual jobs and artifact metadata, obtain exact source/cohort/binding/ZIP/PE/fixture SHA256 from verified export, review prepared probe (including fixed-tail dump syntax and cold Resume rank decoding), bind manifest on prepared branch then update experiments/request.json to windows_zoo_cut. Inspect actual receipt and repair demonstrated failure at cause; no duplicate builds. Coordinate Windows, preserve QA08 and Zoo auditory holds.",
+    "action": "Inspect actual repaired cold Zoo qualification against verified new Windows cohort; resolve any demonstrated failure.",
+    "first_move": "Inspect exact run52235923305 jobs and bounded receipt. Independently verify digest, exact source/cohort/exe/fixture identity, 5195 matched inputs, negative cut, rank and latest acknowledged save, genuine positive tour save and settled cold Resume. If failure, distinguish harness/route timing from production; repair cause, reuse cohort if sufficient. Coordinate Windows; preserve QA08 and Zoo auditory holds.",
     "pass_condition": "Actual packaged fresh-profile Zoo qualification persisted to exact latest acknowledged disk bytes and restored through settled cold Resume Tour; genuine 5195 input and earned/unearned rank controls preserved. No formal credit without ledger requirements."
   },
   "fallback": {
@@ -2995,7 +2996,7 @@
     ]
   },
   "pending_windows_zoo_repaired_export": {
-    "status": "in_progress",
+    "status": "verified_probe_queued",
     "branch": "experiments/fidelity-zoo-tour-repaired-export-20261228",
     "base_sha": "8e8d7d4dd96dfeda8429200f811a08efd5ce5519",
     "source_sha": "583b54ed7d38fb08b1f903485db06abac8748bf7",
@@ -3005,6 +3006,18 @@
     "probe_source_sha": "400258dcefe66f39cfa9abadaf1637aad68ff4e0",
     "probe_blob": "a02810e539907c1b82e9d5943fc5df4a9f137715",
     "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8139765517",
-    "scope": "Fresh current-main consolidated export including #3548 and #3547; prepared probe requires exact latest acknowledged save plus genuine rank, actual settled cold Resume and negative controls. Probe not yet dispatched; review syntax and cold rank decoding when binding manifest."
+    "scope": "Fresh current-main consolidated export including #3548 and #3547; prepared probe requires exact latest acknowledged save plus genuine rank, actual settled cold Resume and negative controls. Probe not yet dispatched; review syntax and cold rank decoding when binding manifest.",
+    "cohort_id": 18024659186,
+    "binding_id": 18025720916,
+    "cohort_sha256": "81a84fc6b7c5d262f138fbcd417c37c256b8e4044373ba6e44ffa77995ad44fb",
+    "binding_sha256": "49b2be7b2b2a7c46392cbfa916fedef64eab43a80251038ed8a0250c1196a159",
+    "zip_sha256": "fa9d4fc6b61c12d7869194677222d86d8917440eb26cd74f47331256aee03893",
+    "exe_sha256": "a608d6cd42b311ab6347aac4d0bfbb8d4dc3082a55dcd413bea76564bff04a33",
+    "fixture_sha256": "82fde45b4666a180618c1c7741fcf63a7920f516fe70ea720dc4ffcf00d98f19",
+    "manifest_commit": "08831644d6b3603e2f692435ccc448798d9ab0a9",
+    "probe_request_commit": "aca5c571ceecea20848c84dd750ea654b9ec95b1",
+    "probe_run_id": 52235923305,
+    "probe_url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52235923305",
+    "continuation_handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8140933621"
   }
 }

@@ -767,6 +767,164 @@ def execute(exe, rom, root, out, fixture):
 
 
 
+    # Controlled completion test: three extra qualifications are fixture data,
+    # not earned events. The final Bowl result and medal must come from the
+    # guest. Never write to the genuinely earned source profile.
+    rels=("host-state-v1.txt","profiles-v1.txt",
+          "saves/profile-"+profile+"/save.srm",
+          "saves/profile-"+profile+"/host-profile.txt")
+    cut_user=root/"earned"/"user"
+    before={rel:sha(cut_user/rel) for rel in rels}
+    work=root/"final-award";work.mkdir()
+    user=work/"user";shutil.copytree(cut_user,user)
+    save=user/"saves"/("profile-"+profile)
+    disk=save/"save.srm"
+    typed=save/"host-profile.txt"
+    raw=disk.read_bytes()
+    assert progress(raw,0)["flags"]==[0,1,0,0,0]
+    assert typed_progress(typed)=={"rider":0,"row":0,"medal":0,"flags":[0,1,0,0,0]}
+    seeded=bytearray(raw);seeded[0x1075:0x107a]=bytes([1,1,0,1,1])
+    old=typed.read_bytes()
+    stock=b"stock_sram="+raw.hex().encode("ascii")
+    flag=b"tour_resume=0:0:0:01000"
+    assert old.count(stock)==1 and old.count(flag)==1
+    disk.write_bytes(seeded)
+    typed.write_bytes(old.replace(stock,b"stock_sram="+seeded.hex().encode("ascii")).replace(flag,b"tour_resume=0:0:0:11011"))
+    verify_typed(user,"final-award-seed")
+    config=work/"config.ini"
+    config.write_text("[Sound]\nEnableAudio = 0\n[General]\nDisableFrameDelay = 1\n",encoding="ascii")
+    seeded_work,seeded_user=work,user
+    seeded_before={rel:sha(user/rel) for rel in rels}
+    # Survey the stock cursor on a separate clone, so it cannot alter the
+    # fixture consumed by the actual final-event process.
+    work=root/"final-award-survey";work.mkdir()
+    user=work/"user";shutil.copytree(seeded_user,user)
+    save=user/"saves"/("profile-"+profile);disk=save/"save.srm"
+    config=work/"config.ini";shutil.copyfile(seeded_work/"config.ini",config)
+    survey_log,survey_dump=run("final-survey","turbo on\nuntil 009F == D7 3600\nwait 1200\ndump survey\nquit\n",smoke="43",require_stock=False)
+    cursor=(survey_dump/"survey.wram.bin").read_bytes()[0x9b]
+    assert 0<=cursor<5 and guest_progress(survey_dump,"survey")["menu"]==0xf6
+    assert guest_progress(survey_dump,"survey")["flags"]==[1,1,0,1,1]
+    work,user=seeded_work,seeded_user
+    save=user/"saves"/("profile-"+profile);disk=save/"save.srm"
+    config=work/"config.ini";typed=save/"host-profile.txt"
+    assert all(sha(user/rel)==seeded_before[rel] for rel in rels)
+    selection="".join("press "+("down" if cursor<2 else "up")+" 2\nwait 12\n"
+                      for _ in range(abs(2-cursor)))
+    entry,duration,tail=8620,3365,32
+    off=meta["controller_data_offset"]+2*entry
+    bowl_raw=data[off:off+2*(duration+tail)]
+    words=[movie.translate_mask(v[0]) for v in struct.iter_unpack("<H",bowl_raw)]
+    assert len(words)==duration+tail
+    script=("turbo on\nuntil 009F == D7 3600\nwait 1200\ndump final-select\nuntil 009F == F6 1\n"
+        +f"until 009B == {cursor:02X} 1\n"+selection+
+        "until 009B == 02 600\nwait 30\npress a 2\n"
+        "until 009F == 16 1200\nwait 60\npress a 2\n"
+        "until 0313 == 01 1800\ndump final-entry\n"+
+        encode(words[:3295])+"dump final-tally\n"+
+        encode(words[3295:duration])+"dump final-result\n"+
+        encode(words[duration:])+"dump final-follow\nwait 120\ndump final-late\n"
+        "press a 2\nwait 180\ndump final-ack-1\n"
+        "press a 2\nwait 360\ndump final-ack-2\nquit\n")
+    receipt={"scope":"controlled four-qualification fixture; only Zoo genuinely earned before final Bowl; not a five-event tour",
+             "seed_flags":[1,1,0,1,1],"seed_raw_sha256":sha(disk),
+             "observed_selection_cursor":cursor,"expected_input_frames":len(words),
+             "source_window_sha256":hashlib.sha256(bowl_raw).hexdigest()}
+    def medal_checksum_words(b):
+        return {"calculated":sum(struct.unpack("<170H",b[0x05e8:0x073c]))&0xffff,
+                "stored":int.from_bytes(b[0x073c:0x073e],"little")}
+    def medal_checksum(b):
+        words=medal_checksum_words(b)
+        return words["calculated"]==words["stored"]
+    try:
+        final_log,final_dump=run("final-award",script,smoke="43",require_stock=False)
+    finally:
+        final_dump=work/"final-award-dump"
+        log_path=out/"final-award.log"
+        final_log=log_path.read_text(errors="replace") if log_path.exists() else ""
+        receipt["events"]=tour_events(final_log)
+        receipt["observer_transitions"]=observer_lines(final_log)
+        receipt["profile_rejections"]=[line for line in final_log.splitlines()
+            if re.fullmatch(r"UR_BALDOSA_NATIVE_PROFILE (?:REJECTED reason=[a-z_0-9]+|PREFLIGHT_REJECTED status=\d+)",line)][:32]
+        samples={}
+        for tag in ("final-select","final-entry","final-tally","final-result","final-follow","final-late","final-ack-1","final-ack-2"):
+            if not all((final_dump/(tag+ext)).is_file() for ext in (".sram.bin",".wram.bin")):
+                continue
+            state=guest_progress(final_dump,tag)
+            b=(final_dump/(tag+".sram.bin")).read_bytes()
+            w=(final_dump/(tag+".wram.bin")).read_bytes()
+            state.update(track=w[0xce],host_frame=p.observed_dump_frame(final_log,tag),
+                         medal_checksum=medal_checksum(b),
+                         medal_checksum_words=medal_checksum_words(b),
+                         bowl_rank=p.decode_qa01_crawler_battery_sram(final_dump/(tag+".sram.bin"),2))
+            samples[tag]=state
+        receipt["samples"]=samples
+        end=disk.read_bytes()
+        receipt["disk_after_exit"]=progress(end,0)
+        receipt["disk_medal_checksum"]=medal_checksum(end)
+        receipt["disk_medal_checksum_words"]=medal_checksum_words(end)
+        receipt["unrelated_medals_preserved"]=end[0x69d:0x72c]==seeded[0x69d:0x72c]
+        receipt["unrelated_flags_preserved"]=end[0x107a:0x10a2]==seeded[0x107a:0x10a2]
+        receipt["typed_after_exit"]=typed_progress(typed)
+        receipt["source_user_preserved"]=all(sha(cut_user/rel)==before[rel] for rel in rels)
+        receipt["completion_events"]=[line for line in receipt["events"] if "UR_BALDOSA_LIVE_TOUR_COMPLETION" in line]
+        if "final-entry" in samples and "final-follow" in samples:
+            start=p.observed_dump_frame(final_log,"final-entry")
+            finish=p.observed_dump_frame(final_log,"final-follow")
+            actual=[(int(f),int(w,16)) for f,w in re.findall(
+                r"^UR_NOGAP_GUEST frame=(\d+) word=([0-9a-fA-F]{8})$",final_log,re.M)
+                if start<int(f)<=finish]
+            receipt["actual_input_frames"]=len(actual)
+            receipt["input_match"]=(finish-start==len(words) and
+                actual==[(start+i+1,0x40000000|w) for i,w in enumerate(words)])
+        (out/"final-award.json").write_text(json.dumps(receipt,indent=2)+"\n")
+    assert any("route_settled=resume" in line for line in receipt["events"])
+    assert samples["final-entry"]["track"]==2 and samples["final-entry"]["active"]==1
+    assert samples["final-entry"]["flags"]==[1,1,0,1,1] and samples["final-entry"]["medal"]==0
+    assert receipt["input_match"]
+    assert any(s["medal"]==1 and s["flags"]==[0]*5 and s["active"]!=1 for s in samples.values()),"guest final award not observed"
+    assert len(receipt["completion_events"])==1 and "status=committed rider=0 tour=0" in receipt["completion_events"][0]
+    assert receipt["typed_after_exit"] is None
+    assert receipt["disk_after_exit"]["medal"]==1 and receipt["disk_after_exit"]["flags"]==[0]*5
+    assert receipt["disk_medal_checksum"] and receipt["unrelated_medals_preserved"] and receipt["unrelated_flags_preserved"]
+    assert receipt["source_user_preserved"]
+    # Acknowledgement must settle the guest checksum before the host
+    # consumes the completion witness; the known delayed route is not a
+    # license to accept a pre-ack publication.
+    event=re.fullmatch(r"UR_BALDOSA_LIVE_TOUR_COMPLETION status=committed rider=0 tour=0 host_frame=(\d+)",
+                       receipt["completion_events"][0])
+    assert event
+    commit_frame=int(event[1])
+    assert samples["final-ack-1"]["medal_checksum"]
+    if not samples["final-late"]["medal_checksum"]:
+        assert samples["final-late"]["host_frame"]<commit_frame<=samples["final-ack-1"]["host_frame"]
+    assert not any("native_sram_intent_not_durable" in line for line in receipt["profile_rejections"])
+    # Fresh process with the completed profile. Verify raw/typed authority
+    # via the existing fixture verifier and guest boot-byte witness; no
+    # continuation may reappear on ordinary Play or shutdown.
+    receipt["completion_frame"]=commit_frame
+    (out/"final-award.json").write_text(json.dumps(receipt,indent=2)+"\n")
+    cold_log,cold_dump=run("final-award-cold","turbo on\nuntil 009F == D7 3600\ndump cold-completed\nquit\n",
+                           require_stock=False)
+    cold=(cold_dump/"cold-completed.sram.bin").read_bytes()
+    cold_disk=disk.read_bytes()
+    receipt["cold"]={"guest_medal":cold[0x69c],
+        "guest_medal_checksum":medal_checksum(cold),
+        "disk_medal":cold_disk[0x69c],
+        "disk_medal_checksum":medal_checksum(cold_disk),
+        "disk_flags":list(cold_disk[0x1075:0x107a]),
+        "typed":typed_progress(typed),
+        "events":tour_events(cold_log),
+        "unrelated_medals_preserved":cold_disk[0x69d:0x72c]==seeded[0x69d:0x72c],
+        "unrelated_flags_preserved":cold_disk[0x107a:0x10a2]==seeded[0x107a:0x10a2]}
+    (out/"final-award.json").write_text(json.dumps(receipt,indent=2)+"\n")
+    assert receipt["cold"]["guest_medal"]==receipt["cold"]["disk_medal"]==1
+    assert receipt["cold"]["guest_medal_checksum"] and receipt["cold"]["disk_medal_checksum"]
+    assert receipt["cold"]["typed"] is None and receipt["cold"]["disk_flags"]==[0]*5
+    assert receipt["cold"]["unrelated_medals_preserved"] and receipt["cold"]["unrelated_flags_preserved"]
+    assert not any("UR_BALDOSA_LIVE_TOUR_COMPLETION" in line for line in receipt["cold"]["events"])
+
+
 def verify_export_cohort(fixture, source_sha, exe_sha256, zip_sha256, fixture_sha256):
     """Bind the fixture to the existing exact-source reusable Windows export."""
     root = fixture.parent
@@ -859,7 +1017,7 @@ def main():
             public["failure_line"]=traceback.extract_tb(exc.__traceback__)[-1].lineno
             raise RuntimeError("Zoo cut diagnostic failed; inspect bounded receipt") from None
         finally:
-            for name in ("cut-verdict","unearned-cut","earned-cut","tour-progression","resumed-bowl","resumed-switcher","switcher-replay"):
+            for name in ("cut-verdict","unearned-cut","earned-cut","tour-progression","resumed-bowl","resumed-switcher","switcher-replay","final-award"):
                 path=raw/(name+".json")
                 if path.is_file():
                     public[name]=json.loads(path.read_text(encoding="utf-8"))

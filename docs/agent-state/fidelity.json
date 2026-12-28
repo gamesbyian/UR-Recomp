@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 444,
+  "revision": 445,
   "status": "running",
-  "updated_utc": "2026-12-28T01:00:00Z",
+  "updated_utc": "2026-12-28T02:05:03Z",
   "last_confirmed": {
-    "kind": "windows_zoo_external_cut_exact_save_boundary_pass",
-    "source_sha": "d72ed5022a1a49aad8a7f25153df910f85ba8ac1",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52192174789",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live rev443 and Windows rev534; main adc5acaffc8b685baf39ea3c88be36d82c65101b unchanged, #3545 Windows-owned. Run52192174789 source d72ed5022a1a49aad8a7f25153df910f85ba8ac1 validate161394242493 and windows_zoo_cut161394425838 success. Independently downloaded receipt18008837089 4464 bytes SHA256 ea858c97cf5aa3e2d46a4a1c6ac1b8a3b09ab814fca199c7de13d800aa10b865 matches listing, sole JSON CRC clean; exact producer/cohort/exe/fixture identities agree. Both actual Popen TerminateProcess cuts passed, no quit/session-end, live/postkill raw and metadata hashes equal; negative seed/typed unchanged, cold default, no phantom archive. 5195/5195 input words matched, sole committed frame6837=result+12. Full8192-byte disk hash equals guest at6836 and6837; +1 differs only at4214 (0x1076, documented in-tour flag region); +20 also at4263 (0x10A7). Thus prior +32 comparator failed on later guest mutations, not write integrity; actual 25.10s holder0, all150 rank words/holders and checksum64622 preserved through live/follow/cold/exit, only index1 changed. Cold exit differs97 bytes, first64 offsets retained (many saved context, no complete classification); no independent raw scratch, no claim that all unrelated progression state is durable. Check whether late 0x1076 change has material Modern resume/progression consequence before another run; stock resets flags on rider confirmation per docs/knowledge/progression-sram-and-results.md, Modern may differ. No rerun solely for raw equality. Submitted byte-identical tested harness dabfc0ff311ca7aad165be488a295851481df258 to main in #3546 head587e987d1eb8c155f8575643f1831f458a40615f, hygiene52198993563 in progress, tooling52198993619 queued; not merged yet. Fixed route captures result+12 and fails closed on changed save frame. #978 comment8134982897. Earlier cohort predates #3542/#3544, no new nominee, no production changes, physical or formal credit. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "zoo_save_frame_harness_integrated_progression_risk_bounded",
+    "source_sha": "7c999c47fa59d4d2d3e106dd5f485114d2432ac5",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3546",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live rev444; Windows rev535 #3545 integrated c1e5817f, frozen nominee unchanged. #3546 exact head587e987d1eb8c155f8575643f1831f458a40615f hygiene52198993563 and tooling52198993619 completed success; reviewed patch and merged with expected-head guard 7c999c47fa59d4d2d3e106dd5f485114d2432ac5, verified main and merged harness blob dabfc0ff311ca7aad165be488a295851481df258 identical to tested run52192174789. Source review of progression knowledge, Modern contract, uniracers_tour_resume.{hpp,cpp}, baldosa_native_profile_sram_checkpoint.hpp, tools/baldosa_native_pause_lifecycle.cpp and tools/baldosa_modern_profile_activation.cpp: 0x1076 is Crawler event slot1 qualification flag; Modern Resume Tour explicitly persists an unfinished row. Rank-only checkpoint can omit earned continuation; separate owned observer requires stable qualifying row on consecutive result observations and checkpoint publishes typed continuation only when it matches raw. The previous save at +12 precedes flag change +13, and cut disk equals +12. Earlier evidence proves rank integrity but not earned progression durability. Credible bounded risk, not confirmed general data-loss defect. Next discriminate actual qualification row and typed continuation, cold Play/Resume surface and observer admission; no arbitrary raw equivalence or repeat solely for offsets. Handoff https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8136322179. No new production edit or runtime run or formal acceptance; preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -506,13 +506,15 @@
     52178444805,
     52178444847,
     52185368743,
-    52192174789
+    52192174789,
+    52198993563,
+    52198993619
   ],
   "next": {
-    "work_id": "QA01-EXACT-CANDIDATE-PERSISTENCE",
-    "action": "Integrate tested save-frame harness correction and adjudicate whether subsequent guest tour-flag mutation creates a material Modern persistence risk.",
-    "first_move": "Check #3546 exact head workflows and merge after applicable checks. Review current Modern resume/progression contract and actual live checkpoint trigger/typed projection for 0x1076 (post-publication +1 change), before commissioning any replay. If no material consequence or credible mechanism, defer broader raw equality and coordinate exact candidate qualification with Windows after its controller fixes; if material, use cheapest actual functional discriminator. Preserve QA08 and auditory holds. No duplicate export.",
-    "pass_condition": "Corrected reusable harness integrated; explicit scope of genuine external-cut rank recovery and exact publication evidence preserved; progression risk bounded or concrete repair identified. Formal and physical acceptance remain separate."
+    "work_id": "QA01-ZOO-MODERN-TOUR-COLD-PROGRESSION",
+    "action": "Discriminate whether actual earned Zoo qualification survives a forced cut and fresh Modern Play/Resume, separately from already established rank durability.",
+    "first_move": "Use same immutable Windows cohort before Jan3 expiry and corrected hosted windows_zoo_cut runner. Extend experiment only to report bounded selected row/rider/medal/flag values at entry/save/+1/+32, typed tour_resume at cut and cold start, actual cold Play/Resume or stock route outcome, and earned-tour observer trace/commit/refusal lines. Preserve exact input, rank, negative and acknowledged publication checks; keep evidence bounded and no private raw export. If actual qualification is lost or observer refuses, fix cause in production with focused regression. If no earned qualification obligation is demonstrated, document scope and defer unrelated raw deltas. Coordinate exact candidate with Windows; no duplicate build.",
+    "pass_condition": "Actual qualifying row and typed continuation cold behavior verified or demonstrated concrete defect isolated and repaired; prior rank evidence intact. Formal/physical acceptance unchanged unless separately qualified."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -2944,7 +2946,7 @@
     "issue": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8134982897"
   },
   "pending_windows_zoo_harness_integration": {
-    "status": "open",
+    "status": "merged",
     "pr": 3546,
     "branch": "fidelity/zoo-save-frame-qualification",
     "head_sha": "587e987d1eb8c155f8575643f1831f458a40615f",
@@ -2954,6 +2956,7 @@
     ],
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3546",
     "tested_blob": "dabfc0ff311ca7aad165be488a295851481df258",
-    "tested_run": 52192174789
+    "tested_run": 52192174789,
+    "merge_sha": "7c999c47fa59d4d2d3e106dd5f485114d2432ac5"
   }
 }

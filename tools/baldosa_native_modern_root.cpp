@@ -372,6 +372,11 @@ void native_key_activate() {
         g_key_edit.reset();
 }
 bool native_key_capture(int scancode, bool pressed, bool repeat) {
+    // Focus loss cannot confirm a captured assignment on a synthetic key-up.
+    if (g_key_edit && !SDL_GetKeyboardFocus()) {
+        reset_key_prompt(false);
+        g_key_status = "FOCUS LOST / EDIT CANCELLED";
+    }
     if (!pressed) {
         g_key_down.erase(scancode);
         g_key_wait.erase(scancode);
@@ -386,6 +391,13 @@ bool native_key_capture(int scancode, bool pressed, bool repeat) {
     if (g_key_owned.count(scancode)) return true;
     const bool fresh = g_key_down.insert(scancode).second && !repeat;
     if (!native_key_editor_active() || !g_key_edit || !fresh) return false;
+    // Escape is reserved as the keyboard-only cancel action, even while armed.
+    if (scancode == SDL_SCANCODE_ESCAPE) {
+        g_key_owned.insert(scancode);
+        reset_key_prompt(false);
+        g_key_status = "EDIT CANCELLED";
+        return true;
+    }
     auto& edit = *g_key_edit;
     // Keyboard confirmation is committed on the fresh Return release, so
     // Return itself can be selected without a permanently held-key refusal.
@@ -746,7 +758,7 @@ void fill_options_view(
             view.options_pad_rows[2] = edit.replacement < 0 ? "PRESS A NEW KEY" :
                 "NEW: " + edit.name;
             view.options_pad_hint = edit.replacement < 0 ?
-                "PICK KEY / PAD B CANCEL" : "A/ENTER SAVE  B/ESC BACK";
+                "PICK KEY / B OR ESC CANCEL" : "A/ENTER SAVE  B/ESC BACK";
         }
     }
     if (native_pad_swap_page()) {
@@ -2555,6 +2567,22 @@ extern "C" int ur_baldosa_product_keyboard_capture(int scancode, int pressed, in
     return native_key_capture(scancode, pressed != 0, repeat != 0) ? 1 : 0;
 }
 extern "C" void ur_baldosa_product_keyboard_filter(std::uint8_t* keys, int count) {
+    if (!SDL_GetKeyboardFocus()) {
+        if (g_key_edit) {
+            reset_key_prompt(false);
+            g_key_status = "FOCUS LOST / EDIT CANCELLED";
+        }
+        g_key_down.clear();
+        // SDL may not deliver a physical release after losing keyboard focus.
+        // Keep ownership only for keys still reported down in the copied poll.
+        for (auto it = g_key_owned.begin(); it != g_key_owned.end();) {
+            const int code = *it;
+            if (code <= 0 || code >= count || !keys[code]) it = g_key_owned.erase(it);
+            else ++it;
+        }
+    } else if (g_key_edit && !native_key_editor_active()) {
+        reset_key_prompt();
+    }
     for (const int code : g_key_owned)
         if (code > 0 && code < count) keys[code] = 0;
 }

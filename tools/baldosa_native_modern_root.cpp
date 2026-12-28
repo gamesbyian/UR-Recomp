@@ -289,6 +289,50 @@ int native_pad_next_bound(int seat, int from, int delta, int excluded,
     }
     return -1;
 }
+// Non-navigation pad buttons can directly pick a physical position for either
+// seat's editor. Directional selection remains available for every button,
+// including those that own menu Confirm, Back and paging. Explicit confirmation
+// still owns publication; a direct pick never changes the live map or disk.
+std::array<bool, kGamepadBtn_Count> g_pad_direct_down{};
+std::array<bool, kGamepadBtn_Count> g_pad_direct_owned{};
+long long g_pad_direct_source = -1;
+bool native_pad_direct_edge(int button, bool pressed, bool editor_active) {
+    if (button < 0 || button >= kGamepadBtn_Count) return false;
+    switch (button) {
+    case kGamepadBtn_A: case kGamepadBtn_B: case kGamepadBtn_Start:
+    case kGamepadBtn_Guide:
+    case kGamepadBtn_DpadUp: case kGamepadBtn_DpadDown:
+    case kGamepadBtn_DpadLeft: case kGamepadBtn_DpadRight: return false;
+    default: break;
+    }
+    const auto source = snesrecomp_desktop_product_seat_source(0);
+    if (source != g_pad_direct_source) {
+        g_pad_direct_source = source;
+        g_pad_direct_down.fill(false);
+        g_pad_direct_owned.fill(false);
+    }
+    if (!pressed) {
+        const bool owned = g_pad_direct_owned[button];
+        g_pad_direct_down[button] = false;
+        g_pad_direct_owned[button] = false;
+        return owned;
+    }
+    if (g_pad_direct_down[button]) return g_pad_direct_owned[button];
+    g_pad_direct_down[button] = true;
+    if (!editor_active || !g_options.open || !native_pad_swap_page()) return false;
+    g_pad_direct_owned[button] = true;
+    const int seat = native_pad_swap_seat();
+    const int first = seat == 0 ? kKeys_Controls : kKeys_ControlsP2;
+    const int cmd = FindCmdForGamepadButton(
+        button + seat * kGamepadBtn_Count, 1u << button);
+    const bool bound = cmd >= first && cmd < first + 12;
+    if ((!g_pad_swap_confirm && !bound) ||
+        (g_pad_swap_confirm && (button == g_pad_swap_first ||
+            (!bound && cmd != kKeys_Null)))) return true;
+    (g_pad_swap_confirm ? g_pad_swap_second : g_pad_swap_first) = button;
+    g_pad_swap_status = "";
+    return true;
+}
 void reset_pad_swap_prompt() {
     g_pad_swap_confirm.reset();
     g_pad_swap_status = "";
@@ -468,6 +512,7 @@ void fill_options_view(
             view.options_pad_rows[1] = native_pad_single_command(seat, g_pad_swap_first);
             view.options_pad_rows[2] = std::string("SECOND: ") + kNativePadNames[g_pad_swap_second];
             view.options_pad_rows[3] = native_pad_single_command(seat, g_pad_swap_second);
+            view.options_pad_rows[4] = "X/Y ETC ALSO PICK";
             const bool move = (*g_pad_swap_confirm)[seat * kGamepadBtn_Count +
                 g_pad_swap_second] == kKeys_Null;
             const bool retry = *g_pad_swap_status != '\0';
@@ -484,7 +529,7 @@ void fill_options_view(
                 kNativePadNames, g_pad_swap_first,
                 [seat](int button) { return native_pad_single_command(seat, button); });
             if (view.options_pad_notice.empty())
-                view.options_pad_notice = "L/R PAGE";
+                view.options_pad_notice = "L/R PAGE  X/Y ETC PICK";
         }
     }
     view.options_selected = static_cast<std::size_t>(g_options.selected);
@@ -2404,6 +2449,11 @@ extern "C" int ur_baldosa_modern_root_gamepad(
         if (!pressed) g_original_attract_unknown_pad_releases.erase(button);
         return 1;
     }
+    // Direct picks own their release even after Options closes. A button
+    // already held by another surface cannot become a new editor selection.
+    if (native_pad_direct_edge(button, pressed != 0,
+            g_visible || (g_pause_options_open && snesrecomp_desktop_product_is_paused())))
+        return 1;
     // Keyboard + one pad: the keyboard has confirmed P1 and seat 2 has no
     // pad, so the seat-0 pad's Confirm is a P2 join. The pad moves seats
     // (its held bits are released by the host) and this press is consumed;
@@ -3781,8 +3831,6 @@ static void drive_root_smoke(unsigned frame) {
                  frame == 70 ? kGamepadBtn_A :
                  frame == 72 ? kGamepadBtn_DpadRight :
                  frame == 74 || frame == 86 ? kGamepadBtn_A :
-                 frame == 76 || frame == 78 || frame == 80 ||
-                 frame == 82 || frame == 84 ? kGamepadBtn_DpadDown :
                  frame == 90 || frame == 92 || frame == 94 ? kGamepadBtn_B :
                  frame == 96 ? kGamepadBtn_A : -1) : pair ?
                 (frame >= 60 && frame <= 63 ? kGamepadBtn_DpadDown :
@@ -3791,7 +3839,6 @@ static void drive_root_smoke(unsigned frame) {
                  frame == 70 ? kGamepadBtn_A :
                  frame == 72 ? kGamepadBtn_DpadRight :
                  frame == 74 || frame == 82 || frame == 84 ? kGamepadBtn_A :
-                 frame == 76 || frame == 78 || frame == 80 ? kGamepadBtn_DpadDown :
                  frame == 90 || frame == 92 || frame == 94 ? kGamepadBtn_B :
                  frame == 96 ? kGamepadBtn_A : -1) :
 
@@ -3807,6 +3854,35 @@ static void drive_root_smoke(unsigned frame) {
                         frame >= 74 && frame <= 76) ? kGamepadBtn_DpadRight :
                 frame == 90 || frame == 92 || frame == 94 ? kGamepadBtn_B :
                 frame == 96 ? kGamepadBtn_A : -1;
+            if (pair && frame == 73) {
+                const auto before = native_pad_snapshot();
+                // Direct source pick, followed by the existing directional
+                // selection back to South. No mapping publication yet.
+                if (!ur_baldosa_modern_root_gamepad(0, kGamepadBtn_X, 1) ||
+                    !ur_baldosa_modern_root_gamepad(0, kGamepadBtn_X, 0) ||
+                    g_pad_swap_first != kGamepadBtn_X || g_pad_swap_confirm ||
+                    native_pad_snapshot() != before) std::abort();
+                for (int i = 0; i < 2; ++i)
+                    if (!ur_baldosa_modern_root_gamepad(0, kGamepadBtn_DpadUp, 1) ||
+                        !ur_baldosa_modern_root_gamepad(0, kGamepadBtn_DpadUp, 0))
+                        std::abort();
+                if (g_pad_swap_first != kGamepadBtn_A) std::abort();
+                return;
+            }
+            if ((pair || move) && frame == 76) {
+                const int direct = pair ? kGamepadBtn_Back : kGamepadBtn_L3;
+                if (!g_pad_swap_confirm) std::abort();
+                const auto before = *g_pad_swap_confirm;
+                if (!ur_baldosa_modern_root_gamepad(0, direct, 1) ||
+                    g_pad_swap_second != direct ||
+                    !ur_baldosa_modern_root_gamepad(0, direct, 1) ||
+                    !ur_baldosa_modern_root_gamepad(0, direct, 0) ||
+                    !g_pad_swap_confirm || *g_pad_swap_confirm != before ||
+                    native_pad_snapshot() != before) std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_OPTIONS_PAD_DIRECT destination=%s\n",
+                             kNativePadNames[direct]);
+                return;
+            }
             if (pair && frame == 82) {
                 // Hold the real configuration lock over the first explicit
                 // confirmation. No mock mapping or forced result: exercise

@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 460,
+  "revision": 461,
   "status": "running",
-  "updated_utc": "2026-12-28T16:56:33Z",
+  "updated_utc": "2026-12-28T18:06:32Z",
   "last_confirmed": {
-    "kind": "native_final_award_refused_and_raw_typed_divergence",
-    "source_sha": "b71cc709059c28f3477aae9367d5742fc161706a",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52333257187",
-    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed fidelity rev459. Authenticated failed final award receipt; actual guest Bowl qualification awarded medal but live retirement refused, raw/typed discrepancy at exit. Current production checksum guard and two-frame observer inspected. Dispatched bounded acknowledgement/checksum/rejection discriminator run52342426062; no production patch until mechanism is established. Preserve QA08 and Zoo auditory holds, no candidate change/physical/formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "native_final_award_checksum_settles_at_ack_repair_pr",
+    "source_sha": "e437d2f4fac0ead7ba4a303cc5f92ffb6ac9f805",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3560",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed rev460. Authenticated retry run52342426062 native failure receipt18068918127 ZIP11241 bytes digest d7a4f444aa734b2a660e914540efff6256d156ee6430a20c3e61e07b1e418c90 matches upload and listing, sole JSON CRC clean. Exact producer/package identities match. 3397/3397 input words; actual medal f5298, refusal f5299 native_sram_intent_not_durable; checksum calculated46132 stored46131 at follow and late; both normal acknowledgement samples on 0x6d and exit calculated/stored46132, row cleared, old typed continuation remains. No unrelated changes. Submitted source repair #3560 from main b71cc709059c28f3477aae9367d5742fc161706a: retain owned two-frame award until stock checksum valid on result/ack route, suppress ordinary award-shaped save without explicit retirement, focused positive/negative tests. No tests executed by this invocation, PR CI pending; actual native repair witness requires new executable. No nominee change or formal/physical credit. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -527,12 +527,13 @@
     52300797096,
     52311393994,
     52311393999,
-    52333257187
+    52333257187,
+    52342426062
   ],
   "next": {
     "work_id": "FIDELITY-NATIVE-FINAL-AWARD-REPAIR",
     "action": "Resolve demonstrated native final-medal completion persistence defect.",
-    "first_move": "Inspect run52342426062 exact retry receipt, compare calculated/stored checksum at award, late and post-ack samples; verify profile rejection reasons. If checksum settles on later guest boundary, defer final completion observer until actual valid settlement with bounded route authority and suppress unsafe ordinary saves during pending award; if not, investigate stock checksum writer and guest parity before changing integrity policy. Diagnose raw/typed divergence on refused completion and enforce transactional safety. Use focused regressions plus native repair witness; don't claim full tour or formal acceptance.",
+    "first_move": "Inspect exact #3560 head checks and review patch for observer route authority and journal ordinary-save guard. Fix failing checks at cause; merge with proportionate verification. Then build a fresh native Windows cohort with the repaired source, coordinate with Windows workstream, and run the existing acknowledgement-extended controlled final Bowl diagnostic (only new build because production source changed). Require exactly one committed completion at/after checksum settlement and raw/typed retirement, cold reload if available; verify no unrelated changes and negative controls. Do not fabricate a five-event tour or formal credit. If pre-ack shutdown is refused, preserve last durable continuation; no silent contradictory save.",
     "pass_condition": "Actual guest award with valid durable medal checksum, correctly retired typed continuation and matching raw/typed authority; unrelated career progression preserved. Negative cases retain integrity and do not lose progress or award fabricated results."
   },
   "fallback": {
@@ -3121,7 +3122,7 @@
     "integration_result": "Exact #3557 head50be468d422e2ff4af6e423063901c1f18e35807 tooling52311393994 and hygiene52311393999 successful. Main pre-merge harness equals base05fe1bc2923e19436d3519b792b9ef72179f43ee; tested source and PR head both c362a3c7be8b04480b19e3bda5ff01bfc6a3f0ac. Expected-head squash merged c78626783353b78230936eecf677be9a6073ebe4; integrated main blob confirmed equal to native-executed harness."
   },
   "pending_native_final_award": {
-    "status": "runtime_completion_refused_checksum_invalid_raw_typed_divergence_retry_queued",
+    "status": "repair_pr_open_pending_checks_native_witness",
     "branch": "experiments/fidelity-final-tour-award-20261228",
     "base_sha": "c78626783353b78230936eecf677be9a6073ebe4",
     "source_sha": "c97b869dee75db678a4dc5eebcfa9155260eb98a",
@@ -3142,8 +3143,20 @@
       "request_blob": "a89366771fa01017de8022d8e2f5c65c5871aec6",
       "run_id": 52342426062,
       "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52342426062",
-      "status": "queued",
-      "scope": "Same exact package, controlled seed and final input; extend through two ordinary A acknowledgements and sample both, report stored/calculated medal checksum and bounded profile rejection reasons. Original commit/retirement/preservation assertions retained; no new build. Source reviewed, unexecuted."
+      "status": "failed_confirmed_delayed_stock_medal_checksum",
+      "scope": "Same exact package, controlled seed and final input; extend through two ordinary A acknowledgements and sample both, report stored/calculated medal checksum and bounded profile rejection reasons. Original commit/retirement/preservation assertions retained; no new build. Source reviewed, unexecuted.",
+      "job_id": 161889239275,
+      "artifact_id": 18068918127,
+      "artifact_sha256": "d7a4f444aa734b2a660e914540efff6256d156ee6430a20c3e61e07b1e418c90",
+      "result": "Actual award f5298; native_sram_intent_not_durable at f5299. Calculated46132/stored46131 at follow/late; both ack samples on 6d and disk46132/46132, preserved unrelated medals/flags, stale typed flags 11011. Guest route still owned for first 7 frames of 6d (5602..5608); no physical/formal credit."
+    },
+    "repair": {
+      "pr": 3560,
+      "head": "e437d2f4fac0ead7ba4a303cc5f92ffb6ac9f805",
+      "base": "b71cc709059c28f3477aae9367d5742fc161706a",
+      "branch": "fix/fidelity-final-tour-award-settlement-20261228",
+      "status": "open_pending_checks",
+      "scope": "Await actual checksum in contiguous owned result or 6d acknowledgement after two award samples; retain ownership/frame/rider/row guards; ordinary checkpoint rejects award-shaped raw bytes without completion authority; focused regression tests. No execution yet."
     }
   }
 }

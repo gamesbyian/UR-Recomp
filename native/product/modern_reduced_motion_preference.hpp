@@ -9,6 +9,7 @@
 // leaves motion at its previous (full) behaviour rather than guessing.
 
 #include <cstring>
+#include <optional>
 
 #if defined(_WIN32)
 #  ifndef NOMINMAX
@@ -24,12 +25,13 @@ namespace ur::product {
 
 // os_animations: 1 animations enabled, 0 disabled, -1 unknown/unavailable.
 constexpr bool modern_reduced_motion_resolve(const char* env_value,
-                                             int os_animations) noexcept {
+                                             int os_animations,
+                                             std::optional<bool> saved = std::nullopt) noexcept {
     if (env_value) {
         if (env_value[0] == '1' && env_value[1] == '\0') return true;
         if (env_value[0] == '0' && env_value[1] == '\0') return false;
     }
-    return os_animations == 0;
+    return saved.value_or(os_animations == 0);
 }
 
 inline int modern_os_animations_enabled() noexcept {
@@ -41,13 +43,15 @@ inline int modern_os_animations_enabled() noexcept {
     return -1;
 }
 
-inline bool modern_reduced_motion_preference(const char* env_value) noexcept {
+inline bool modern_reduced_motion_preference(
+    const char* env_value, std::optional<bool> saved = std::nullopt) noexcept {
     const bool explicit_override =
         env_value && (env_value[0] == '0' || env_value[0] == '1') &&
         env_value[1] == '\0';
     // The OS is only consulted when the player gave no explicit override.
     return modern_reduced_motion_resolve(
-        env_value, explicit_override ? -1 : modern_os_animations_enabled());
+        env_value, explicit_override || saved.has_value()
+            ? -1 : modern_os_animations_enabled(), saved);
 }
 
 }  // namespace ur::product

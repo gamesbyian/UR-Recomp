@@ -102,7 +102,7 @@ def execute(exe, rom, root, out, fixture):
 
     # No implicit release between source runs, and no extra predicate-controlled
     # frame advance between entry, fixed result observation and postresult sample.
-    script=modern_crawler_script()+encode(words[:duration])+"dump result-onset\n"+encode(words[duration:])+"turbo off\ndump original-follow-32\nquit\n"
+    script=modern_crawler_script()+encode(words[:duration])+"dump result-onset\n"+(encode(words[duration:duration+11])+"dump save-minus-one\n"+encode(words[duration+11:duration+12])+"dump save-frame\n"+encode(words[duration+12:duration+13])+"dump save-plus-one\n"+encode(words[duration+13:])+"turbo off\ndump original-follow-32\nquit\n")
     (out/"complete.script").write_text(script,encoding="ascii")
     # Independently expand emitted commands; every zero/transition must survive.
     decoded=[]
@@ -287,11 +287,32 @@ def execute(exe, rom, root, out, fixture):
     report["changed_rank_holder_indices"]=changed_holders
     report["earned_typed_changed"]=typed_changed
     report["actual_live_save_witness"]=writes
+    # Prior run committed at result +12, not the later +32 sample. Preserve
+    # exact byte comparison, now at the acknowledged save frame; distinguish
+    # subsequent guest changes and cold initialization without exposing bytes.
+    live_bytes=(out/"earned-live-disk.sram.bin").read_bytes()
+    def compare_sample(path):
+        data=path.read_bytes()
+        assert len(data)==len(live_bytes)==8192
+        offsets=[i for i,(a,b) in enumerate(zip(live_bytes,data)) if a!=b]
+        return {"sha256":hashlib.sha256(data).hexdigest(),
+                "different_bytes":len(offsets),
+                "different_offsets":offsets[:64],
+                "offsets_truncated":len(offsets)>64}
     report["live_raw_exact_guest"]=earned["sram_sha256"]==live["sram_sha256"]
+    report["save_boundary_samples"]={tag:dict(
+        compare_sample(dump/(tag+".sram.bin")),
+        host_frame=p.observed_dump_frame(log,tag))
+        for tag in ("save-minus-one","save-frame","save-plus-one","original-follow-32")}
+    report["cold_disk_comparison"]=compare_sample(out/"cold-exit.sram.bin")
+    report["live_raw_exact_commit_frame"]=(
+        len(writes)==1 and writes[0][0]=="committed"
+        and report["save_boundary_samples"]["save-frame"]["host_frame"]==int(writes[0][1])
+        and report["save_boundary_samples"]["save-frame"]["different_bytes"]==0)
     (out/"cut-verdict.json").write_text(json.dumps(report,indent=2)+"\n")
     assert len(writes)==1 and writes[0][0]=="committed" and result<int(writes[0][1])<=follow,writes
     assert changed_words==[1] and changed_holders==[1],"unexpected ranked table mutation"
-    assert typed_changed and durable and cold_earned and cold_exit_earned and report["live_raw_exact_guest"],"actual earned rank not durable through external termination and cold recovery"
+    assert typed_changed and durable and cold_earned and cold_exit_earned and report["live_raw_exact_commit_frame"],"earned rank recovery or exact acknowledged save-frame identity failed"
 
 
 def verify_export_cohort(fixture, source_sha, exe_sha256, zip_sha256, fixture_sha256):

@@ -275,9 +275,54 @@ def patch_keybinds_header(source: str) -> str:
                 + KEY_DECLARATIONS)
 
 
+
+# The main native SDL event loop owns physical scancodes, not translated
+# keycodes. A captured press and its release bypass the system-key path;
+# the same captured keys are masked in the controller poll until release.
+CAPTURE_MARK = "UR_BALDOSA_NATIVE_KEY_CAPTURE"
+CAPTURE_DOWN = ("      case SDL_KEYDOWN:\n"
+                "        HandleInput(SNESRECOMP_SDL_EVENT_KEY(event),\n"
+                "                    SNESRECOMP_SDL_EVENT_MOD(event), true);\n")
+CAPTURE_UP = ("      case SDL_KEYUP:\n"
+              "        HandleInput(SNESRECOMP_SDL_EVENT_KEY(event),\n"
+              "                    SNESRECOMP_SDL_EVENT_MOD(event), false);\n")
+CAPTURE_POLL = "      const uint8_t *keys = snesrecomp_sdl_get_keyboard_state();\n"
+
+
+def patch_keyboard_capture(source: str) -> str:
+    if CAPTURE_MARK in source:
+        return source
+    declarations = (
+        "/* " + CAPTURE_MARK + " */\n"
+        "extern int ur_baldosa_product_keyboard_capture(int, int, int);\n"
+        "extern void ur_baldosa_product_keyboard_filter(uint8_t *, int);\n"
+        "#if SNESRECOMP_SDL3\n"
+        "#define UR_PRODUCT_SCANCODE(event) ((event).key.scancode)\n"
+        "#define UR_PRODUCT_SCANCODE_COUNT SDL_SCANCODE_COUNT\n"
+        "#else\n"
+        "#define UR_PRODUCT_SCANCODE(event) ((event).key.keysym.scancode)\n"
+        "#define UR_PRODUCT_SCANCODE_COUNT SDL_NUM_SCANCODES\n"
+        "#endif\n"
+    )
+    source = once(source, ANCHOR, declarations + ANCHOR)
+    for anchor, pressed in ((CAPTURE_DOWN, 1), (CAPTURE_UP, 0)):
+        case, remainder = anchor.split("\n", 1)
+        source = once(source, anchor, case + "\n"
+                      "        if (ur_baldosa_product_keyboard_capture(\n"
+                      "                (int)UR_PRODUCT_SCANCODE(event), "
+                      + str(pressed) + ", SNESRECOMP_SDL_EVENT_REPEAT(event))) break;\n"
+                      + remainder)
+    return once(source, CAPTURE_POLL, CAPTURE_POLL +
+                "      uint8_t product_keys[UR_PRODUCT_SCANCODE_COUNT];\n"
+                "      memcpy(product_keys, keys, sizeof(product_keys));\n"
+                "      ur_baldosa_product_keyboard_filter(product_keys, sizeof(product_keys));\n"
+                "      keys = product_keys;\n")
+
+
 def plan(game: Path):
     paths = (
-        (game / "snesrecomp/runner/src/desktop/host_main.c", patch_host_main),
+        (game / "snesrecomp/runner/src/desktop/host_main.c",
+         lambda s: patch_keyboard_capture(patch_host_main(s))),
         (game / "snesrecomp/runner/src/desktop/host_main.h", patch_host_header),
         (game / "snesrecomp/runner/src/keybinds.c", patch_keybinds),
         (game / "snesrecomp/runner/src/keybinds.h", patch_keybinds_header),

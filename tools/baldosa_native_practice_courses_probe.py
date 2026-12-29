@@ -198,6 +198,14 @@ def verify_pause_options(log: str, mode: int) -> None:
     positions = [log.index(part) for part in order]
     if positions != sorted(positions):
         raise ValueError("Paused Options stages were out of order")
+    if mode == 2:
+        receipts = list(re.finditer(
+            r"(?m)^UR_BALDOSA_PAUSED_KEY_PROBE remapped=([1-9]\d*) cleared=0 "
+            r"cancelled=1 exact_bytes=1 poll_owned=1 pad_release_owned=1 still_paused=1$", log))
+        if (len(receipts) != 1 or not
+                log.index("pause_options_opened") < receipts[0].start() <
+                log.index("NATIVE_PAUSE RESUMED")):
+            raise ValueError("Paused keyboard editor transaction/ownership not verified")
     if "FAIL=" in log:
         raise ValueError("Native pause reported a failed invariant")
 
@@ -253,6 +261,7 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
             raise ValueError("Paused Options published an earned run")
     return {
         "pause_options_in_practice": ["sdl_keys", "p1_pad_semantic"],
+        "paused_keyboard_edit_synthetic_capture_and_ownership_verified": True,
         "restart_in_practice": "pause_delayed_restart_rewound_sram_equal",
         "source_binding": {
             "github_sha": os.environ.get("GITHUB_SHA"),

@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 478,
+  "revision": 479,
   "status": "running",
-  "updated_utc": "2026-12-29T11:04:01Z",
+  "updated_utc": "2026-12-29T11:59:00Z",
   "last_confirmed": {
-    "kind": "modern_next_event_admission_cancel_native_pass_regression_submitted",
-    "source_sha": "7a12a7a947e25dca81a1833cb3293d6c82e3746a",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52496261475",
-    "result": "Read live fidelity rev477, current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. Main advanced to 67ae476007f58eafadec685feeea49c1b202e63c (Windows focus-pause option); harness unchanged. Exact journey run52496261475 validate162406618414 and native162406817435 success. Downloaded receipt18135385185 18517 bytes SHA256 cfa4f3d5979f533526ee2b789220dcec5c7ea93d2a1b67f4069b001f3560f92b matches listing and upload log; sole JSON CRC clean. Producer52487296719 source09702ba8d1a585d566d69fd63385ec010ec2e7f9, package/exe/fixture hashes and IDs agree; rechecked binding archive18132413128 outer digest and inner candidate-binding.json SHA256 12ea575b9040eb7b86f5dd280690c2ea83319578a60fc644fbfc8f996e134c6a matches receipt. Actual mode50 keyboard automatic Next Event requested, restored F6 slot4, entered Monster course5/track4, active1 before and after 120 guest input frames; ordinary quit pre-result preserves flags11110, medal0, rank tables, raw/typed career, source and archive census, no publication; cold Resume F6 preserved. Separate mode51 clone ordered requested/restored/cancelled(snapshot retained), no active admission or publication, same career/source/cold Resume. Both passed. No defect demonstrated for these bounded paths; not verification of actual fifth qualification or latest focus-pause change. Submitted #3571 from fresh main67ae4760, headcfa7b333478aa921fd5b50d623fd4fbc32d2e2c2, harness blob bb9f8482ccfd75bd414105b630d0af915fc4bfb7, retaining executed mode50/51 paths as independent copies of same original four-earned career, separate diagnostic names, shared persistence helpers, expanded allowlisted event patterns and receipt list. Reverse insertions reconstruct old main byte-for-byte, manual Monster, replay and final-award blocks unchanged. Composed harness not native-executed; hygiene52506872641 and tooling52506872642 queued. Next integrate if proportionate checks pass; pursue genuine Monster result with a new falsifiable strategy or useful independent player journey rather than repeat failed fixed racing. No production change, redundant build, candidate replacement, physical or formal credit. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "modern_next_event_native_regression_integrated",
+    "source_sha": "337ac4b35c7a58d728cdc18d92558ff0633694ae",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3571",
+    "result": "Read live fidelity rev478, current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. Exact #3571 head cfa7b333478aa921fd5b50d623fd4fbc32d2e2c2 repository hygiene52506872641 and tooling52506872642 completed success. Reviewed single harness patch; existing manual Monster, replay and final award retained, independent four-earned copies, ordinary keyboard routes and persistence assertions. Verified proposed blob bb9f8482ccfd75bd414105b630d0af915fc4bfb7; expected-head squash merged 337ac4b35c7a58d728cdc18d92558ff0633694ae and main harness blob exactly matches. Composed harness not native-executed; isolated native evidence remains run52496261475. No new runtime result, production edit, candidate replacement, physical or formal credit. Fifth Monster qualification remains unproven; avoid repeating blind fixed inputs. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -583,13 +583,15 @@
     52477914540,
     52477914504,
     52487296719,
-    52496261475
+    52496261475,
+    52506872641,
+    52506872642
   ],
   "next": {
-    "work_id": "FIDELITY-MODERN-NEXT-EVENT",
-    "action": "Resolve dedicated native Next Event journey on integrated source-bound Windows export.",
-    "first_move": "Check run52496261475 exact source7a12a7a9 jobs and authenticate bounded receipt; distinguish setup, script timing, route rejection, actual wrong admission or persistence defects. If positive, retain proportionate regression on main without dropping existing manual Monster/replay/final-award tests. No redundant producer. If automatic admission or cancellation fails, inspect exact evidence, repair cause and rerun only affected probe. Earned final Monster qualification remains unproven; don't award formal credit.",
-    "pass_condition": "Actual correct automatic Monster active admission and pre-result interruption/cold recovery; independent pre-handoff cancellation and cold recovery; no premature publication; genuine final qualification separately unproven."
+    "work_id": "FIDELITY-EARNED-MONSTER",
+    "action": "Seek a genuinely earned fifth Monster qualification or advance an independent meaningful player journey.",
+    "first_move": "Inspect #3533 and earlier failed route evidence; choose a new bounded strategy with observable race progress, avoiding blind fixed-input retries and seed-based acceptance. Reuse authenticated export if compatible. If no credible route, advance independent player journey or resolve known material defect.",
+    "pass_condition": "Genuine guest-earned Monster rank, medal award and settled checksums; one live completion, correct cold recovery, unrelated progress preserved. No formal credit without exact candidate and independent evidence."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -3321,7 +3323,7 @@
     "harness_merged_blob": "7d0f6ba3d5ecd69b8880592d4863f0273c035e67"
   },
   "pending_modern_next_event": {
-    "status": "dedicated_native_journey_pass_regression_pr_open",
+    "status": "dedicated_native_journey_pass_regression_integrated",
     "pr": 3568,
     "branch": "feat/fidelity-native-next-event-20261229",
     "base_sha": "de13c8db99dd58b9f6b54f0567a81f034e4a495b",
@@ -3416,6 +3418,10 @@
     "harness_runs": [
       52506872641,
       52506872642
-    ]
+    ],
+    "harness_status": "merged_exact_head_two_applicable_checks_green",
+    "harness_merge_sha": "337ac4b35c7a58d728cdc18d92558ff0633694ae",
+    "harness_merged_blob": "bb9f8482ccfd75bd414105b630d0af915fc4bfb7",
+    "integration_result": "Read live fidelity rev478, current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. Exact #3571 head cfa7b333478aa921fd5b50d623fd4fbc32d2e2c2 repository hygiene52506872641 and tooling52506872642 completed success. Reviewed single harness patch; existing manual Monster, replay and final award retained, independent four-earned copies, ordinary keyboard routes and persistence assertions. Verified proposed blob bb9f8482ccfd75bd414105b630d0af915fc4bfb7; expected-head squash merged 337ac4b35c7a58d728cdc18d92558ff0633694ae and main harness blob exactly matches. Composed harness not native-executed; isolated native evidence remains run52496261475. No new runtime result, production edit, candidate replacement, physical or formal credit. Fifth Monster qualification remains unproven; avoid repeating blind fixed inputs. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

@@ -302,9 +302,9 @@ def execute(exe, rom, root, out, fixture):
     def tour_events(log):
         patterns=(
             r"^UR_BALDOSA_LIVE_TOUR_(?:SAVE|COMPLETION) status=(?:committed|refused) rider=\d+ tour=\d+ host_frame=\d+$",
-            r"^UR_BALDOSA_NATIVE_TOUR (?:play_actions_opened=1|play_admission_refused=1|route_requested=(?:resume|restart) rider=\d+ row=\d+|route_settled=(?:resume|restart) menu=f6 rider=\d+ row=\d+|route_rejected=[a-z_0-9-]+ snapshot_retained=1)$",
+            r"^UR_BALDOSA_NATIVE_TOUR (?:play_actions_opened=1|play_admission_refused=1|route_requested=(?:resume|restart|next_event) rider=\d+ row=\d+|route_settled=(?:resume|restart) menu=f6 rider=\d+ row=\d+|next_event_restored=1 menu=f6 rider=\d+ row=\d+ slot=\d+|next_event_entered=1 course=\d+ rider=\d+ row=\d+|route_rejected=[a-z_0-9-]+ snapshot_retained=1)$",
             r"^UR_BALDOSA_MODERN_ROOT stock_entered players=\d+ menu=[0-9a-f]{2}$",
-            r"^UR_BALDOSA_TOUR_WITNESS mode=43 edge=\d+ panel=\d+$")
+            r"^UR_BALDOSA_TOUR_WITNESS mode=(?:43|50|51) edge=\d+ panel=\d+$")
         return [line for line in log.splitlines()
                 if any(re.fullmatch(pattern,line) for pattern in patterns)][:64]
 
@@ -881,6 +881,129 @@ def execute(exe, rom, root, out, fixture):
     assert monster_receipt["cold_career_preserved"] and monster_receipt["cold_no_publication"]
     monster_receipt["passed"]=True
     retain_monster()
+
+    # Contextual Next Event uses a separate copy of the same untouched four-earned
+    # career. Keep the manual-selection regression above independent.
+    next_event_receipt={"scope":"contextual keyboard Next Event automatic Monster selection, active race quit before result, then cold Resume; no fifth qualification claim","passed":False,"cursor":monster_cursor}
+    next_event_path=out/"next-event-interrupted.json"
+    def retain_next_event():
+        next_event_path.write_text(json.dumps(next_event_receipt,indent=2)+"\n")
+    retain_next_event()
+    work=root/"next-event-interrupted"
+    work.mkdir()
+    user=work/"user"
+    shutil.copytree(four_user,user)
+    assert four_before=={rel:sha(user/rel) for rel in rels}
+    assert four_archives==archive_hashes(user)
+    save=user/"saves"/("profile-"+profile)
+    disk=save/"save.srm"
+    config=work/"config.ini"
+    config.write_text("[Sound]\nEnableAudio = 0\n[General]\nDisableFrameDelay = 1\n",encoding="ascii")
+    # No guest menu-selection commands: native root owns the route until GO.
+    route=("turbo on\nuntil 009F == D7 3600\n"
+        "until 0313 == 01 6000\ndump monster-entry\n"
+        "holdword 100 120\ndump monster-before-quit\nquit\n")
+    try:
+        monster_log,monster_dump=run("next-event-interrupted",route,smoke="50",require_stock=False)
+    finally:
+        monster_dump=work/"next-event-interrupted-dump"
+        logfile=out/"next-event-interrupted.log"
+        monster_log=logfile.read_text(errors="replace") if logfile.is_file() else ""
+        monster_samples={}
+        for tag in ("monster-entry","monster-before-quit"):
+            if all((monster_dump/(tag+ext)).is_file() for ext in (".sram.bin",".wram.bin")):
+                w=(monster_dump/(tag+".wram.bin")).read_bytes()
+                monster_samples[tag]=dict(guest_progress(monster_dump,tag),track=w[0xce])
+        next_event_receipt.update(events=tour_events(monster_log),
+            samples=monster_samples,no_publication=no_publication(monster_log),
+            source_preserved=(four_before=={rel:sha(four_user/rel) for rel in rels}
+                and four_archives==archive_hashes(four_user)))
+        retain_next_event()
+    assert any("route_requested=next_event" in line for line in next_event_receipt["events"])
+    assert any("next_event_restored=1" in line and "slot=4" in line for line in next_event_receipt["events"])
+    assert any("next_event_entered=1 course=5 " in line for line in next_event_receipt["events"])
+    assert any("mode=50 edge=3" in line for line in next_event_receipt["events"])
+    assert not any("route_rejected=" in line for line in next_event_receipt["events"])
+    for tag in ("monster-entry","monster-before-quit"):
+        state=monster_samples[tag]
+        assert state["track"]==4 and state["active"]==1
+        assert all(state[k]==v for k,v in new_identity.items())
+    next_event_receipt["career_preserved_after_exit"]=career_preserved()
+    retain_next_event()
+    assert next_event_receipt["no_publication"] and next_event_receipt["source_preserved"]
+    assert next_event_receipt["career_preserved_after_exit"]
+    reopened_log,reopened_dump=run("next-event-reopen",
+        "turbo on\nuntil 009F == D7 3600\nwait 1200\ndump next-event-reopened\nquit\n",
+        smoke="43",require_stock=False)
+    next_event_receipt.update(cold_state=guest_progress(reopened_dump,"next-event-reopened"),
+        cold_events=tour_events(reopened_log),cold_career_preserved=career_preserved(),
+        cold_no_publication=no_publication(reopened_log))
+    retain_next_event()
+    assert any("route_settled=resume" in line for line in next_event_receipt["cold_events"])
+    assert next_event_receipt["cold_state"]["menu"]==0xf6
+    assert all(next_event_receipt["cold_state"][k]==v for k,v in new_identity.items())
+    assert next_event_receipt["cold_career_preserved"] and next_event_receipt["cold_no_publication"]
+    next_event_receipt["passed"]=True
+    retain_next_event()
+
+
+    # Independent clone of exactly the same four-earned career: escape after
+    # the root restores Track Select, before the active-race handoff.
+    work=root/"next-event-cancel"
+    work.mkdir()
+    user=work/"user"
+    shutil.copytree(four_user,user)
+    assert four_before=={rel:sha(user/rel) for rel in rels}
+    assert four_archives==archive_hashes(user)
+    save=user/"saves"/("profile-"+profile)
+    disk=save/"save.srm"
+    config=work/"config.ini"
+    config.write_text("[Sound]\nEnableAudio = 0\n[General]\nDisableFrameDelay = 1\n",encoding="ascii")
+    cancel_receipt={"scope":"keyboard Next Event cancellation after restored F6, before handoff; ordinary exit and cold Resume","passed":False}
+    cancel_path=out/"next-event-cancel.json"
+    def retain_cancel():
+        cancel_path.write_text(json.dumps(cancel_receipt,indent=2)+"\n")
+    retain_cancel()
+    try:
+        cancel_log,cancel_dump=run("next-event-cancel",
+            "turbo on\nuntil 009F == D7 3600\nwait 2400\ndump cancelled\nquit\n",
+            smoke="51",require_stock=False)
+    finally:
+        logfile=out/"next-event-cancel.log"
+        cancel_log=logfile.read_text(errors="replace") if logfile.is_file() else ""
+        cancel_dump=work/"next-event-cancel-dump"
+        if all((cancel_dump/("cancelled"+ext)).is_file() for ext in (".sram.bin",".wram.bin")):
+            cancel_receipt["sample"]=guest_progress(cancel_dump,"cancelled")
+        cancel_receipt.update(events=tour_events(cancel_log),
+            no_publication=no_publication(cancel_log),
+            source_preserved=(four_before=={rel:sha(four_user/rel) for rel in rels}
+                and four_archives==archive_hashes(four_user)))
+        retain_cancel()
+    events=cancel_receipt["events"]
+    requested=next(i for i,line in enumerate(events) if "route_requested=next_event" in line)
+    restored=next(i for i,line in enumerate(events) if "next_event_restored=1" in line and "slot=4" in line)
+    cancelled=next(i for i,line in enumerate(events) if "route_rejected=cancelled snapshot_retained=1" in line)
+    assert requested<restored<cancelled
+    assert any("mode=51 edge=4" in line for line in events)
+    assert not any("next_event_entered=1" in line for line in events)
+    assert cancel_receipt["sample"]["active"]!=1
+    cancel_receipt["career_preserved_after_exit"]=career_preserved()
+    retain_cancel()
+    assert cancel_receipt["no_publication"] and cancel_receipt["source_preserved"]
+    assert cancel_receipt["career_preserved_after_exit"]
+    reopened_log,reopened_dump=run("next-event-cancel-reopen",
+        "turbo on\nuntil 009F == D7 3600\nwait 1200\ndump cancelled-reopened\nquit\n",
+        smoke="43",require_stock=False)
+    cancel_receipt.update(cold_state=guest_progress(reopened_dump,"cancelled-reopened"),
+        cold_events=tour_events(reopened_log),cold_career_preserved=career_preserved(),
+        cold_no_publication=no_publication(reopened_log))
+    retain_cancel()
+    assert any("route_settled=resume" in line for line in cancel_receipt["cold_events"])
+    assert cancel_receipt["cold_state"]["menu"]==0xf6
+    assert all(cancel_receipt["cold_state"][k]==v for k,v in new_identity.items())
+    assert cancel_receipt["cold_career_preserved"] and cancel_receipt["cold_no_publication"]
+    cancel_receipt["passed"]=True
+    retain_cancel()
     work,user,save,disk,config=three_event_context
 
     # New QA11 discriminator: use the actual earned Switcher archive above
@@ -1229,7 +1352,7 @@ def main():
             public["failure_line"]=traceback.extract_tb(exc.__traceback__)[-1].lineno
             raise RuntimeError("Zoo cut diagnostic failed; inspect bounded receipt") from None
         finally:
-            for name in ("cut-verdict","unearned-cut","earned-cut","tour-progression","resumed-bowl","resumed-switcher","resumed-dragster","monster-interrupted","switcher-replay","final-award"):
+            for name in ("cut-verdict","unearned-cut","earned-cut","tour-progression","resumed-bowl","resumed-switcher","resumed-dragster","monster-interrupted","next-event-interrupted","next-event-cancel","switcher-replay","final-award"):
                 path=raw/(name+".json")
                 if path.is_file():
                     public[name]=json.loads(path.read_text(encoding="utf-8"))

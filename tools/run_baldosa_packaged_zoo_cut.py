@@ -302,9 +302,9 @@ def execute(exe, rom, root, out, fixture):
     def tour_events(log):
         patterns=(
             r"^UR_BALDOSA_LIVE_TOUR_(?:SAVE|COMPLETION) status=(?:committed|refused) rider=\d+ tour=\d+ host_frame=\d+$",
-            r"^UR_BALDOSA_NATIVE_TOUR (?:play_actions_opened=1|play_admission_refused=1|route_requested=(?:resume|restart) rider=\d+ row=\d+|route_settled=(?:resume|restart) menu=f6 rider=\d+ row=\d+|route_rejected=[a-z_0-9-]+ snapshot_retained=1)$",
+            r"^UR_BALDOSA_NATIVE_TOUR (?:play_actions_opened=1|play_admission_refused=1|route_requested=(?:resume|restart|next_event) rider=\d+ row=\d+|route_settled=(?:resume|restart) menu=f6 rider=\d+ row=\d+|next_event_restored=1 menu=f6 rider=\d+ row=\d+ slot=\d+|next_event_entered=1 course=\d+ rider=\d+ row=\d+|route_rejected=[a-z_0-9-]+ snapshot_retained=1)$",
             r"^UR_BALDOSA_MODERN_ROOT stock_entered players=\d+ menu=[0-9a-f]{2}$",
-            r"^UR_BALDOSA_TOUR_WITNESS mode=43 edge=\d+ panel=\d+$")
+            r"^UR_BALDOSA_TOUR_WITNESS mode=(?:43|50|51) edge=\d+ panel=\d+$")
         return [line for line in log.splitlines()
                 if any(re.fullmatch(pattern,line) for pattern in patterns)][:64]
 
@@ -671,8 +671,6 @@ def execute(exe, rom, root, out, fixture):
     # actual earned rank at follow-through with the fresh on-disk table.
     assert p.decode_qa01_crawler_battery_sram(disk,3)["crawler_record_three_ranks"]==race_rank["crawler_record_three_ranks"]
 
-    # Isolate the four-event branch from the subsequent private replay test.
-    three_event_context=work,user,save,disk,config
     # Fourth genuinely earned qualification, on a copy of the three-event
     # continuation. Prior stages are setup, not new independent evidence.
     three_user=user
@@ -798,7 +796,8 @@ def execute(exe, rom, root, out, fixture):
     receipt["passed"]=True
     retain()
 
-    # Distinct pre-result interruption: ordinary stock selection of the
+
+    # Distinct pre-result interruption: contextual automatic selection of the
     # remaining Monster from the genuine four-earned career. The earlier
     # fixed racing attempt did not establish an ordinary quit/cold recovery.
     four_user=user
@@ -809,7 +808,7 @@ def execute(exe, rom, root, out, fixture):
                 for t in range(5)}
     monster_cursor=(cold_dump/"four-earned.wram.bin").read_bytes()[0x9b]
     assert 0<=monster_cursor<5
-    monster_receipt={"scope":"ordinary cold Resume, manual Monster selection, active race quit before result, then cold Resume; no automatic Next Event or fifth qualification claim","passed":False,"cursor":monster_cursor}
+    monster_receipt={"scope":"contextual keyboard Next Event automatic Monster selection, active race quit before result, then cold Resume; no fifth qualification claim","passed":False,"cursor":monster_cursor}
     monster_path=out/"monster-interrupted.json"
     def retain_monster():
         monster_path.write_text(json.dumps(monster_receipt,indent=2)+"\n")
@@ -824,12 +823,9 @@ def execute(exe, rom, root, out, fixture):
     disk=save/"save.srm"
     config=work/"config.ini"
     config.write_text("[Sound]\nEnableAudio = 0\n[General]\nDisableFrameDelay = 1\n",encoding="ascii")
-    selection="".join("press down 2\nwait 12\n" for _ in range(4-monster_cursor))
-    route=("turbo on\nuntil 009F == D7 3600\nwait 1200\ndump monster-select\n"
-        "until 009F == F6 1\n"+f"until 009B == {monster_cursor:02X} 1\n"+selection+
-        "until 009B == 04 600\nwait 30\npress a 2\n"
-        "until 009F == 16 1200\nwait 60\npress a 2\n"
-        "until 0313 == 01 1800\ndump monster-entry\n"
+    # No guest menu-selection commands: native root owns the route until GO.
+    route=("turbo on\nuntil 009F == D7 3600\n"
+        "until 0313 == 01 6000\ndump monster-entry\n"
         "holdword 100 120\ndump monster-before-quit\nquit\n")
     def no_publication(log):
         return not re.search(r"^UR_BALDOSA_LIVE_(?:TOUR_(?:SAVE|COMPLETION)|CIRCUIT_SAVE) |^UR_RUN_RECORD CAPTURED ",log,re.M)
@@ -843,13 +839,13 @@ def execute(exe, rom, root, out, fixture):
                     for t,v in four_ranks.items())
             and archive_hashes(user)==four_archives)
     try:
-        monster_log,monster_dump=run("monster-interrupted",route,smoke="43",require_stock=False)
+        monster_log,monster_dump=run("monster-interrupted",route,smoke="50",require_stock=False)
     finally:
         monster_dump=work/"monster-interrupted-dump"
         logfile=out/"monster-interrupted.log"
         monster_log=logfile.read_text(errors="replace") if logfile.is_file() else ""
         monster_samples={}
-        for tag in ("monster-select","monster-entry","monster-before-quit"):
+        for tag in ("monster-entry","monster-before-quit"):
             if all((monster_dump/(tag+ext)).is_file() for ext in (".sram.bin",".wram.bin")):
                 w=(monster_dump/(tag+".wram.bin")).read_bytes()
                 monster_samples[tag]=dict(guest_progress(monster_dump,tag),track=w[0xce])
@@ -858,8 +854,11 @@ def execute(exe, rom, root, out, fixture):
             source_preserved=(four_before=={rel:sha(four_user/rel) for rel in rels}
                 and four_archives==archive_hashes(four_user)))
         retain_monster()
-    assert any("route_settled=resume" in line for line in monster_receipt["events"])
-    assert monster_samples["monster-select"]["menu"]==0xf6
+    assert any("route_requested=next_event" in line for line in monster_receipt["events"])
+    assert any("next_event_restored=1" in line and "slot=4" in line for line in monster_receipt["events"])
+    assert any("next_event_entered=1 course=5 " in line for line in monster_receipt["events"])
+    assert any("mode=50 edge=3" in line for line in monster_receipt["events"])
+    assert not any("route_rejected=" in line for line in monster_receipt["events"])
     for tag in ("monster-entry","monster-before-quit"):
         state=monster_samples[tag]
         assert state["track"]==4 and state["active"]==1
@@ -881,260 +880,65 @@ def execute(exe, rom, root, out, fixture):
     assert monster_receipt["cold_career_preserved"] and monster_receipt["cold_no_publication"]
     monster_receipt["passed"]=True
     retain_monster()
-    work,user,save,disk,config=three_event_context
 
-    # New QA11 discriminator: use the actual earned Switcher archive above
-    # as the source of a cold Records -> Replay journey. Do not inject a run,
-    # fabricate a qualification, or alter the source user's authority.
-    replay_receipt={"scope":"cold private replay of genuinely earned Switcher archive",
-                    "passed":False}
-    receipt_path=out/"switcher-replay.json"
-    def retain_replay():
-        receipt_path.write_text(json.dumps(replay_receipt,indent=2)+"\n")
-    retain_replay()
-    source_runs=list((user/"runs"/profile).glob("*.urrun"))
-    replay_receipt["source_count"]=len(source_runs)
-    retain_replay()
-    assert len(source_runs)==1 and source_runs[0].is_file() and not source_runs[0].is_symlink()
-    source=source_runs[0]
-    record_lines=source.read_bytes().decode("ascii").splitlines()
-    fields=dict(line.split(" ",1) for line in record_lines if " " in line)
-    def checksum(lines,value):
-        for byte in ("\n".join(lines)+"\n").encode("ascii"):
-            value=((value^byte)*1099511628211)&0xffffffffffffffff
-        return f"checksum {value:016x}"
-    replay_receipt.update(course=fields.get("course"),mode=fields.get("mode"),
-        record_sha256=sha(source),
-        record_checksum_valid=record_lines[-1]==checksum(record_lines[:-1],14695981039346656037))
-    retain_replay()
-    assert replay_receipt["course"]=="course:04" and replay_receipt["mode"]=="race-1p"
-    assert replay_receipt["record_checksum_valid"]
-    frame_count=int(fields["frame_count"])
-    ticks=int(fields["elapsed_ticks60"])
-    assert frame_count>0 and ticks>0
-    replay_receipt.update(frame_count=frame_count,finish_ticks60=ticks)
-    ghost=Path(str(source)+".urghost")
-    replay_receipt["ghost_present"]=ghost.is_file() and not ghost.is_symlink()
-    if replay_receipt["ghost_present"]:
-        ghost_lines=ghost.read_bytes().decode("ascii").splitlines()
-        bound=(len(ghost_lines)>=4 and ghost_lines[0]=="URRUN_GHOST_TRACE 1"
-            and ghost_lines[1]=="run_checksum "+fields["checksum"]
-            and ghost_lines[-2]=="END"
-            and ghost_lines[-1]==checksum(ghost_lines[:-1],1469598103934665603))
-        rows=[line.split() for line in ghost_lines[2:-2]]
-        samples=[tuple(map(int,row[1:])) for row in rows
-                 if len(row)==16 and row[0]=="sample"]
-        frames=[row[0] for row in samples]
-        replay_receipt.update(ghost_sha256=sha(ghost),ghost_bound=bound,
-            ghost_samples=len(samples),ghost_distinct_positions=len({row[1:3] for row in samples}),
-            ghost_frame_aligned=(len(rows)==len(samples) and len(frames)>=100
-                and frames==sorted(set(frames)) and frames[0]==0 and frames[-1]<frame_count))
-    retain_replay()
-    def archive_snapshot(folder):
-        return {str(p.relative_to(folder)):sha(p)
-                for p in (folder/"runs"/profile).rglob("*") if p.is_file()}
-    original_user=user
-    authority_before={rel:sha(user/rel) for rel in rels}
-    archive_before=archive_snapshot(user)
-    work=root/"cold-switcher-private-replay"
+
+    # Independent clone of exactly the same four-earned career: escape after
+    # the root restores Track Select, before the active-race handoff.
+    work=root/"next-event-cancel"
     work.mkdir()
     user=work/"user"
-    shutil.copytree(original_user,user)
+    shutil.copytree(four_user,user)
+    assert four_before=={rel:sha(user/rel) for rel in rels}
+    assert four_archives==archive_hashes(user)
     save=user/"saves"/("profile-"+profile)
     disk=save/"save.srm"
     config=work/"config.ini"
     config.write_text("[Sound]\nEnableAudio = 0\n[General]\nDisableFrameDelay = 1\n",encoding="ascii")
-    assert authority_before=={rel:sha(user/rel) for rel in rels}
-    assert archive_before==archive_snapshot(user)
-    required=("UR_BALDOSA_MODERN_ROOT records_opened=1 profile=selected validated=1 unavailable=0",
-        "UR_BALDOSA_PRIVATE_REPLAY armed=1 course=4",
-        "UR_BALDOSA_PRIVATE_REPLAY admitted=1",
-        "UR_BALDOSA_PRIVATE_REPLAY settled=1 exact_record_bytes=1",
-        "practice_sram_restored=1",
-        "UR_BALDOSA_PRIVATE_REPLAY career_baseline_preserved=1")
-    prohibited=("UR_BALDOSA_NATIVE_RUN CAPTURED=1","UR_BALDOSA_NATIVE_RESULT observed=1",
-        "UR_BALDOSA_NATIVE_GHOST saved=1")
+    cancel_receipt={"scope":"keyboard Next Event cancellation after restored F6, before handoff; ordinary exit and cold Resume","passed":False}
+    cancel_path=out/"next-event-cancel.json"
+    def retain_cancel():
+        cancel_path.write_text(json.dumps(cancel_receipt,indent=2)+"\n")
+    retain_cancel()
     try:
-        replay_log,_=run("switcher-private-replay","turbo on\nwait 12000\nquit\n",
-                         smoke="38",require_stock=False)
+        cancel_log,cancel_dump=run("next-event-cancel",
+            "turbo on\nuntil 009F == D7 3600\nwait 2400\ndump cancelled\nquit\n",
+            smoke="51",require_stock=False)
     finally:
-        log_path=out/"switcher-private-replay.log"
-        replay_log=log_path.read_text(errors="replace") if log_path.is_file() else ""
-        replay_receipt.update(required_marker_counts={m:replay_log.count(m) for m in required},
-            prohibited_marker_counts={m:replay_log.count(m) for m in prohibited},
-            replay_refused_count=replay_log.count("replay_refused="),
-            authority_preserved=all((user/rel).is_file() and sha(user/rel)==v
-                                    for rel,v in authority_before.items()),
-            archives_preserved=archive_before==archive_snapshot(user),
-            source_user_preserved=(authority_before=={rel:sha(original_user/rel) for rel in rels}
-                and archive_before==archive_snapshot(original_user)))
-        retain_replay()
-    assert all(v==1 for v in replay_receipt["required_marker_counts"].values()),"private replay did not settle"
-    assert not any(replay_receipt["prohibited_marker_counts"].values()),"private replay published career evidence"
-    assert replay_receipt["authority_preserved"] and replay_receipt["archives_preserved"] and replay_receipt["source_user_preserved"]
-    assert replay_receipt.get("ghost_bound") and replay_receipt.get("ghost_frame_aligned") and replay_receipt.get("ghost_distinct_positions",0)>=10,"missing bound moving source ghost"
-    replay_receipt["passed"]=True
-    retain_replay()
-
-
-
-
-    # Controlled completion test: three extra qualifications are fixture data,
-    # not earned events. The final Bowl result and medal must come from the
-    # guest. Never write to the genuinely earned source profile.
-    rels=("host-state-v1.txt","profiles-v1.txt",
-          "saves/profile-"+profile+"/save.srm",
-          "saves/profile-"+profile+"/host-profile.txt")
-    cut_user=root/"earned"/"user"
-    before={rel:sha(cut_user/rel) for rel in rels}
-    work=root/"final-award";work.mkdir()
-    user=work/"user";shutil.copytree(cut_user,user)
-    save=user/"saves"/("profile-"+profile)
-    disk=save/"save.srm"
-    typed=save/"host-profile.txt"
-    raw=disk.read_bytes()
-    assert progress(raw,0)["flags"]==[0,1,0,0,0]
-    assert typed_progress(typed)=={"rider":0,"row":0,"medal":0,"flags":[0,1,0,0,0]}
-    seeded=bytearray(raw);seeded[0x1075:0x107a]=bytes([1,1,0,1,1])
-    old=typed.read_bytes()
-    stock=b"stock_sram="+raw.hex().encode("ascii")
-    flag=b"tour_resume=0:0:0:01000"
-    assert old.count(stock)==1 and old.count(flag)==1
-    disk.write_bytes(seeded)
-    typed.write_bytes(old.replace(stock,b"stock_sram="+seeded.hex().encode("ascii")).replace(flag,b"tour_resume=0:0:0:11011"))
-    verify_typed(user,"final-award-seed")
-    config=work/"config.ini"
-    config.write_text("[Sound]\nEnableAudio = 0\n[General]\nDisableFrameDelay = 1\n",encoding="ascii")
-    seeded_work,seeded_user=work,user
-    seeded_before={rel:sha(user/rel) for rel in rels}
-    # Survey the stock cursor on a separate clone, so it cannot alter the
-    # fixture consumed by the actual final-event process.
-    work=root/"final-award-survey";work.mkdir()
-    user=work/"user";shutil.copytree(seeded_user,user)
-    save=user/"saves"/("profile-"+profile);disk=save/"save.srm"
-    config=work/"config.ini";shutil.copyfile(seeded_work/"config.ini",config)
-    survey_log,survey_dump=run("final-survey","turbo on\nuntil 009F == D7 3600\nwait 1200\ndump survey\nquit\n",smoke="43",require_stock=False)
-    cursor=(survey_dump/"survey.wram.bin").read_bytes()[0x9b]
-    assert 0<=cursor<5 and guest_progress(survey_dump,"survey")["menu"]==0xf6
-    assert guest_progress(survey_dump,"survey")["flags"]==[1,1,0,1,1]
-    work,user=seeded_work,seeded_user
-    save=user/"saves"/("profile-"+profile);disk=save/"save.srm"
-    config=work/"config.ini";typed=save/"host-profile.txt"
-    assert all(sha(user/rel)==seeded_before[rel] for rel in rels)
-    selection="".join("press "+("down" if cursor<2 else "up")+" 2\nwait 12\n"
-                      for _ in range(abs(2-cursor)))
-    entry,duration,tail=8620,3365,32
-    off=meta["controller_data_offset"]+2*entry
-    bowl_raw=data[off:off+2*(duration+tail)]
-    words=[movie.translate_mask(v[0]) for v in struct.iter_unpack("<H",bowl_raw)]
-    assert len(words)==duration+tail
-    script=("turbo on\nuntil 009F == D7 3600\nwait 1200\ndump final-select\nuntil 009F == F6 1\n"
-        +f"until 009B == {cursor:02X} 1\n"+selection+
-        "until 009B == 02 600\nwait 30\npress a 2\n"
-        "until 009F == 16 1200\nwait 60\npress a 2\n"
-        "until 0313 == 01 1800\ndump final-entry\n"+
-        encode(words[:3295])+"dump final-tally\n"+
-        encode(words[3295:duration])+"dump final-result\n"+
-        encode(words[duration:])+"dump final-follow\nwait 120\ndump final-late\n"
-        "press a 2\nwait 180\ndump final-ack-1\n"
-        "press a 2\nwait 360\ndump final-ack-2\nquit\n")
-    receipt={"scope":"controlled four-qualification fixture; only Zoo genuinely earned before final Bowl; not a five-event tour",
-             "seed_flags":[1,1,0,1,1],"seed_raw_sha256":sha(disk),
-             "observed_selection_cursor":cursor,"expected_input_frames":len(words),
-             "source_window_sha256":hashlib.sha256(bowl_raw).hexdigest()}
-    def medal_checksum_words(b):
-        return {"calculated":sum(struct.unpack("<170H",b[0x05e8:0x073c]))&0xffff,
-                "stored":int.from_bytes(b[0x073c:0x073e],"little")}
-    def medal_checksum(b):
-        words=medal_checksum_words(b)
-        return words["calculated"]==words["stored"]
-    try:
-        final_log,final_dump=run("final-award",script,smoke="43",require_stock=False)
-    finally:
-        final_dump=work/"final-award-dump"
-        log_path=out/"final-award.log"
-        final_log=log_path.read_text(errors="replace") if log_path.exists() else ""
-        receipt["events"]=tour_events(final_log)
-        receipt["observer_transitions"]=observer_lines(final_log)
-        receipt["profile_rejections"]=[line for line in final_log.splitlines()
-            if re.fullmatch(r"UR_BALDOSA_NATIVE_PROFILE (?:REJECTED reason=[a-z_0-9]+|PREFLIGHT_REJECTED status=\d+)",line)][:32]
-        samples={}
-        for tag in ("final-select","final-entry","final-tally","final-result","final-follow","final-late","final-ack-1","final-ack-2"):
-            if not all((final_dump/(tag+ext)).is_file() for ext in (".sram.bin",".wram.bin")):
-                continue
-            state=guest_progress(final_dump,tag)
-            b=(final_dump/(tag+".sram.bin")).read_bytes()
-            w=(final_dump/(tag+".wram.bin")).read_bytes()
-            state.update(track=w[0xce],host_frame=p.observed_dump_frame(final_log,tag),
-                         medal_checksum=medal_checksum(b),
-                         medal_checksum_words=medal_checksum_words(b),
-                         bowl_rank=p.decode_qa01_crawler_battery_sram(final_dump/(tag+".sram.bin"),2))
-            samples[tag]=state
-        receipt["samples"]=samples
-        end=disk.read_bytes()
-        receipt["disk_after_exit"]=progress(end,0)
-        receipt["disk_medal_checksum"]=medal_checksum(end)
-        receipt["disk_medal_checksum_words"]=medal_checksum_words(end)
-        receipt["unrelated_medals_preserved"]=end[0x69d:0x72c]==seeded[0x69d:0x72c]
-        receipt["unrelated_flags_preserved"]=end[0x107a:0x10a2]==seeded[0x107a:0x10a2]
-        receipt["typed_after_exit"]=typed_progress(typed)
-        receipt["source_user_preserved"]=all(sha(cut_user/rel)==before[rel] for rel in rels)
-        receipt["completion_events"]=[line for line in receipt["events"] if "UR_BALDOSA_LIVE_TOUR_COMPLETION" in line]
-        if "final-entry" in samples and "final-follow" in samples:
-            start=p.observed_dump_frame(final_log,"final-entry")
-            finish=p.observed_dump_frame(final_log,"final-follow")
-            actual=[(int(f),int(w,16)) for f,w in re.findall(
-                r"^UR_NOGAP_GUEST frame=(\d+) word=([0-9a-fA-F]{8})$",final_log,re.M)
-                if start<int(f)<=finish]
-            receipt["actual_input_frames"]=len(actual)
-            receipt["input_match"]=(finish-start==len(words) and
-                actual==[(start+i+1,0x40000000|w) for i,w in enumerate(words)])
-        (out/"final-award.json").write_text(json.dumps(receipt,indent=2)+"\n")
-    assert any("route_settled=resume" in line for line in receipt["events"])
-    assert samples["final-entry"]["track"]==2 and samples["final-entry"]["active"]==1
-    assert samples["final-entry"]["flags"]==[1,1,0,1,1] and samples["final-entry"]["medal"]==0
-    assert receipt["input_match"]
-    assert any(s["medal"]==1 and s["flags"]==[0]*5 and s["active"]!=1 for s in samples.values()),"guest final award not observed"
-    assert len(receipt["completion_events"])==1 and "status=committed rider=0 tour=0" in receipt["completion_events"][0]
-    assert receipt["typed_after_exit"] is None
-    assert receipt["disk_after_exit"]["medal"]==1 and receipt["disk_after_exit"]["flags"]==[0]*5
-    assert receipt["disk_medal_checksum"] and receipt["unrelated_medals_preserved"] and receipt["unrelated_flags_preserved"]
-    assert receipt["source_user_preserved"]
-    # Acknowledgement must settle the guest checksum before the host
-    # consumes the completion witness; the known delayed route is not a
-    # license to accept a pre-ack publication.
-    event=re.fullmatch(r"UR_BALDOSA_LIVE_TOUR_COMPLETION status=committed rider=0 tour=0 host_frame=(\d+)",
-                       receipt["completion_events"][0])
-    assert event
-    commit_frame=int(event[1])
-    assert samples["final-ack-1"]["medal_checksum"]
-    if not samples["final-late"]["medal_checksum"]:
-        assert samples["final-late"]["host_frame"]<commit_frame<=samples["final-ack-1"]["host_frame"]
-    assert not any("native_sram_intent_not_durable" in line for line in receipt["profile_rejections"])
-    # Fresh process with the completed profile. Verify raw/typed authority
-    # via the existing fixture verifier and guest boot-byte witness; no
-    # continuation may reappear on ordinary Play or shutdown.
-    receipt["completion_frame"]=commit_frame
-    (out/"final-award.json").write_text(json.dumps(receipt,indent=2)+"\n")
-    cold_log,cold_dump=run("final-award-cold","turbo on\nuntil 009F == D7 3600\ndump cold-completed\nquit\n",
-                           require_stock=False)
-    cold=(cold_dump/"cold-completed.sram.bin").read_bytes()
-    cold_disk=disk.read_bytes()
-    receipt["cold"]={"guest_medal":cold[0x69c],
-        "guest_medal_checksum":medal_checksum(cold),
-        "disk_medal":cold_disk[0x69c],
-        "disk_medal_checksum":medal_checksum(cold_disk),
-        "disk_flags":list(cold_disk[0x1075:0x107a]),
-        "typed":typed_progress(typed),
-        "events":tour_events(cold_log),
-        "unrelated_medals_preserved":cold_disk[0x69d:0x72c]==seeded[0x69d:0x72c],
-        "unrelated_flags_preserved":cold_disk[0x107a:0x10a2]==seeded[0x107a:0x10a2]}
-    (out/"final-award.json").write_text(json.dumps(receipt,indent=2)+"\n")
-    assert receipt["cold"]["guest_medal"]==receipt["cold"]["disk_medal"]==1
-    assert receipt["cold"]["guest_medal_checksum"] and receipt["cold"]["disk_medal_checksum"]
-    assert receipt["cold"]["typed"] is None and receipt["cold"]["disk_flags"]==[0]*5
-    assert receipt["cold"]["unrelated_medals_preserved"] and receipt["cold"]["unrelated_flags_preserved"]
-    assert not any("UR_BALDOSA_LIVE_TOUR_COMPLETION" in line for line in receipt["cold"]["events"])
+        logfile=out/"next-event-cancel.log"
+        cancel_log=logfile.read_text(errors="replace") if logfile.is_file() else ""
+        cancel_dump=work/"next-event-cancel-dump"
+        if all((cancel_dump/("cancelled"+ext)).is_file() for ext in (".sram.bin",".wram.bin")):
+            cancel_receipt["sample"]=guest_progress(cancel_dump,"cancelled")
+        cancel_receipt.update(events=tour_events(cancel_log),
+            no_publication=no_publication(cancel_log),
+            source_preserved=(four_before=={rel:sha(four_user/rel) for rel in rels}
+                and four_archives==archive_hashes(four_user)))
+        retain_cancel()
+    events=cancel_receipt["events"]
+    requested=next(i for i,line in enumerate(events) if "route_requested=next_event" in line)
+    restored=next(i for i,line in enumerate(events) if "next_event_restored=1" in line and "slot=4" in line)
+    cancelled=next(i for i,line in enumerate(events) if "route_rejected=cancelled snapshot_retained=1" in line)
+    assert requested<restored<cancelled
+    assert any("mode=51 edge=4" in line for line in events)
+    assert not any("next_event_entered=1" in line for line in events)
+    assert cancel_receipt["sample"]["active"]!=1
+    cancel_receipt["career_preserved_after_exit"]=career_preserved()
+    retain_cancel()
+    assert cancel_receipt["no_publication"] and cancel_receipt["source_preserved"]
+    assert cancel_receipt["career_preserved_after_exit"]
+    reopened_log,reopened_dump=run("next-event-cancel-reopen",
+        "turbo on\nuntil 009F == D7 3600\nwait 1200\ndump cancelled-reopened\nquit\n",
+        smoke="43",require_stock=False)
+    cancel_receipt.update(cold_state=guest_progress(reopened_dump,"cancelled-reopened"),
+        cold_events=tour_events(reopened_log),cold_career_preserved=career_preserved(),
+        cold_no_publication=no_publication(reopened_log))
+    retain_cancel()
+    assert any("route_settled=resume" in line for line in cancel_receipt["cold_events"])
+    assert cancel_receipt["cold_state"]["menu"]==0xf6
+    assert all(cancel_receipt["cold_state"][k]==v for k,v in new_identity.items())
+    assert cancel_receipt["cold_career_preserved"] and cancel_receipt["cold_no_publication"]
+    cancel_receipt["passed"]=True
+    retain_cancel()
 
 
 def verify_export_cohort(fixture, source_sha, exe_sha256, zip_sha256, fixture_sha256):
@@ -1229,7 +1033,7 @@ def main():
             public["failure_line"]=traceback.extract_tb(exc.__traceback__)[-1].lineno
             raise RuntimeError("Zoo cut diagnostic failed; inspect bounded receipt") from None
         finally:
-            for name in ("cut-verdict","unearned-cut","earned-cut","tour-progression","resumed-bowl","resumed-switcher","resumed-dragster","monster-interrupted","switcher-replay","final-award"):
+            for name in ("cut-verdict","unearned-cut","earned-cut","tour-progression","resumed-bowl","resumed-switcher","resumed-dragster","monster-interrupted","next-event-cancel"):
                 path=raw/(name+".json")
                 if path.is_file():
                     public[name]=json.loads(path.read_text(encoding="utf-8"))

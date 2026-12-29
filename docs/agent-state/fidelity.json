@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 470,
+  "revision": 471,
   "status": "running",
-  "updated_utc": "2026-12-29T02:59:00Z",
+  "updated_utc": "2026-12-29T03:58:00Z",
   "last_confirmed": {
-    "kind": "native_monster_interruption_verified_regression_pending",
-    "source_sha": "68f8679d7d15d27d331169faff06b55d0ebd0906",
+    "kind": "monster_interruption_regression_integrated_next_event_coordination",
+    "source_sha": "13e43812f528d2fe30c8d077e7b899459b891198",
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3566",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and live fidelity rev469. Main febd2648ce6aea27c005bf347364238d59819e67 unchanged at inspection. Exact experiment68f8679d7d15d27d331169faff06b55d0ebd0906 run52429993084 validate162186767932 and native162186980708 success. Downloaded receipt18106657607, 18082 bytes SHA256 2db5c022233aa17769ecb6e1dbe848c37bd6f7258223bcddc7ad0afe1c5fdf80 matches listing and upload log; sole JSON CRC clean. Producer52374675726/source cc93029cec5dbc568e9d460c3f0b3ef84700e02a/cohort18086271758/binding18085267559 and exact package/exe/fixture hashes agree. Actual four-earned flags11110, manual Monster admission track4 active1, sampled before and after 120 guest input frames; ordinary quit pre-result with no live progression or archive publication, medal0, all rank tables, flags, source and archives preserved; cold Resume at f6 with same raw/typed career and no publication. No defect demonstrated in this path. Submitted #3566 head66e0ff447d1020698c6a779a9b8bc92f57db4027 blob7d0f6ba3d5ecd69b8880592d4863f0273c035e67, exact 83-line executed Monster block before existing three-event context restoration, added receipt only; reversing these insertions reconstructs old main source exactly. Tooling52437156780 queued, hygiene52437156767 in progress. Composed harness not native-executed. #1053 remains open; Next Event not implemented this invocation, coordinate with Windows lane before shared frontend edit. No new build, product edit, nominee, physical, fifth qualification or formal credit; preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev470. #3566 exact head66e0ff447d1020698c6a779a9b8bc92f57db4027 tooling52437156780 and hygiene52437156767 completed success. Main advanced only independent #3565 controls files; squash merged #3566 13e43812f528d2fe30c8d077e7b899459b891198 and verified tools/run_baldosa_packaged_zoo_cut.py blob7d0f6ba3d5ecd69b8880592d4863f0273c035e67 exactly matches prior tested source. Windows rev561 owns paused Options keyboard journey. Posted coordination on #1053 comment8173651140 for fidelity ownership of Play Next Event slice; no claim of explicit response. Inspected actual native root, shared modern_tour_continue.hpp, modern_tour_entry_policy.hpp, next_event_derivation.hpp, title TourProgress and activation guards. Existing shared router and unique slot policy are suitable; retain existing numeric modal selections and smoke behavior. Identified implementation risk: EarnedTourProgressObserver needs the actual TRACK_SELECT/confirm/intro sequence, so simply handing career observation over at first active frame could drop legitimate completion authority. Separate route observation admission from publication and input handoff; verify actual bridge ordering before editing. No product code changes, new runtime test, candidate replacement, physical test, fifth qualification or formal acceptance. Composed harness not native-executed. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -544,13 +544,15 @@
     52404030255,
     52413114541,
     52413114583,
-    52429993084
+    52429993084,
+    52437156780,
+    52437156767
   ],
   "next": {
-    "work_id": "FIDELITY-MONSTER-REGRESSION-AND-NEXT-EVENT",
-    "action": "Integrate successful interruption regression; complete coherent Modern Next Event functionality if lane ownership permits.",
-    "first_move": "Inspect #3566 exact head tooling52437156780 and hygiene52437156767; merge proportionately when green, verify main blob. Read current Windows checkpoint and coordinate #1053 ownership; reuse existing unique_remaining_tour_slot and route intent/model, preserve Resume/Restart and authentic guards. Avoid blind Monster driving and duplicate builds.",
-    "pass_condition": "Integrated regression or verified working new route with real remaining-course admission; no fifth result or formal credit without evidence."
+    "work_id": "FIDELITY-MODERN-NEXT-EVENT",
+    "action": "Implement coherent source-bound Modern Play Next Event through existing shared router, with safe earned observer ownership and native evidence.",
+    "first_move": "Inspect actual staged guest per-frame callback and EarnedTourProgressObserver input ownership ordering; maintain exact profile/source checks, snapshot cancellation and no premature career publication. Coordinate shared root edits via #1053 comment8173651140; Windows rev561 owns paused Options. Add contextual third choice only for unique remaining slot, preserve Resume/Restart and existing smoke routes; add native four-earned cold Next Event admission and interruption test. No blind Monster driving.",
+    "pass_condition": "Integrated visible Next Event route that enters the actual derived course, preserves continuation and unrelated data on cancellation/interruption, and does not lose earned observer eligibility; proportional verified regression, no formal credit by implication."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -3277,6 +3279,8 @@
       52437156780,
       52437156767
     ],
-    "harness_status": "pending"
+    "harness_status": "integrated_verified_tooling_and_hygiene",
+    "harness_merge_sha": "13e43812f528d2fe30c8d077e7b899459b891198",
+    "harness_merged_blob": "7d0f6ba3d5ecd69b8880592d4863f0273c035e67"
   }
 }

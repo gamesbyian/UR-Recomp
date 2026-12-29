@@ -74,6 +74,7 @@ int ur_baldosa_modern_root_frozen_draw(
 void ur_baldosa_modern_root_replay_observe(unsigned frame, std::uint32_t word);
 void ur_baldosa_modern_root_replay_cancel(void);
 unsigned ur_baldosa_modern_root_guest_players(void);
+int ur_baldosa_modern_root_next_event_observation(void);
 int ur_baldosa_modern_root_source_bound_2p_profiles(
     ur::product::HostProfileCatalogEntry* p1,
     ur::product::HostProfileCatalogEntry* p2);
@@ -1762,9 +1763,10 @@ extern "C" void ur_baldosa_product_after_run_frame(
         }
         std::optional<ur::title::TourProgress> completed_tour;
         const auto earned_tour = g_earned_tour_progress.observe(
-            circuit_owned && !authentic && rooted_players == 1u &&
-                ur_baldosa_modern_profile_selected_id() != nullptr &&
-                !ur_baldosa_modern_root_replay_only_session(),
+            !authentic && ur_baldosa_modern_profile_selected_id() != nullptr &&
+                ((circuit_owned && rooted_players == 1u &&
+                  !ur_baldosa_modern_root_replay_only_session()) ||
+                 ur_baldosa_modern_root_next_event_observation()),
             stats->frame, circuit_course.valid ? circuit_course.course_index : 0,
             g_ram, sizeof(g_ram), g_sram,
             g_sram_size > 0 ? static_cast<std::size_t>(g_sram_size) : 0u,
@@ -1779,7 +1781,7 @@ extern "C" void ur_baldosa_product_after_run_frame(
         // while the final-event observer is settling the retirement.
         if (g_earned_tour_progress.completion_pending() && circuit_rank)
             g_deferred_tour_circuit_rank = true;
-        if (completed_tour) {
+        if (circuit_owned && completed_tour) {
             const int saved = ur_baldosa_modern_profile_checkpoint_live_tour_completion(
                 &*completed_tour);
             std::fprintf(stderr,
@@ -1797,7 +1799,7 @@ extern "C" void ur_baldosa_product_after_run_frame(
             // An interrupted final result cannot confer completion credit.
             g_deferred_tour_circuit_rank = false;
         }
-        if (earned_tour) {
+        if (circuit_owned && earned_tour) {
             const int saved = ur_baldosa_modern_profile_checkpoint_live_tour(
                 &*earned_tour);
             std::fprintf(stderr,

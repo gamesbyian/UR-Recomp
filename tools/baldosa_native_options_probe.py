@@ -423,14 +423,14 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
     key_log = run_game_with_config(
         exe, rom, default_user, default_work, "48", video, timeout,
         volume=100, reuse_config=True, implicit_config=True, key_edit_stage="save")
-    key_saved = re.findall(r"(?m)^UR_BALDOSA_KEY_PROBE saved=(\d+) cancelled=1 busy_retry=1 exact_bytes=1$", key_log)
+    key_saved = re.findall(r"(?m)^UR_BALDOSA_KEY_PROBE saved=(\d+) cancelled=1 busy_retry=1 exact_bytes=1 cleared=0 clear_cancelled=1 clear_exact_bytes=1$", key_log)
     if len(key_saved) != 1:
-        raise ValueError("Native keyboard editor did not cancel, retry and save exactly one binding")
+        raise ValueError("Native keyboard editor did not verify remap and clear transactions")
     (default_work / "log.txt").rename(default_work / "key-save-log.txt")
     key_cold = run_game_with_config(
         exe, rom, default_user, default_work, "48", video, timeout,
         volume=100, reuse_config=True, implicit_config=True, key_edit_stage="cold")
-    if re.findall(r"(?m)^UR_BALDOSA_KEY_PROBE cold=(\d+)$", key_cold) != key_saved:
+    if re.findall(r"(?m)^UR_BALDOSA_KEY_PROBE cold=(\d+) cleared=0$", key_cold) != key_saved:
         raise ValueError("Cold framework keyboard readback differed from the saved binding")
     if default_ini.read_bytes() != default_saved or (default_user / "host-state-v1.txt").exists():
         raise ValueError("Keyboard editing changed unrelated pad config or racer selection")

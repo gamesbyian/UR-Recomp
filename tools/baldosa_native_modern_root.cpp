@@ -372,6 +372,22 @@ void native_key_activate() {
     if (result != BaldosaKeyboardEditResult::Busy && result != BaldosaKeyboardEditResult::Held)
         g_key_edit.reset();
 }
+// Clear is an explicit list action, not a reserved captured key. Delete
+// can still be assigned normally after entering the ordinary key capture.
+void native_key_request_clear() {
+    if (g_key_edit) return;
+    native_key_activate(); // take the same exact disk and live snapshot
+    if (!g_key_edit) return;
+    auto& edit = *g_key_edit;
+    if (edit.live[(edit.player - 1) * 12 + edit.button] == SDL_SCANCODE_UNKNOWN) {
+        reset_key_prompt(false);
+        g_key_status = "ALREADY UNBOUND";
+        return;
+    }
+    edit.replacement = SDL_SCANCODE_UNKNOWN;
+    edit.name = "None";
+    g_key_status = "CONFIRM CLEAR KEY?";
+}
 bool native_key_capture(int scancode, bool pressed, bool repeat) {
     // Focus loss cannot confirm a captured assignment on a synthetic key-up.
     if (g_key_edit && !SDL_GetKeyboardFocus()) {
@@ -391,7 +407,13 @@ bool native_key_capture(int scancode, bool pressed, bool repeat) {
     }
     if (g_key_owned.count(scancode)) return true;
     const bool fresh = g_key_down.insert(scancode).second && !repeat;
-    if (!native_key_editor_active() || !g_key_edit || !fresh) return false;
+    if (!native_key_editor_active() || !fresh) return false;
+    if (!g_key_edit) {
+        if (scancode != SDL_SCANCODE_DELETE) return false;
+        g_key_owned.insert(scancode);
+        native_key_request_clear();
+        return true;
+    }
     // Escape is reserved as the keyboard-only cancel action, even while armed.
     if (scancode == SDL_SCANCODE_ESCAPE) {
         g_key_owned.insert(scancode);
@@ -751,7 +773,7 @@ void fill_options_view(
             view.options_pad_rows[i] = native_keyboard_binding_row(player, part * 6 + i);
         view.options_pad_rows[g_key_row] = "> " + view.options_pad_rows[g_key_row];
         view.options_pad_notice = *g_key_status ? g_key_status : "UP/DN SELECT  L/R PAGE";
-        view.options_pad_hint = "A EDIT / B BACK";
+        view.options_pad_hint = "A EDIT / DEL CLEAR / B BACK";
         if (g_key_edit) {
             const auto& edit = *g_key_edit;
             view.options_pad_rows = {};
@@ -4313,7 +4335,7 @@ static void drive_root_smoke(unsigned frame) {
                 const auto bytes = ur::product::pad_swap_detail::read_config(path);
                 if (!bytes) std::abort();
                 if (!save) {
-                    std::fprintf(stderr, "UR_BALDOSA_KEY_PROBE cold=%d\n", before[0]);
+                    std::fprintf(stderr, "UR_BALDOSA_KEY_PROBE cold=%d cleared=%d\n", before[0], before[1]);
                     return;
                 }
                 if (!SDL_GetKeyboardFocus()) {
@@ -4373,7 +4395,39 @@ static void drive_root_smoke(unsigned frame) {
                     ur::product::pad_swap_detail::read_config(path) !=
                         std::optional<std::string>(wanted_bytes))
                     std::abort();
-                std::fprintf(stderr, "UR_BALDOSA_KEY_PROBE saved=%d cancelled=1 busy_retry=1 exact_bytes=1\n",
+                // Clear a different bound row through the list action. Cancel
+                // first, then confirm; prove only its value bytes change.
+                tap(kGamepadBtn_DpadDown);
+                if (g_key_row != 1 || wanted[1] == SDL_SCANCODE_UNKNOWN)
+                    std::abort();
+                edge(SDL_SCANCODE_DELETE, true);
+                edge(SDL_SCANCODE_DELETE, false);
+                if (!g_key_edit || g_key_edit->replacement != SDL_SCANCODE_UNKNOWN ||
+                    std::strcmp(g_key_status, "CONFIRM CLEAR KEY?")) std::abort();
+                edge(SDL_SCANCODE_ESCAPE, true);
+                edge(SDL_SCANCODE_ESCAPE, false);
+                if (g_key_edit || native_key_snapshot() != wanted ||
+                    ur::product::pad_swap_detail::read_config(path) !=
+                        std::optional<std::string>(wanted_bytes)) std::abort();
+                edge(SDL_SCANCODE_DELETE, true);
+                edge(SDL_SCANCODE_DELETE, false);
+                const auto clear_parsed = ur::product::keyboard_edit_detail::parse(
+                    wanted_bytes, native_key_decode);
+                if (!g_key_edit || !clear_parsed) std::abort();
+                wanted_bytes.replace(clear_parsed->offset[1], clear_parsed->length[1], "None");
+                wanted[1] = SDL_SCANCODE_UNKNOWN;
+                tap(kGamepadBtn_A);
+                if (g_key_edit || std::strcmp(g_key_status, "KEY SAVED") ||
+                    native_key_snapshot() != wanted ||
+                    ur::product::pad_swap_detail::read_config(path) !=
+                        std::optional<std::string>(wanted_bytes)) std::abort();
+                edge(SDL_SCANCODE_DELETE, true);
+                edge(SDL_SCANCODE_DELETE, false);
+                if (g_key_edit || std::strcmp(g_key_status, "ALREADY UNBOUND") ||
+                    native_key_snapshot() != wanted ||
+                    ur::product::pad_swap_detail::read_config(path) !=
+                        std::optional<std::string>(wanted_bytes)) std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_KEY_PROBE saved=%d cancelled=1 busy_retry=1 exact_bytes=1 cleared=0 clear_cancelled=1 clear_exact_bytes=1\n",
                              replacement);
                 return;
             }

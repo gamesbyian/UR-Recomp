@@ -582,6 +582,7 @@ int g_lps_mode = -1;  // 0 off, 1 disconnect, 2 focus, 3 P2 return, 4 return via
 int g_lps_stage;      // 0 wait, 1 armed, 2 triggered, 3 paused, 4 resumed, 5 done
 unsigned g_lps_race_frames, g_lps_trigger_frame, g_lps_ticks, g_lps_after_resume;
 unsigned g_lps_pauses_before;
+unsigned g_lps_off_wait, g_lps_off_frames;
 std::uint8_t g_lps_frozen[0x20000];
 #if SNESRECOMP_SDL3
 SDL_JoystickID g_lps_pad_id;
@@ -713,11 +714,71 @@ void lifecycle_pause_smoke_frame(std::uint32_t guest_word) {
         }
         return;
     }
+    // On the isolated focus driver only: prove the persisted Off setting at a
+    // second genuine focus edge, without another process competing for focus.
+    if (g_lps_stage >= 9) {
+        if (!g_native_live_race || !g_modern_session ||
+            snesrecomp_desktop_product_is_paused() ||
+            ur_modern_session_is_paused(g_modern_session) ||
+            g_lifecycle_pauses_applied != g_lps_pauses_before + 1)
+            return lifecycle_smoke_finish("fail", "focus_off_race_or_pause_changed");
+        if (g_lps_stage == 9) {
+            if (SDL_GetKeyboardFocus() != g_lps_window) {
+                if (++g_lps_off_wait >= 60)
+                    return lifecycle_smoke_finish("fail", "focus_off_never_refocused");
+                return;
+            }
+            if (load_focus_pause_setting() || !SDL_MinimizeWindow(g_lps_window))
+                return lifecycle_smoke_finish("fail", "focus_off_setting_or_minimize_failed");
+            g_lps_stage = 10;
+            g_lps_off_wait = 0;
+            return;
+        }
+        if (g_lps_stage == 10) {
+            if (SDL_GetKeyboardFocus() != nullptr ||
+                !(SDL_GetWindowFlags(g_lps_window) & SDL_WINDOW_MINIMIZED)) {
+                if (++g_lps_off_wait >= 60)
+                    return lifecycle_smoke_finish("fail", "focus_off_no_real_focus_edge");
+                return;
+            }
+            std::memcpy(g_lps_frozen, g_ram, sizeof(g_lps_frozen));
+            g_lps_stage = 11;
+            return;
+        }
+        if (SDL_GetKeyboardFocus() != nullptr ||
+            !(SDL_GetWindowFlags(g_lps_window) & SDL_WINDOW_MINIMIZED))
+            return lifecycle_smoke_finish("fail", "focus_off_window_regained_focus");
+        if (++g_lps_off_frames == 10) {
+            if (std::memcmp(g_lps_frozen, g_ram, sizeof(g_lps_frozen)) == 0 ||
+                load_focus_pause_setting())
+                return lifecycle_smoke_finish("fail", "focus_off_guest_did_not_advance");
+            SDL_RestoreWindow(g_lps_window);
+            return lifecycle_smoke_finish("pass", "paused_frozen_resumed_off_advanced");
+        }
+        return;
+    }
     if (g_lps_stage == 4) {
         ++g_lps_after_resume;
         if (g_lps_mode < 3) {
-            if (g_lps_after_resume >= 10)
-                lifecycle_smoke_finish("pass", "paused_frozen_resumed");
+            if (g_lps_after_resume >= 10) {
+                const char* off = std::getenv("UR_BALDOSA_FOCUS_OFF_CONTINUATION");
+                if (g_lps_mode == 2 && off && std::strcmp(off, "1") == 0) {
+                    using namespace ur::product;
+                    const auto path = baldosa_native_options_user_path_utf8();
+                    std::optional<HostProductState> current;
+                    const auto load = baldosa_options_detail::read_state(path, current);
+                    if (load != BaldosaOptionsLoad::Missing && load != BaldosaOptionsLoad::Loaded)
+                        return lifecycle_smoke_finish("fail", "focus_off_store_unavailable");
+                    auto next = current.value_or(HostProductState{});
+                    next.settings.pause_on_focus_loss = false;
+                    if (save_host_product_state_file_if_current(path, current, next) !=
+                            HostProductSaveStatus::Saved || load_focus_pause_setting())
+                        return lifecycle_smoke_finish("fail", "focus_off_store_write_failed");
+                    g_lps_stage = 9;
+                } else {
+                    lifecycle_smoke_finish("pass", "paused_frozen_resumed");
+                }
+            }
             return;
         }
         const unsigned elapsed = g_lps_after_resume;
@@ -990,6 +1051,8 @@ bool lifecycle_scope_tick() {
 void lifecycle_pause_smoke_tick() {
 #if SNESRECOMP_SDL3
     if (!lifecycle_smoke_mode()) return;
+    if (g_lps_stage >= 9 && snesrecomp_desktop_product_is_paused())
+        return lifecycle_smoke_finish("fail", "focus_off_unexpected_pause");
     if (g_lps_stage == 6) {
         if (++g_lps_reset_wait >= 30)
             return lifecycle_smoke_finish("fail", "reset_ordinary_pause_timeout");

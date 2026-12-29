@@ -11,7 +11,9 @@ two-player race route with ``UR_BALDOSA_LIFECYCLE_PAUSE_SMOKE=<mode>`` (see
 
 Either must pause through the ordinary Modern session at the next completed
 frame with the matching reason, keep guest WRAM frozen while paused, then
-resume and advance. Fails closed. ``focus`` may report ``not_exercised`` when
+resume and advance. The focus driver then persists Off in its fresh test user,
+regains real keyboard focus, minimizes again and requires ten further live
+unfocused race frames without a lifecycle pause. Fails closed. ``focus`` may report ``not_exercised`` when
 the desktop never gave the window keyboard focus; that is recorded, never
 counted as a pass, and accepted only with ``--allow-not-exercised``.
 
@@ -85,6 +87,7 @@ def run(exe: Path, rom: Path, script: Path, out: Path, mode: str, video: str,
            "UR_EXECUTION_MODE": "modern",
            "UR_BALDOSA_MODERN_INPUT": "1",
            "UR_BALDOSA_LIFECYCLE_PAUSE_SMOKE": mode,
+           "UR_BALDOSA_FOCUS_OFF_CONTINUATION": "1" if mode == "focus" else "0",
            "SDL_VIDEODRIVER": video,
            "SDL_AUDIODRIVER": "dummy"}
     command = [str(exe), "--no-launcher", "--config", str(config),
@@ -96,6 +99,11 @@ def run(exe: Path, rom: Path, script: Path, out: Path, mode: str, video: str,
     if proc.returncode:
         raise ValueError(f"native game exited {proc.returncode}: {log[-1500:]}")
     receipt = verify_log(log, mode, allow_not_exercised)
+    if mode == "focus" and receipt["result"] == "pass":
+        # A successful On-only run no longer satisfies this driver.
+        if SMOKE.findall(log)[0][2] != "paused_frozen_resumed_off_advanced":
+            raise ValueError("missing persisted Focus Pause Off live witness")
+        receipt["focus_off_unfocused_race_frames"] = 10
     receipt.update({
         "exe_sha256": hashlib.sha256(exe.read_bytes()).hexdigest(),
         "rom_sha256": hashlib.sha256(rom.read_bytes()).hexdigest(),

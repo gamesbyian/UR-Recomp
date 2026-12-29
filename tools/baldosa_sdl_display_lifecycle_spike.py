@@ -345,6 +345,84 @@ def helpers(policy: Path) -> str:
 
 
 HELPERS = r'''static unsigned g_ur_display_reconciles;
+#if SNESRECOMP_SDL3
+/* Zero pair means Native. Explicit dimensions are physical pixels, not SDL
+ * logical window units or the guest raster. */
+static int g_ur_output_w, g_ur_output_h;
+static bool UrOutputModePixels(const SDL_DisplayMode *mode, int *w, int *h) {
+  if (!mode) return false;
+  const double pw = (double)mode->w * mode->pixel_density;
+  const double ph = (double)mode->h * mode->pixel_density;
+  if (!(pw >= 1.0 && ph >= 1.0 && pw <= 2147483646.5 && ph <= 2147483646.5))
+    return false;
+  *w = (int)(pw + 0.5);
+  *h = (int)(ph + 0.5);
+  return true;
+}
+/* Current monitor catalog. Capacity counts width/height/millihertz triples.
+ * A zero-capacity query returns the count; the caller owns the buffer. */
+int snesrecomp_desktop_product_output_modes(int *triples, int capacity) {
+  if (!g_window || capacity < 0 || (!triples && capacity)) return -1;
+  const SDL_DisplayID display = SDL_GetDisplayForWindow(g_window);
+  int count = 0, n = 0;
+  SDL_DisplayMode **modes = display ? SDL_GetFullscreenDisplayModes(display, &count) : NULL;
+  if (!modes) return -1;
+  for (int i = 0; i < count; ++i) {
+    int w, h;
+    if (!UrOutputModePixels(modes[i], &w, &h)) continue;
+    if (triples && n < capacity) {
+      const double mhz = (double)modes[i]->refresh_rate * 1000.0;
+      triples[3 * (size_t)n] = w;
+      triples[3 * (size_t)n + 1] = h;
+      triples[3 * (size_t)n + 2] =
+          mhz > 0 && mhz <= 2147483646.5 ? (int)(mhz + 0.5) : 0;
+    }
+    ++n;
+  }
+  SDL_free(modes);
+  return n;
+}
+static bool UrOutputSelectExplicit(int w, int h, double guest_hz, SDL_DisplayMode *out) {
+  const SDL_DisplayID display = SDL_GetDisplayForWindow(g_window);
+  const SDL_DisplayMode *desktop = display ? SDL_GetDesktopDisplayMode(display) : NULL;
+  if (!desktop) return false;
+  const double target = desktop->refresh_rate;
+  const bool prefer_even = target > 0 && guest_hz > 0 &&
+      !ur_display_refresh_even(target, guest_hz);
+  int count = 0, best = -1;
+  bool best_even = false;
+  double best_distance = 0;
+  SDL_DisplayMode **modes = SDL_GetFullscreenDisplayModes(display, &count);
+  for (int i = 0; modes && i < count; ++i) {
+    int mw, mh;
+    if (!UrOutputModePixels(modes[i], &mw, &mh) || mw != w || mh != h) continue;
+    const double hz = modes[i]->refresh_rate;
+    const bool even = prefer_even && ur_display_refresh_even(hz, guest_hz);
+    const double distance = target > 0 && hz <= 0 ? DBL_MAX :
+        target <= 0 ? 0 : hz > target ? hz - target : target - hz;
+    if (best < 0 || (even && !best_even) ||
+        (even == best_even && (even ? hz > modes[best]->refresh_rate :
+         distance < best_distance ||
+         (distance == best_distance && hz > modes[best]->refresh_rate)))) {
+      best = i;
+      best_even = even;
+      best_distance = distance;
+    }
+  }
+  if (best >= 0) *out = *modes[best];
+  SDL_free(modes);
+  return best >= 0;
+}
+static bool UrOutputLiveMatches(int w, int h) {
+  int mw, mh, dw, dh, ww, wh;
+  const SDL_DisplayID display = SDL_GetDisplayForWindow(g_window);
+  return display && (SDL_GetWindowFlags(g_window) & SDL_WINDOW_FULLSCREEN) &&
+      UrOutputModePixels(SDL_GetWindowFullscreenMode(g_window), &mw, &mh) &&
+      UrOutputModePixels(SDL_GetCurrentDisplayMode(display), &dw, &dh) &&
+      SDL_GetWindowSizeInPixels(g_window, &ww, &wh) &&
+      mw == w && mh == h && dw == w && dh == h && ww == w && wh == h;
+}
+#endif
 /* Give the window an exclusive mode for its current display (setting 2) or
  * clear it (0/1). Returns 0 only when exclusive was wanted and impossible. */
 static int UrApplyFullscreenMode(int display_setting) {
@@ -355,6 +433,19 @@ static int UrApplyFullscreenMode(int display_setting) {
       printf("UR_DISPLAY fullscreen_mode=desktop error=%s\n", SDL_GetError());
       return 0;
     }
+    return 1;
+  }
+  if (g_ur_output_w) {
+    SDL_DisplayMode explicit_mode;
+    if (!UrOutputSelectExplicit(g_ur_output_w, g_ur_output_h, g_simulation_hz,
+                                &explicit_mode) ||
+        !SDL_SetWindowFullscreenMode(g_window, &explicit_mode)) {
+      printf("UR_DISPLAY explicit_output_unavailable pixels=%dx%d error=%s\n",
+             g_ur_output_w, g_ur_output_h, SDL_GetError());
+      return 0;
+    }
+    printf("UR_DISPLAY explicit_output_mode pixels=%dx%d hz=%.3f\n",
+           g_ur_output_w, g_ur_output_h, explicit_mode.refresh_rate);
     return 1;
   }
   const SDL_DisplayID display = SDL_GetDisplayForWindow(g_window);
@@ -405,6 +496,66 @@ static int UrApplyFullscreenMode(int display_setting) {
   return 1;
 #endif
 }
+#if SNESRECOMP_SDL3
+/* Live exclusive-only transaction. 1 = applied, 0 = refused with previous
+ * output intact, -1 = could not restore it. No config or typed-store write:
+ * the eventual Options caller owns persistence. */
+int snesrecomp_desktop_product_apply_output_resolution(int w, int h) {
+  if (!g_window || g_config.fullscreen != 2 ||
+      !(SDL_GetWindowFlags(g_window) & SDL_WINDOW_FULLSCREEN) ||
+      !((w == 0 && h == 0) || (w > 0 && h > 0))) return 0;
+  const SDL_DisplayID display = SDL_GetDisplayForWindow(g_window);
+  const SDL_DisplayMode *previous = SDL_GetWindowFullscreenMode(g_window);
+  int old_w, old_h, target_w = w, target_h = h;
+  if (!display || !UrOutputModePixels(previous, &old_w, &old_h)) return 0;
+  const SDL_DisplayMode previous_mode = *previous;
+  if (!w && !UrOutputModePixels(SDL_GetDesktopDisplayMode(display),
+                                &target_w, &target_h)) return 0;
+  /* Unsupported explicit requests must not mutate a window at all. */
+  SDL_DisplayMode candidate;
+  if (w && !UrOutputSelectExplicit(w, h, 0, &candidate)) return 0;
+  const int old_request_w = g_ur_output_w, old_request_h = g_ur_output_h;
+  g_ur_output_w = w;
+  g_ur_output_h = h;
+  if (UrApplyFullscreenMode(2) && SDL_SyncWindow(g_window) &&
+      UrOutputLiveMatches(target_w, target_h)) return 1;
+  g_ur_output_w = old_request_w;
+  g_ur_output_h = old_request_h;
+  if (SDL_SetWindowFullscreenMode(g_window, &previous_mode) &&
+      SDL_SyncWindow(g_window) && UrOutputLiveMatches(old_w, old_h)) return 0;
+  printf("UR_DISPLAY explicit_output_rollback_failed\n");
+  g_ur_output_w = g_ur_output_h = 0;
+  return -1;
+}
+int snesrecomp_desktop_product_get_output_resolution(int *w, int *h) {
+  if (!w || !h || !g_window || g_config.fullscreen != 2) return 0;
+  int actual_w, actual_h;
+  const SDL_DisplayMode *mode = SDL_GetWindowFullscreenMode(g_window);
+  if (!UrOutputModePixels(mode, &actual_w, &actual_h) ||
+      !UrOutputLiveMatches(actual_w, actual_h)) return 0;
+  if (g_ur_output_w && (g_ur_output_w != actual_w || g_ur_output_h != actual_h))
+    return 0;
+  if (!g_ur_output_w) {
+    int native_w, native_h;
+    if (!UrOutputModePixels(SDL_GetDesktopDisplayMode(SDL_GetDisplayForWindow(g_window)),
+                           &native_w, &native_h) ||
+        actual_w != native_w || actual_h != native_h) return 0;
+  }
+  *w = g_ur_output_w;
+  *h = g_ur_output_h;
+  return 1;
+}
+#else
+int snesrecomp_desktop_product_output_modes(int *triples, int capacity) {
+  (void)triples; (void)capacity; return -1;
+}
+int snesrecomp_desktop_product_apply_output_resolution(int w, int h) {
+  (void)w; (void)h; return 0;
+}
+int snesrecomp_desktop_product_get_output_resolution(int *w, int *h) {
+  (void)w; (void)h; return 0;
+}
+#endif
 #if SNESRECOMP_SDL3
 /* Test only: the placement smoke's dpi:F mode stands in for a display whose
  * content scale changed at run time. */
@@ -462,6 +613,22 @@ static void UrDisplayReconcile(const char *reason) {
     const SDL_DisplayID display = SDL_GetDisplayForWindow(g_window);
     const SDL_DisplayMode *have = SDL_GetWindowFullscreenMode(g_window);
     const SDL_DisplayMode *desktop = display ? SDL_GetDesktopDisplayMode(display) : NULL;
+    if (g_ur_output_w) {
+      int w, h;
+      if (have && have->displayID == display &&
+          UrOutputModePixels(have, &w, &h) &&
+          w == g_ur_output_w && h == g_ur_output_h) return;
+      if (UrApplyFullscreenMode(2)) return;
+      /* The new monitor may not offer the old resolution. Revert to Native
+       * on that monitor without claiming the missing mode applied. */
+      const int old_w = g_ur_output_w, old_h = g_ur_output_h;
+      g_ur_output_w = g_ur_output_h = 0;
+      if (!UrApplyFullscreenMode(2)) {
+        g_ur_output_w = old_w;
+        g_ur_output_h = old_h;
+      }
+      return;
+    }
     if (have && desktop && have->displayID == display &&
         have->w == desktop->w && have->h == desktop->h)
       return;
@@ -923,8 +1090,58 @@ static void UrDisplayLifecycleAcceptanceTick(void) {
     break;
   }
   case 13:
-    if (g_ur_disp_original != 0) UrDisplayApply(g_ur_disp_original);
+    g_ur_disp_applied = UrDisplayApply(2);
     break;
+  case 14: {
+    int native_w = 0, native_h = 0;
+    int selected_w = 0, selected_h = 0, read_w = -1, read_h = -1;
+    const SDL_DisplayMode *desktop =
+        SDL_GetDesktopDisplayMode(SDL_GetDisplayForWindow(g_window));
+    const bool native = UrOutputModePixels(desktop, &native_w, &native_h);
+    const int count = snesrecomp_desktop_product_output_modes(NULL, 0);
+    int *triples = count > 0 ? SDL_malloc(sizeof(int) * 3 * (size_t)count) : NULL;
+    if (triples && snesrecomp_desktop_product_output_modes(triples, count) == count) {
+      /* Prefer a distinct, reasonably sized mode; use the explicit desktop
+       * size only if the hosted monitor does not expose one. */
+      for (int i = 0; i < count; ++i) {
+        const int w = triples[3*i], h = triples[3*i+1];
+        if (w == native_w && h == native_h && !selected_w) {
+          selected_w = w; selected_h = h;
+        }
+        if (w >= 640 && h >= 480 && w <= native_w && h <= native_h &&
+            (w != native_w || h != native_h)) {
+          selected_w = w; selected_h = h;
+          break;
+        }
+      }
+    }
+    SDL_free(triples);
+    const bool applied = g_ur_disp_applied && native && selected_w &&
+        snesrecomp_desktop_product_apply_output_resolution(selected_w, selected_h) == 1 &&
+        snesrecomp_desktop_product_get_output_resolution(&read_w, &read_h) &&
+        read_w == selected_w && read_h == selected_h &&
+        UrOutputLiveMatches(selected_w, selected_h);
+    printf("UR_DISPLAY_OUTPUT_ACCEPT requested=%dx%d native=%dx%d alternate=%d\n",
+           selected_w, selected_h, native_w, native_h,
+           selected_w != native_w || selected_h != native_h);
+    UrDisplayAcceptExpect("explicit_output", applied);
+    const bool refused = snesrecomp_desktop_product_apply_output_resolution(0, selected_h) == 0 &&
+        snesrecomp_desktop_product_apply_output_resolution(2147483647, 2147483647) == 0 &&
+        snesrecomp_desktop_product_get_output_resolution(&read_w, &read_h) &&
+        read_w == selected_w && read_h == selected_h &&
+        UrOutputLiveMatches(selected_w, selected_h);
+    UrDisplayAcceptExpect("unsupported_output_refused", applied && refused);
+    g_ur_disp_applied = snesrecomp_desktop_product_apply_output_resolution(0, 0) == 1;
+    break;
+  }
+  case 15: {
+    int w = -1, h = -1;
+    UrDisplayAcceptExpect("native_output_restored", g_ur_disp_applied &&
+        snesrecomp_desktop_product_get_output_resolution(&w, &h) && !w && !h &&
+        UrDisplayIsExclusive());
+    if (g_ur_disp_original != 2) UrDisplayApply(g_ur_disp_original);
+    break;
+  }
   default: {
     printf("UR_DISPLAY_LIFECYCLE_ACCEPTANCE result=%s reconciles=%u\n",
            g_ur_disp_failed ? "fail" : "pass", g_ur_display_reconciles);

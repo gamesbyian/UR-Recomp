@@ -752,6 +752,8 @@ void log_options(const char* event) {
             ur::product::modern_reduced_motion_preference(
                 std::getenv("UR_REDUCED_MOTION"), g_options.motion) ? 1 : 0,
             g_title.reduced_motion ? 1 : 0);
+        std::fprintf(stderr, "UR_BALDOSA_OPTIONS_FOCUS_PAUSE event=%s enabled=%d\n",
+            event, ur::product::baldosa_options_focus_pause(g_options) ? 1 : 0);
     }
 }
 // The in-race pause menu can open the same Options model (guest frozen).
@@ -4556,12 +4558,14 @@ static void drive_root_smoke(unsigned frame) {
         if (const char* stage = std::getenv("UR_BALDOSA_QA_MOTION_OPTIONS_STAGE")) {
             const bool save = std::strcmp(stage, "save") == 0;
             if (!save && std::strcmp(stage, "cold") != 0) std::abort();
-            // Anonymous racer: Up from Display selects Motion, not Ghost.
+            // Anonymous racer: Up selects Focus Pause; twice selects Motion.
             const int button =
                 frame >= 60 && frame <= 63 ? kGamepadBtn_DpadDown :
                 frame == 64 ? kGamepadBtn_A :
-                frame == 66 ? kGamepadBtn_DpadUp :
+                frame == 66 || frame == 67 ? kGamepadBtn_DpadUp :
                 save && frame == 68 ? kGamepadBtn_DpadRight :
+                frame == 70 ? kGamepadBtn_DpadDown :
+                save && frame == 72 ? kGamepadBtn_DpadRight :
                 frame == 80 || frame == 90 ? kGamepadBtn_B :
                 frame == 92 ? kGamepadBtn_A : -1;
             if (button >= 0 &&

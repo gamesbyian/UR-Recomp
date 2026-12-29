@@ -456,17 +456,41 @@ int main() {
     assert(has("B BACK"));
     assert(!has("A SELECT   B BACK"));
     clear();
-    // The seven-row shipped view must preserve both messages and the
-    // selected last row; an oversized count must still clamp to the array.
-    v.options_row_count = 99;
+    // Anonymous Options has seven rows; verify the new final focus setting
+    // and both messages before exercising the named-racer eight-row view.
+    v.options_row_count = 7;
     v.options_rows[5] = {"MOTION","REDUCED",true};
-    v.options_rows[6] = {"GHOST","ON",true};
+    v.options_rows[6] = {"FOCUS PAUSE","OFF",true};
     v.options_selected = 6;
     v.options_notice = "SAVED OPTIONS DAMAGED";
     assert(render_modern_native_destination(painter,scratch,256,224,
                                              1,240,original,v));
-    assert(has_at("> GHOST    < ON >", 19, 162, 1,
+    assert(has_at("> FOCUS PAUSE < OFF >", 19, 162, 1,
                   kModernStockMenuPalette.title_yellow));
+    assert(has_at("SAVED OPTIONS DAMAGED", 19, 174, 1,
+                  kModernMenuCheckerLegibleGrey));
+    assert(has_at("SAVED", 19, 185, 1,
+                  kModernStockMenuPalette.title_yellow));
+    assert(has_at("L/R CHANGE   B BACK", 19, 199, 1,
+                  kModernStockMenuPalette.cursor_blue));
+    bounds(256,224);
+    clear();
+    // Oversized counts clamp to the eight real named-racer rows. Preserve
+    // the selected last row, the longer focus label, and both messages.
+    v.options_row_count = 99;
+    v.options_rows[7] = {"GHOST","ON",true};
+    v.options_selected = 7;
+    assert(render_modern_native_destination(painter,scratch,256,224,
+                                             1,240,original,v));
+    assert(has_at("> GHOST    < ON >", 19, 159, 1,
+                  kModernStockMenuPalette.title_yellow));
+    assert(has("  FOCUS PAUSE OFF"));
+    // The selected Ghost band starts after the preceding eight-pixel
+    // Focus Pause glyphs (y=150..157) and cannot overpaint them.
+    assert(std::any_of(painted.begin(), painted.end(),
+        [](const Rectangle& b) {
+            return b.colour == 0xE0283058u && b.y == 158 && b.h == 9;
+        }));
     assert(has_at("SAVED OPTIONS DAMAGED", 19, 174, 1,
                   kModernMenuCheckerLegibleGrey));
     assert(has_at("SAVED", 19, 185, 1,
@@ -478,9 +502,9 @@ int main() {
     v.options_selected = 5;
     assert(render_modern_native_destination(painter,scratch,342,224,
                                              1,320,wide,v));
-    assert(has_at("> MOTION", 22, 151, 1,
+    assert(has_at("> MOTION", 22, 141, 1,
                   kModernStockMenuPalette.title_yellow));
-    assert(has_at("< REDUCED >", 196, 151, 1,
+    assert(has_at("< REDUCED >", 196, 141, 1,
                   kModernStockMenuPalette.title_yellow));
     assert(has_at("SAVED OPTIONS DAMAGED", 22, 174, 1,
                   kModernMenuCheckerLegibleGrey));
@@ -492,9 +516,9 @@ int main() {
     clear();
     assert(render_modern_native_pause_destination(
         painter,scratch,1368,1368,896,v));
-    assert(has_at("> MOTION", 88, 604, 4,
+    assert(has_at("> MOTION", 88, 564, 4,
                   kModernStockMenuPalette.title_yellow));
-    assert(has_at("< REDUCED >", 784, 604, 4,
+    assert(has_at("< REDUCED >", 784, 564, 4,
                   kModernStockMenuPalette.title_yellow));
     assert(has_at("SAVED OPTIONS DAMAGED", 88, 696, 4,
                   kModernMenuCheckerLegibleGrey));

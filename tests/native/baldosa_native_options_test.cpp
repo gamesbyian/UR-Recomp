@@ -430,13 +430,15 @@ int main() {
         assert(fake.fullscreen == 0 && fake.vsync == 1 && fake.volume == 100);
         assert(model.display == HostDisplayMode::Windowed &&
                model.vsync == HostVSyncMode::On && model.volume == 100);
-        // MOTION follows DEFAULTS, then wraps to DISPLAY.
+        // MOTION and FOCUS PAUSE follow DEFAULTS, then wrap to DISPLAY.
         baldosa_options_move(model, 1);
         assert(model.selected == BaldosaOptionsRow::Motion);
+        baldosa_options_move(model, 1);
+        assert(model.selected == BaldosaOptionsRow::FocusPause);
         baldosa_options_move(model, 1);
         assert(model.selected == BaldosaOptionsRow::Display);
         baldosa_options_move(model, -1);
-        assert(model.selected == BaldosaOptionsRow::Motion);
+        assert(model.selected == BaldosaOptionsRow::FocusPause);
     }
 
     // DEFAULTS is all-or-nothing in both failure directions.
@@ -695,6 +697,7 @@ int main() {
         baldosa_options_open(model);
         assert(!model.motion && baldosa_options_row_texts(model)[5].value == "SYSTEM");
         baldosa_options_move(model, -1);
+        baldosa_options_move(model, -1);
         assert(model.selected == BaldosaOptionsRow::Motion);
         baldosa_options_adjust(model, 1);
         assert(model.status == BaldosaOptionsStatus::Saved && model.motion == true);
@@ -703,11 +706,13 @@ int main() {
         baldosa_options_open(cold);
         assert(cold.motion == true);
         baldosa_options_move(cold, -1);
+        baldosa_options_move(cold, -1);
         baldosa_options_activate(cold);
         assert(cold.motion == false);
         baldosa_options_open(model); // reload explicit full
         assert(model.motion == false);
         model.motion_override = 1;
+        baldosa_options_move(model, -1);
         baldosa_options_move(model, -1);
         const auto before = slurp(motion_path);
         baldosa_options_activate(model);
@@ -721,6 +726,45 @@ int main() {
         baldosa_options_move(model, -1);
         baldosa_options_activate(model);
         assert(!model.motion && model.status == BaldosaOptionsStatus::DefaultsRestored);
+    }
+
+    // Focus pause is the already-consumed setting, defaulting on, with CAS
+    // conflict readback and Defaults restoring it with the other host options.
+    {
+        FakeHost fake;
+        BaldosaNativeOptions model, cold;
+        const auto focus_path = (root / "focus-pause.txt").string();
+        baldosa_options_boot(model, focus_path, make_host(fake));
+        baldosa_options_open(model);
+        baldosa_options_move(model, -1);
+        assert(model.selected == BaldosaOptionsRow::FocusPause);
+        assert(baldosa_options_focus_pause(model));
+        baldosa_options_activate(model);
+        assert(model.status == BaldosaOptionsStatus::Saved);
+        assert(baldosa_options_row_texts(model)[6].value == "OFF");
+        baldosa_options_boot(cold, focus_path, make_host(fake));
+        assert(!baldosa_options_focus_pause(cold));
+        auto changed = *model.persisted;
+        changed.settings.reduced_motion = true;
+        assert(save_host_product_state_file_if_current(focus_path, model.persisted, changed)
+               == HostProductSaveStatus::Saved);
+        const auto before = slurp(focus_path);
+        baldosa_options_activate(model);
+        assert(model.status == BaldosaOptionsStatus::ChangedElsewhere);
+        assert(!baldosa_options_focus_pause(model) && slurp(focus_path) == before);
+        baldosa_options_activate(model);
+        assert(model.status == BaldosaOptionsStatus::Saved);
+        assert(baldosa_options_focus_pause(model) && model.motion == true);
+        baldosa_options_activate(model);
+        assert(!baldosa_options_focus_pause(model));
+        baldosa_options_move(model, -1);
+        baldosa_options_move(model, -1);
+        assert(model.selected == BaldosaOptionsRow::Reset);
+        baldosa_options_activate(model);
+        assert(model.status == BaldosaOptionsStatus::DefaultsRestored);
+        assert(baldosa_options_focus_pause(model));
+        baldosa_options_boot(cold, focus_path, make_host(fake));
+        assert(baldosa_options_focus_pause(cold));
     }
 
     // Named-profile option is appended only when the live bridge is available.
@@ -742,20 +786,20 @@ int main() {
         BaldosaNativeOptions model;
         baldosa_options_boot(model, root.string() + "/ghost-missing.txt", host);
         baldosa_options_open(model);
-        assert(baldosa_options_visible_row_count(model) == 7);
+        assert(baldosa_options_visible_row_count(model) == 8);
         baldosa_options_move(model, -1);
         assert(model.selected == BaldosaOptionsRow::Ghost);
         baldosa_options_adjust(model, 1);
         assert(state.target == 1 && model.ghost == 1);
         baldosa_options_activate(model);
         assert(state.target == 2 && model.ghost == 2);
-        assert(baldosa_options_row_texts(model)[6].value == "PERSONAL BEST");
+        assert(baldosa_options_row_texts(model)[7].value == "PERSONAL BEST");
         state.reject = true;
         baldosa_options_adjust(model, 1);
         assert(model.ghost == 2 && model.status == BaldosaOptionsStatus::SaveFailed);
         state.target = -1;
         baldosa_options_open(model);
-        assert(baldosa_options_visible_row_count(model) == 6);
+        assert(baldosa_options_visible_row_count(model) == 7);
     }
     // Keyboard edits preserve unrelated bytes and the full two-seat snapshot.
     {

@@ -44,6 +44,13 @@ STEPS = (
 # roots, source identity, and result/fixture assertions remain unchanged.
 # Fail closed if STEPS population changes rather than silently skipping work.
 INDEPENDENT_PRIORITY = (12, 8, 7, 9, 10, 6, 5, 3, 4, 11)
+# The Options probe exercises real SDL keyboard focus, a shared desktop
+# resource, unlike the isolated semantic controller routes. Two consecutive
+# PR runs (52591394225, 52602656597) lost that focus in the parallel pilot.
+# Run its entire original command alone after all other local games exit;
+# preserve its focus assertion and failure rather than retrying or masking it.
+EXCLUSIVE_OPTIONS_INDEX = STEPS.index(
+    "Native Options change, restore, defaults and damaged settings across four games")
 
 
 def independent_priority_indices(command_count: int) -> tuple[int, ...]:
@@ -210,7 +217,8 @@ def run_overlapping_baseline(commands: list[str], work: Path,
         futures: dict[int, concurrent.futures.Future] = {}
         if parent.is_dir() and not parent.is_symlink():
             for index in independent_priority_indices(len(commands)):
-                futures[index] = executor.submit(run_one, index, commands[index], work, env)
+                if index != EXCLUSIVE_OPTIONS_INDEX:
+                    futures[index] = executor.submit(run_one, index, commands[index], work, env)
         first = baseline.result()
         if first["exit_code"] == 0:
             # The original source producer, not this harness, must create
@@ -223,7 +231,11 @@ def run_overlapping_baseline(commands: list[str], work: Path,
             else:
                 for index in (1, 2):
                     futures[index] = executor.submit(run_one, index, commands[index], work, env)
-        return [first] + [futures[i].result() for i in sorted(futures)]
+        results = [first] + [futures[i].result() for i in sorted(futures)]
+    if parent.is_dir() and not parent.is_symlink():
+        results.append(run_one(EXCLUSIVE_OPTIONS_INDEX,
+                               commands[EXCLUSIVE_OPTIONS_INDEX], work, env))
+    return results
 
 
 def run_all(*, workers: int, work: Path, source: str | None = None,
@@ -256,8 +268,11 @@ def run_all(*, workers: int, work: Path, source: str | None = None,
             with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
                 results.extend(executor.map(
                     lambda pair: run_one(pair[0], pair[1], work, env),
-                    enumerate(commands[1:], start=1),
+                    ((index, script) for index, script in enumerate(commands[1:], start=1)
+                     if index != EXCLUSIVE_OPTIONS_INDEX),
                 ))
+            results.append(run_one(EXCLUSIVE_OPTIONS_INDEX,
+                                   commands[EXCLUSIVE_OPTIONS_INDEX], work, env))
     results.sort(key=lambda result: result["index"])
     summary_path = Path(env["GITHUB_STEP_SUMMARY"])
     with summary_path.open("a", encoding="utf-8") as summary:

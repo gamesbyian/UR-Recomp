@@ -57,8 +57,8 @@ class NativeModernTitleTest(unittest.TestCase):
             self.assertIn(f'std::strcmp(opt, "{mode}") == 0', source)
         # The new earned-tour witnesses must remain within the bounded
         # dispatcher and use only the ordinary desktop key entry point.
-        self.assertIn("mode < 1 || mode > 48", source)
-        for stale_limit in (40, 42, 47):
+        self.assertIn("mode < 1 || mode > 51", source)
+        for stale_limit in (40, 42, 47, 48, 49, 50):
             self.assertNotIn(f"mode < 1 || mode > {stale_limit}", source)
         self.assertIn('const bool pad_pages_probe = std::strcmp(opt, "48") == 0', source)
         self.assertIn('if (std::strcmp(opt, "12") == 0 || pad_pages_probe)', source)
@@ -73,6 +73,19 @@ class NativeModernTitleTest(unittest.TestCase):
         for bypass in ("begin_native_tour_route(", "queue_stock_menu_input(",
                        "g_sram", "apply_tour_resume(", "checkpoint_live_tour_restart("):
             self.assertNotIn(bypass, tour)
+        # Next Event entry and cancellation also use ordinary key edges.
+        next_event = source.split("// 50: select contextual Next Event", 1)[1].split(
+            "// CI-only earned-tour routes.", 1)[0]
+        for mode in (50, 51):
+            self.assertIn(f'std::strcmp(opt, "{mode}") == 0', next_event)
+        for key in ("SDLK_RETURN", "SDLK_UP", "SDLK_ESCAPE"):
+            self.assertIn(key, next_event)
+        self.assertIn("SelectNextEvent", next_event)
+        self.assertIn("ur_baldosa_modern_root_key(key, 1)", next_event)
+        self.assertIn("ur_baldosa_modern_root_key(key, 0)", next_event)
+        for bypass in ("begin_native_tour_route(", "queue_stock_menu_input(",
+                       "g_sram", "apply_tour_resume(", "checkpoint_live_tour_restart("):
+            self.assertNotIn(bypass, next_event)
         self.assertIn("mode == 34 || mode == 39", source)
         self.assertNotIn("mode == 39 || mode == 40", source)
         # Mode 38 adds only ordinary UI edges to the existing bounded CI route.

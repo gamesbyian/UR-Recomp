@@ -70,6 +70,9 @@ def acceptance_log(*, skip_rescue=False, fail=None, result="pass",
     else:
         lines.append("UR_DISPLAY_ACCEPT step=offscreen_rescue pass=1 fullscreen=0")
     lines.append("UR_DISPLAY_ACCEPT step=window_scale_step_persisted pass=1 fullscreen=0")
+    lines.append("UR_DISPLAY_OUTPUT_ACCEPT requested=1280x720 native=1920x1080 alternate=1")
+    for step in runner.OUTPUT_STEPS:
+        lines.append(f"UR_DISPLAY_ACCEPT step={step} pass=1 fullscreen=1")
     lines.append(f"UR_DISPLAY_LIFECYCLE_ACCEPTANCE result={result} reconciles=1")
     return "\n".join(lines) + "\n"
 
@@ -384,6 +387,29 @@ class BaldosaSdlDisplayLifecycleSpikeTests(unittest.TestCase):
                 "choice=desktop", "choice=even")), forced=False)
         with self.assertRaisesRegex(ValueError, "without a refresh choice"):
             runner.verify_log(acceptance_log(refresh="UR_DISPLAY other"))
+
+    def test_explicit_output_uses_physical_pixels_and_real_mode_readback(self):
+        staged = self.staged()
+        self.assertIn("(double)mode->w * mode->pixel_density", staged)
+        self.assertIn("mw != w || mh != h", staged)
+        self.assertIn("SDL_GetCurrentDisplayMode(display)", staged)
+        self.assertIn("SDL_GetWindowSizeInPixels(g_window, &ww, &wh)", staged)
+        apply = staged[staged.index("int snesrecomp_desktop_product_apply_output_resolution"):]
+        self.assertLess(apply.index("UrOutputSelectExplicit(w, h, 0, &candidate)"),
+                        apply.index("g_ur_output_w = w;"))
+        self.assertIn("SDL_SetWindowFullscreenMode(g_window, &previous_mode)", apply)
+        self.assertIn("UrOutputLiveMatches(old_w, old_h)", apply)
+        self.assertEqual(runner.verify_log(acceptance_log())["distinct_output_resolution"], "pass")
+        same = acceptance_log().replace("requested=1280x720 native=1920x1080 alternate=1",
+                                        "requested=1920x1080 native=1920x1080 alternate=0")
+        self.assertEqual(runner.verify_log(same)["distinct_output_resolution"], "not_exercised")
+        with self.assertRaisesRegex(ValueError, "invalid output"):
+            runner.verify_log(same.replace("alternate=0", "alternate=1"))
+        with self.assertRaisesRegex(ValueError, "differ"):
+            runner.verify_log(acceptance_log().replace("step=explicit_output", "step=missing"))
+        with self.assertRaisesRegex(ValueError, "failed"):
+            runner.verify_log(acceptance_log().replace("step=explicit_output pass=1",
+                                                       "step=explicit_output pass=0"))
 
     def test_exclusive_mode_prefers_an_even_refresh(self):
         staged = self.staged()

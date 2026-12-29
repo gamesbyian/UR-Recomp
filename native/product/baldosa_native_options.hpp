@@ -74,6 +74,11 @@ struct BaldosaOptionsHost {
     int (*get_ghost)(void*) = nullptr;
     bool (*set_ghost)(void*, int) = nullptr;
 
+    // Boot staging is separate from actual live readback.
+    void (*stage_boot_output)(void*, int width, int height) = nullptr;
+    bool (*get_output)(void*, int* width, int* height) = nullptr;
+    void (*forget_windowed_output)(void*) = nullptr;
+
     bool valid() const noexcept {
         return get_display && apply_display && get_volume && set_volume;
     }
@@ -280,12 +285,13 @@ inline bool quarantine_damaged(const std::string& path) {
 inline BaldosaOptionsStatus persist(
     BaldosaNativeOptions& model, HostDisplayMode display, HostVSyncMode vsync,
     bool quarantine_first, std::optional<bool> motion,
-    std::optional<bool> focus_pause = std::nullopt) {
+    std::optional<bool> focus_pause = std::nullopt, bool reset_output = false) {
     HostProductState next = model.persisted.value_or(HostProductState{});
     next.settings.display_mode = display;
     next.settings.vsync_mode = vsync;
     next.settings.reduced_motion = motion;
     if (focus_pause) next.settings.pause_on_focus_loss = *focus_pause;
+    if (reset_output) next.settings.output_resolution = HostOutputResolution::native();
     std::optional<HostProductState> expected = model.persisted;
     BaldosaOptionsStatus damaged_note = BaldosaOptionsStatus::None;
     if (quarantine_first) {
@@ -336,6 +342,9 @@ inline void baldosa_options_boot(
         (void)host.apply_display(
             host.ctx, baldosa_options_display_value(settings.display_mode),
             baldosa_options_vsync_value(settings.vsync_mode));
+        if (host.stage_boot_output && settings.display_mode == HostDisplayMode::Fullscreen)
+            host.stage_boot_output(host.ctx, settings.output_resolution.width,
+                                   settings.output_resolution.height);
     }
     baldosa_options_detail::pull_live(model);
 }
@@ -433,12 +442,16 @@ inline void change_display_vsync(
         success_status == BaldosaOptionsStatus::DefaultsRestored
             ? std::nullopt : model.motion,
         success_status == BaldosaOptionsStatus::DefaultsRestored
-            ? std::optional<bool>(HostSettings{}.pause_on_focus_loss) : std::nullopt);
+            ? std::optional<bool>(HostSettings{}.pause_on_focus_loss) : std::nullopt,
+        success_status == BaldosaOptionsStatus::DefaultsRestored);
     if (status == BaldosaOptionsStatus::Saved ||
         status == BaldosaOptionsStatus::DamagedQuarantined) {
         model.display = display;
         model.vsync = vsync;
         model.live_display_known = true;
+        if (success_status == BaldosaOptionsStatus::DefaultsRestored &&
+            model.host.forget_windowed_output)
+            model.host.forget_windowed_output(model.host.ctx);
         model.status = status == BaldosaOptionsStatus::Saved
             ? success_status : status;
         return;
@@ -665,6 +678,14 @@ inline const char* baldosa_options_standing_notice(
             (model.display != model.persisted->settings.display_mode ||
              model.vsync != model.persisted->settings.vsync_mode))
             return "SAVED DISPLAY DIFFERS";
+        if (model.live_display_known && model.persisted &&
+            model.display == HostDisplayMode::Fullscreen && model.host.get_output) {
+            int w = 0, h = 0;
+            const auto& requested = model.persisted->settings.output_resolution;
+            if (!model.host.get_output(model.host.ctx, &w, &h) ||
+                w != requested.width || h != requested.height)
+                return "SAVED OUTPUT DIFFERS";
+        }
         break;
     case BaldosaOptionsLoad::Missing:
         break;

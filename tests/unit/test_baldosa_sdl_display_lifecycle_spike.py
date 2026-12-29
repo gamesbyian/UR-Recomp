@@ -102,6 +102,17 @@ class BaldosaSdlDisplayLifecycleSpikeTests(unittest.TestCase):
         created = staged[staged.index(seam.CREATED):]
         self.assertIn("if (g_config.fullscreen == 2 && !UrApplyFullscreenMode(2))", created)
 
+    def test_boot_output_restores_after_window_placement(self):
+        staged = self.staged()
+        main = staged[staged.index("int main(void) {"):]
+        self.assertLess(main.index("UrRestoreWindowPlacement();"),
+                        main.index("UrRestoreBootOutputResolution();"))
+        restore = staged[staged.index("static void UrRestoreBootOutputResolution(void) {"):]
+        restore = restore[:restore.index("\n}")]
+        self.assertIn("g_ur_boot_output_w = g_ur_boot_output_h = 0;", restore)
+        self.assertIn("snesrecomp_desktop_product_apply_output_resolution(w, h)", restore)
+        self.assertIn("if (result < 0)", restore)
+
     def test_only_an_explicit_window_size_step_is_persisted(self):
         staged = self.staged()
         scale = staged[staged.index("void ChangeWindowScale(int scale_step) {"):]

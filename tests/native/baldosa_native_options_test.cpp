@@ -882,6 +882,47 @@ int main() {
         assert(edit(original) == Result::Uncertain);
         assert(slurp(keys) == "# newer external edit\n");
     }
+    // Staging a saved exclusive request is not evidence that the monitor
+    // applied it. Defaults clear both the persisted and retained request.
+    {
+        const auto output_path = (root / "output-options.txt").string();
+        HostProductState saved;
+        saved.settings.display_mode = HostDisplayMode::Fullscreen;
+        saved.settings.output_resolution = HostOutputResolution::explicit_size(800, 600);
+        assert(save_host_product_state_file_if_current(output_path, std::nullopt, saved) ==
+               HostProductSaveStatus::Saved);
+        struct OutputHost : FakeHost {
+            int staged_w = 0, staged_h = 0, live_w = 0, live_h = 0;
+            bool forgotten = false;
+        } output;
+        auto host = make_host(output);
+        host.stage_boot_output = [](void* ctx, int w, int h) {
+            auto& f = *static_cast<OutputHost*>(static_cast<FakeHost*>(ctx));
+            f.staged_w = w; f.staged_h = h;
+        };
+        host.get_output = [](void* ctx, int* w, int* h) {
+            auto& f = *static_cast<OutputHost*>(static_cast<FakeHost*>(ctx));
+            *w = f.live_w; *h = f.live_h; return true;
+        };
+        host.forget_windowed_output = [](void* ctx) {
+            static_cast<OutputHost*>(static_cast<FakeHost*>(ctx))->forgotten = true;
+        };
+        BaldosaNativeOptions model;
+        const auto before = slurp(output_path);
+        baldosa_options_boot(model, output_path, host);
+        assert(output.staged_w == 800 && output.staged_h == 600);
+        assert(std::string(baldosa_options_standing_notice(model)) == "SAVED OUTPUT DIFFERS");
+        output.live_w = 800; output.live_h = 600;
+        assert(std::string(baldosa_options_standing_notice(model)).empty());
+        assert(slurp(output_path) == before);
+        model.selected = BaldosaOptionsRow::Reset;
+        baldosa_options_activate(model);
+        assert(model.status == BaldosaOptionsStatus::DefaultsRestored && output.forgotten);
+        assert(model.persisted->settings.output_resolution == HostOutputResolution::native());
+        output.staged_w = output.staged_h = 0;
+        baldosa_options_boot(model, output_path, host);
+        assert(output.staged_w == 0 && output.staged_h == 0);
+    }
     fs::remove_all(root);
     std::puts("PASS: native Options apply, persist, roll back and recover");
     return 0;

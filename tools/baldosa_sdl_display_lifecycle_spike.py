@@ -115,6 +115,7 @@ CREATED_NEW = (
 RENDERER_READY = "  g_audio_mutex = SDL_CreateMutex();\n"
 RENDERER_READY_NEW = (
     "  UrRestoreWindowPlacement();  /* " + MARK + ": back on the display it was on */\n"
+    "  UrRestoreBootOutputResolution();\n"
     + RENDERER_READY
 )
 
@@ -349,6 +350,16 @@ HELPERS = r'''static unsigned g_ur_display_reconciles;
 /* Zero pair means Native. Explicit dimensions are physical pixels, not SDL
  * logical window units or the guest raster. */
 static int g_ur_output_w, g_ur_output_h;
+static int g_ur_boot_output_w, g_ur_boot_output_h;
+void snesrecomp_desktop_product_stage_boot_output(int w, int h) {
+  if (!g_window && ((w == 0 && h == 0) || (w > 0 && h > 0))) {
+    g_ur_boot_output_w = w;
+    g_ur_boot_output_h = h;
+  }
+}
+void snesrecomp_desktop_product_forget_windowed_output(void) {
+  if (g_config.fullscreen != 2) g_ur_output_w = g_ur_output_h = 0;
+}
 static bool UrOutputModePixels(const SDL_DisplayMode *mode, int *w, int *h) {
   if (!mode) return false;
   const double pw = (double)mode->w * mode->pixel_density;
@@ -545,7 +556,20 @@ int snesrecomp_desktop_product_get_output_resolution(int *w, int *h) {
   *h = g_ur_output_h;
   return 1;
 }
+/* Apply after renderer creation and saved monitor placement. An unavailable
+ * request leaves Native intact; never rewrite the typed preference. */
+static void UrRestoreBootOutputResolution(void) {
+  const int w = g_ur_boot_output_w, h = g_ur_boot_output_h;
+  g_ur_boot_output_w = g_ur_boot_output_h = 0;
+  if (!w || g_config.fullscreen != 2) return;
+  const int result = snesrecomp_desktop_product_apply_output_resolution(w, h);
+  if (result < 0) (void)snesrecomp_desktop_product_apply_output_resolution(0, 0);
+  printf("UR_DISPLAY boot_output requested=%dx%d result=%d\\n", w, h, result);
+}
 #else
+void snesrecomp_desktop_product_stage_boot_output(int w, int h) { (void)w; (void)h; }
+void snesrecomp_desktop_product_forget_windowed_output(void) {}
+static void UrRestoreBootOutputResolution(void) {}
 int snesrecomp_desktop_product_output_modes(int *triples, int capacity) {
   (void)triples; (void)capacity; return -1;
 }

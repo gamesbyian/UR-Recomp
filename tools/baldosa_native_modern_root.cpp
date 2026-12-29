@@ -95,6 +95,9 @@ int ur_baldosa_modern_select_existing_p1_next_boot(const char* profile_id);
 // fullscreen / swap-interval / mixer machinery.
 int snesrecomp_desktop_product_get_display(int* fullscreen, int* vsync);
 int snesrecomp_desktop_product_apply_display(int fullscreen, int vsync);
+void snesrecomp_desktop_product_stage_boot_output(int width, int height);
+int snesrecomp_desktop_product_get_output_resolution(int* width, int* height);
+void snesrecomp_desktop_product_forget_windowed_output(void);
 int snesrecomp_desktop_product_get_volume(void);
 int snesrecomp_desktop_product_set_volume(int percent);
 const char* snesrecomp_desktop_product_pad_config(void);
@@ -228,6 +231,15 @@ ur::product::BaldosaOptionsHost options_host() {
     host.set_volume = &options_host_set_volume;
     host.get_ghost = &options_host_get_ghost;
     host.set_ghost = &options_host_set_ghost;
+    host.stage_boot_output = [](void*, int w, int h) {
+        snesrecomp_desktop_product_stage_boot_output(w, h);
+    };
+    host.get_output = [](void*, int* w, int* h) {
+        return snesrecomp_desktop_product_get_output_resolution(w, h) != 0;
+    };
+    host.forget_windowed_output = [](void*) {
+        snesrecomp_desktop_product_forget_windowed_output();
+    };
     return host;
 }
 const char* options_load_name(ur::product::BaldosaOptionsLoad load) {

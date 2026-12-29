@@ -790,6 +790,7 @@ void fill_options_view(
     ModernRootOverlayView& view,
     std::array<ur::product::BaldosaOptionsRowText,
                ur::product::kBaldosaOptionsRowCount>& option_text) {
+    ur::product::baldosa_options_refresh_live_display(g_options);
     option_text = ur::product::baldosa_options_row_texts(g_options);
     view.options_open = true;
     view.options_controls_help = g_options.controls_help;

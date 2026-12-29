@@ -965,6 +965,31 @@ int main() {
         assert(model.persisted->settings.output_resolution ==
                HostOutputResolution::explicit_size(800,600));
         assert(baldosa_options_row_texts(model)[7].value == "800x600");
+
+        // Alt+Enter-like host changes while the panel remains open must
+        // immediately remove the exclusive-only row and never turn an
+        // in-flight Output confirm into a Display change.
+        const auto before_shortcut = slurp(path);
+        const int applies_before_shortcut = fake.display_applies;
+        fake.fullscreen = 1;
+        baldosa_options_activate(model);
+        assert(model.selected == BaldosaOptionsRow::Display);
+        assert(model.display == HostDisplayMode::BorderlessFullscreen);
+        assert(baldosa_options_visible_row_count(model) == 7);
+        assert(model.status == BaldosaOptionsStatus::None);
+        assert(std::string(baldosa_options_standing_notice(model)) ==
+               "SAVED DISPLAY DIFFERS");
+        assert(fake.display_applies == applies_before_shortcut);
+        assert(slurp(path) == before_shortcut);
+        fake.fullscreen = 0;
+        assert(!baldosa_options_refresh_live_display(model));
+        assert(baldosa_options_row_texts(model)[0].value == "WINDOWED");
+        // The next adjustment uses the new live state, not stale exclusive.
+        baldosa_options_adjust(model, -1);
+        assert(fake.fullscreen == 2 && fake.w == 800 && fake.h == 600);
+        assert(baldosa_options_visible_row_count(model) == 8);
+        assert(baldosa_options_standing_notice(model)[0] == '\0');
+        model.selected = BaldosaOptionsRow::Output;
         fake.refuse = true;
         const auto before = slurp(path);
         baldosa_options_activate(model);

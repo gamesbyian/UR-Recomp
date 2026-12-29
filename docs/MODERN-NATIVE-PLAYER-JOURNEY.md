@@ -92,7 +92,7 @@ ELSEWHERE - RETRY`, `OLD FILE KEPT .damaged`. Settings persist across launches i
 `options-v1.txt` (Display, VSync, Motion, Focus Pause, Output) and `config.ini` (Volume). A damaged settings file
 is reported (`SAVED OPTIONS DAMAGED`), never stops the game, and is kept aside as
 `options-v1.txt.damaged` (then `.damaged.1` ...) before a fresh file is written.
-Focus Pause does not auto-resume the race on regaining focus and does not disable controller-disconnect pauses. Output shows actual applied resolution selection; Native follows the desktop. Unsupported saved sizes may fall back to Native without rewriting the saved preference. This is independent of internal rendering scale. Rumble, widescreen and render scale are not offered because this build does not apply them.
+Focus Pause does not auto-resume the race on regaining focus and does not disable controller-disconnect pauses. Output shows actual applied resolution selection; Native follows the desktop. Unsupported saved sizes may fall back to Native without rewriting the saved preference. External window-mode changes while Options is open update Display and Output visibility; if Output disappears, focus returns to Display without applying the stale action. This is independent of internal rendering scale. Rumble, widescreen and render scale are not offered because this build does not apply them.
 
 ## 7. Records
 

@@ -445,7 +445,38 @@ inline void baldosa_options_close(BaldosaNativeOptions& model) {
     model.status = BaldosaOptionsStatus::None;
 }
 
+// Framework window commands can run while either Options panel is open.
+// Refresh the cheap live display seam without reloading the CAS token or
+// touching any settings file. If Output disappeared, consume the triggering
+// action rather than applying it to a different row.
+inline bool baldosa_options_refresh_live_display(BaldosaNativeOptions& model) {
+    if (!model.open) return false;
+    int fullscreen = 0, vsync = 1;
+    const bool known = model.host.valid() &&
+        model.host.get_display(model.host.ctx, &fullscreen, &vsync) &&
+        baldosa_options_detail::display_in_range(fullscreen) &&
+        baldosa_options_detail::display_in_range(vsync);
+    const bool changed = known != model.live_display_known ||
+        (known && (fullscreen != baldosa_options_display_value(model.display) ||
+                   vsync != baldosa_options_vsync_value(model.vsync)));
+    model.live_display_known = known;
+    if (known) {
+        model.display = static_cast<HostDisplayMode>(fullscreen);
+        model.vsync = static_cast<HostVSyncMode>(vsync);
+    }
+    if (changed && (model.status == BaldosaOptionsStatus::Saved ||
+                    model.status == BaldosaOptionsStatus::DefaultsRestored))
+        model.status = BaldosaOptionsStatus::None;
+    if (model.selected == BaldosaOptionsRow::Output &&
+        !baldosa_options_output_visible(model)) {
+        model.selected = BaldosaOptionsRow::Display;
+        return true;
+    }
+    return false;
+}
+
 inline void baldosa_options_move(BaldosaNativeOptions& model, int delta) {
+    if (baldosa_options_refresh_live_display(model)) return;
     if (model.controls_help || delta == 0) return;
     const int count = static_cast<int>(baldosa_options_visible_row_count(model));
     int index = static_cast<int>(baldosa_options_selected_index(model));
@@ -609,7 +640,7 @@ inline void change_volume(BaldosaNativeOptions& model, int percent) {
 // LEFT / RIGHT on the selected row. Enumerations cycle; volume steps and
 // clamps (no surprising jump from silent back to full).
 inline void baldosa_options_adjust(BaldosaNativeOptions& model, int delta) {
-    if (delta == 0) return;
+    if (baldosa_options_refresh_live_display(model) || delta == 0) return;
     if (model.controls_help) {
         model.controls_page = (model.controls_page + (delta > 0 ? 1u : 10u)) % 11u;
         return;
@@ -677,6 +708,7 @@ inline void baldosa_options_adjust(BaldosaNativeOptions& model, int delta) {
 // full to silent, so one button reaches every level), opens the controls
 // help, or restores the three defaults. LEFT/RIGHT never wrap volume.
 inline void baldosa_options_activate(BaldosaNativeOptions& model) {
+    if (baldosa_options_refresh_live_display(model)) return;
     using namespace baldosa_options_detail;
     if (model.controls_help) {
         model.controls_help = false;

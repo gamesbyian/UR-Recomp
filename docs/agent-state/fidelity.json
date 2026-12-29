@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 472,
+  "revision": 473,
   "status": "running",
-  "updated_utc": "2026-12-29T05:04:00Z",
+  "updated_utc": "2026-12-29T05:58:48Z",
   "last_confirmed": {
-    "kind": "native_modern_next_event_draft_implementation",
-    "source_sha": "4d4de75f891ff2d870c8500c1dd72789a27405ab",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3568",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev471. Main13e43812f528d2fe30c8d077e7b899459b891198. Verified actual tools/baldosa_native_pause_lifecycle.cpp post-frame ordering: root after_run_frame calls stock observer before earned/rank/archive observers. Earned observer requires actual restored F6/confirm/intro; separate read-only route observation from rooted_players and circuit_owned, gate earned/completed publication on actual circuit_owned. Draft #3568 head4d4de75f891ff2d870c8500c1dd72789a27405ab implements contextual third choice only for unique slot, reuses source-bound resume and shared next route, verifies actual course/row/profile/raw continuation before active handoff, retains snapshot until then, maintains existing panel numeric IDs and Down-to-Restart behavior, adds ordinary keyboard modes50/51 for admission and restored pre-handoff cancellation. Three source files changed; no compile or runtime result yet. Exact CI runs52453429072/52453429069/52453429074 queued, 52453429056/52453429042 in progress, visual52453429062 and heavy52453429060 skipped. Windows rev562 owns #3567 paused Controls; coordinate and reconcile shared root changes. #1053 comment8174950654. No merge, nominee, formal/physical credit or fifth qualification. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "native_next_event_reconciled_ready_ci",
+    "source_sha": "834d7ee7db63fa784454da22839e3f9ef20552e2",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3568#issuecomment-8176149041",
+    "result": "Read main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live rev472. Prior exact #3568 head4d4de75f891ff2d870c8500c1dd72789a27405ab tooling52453429072/hygiene52453429074/execution seam52453429069 passed; native build52453429056/Windows52453429042/visual52453429062/heavy52453429060 skipped because draft. Windows rev563 #3567 integrated fa2f41fde350f3edaca690e92aa305619aae635e with paused Controls witness; confirmed current main at same SHA. Reconciled original three-file patch onto exact current main: each hunk unique on both bases, original patch reproduces all three original PR files byte-for-byte; combined tree db3a2f7913aa6e9aa3c814563327e41008db9ee3, exact merge head834d7ee7db63fa784454da22839e3f9ef20552e2 with both parents and nonforced expected-head update. Compare against current main only same three files 138 additions/37 deletions; paused Controls and other main files preserved. Marked ready to activate real native compile/regression CI, mergeable true, not merged. New exact runs 52460900823/52460900783/52460900767/52460900731 in progress, 52460900699 pending, 52460900655/52460900730 queued. Synchronize draft jobs superseded/skipped/cancelled. #3568 comment8176149041. Native smoke50/51 not executed by this invocation; normal Windows workflow's special tour branch gate excludes this branch, so dedicated cohort witness still required. Reuse compatible normal PR export if authenticated/available; otherwise determine cheapest isolated Windows experiment after compilation, no duplicate build. No new native gameplay, nominee or formal/physical credit, fifth qualification; preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -546,12 +546,26 @@
     52413114583,
     52429993084,
     52437156780,
-    52437156767
+    52437156767,
+    52453429069,
+    52453429074,
+    52453429072,
+    52453429056,
+    52453429060,
+    52453429062,
+    52453429042,
+    52460855533,
+    52460855573,
+    52460855708,
+    52460855957,
+    52460855588,
+    52460855576,
+    52460855609
   ],
   "next": {
     "work_id": "FIDELITY-MODERN-NEXT-EVENT",
-    "action": "Verify and integrate native Next Event draft #3568; obtain actual native admission, cancellation and cold-recovery evidence.",
-    "first_move": "Check exact PR CI, inspect native logs and repair any failures. Review actual active admission identity and raw continuation guards, observer continuity, existing input mode parsing and publication gating. Reconcile independent Windows #3567 root edits before merge. Use compatible native build/export if possible, otherwise bounded new export after coherent integration. Extend four-earned harness to use smoke50 from cold continuation and verify actual course5, no premature save, interruption recovery; mode51 cancel after restored F6 and verify snapshot/typed/raw baseline. Do not repeat blind Monster drive. Verify earned-observer path on a controlled unique final event with known recording if necessary to test actual completion.",
+    "action": "Resolve exact reconciled #3568 native CI and obtain dedicated Next Event witness before integration.",
+    "first_move": "Check exact reconciled head834d7ee7db63fa784454da22839e3f9ef20552e2 ready CI, actual native job logs, repair demonstrated failures. Verify current main and Windows work ownership before integration. Normal native Windows branch-specific earned-tour step does not cover this PR, so inspect compatible source-bound PR export/artifact and runner policy for cheapest dedicated mode50/51 witness; don't claim route success from ordinary CI. Extend existing four-earned harness with automatic Monster admission, cancellation after restored F6, cold recovery and no premature publication; use controlled final known recording to test earned eligibility if needed. No blind Monster drive. Do not rerun passed checks without relevant invalidation; preserve exact evidence identities.",
     "pass_condition": "Integrated source-bound visible Next Event, correct active course and cold recovery after cancellation/interruption, earned observer eligibility and no premature publication, proportionate regression evidence. No formal acceptance by implication."
   },
   "fallback": {
@@ -3284,12 +3298,25 @@
     "harness_merged_blob": "7d0f6ba3d5ecd69b8880592d4863f0273c035e67"
   },
   "pending_modern_next_event": {
-    "status": "draft_pending_ci_and_native_witness",
+    "status": "reconciled_ready_native_ci_in_flight",
     "pr": 3568,
     "branch": "feat/fidelity-native-next-event-20261229",
-    "base_sha": "13e43812f528d2fe30c8d077e7b899459b891198",
-    "head": "4d4de75f891ff2d870c8500c1dd72789a27405ab",
+    "base_sha": "fa2f41fde350f3edaca690e92aa305619aae635e",
+    "head": "834d7ee7db63fa784454da22839e3f9ef20552e2",
     "runs": [
+      52460900823,
+      52460900783,
+      52460900767,
+      52460900699,
+      52460900731,
+      52460900655,
+      52460900730
+    ],
+    "coordination": "https://github.com/gamesbyian/UR-Recomp/issues/1053#issuecomment-8174950654",
+    "scope": "Contextual Next Event via shared stock router, separate restored read-only earned observation, exact active handoff and snapshot cancellation. Smoke modes50/51.",
+    "original_head": "4d4de75f891ff2d870c8500c1dd72789a27405ab",
+    "original_base_sha": "13e43812f528d2fe30c8d077e7b899459b891198",
+    "original_runs": [
       52453429072,
       52453429069,
       52453429074,
@@ -3298,7 +3325,13 @@
       52453429062,
       52453429060
     ],
-    "coordination": "https://github.com/gamesbyian/UR-Recomp/issues/1053#issuecomment-8174950654",
-    "scope": "Contextual Next Event via shared stock router, separate restored read-only earned observation, exact active handoff and snapshot cancellation. Smoke modes50/51."
+    "reconciliation_tree": "db3a2f7913aa6e9aa3c814563327e41008db9ee3",
+    "reconciliation_blobs": {
+      "native/product/modern_root_overlay_presenter.hpp": "516ff0c86710a46622412107fe087dbbe9f1b33d",
+      "tools/baldosa_native_modern_root.cpp": "a2a638616f9c7485c60e12404d15e79068a8adea",
+      "tools/baldosa_native_pause_lifecycle.cpp": "f5b78df6428620ab4b6719cc6f999967ecbb36ab"
+    },
+    "reconciliation_comment": "https://github.com/gamesbyian/UR-Recomp/pull/3568#issuecomment-8176149041",
+    "result": "Read main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live rev472. Prior exact #3568 head4d4de75f891ff2d870c8500c1dd72789a27405ab tooling52453429072/hygiene52453429074/execution seam52453429069 passed; native build52453429056/Windows52453429042/visual52453429062/heavy52453429060 skipped because draft. Windows rev563 #3567 integrated fa2f41fde350f3edaca690e92aa305619aae635e with paused Controls witness; confirmed current main at same SHA. Reconciled original three-file patch onto exact current main: each hunk unique on both bases, original patch reproduces all three original PR files byte-for-byte; combined tree db3a2f7913aa6e9aa3c814563327e41008db9ee3, exact merge head834d7ee7db63fa784454da22839e3f9ef20552e2 with both parents and nonforced expected-head update. Compare against current main only same three files 138 additions/37 deletions; paused Controls and other main files preserved. Marked ready to activate real native compile/regression CI, mergeable true, not merged. New exact runs 52460900823/52460900783/52460900767/52460900731 in progress, 52460900699 pending, 52460900655/52460900730 queued. Synchronize draft jobs superseded/skipped/cancelled. #3568 comment8176149041. Native smoke50/51 not executed by this invocation; normal Windows workflow's special tour branch gate excludes this branch, so dedicated cohort witness still required. Reuse compatible normal PR export if authenticated/available; otherwise determine cheapest isolated Windows experiment after compilation, no duplicate build. No new native gameplay, nominee or formal/physical credit, fifth qualification; preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

@@ -130,38 +130,54 @@ def execute(exe, rom, root, out, fixture):
         verify_named_profile_boot_bytes(log, boot, profile)
         verify_typed()
         return receipt["attempts"][name]
-    # A control cold boot establishes the same profile's settled bytes,
-    # rather than attributing first-boot normalization to Practice.
-    control = run("baseline", "turbo on\nuntil 009F == D7 3600\ndump cold-main\nquit\n", "0")
-    baseline = identity()
-    assert not baseline["archives"] and not control["published_result"]
-    receipt["baseline"] = baseline; retain()
-    # The archived tail contains post-finish navigation stimulus. Observe
-    # the authoritative result before sending any additional input.
-    def result_route(n, continuation=""):
-        return (f"turbo on\nuntil 0313 == 01 3600\ndump entry-{n}\n" + encoded +
-                f"dump after-drive-{n}\nuntil 009F == 99 900\nwait 6\ndump result-{n}\n" +
-                continuation + "quit\n")
-    def verify_result(result, n):
-        s = result["samples"]
-        assert result["practice_entered"] == result["practice_restored"] == 1
+    # Isolate the observed post-cold-launch drift from Practice. Two
+    # consecutive no-Practice cold boots from the same fixture distinguish
+    # normal boot writes from a Practice-dependent persistence regression.
+    cold_route = "turbo on\nuntil 009F == D7 3600\ndump cold-main\nquit\n"
+    expected_before = {
+        "raw": "cfa44d1758b4077c397b8f520562fe0f6b0bbd86fe4eb5730850bf20237fab6b",
+        "typed": "4cac29adcab107fbeb8358d56e8ffdfa1abe3176e435888a364434cd67a8d7a0",
+        "archives": {},
+    }
+    expected_after = {
+        "raw": "569e93718ca3d345537bc05ce644b85425e11b761d6b7b189aee2ceb31051e25",
+        "typed": "f4a51ea559d3b947695ec7db0fd3bc9af3278aef99bd10c08ae00bf682c28c6f",
+        "archives": {},
+    }
+    def snapshot():
+        return disk.read_bytes(), typed.read_bytes()
+    def difference(before, after):
+        raw_before, typed_before = before
+        raw_after, typed_after = after
+        assert len(raw_before) == len(raw_after) == 8192
+        offsets = [i for i, (a, b) in enumerate(zip(raw_before, raw_after)) if a != b]
+        return {"raw_changed_count": len(offsets),
+                "raw_changed_offsets_first_128": offsets[:128],
+                "typed_changed": typed_before != typed_after,
+                "typed_size_before": len(typed_before),
+                "typed_size_after": len(typed_after)}
+    receipt["scope"] = "control-only repeated cold boot; discriminate Practice-dependent save drift from ordinary startup writes; no gameplay or formal credit"
+    receipt["prior_practice_run"] = 52558633442
+    receipt["expected_before"] = expected_before
+    receipt["expected_after"] = expected_after
+    retain()
+    for n in range(1, 4):
+        before = snapshot()
+        before_identity = identity()
+        result = run(f"control-cold-{n}", cold_route, "0")
+        assert result["samples"]["cold-main"]["menu"] == 0xd7
+        assert result["practice_entered"] == result["practice_restored"] == 0
         assert not result["practice_rejected"] and not result["published_result"]
-        assert result["exact_inputs"] == {str(n): True}
-        assert s[f"entry-{n}"]["active"] == 1 and s[f"entry-{n}"]["track"] == 0
-        assert s[f"result-{n}"]["menu"] == 0x99 and s[f"result-{n}"]["active"] != 1
-        assert s[f"result-{n}"]["track"] == 0
-        assert identity() == baseline
-    first = run("practice-first", result_route(1,
-                "press a 2\nwait 240\ndump after-stock-continue\n"), "11")
-    verify_result(first, 1)
-    assert "after-stock-continue" in first["samples"]
-    # A fresh Practice selection is a real repeat, not proof of a one-action
-    # result-panel repeat. Stock continuation is observed, never assumed.
-    second = run("practice-repeat", result_route(2), "11")
-    verify_result(second, 2)
-    cold = run("cold", "turbo on\nuntil 009F == D7 3600\ndump cold-main\nquit\n", "0")
-    assert cold["samples"]["cold-main"]["menu"] == 0xd7 and identity() == baseline
-    receipt["passed"] = True; retain()
+        assert not identity()["archives"]
+        result["identity_before"] = before_identity
+        result["difference"] = difference(before, snapshot())
+        result["matches_prior_transition"] = before_identity == expected_before and identity() == expected_after
+        retain()
+    receipt["prior_transition_reproduced_without_practice"] = any(
+        item["matches_prior_transition"] for item in receipt["attempts"].values())
+    receipt["passed"] = True
+    retain()
+
 
 
 def verify_export_cohort(fixture, source_sha, exe_sha256, zip_sha256, fixture_sha256):

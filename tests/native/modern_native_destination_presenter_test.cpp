@@ -485,6 +485,12 @@ int main() {
     assert(has_at("> GHOST    < ON >", 19, 159, 1,
                   kModernStockMenuPalette.title_yellow));
     assert(has("  FOCUS PAUSE OFF"));
+    // The selected Ghost band starts after the preceding eight-pixel
+    // Focus Pause glyphs (y=150..157) and cannot overpaint them.
+    assert(std::any_of(painted.begin(), painted.end(),
+        [](const Rectangle& b) {
+            return b.colour == 0xE0283058u && b.y == 158 && b.h == 9;
+        }));
     assert(has_at("SAVED OPTIONS DAMAGED", 19, 174, 1,
                   kModernMenuCheckerLegibleGrey));
     assert(has_at("SAVED", 19, 185, 1,

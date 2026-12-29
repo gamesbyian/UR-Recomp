@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 476,
+  "revision": 477,
   "status": "running",
-  "updated_utc": "2026-12-29T09:02:27Z",
+  "updated_utc": "2026-12-29T09:59:00Z",
   "last_confirmed": {
-    "kind": "modern_next_event_integrated_reusable_export_queued",
-    "source_sha": "62d48791bad3e303278639be32263924b1cb1138",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3568",
-    "result": "Read live fidelity rev475, current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. Exact reconciled #3568 head d5e21edb9829a29ce9411d20c9d20241301873a6 all six applicable checks success: tooling52477914510, Windows52477914569/job162345081184, native boot52477914543, router52477914539, seam52477914504, hygiene52477914507; visual52477914540 skipped. Real native build and ordinary journeys pass; special earned-tour and reusable export steps skipped. Squash merged expected head at 62d48791bad3e303278639be32263924b1cb1138, verified current main and exact tree equality with PR head and tested synthetic merge 6a1ea0e72d0563040260b5e0cabdc76442cd92bc: all tree856c336f8d04e66bd3cc6b1b010776039870e311. Windows rev566 #3570 focus-pause option still open; no compatible producer in recent runs, main auto smoke jobs are separate. Requested one reusable native Windows cohort from integrated main via experiments/fidelity-next-event-export-20261229 request-only commit09702ba8d1a585d566d69fd63385ec010ec2e7f9 blobfdf0974ad77d796a044bb42bf2e0ad3b20aa8400; exact push run52487296719 queued. Shared export coordination #978 comment8180324828; reuse if compatible, no duplicate experiment. Next: authenticate successful producer and cohort/binding, then adapt genuine four-earned harness for smoke50 actual automatic Monster track4 active admission and pre-result interruption/cold Resume, plus smoke51 cancellation before active handoff with preserved rank/flags/archives and cold Resume. No dedicated mode50/51 native result, fifth qualification, nominee change, physical or formal credit. Retain QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "modern_next_event_export_authenticated_journey_dispatched",
+    "source_sha": "7a12a7a947e25dca81a1833cb3293d6c82e3746a",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52496261475",
+    "result": "Read live fidelity rev476 and current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 plus execution guide. Main unchanged 62d48791bad3e303278639be32263924b1cb1138; export source09702ba8d1a585d566d69fd63385ec010ec2e7f9 differs only experiments/request.json. Producer52487296719 validate162376409162 and native162376640544 success incl reusable export steps133/134. Independently downloaded cohort18133706788 (13512996 bytes SHA256 3d4b4504b4551eb42214c70963aa10f85f098ca6e50c5a6e8839a12dae09ffb2) and binding18132413128 (691 bytes SHA256 87804d3a426c3d3669901ba159192a8398dd7ee86a4b578582f4e4fe094070db); both listing digests match, exact five-member cohort and inner package CRC clean, source and SHA256SUMS match. Package6378401 bytes sha3319a9d3baca04dd8986d2a2a4366efac8e782834f8cedf973a43cbec7c867f6; exe21069312 bytes sha023a7949d4afd0f6b442c8eb0889d5cebc230af247bdfba1584e54cb4181be45 equals packaged exe; fixture1838080 bytes shaefe196cfef6e26acb89e0ce5180a99c070b7f4e8cb05cf012dd23aaeb4c37f50. Shared Windows coordination #978 comment8181713007. From fresh main created experiment experiments/fidelity-next-event-journey-20261229, harness blob a7da50733034f5a290aa656049657ea6f81fc380 adapted from exact successful manual Monster harness3047c30961a6ee0e48ce15a9b09e1ecf9bb813f3 (unrelated replay/final-award tests omitted on experiment branch only). Reuses authenticated cohort with no native rebuild; smoke50 actual keyboard selection of contextual Next Event, no manual guest route, assert restored slot4, active course5/track4, 120 guest frames then ordinary quit and cold Resume; independent clone smoke51 cancel after restored Track Select, before active handoff, require ordered actual cancellation and no admission/publication; both preserve all five rank tables, flags, medal, archives, source and raw/typed save/cold Resume. Exact dispatch7a12a7a947e25dca81a1833cb3293d6c82e3746a request blob237370f77678d6992f39f43c792fbc3d8f3d6b61 run52496261475 in progress. No dedicated new runtime result yet, no production change, no fifth qualification, no nominee/physical/formal credit. Retain QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -581,13 +581,14 @@
     52477914569,
     52477914510,
     52477914540,
-    52477914504
+    52477914504,
+    52487296719
   ],
   "next": {
     "work_id": "FIDELITY-MODERN-NEXT-EVENT",
-    "action": "Resolve exact reconciled #3568 native CI and obtain dedicated Next Event witness before integration.",
-    "first_move": "Check exact #3568 repair head c440881af8ab98d2130b36c95cea897211ab62ee CI, especially prior failing tooling and Windows preflight, inspect actual failure logs and fix root cause if needed. Check current main and Windows #3569 ownership. Ordinary Windows CI branch-specific tour witness excludes this branch; find authenticated reusable source-bound PR export if available, otherwise cheapest isolated Windows export after successful compile. Extend existing four-earned harness with automatic Monster admission, cancellation after restored F6, cold recovery and no premature publication; use controlled final known recording to test earned eligibility if needed. No blind Monster drive or redundant rebuild; preserve evidence identities.",
-    "pass_condition": "Integrated source-bound visible Next Event, correct active course and cold recovery after cancellation/interruption, earned observer eligibility and no premature publication, proportionate regression evidence. No formal acceptance by implication."
+    "action": "Resolve dedicated native Next Event journey on integrated source-bound Windows export.",
+    "first_move": "Check run52496261475 exact source7a12a7a9 jobs and authenticate bounded receipt; distinguish setup, script timing, route rejection, actual wrong admission or persistence defects. If positive, retain proportionate regression on main without dropping existing manual Monster/replay/final-award tests. No redundant producer. If automatic admission or cancellation fails, inspect exact evidence, repair cause and rerun only affected probe. Earned final Monster qualification remains unproven; don't award formal credit.",
+    "pass_condition": "Actual correct automatic Monster active admission and pre-result interruption/cold recovery; independent pre-handoff cancellation and cold recovery; no premature publication; genuine final qualification separately unproven."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -3319,7 +3320,7 @@
     "harness_merged_blob": "7d0f6ba3d5ecd69b8880592d4863f0273c035e67"
   },
   "pending_modern_next_event": {
-    "status": "merged_exact_tree_ci_green_dedicated_export_queued",
+    "status": "integrated_export_authenticated_dedicated_native_journey_dispatched",
     "pr": 3568,
     "branch": "feat/fidelity-native-next-event-20261229",
     "base_sha": "de13c8db99dd58b9f6b54f0567a81f034e4a495b",
@@ -3387,6 +3388,22 @@
     "export_source_sha": "09702ba8d1a585d566d69fd63385ec010ec2e7f9",
     "export_request_blob": "fdf0974ad77d796a044bb42bf2e0ad3b20aa8400",
     "export_run_id": 52487296719,
-    "export_coordination": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8180324828"
+    "export_coordination": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8180324828",
+    "dedicated_run_id": 52496261475,
+    "dedicated_source_sha": "7a12a7a947e25dca81a1833cb3293d6c82e3746a",
+    "dedicated_branch": "experiments/fidelity-next-event-journey-20261229",
+    "dedicated_harness_blob": "a7da50733034f5a290aa656049657ea6f81fc380",
+    "producer": {
+      "run_id": 52487296719,
+      "source_sha": "09702ba8d1a585d566d69fd63385ec010ec2e7f9",
+      "cohort_id": 18133706788,
+      "binding_id": 18132413128,
+      "cohort_sha256": "3d4b4504b4551eb42214c70963aa10f85f098ca6e50c5a6e8839a12dae09ffb2",
+      "binding_sha256": "87804d3a426c3d3669901ba159192a8398dd7ee86a4b578582f4e4fe094070db",
+      "zip_sha256": "3319a9d3baca04dd8986d2a2a4366efac8e782834f8cedf973a43cbec7c867f6",
+      "exe_sha256": "023a7949d4afd0f6b442c8eb0889d5cebc230af247bdfba1584e54cb4181be45",
+      "fixture_sha256": "efe196cfef6e26acb89e0ce5180a99c070b7f4e8cb05cf012dd23aaeb4c37f50"
+    },
+    "dedicated_dispatch": "Read live fidelity rev476 and current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 plus execution guide. Main unchanged 62d48791bad3e303278639be32263924b1cb1138; export source09702ba8d1a585d566d69fd63385ec010ec2e7f9 differs only experiments/request.json. Producer52487296719 validate162376409162 and native162376640544 success incl reusable export steps133/134. Independently downloaded cohort18133706788 (13512996 bytes SHA256 3d4b4504b4551eb42214c70963aa10f85f098ca6e50c5a6e8839a12dae09ffb2) and binding18132413128 (691 bytes SHA256 87804d3a426c3d3669901ba159192a8398dd7ee86a4b578582f4e4fe094070db); both listing digests match, exact five-member cohort and inner package CRC clean, source and SHA256SUMS match. Package6378401 bytes sha3319a9d3baca04dd8986d2a2a4366efac8e782834f8cedf973a43cbec7c867f6; exe21069312 bytes sha023a7949d4afd0f6b442c8eb0889d5cebc230af247bdfba1584e54cb4181be45 equals packaged exe; fixture1838080 bytes shaefe196cfef6e26acb89e0ce5180a99c070b7f4e8cb05cf012dd23aaeb4c37f50. Shared Windows coordination #978 comment8181713007. From fresh main created experiment experiments/fidelity-next-event-journey-20261229, harness blob a7da50733034f5a290aa656049657ea6f81fc380 adapted from exact successful manual Monster harness3047c30961a6ee0e48ce15a9b09e1ecf9bb813f3 (unrelated replay/final-award tests omitted on experiment branch only). Reuses authenticated cohort with no native rebuild; smoke50 actual keyboard selection of contextual Next Event, no manual guest route, assert restored slot4, active course5/track4, 120 guest frames then ordinary quit and cold Resume; independent clone smoke51 cancel after restored Track Select, before active handoff, require ordered actual cancellation and no admission/publication; both preserve all five rank tables, flags, medal, archives, source and raw/typed save/cold Resume. Exact dispatch7a12a7a947e25dca81a1833cb3293d6c82e3746a request blob237370f77678d6992f39f43c792fbc3d8f3d6b61 run52496261475 in progress. No dedicated new runtime result yet, no production change, no fifth qualification, no nominee/physical/formal credit. Retain QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

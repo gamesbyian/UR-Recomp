@@ -462,11 +462,59 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
             or motion_file.read_bytes() != motion_bytes
             or (motion_user / "host-state-v1.txt").exists()):
         raise ValueError("Cold native motion preference or title consumer failed")
+    # Use real Options input (not an injected settings file) to enter
+    # exclusive fullscreen, select an advertised size and cold restore it.
+    output_work = out / "game9_output"
+    output_work.mkdir()
+    output_user = out / "Output User"
+    output_user.mkdir()
+    output_log = run_game_with_config(
+        exe, rom, output_user, output_work, "48", video, timeout,
+        volume=100, output_stage="save")
+    require(output_log, "options_adjusted", row="DISPLAY",
+            display="FULLSCREEN", status="SAVED")
+    require(output_log, "options_adjusted", row="OUTPUT",
+            display="FULLSCREEN", status="SAVED")
+    witnesses = re.findall(
+        r"(?m)^UR_BALDOSA_OUTPUT_PROBE save=(\d+x\d+) native=(\d+x\d+) distinct=([01])$",
+        output_log)
+    if len(witnesses) != 1:
+        raise ValueError("Missing unique native Output selection witness")
+    selected, native, distinct = witnesses[0]
+    if (selected != native) != (distinct == "1"):
+        raise ValueError("Native Output distinct-size witness inconsistent")
+    output_file = output_user / "options-v1.txt"
+    output_bytes = output_file.read_bytes()
+    if (settings_of(output_file).get("output_resolution") != selected
+            or settings_of(output_file).get("display_mode") != "fullscreen"):
+        raise ValueError("Options did not persist the applied explicit output")
+    (output_work / "log.txt").rename(output_work / "save-log.txt")
+    output_cold = run_game_with_config(
+        exe, rom, output_user, output_work, "48", video, timeout,
+        volume=100, reuse_config=True, output_stage="cold")
+    if (re.findall(r"(?m)^UR_BALDOSA_OUTPUT_PROBE cold=(\d+x\d+)$",
+                   output_cold) != [selected]
+            or output_file.read_bytes() != output_bytes):
+        raise ValueError("Explicit output did not cold restore without rewriting settings")
+    (output_work / "log.txt").rename(output_work / "cold-log.txt")
+    output_defaults = run_game_with_config(
+        exe, rom, output_user, output_work, "13", video, timeout,
+        volume=100, reuse_config=True)
+    require(output_defaults, "options_activated", row="DEFAULTS",
+            display="WINDOWED", vsync="ON", volume="100",
+            status="DEFAULTS RESTORED")
+    if (settings_of(output_file).get("output_resolution") != "native"
+            or settings_of(output_file).get("display_mode") != "windowed"
+            or (output_user / "host-state-v1.txt").exists()):
+        raise ValueError("Output Defaults did not clear the explicit preference safely")
     return {
         "scope": "native-windows-options-semantic-pad-journey",
         "readonly_config_case": "enforced_and_refused" if enforced
         else "skipped_account_can_write_readonly_files",
-        "games": 16 + (1 if enforced else 0),
+        "games": 19 + (1 if enforced else 0),
+        "output_resolution": {"selected": selected, "native": native,
+                              "distinct": "pass" if distinct == "1" else "not_exercised_same_size",
+                              "cold_restored": True, "defaults_cleared": True},
         "motion_preference_live_and_cold_verified": True,
         "focus_pause_preference_live_and_cold_verified": True,
         "non_acp_unicode_root_exercised": True,
@@ -498,7 +546,7 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
 def run_game_with_config(exe, rom, user, work, smoke, video, timeout, *,
                          volume, read_only=False, custom_pad_maps=False,
                          reuse_config=False, pad_swap_stage=None, implicit_config=False,
-                         motion_stage=None, key_edit_stage=None):
+                         motion_stage=None, key_edit_stage=None, output_stage=None):
     """run_game() rewrites config.ini; carry the prior volume forward the way
     the real launcher's persistent config.ini would."""
     import os
@@ -523,6 +571,10 @@ def run_game_with_config(exe, rom, user, work, smoke, video, timeout, *,
            "UR_BALDOSA_MODERN_PROFILE_SELECT": "1",
            "UR_BALDOSA_MODERN_INPUT": "1", "UR_BALDOSA_PAUSE_SMOKE": "0",
            "SDL_VIDEODRIVER": video, "SDL_AUDIODRIVER": "dummy"}
+    if output_stage:
+        env["UR_BALDOSA_QA_OUTPUT_OPTIONS_STAGE"] = output_stage
+    else:
+        env.pop("UR_BALDOSA_QA_OUTPUT_OPTIONS_STAGE", None)
     if key_edit_stage:
         env["UR_BALDOSA_QA_KEY_EDIT_STAGE"] = key_edit_stage
     else:

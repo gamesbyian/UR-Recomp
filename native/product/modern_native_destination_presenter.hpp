@@ -174,7 +174,8 @@ inline void modern_native_destination_row(
     const ModernRootOverlayPainter& p, std::uint32_t* pixels,
     int stride, int surface_height,
     const ModernNativeDestinationCanvas& c, int y, bool selected,
-    std::string_view text, int right_edge = -1) {
+    std::string_view text, int right_edge = -1,
+    bool tight_focus = false) {
     const auto& color = kModernStockMenuPalette;
     if (selected) {
         // Share the root's source-measured blue arrow and dark focus field,
@@ -184,8 +185,8 @@ inline void modern_native_destination_row(
         // painter for the Modern root and all destination selections.
         modern_menu_paint_focus_band(
             p, pixels, stride, surface_height,
-            c.x + 5 * c.scale, c.y + (y - 3) * c.scale,
-            c.w - 10 * c.scale, 13 * c.scale, c.scale);
+            c.x + 5 * c.scale, c.y + (y - (tight_focus ? 1 : 3)) * c.scale,
+            c.w - 10 * c.scale, (tight_focus ? 9 : 13) * c.scale, c.scale);
     }
     modern_native_destination_line(
         p, pixels, stride, surface_height, c, y,
@@ -317,7 +318,7 @@ inline bool render_modern_native_destination(
                     // follows only the selected real product option.
                     modern_native_destination_row(
                         p, pixels, stride, surface_height, c,
-                        row_y, selected, row.label, 175);
+                        row_y, selected, row.label, 175, count > 7);
                     std::string value(row.value);
                     if (selected && row.adjustable)
                         value = "< " + value + " >";
@@ -337,7 +338,7 @@ inline bool render_modern_native_destination(
                     if (row.adjustable && selected) label += " >";
                     modern_native_destination_row(
                         p, pixels, stride, surface_height, c,
-                        row_y, selected, label);
+                        row_y, selected, label, -1, count > 7);
                 }
             }
             const bool status = !v.options_status.empty();

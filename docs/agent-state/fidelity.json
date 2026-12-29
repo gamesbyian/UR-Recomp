@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 467,
+  "revision": 468,
   "status": "running",
-  "updated_utc": "2026-12-29T00:00:23Z",
+  "updated_utc": "2026-12-29T01:00:00Z",
   "last_confirmed": {
-    "kind": "four_genuine_crawler_qualifications_cold_verified",
-    "source_sha": "17993821b0d6d03f4b2b26ede0d36d831c9a1c87",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52404030255",
-    "result": "Read live rev466, current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. Exact experiment17993821b0d6d03f4b2b26ede0d36d831c9a1c87 run52404030255 validate162099447979 and native162099647750 both succeeded. Independently downloaded receipt18094108704, 17320 bytes SHA256 4707bcab4825c5312a7e6a2540a3e7916f434af1f9118ed617a771099316a6bc matches listing/upload, sole JSON CRC clean. Exact repaired producer52374675726, cohort18086271758/binding18085267559, package/exe/fixture identities match. Genuine cold Dragster fourth qualification, no seeded flags: all 2152 guest words matched; rank2508 holder0, valid record checksum, prior rank values2510/764/6881 retained, one new run archive, existing archive and source authority preserved, one live tour save f3984. Cold Resume guest and typed flags11110, no medal yet. No new defect in tested path. Main75ec2bfa03c3a5175730484818a247ec93f89644 includes Windows keyboard PR3561; harness basea5ba5e50629c78076b135949a7044d1adcff8235 unchanged. Submitted #3563 exact headae1bf6641b7b0d426334f851423e6e08674266c0 harness0c917334952b80a6890136ce3d46958c5023fd5a with unchanged 124-line successful Dragster block, isolated/restored three-event caller context, existing replay and controlled award retained, new receipt collected. CI not listed yet; composed harness not run. Windows rev557 confirms controls focus and historical Monster route deferred: no sustained Monster in registered source through36000 (analysis/data/qa01-2014-post-switcher-source-36000-independent-receipt.json); prior native51864853879 timed out with two laps remaining and extracted conditional transport51909155476 passed synthetic tests only. Do not repeat blind fixed input; assess cheapest bounded real route or use independently meaningful journey if no credible discriminator. No new production edit, build, nominee, physical or formal credit. QA08 and Zoo auditory holds retained. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "four_earned_native_regression_integrated",
+    "source_sha": "33765efc1f09db5e3e399b7944d7e581e2c26cf3",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3563",
+    "result": "Resumed live rev467, current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. #3563 exact head ae1bf6641b7b0d426334f851423e6e08674266c0, Repository hygiene 52413114541 and Project tooling unit tests 52413114583 completed success; mergeable. Compared full source: main base a5ba5e50629c78076b135949a7044d1adcff8235, proposed 0c917334952b80a6890136ce3d46958c5023fd5a, proven experiment 403b983085f93e99793d8974889a4b14e98cad2b. New Dragster assertion block matches successful experiment, deleting added isolated block and receipt-list entry yields exact previous main source; restored caller context. Expected-head squash merged 33765efc1f09db5e3e399b7944d7e581e2c26cf3; main blob readback equals tested proposed blob. Combined native harness not executed in entirety. Reviewed Monster source absence receipt through36000 and open Windows PR #3533 (head d143831023bfabc831a16959d5331b98031c4e64), prior actual failed run51864853879 and conditional transport experiment51909155476 (synthetic extracted parser/ticker checks only). Do not repeat fixed three-lap word schedule or claim missing fifth result. Windows rev558 independently owns #3564 keyboard clearing. J02 Restart cancellation has prior #3527 native journey; inspect existing witnesses rather than duplicate. Consider distinct actual four-earned Next Event automatic admission/selection and pre-result interruption on same repaired package if not previously proven, using ordinary UI and retaining unchanged rank/continuation; not a fifth qualification. No new production edits, build, physical or formal credit; QA08/Zoo auditory holds retained. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -541,13 +541,15 @@
     52384271113,
     52394341329,
     52394341374,
-    52404030255
+    52404030255,
+    52413114541,
+    52413114583
   ],
   "next": {
-    "work_id": "FIDELITY-FOUR-EARNED-CRAWLER-INTEGRATE",
-    "action": "Integrate verified four-earned regression and choose the next material player journey.",
-    "first_move": "Check exact #3563 head and applicable automatic runs; verify unchanged composed source and expected-head merge only if green. Review existing Monster transport and source absence, determine whether a bounded route can earn final event with existing package or a coordinated next build; avoid rerunning failed fixed route or claiming a fifth event from seeded fixture. If route discovery is not cost-effective, advance another known material runtime gap. Preserve QA08/Zoo auditory holds and Windows nominee.",
-    "pass_condition": "Integrated regression retains earlier assertions; any further native result requires actual guest-owned behavior and durable consistency; no unsupported acceptance."
+    "work_id": "FIDELITY-NEXT-EVENT-OR-MATERIAL-GAP",
+    "action": "Advance a distinct functional journey from the four-earned continuation without repeating failed Monster blind driving.",
+    "first_move": "Inspect #574, #2890, #3533 and the current smoke/ordinary Play Next Event route; determine whether the genuine four-earned profile can exercise automatic Monster selection, actual entry, and interrupted pre-result cold recovery against existing exact repaired producer 52374675726. Only dispatch if distinct from existing native evidence; if not, choose another material uncovered journey or a targeted original/native presentation discriminator. Coordinate conditional input route if warranted with Windows owner; no redundant rebuild or candidate replacement.",
+    "pass_condition": "Actual guest and host evidence of correct remaining-course admission and durable consistency, or a reproduced actionable defect. No credit for unearned final qualification or formal acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -3246,6 +3248,11 @@
     "harness_pr": 3563,
     "harness_head": "ae1bf6641b7b0d426334f851423e6e08674266c0",
     "harness_blob_proposed": "0c917334952b80a6890136ce3d46958c5023fd5a",
-    "harness_status": "open_checks_not_listed_yet"
+    "harness_status": "merged_exact_head_two_applicable_checks_green",
+    "harness_merge_sha": "33765efc1f09db5e3e399b7944d7e581e2c26cf3",
+    "harness_checks": [
+      52413114541,
+      52413114583
+    ]
   }
 }

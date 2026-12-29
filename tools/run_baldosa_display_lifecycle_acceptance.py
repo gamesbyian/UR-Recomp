@@ -45,6 +45,8 @@ TRANSITION_STEPS = (
 )
 RESCUE_STEP = "offscreen_rescue"
 SCALE_STEP = "window_scale_step_persisted"
+OUTPUT_STEPS = ("explicit_output", "unsupported_output_refused", "native_output_restored")
+OUTPUT = re.compile(r"^UR_DISPLAY_OUTPUT_ACCEPT requested=(\d+)x(\d+) native=(\d+)x(\d+) alternate=([01])$", re.MULTILINE)
 STEP = re.compile(r"^UR_DISPLAY_ACCEPT step=(\w+) pass=([01]) (.*)$", re.MULTILINE)
 NOT_EXERCISED = re.compile(
     r"^UR_DISPLAY_ACCEPT step=offscreen_rescue not_exercised=1", re.MULTILINE)
@@ -91,7 +93,7 @@ def verify_log(log: str) -> dict:
     names = [name for name, _, _ in steps]
     skipped = len(NOT_EXERCISED.findall(log))
     expected = (list(TRANSITION_STEPS) + ([] if skipped else [RESCUE_STEP]) +
-                [SCALE_STEP])
+                [SCALE_STEP] + list(OUTPUT_STEPS))
     if skipped > 1 or names != expected:
         raise ValueError(f"display acceptance steps differ: {names} skipped={skipped}")
     failed = [name for name, ok, _ in steps if ok != "1"]
@@ -106,10 +108,19 @@ def verify_log(log: str) -> dict:
     if len(modes) < 2:
         raise ValueError("exclusive fullscreen mode was not applied twice")
     verify_refresh(log, forced=False)
+    output = OUTPUT.findall(log)
+    if len(output) != 1:
+        raise ValueError("expected one output resolution receipt")
+    w, h, nw, nh, alternate = map(int, output[0])
+    if min(w, h, nw, nh) <= 0 or bool(alternate) != ((w, h) != (nw, nh)):
+        raise ValueError("invalid output resolution receipt")
     return {
         "steps": names,
         "offscreen_rescue": "not_exercised" if skipped else "pass",
         "exclusive_modes": modes,
+        "explicit_output_pixels": [w, h],
+        "native_output_pixels": [nw, nh],
+        "distinct_output_resolution": "pass" if alternate else "not_exercised",
         "reconciles": int(results[0][1]),
         "rescues": len(re.findall(r"UR_DISPLAY reconcile reason=\w+ action=rescue", log)),
     }

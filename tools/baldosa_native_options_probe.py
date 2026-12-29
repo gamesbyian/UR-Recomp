@@ -446,15 +446,19 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
     require(motion_log, "options_adjusted", row="MOTION", status="SAVED")
     if "UR_BALDOSA_OPTIONS_MOTION event=options_adjusted saved=reduced effective=1" not in motion_log:
         raise ValueError("Native motion setting was not applied")
+    if "UR_BALDOSA_OPTIONS_FOCUS_PAUSE event=options_adjusted enabled=0" not in motion_log:
+        raise ValueError("Native focus pause setting was not applied")
     motion_file = motion_user / "options-v1.txt"
     motion_bytes = motion_file.read_bytes()
-    if settings_of(motion_file).get("reduced_motion") != "1":
+    if (settings_of(motion_file).get("reduced_motion") != "1"
+            or settings_of(motion_file).get("pause_on_focus_loss") != "0"):
         raise ValueError("Native motion preference was not persisted")
     (motion_work / "log.txt").rename(motion_work / "save-log.txt")
     motion_cold = run_game_with_config(
         exe, rom, motion_user, motion_work, "48", video, timeout,
         volume=100, reuse_config=True, motion_stage="cold")
     if ("UR_BALDOSA_OPTIONS_MOTION event=options_boot saved=reduced effective=1 title=1" not in motion_cold
+            or "UR_BALDOSA_OPTIONS_FOCUS_PAUSE event=options_boot enabled=0" not in motion_cold
             or motion_file.read_bytes() != motion_bytes
             or (motion_user / "host-state-v1.txt").exists()):
         raise ValueError("Cold native motion preference or title consumer failed")
@@ -464,6 +468,7 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
         else "skipped_account_can_write_readonly_files",
         "games": 16 + (1 if enforced else 0),
         "motion_preference_live_and_cold_verified": True,
+        "focus_pause_preference_live_and_cold_verified": True,
         "non_acp_unicode_root_exercised": True,
         "post_quarantine_cold_reopen_verified": True,
         "source_binding": {

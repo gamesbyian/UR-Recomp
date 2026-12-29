@@ -6,7 +6,7 @@
 // controller edge. Every row is a control the shipping host genuinely
 // applies (window mode, swap interval, mixer level) -- there are no
 // functional-looking toggles that do nothing. Anything the pinned host does
-// not honour (pause on focus loss, rumble, widescreen, render scale,
+// not honour (rumble, widescreen, render scale,
 // output resolution) is deliberately absent rather than disabled.
 //
 // Persistence reuses the existing Modern HostSettings model and the existing
@@ -40,9 +40,10 @@ enum class BaldosaOptionsRow : std::uint8_t {
     Controls = 3,
     Reset = 4,
     Motion = 5,
-    Ghost = 6,
+    FocusPause = 6,
+    Ghost = 7,
 };
-inline constexpr std::size_t kBaldosaOptionsRowCount = 7;
+inline constexpr std::size_t kBaldosaOptionsRowCount = 8;
 inline constexpr int kBaldosaOptionsVolumeStep = 10;
 inline constexpr int kBaldosaOptionsDefaultVolume = 100;
 
@@ -146,6 +147,7 @@ constexpr const char* baldosa_options_row_label(
     case BaldosaOptionsRow::Reset: return "DEFAULTS";
     case BaldosaOptionsRow::Ghost: return "GHOST";
     case BaldosaOptionsRow::Motion: return "MOTION";
+    case BaldosaOptionsRow::FocusPause: return "FOCUS PAUSE";
     }
     return "";
 }
@@ -196,6 +198,13 @@ inline const char* baldosa_options_ghost_label(int value) noexcept {
 }
 inline std::size_t baldosa_options_visible_row_count(const BaldosaNativeOptions& model) noexcept {
     return model.ghost >= 0 ? kBaldosaOptionsRowCount : kBaldosaOptionsRowCount - 1;
+}
+
+// The native race lifecycle reads this same typed store at the focus edge.
+// Missing or damaged settings retain the existing enabled default.
+inline bool baldosa_options_focus_pause(const BaldosaNativeOptions& model) noexcept {
+    return model.persisted ? model.persisted->settings.pause_on_focus_loss
+                           : HostSettings{}.pause_on_focus_loss;
 }
 
 namespace baldosa_options_detail {
@@ -270,11 +279,13 @@ inline bool quarantine_damaged(const std::string& path) {
 // exact state last observed; nullopt means create-only.
 inline BaldosaOptionsStatus persist(
     BaldosaNativeOptions& model, HostDisplayMode display, HostVSyncMode vsync,
-    bool quarantine_first, std::optional<bool> motion) {
+    bool quarantine_first, std::optional<bool> motion,
+    std::optional<bool> focus_pause = std::nullopt) {
     HostProductState next = model.persisted.value_or(HostProductState{});
     next.settings.display_mode = display;
     next.settings.vsync_mode = vsync;
     next.settings.reduced_motion = motion;
+    if (focus_pause) next.settings.pause_on_focus_loss = *focus_pause;
     std::optional<HostProductState> expected = model.persisted;
     BaldosaOptionsStatus damaged_note = BaldosaOptionsStatus::None;
     if (quarantine_first) {
@@ -420,7 +431,9 @@ inline void change_display_vsync(
     const bool quarantine = model.load == BaldosaOptionsLoad::Damaged;
     auto status = persist(model, display, vsync, quarantine,
         success_status == BaldosaOptionsStatus::DefaultsRestored
-            ? std::nullopt : model.motion);
+            ? std::nullopt : model.motion,
+        success_status == BaldosaOptionsStatus::DefaultsRestored
+            ? std::optional<bool>(HostSettings{}.pause_on_focus_loss) : std::nullopt);
     if (status == BaldosaOptionsStatus::Saved ||
         status == BaldosaOptionsStatus::DamagedQuarantined) {
         model.display = display;
@@ -525,6 +538,13 @@ inline void baldosa_options_adjust(BaldosaNativeOptions& model, int delta) {
             model.load == BaldosaOptionsLoad::Damaged, motion);
         break;
     }
+    case BaldosaOptionsRow::FocusPause:
+        model.status = persist(model,
+            model.persisted ? model.persisted->settings.display_mode : model.display,
+            model.persisted ? model.persisted->settings.vsync_mode : model.vsync,
+            model.load == BaldosaOptionsLoad::Damaged, model.motion,
+            !baldosa_options_focus_pause(model));
+        break;
     case BaldosaOptionsRow::Controls:
     case BaldosaOptionsRow::Reset:
         break;
@@ -545,6 +565,7 @@ inline void baldosa_options_activate(BaldosaNativeOptions& model) {
     case BaldosaOptionsRow::VSync:
     case BaldosaOptionsRow::Ghost:
     case BaldosaOptionsRow::Motion:
+    case BaldosaOptionsRow::FocusPause:
         baldosa_options_adjust(model, 1);
         break;
     case BaldosaOptionsRow::Volume:
@@ -621,8 +642,9 @@ baldosa_options_row_texts(const BaldosaNativeOptions& model) {
     rows[5] = {"MOTION", model.motion_override == 1 ? "ENV REDUCED" :
         model.motion_override == 0 ? "ENV FULL" : !model.motion ? "SYSTEM" :
         *model.motion ? "REDUCED" : "FULL", model.motion_override < 0};
+    rows[6] = {"FOCUS PAUSE", baldosa_options_focus_pause(model) ? "ON" : "OFF", true};
     if (model.ghost >= 0)
-        rows[6] = {"GHOST", baldosa_options_ghost_label(model.ghost), true};
+        rows[7] = {"GHOST", baldosa_options_ghost_label(model.ghost), true};
     return rows;
 }
 

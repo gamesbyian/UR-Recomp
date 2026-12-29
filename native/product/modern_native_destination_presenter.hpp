@@ -310,7 +310,7 @@ inline bool render_modern_native_destination(
             for (std::size_t i = 0; i < count; ++i) {
                 const auto& row = v.options_rows[i];
                 const bool selected = i == v.options_selected;
-                const int row_y = 36 + static_cast<int>(i) * (count > 5 ? 11 : 15);
+                const int row_y = 36 + static_cast<int>(i) * (count > 7 ? 9 : count > 5 ? 11 : 15);
                 if (c.wide) {
                     // Native-wide Options has real fixed columns, not a
                     // padded engineering string. The stock focus still
@@ -330,6 +330,7 @@ inline bool render_modern_native_destination(
                     // interaction pattern and existing value clipping.
                     std::string label(row.label);
                     if (label.size() < 9) label.append(9 - label.size(), ' ');
+                    else label += ' ';
                     label += std::string(row.adjustable && selected
                         ? "< " : "");
                     label += row.value;

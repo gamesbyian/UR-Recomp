@@ -50,6 +50,7 @@ void ur_baldosa_product_guest_restarted(void);
 int ur_baldosa_product_set_paused(int paused);
 // Native Options reachable from the paused menu (owned by the Modern root).
 int ur_baldosa_modern_root_pause_options_open(void);
+void ur_baldosa_native_pause_keyboard_smoke(void);
 int ur_baldosa_modern_root_pause_options_active(void);
 void ur_baldosa_modern_root_pause_options_close(void);
 int ur_baldosa_modern_root_pause_options_input(int action);
@@ -2325,6 +2326,10 @@ extern "C" void ur_baldosa_product_host_tick(void) {
             break;
         case 10: options_smoke_edge(SDLK_DOWN, kGamepadBtn_DpadDown); break;
         case 12: options_smoke_edge(SDLK_LEFT, kGamepadBtn_DpadLeft); break;
+        case 13:
+            if (g_pause_options_smoke == 2)
+                ur_baldosa_native_pause_keyboard_smoke();
+            break;
         case 14:
             require(snesrecomp_desktop_product_get_volume() == 90,
                     "pause_options_volume_not_applied");

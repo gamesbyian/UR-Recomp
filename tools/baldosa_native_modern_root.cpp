@@ -427,9 +427,12 @@ bool native_key_capture(int scancode, bool pressed, bool repeat) {
     // Keyboard confirmation is committed on the fresh Return release, so
     // Return itself can be selected without a permanently held-key refusal.
     if (edit.replacement >= 0) {
-        if (scancode != SDL_SCANCODE_RETURN) return false;
+        // The pending confirmation owns new physical presses, including
+        // unrelated system hotkeys. Only Return may confirm; every other
+        // new press stays inert and masked until its own release, even
+        // when a pad confirms or cancels before that release arrives.
         g_key_owned.insert(scancode);
-        g_key_confirm_release = true;
+        if (scancode == SDL_SCANCODE_RETURN) g_key_confirm_release = true;
         return true;
     }
     g_key_owned.insert(scancode);
@@ -7158,11 +7161,30 @@ extern "C" void ur_baldosa_native_pause_keyboard_smoke(void) {
     expected_bytes.replace(parsed->offset[0], parsed->length[0], g_key_edit->name);
     auto expected = before;
     expected[0] = replacement;
+    // A second physical key (potentially a system hotkey) must not reach
+    // downstream hotkey handling during confirmation, nor the copied
+    // guest poll if a pad confirms while that key remains held.
+    const int ignored = replacement == SDL_SCANCODE_F12 ? SDL_SCANCODE_F11 : SDL_SCANCODE_F12;
+    edge(ignored, true);
+    if (!ur_baldosa_product_keyboard_capture(ignored, 1, 1) ||
+        !g_key_edit || g_key_edit->replacement != replacement ||
+        native_key_snapshot() != before ||
+        ur::product::pad_swap_detail::read_config(path) != bytes) std::abort();
+    poll[ignored] = 1;
+    ur_baldosa_product_keyboard_filter(poll.data(), static_cast<int>(poll.size()));
+    if (poll[ignored] != 0) std::abort();
     tap(kGamepadBtn_A);
     if (g_key_edit || std::strcmp(g_key_status, "KEY SAVED") ||
         native_key_snapshot() != expected ||
         ur::product::pad_swap_detail::read_config(path) !=
             std::optional<std::string>(expected_bytes)) std::abort();
+    poll[ignored] = 1;
+    ur_baldosa_product_keyboard_filter(poll.data(), static_cast<int>(poll.size()));
+    if (poll[ignored] != 0 || !g_key_owned.count(ignored)) std::abort();
+    edge(ignored, false);
+    poll[ignored] = 1;
+    ur_baldosa_product_keyboard_filter(poll.data(), static_cast<int>(poll.size()));
+    if (poll[ignored] != 1 || g_key_owned.count(ignored)) std::abort();
     tap(kGamepadBtn_DpadDown);
     if (g_key_row != 1 ||
         !ur_baldosa_product_system_gamepad(0, kGamepadBtn_X, 1) ||

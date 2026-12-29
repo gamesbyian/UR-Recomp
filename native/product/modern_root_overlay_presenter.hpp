@@ -224,8 +224,8 @@ inline void render_modern_options_modal(
                 if (selected)
                     modern_menu_paint_focus_band(
                         paint, pixels, stride, surface_height,
-                        bx + 4 * scale, row_y - 3 * scale,
-                        bw - 8 * scale, (rows > 7 ? 8 : rows > 6 ? 9 : rows > 5 ? 10 : 13) * scale, scale);
+                        bx + 4 * scale, row_y - (rows > 7 ? 1 : 3) * scale,
+                        bw - 8 * scale, (rows > 7 ? 9 : rows > 6 ? 9 : rows > 5 ? 10 : 13) * scale, scale);
                 const auto& row = view.options_rows[i];
                 std::string value(row.value);
                 if (row.adjustable && selected) value = "< " + value + " >";

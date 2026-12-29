@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 468,
+  "revision": 469,
   "status": "running",
-  "updated_utc": "2026-12-29T01:00:00Z",
+  "updated_utc": "2026-12-29T02:00:00Z",
   "last_confirmed": {
-    "kind": "four_earned_native_regression_integrated",
-    "source_sha": "33765efc1f09db5e3e399b7944d7e581e2c26cf3",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3563",
-    "result": "Resumed live rev467, current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. #3563 exact head ae1bf6641b7b0d426334f851423e6e08674266c0, Repository hygiene 52413114541 and Project tooling unit tests 52413114583 completed success; mergeable. Compared full source: main base a5ba5e50629c78076b135949a7044d1adcff8235, proposed 0c917334952b80a6890136ce3d46958c5023fd5a, proven experiment 403b983085f93e99793d8974889a4b14e98cad2b. New Dragster assertion block matches successful experiment, deleting added isolated block and receipt-list entry yields exact previous main source; restored caller context. Expected-head squash merged 33765efc1f09db5e3e399b7944d7e581e2c26cf3; main blob readback equals tested proposed blob. Combined native harness not executed in entirety. Reviewed Monster source absence receipt through36000 and open Windows PR #3533 (head d143831023bfabc831a16959d5331b98031c4e64), prior actual failed run51864853879 and conditional transport experiment51909155476 (synthetic extracted parser/ticker checks only). Do not repeat fixed three-lap word schedule or claim missing fifth result. Windows rev558 independently owns #3564 keyboard clearing. J02 Restart cancellation has prior #3527 native journey; inspect existing witnesses rather than duplicate. Consider distinct actual four-earned Next Event automatic admission/selection and pre-result interruption on same repaired package if not previously proven, using ordinary UI and retaining unchanged rank/continuation; not a fifth qualification. No new production edits, build, physical or formal credit; QA08/Zoo auditory holds retained. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "baldosa_next_event_gap_and_interruption_experiment",
+    "source_sha": "68f8679d7d15d27d331169faff06b55d0ebd0906",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52429993084",
+    "result": "Read live rev468, current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan and product contracts. Main febd2648ce6aea27c005bf347364238d59819e67 includes Windows #3564; Windows rev559 owns pause/control work. Inspected #574, #2890, #3533 and source of the actual Baldosa root at current main and repaired producer base984192ab687355c8f0ff3f61475d1329cf2f3e61. Legacy Next Event route/tests and ONE-03 bounded acceptance are not evidence for the shipping Baldosa root: its Play panel offers Resume/Restart only, begin_native_tour_route(bool restart) resolves only those intents, observe_native_tour_guest hands off at TRACK_SELECT. This is a source-confirmed Modern convenience feature gap, not a failed existing Next Event runtime path or a new Authentic defect. Existing docs explicitly describe the narrower Baldosa surface; master design requires contextual Next Event, so consider reuse of unique_remaining_tour_slot and existing route state machine, coordinate with Windows owner and existing #1053 rather than claiming automatic admission or changing formal credit. Prior #3533 remains diagnostic only, no winning Monster recording. Distinct actual pre-result interruption test started from fresh main on experiments/fidelity-monster-interrupted-20261229 exact source68f8679d7d15d27d331169faff06b55d0ebd0906; harness3047c30961a6ee0e48ce15a9b09e1ecf9bb813f3, cohort51ea372a0de35059a1be84e0dec47935d78ed27e, request0c0a9eecbcfc6d1b8b330a66449fb8ea46825694. Reuses producer52374675726 cohort18086271758/binding18085267559 (listing digests checked, unexpired), reconstructs four earned qualifications as setup using successful previous isolated harness, ordinarily selects Monster, samples actual active course4 before and after 120 guest input frames, ordinary script quit pre-result, requires no publication, unchanged medal/qualification/ranks/archive census and source, verified raw/typed and fresh cold Resume. Experiment run52429993084 queued; no native result yet. Experiment branch excludes separate replay/final-award blocks only to avoid redundant work; main unchanged. No build, product edit, nominee, physical or formal credit. Retain QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -546,10 +546,10 @@
     52413114583
   ],
   "next": {
-    "work_id": "FIDELITY-NEXT-EVENT-OR-MATERIAL-GAP",
-    "action": "Advance a distinct functional journey from the four-earned continuation without repeating failed Monster blind driving.",
-    "first_move": "Inspect #574, #2890, #3533 and the current smoke/ordinary Play Next Event route; determine whether the genuine four-earned profile can exercise automatic Monster selection, actual entry, and interrupted pre-result cold recovery against existing exact repaired producer 52374675726. Only dispatch if distinct from existing native evidence; if not, choose another material uncovered journey or a targeted original/native presentation discriminator. Coordinate conditional input route if warranted with Windows owner; no redundant rebuild or candidate replacement.",
-    "pass_condition": "Actual guest and host evidence of correct remaining-course admission and durable consistency, or a reproduced actionable defect. No credit for unearned final qualification or formal acceptance."
+    "work_id": "FIDELITY-MONSTER-INTERRUPTION-AND-NEXT-EVENT-GAP",
+    "action": "Resolve queued native interruption and assess coherent missing Baldosa Next Event product functionality.",
+    "first_move": "Inspect exact run52429993084 jobs and receipt (authenticate bytes) before another experiment. Repair recipe only if indicated or product if a demonstrated save/admission defect. If green retain only distinct new regression assertions and preserve main's existing tests. Do not repeat blind Monster driving. Assess explicit Next Event port via existing route/model and root action presentation with Windows coordination; distinguish legacy tests/ONE-03 from integrated Baldosa and preserve Resume/Restart semantics and fail-closed guards.",
+    "pass_condition": "Integrated verified material repair or independently authenticated native pre-result interruption/cold recovery and retained regression; actual remaining-course auto-admission only if ported and exercised. No fifth result or formal acceptance without evidence."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -3254,5 +3254,16 @@
       52413114541,
       52413114583
     ]
+  },
+  "pending_monster_interruption": {
+    "status": "queued",
+    "branch": "experiments/fidelity-monster-interrupted-20261229",
+    "base_sha": "febd2648ce6aea27c005bf347364238d59819e67",
+    "source_sha": "68f8679d7d15d27d331169faff06b55d0ebd0906",
+    "harness_blob": "3047c30961a6ee0e48ce15a9b09e1ecf9bb813f3",
+    "request_blob": "0c0a9eecbcfc6d1b8b330a66449fb8ea46825694",
+    "run_id": 52429993084,
+    "producer_run_id": 52374675726,
+    "scope": "Read live rev468, current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan and product contracts. Main febd2648ce6aea27c005bf347364238d59819e67 includes Windows #3564; Windows rev559 owns pause/control work. Inspected #574, #2890, #3533 and source of the actual Baldosa root at current main and repaired producer base984192ab687355c8f0ff3f61475d1329cf2f3e61. Legacy Next Event route/tests and ONE-03 bounded acceptance are not evidence for the shipping Baldosa root: its Play panel offers Resume/Restart only, begin_native_tour_route(bool restart) resolves only those intents, observe_native_tour_guest hands off at TRACK_SELECT. This is a source-confirmed Modern convenience feature gap, not a failed existing Next Event runtime path or a new Authentic defect. Existing docs explicitly describe the narrower Baldosa surface; master design requires contextual Next Event, so consider reuse of unique_remaining_tour_slot and existing route state machine, coordinate with Windows owner and existing #1053 rather than claiming automatic admission or changing formal credit. Prior #3533 remains diagnostic only, no winning Monster recording. Distinct actual pre-result interruption test started from fresh main on experiments/fidelity-monster-interrupted-20261229 exact source68f8679d7d15d27d331169faff06b55d0ebd0906; harness3047c30961a6ee0e48ce15a9b09e1ecf9bb813f3, cohort51ea372a0de35059a1be84e0dec47935d78ed27e, request0c0a9eecbcfc6d1b8b330a66449fb8ea46825694. Reuses producer52374675726 cohort18086271758/binding18085267559 (listing digests checked, unexpired), reconstructs four earned qualifications as setup using successful previous isolated harness, ordinarily selects Monster, samples actual active course4 before and after 120 guest input frames, ordinary script quit pre-result, requires no publication, unchanged medal/qualification/ranks/archive census and source, verified raw/typed and fresh cold Resume. Experiment run52429993084 queued; no native result yet. Experiment branch excludes separate replay/final-award blocks only to avoid redundant work; main unchanged. No build, product edit, nominee, physical or formal credit. Retain QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

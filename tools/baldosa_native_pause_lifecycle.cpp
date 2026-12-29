@@ -1360,6 +1360,23 @@ void require(bool ok, const char* why) {
 // host's physical mapping, not from a script/debug controller word. Only P1
 // Escape/Start while actually racing belongs to this narrow Modern pause
 // bridge; all ordinary profile/stock/menu controls retain guest authority.
+// The root owns the source-verified Practice result and input edge. Reuse
+// the existing immutable native rollback anchor, preserving scratch SRAM
+// and invoking the same post-restore audio/input/observer reconciliation.
+extern "C" int ur_baldosa_native_practice_repeat_available(void) {
+    return physical_modern_enabled() && g_modern_session &&
+        ur_baldosa_modern_root_practice_active() &&
+        g_ram[0x009fu] == 0x99u && g_ram[0x0313u] != 1u &&
+        !ur_modern_session_is_paused(g_modern_session) &&
+        !snesrecomp_desktop_product_is_paused() &&
+        ur_modern_session_restart_available(g_modern_session);
+}
+extern "C" int ur_baldosa_native_practice_repeat(void) {
+    if (!ur_baldosa_native_practice_repeat_available()) return 0;
+    return ur_modern_session_restart_race(g_modern_session) ==
+        UR_MODERN_SESSION_APPLIED;
+}
+
 extern "C" int ur_baldosa_product_system_key(int key, int pressed) {
     if (ur_baldosa_modern_root_key(key, pressed)) return 1;
     if (!physical_modern_enabled() ||

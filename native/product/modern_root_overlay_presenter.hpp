@@ -130,10 +130,12 @@ struct ModernRootOverlayView {
     bool stock_play_route = false;
     bool stock_play_medals_valid = false;
     std::array<unsigned, 3> stock_play_medals{};
-    // Native Play owns an explicit two-choice modal only when the named
-    // profile's continuation has passed the source-bound admission check.
-    // 1 Resume, 2 Restart, 3 restart confirmation, 4 pending, 5 refused.
+    // Native Play owns an explicit modal only when the named profile's
+    // continuation has passed the source-bound admission check.
+    // 1 Resume, 2 Restart, 3 restart confirmation, 4 pending, 5 refused,
+    // 6 Next Event (only when one unqualified slot remains).
     unsigned native_tour_panel = 0;
+    bool native_tour_next_event_available = false;
 };
 
 // The shared native OPTIONS modal (root and in-race pause). Origin and scale
@@ -574,11 +576,14 @@ inline bool render_modern_root_overlay(
                 fit_modern_overlay_text(value, cells).c_str(), ink, scale);
         };
         line(10, "PLAY - UNFINISHED TOUR", palette.title_yellow);
-        if (view.native_tour_panel <= 2) {
+        if (view.native_tour_panel <= 2 || view.native_tour_panel == 6) {
             line(35, "RESUME TOUR", view.native_tour_panel == 1
                 ? palette.title_yellow : 0xFFFFFFFFu);
             line(55, "RESTART TOUR", view.native_tour_panel == 2
                 ? palette.title_yellow : 0xFFFFFFFFu);
+            if (view.native_tour_next_event_available)
+                line(75, "NEXT EVENT", view.native_tour_panel == 6
+                    ? palette.title_yellow : 0xFFFFFFFFu);
             line(90, "UP/DOWN CHOOSE", 0xFFFFFFFFu);
             line(108, "A/ENTER SELECT B/ESC BACK", 0xFFFFFFFFu);
         } else if (view.native_tour_panel == 3) {

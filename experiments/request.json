@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "windows_zoo_cut",
+  "question": "Does an ordinary active Monster quit preserve the genuinely four-earned career and cold Resume?",
+  "expected": "Recreate the earned prerequisite on existing package, manually select Monster, quit in active race before any result, verify no publication, previous ranks/archives, raw and typed continuation and cold Resume. No automated Next Event or final qualification claim.",
+  "owner": "fidelity",
+  "attempt": 1
 }

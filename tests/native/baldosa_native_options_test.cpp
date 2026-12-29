@@ -923,6 +923,81 @@ int main() {
         baldosa_options_boot(model, output_path, host);
         assert(output.staged_w == 0 && output.staged_h == 0);
     }
+    // Exclusive output is a real monitor choice, with deduplicated sizes,
+    // CAS persistence, rollback on conflict, and safe re-entry.
+    {
+        struct OutputFixture : FakeHost {
+            int w = 0, h = 0;
+            bool refuse = false;
+        } fake;
+        fake.fullscreen = 2;
+        auto host = make_host(fake);
+        host.get_output = [](void* ctx, int* w, int* h) {
+            auto& f = *static_cast<OutputFixture*>(static_cast<FakeHost*>(ctx));
+            if (f.fullscreen != 2) return false;
+            *w = f.w; *h = f.h; return true;
+        };
+        host.output_modes = [](void*) {
+            return std::vector<HostOutputMode>{{1280,720,60000},
+                {800,600,60000}, {800,600,120000}};
+        };
+        host.apply_output = [](void* ctx, int w, int h) {
+            auto& f = *static_cast<OutputFixture*>(static_cast<FakeHost*>(ctx));
+            if (f.fullscreen != 2 || f.refuse) return 0;
+            f.w = w; f.h = h; return 1;
+        };
+        host.forget_windowed_output = [](void* ctx) {
+            auto& f = *static_cast<OutputFixture*>(static_cast<FakeHost*>(ctx));
+            if (f.fullscreen != 2) f.w = f.h = 0;
+        };
+        const auto path = (root / "output-select.txt").string();
+        BaldosaNativeOptions model;
+        baldosa_options_boot(model, path, host);
+        baldosa_options_open(model);
+        assert(baldosa_options_visible_row_count(model) == 8);
+        baldosa_options_move(model, -1);
+        assert(model.selected == BaldosaOptionsRow::Output);
+        assert(baldosa_options_selected_index(model) == 7);
+        assert(baldosa_options_row_texts(model)[7].value == "NATIVE");
+        baldosa_options_activate(model);
+        assert(model.status == BaldosaOptionsStatus::Saved);
+        assert(fake.w == 800 && fake.h == 600);
+        assert(model.persisted->settings.output_resolution ==
+               HostOutputResolution::explicit_size(800,600));
+        assert(baldosa_options_row_texts(model)[7].value == "800x600");
+        fake.refuse = true;
+        const auto before = slurp(path);
+        baldosa_options_activate(model);
+        assert(model.status == BaldosaOptionsStatus::ApplyFailed);
+        assert(fake.w == 800 && slurp(path) == before);
+        fake.refuse = false;
+        auto external = *model.persisted;
+        external.settings.pause_on_focus_loss = false;
+        assert(save_host_product_state_file_if_current(path, model.persisted, external)
+               == HostProductSaveStatus::Saved);
+        const auto newer = slurp(path);
+        baldosa_options_activate(model);
+        assert(model.status == BaldosaOptionsStatus::ChangedElsewhere);
+        assert(fake.w == 800 && slurp(path) == newer);
+        baldosa_options_activate(model);
+        assert(model.status == BaldosaOptionsStatus::Saved && fake.w == 1280);
+        assert(!model.persisted->settings.pause_on_focus_loss);
+        model.selected = BaldosaOptionsRow::Display;
+        baldosa_options_adjust(model, 1); // windowed
+        assert(fake.fullscreen == 0 && baldosa_options_visible_row_count(model) == 7);
+        baldosa_options_adjust(model, -1); // exclusive
+        assert(fake.fullscreen == 2 && fake.w == 1280 && fake.h == 720);
+        model.selected = BaldosaOptionsRow::Output;
+        baldosa_options_activate(model);
+        assert(fake.w == 0 && fake.h == 0);
+        assert(model.persisted->settings.output_resolution == HostOutputResolution::native());
+        baldosa_options_activate(model);
+        model.selected = BaldosaOptionsRow::Reset;
+        baldosa_options_activate(model);
+        assert(model.status == BaldosaOptionsStatus::DefaultsRestored);
+        assert(fake.fullscreen == 0 && fake.w == 0 && fake.h == 0);
+        assert(model.persisted->settings.output_resolution == HostOutputResolution::native());
+    }
     fs::remove_all(root);
     std::puts("PASS: native Options apply, persist, roll back and recover");
     return 0;

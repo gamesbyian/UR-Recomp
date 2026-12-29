@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 479,
+  "revision": 480,
   "status": "running",
-  "updated_utc": "2026-12-29T11:59:00Z",
+  "updated_utc": "2026-12-29T12:59:00Z",
   "last_confirmed": {
-    "kind": "modern_next_event_native_regression_integrated",
-    "source_sha": "337ac4b35c7a58d728cdc18d92558ff0633694ae",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3571",
-    "result": "Read live fidelity rev478, current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. Exact #3571 head cfa7b333478aa921fd5b50d623fd4fbc32d2e2c2 repository hygiene52506872641 and tooling52506872642 completed success. Reviewed single harness patch; existing manual Monster, replay and final award retained, independent four-earned copies, ordinary keyboard routes and persistence assertions. Verified proposed blob bb9f8482ccfd75bd414105b630d0af915fc4bfb7; expected-head squash merged 337ac4b35c7a58d728cdc18d92558ff0633694ae and main harness blob exactly matches. Composed harness not native-executed; isolated native evidence remains run52496261475. No new runtime result, production edit, candidate replacement, physical or formal credit. Fifth Monster qualification remains unproven; avoid repeating blind fixed inputs. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "composed_career_harness_dispatch",
+    "source_sha": "e343b477062d76468550461ae98ee792131e5b8b",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52526121396",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan and live fidelity rev479. Reviewed open diagnostic #3533 including comments: prior fixed route completed only one circuit and timed out; extracted holduntil16 parser/ticker succeeded 51909155476 with synthetic WRAM only; no measured winning route, and no sustained Monster in registered source. Do not repeat blind fixed-input routes or rebuild for unvalidated transport. Windows rev570 independently owns focus-pause Off #3572. Chose distinct integration discriminator: exact composed main harness bb9f8482ccfd75bd414105b630d0af915fc4bfb7 has never run as one native suite, especially context restoration after manual/automatic Monster clones and subsequent replay/controlled award. Current main337ac4b35c7a58d728cdc18d92558ff0633694ae; delta from producer base62d48791 is focus-pause option and harness only; no latest-binary claim. Reuse previously authenticated producer52487296719 cohort18133706788 and binding18132413128; listing digests match, unexpired. Fresh-main experiment experiments/fidelity-composed-career-20261229 source e343b477062d76468550461ae98ee792131e5b8b, only experiment request and cohort changed, exact main harness blob read back unchanged. Request blob9c1f7ede70466d190856e273b8a3ad9a6cd13539, push run52526121396 queued. No native result, production edits, new build, genuine fifth qualification, nominee/physical/formal credit. QA08 and Zoo auditory holds retained. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -588,10 +588,10 @@
     52506872642
   ],
   "next": {
-    "work_id": "FIDELITY-EARNED-MONSTER",
-    "action": "Seek a genuinely earned fifth Monster qualification or advance an independent meaningful player journey.",
-    "first_move": "Inspect #3533 and earlier failed route evidence; choose a new bounded strategy with observable race progress, avoiding blind fixed-input retries and seed-based acceptance. Reuse authenticated export if compatible. If no credible route, advance independent player journey or resolve known material defect.",
-    "pass_condition": "Genuine guest-earned Monster rank, medal award and settled checksums; one live completion, correct cold recovery, unrelated progress preserved. No formal credit without exact candidate and independent evidence."
+    "work_id": "FIDELITY-COMPOSED-CAREER",
+    "action": "Inspect exact composed native career regression result and resolve demonstrated integration failures; otherwise advance an independent material player journey.",
+    "first_move": "Inspect jobs and bounded receipt of run52526121396, authenticate artifact/source/producer and inspect combined per-stage results. If failure, distinguish harness context/timeout from product and repair demonstrated cause. If pass, record composed evidence scoped to reused pre-Focus-Pause executable. Avoid blind Monster retries; seek new measured route only if credible.",
+    "pass_condition": "Actual combined harness execution with cross-scenario isolation, preserved earlier archives and progression, private replay and controlled final award cold recovery; no genuine fifth claim or formal credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -3423,5 +3423,27 @@
     "harness_merge_sha": "337ac4b35c7a58d728cdc18d92558ff0633694ae",
     "harness_merged_blob": "bb9f8482ccfd75bd414105b630d0af915fc4bfb7",
     "integration_result": "Read live fidelity rev478, current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. Exact #3571 head cfa7b333478aa921fd5b50d623fd4fbc32d2e2c2 repository hygiene52506872641 and tooling52506872642 completed success. Reviewed single harness patch; existing manual Monster, replay and final award retained, independent four-earned copies, ordinary keyboard routes and persistence assertions. Verified proposed blob bb9f8482ccfd75bd414105b630d0af915fc4bfb7; expected-head squash merged 337ac4b35c7a58d728cdc18d92558ff0633694ae and main harness blob exactly matches. Composed harness not native-executed; isolated native evidence remains run52496261475. No new runtime result, production edit, candidate replacement, physical or formal credit. Fifth Monster qualification remains unproven; avoid repeating blind fixed inputs. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+  },
+  "pending_composed_career": {
+    "status": "queued",
+    "branch": "experiments/fidelity-composed-career-20261229",
+    "base_sha": "337ac4b35c7a58d728cdc18d92558ff0633694ae",
+    "source_sha": "e343b477062d76468550461ae98ee792131e5b8b",
+    "harness_blob": "bb9f8482ccfd75bd414105b630d0af915fc4bfb7",
+    "request_blob": "9c1f7ede70466d190856e273b8a3ad9a6cd13539",
+    "producer": {
+      "run_id": 52487296719,
+      "source_sha": "09702ba8d1a585d566d69fd63385ec010ec2e7f9",
+      "cohort_id": 18133706788,
+      "binding_id": 18132413128,
+      "cohort_sha256": "3d4b4504b4551eb42214c70963aa10f85f098ca6e50c5a6e8839a12dae09ffb2",
+      "binding_sha256": "87804d3a426c3d3669901ba159192a8398dd7ee86a4b578582f4e4fe094070db",
+      "zip_sha256": "3319a9d3baca04dd8986d2a2a4366efac8e782834f8cedf973a43cbec7c867f6",
+      "exe_sha256": "023a7949d4afd0f6b442c8eb0889d5cebc230af247bdfba1584e54cb4181be45",
+      "fixture_sha256": "efe196cfef6e26acb89e0ce5180a99c070b7f4e8cb05cf012dd23aaeb4c37f50"
+    },
+    "run_id": 52526121396,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52526121396",
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan and live fidelity rev479. Reviewed open diagnostic #3533 including comments: prior fixed route completed only one circuit and timed out; extracted holduntil16 parser/ticker succeeded 51909155476 with synthetic WRAM only; no measured winning route, and no sustained Monster in registered source. Do not repeat blind fixed-input routes or rebuild for unvalidated transport. Windows rev570 independently owns focus-pause Off #3572. Chose distinct integration discriminator: exact composed main harness bb9f8482ccfd75bd414105b630d0af915fc4bfb7 has never run as one native suite, especially context restoration after manual/automatic Monster clones and subsequent replay/controlled award. Current main337ac4b35c7a58d728cdc18d92558ff0633694ae; delta from producer base62d48791 is focus-pause option and harness only; no latest-binary claim. Reuse previously authenticated producer52487296719 cohort18133706788 and binding18132413128; listing digests match, unexpired. Fresh-main experiment experiments/fidelity-composed-career-20261229 source e343b477062d76468550461ae98ee792131e5b8b, only experiment request and cohort changed, exact main harness blob read back unchanged. Request blob9c1f7ede70466d190856e273b8a3ad9a6cd13539, push run52526121396 queued. No native result, production edits, new build, genuine fifth qualification, nominee/physical/formal credit. QA08 and Zoo auditory holds retained. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

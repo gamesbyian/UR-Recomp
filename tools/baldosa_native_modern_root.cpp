@@ -62,6 +62,7 @@ void RtlEnsureSaveDir(void);
 extern unsigned char* g_sram;
 extern int g_sram_size;
 void ur_baldosa_product_set_host_focus(int);
+int ur_baldosa_product_system_gamepad(int player, int button, int pressed);
 int snesrecomp_desktop_product_set_paused(int);
 int snesrecomp_desktop_product_is_paused(void);
 unsigned snesrecomp_desktop_product_pause_presentations(void);
@@ -6998,6 +6999,102 @@ extern "C" int ur_baldosa_modern_root_pause_options_draw(
         static_cast<int>(pitch / 4), width, height, view) ? 1 : 0;
 }
 
+// Bounded Practice journey, called only from the acknowledged paused Options
+// smoke. Use the production system dispatcher, not direct Options actions.
+// Synthetic scancodes exercise capture and copied polling ownership, not
+// physical keyboard hardware or SDL event delivery.
+extern "C" void ur_baldosa_native_pause_keyboard_smoke(void) {
+    if (g_visible || !g_pause_options_open || !snesrecomp_desktop_product_is_paused() ||
+        g_options.selected != ur::product::BaldosaOptionsRow::Volume ||
+        !SDL_GetKeyboardFocus()) std::abort();
+    const auto tap = [](int b) {
+        if (!ur_baldosa_product_system_gamepad(0, b, 1) ||
+            !ur_baldosa_product_system_gamepad(0, b, 0)) std::abort();
+    };
+    const auto edge = [](int code, bool down) {
+        if (!ur_baldosa_product_keyboard_capture(code, down, 0)) std::abort();
+    };
+    tap(kGamepadBtn_DpadDown);
+    tap(kGamepadBtn_A);
+    for (int i = 0; i < 7; ++i) tap(kGamepadBtn_DpadRight);
+    if (!native_key_editor_active() || g_options.controls_page != 7 ||
+        g_key_row != 0) std::abort();
+    const auto before = native_key_snapshot();
+    const char* config = keybinds_product_config_path();
+    if (!config || !*config) std::abort();
+    const std::filesystem::path path(config);
+    const auto bytes = ur::product::pad_swap_detail::read_config(path);
+    if (!bytes || before[1] == SDL_SCANCODE_UNKNOWN) std::abort();
+    int replacement = 0;
+    for (int code = SDL_SCANCODE_F1; code <= SDL_SCANCODE_F12; ++code) {
+        const char* name = SDL_GetScancodeName(static_cast<SDL_Scancode>(code));
+        if (name && *name && native_key_decode(name) == std::optional<int>(code) &&
+            std::find(before.begin(), before.end(), code) == before.end() &&
+            keybinds_product_pair_released(before[0], code)) {
+            replacement = code;
+            break;
+        }
+    }
+    if (!replacement) std::abort();
+    tap(kGamepadBtn_A);
+    if (!g_key_edit) std::abort();
+    edge(SDL_SCANCODE_ESCAPE, true);
+    edge(SDL_SCANCODE_ESCAPE, false);
+    if (g_key_edit || !native_key_editor_active() ||
+        native_key_snapshot() != before ||
+        ur::product::pad_swap_detail::read_config(path) != bytes) std::abort();
+    tap(kGamepadBtn_A);
+    if (!g_key_edit || !g_key_wait.empty()) std::abort();
+    edge(replacement, true);
+    if (!g_key_edit || g_key_edit->replacement != replacement ||
+        !g_key_owned.count(replacement)) std::abort();
+    std::array<std::uint8_t, 512> poll{};
+    poll[replacement] = 1;
+    ur_baldosa_product_keyboard_filter(poll.data(), static_cast<int>(poll.size()));
+    if (poll[replacement] != 0) std::abort();
+    edge(replacement, false);
+    poll[replacement] = 1;
+    ur_baldosa_product_keyboard_filter(poll.data(), static_cast<int>(poll.size()));
+    if (poll[replacement] != 1 || g_key_owned.count(replacement) ||
+        native_key_snapshot() != before ||
+        ur::product::pad_swap_detail::read_config(path) != bytes) std::abort();
+    const auto parsed = ur::product::keyboard_edit_detail::parse(*bytes, native_key_decode);
+    if (!parsed) std::abort();
+    std::string expected_bytes = *bytes;
+    expected_bytes.replace(parsed->offset[0], parsed->length[0], g_key_edit->name);
+    auto expected = before;
+    expected[0] = replacement;
+    tap(kGamepadBtn_A);
+    if (g_key_edit || std::strcmp(g_key_status, "KEY SAVED") ||
+        native_key_snapshot() != expected ||
+        ur::product::pad_swap_detail::read_config(path) !=
+            std::optional<std::string>(expected_bytes)) std::abort();
+    tap(kGamepadBtn_DpadDown);
+    if (g_key_row != 1 ||
+        !ur_baldosa_product_system_gamepad(0, kGamepadBtn_X, 1) ||
+        !g_key_edit || g_key_edit->replacement != SDL_SCANCODE_UNKNOWN ||
+        !g_pad_direct_owned[kGamepadBtn_X]) std::abort();
+    const auto clear = ur::product::keyboard_edit_detail::parse(expected_bytes, native_key_decode);
+    if (!clear) std::abort();
+    expected_bytes.replace(clear->offset[1], clear->length[1], "None");
+    expected[1] = SDL_SCANCODE_UNKNOWN;
+    tap(kGamepadBtn_A);
+    if (g_key_edit || std::strcmp(g_key_status, "KEY SAVED") ||
+        native_key_snapshot() != expected ||
+        ur::product::pad_swap_detail::read_config(path) !=
+            std::optional<std::string>(expected_bytes)) std::abort();
+    tap(kGamepadBtn_B); // Controls -> Options, not Resume
+    if (native_key_editor_active() || !g_pause_options_open ||
+        !snesrecomp_desktop_product_is_paused() ||
+        !ur_baldosa_product_system_gamepad(0, kGamepadBtn_X, 0) ||
+        g_pad_direct_owned[kGamepadBtn_X]) std::abort();
+    tap(kGamepadBtn_DpadUp); // restore Volume row for existing Back journey
+    if (g_options.selected != ur::product::BaldosaOptionsRow::Volume ||
+        !g_pause_options_open || !snesrecomp_desktop_product_is_paused()) std::abort();
+    std::fprintf(stderr,
+        "UR_BALDOSA_PAUSED_KEY_PROBE remapped=%d cleared=0 cancelled=1 exact_bytes=1 poll_owned=1 pad_release_owned=1 still_paused=1\n",
+        replacement);
+}
 extern "C" unsigned ur_baldosa_modern_root_paint_count(void) {
     return g_paint_count;
 }

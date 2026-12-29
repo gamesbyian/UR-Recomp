@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 475,
+  "revision": 476,
   "status": "running",
-  "updated_utc": "2026-12-29T08:01:30Z",
+  "updated_utc": "2026-12-29T09:02:27Z",
   "last_confirmed": {
-    "kind": "next_event_ci_green_reconciled_keyboard_confirmation",
-    "source_sha": "d5e21edb9829a29ce9411d20c9d20241301873a6",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3568#issuecomment-8178882748",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev474. All six applicable exact c440881af8ab98d2130b36c95cea897211ab62ee checks succeeded: tooling52468677106, Windows52468677124/job162314810062, native boot52468677170, router52468677117, seam52468677174, hygiene52468677171; visual52468677160 skipped. Real Windows build and ordinary regression journeys passed; tour step skipped by branch gate, no mode50/51 evidence. Windows rev565 #3569 integrated at de13c8db99dd58b9f6b54f0567a81f034e4a495b; compare old base→main exactly one file, both patch hunks uniquely applied and reproduced main byte-for-byte on old base, applied identically to prior PR root. Combined blob6393a2448d7ea294e0cb80fac3f909849b4c03cb, tree856c336f8d04e66bd3cc6b1b010776039870e311, merge commit d5e21edb9829a29ce9411d20c9d20241301873a6 with both parents, nonforced lease update. PR verified mergeable; same seven files and change counts vs new main. New exact runs [{\"id\":52477914539,\"name\":\"Modern native heavy router\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52477914507,\"name\":\"Repository hygiene\",\"status\":\"completed\",\"conclusion\":\"success\"},{\"id\":52477914543,\"name\":\"Native build and boot smoke\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52477914569,\"name\":\"Baldosa native Windows x64 bridge feasibility\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52477914510,\"name\":\"Project tooling unit tests\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52477914540,\"name\":\"Modern visual QA native SDL baseline\",\"status\":\"completed\",\"conclusion\":\"skipped\"},{\"id\":52477914504,\"name\":\"Baldosa Modern native execution seam\",\"status\":\"in_progress\",\"conclusion\":null}]. PR comment8178882748. Normal previous PR package18124461709 and binding18123019356 retained but no same-run qa-baldosa-native-export fixture cohort; existing consumer requires exact matching five-member export, do not splice producer sources. After integration, coordinate one compatible hosted export if none exists, then reuse actual four-earned career harness, replace manual selection with smoke50, require next_event_restored/next_event_entered exact course and active track4, no unintended publication and unchanged rank/flags/archives after ordinary quit and cold Resume; distinct smoke51 cancellation must occur before active handoff, preserve snapshot and permit cold ordinary Resume. Preserve previous manual regression. No blind Monster winning run, new native Next Event result, candidate nomination, physical or formal credit. QA08 and Zoo auditory holds retained. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "modern_next_event_integrated_reusable_export_queued",
+    "source_sha": "62d48791bad3e303278639be32263924b1cb1138",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3568",
+    "result": "Read live fidelity rev475, current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. Exact reconciled #3568 head d5e21edb9829a29ce9411d20c9d20241301873a6 all six applicable checks success: tooling52477914510, Windows52477914569/job162345081184, native boot52477914543, router52477914539, seam52477914504, hygiene52477914507; visual52477914540 skipped. Real native build and ordinary journeys pass; special earned-tour and reusable export steps skipped. Squash merged expected head at 62d48791bad3e303278639be32263924b1cb1138, verified current main and exact tree equality with PR head and tested synthetic merge 6a1ea0e72d0563040260b5e0cabdc76442cd92bc: all tree856c336f8d04e66bd3cc6b1b010776039870e311. Windows rev566 #3570 focus-pause option still open; no compatible producer in recent runs, main auto smoke jobs are separate. Requested one reusable native Windows cohort from integrated main via experiments/fidelity-next-event-export-20261229 request-only commit09702ba8d1a585d566d69fd63385ec010ec2e7f9 blobfdf0974ad77d796a044bb42bf2e0ad3b20aa8400; exact push run52487296719 queued. Shared export coordination #978 comment8180324828; reuse if compatible, no duplicate experiment. Next: authenticate successful producer and cohort/binding, then adapt genuine four-earned harness for smoke50 actual automatic Monster track4 active admission and pre-result interruption/cold Resume, plus smoke51 cancellation before active handoff with preserved rank/flags/archives and cold Resume. No dedicated mode50/51 native result, fifth qualification, nominee change, physical or formal credit. Retain QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -574,7 +574,14 @@
     52468677106,
     52468677117,
     52468677174,
-    52468677160
+    52468677160,
+    52477914539,
+    52477914507,
+    52477914543,
+    52477914569,
+    52477914510,
+    52477914540,
+    52477914504
   ],
   "next": {
     "work_id": "FIDELITY-MODERN-NEXT-EVENT",
@@ -3312,7 +3319,7 @@
     "harness_merged_blob": "7d0f6ba3d5ecd69b8880592d4863f0273c035e67"
   },
   "pending_modern_next_event": {
-    "status": "reconciled_with_keyboard_confirmation_ci_pending",
+    "status": "merged_exact_tree_ci_green_dedicated_export_queued",
     "pr": 3568,
     "branch": "feat/fidelity-native-next-event-20261229",
     "base_sha": "de13c8db99dd58b9f6b54f0567a81f034e4a495b",
@@ -3346,7 +3353,7 @@
       "tools/baldosa_native_pause_lifecycle.cpp": "f5b78df6428620ab4b6719cc6f999967ecbb36ab"
     },
     "reconciliation_comment": "https://github.com/gamesbyian/UR-Recomp/pull/3568#issuecomment-8176149041",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev474. All six applicable exact c440881af8ab98d2130b36c95cea897211ab62ee checks succeeded: tooling52468677106, Windows52468677124/job162314810062, native boot52468677170, router52468677117, seam52468677174, hygiene52468677171; visual52468677160 skipped. Real Windows build and ordinary regression journeys passed; tour step skipped by branch gate, no mode50/51 evidence. Windows rev565 #3569 integrated at de13c8db99dd58b9f6b54f0567a81f034e4a495b; compare old base→main exactly one file, both patch hunks uniquely applied and reproduced main byte-for-byte on old base, applied identically to prior PR root. Combined blob6393a2448d7ea294e0cb80fac3f909849b4c03cb, tree856c336f8d04e66bd3cc6b1b010776039870e311, merge commit d5e21edb9829a29ce9411d20c9d20241301873a6 with both parents, nonforced lease update. PR verified mergeable; same seven files and change counts vs new main. New exact runs [{\"id\":52477914539,\"name\":\"Modern native heavy router\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52477914507,\"name\":\"Repository hygiene\",\"status\":\"completed\",\"conclusion\":\"success\"},{\"id\":52477914543,\"name\":\"Native build and boot smoke\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52477914569,\"name\":\"Baldosa native Windows x64 bridge feasibility\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52477914510,\"name\":\"Project tooling unit tests\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52477914540,\"name\":\"Modern visual QA native SDL baseline\",\"status\":\"completed\",\"conclusion\":\"skipped\"},{\"id\":52477914504,\"name\":\"Baldosa Modern native execution seam\",\"status\":\"in_progress\",\"conclusion\":null}]. PR comment8178882748. Normal previous PR package18124461709 and binding18123019356 retained but no same-run qa-baldosa-native-export fixture cohort; existing consumer requires exact matching five-member export, do not splice producer sources. After integration, coordinate one compatible hosted export if none exists, then reuse actual four-earned career harness, replace manual selection with smoke50, require next_event_restored/next_event_entered exact course and active track4, no unintended publication and unchanged rank/flags/archives after ordinary quit and cold Resume; distinct smoke51 cancellation must occur before active handoff, preserve snapshot and permit cold ordinary Resume. Preserve previous manual regression. No blind Monster winning run, new native Next Event result, candidate nomination, physical or formal credit. QA08 and Zoo auditory holds retained. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "result": "Read live fidelity rev475, current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. Exact reconciled #3568 head d5e21edb9829a29ce9411d20c9d20241301873a6 all six applicable checks success: tooling52477914510, Windows52477914569/job162345081184, native boot52477914543, router52477914539, seam52477914504, hygiene52477914507; visual52477914540 skipped. Real native build and ordinary journeys pass; special earned-tour and reusable export steps skipped. Squash merged expected head at 62d48791bad3e303278639be32263924b1cb1138, verified current main and exact tree equality with PR head and tested synthetic merge 6a1ea0e72d0563040260b5e0cabdc76442cd92bc: all tree856c336f8d04e66bd3cc6b1b010776039870e311. Windows rev566 #3570 focus-pause option still open; no compatible producer in recent runs, main auto smoke jobs are separate. Requested one reusable native Windows cohort from integrated main via experiments/fidelity-next-event-export-20261229 request-only commit09702ba8d1a585d566d69fd63385ec010ec2e7f9 blobfdf0974ad77d796a044bb42bf2e0ad3b20aa8400; exact push run52487296719 queued. Shared export coordination #978 comment8180324828; reuse if compatible, no duplicate experiment. Next: authenticate successful producer and cohort/binding, then adapt genuine four-earned harness for smoke50 actual automatic Monster track4 active admission and pre-result interruption/cold Resume, plus smoke51 cancellation before active handoff with preserved rank/flags/archives and cold Resume. No dedicated mode50/51 native result, fifth qualification, nominee change, physical or formal credit. Retain QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
     "reconciled_head": "834d7ee7db63fa784454da22839e3f9ef20552e2",
     "reconciled_runs": [
       52460900823,
@@ -3373,6 +3380,13 @@
     "contract_repair_result": "Read live fidelity rev473, current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide. Exact reconciled #3568 head834d7ee7db63fa784454da22839e3f9ef20552e2 native build/boot52460900783, heavy router52460900823, seam52460900655 and hygiene52460900699 success; visual52460900767 skipped; Windows52460900731 failed pre-compilation in job162289274700 at title presenter source contract; tooling52460900730 job162289298043 failed five assertions (7742 tests observed). Inspected logs and exact source: three assertions expect old smoke ceiling48, two trigger closure tests exposed newly compiled native/product/next_event_derivation.hpp missing narrow Windows PR paths. Atomic four-file follow-up c440881af8ab98d2130b36c95cea897211ab62ee tree39e41eb8694b2afd543914c8e44a57841626d6db, expected-head nonforced update, confirmed PR head and file list; changed tests/unit/test_modern_title_presenter_cpp.py, test_modern_title_default_stock_attract.py, test_modern_title_current_main_integration.py and .github/workflows/baldosa-windows-native-bridge.yml only. Preserves old checks, updates bounds to51, adds mode50/51 ordinary key/cancel/no direct route or SRAM bypass checks, adds exact missing header trigger. No production source edit. Exact new runs 52468677171/52468677170/52468677124/52468677106/52468677117/52468677174 in progress; visual52468677160 skipped. PR comment8177389859. Windows rev564 independently owns #3569 confirmation input isolation; coordinate before merge if base moves. No dedicated native gameplay or new qualification, nominee or formal/physical credit; QA08 and Zoo auditory holds preserved. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
     "second_reconciliation_tree": "856c336f8d04e66bd3cc6b1b010776039870e311",
     "second_reconciliation_root_blob": "6393a2448d7ea294e0cb80fac3f909849b4c03cb",
-    "second_reconciliation_comment": "https://github.com/gamesbyian/UR-Recomp/pull/3568#issuecomment-8178882748"
+    "second_reconciliation_comment": "https://github.com/gamesbyian/UR-Recomp/pull/3568#issuecomment-8178882748",
+    "merge_sha": "62d48791bad3e303278639be32263924b1cb1138",
+    "merged_tree": "856c336f8d04e66bd3cc6b1b010776039870e311",
+    "export_branch": "experiments/fidelity-next-event-export-20261229",
+    "export_source_sha": "09702ba8d1a585d566d69fd63385ec010ec2e7f9",
+    "export_request_blob": "fdf0974ad77d796a044bb42bf2e0ad3b20aa8400",
+    "export_run_id": 52487296719,
+    "export_coordination": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8180324828"
   }
 }

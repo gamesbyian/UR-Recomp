@@ -101,6 +101,9 @@ class PracticeCoursesProbeTests(unittest.TestCase):
                 "UR_BALDOSA_MODERN_ROOT pause_options_input row=VOLUME "
                 "display=WINDOWED vsync=ON volume=90 status=SAVED help=0 "
                 "load=missing\n"
+                + ("UR_BALDOSA_PAUSED_KEY_PROBE remapped=58 cleared=0 "
+                   "cancelled=1 exact_bytes=1 poll_owned=1 pad_release_owned=1 still_paused=1\n"
+                   if mode == 2 else "") +
                 "UR_BALDOSA_MODERN_ROOT pause_options_back row=VOLUME "
                 "display=WINDOWED vsync=ON volume=90 status=NONE help=0 "
                 "load=missing\n"
@@ -114,6 +117,12 @@ class PracticeCoursesProbeTests(unittest.TestCase):
             probe.verify_pause_options(good(mode), mode)
         with self.assertRaises(ValueError):
             probe.verify_pause_options(good(1), 2)
+        for bad in (good(2).replace("UR_BALDOSA_PAUSED_KEY_PROBE", "missing"),
+                    good(2).replace("poll_owned=1", "poll_owned=0"),
+                    good(2).replace("pad_release_owned=1", "pad_release_owned=0"),
+                    good(2).replace("remapped=58", "remapped=0")):
+            with self.assertRaises(ValueError):
+                probe.verify_pause_options(bad, 2)
         for bad in (good(1).replace("volume=90 status=SAVED", "volume=100 status=SAVED"),
                     good(1).replace("still_paused=1", "still_paused=0"),
                     good(1).replace("RESUMED", "NOPE"),

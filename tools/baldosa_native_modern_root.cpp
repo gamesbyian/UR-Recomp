@@ -4591,6 +4591,86 @@ static void drive_root_smoke(unsigned frame) {
             if (button >= 0) tap(button);
             return;
         }
+        if (const char* stage = std::getenv("UR_BALDOSA_QA_OUTPUT_OPTIONS_STAGE")) {
+            using namespace ur::product;
+            const bool save = std::strcmp(stage, "save") == 0;
+            if (!save && std::strcmp(stage, "cold") != 0) std::abort();
+            const auto tap = [](int button) {
+                if (!ur_baldosa_modern_root_gamepad(0, button, 1) ||
+                    !ur_baldosa_modern_root_gamepad(0, button, 0)) std::abort();
+            };
+            if (frame >= 60 && frame <= 63) tap(kGamepadBtn_DpadDown);
+            else if (frame == 64) tap(kGamepadBtn_A);
+            else if (frame == 66 && save) tap(kGamepadBtn_DpadLeft);
+            else if (frame == 68) {
+                if (!g_options.open || !baldosa_options_output_visible(g_options))
+                    std::abort();
+                tap(kGamepadBtn_DpadUp); // wrap from Display to Output
+                if (g_options.selected != BaldosaOptionsRow::Output) std::abort();
+            } else if (frame == 70) {
+                auto live = baldosa_options_live_output(g_options);
+                if (!live || !g_options.persisted) std::abort();
+                if (save) {
+                    if (live->kind != HostOutputResolutionKind::Native) std::abort();
+#if SNESRECOMP_SDL3
+                    // Independently identify the desktop pixel size before
+                    // changing modes; the host readback verifies the applied
+                    // exclusive mode against actual display and window pixels.
+                    int count = 0, native_w = 0, native_h = 0;
+                    SDL_Window** windows = SDL_GetWindows(&count);
+                    int fullscreen_windows = 0;
+                    for (int i = 0; windows && i < count; ++i) {
+                        if (!(SDL_GetWindowFlags(windows[i]) & SDL_WINDOW_FULLSCREEN)) continue;
+                        ++fullscreen_windows;
+                        if (!SDL_GetWindowSizeInPixels(windows[i], &native_w, &native_h))
+                            std::abort();
+                    }
+                    SDL_free(windows);
+                    if (fullscreen_windows != 1 || native_w <= 0 || native_h <= 0)
+                        std::abort();
+                    const auto choices = build_output_resolution_choices(
+                        g_options.host.output_modes(g_options.host.ctx));
+                    if (choices.size() < 2) std::abort();
+                    // Prefer the first advertised distinct size. At most one
+                    // explicit choice can equal the desktop dimensions.
+                    std::size_t selected = 1;
+                    if (choices.size() > 2 && choices[1].width == native_w &&
+                        choices[1].height == native_h) selected = 2;
+                    const auto expected = choices[selected];
+                    for (std::size_t i = 1; i <= selected; ++i) {
+                        tap(kGamepadBtn_DpadRight);
+                        live = baldosa_options_live_output(g_options);
+                        if (!live || !(*live == choices[i]) ||
+                            g_options.status != BaldosaOptionsStatus::Saved)
+                            std::abort();
+                    }
+                    if (!g_options.persisted ||
+                        !(g_options.persisted->settings.output_resolution == expected))
+                        std::abort();
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_OUTPUT_PROBE save=%dx%d native=%dx%d distinct=%d\n",
+                        live->width, live->height, native_w, native_h,
+                        live->width != native_w || live->height != native_h);
+#else
+                    std::abort();
+#endif
+                } else {
+                    if (live->kind != HostOutputResolutionKind::Explicit ||
+                        !(*live == g_options.persisted->settings.output_resolution) ||
+                        *baldosa_options_standing_notice(g_options))
+                        std::abort();
+                    std::fprintf(stderr, "UR_BALDOSA_OUTPUT_PROBE cold=%dx%d\n",
+                        live->width, live->height);
+                }
+                const auto rows = baldosa_options_row_texts(g_options);
+                const auto& row = rows[baldosa_options_selected_index(g_options)];
+                if (row.label != "OUTPUT" || !row.adjustable ||
+                    row.value != std::to_string(live->width) + "x" +
+                                 std::to_string(live->height)) std::abort();
+            } else if (frame == 80 || frame == 90) tap(kGamepadBtn_B);
+            else if (frame == 92) tap(kGamepadBtn_A);
+            return;
+        }
         if (const char* stage = std::getenv("UR_BALDOSA_QA_MOTION_OPTIONS_STAGE")) {
             const bool save = std::strcmp(stage, "save") == 0;
             if (!save && std::strcmp(stage, "cold") != 0) std::abort();

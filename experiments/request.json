@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "question": "Can the merged contextual Next Event implementation be exercised on a source-bound native Windows cohort without rebuilding for each admission and cancellation probe?",
+  "expected": "Export exact ROM-free executable, fixture, package and binding from one successful producer for actual earned-career automatic Monster admission, interruption, cancellation and cold Resume checks. Reuse for compatible Windows diagnostics; no nomination or gate credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

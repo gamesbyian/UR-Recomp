@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "windows_zoo_cut",
+  "question": "Does actual named native Quick Practice finish Dragster and repeat the same course via the ordinary stock result and Track Select while keeping the career and Records isolated through cold reopen?",
+  "expected": "Use authenticated producer 52487296719 without recompilation. Establish cold named control, use mode 11 production semantic pad Practice admission, two exact registered Dragster input windows and actual guest result boundaries, stock A continuation and same course entry. Retain bounded partial result on failure; compare raw/typed and archive identity before/after and cold boot, no career/Records publication. Older executable predates Focus Pause Off; no formal or physical credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

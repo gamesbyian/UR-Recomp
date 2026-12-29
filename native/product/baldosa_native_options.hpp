@@ -557,8 +557,12 @@ inline void change_output(BaldosaNativeOptions& model, int delta) {
         model.status = BaldosaOptionsStatus::ApplyFailed;
         return;
     }
-    const auto choices = build_output_resolution_choices(
-        model.host.output_modes(model.host.ctx));
+    const auto modes = model.host.output_modes(model.host.ctx);
+    if (modes.empty()) {
+        model.status = BaldosaOptionsStatus::ApplyFailed;
+        return;
+    }
+    const auto choices = build_output_resolution_choices(modes);
     const auto requested = cycle_output_resolution(*previous, choices, delta);
     // Even when the only supported choice is Native, allow replacing a stale
     // saved request with the actual Native selection.

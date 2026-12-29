@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "windows_zoo_cut",
+  "question": "Does the integrated, previously unexecuted composed career harness preserve isolation between genuine four-event progression, manual/automatic interruption and cancellation, private replay, and controlled final-award/cold recovery when executed together?",
+  "expected": "Reuse authenticated export 52487296719 without compilation. Run exact unmodified main harness including restored three-event context after all four-earned clones; require all native assertions, intact records and settled cold recovery. Evidence pertains to producer executable before the subsequent Focus Pause option, not the latest Windows binary, genuine fifth qualification, or formal credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

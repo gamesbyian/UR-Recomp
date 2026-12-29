@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 471,
+  "revision": 472,
   "status": "running",
-  "updated_utc": "2026-12-29T03:58:00Z",
+  "updated_utc": "2026-12-29T05:04:00Z",
   "last_confirmed": {
-    "kind": "monster_interruption_regression_integrated_next_event_coordination",
-    "source_sha": "13e43812f528d2fe30c8d077e7b899459b891198",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3566",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev470. #3566 exact head66e0ff447d1020698c6a779a9b8bc92f57db4027 tooling52437156780 and hygiene52437156767 completed success. Main advanced only independent #3565 controls files; squash merged #3566 13e43812f528d2fe30c8d077e7b899459b891198 and verified tools/run_baldosa_packaged_zoo_cut.py blob7d0f6ba3d5ecd69b8880592d4863f0273c035e67 exactly matches prior tested source. Windows rev561 owns paused Options keyboard journey. Posted coordination on #1053 comment8173651140 for fidelity ownership of Play Next Event slice; no claim of explicit response. Inspected actual native root, shared modern_tour_continue.hpp, modern_tour_entry_policy.hpp, next_event_derivation.hpp, title TourProgress and activation guards. Existing shared router and unique slot policy are suitable; retain existing numeric modal selections and smoke behavior. Identified implementation risk: EarnedTourProgressObserver needs the actual TRACK_SELECT/confirm/intro sequence, so simply handing career observation over at first active frame could drop legitimate completion authority. Separate route observation admission from publication and input handoff; verify actual bridge ordering before editing. No product code changes, new runtime test, candidate replacement, physical test, fifth qualification or formal acceptance. Composed harness not native-executed. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "native_modern_next_event_draft_implementation",
+    "source_sha": "4d4de75f891ff2d870c8500c1dd72789a27405ab",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3568",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev471. Main13e43812f528d2fe30c8d077e7b899459b891198. Verified actual tools/baldosa_native_pause_lifecycle.cpp post-frame ordering: root after_run_frame calls stock observer before earned/rank/archive observers. Earned observer requires actual restored F6/confirm/intro; separate read-only route observation from rooted_players and circuit_owned, gate earned/completed publication on actual circuit_owned. Draft #3568 head4d4de75f891ff2d870c8500c1dd72789a27405ab implements contextual third choice only for unique slot, reuses source-bound resume and shared next route, verifies actual course/row/profile/raw continuation before active handoff, retains snapshot until then, maintains existing panel numeric IDs and Down-to-Restart behavior, adds ordinary keyboard modes50/51 for admission and restored pre-handoff cancellation. Three source files changed; no compile or runtime result yet. Exact CI runs52453429072/52453429069/52453429074 queued, 52453429056/52453429042 in progress, visual52453429062 and heavy52453429060 skipped. Windows rev562 owns #3567 paused Controls; coordinate and reconcile shared root changes. #1053 comment8174950654. No merge, nominee, formal/physical credit or fifth qualification. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -550,9 +550,9 @@
   ],
   "next": {
     "work_id": "FIDELITY-MODERN-NEXT-EVENT",
-    "action": "Implement coherent source-bound Modern Play Next Event through existing shared router, with safe earned observer ownership and native evidence.",
-    "first_move": "Inspect actual staged guest per-frame callback and EarnedTourProgressObserver input ownership ordering; maintain exact profile/source checks, snapshot cancellation and no premature career publication. Coordinate shared root edits via #1053 comment8173651140; Windows rev561 owns paused Options. Add contextual third choice only for unique remaining slot, preserve Resume/Restart and existing smoke routes; add native four-earned cold Next Event admission and interruption test. No blind Monster driving.",
-    "pass_condition": "Integrated visible Next Event route that enters the actual derived course, preserves continuation and unrelated data on cancellation/interruption, and does not lose earned observer eligibility; proportional verified regression, no formal credit by implication."
+    "action": "Verify and integrate native Next Event draft #3568; obtain actual native admission, cancellation and cold-recovery evidence.",
+    "first_move": "Check exact PR CI, inspect native logs and repair any failures. Review actual active admission identity and raw continuation guards, observer continuity, existing input mode parsing and publication gating. Reconcile independent Windows #3567 root edits before merge. Use compatible native build/export if possible, otherwise bounded new export after coherent integration. Extend four-earned harness to use smoke50 from cold continuation and verify actual course5, no premature save, interruption recovery; mode51 cancel after restored F6 and verify snapshot/typed/raw baseline. Do not repeat blind Monster drive. Verify earned-observer path on a controlled unique final event with known recording if necessary to test actual completion.",
+    "pass_condition": "Integrated source-bound visible Next Event, correct active course and cold recovery after cancellation/interruption, earned observer eligibility and no premature publication, proportionate regression evidence. No formal acceptance by implication."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -3282,5 +3282,23 @@
     "harness_status": "integrated_verified_tooling_and_hygiene",
     "harness_merge_sha": "13e43812f528d2fe30c8d077e7b899459b891198",
     "harness_merged_blob": "7d0f6ba3d5ecd69b8880592d4863f0273c035e67"
+  },
+  "pending_modern_next_event": {
+    "status": "draft_pending_ci_and_native_witness",
+    "pr": 3568,
+    "branch": "feat/fidelity-native-next-event-20261229",
+    "base_sha": "13e43812f528d2fe30c8d077e7b899459b891198",
+    "head": "4d4de75f891ff2d870c8500c1dd72789a27405ab",
+    "runs": [
+      52453429072,
+      52453429069,
+      52453429074,
+      52453429056,
+      52453429042,
+      52453429062,
+      52453429060
+    ],
+    "coordination": "https://github.com/gamesbyian/UR-Recomp/issues/1053#issuecomment-8174950654",
+    "scope": "Contextual Next Event via shared stock router, separate restored read-only earned observation, exact active handoff and snapshot cancellation. Smoke modes50/51."
   }
 }

@@ -110,6 +110,38 @@ def fetch(m, root):
         unpack(data, m[kind + "_sha256"], names, root / kind)
 
 
+# The PR run's API head identifies the PR commit, while its immutable
+# package manifest identifies the actual tested synthetic merge checkout.
+PR_RUN = 52613902980
+PR_HEAD = "7b5eb128765854d955337dfd0b0b1e438764f403"
+PR_SOURCE = "90821daee9dc64c06c915072033db1d952f1f78b"
+PR_ZIP = "685c920f64ffe1ec87890246463852c9791fed6dea495139353004aee6858193"
+PR_EXE = "5566d9cfc052674e18137346e8223a165e849b3ff801f34eb8678364a7184f34"
+PR_PACKAGE_ID = 18186236420
+PR_BINDING_ID = 18186875502
+
+def fetch_pr_package(root):
+    run = json.loads(api("/actions/runs/" + str(PR_RUN)))
+    assert run["event"] == "pull_request" and run["id"] == PR_RUN
+    assert run["head_sha"] == PR_HEAD and run["conclusion"] == "success"
+    assert run["repository"]["full_name"] == run["head_repository"]["full_name"] == REPO
+    assert run["path"].split("@", 1)[0] == ".github/workflows/baldosa-windows-native-bridge.yml"
+    assert any(pr["number"] == 3576 and pr["head"]["sha"] == PR_HEAD
+               and pr["base"]["sha"] == "afbf5574db2bc927264a8cb7c7a7ae56a93e055c"
+               for pr in run["pull_requests"])
+    for kind, ident, name, sha, names in (
+        ("pr-package", PR_PACKAGE_ID, "baldosa-modern-windows-x64-romless-candidate",
+         "6fe1725e5c0dd983d67c436df1cf7ffc9d36233d901bd1ed657ea7d80197d75e", {ZIP, ZIP + ".sha256"}),
+        ("pr-binding", PR_BINDING_ID, "baldosa-win32-candidate-binding",
+         "b07838f39b36e1c53c13d3a5e8db555cacd0f0d8574f6051670729148215dc9e", BINDING)):
+        endpoint = "/actions/artifacts/" + str(ident)
+        a = json.loads(api(endpoint))
+        verify_artifact(a, {"run_id": PR_RUN, "source_sha": PR_HEAD,
+                            "pr_id": ident, "pr_sha256": sha}, "pr", name)
+        data = api(endpoint + "/zip")
+        assert len(data) == a["size_in_bytes"]
+        unpack(data, sha, names, root / kind)
+
 def run(m, root, out):
     here = Path(__file__).resolve().parent
     cohort = root / "cohort"
@@ -118,16 +150,16 @@ def run(m, root, out):
            and not k.upper().startswith("ACTIONS_ID_TOKEN_")}
     subprocess.run([
         sys.executable, str(here / "run_baldosa_packaged_zoo_cut.py"),
-        "--zip", str(cohort / ZIP), "--binding", str(root / "binding" / "candidate-binding.json"),
+        "--zip", str(root / "pr-package" / ZIP), "--binding", str(root / "pr-binding" / "candidate-binding.json"),
         "--fixture", str(cohort / FIXTURE),
         "--rom", str(here.parent / "reference/roms/retail/Uniracers_USA.sfc"),
-        "--out", str(out), "--source-sha", m["source_sha"],
-        "--zip-sha256", m["zip_sha256"], "--exe-sha256", m["exe_sha256"],
+        "--out", str(out), "--source-sha", PR_SOURCE,
+        "--zip-sha256", PR_ZIP, "--exe-sha256", PR_EXE,
         "--fixture-sha256", m["fixture_sha256"],
-        "--candidate-run-id", str(m["run_id"]),
-        "--package-artifact-id", str(m["cohort_id"]),
+        "--candidate-run-id", str(PR_RUN),
+        "--package-artifact-id", str(PR_PACKAGE_ID),
         "--fixture-artifact-id", str(m["cohort_id"]),
-        "--binding-artifact-id", str(m["binding_id"]),
+        "--binding-artifact-id", str(PR_BINDING_ID),
     ], check=True, env=env, timeout=1800)
 
 
@@ -141,6 +173,7 @@ def main():
     m = manifest(args.manifest)
     if args.operation == "fetch":
         fetch(m, args.root)
+        fetch_pr_package(args.root)
     elif args.out is not None:
         run(m, args.root, args.out)
     else:

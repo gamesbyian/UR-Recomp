@@ -6,8 +6,7 @@
 // controller edge. Every row is a control the shipping host genuinely
 // applies (window mode, swap interval, mixer level) -- there are no
 // functional-looking toggles that do nothing. Anything the pinned host does
-// not honour (rumble, widescreen, render scale,
-// output resolution) is deliberately absent rather than disabled.
+// not honour (rumble, widescreen, render scale) is deliberately absent rather than disabled.
 //
 // Persistence reuses the existing Modern HostSettings model and the existing
 // typed HostProductState codec/CAS store, but in its OWN file
@@ -22,7 +21,9 @@
 #include "host_product_store.hpp"
 #include "local_tournament_utf8_path.hpp"
 
+#include <algorithm>
 #include <array>
+#include <vector>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -42,8 +43,9 @@ enum class BaldosaOptionsRow : std::uint8_t {
     Motion = 5,
     FocusPause = 6,
     Ghost = 7,
+    Output = 8,
 };
-inline constexpr std::size_t kBaldosaOptionsRowCount = 8;
+inline constexpr std::size_t kBaldosaOptionsRowCount = 9;
 inline constexpr int kBaldosaOptionsVolumeStep = 10;
 inline constexpr int kBaldosaOptionsDefaultVolume = 100;
 
@@ -78,6 +80,9 @@ struct BaldosaOptionsHost {
     void (*stage_boot_output)(void*, int width, int height) = nullptr;
     bool (*get_output)(void*, int* width, int* height) = nullptr;
     void (*forget_windowed_output)(void*) = nullptr;
+    std::vector<HostOutputMode> (*output_modes)(void*) = nullptr;
+    // 1 applied, 0 refused with prior output intact, -1 rollback failed.
+    int (*apply_output)(void*, int width, int height) = nullptr;
 
     bool valid() const noexcept {
         return get_display && apply_display && get_volume && set_volume;
@@ -153,6 +158,7 @@ constexpr const char* baldosa_options_row_label(
     case BaldosaOptionsRow::Ghost: return "GHOST";
     case BaldosaOptionsRow::Motion: return "MOTION";
     case BaldosaOptionsRow::FocusPause: return "FOCUS PAUSE";
+    case BaldosaOptionsRow::Output: return "OUTPUT";
     }
     return "";
 }
@@ -201,8 +207,33 @@ inline const char* baldosa_options_ghost_label(int value) noexcept {
     default: return "";
     }
 }
+inline bool baldosa_options_output_visible(const BaldosaNativeOptions& model) noexcept {
+    return model.live_display_known && model.display == HostDisplayMode::Fullscreen &&
+           model.host.output_modes && model.host.apply_output && model.host.get_output;
+}
 inline std::size_t baldosa_options_visible_row_count(const BaldosaNativeOptions& model) noexcept {
-    return model.ghost >= 0 ? kBaldosaOptionsRowCount : kBaldosaOptionsRowCount - 1;
+    return 7u + (model.ghost >= 0 ? 1u : 0u) +
+           (baldosa_options_output_visible(model) ? 1u : 0u);
+}
+inline std::size_t baldosa_options_selected_index(const BaldosaNativeOptions& model) noexcept {
+    if (model.selected == BaldosaOptionsRow::Output)
+        return model.ghost >= 0 ? 8u : 7u;
+    return static_cast<std::size_t>(model.selected);
+}
+inline BaldosaOptionsRow baldosa_options_row_at(
+    const BaldosaNativeOptions& model, std::size_t index) noexcept {
+    if (index == 7 && model.ghost < 0) return BaldosaOptionsRow::Output;
+    return static_cast<BaldosaOptionsRow>(index);
+}
+inline std::optional<HostOutputResolution> baldosa_options_live_output(
+    const BaldosaNativeOptions& model) {
+    int w = 0, h = 0;
+    if (!model.host.get_output || !model.host.get_output(model.host.ctx, &w, &h))
+        return std::nullopt;
+    const auto value = w == 0 && h == 0 ? HostOutputResolution::native()
+                                      : HostOutputResolution::explicit_size(w, h);
+    if (!valid_output_resolution(value)) return std::nullopt;
+    return value;
 }
 
 // The native race lifecycle reads this same typed store at the focus edge.
@@ -285,13 +316,15 @@ inline bool quarantine_damaged(const std::string& path) {
 inline BaldosaOptionsStatus persist(
     BaldosaNativeOptions& model, HostDisplayMode display, HostVSyncMode vsync,
     bool quarantine_first, std::optional<bool> motion,
-    std::optional<bool> focus_pause = std::nullopt, bool reset_output = false) {
+    std::optional<bool> focus_pause = std::nullopt, bool reset_output = false,
+    std::optional<HostOutputResolution> output = std::nullopt) {
     HostProductState next = model.persisted.value_or(HostProductState{});
     next.settings.display_mode = display;
     next.settings.vsync_mode = vsync;
     next.settings.reduced_motion = motion;
     if (focus_pause) next.settings.pause_on_focus_loss = *focus_pause;
     if (reset_output) next.settings.output_resolution = HostOutputResolution::native();
+    else if (output) next.settings.output_resolution = *output;
     std::optional<HostProductState> expected = model.persisted;
     BaldosaOptionsStatus damaged_note = BaldosaOptionsStatus::None;
     if (quarantine_first) {
@@ -415,9 +448,10 @@ inline void baldosa_options_close(BaldosaNativeOptions& model) {
 inline void baldosa_options_move(BaldosaNativeOptions& model, int delta) {
     if (model.controls_help || delta == 0) return;
     const int count = static_cast<int>(baldosa_options_visible_row_count(model));
-    int index = static_cast<int>(model.selected);
+    int index = static_cast<int>(baldosa_options_selected_index(model));
+    if (index >= count) index = 0;
     index = (index + (delta > 0 ? 1 : -1) + count) % count;
-    model.selected = static_cast<BaldosaOptionsRow>(index);
+    model.selected = baldosa_options_row_at(model, static_cast<std::size_t>(index));
     model.status = BaldosaOptionsStatus::None;
 }
 
@@ -430,12 +464,34 @@ inline void change_display_vsync(
     HostVSyncMode vsync, BaldosaOptionsStatus success_status) {
     const HostDisplayMode old_display = model.display;
     const HostVSyncMode old_vsync = model.vsync;
+    const auto old_output = baldosa_options_live_output(model);
+    const bool entering = old_display != HostDisplayMode::Fullscreen &&
+                          display == HostDisplayMode::Fullscreen;
+    // Re-enter through Native rather than an obsolete retained monitor mode.
+    // The saved preference remains authoritative and is attempted afterward.
+    if (entering && model.host.apply_output && model.host.forget_windowed_output)
+        model.host.forget_windowed_output(model.host.ctx);
     if (!model.host.valid() ||
         !model.host.apply_display(
             model.host.ctx, baldosa_options_display_value(display),
             baldosa_options_vsync_value(vsync))) {
         model.status = BaldosaOptionsStatus::ApplyFailed;
         return;
+    }
+    if (entering && model.host.apply_output && model.persisted) {
+        const auto requested = model.persisted->settings.output_resolution;
+        if (requested.kind == HostOutputResolutionKind::Explicit) {
+            const int result = model.host.apply_output(
+                model.host.ctx, requested.width, requested.height);
+            if (result < 0 && model.host.apply_output(model.host.ctx, 0, 0) != 1) {
+                (void)model.host.apply_display(model.host.ctx,
+                    baldosa_options_display_value(old_display),
+                    baldosa_options_vsync_value(old_vsync));
+                pull_live(model);
+                model.status = BaldosaOptionsStatus::RollbackFailed;
+                return;
+            }
+        }
     }
     const bool quarantine = model.load == BaldosaOptionsLoad::Damaged;
     auto status = persist(model, display, vsync, quarantine,
@@ -471,6 +527,18 @@ inline void change_display_vsync(
         model.display = restore_display;
         model.vsync = restore_vsync;
         model.live_display_known = true;
+        // A failed save must not leave a previous exclusive output changed.
+        if (restore_display == HostDisplayMode::Fullscreen && old_output &&
+            model.host.apply_output) {
+            const auto current = baldosa_options_live_output(model);
+            if ((!current || !(*current == *old_output)) &&
+                model.host.apply_output(model.host.ctx, old_output->width,
+                                        old_output->height) != 1) {
+                pull_live(model);
+                model.status = BaldosaOptionsStatus::RollbackFailed;
+                return;
+            }
+        }
     } else {
         // A second OS refusal leaves the live mode different from the saved
         // state. Re-read the actual host instead of displaying the stale
@@ -480,6 +548,40 @@ inline void change_display_vsync(
         return;
     }
     model.status = status;
+}
+
+inline void change_output(BaldosaNativeOptions& model, int delta) {
+    if (!baldosa_options_output_visible(model)) return;
+    const auto previous = baldosa_options_live_output(model);
+    if (!previous) {
+        model.status = BaldosaOptionsStatus::ApplyFailed;
+        return;
+    }
+    const auto choices = build_output_resolution_choices(
+        model.host.output_modes(model.host.ctx));
+    const auto requested = cycle_output_resolution(*previous, choices, delta);
+    // Even when the only supported choice is Native, allow replacing a stale
+    // saved request with the actual Native selection.
+    if (requested == *previous && (!model.persisted ||
+        model.persisted->settings.output_resolution == requested)) return;
+    const int applied = model.host.apply_output(
+        model.host.ctx, requested.width, requested.height);
+    if (applied != 1) {
+        model.status = applied < 0 ? BaldosaOptionsStatus::RollbackFailed
+                                  : BaldosaOptionsStatus::ApplyFailed;
+        return;
+    }
+    const auto status = persist(model, model.display, model.vsync,
+        model.load == BaldosaOptionsLoad::Damaged, model.motion,
+        std::nullopt, false, requested);
+    if (status == BaldosaOptionsStatus::Saved ||
+        status == BaldosaOptionsStatus::DamagedQuarantined) {
+        model.status = status;
+        return;
+    }
+    model.status = model.host.apply_output(model.host.ctx, previous->width,
+                                          previous->height) == 1
+        ? status : BaldosaOptionsStatus::RollbackFailed;
 }
 
 inline void change_volume(BaldosaNativeOptions& model, int percent) {
@@ -520,6 +622,9 @@ inline void baldosa_options_adjust(BaldosaNativeOptions& model, int delta) {
             model, model.display,
             baldosa_options_cycle_vsync(model.vsync, delta),
             BaldosaOptionsStatus::Saved);
+        break;
+    case BaldosaOptionsRow::Output:
+        change_output(model, delta);
         break;
     case BaldosaOptionsRow::Volume:
         change_volume(model,
@@ -579,6 +684,7 @@ inline void baldosa_options_activate(BaldosaNativeOptions& model) {
     case BaldosaOptionsRow::Ghost:
     case BaldosaOptionsRow::Motion:
     case BaldosaOptionsRow::FocusPause:
+    case BaldosaOptionsRow::Output:
         baldosa_options_adjust(model, 1);
         break;
     case BaldosaOptionsRow::Volume:
@@ -658,6 +764,14 @@ baldosa_options_row_texts(const BaldosaNativeOptions& model) {
     rows[6] = {"FOCUS PAUSE", baldosa_options_focus_pause(model) ? "ON" : "OFF", true};
     if (model.ghost >= 0)
         rows[7] = {"GHOST", baldosa_options_ghost_label(model.ghost), true};
+    if (baldosa_options_output_visible(model)) {
+        const auto current = baldosa_options_live_output(model);
+        std::string value = "UNAVAILABLE";
+        if (current)
+            value = current->kind == HostOutputResolutionKind::Native ? "NATIVE" :
+                std::to_string(current->width) + "x" + std::to_string(current->height);
+        rows[model.ghost >= 0 ? 8 : 7] = {"OUTPUT", value, current.has_value()};
+    }
     return rows;
 }
 

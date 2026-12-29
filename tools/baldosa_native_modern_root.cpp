@@ -97,6 +97,8 @@ int snesrecomp_desktop_product_get_display(int* fullscreen, int* vsync);
 int snesrecomp_desktop_product_apply_display(int fullscreen, int vsync);
 void snesrecomp_desktop_product_stage_boot_output(int width, int height);
 int snesrecomp_desktop_product_get_output_resolution(int* width, int* height);
+int snesrecomp_desktop_product_output_modes(int* triples, int capacity);
+int snesrecomp_desktop_product_apply_output_resolution(int width, int height);
 void snesrecomp_desktop_product_forget_windowed_output(void);
 int snesrecomp_desktop_product_get_volume(void);
 int snesrecomp_desktop_product_set_volume(int percent);
@@ -239,6 +241,21 @@ ur::product::BaldosaOptionsHost options_host() {
     };
     host.forget_windowed_output = [](void*) {
         snesrecomp_desktop_product_forget_windowed_output();
+    };
+    host.output_modes = [](void*) {
+        std::vector<ur::product::HostOutputMode> modes;
+        const int count = snesrecomp_desktop_product_output_modes(nullptr, 0);
+        // Requery each adjustment, refuse a catalog that changed mid-read.
+        if (count <= 0 || count > 65536) return modes;
+        std::vector<int> triples(static_cast<std::size_t>(count) * 3);
+        if (snesrecomp_desktop_product_output_modes(triples.data(), count) != count)
+            return modes;
+        for (int i = 0; i < count; ++i)
+            modes.push_back({triples[3*i], triples[3*i+1], triples[3*i+2]});
+        return modes;
+    };
+    host.apply_output = [](void*, int w, int h) {
+        return snesrecomp_desktop_product_apply_output_resolution(w, h);
     };
     return host;
 }
@@ -850,11 +867,18 @@ void fill_options_view(
         view.options_pad_notice = "RELEASE START, PICK BUTTON";
         view.options_pad_hint = "PICK THEN A NEXT / B BACK";
     }
-    view.options_selected = static_cast<std::size_t>(g_options.selected);
-    view.options_row_count = ur::product::baldosa_options_visible_row_count(g_options);
-    for (std::size_t i = 0; i < option_text.size(); ++i)
-        view.options_rows[i] = {option_text[i].label, option_text[i].value,
-                                option_text[i].adjustable};
+    const auto selected = ur::product::baldosa_options_selected_index(g_options);
+    const auto count = ur::product::baldosa_options_visible_row_count(g_options);
+    // Keep the existing eight-row painter and its message/footer geometry.
+    // The ninth row scrolls into view when selected.
+    const auto visible = std::min(count, view.options_rows.size());
+    const auto first = selected >= visible ? selected - visible + 1 : 0;
+    view.options_selected = selected - first;
+    view.options_row_count = visible;
+    for (std::size_t i = 0; i < visible; ++i) {
+        const auto& row = option_text[first + i];
+        view.options_rows[i] = {row.label, row.value, row.adjustable};
+    }
     view.options_status =
         ur::product::baldosa_options_status_text(g_options.status);
     view.options_notice =

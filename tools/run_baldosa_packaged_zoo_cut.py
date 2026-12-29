@@ -671,6 +671,134 @@ def execute(exe, rom, root, out, fixture):
     # actual earned rank at follow-through with the fresh on-disk table.
     assert p.decode_qa01_crawler_battery_sram(disk,3)["crawler_record_three_ranks"]==race_rank["crawler_record_three_ranks"]
 
+    # Isolate the four-event branch from the subsequent private replay test.
+    three_event_context=work,user,save,disk,config
+    # Fourth genuinely earned qualification, on a copy of the three-event
+    # continuation. Prior stages are setup, not new independent evidence.
+    three_user=user
+    before={rel:sha(three_user/rel) for rel in rels}
+    def archive_hashes(folder):
+        return {str(x.relative_to(folder)):sha(x) for x in (folder/"runs"/profile).rglob("*") if x.is_file()}
+    previous_archives=archive_hashes(three_user)
+    expected_before=[0,1,1,1,0]
+    assert typed_progress(save/"host-profile.txt")["flags"]==expected_before
+    receipt={"scope":"cold ordinary Dragster following three genuinely earned Crawler qualifications; no seeded flags, no full-tour claim","passed":False}
+    receipt_path=out/"resumed-dragster.json"
+    def retain():
+        receipt_path.write_text(json.dumps(receipt,indent=2)+"\n")
+    retain()
+    def clone(name):
+        w=root/name
+        w.mkdir()
+        u=w/"user"
+        shutil.copytree(three_user,u)
+        assert before=={rel:sha(u/rel) for rel in rels}
+        assert previous_archives==archive_hashes(u)
+        c=w/"config.ini"
+        c.write_text("[Sound]\nEnableAudio = 0\n[General]\nDisableFrameDelay = 1\n",encoding="ascii")
+        s=u/"saves"/("profile-"+profile)
+        return w,u,s,s/"save.srm",c
+    work,user,save,disk,config=clone("dragster-survey")
+    survey_log,survey_dump=run("dragster-survey",
+        "turbo on\nuntil 009F == D7 3600\nwait 1200\ndump dragster-select\nquit\n",
+        smoke="43",require_stock=False)
+    survey=guest_progress(survey_dump,"dragster-select")
+    cursor=(survey_dump/"dragster-select.wram.bin").read_bytes()[0x9b]
+    receipt.update(survey=survey,cursor=cursor,survey_events=tour_events(survey_log))
+    retain()
+    assert survey["menu"]==0xf6 and survey["flags"]==expected_before and 0<=cursor<5
+    assert any("route_settled=resume" in line for line in receipt["survey_events"])
+    work,user,save,disk,config=clone("cold-next-dragster")
+    # Registered original movie entry/result 794/2874; independent paired
+    # run 52072117536 established a positive 25.08s player-owned result.
+    # A cold route has a different history, so do not require that time.
+    entry_frame,duration,tail=794,2080,72
+    source_window=movie.window(data,meta,entry_frame,duration+tail)
+    offset=meta["controller_data_offset"]+entry_frame*2
+    raw=data[offset:offset+2*(duration+tail)]
+    drag_words=[movie.translate_mask(v[0]) for v in struct.iter_unpack("<H",raw)]
+    assert len(drag_words)==duration+tail
+    assert hashlib.sha256(raw).hexdigest()==source_window["raw_controller_window_sha256"]
+    selection="".join("press up 2\nwait 12\n" for _ in range(cursor))
+    route=("turbo on\nuntil 009F == D7 3600\nwait 1200\ndump dragster-select\n"
+        "until 009F == F6 1\n"+f"until 009B == {cursor:02X} 1\n"+selection+
+        "until 009B == 00 600\nwait 30\npress a 2\n"
+        "until 009F == 16 1200\nwait 60\npress a 2\n"
+        "until 0313 == 01 1800\ndump dragster-entry\n"+
+        encode(drag_words[:duration])+"dump dragster-result\n"+
+        encode(drag_words[duration:duration+8])+"dump dragster-plus8\n"+
+        encode(drag_words[duration+8:duration+32])+"dump dragster-plus32\n"+
+        encode(drag_words[duration+32:])+"dump dragster-follow\n"+
+        "wait 180\ndump dragster-settle\nquit\n")
+    receipt.update(source_movie_entry=entry_frame,source_movie_result=2874,
+        reference_run=52072117536,source_window_sha256=hashlib.sha256(raw).hexdigest(),
+        expected_input_frames=len(drag_words))
+    retain()
+    samples={}
+    try:
+        drag_log,drag_dump=run("next-dragster",route,smoke="43",require_stock=False)
+    finally:
+        drag_dump=work/"next-dragster-dump"
+        logfile=out/"next-dragster.log"
+        drag_log=logfile.read_text(errors="replace") if logfile.is_file() else ""
+        receipt.update(events=tour_events(drag_log),observer_transitions=observer_lines(drag_log))
+        for tag in ("dragster-select","dragster-entry","dragster-result","dragster-plus8",
+                    "dragster-plus32","dragster-follow","dragster-settle"):
+            if not all((drag_dump/(tag+ext)).is_file() for ext in (".sram.bin",".wram.bin")):
+                continue
+            w=(drag_dump/(tag+".wram.bin")).read_bytes()
+            state=guest_progress(drag_dump,tag)
+            state.update(track=w[0xce],ranks={str(t):p.decode_qa01_crawler_battery_sram(
+                drag_dump/(tag+".sram.bin"),t) for t in range(4)})
+            samples[tag]=state
+        receipt.update(samples=samples,typed_after_exit=typed_progress(save/"host-profile.txt"),
+            disk_after_exit=progress(disk.read_bytes(),0),
+            source_preserved=(before=={rel:sha(three_user/rel) for rel in rels}
+                and previous_archives==archive_hashes(three_user)))
+        after_archives=archive_hashes(user)
+        receipt["archive_previous_preserved"]=all(after_archives.get(k)==v for k,v in previous_archives.items())
+        receipt["new_run_count"]=sum(k not in previous_archives and k.endswith(".urrun") for k in after_archives)
+        if "dragster-entry" in samples and "dragster-follow" in samples:
+            first=p.observed_dump_frame(drag_log,"dragster-entry")
+            last=p.observed_dump_frame(drag_log,"dragster-follow")
+            actual=[(int(f),int(w,16)) for f,w in re.findall(
+                r"^UR_NOGAP_GUEST frame=(\d+) word=([0-9a-fA-F]{8})$",drag_log,re.M)
+                if first<int(f)<=last]
+            receipt.update(actual_input_frames=len(actual),input_match=(last-first==len(drag_words)
+                and actual==[(first+i+1,0x40000000|w) for i,w in enumerate(drag_words)]))
+        retain()
+    assert any("route_settled=resume" in line for line in receipt["events"])
+    assert samples["dragster-entry"]["track"]==0 and samples["dragster-entry"]["active"]==1
+    assert samples["dragster-entry"]["flags"]==expected_before and receipt["input_match"]
+    assert any(samples[t]["menu"]==0x99 and samples[t]["active"]!=1 for t in
+        ("dragster-result","dragster-plus8","dragster-plus32","dragster-follow","dragster-settle"))
+    final=samples["dragster-settle"]
+    new_identity={**identity,"flags":[1,1,1,1,0]}
+    assert all(final[k]==v for k,v in new_identity.items())
+    assert receipt["typed_after_exit"]==new_identity
+    assert all(receipt["disk_after_exit"][k]==v for k,v in new_identity.items())
+    rank=final["ranks"]["0"]
+    best=rank["crawler_record_three_ranks"][0]
+    assert rank["record_table_checksum_matches_at_sample"] and best["holder_index"]==identity["rider"]
+    assert 0<best["value_word"]<60000
+    assert p.decode_qa01_crawler_battery_sram(disk,0)["crawler_record_three_ranks"]==rank["crawler_record_three_ranks"]
+    for t in ("1","2","3"):
+        assert final["ranks"][t]["crawler_record_three_ranks"]==race_final["ranks"][t]["crawler_record_three_ranks"]
+    assert receipt["source_preserved"] and receipt["archive_previous_preserved"] and receipt["new_run_count"]==1
+    # Actual restart from the new four-event continuation, not just disk read.
+    cold_log,cold_dump=run("dragster-cold",
+        "turbo on\nuntil 009F == D7 3600\nwait 1200\ndump four-earned\nquit\n",
+        smoke="43",require_stock=False)
+    receipt.update(cold_events=tour_events(cold_log),cold_state=guest_progress(cold_dump,"four-earned"),
+        cold_typed=typed_progress(save/"host-profile.txt"))
+    retain()
+    assert any("route_settled=resume" in line for line in receipt["cold_events"])
+    assert receipt["cold_state"]["menu"]==0xf6 and all(receipt["cold_state"][k]==v for k,v in new_identity.items())
+    assert receipt["cold_typed"]==new_identity
+    receipt["passed"]=True
+    retain()
+    work,user,save,disk,config=three_event_context
+
     # New QA11 discriminator: use the actual earned Switcher archive above
     # as the source of a cold Records -> Replay journey. Do not inject a run,
     # fabricate a qualification, or alter the source user's authority.
@@ -1017,7 +1145,7 @@ def main():
             public["failure_line"]=traceback.extract_tb(exc.__traceback__)[-1].lineno
             raise RuntimeError("Zoo cut diagnostic failed; inspect bounded receipt") from None
         finally:
-            for name in ("cut-verdict","unearned-cut","earned-cut","tour-progression","resumed-bowl","resumed-switcher","switcher-replay","final-award"):
+            for name in ("cut-verdict","unearned-cut","earned-cut","tour-progression","resumed-bowl","resumed-switcher","resumed-dragster","switcher-replay","final-award"):
                 path=raw/(name+".json")
                 if path.is_file():
                     public[name]=json.loads(path.read_text(encoding="utf-8"))

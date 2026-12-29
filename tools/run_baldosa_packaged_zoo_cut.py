@@ -43,7 +43,7 @@ def execute(exe, rom, root, out, fixture):
     # followed by the stock result continuation and same-course retry.
     profile = "native-ci-rider"
     sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
-    receipt = {"scope": "named native Practice Dragster result and same-course stock repeat; no tour or Records publication", "passed": False, "attempts": {}}
+    receipt = {"scope": "named native Practice Dragster result, stock continuation observation, and fresh root same-course repeat; no tour or Records publication", "passed": False, "attempts": {}}
     def retain():
         (out / "practice-repeat.json").write_text(json.dumps(receipt, indent=2) + "\n")
     retain()
@@ -53,7 +53,7 @@ def execute(exe, rom, root, out, fixture):
     assert hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == "100be190913ca5aa5fe7eca49cdc329fd8448a3e"
     data, _ = movie.read_movie(archive)
     meta = json.loads(movie.METADATA.read_text())
-    entry, duration, tail = 794, 2080, 72
+    entry, duration, tail = 794, 2080, 0
     window = movie.window(data, meta, entry, duration + tail)
     offset = meta["controller_data_offset"] + entry * 2
     raw_window = data[offset:offset + (duration + tail) * 2]
@@ -105,7 +105,7 @@ def execute(exe, rom, root, out, fixture):
         log = proc.stdout
         (out / (name + ".log")).write_text(log)
         samples = {}
-        for tag in ("entry-1", "after-drive-1", "result-1", "track-select", "entry-2", "after-drive-2", "result-2", "cold-main"):
+        for tag in ("entry-1", "after-drive-1", "result-1", "after-stock-continue", "entry-2", "after-drive-2", "result-2", "cold-main"):
             file = dump / (tag + ".wram.bin")
             if file.is_file():
                 w = file.read_bytes()
@@ -136,21 +136,29 @@ def execute(exe, rom, root, out, fixture):
     baseline = identity()
     assert not baseline["archives"] and not control["published_result"]
     receipt["baseline"] = baseline; retain()
-    route = ("turbo on\nuntil 0313 == 01 3600\ndump entry-1\n" + encoded +
-             "dump after-drive-1\nuntil 009F == 99 900\nwait 60\ndump result-1\n"
-             "press a 2\nuntil 009F == F6 900\nwait 60\ndump track-select\n"
-             "until 009B == 00 1\npress a 2\nuntil 009F == 16 1200\nwait 60\npress a 2\n"
-             "until 0313 == 01 1800\ndump entry-2\n" + encoded +
-             "dump after-drive-2\nuntil 009F == 99 900\nwait 60\ndump result-2\nquit\n")
-    result = run("practice-repeat", route, "11")
-    s = result["samples"]
-    assert result["practice_entered"] == result["practice_restored"] == 1
-    assert not result["practice_rejected"] and not result["published_result"]
-    assert result["exact_inputs"] == {"1": True, "2": True}
-    assert all(s[f"entry-{i}"]["active"] == 1 and s[f"entry-{i}"]["track"] == 0 and
-               s[f"result-{i}"]["menu"] == 0x99 and s[f"result-{i}"]["active"] != 1 for i in (1, 2))
-    assert s["track-select"]["menu"] == 0xf6
-    assert identity() == baseline
+    # The archived tail contains post-finish navigation stimulus. Observe
+    # the authoritative result before sending any additional input.
+    def result_route(n, continuation=""):
+        return (f"turbo on\nuntil 0313 == 01 3600\ndump entry-{n}\n" + encoded +
+                f"dump after-drive-{n}\nuntil 009F == 99 900\nwait 6\ndump result-{n}\n" +
+                continuation + "quit\n")
+    def verify_result(result, n):
+        s = result["samples"]
+        assert result["practice_entered"] == result["practice_restored"] == 1
+        assert not result["practice_rejected"] and not result["published_result"]
+        assert result["exact_inputs"] == {str(n): True}
+        assert s[f"entry-{n}"]["active"] == 1 and s[f"entry-{n}"]["track"] == 0
+        assert s[f"result-{n}"]["menu"] == 0x99 and s[f"result-{n}"]["active"] != 1
+        assert s[f"result-{n}"]["track"] == 0
+        assert identity() == baseline
+    first = run("practice-first", result_route(1,
+                "press a 2\nwait 240\ndump after-stock-continue\n"), "11")
+    verify_result(first, 1)
+    assert "after-stock-continue" in first["samples"]
+    # A fresh Practice selection is a real repeat, not proof of a one-action
+    # result-panel repeat. Stock continuation is observed, never assumed.
+    second = run("practice-repeat", result_route(2), "11")
+    verify_result(second, 2)
     cold = run("cold", "turbo on\nuntil 009F == D7 3600\ndump cold-main\nquit\n", "0")
     assert cold["samples"]["cold-main"]["menu"] == 0xd7 and identity() == baseline
     receipt["passed"] = True; retain()

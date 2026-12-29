@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -53,7 +54,15 @@ class BaldosaHostLifecyclePauseTests(unittest.TestCase):
     def test_pause_options_use_native_unicode_root(self):
         source = LIFECYCLE.read_text(encoding="utf-8")
         self.assertIn('#include "baldosa_native_options_user_root.hpp"', source)
-        self.assertEqual(source.count("baldosa_native_options_user_path_utf8()"), 2)
+        self.assertEqual(source.count("baldosa_native_options_user_path_utf8()"), 3)
+        # The third use is the isolated Off smoke transaction, not a new
+        # production settings authority. Check its path and CAS explicitly.
+        continuation = body(source, 'const char* off = std::getenv("UR_BALDOSA_FOCUS_OFF_CONTINUATION");',
+                            "g_lps_stage = 9;")
+        self.assertIn("const auto path = baldosa_native_options_user_path_utf8();", continuation)
+        self.assertIn("baldosa_options_detail::read_state(path, current)", continuation)
+        self.assertIn("next.settings.pause_on_focus_loss = false;", continuation)
+        self.assertIn("save_host_product_state_file_if_current(path, current, next)", continuation)
         self.assertNotIn('std::getenv("SNESRECOMP_USER_DATA_DIR")', source)
         focus = body(source, "bool load_focus_pause_setting() {", "\n}\n")
         self.assertIn("load_host_product_state_file(options_path)", focus)
@@ -182,6 +191,33 @@ class BaldosaHostLifecyclePauseTests(unittest.TestCase):
                               "focus")
         with self.assertRaisesRegex(ValueError, "expected one"):
             runner.verify_log(smoke_log("focus"), "disconnect")
+
+    def test_focus_driver_requires_off_continuation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            exe, rom, script = (root / name for name in ("game", "rom", "script"))
+            for file in (exe, rom, script):
+                file.write_bytes(b"fixture")
+            for i, (mode, detail, accepted) in enumerate((
+                ("focus", "paused_frozen_resumed", False),
+                ("focus", "paused_frozen_resumed_off_advanced", True),
+                ("disconnect", "paused_frozen_resumed", True),
+            )):
+                with self.subTest(mode=mode, detail=detail):
+                    result = subprocess.CompletedProcess([], 0, smoke_log(mode, detail=detail), "")
+                    with patch.object(runner.subprocess, "run", return_value=result) as launch:
+                        args = (exe, rom, script, root / str(i), mode, "windows", 5, False)
+                        if accepted:
+                            receipt = runner.run(*args)
+                            if mode == "focus":
+                                self.assertEqual(receipt["focus_off_unfocused_race_frames"], 10)
+                            else:
+                                self.assertNotIn("focus_off_unfocused_race_frames", receipt)
+                        else:
+                            with self.assertRaisesRegex(ValueError, "missing persisted Focus Pause Off"):
+                                runner.run(*args)
+                        self.assertEqual(launch.call_args.kwargs["env"]["UR_BALDOSA_FOCUS_OFF_CONTINUATION"],
+                                         "1" if mode == "focus" else "0")
 
     def test_not_exercised_focus_is_explicit_and_opt_in(self):
         log = smoke_log("focus", result="not_exercised",

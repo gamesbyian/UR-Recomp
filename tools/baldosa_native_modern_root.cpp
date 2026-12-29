@@ -372,8 +372,8 @@ void native_key_activate() {
     if (result != BaldosaKeyboardEditResult::Busy && result != BaldosaKeyboardEditResult::Held)
         g_key_edit.reset();
 }
-// Clear is an explicit list action, not a reserved captured key. Delete
-// can still be assigned normally after entering the ordinary key capture.
+// Clear is an explicit list action (pad X or Delete), not a reserved
+// captured key. Delete remains assignable during ordinary key capture.
 void native_key_request_clear() {
     if (g_key_edit) return;
     native_key_activate(); // take the same exact disk and live snapshot
@@ -516,6 +516,15 @@ bool native_pad_direct_edge(int button, bool pressed, bool editor_active) {
     }
     if (g_pad_direct_down[button]) return g_pad_direct_owned[button];
     g_pad_direct_down[button] = true;
+    // Keyboard binding pages share the same physical P1 edge ownership as
+    // pad mapping pages, including release after editor closure. X is a
+    // list-only action; it cannot replace or confirm an armed key edit.
+    if (editor_active && g_options.open && native_keyboard_page() &&
+        button == kGamepadBtn_X) {
+        g_pad_direct_owned[button] = true;
+        if (!g_key_edit) native_key_request_clear();
+        return true;
+    }
     if (!editor_active || !g_options.open || !native_pad_swap_page()) {
         g_pad_capture_armed = false;
         return false;
@@ -773,7 +782,7 @@ void fill_options_view(
             view.options_pad_rows[i] = native_keyboard_binding_row(player, part * 6 + i);
         view.options_pad_rows[g_key_row] = "> " + view.options_pad_rows[g_key_row];
         view.options_pad_notice = *g_key_status ? g_key_status : "UP/DN SELECT  L/R PAGE";
-        view.options_pad_hint = "A EDIT / DEL CLEAR / B BACK";
+        view.options_pad_hint = "A EDIT X/DEL CLEAR B BACK";
         if (g_key_edit) {
             const auto& edit = *g_key_edit;
             view.options_pad_rows = {};
@@ -4409,8 +4418,20 @@ static void drive_root_smoke(unsigned frame) {
                 if (g_key_edit || native_key_snapshot() != wanted ||
                     ur::product::pad_swap_detail::read_config(path) !=
                         std::optional<std::string>(wanted_bytes)) std::abort();
-                edge(SDL_SCANCODE_DELETE, true);
-                edge(SDL_SCANCODE_DELETE, false);
+                // Initiate clear using only the controller. A duplicate
+                // down must remain owned without replacing the snapshot.
+                if (!ur_baldosa_modern_root_gamepad(0, kGamepadBtn_X, 1) ||
+                    !g_key_edit || !g_pad_direct_owned[kGamepadBtn_X] ||
+                    g_key_edit->replacement != SDL_SCANCODE_UNKNOWN ||
+                    std::strcmp(g_key_status, "CONFIRM CLEAR KEY?")) std::abort();
+                const auto clear_snapshot = g_key_edit->live;
+                if (!ur_baldosa_modern_root_gamepad(0, kGamepadBtn_X, 1) ||
+                    !g_key_edit || g_key_edit->live != clear_snapshot ||
+                    !ur_baldosa_modern_root_gamepad(0, kGamepadBtn_X, 0) ||
+                    g_pad_direct_owned[kGamepadBtn_X] ||
+                    native_key_snapshot() != wanted ||
+                    ur::product::pad_swap_detail::read_config(path) !=
+                        std::optional<std::string>(wanted_bytes)) std::abort();
                 const auto clear_parsed = ur::product::keyboard_edit_detail::parse(
                     wanted_bytes, native_key_decode);
                 if (!g_key_edit || !clear_parsed) std::abort();
@@ -4427,7 +4448,12 @@ static void drive_root_smoke(unsigned frame) {
                     native_key_snapshot() != wanted ||
                     ur::product::pad_swap_detail::read_config(path) !=
                         std::optional<std::string>(wanted_bytes)) std::abort();
-                std::fprintf(stderr, "UR_BALDOSA_KEY_PROBE saved=%d cancelled=1 busy_retry=1 exact_bytes=1 cleared=0 clear_cancelled=1 clear_exact_bytes=1\n",
+                tap(kGamepadBtn_X);
+                if (g_key_edit || std::strcmp(g_key_status, "ALREADY UNBOUND") ||
+                    native_key_snapshot() != wanted ||
+                    ur::product::pad_swap_detail::read_config(path) !=
+                        std::optional<std::string>(wanted_bytes)) std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_KEY_PROBE saved=%d cancelled=1 busy_retry=1 exact_bytes=1 cleared=0 clear_cancelled=1 clear_exact_bytes=1 pad_clear=1\n",
                              replacement);
                 return;
             }

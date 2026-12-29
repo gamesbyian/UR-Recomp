@@ -423,7 +423,7 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
     key_log = run_game_with_config(
         exe, rom, default_user, default_work, "48", video, timeout,
         volume=100, reuse_config=True, implicit_config=True, key_edit_stage="save")
-    key_saved = re.findall(r"(?m)^UR_BALDOSA_KEY_PROBE saved=(\d+) cancelled=1 busy_retry=1 exact_bytes=1 cleared=0 clear_cancelled=1 clear_exact_bytes=1$", key_log)
+    key_saved = re.findall(r"(?m)^UR_BALDOSA_KEY_PROBE saved=(\d+) cancelled=1 busy_retry=1 exact_bytes=1 cleared=0 clear_cancelled=1 clear_exact_bytes=1 pad_clear=1$", key_log)
     if len(key_saved) != 1:
         raise ValueError("Native keyboard editor did not verify remap and clear transactions")
     (default_work / "log.txt").rename(default_work / "key-save-log.txt")

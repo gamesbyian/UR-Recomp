@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "windows_zoo_cut",
+  "question": "Does contextual Next Event actually enter Monster and safely preserve the four-earned career after an active quit or pre-handoff cancellation?",
+  "expected": "Reuse authenticated integrated Windows cohort; recreate four genuine qualifications, clone career for keyboard smoke 50 automatic Monster and smoke 51 cancellation, require correct course, no publication, preserved rank/flags/archives and cold Resume; no fifth qualification or formal credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

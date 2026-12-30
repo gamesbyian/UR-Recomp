@@ -790,6 +790,7 @@ void fill_options_view(
     ModernRootOverlayView& view,
     std::array<ur::product::BaldosaOptionsRowText,
                ur::product::kBaldosaOptionsRowCount>& option_text) {
+    ur::product::baldosa_options_refresh_live_display(g_options);
     option_text = ur::product::baldosa_options_row_texts(g_options);
     view.options_open = true;
     view.options_controls_help = g_options.controls_help;
@@ -4609,7 +4610,14 @@ static void drive_root_smoke(unsigned frame) {
                 if (g_options.selected != BaldosaOptionsRow::Output) std::abort();
             } else if (frame == 70) {
                 auto live = baldosa_options_live_output(g_options);
-                if (!live || !g_options.persisted) std::abort();
+                if (!live || !g_options.persisted) {
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_OUTPUT_PROBE stage=%s unavailable live=%d persisted=%d display=%d vsync=%d\n",
+                        stage, static_cast<int>(live.has_value()),
+                        static_cast<int>(g_options.persisted.has_value()),
+                        static_cast<int>(g_options.display), static_cast<int>(g_options.vsync));
+                    std::abort();
+                }
                 if (save) {
                     if (live->kind != HostOutputResolutionKind::Native) std::abort();
 #if SNESRECOMP_SDL3
@@ -4655,10 +4663,20 @@ static void drive_root_smoke(unsigned frame) {
                     std::abort();
 #endif
                 } else {
+                    const auto& saved = g_options.persisted->settings;
+                    const char* notice = baldosa_options_standing_notice(g_options);
                     if (live->kind != HostOutputResolutionKind::Explicit ||
-                        !(*live == g_options.persisted->settings.output_resolution) ||
-                        *baldosa_options_standing_notice(g_options))
+                        !(*live == saved.output_resolution) || *notice) {
+                        std::fprintf(stderr,
+                            "UR_BALDOSA_OUTPUT_PROBE cold_mismatch live=%dx%d kind=%d "
+                            "saved=%dx%d display=%d/%d vsync=%d/%d notice=%s\n",
+                            live->width, live->height, static_cast<int>(live->kind),
+                            saved.output_resolution.width, saved.output_resolution.height,
+                            static_cast<int>(g_options.display), static_cast<int>(saved.display_mode),
+                            static_cast<int>(g_options.vsync), static_cast<int>(saved.vsync_mode),
+                            notice);
                         std::abort();
+                    }
                     std::fprintf(stderr, "UR_BALDOSA_OUTPUT_PROBE cold=%dx%d\n",
                         live->width, live->height);
                 }
@@ -4666,7 +4684,13 @@ static void drive_root_smoke(unsigned frame) {
                 const auto& row = rows[baldosa_options_selected_index(g_options)];
                 if (row.label != "OUTPUT" || !row.adjustable ||
                     row.value != std::to_string(live->width) + "x" +
-                                 std::to_string(live->height)) std::abort();
+                                 std::to_string(live->height)) {
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_OUTPUT_PROBE stage=%s row_mismatch label=%s value=%s adjustable=%d selected=%zu live=%dx%d\n",
+                        stage, row.label.c_str(), row.value.c_str(), static_cast<int>(row.adjustable),
+                        baldosa_options_selected_index(g_options), live->width, live->height);
+                    std::abort();
+                }
             } else if (frame == 80 || frame == 90) tap(kGamepadBtn_B);
             else if (frame == 92) tap(kGamepadBtn_A);
             return;

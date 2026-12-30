@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 505,
+  "revision": 506,
   "status": "running",
-  "updated_utc": "2026-12-30T13:56:07Z",
+  "updated_utc": "2026-12-30T15:19:00Z",
   "last_confirmed": {
-    "kind": "tournament_roster_catalog_integrated",
-    "source_sha": "2447ef49325a4b98a6df0030e6d79e86697bcb4b",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3587",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev503 and Windows rev595. Exact PR3587 head130ba9681259d7ee51640445ed7ef5c503b3e7ea: hygiene52751772146, tooling52751772140, native boot52751772121 and Windows52751772084/job163270267129 all success. Inspected Windows step outcomes: real PE build, controller/Records and persistence, parallel authentic journeys, packaging and extracted launcher/NTFS recovery passed; optional unrelated diagnostics skipped. Reviewed exact two-file patch; main unchanged at d37310e01b0c13ab14d51bef068708d75c3e296d before expected-head squash merge2447ef49325a4b98a6df0030e6d79e86697bcb4b. Confirmed main identical to merge and both integrated blobs match exact tested head (290cafb17319cc8357cf09cfc56f3d153ba80322, da53034ae72a05ad3ab33ce357592f6c8ef7a7e0). Comment8223172064. Large-catalog physical/visual native tournament session not performed; compiled production panel regression establishes model behavior, not formal acceptance. No manual redundant build or nominee replacement. Next choose material gameplay defect/incomplete journey, coordinate with Windows #3586. Preserve QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "tournament_history_notice_pr_open",
+    "source_sha": "999842d027e39f7f07eab86744b8c75d5266c03a",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3588",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev505 and Windows rev596. Main 529c9b02ed8d305c2ba7d6c366acd6d0ae738b4c includes integrated #3586 calibrated wide Options; no open overlapping Windows root PR at review, coordinate before integration. Inspected current native tournament panel, history loading and rendering: failed/truncated/unavailable archive scan sets HISTORY INCOMPLETE, but navigation unconditionally cleared it before scroll or no-op Confirm (including empty partial history). Source-confirmed player-visible integrity feedback defect, not an observed physical session or actual archive loss. PR3588 exact head999842d027e39f7f07eab86744b8c75d5266c03a preserves warning throughout History, clears on exit and ordinary other-page navigation, rescans on entry. Production blob28130328c08f819d5b4d6a8cbefa531d18a36630 and test e4d3ebccd0bb82bf3d3dda981369b2c452b142db read back. Regression extracts real host navigation block including any pre-navigation clear, uses real panel model and simulated scan completeness, covers populated scroll, empty no-ops, Confirm, exit, clean rescan and other page clearing; not executed yet. Native Windows52779141145 in progress, tooling52779141151, hygiene52779141174, seam52779141331 queued; visual52779141258 skipped. Next inspect exact-head compiled fixture and applicable automatic results, repair failures at cause, compare intervening main edits, integrate if sufficient; no manual redundant full suite. No corrupt archive runtime witness, merge, candidate replacement, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -3858,5 +3858,21 @@
       "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev503 and Windows rev595. Exact PR3587 head130ba9681259d7ee51640445ed7ef5c503b3e7ea: hygiene52751772146, tooling52751772140, native boot52751772121 and Windows52751772084/job163270267129 all success. Inspected Windows step outcomes: real PE build, controller/Records and persistence, parallel authentic journeys, packaging and extracted launcher/NTFS recovery passed; optional unrelated diagnostics skipped. Reviewed exact two-file patch; main unchanged at d37310e01b0c13ab14d51bef068708d75c3e296d before expected-head squash merge2447ef49325a4b98a6df0030e6d79e86697bcb4b. Confirmed main identical to merge and both integrated blobs match exact tested head (290cafb17319cc8357cf09cfc56f3d153ba80322, da53034ae72a05ad3ab33ce357592f6c8ef7a7e0). Comment8223172064. Large-catalog physical/visual native tournament session not performed; compiled production panel regression establishes model behavior, not formal acceptance. No manual redundant build or nominee replacement. Next choose material gameplay defect/incomplete journey, coordinate with Windows #3586. Preserve QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
       "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3587#issuecomment-8223172064"
     }
+  },
+  "pending_tournament_history_notice": {
+    "status": "pr_open_checks_pending",
+    "pr": 3588,
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3588",
+    "branch": "fidelity/tournament-history-notice-20261230",
+    "base_sha": "529c9b02ed8d305c2ba7d6c366acd6d0ae738b4c",
+    "head_sha": "999842d027e39f7f07eab86744b8c75d5266c03a",
+    "runs": [
+      52779141145,
+      52779141151,
+      52779141174,
+      52779141331,
+      52779141258
+    ],
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev505 and Windows rev596. Main 529c9b02ed8d305c2ba7d6c366acd6d0ae738b4c includes integrated #3586 calibrated wide Options; no open overlapping Windows root PR at review, coordinate before integration. Inspected current native tournament panel, history loading and rendering: failed/truncated/unavailable archive scan sets HISTORY INCOMPLETE, but navigation unconditionally cleared it before scroll or no-op Confirm (including empty partial history). Source-confirmed player-visible integrity feedback defect, not an observed physical session or actual archive loss. PR3588 exact head999842d027e39f7f07eab86744b8c75d5266c03a preserves warning throughout History, clears on exit and ordinary other-page navigation, rescans on entry. Production blob28130328c08f819d5b4d6a8cbefa531d18a36630 and test e4d3ebccd0bb82bf3d3dda981369b2c452b142db read back. Regression extracts real host navigation block including any pre-navigation clear, uses real panel model and simulated scan completeness, covers populated scroll, empty no-ops, Confirm, exit, clean rescan and other page clearing; not executed yet. Native Windows52779141145 in progress, tooling52779141151, hygiene52779141174, seam52779141331 queued; visual52779141258 skipped. Next inspect exact-head compiled fixture and applicable automatic results, repair failures at cause, compare intervening main edits, integrate if sufficient; no manual redundant full suite. No corrupt archive runtime witness, merge, candidate replacement, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

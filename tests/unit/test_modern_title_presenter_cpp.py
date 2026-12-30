@@ -57,8 +57,8 @@ class NativeModernTitleTest(unittest.TestCase):
             self.assertIn(f'std::strcmp(opt, "{mode}") == 0', source)
         # The new earned-tour witnesses must remain within the bounded
         # dispatcher and use only the ordinary desktop key entry point.
-        self.assertIn("mode < 1 || mode > 51", source)
-        for stale_limit in (40, 42, 47, 48, 49, 50):
+        self.assertIn("mode < 1 || mode > 53", source)
+        for stale_limit in (40, 42, 47, 48, 49, 50, 51, 52):
             self.assertNotIn(f"mode < 1 || mode > {stale_limit}", source)
         self.assertIn('const bool pad_pages_probe = std::strcmp(opt, "48") == 0', source)
         self.assertIn('if (std::strcmp(opt, "12") == 0 || pad_pages_probe)', source)

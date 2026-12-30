@@ -147,5 +147,68 @@ def main():
         parser.error("--out is required for run")
 
 
+# Experiment-local alternate entry point: exact successful PR package, no fixture.
+PR_RUN = 52691649224
+PR_HEAD = "abf5fed155cc561c1d98c8e72ebcc05019cbd06c"
+PR_SOURCE = "abee94d7cf365d18c7ed29c34e3399ddea78c50d"
+PR_BASE = "0eccdb03cabbbdbf997193973e96ee8678f6ae2f"
+PR_TREE = "4abe3d40f769c595aa6128d279ac6a2ca6414b9b"
+PACKAGE_ID = 18217701441
+BINDING_ID = 18217746334
+PACKAGE_OUTER = "674ce7c3b471b235c0c23a712ee9373690d1f2c5e0c7b7404f202ec34fde834a"
+BINDING_OUTER = "45d8f8acc3cde6b78dd9e93c0516b6201247ba891e17000332b0159547112834"
+
+
+def fetch_attract(root):
+    run_info = json.loads(api("/actions/runs/" + str(PR_RUN)))
+    verify_run(run_info, {"run_id": PR_RUN, "source_sha": PR_HEAD})
+    assert run_info["event"] == "pull_request"
+    assert run_info["path"].split("@", 1)[0] == ".github/workflows/baldosa-windows-native-bridge.yml"
+    assert any(link["number"] == 3581 and link["head"]["sha"] == PR_HEAD
+               and link["base"]["sha"] == PR_BASE for link in run_info["pull_requests"])
+    source = json.loads(api("/git/commits/" + PR_SOURCE))
+    assert source["sha"] == PR_SOURCE and source["tree"]["sha"] == PR_TREE
+    assert [p["sha"] for p in source["parents"]] == [PR_BASE, PR_HEAD]
+    root.mkdir(parents=True, exist_ok=False)
+    for kind, ident, name, sha, names in (
+        ("package", PACKAGE_ID, "baldosa-modern-windows-x64-romless-candidate",
+         PACKAGE_OUTER, {ZIP, ZIP + ".sha256"}),
+        ("binding", BINDING_ID, "baldosa-win32-candidate-binding",
+         BINDING_OUTER, BINDING),
+    ):
+        endpoint = "/actions/artifacts/" + str(ident)
+        a = json.loads(api(endpoint))
+        verify_artifact(a, {"run_id": PR_RUN, "source_sha": PR_HEAD,
+                            "pr_id": ident, "pr_sha256": sha}, "pr", name)
+        data = api(endpoint + "/zip")
+        assert len(data) == a["size_in_bytes"]
+        unpack(data, sha, names, root / kind)
+
+
+def attract_main():
+    parser = argparse.ArgumentParser(description="Exact PR attract-root recovery diagnostic")
+    parser.add_argument("operation", choices=("fetch", "run"))
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args()
+    assert not args.manifest.is_symlink() and args.manifest.stat().st_size < 4096
+    assert json.loads(args.manifest.read_bytes(), object_pairs_hook=unique) == {
+        "schema": "ur-experiment-attract-pr-package/1", "run_id": PR_RUN,
+        "source_sha": PR_SOURCE, "head_sha": PR_HEAD,
+        "package_id": PACKAGE_ID, "binding_id": BINDING_ID,
+        "package_outer_sha256": PACKAGE_OUTER, "binding_outer_sha256": BINDING_OUTER,
+    }
+    if args.operation == "fetch":
+        fetch_attract(args.root)
+    else:
+        assert args.out is not None
+        env = {k: v for k, v in os.environ.items()
+               if k.upper() not in {"GH_TOKEN", "GITHUB_TOKEN", "ACTIONS_RUNTIME_TOKEN"}
+               and not k.upper().startswith("ACTIONS_ID_TOKEN_")}
+        subprocess.run([sys.executable, str(Path(__file__).with_name("run_attract_pr_package.py")),
+                        str(args.root), str(args.out)], check=True, env=env, timeout=1800)
+
+
 if __name__ == "__main__":
-    main()
+    attract_main()

@@ -36,9 +36,8 @@ def patch_main(source: str) -> str:
         raise ValueError("Pinned native Modern pause seam must already be staged")
     if source.count(MAIN_HOST) != 1 or source.count(MAIN_PAUSE) != 1:
         raise ValueError("Pinned host descriptor changed; no profile wiring")
-    # Modern title/root render at 342x224 in this existing host. World/race
-    # output remains untouched 256x224; a distinct HD/world compositor still
-    # owns its own callback and cannot be stacked into this descriptor.
+    # Modern title/root and calibrated gameplay share this existing 1x host
+    # compositor. The separate experimental HD callback cannot be stacked.
     if ".draw_frame" in source:
         raise ValueError("Pinned descriptor already owns a native compositor")
     source = source.replace(
@@ -51,9 +50,13 @@ def patch_main(source: str) -> str:
         "extern int ur_baldosa_modern_root_window_base_width(int);\n"
         "extern void ur_baldosa_modern_root_prepare_frame(\n"
         "    int, int, int*, int*);\n"
+        "extern int ur_baldosa_modern_world_viewport(\n"
+        "    int, int, int, int, int*, int*, int*, int*);\n"
         "static void ur_baldosa_modern_root_viewport(\n"
         "    int iw, int ih, int dw, int dh, SnesDisplayViewport* out) {\n"
         "    if (!out || iw != 342 || ih != 224 || dw < 1 || dh < 1) return;\n"
+        "    if (ur_baldosa_modern_world_viewport(iw, ih, dw, dh,\n"
+        "            &out->x, &out->y, &out->width, &out->height)) return;\n"
         "    /* 342 source pixels at stock 7:6 PAR = 16:9, not 342:224 stretch. */\n"
         "    int vw = (int)((long long)dh * 342 * 7 / (224 * 6));\n"
         "    if (vw > dw) vw = dw;\n"

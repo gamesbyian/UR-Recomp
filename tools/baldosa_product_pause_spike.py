@@ -16,6 +16,7 @@ MARK = "UR_BALDOSA_NATIVE_PRODUCT_PAUSE"
 # game, only for its acknowledged native pause lifecycle (no second host).
 MODERN_SESSION_SOURCES = (
     "output_resolution_policy.cpp",
+    "widescreen_output_composition.cpp",
     "host_product_state.cpp",
     "session_control.cpp",
     "session_runtime_adapter.cpp",
@@ -34,6 +35,7 @@ NATIVE_TITLE_RESULT_SOURCES = (
     "uniracers_two_player_result.cpp",
     "uniracers_course_identity.cpp",
     "uniracers_tour_resume.cpp",
+    "uniracers_ws_margins.c",
 )
 NATIVE_RESULT_BRIDGE_SOURCE = "baldosa_guest_result_observer.cpp"
 NATIVE_RESULT_RECORDER_SOURCE = "completed_run_record.cpp"
@@ -344,7 +346,12 @@ def main() -> int:
     ap.add_argument("--game", type=Path, required=True)
     ap.add_argument("--ur-root", type=Path, required=True)
     args = ap.parse_args()
-    pending = plan(args.game.resolve(), args.ur_root.resolve())
+    game, root = args.game.resolve(), args.ur_root.resolve()
+    pending = plan(game, root)
+    # The ordinary native host now consumes the same split-band world-shadow
+    # ABI as the isolated experiment. Reuse its manifest-pinned import.
+    from baldosa_ws24_framework_split_patch import apply
+    apply(root, game / "snesrecomp")
     for path, old, new in pending:
         if old != new:
             path.write_text(new, encoding="utf-8")

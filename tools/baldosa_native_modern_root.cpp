@@ -21,6 +21,7 @@
 #include "local_tournament_panel.hpp"
 #include "local_tournament_tokens.hpp"
 #include "widescreen_output_composition.hpp"
+#include "uniracers_ws_margins.h"
 #include "baldosa_native_options.hpp"
 #include "baldosa_face_button_swap.hpp"
 #include "baldosa_keyboard_binding_edit.hpp"
@@ -235,6 +236,7 @@ int options_host_get_ghost(void*) { return ur_baldosa_modern_profile_get_ghost_t
 bool options_host_set_ghost(void*, int target) { return ur_baldosa_modern_profile_set_ghost_target(target) != 0; }
 ur::product::BaldosaOptionsHost options_host() {
     ur::product::BaldosaOptionsHost host;
+    host.widescreen_supported = true;
     host.get_display = &options_host_get_display;
     host.apply_display = &options_host_apply_display;
     host.get_volume = &options_host_get_volume;
@@ -3085,16 +3087,61 @@ extern "C" int ur_baldosa_modern_root_window_base_width(int) {
     return configured() ? 428 : 320;
 }
 
+// The same native scene policy and world-shadow materializer used by the
+// bounded widescreen experiments. Observe completed guest frames even when
+// the renderer skips a draw or the root is driving a stock launch route.
+static ur::product::HostWidescreenSceneState g_world_scene{};
+static bool g_world_wide_prepared = false;
+static ur::product::HostSceneComposition sample_world_scene() {
+    using namespace ur::product;
+    if (!configured()) {
+        reset_widescreen_scene_state(&g_world_scene);
+        return HostSceneComposition::FixedCenter;
+    }
+    const auto menu = qualified_stock_frontend_menu(
+        g_ram[0x009f], g_ram[0x0053], g_ram[0x0054]);
+    if (g_ram[0x0313] != 1 && menu == 0xd7)
+        reset_widescreen_scene_state(&g_world_scene);
+    return observe_widescreen_scene(&g_world_scene, g_ram[0x0313], menu);
+}
+
 extern "C" void ur_baldosa_modern_root_prepare_frame(
     int drawable_width, int drawable_height,
     int* logical_width, int* logical_height) {
-    // Only visible Modern frontend frames switch logical composition.
-    // Guest races/results and Authentic always preserve original 256x224.
-    if (!logical_width || !logical_height || !configured() || !g_visible)
-        return;
-    *logical_width = ur::product::modern_title_logical_width(
-        drawable_width, drawable_height, true);
-    *logical_height = 224;
+    using namespace ur::product;
+    g_world_wide_prepared = false;
+    const auto scene = sample_world_scene();
+    const bool try_wide = logical_width && logical_height &&
+        !g_visible && g_stock_handed_off &&
+        scene == HostSceneComposition::WorldExpand &&
+        baldosa_options_widescreen(g_options) == HostWidescreenMode::Authentic16x9;
+    // Never expose uncalibrated/stale margins, even on a transient mismatch.
+    ur_ws_margins_prepare_frame(try_wide ? 1 : 0, try_wide ? 48 : 0);
+    if (!logical_width || !logical_height || !configured()) return;
+    if (g_visible) {
+        *logical_width = modern_title_logical_width(
+            drawable_width, drawable_height, true);
+        *logical_height = 224;
+    } else {
+        g_world_wide_prepared = try_wide && ur_ws_margins_frame_ready();
+        *logical_width = g_world_wide_prepared ? 342 : 256;
+        *logical_height = 224;
+    }
+}
+
+extern "C" int ur_baldosa_modern_world_viewport(
+    int iw, int ih, int dw, int dh, int* x, int* y, int* w, int* h) {
+    // A frozen gameplay raster retains its last prepared geometry. No
+    // calibration or guest read occurs inside the viewport/frozen draw.
+    if (!g_world_wide_prepared || iw != 342 || ih != 224 ||
+        !x || !y || !w || !h) return 0;
+    const auto plan = ur::product::resolve_16x9_output_composition(
+        ur::product::HostGraphicsRepresentation::Original,
+        ur::product::HostSceneComposition::WorldExpand);
+    const auto vp = ur::product::resolve_output_viewport(plan, dw, dh);
+    if (vp.width <= 0 || vp.height <= 0) return 0;
+    *x = vp.x; *y = vp.y; *w = vp.width; *h = vp.height;
+    return 1;
 }
 
 // Diagnostic source-raster capture, never a claim about the physical SDL
@@ -3893,6 +3940,7 @@ extern "C" void ur_baldosa_modern_root_stock_observe_guest(void) {
 static void drive_root_smoke(unsigned frame);
 
 extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
+    (void)sample_world_scene();
     g_title_guest_frame = frame;
     if (g_records_modal_paused) {
         std::fprintf(stderr, "%s fault=guest_callback\n", root_freeze_log());

@@ -10,7 +10,7 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 504,
+  "revision": 505,
   "status": "running",
   "updated_utc": "2026-12-30T13:56:07Z",
   "last_confirmed": {
@@ -638,10 +638,10 @@
     52751772146
   ],
   "next": {
-    "work_id": "tournament_roster_catalog",
-    "action": "Verify and integrate #3587 with proportionate evidence.",
-    "first_move": "Inspect exact head applicable workflows, compiled panel regression and native integration; verify intervening #3586 is disjoint from changed model/test or reconcile. If required use cheapest bounded late-catalog native journey without duplicate broad compilation.",
-    "pass_condition": "All admitted identities remain reachable in setup, exact seated preselection and create request with later identities, unchanged selected entrant cap and existing journeys, safe integration; no formal credit."
+    "work_id": "next_material_player_journey",
+    "action": "Select and advance a demonstrated gameplay defect or materially incomplete player journey under current main policy.",
+    "first_move": "Review current project plan and open player-visible defects, current Windows checkpoint and active PRs; choose a concrete reproducer or credible risk and cheapest meaningful discriminator. Do not reopen completed tournament roster work or duplicate Windows wide consumer work.",
+    "pass_condition": "Resolve a demonstrated defect or advance a coherent player journey with proportionate evidence, integrate when appropriate and retain exact unresolved limitations; no automatic formal credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",

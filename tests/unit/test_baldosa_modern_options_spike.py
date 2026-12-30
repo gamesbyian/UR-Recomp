@@ -157,9 +157,18 @@ class BaldosaModernOptionsSpikeTests(unittest.TestCase):
             "kNativeRootAvailable", 1)[1].split(";", 1)[0])
         model = (ROOT / "native/product/baldosa_native_options.hpp").read_text()
         # Truthfulness: controls the pinned host does not honour are absent.
-        for absent in ("vibration", "pause_on_focus", "widescreen",
+        for absent in ("vibration", "pause_on_focus",
                        "render_scale", "output_resolution", "presentation_fps"):
             self.assertNotIn("BaldosaOptionsRow::" + absent.title(), model)
+        # Widescreen now has a real native materializer and a capable-host
+        # visibility guard; a stored preference alone must not expose a row.
+        self.assertIn("bool widescreen_supported = false", model)
+        self.assertIn("if (model.host.widescreen_supported)", model)
+        self.assertIn("if (!model.host.widescreen_supported) break;", model)
+        self.assertIn("host.widescreen_supported = true;", root)
+        self.assertIn("baldosa_options_widescreen(g_options)", root)
+        self.assertIn("ur_ws_margins_prepare_frame(try_wide ? 1 : 0", root)
+        self.assertIn("try_wide && ur_ws_margins_frame_ready()", root)
         # Ghost now has a real profile-local bridge; retain the truthfulness
         # requirement for anonymous/unsupported hosts and require actual CAS.
         self.assertIn("BaldosaOptionsRow::Ghost", model)

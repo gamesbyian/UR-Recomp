@@ -4890,11 +4890,11 @@ static void drive_root_smoke(unsigned frame) {
         if (const char* stage = std::getenv("UR_BALDOSA_QA_MOTION_OPTIONS_STAGE")) {
             const bool save = std::strcmp(stage, "save") == 0;
             if (!save && std::strcmp(stage, "cold") != 0) std::abort();
-            // Anonymous racer: Up selects Focus Pause; twice selects Motion.
+            // Anonymous racer: Up wraps through Widescreen and Focus Pause to Motion.
             const int button =
                 frame >= 60 && frame <= 63 ? kGamepadBtn_DpadDown :
                 frame == 64 ? kGamepadBtn_A :
-                frame == 66 || frame == 67 ? kGamepadBtn_DpadUp :
+                frame >= 65 && frame <= 67 ? kGamepadBtn_DpadUp :
                 save && frame == 68 ? kGamepadBtn_DpadRight :
                 frame == 70 ? kGamepadBtn_DpadDown :
                 save && frame == 72 ? kGamepadBtn_DpadRight :

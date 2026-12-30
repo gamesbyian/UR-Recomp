@@ -23,6 +23,9 @@ STAGING_SCRIPTS = {
     "tools/baldosa_guest_adapter_spike.py",
     "tools/baldosa_product_execution_spike.py",
     "tools/baldosa_product_pause_spike.py",
+    "tools/baldosa_ws24_framework_split_patch.py",
+    "tools/patches/snesrecomp-ws-shadow-split-band.patch",
+    "tools/toolchain-entries/snesrecomp.json",
     "tools/baldosa_modern_user_data_spike.py",
     "tools/baldosa_modern_profile_activation_spike.py",
     "tools/baldosa_sdl_controller_lifecycle_spike.py",
@@ -167,7 +170,7 @@ def staged_project_sources() -> set[str]:
     pattern = re.compile(
         re.escape(ROOT.as_posix()) +
         r"/((?:tools|native/(?:product|presentation|title))/"
-        r"[A-Za-z0-9_.-]+\.cpp)"
+        r"[A-Za-z0-9_.-]+\.(?:cpp|c))"
     )
     sources = set(pattern.findall(cmake))
     if len(sources) < 35:
@@ -207,6 +210,10 @@ class BaldosaWindowsCompiledTriggerClosureTest(unittest.TestCase):
         self.assertIn("native/product/session_control.cpp", inputs)
         self.assertIn("native/presentation/racer_guest_snapshot.cpp", inputs)
         self.assertIn("tools/baldosa_native_modern_root.cpp", inputs)
+        self.assertIn("native/title/uniracers_ws_margins.c", inputs)
+        self.assertIn("native/title/uniracers_ws_margins.h", inputs)
+        self.assertIn("native/product/widescreen_output_composition.cpp", inputs)
+        self.assertIn("tools/patches/snesrecomp-ws-shadow-split-band.patch", inputs)
         self.assertGreaterEqual(len(inputs), 45)
         self.assertEqual(missing_triggers(inputs, pr_paths()), [])
 

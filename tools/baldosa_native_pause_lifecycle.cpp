@@ -1734,8 +1734,9 @@ extern "C" int ur_baldosa_source_ghost_draw(std::uint8_t* dst, std::size_t pitch
     const std::uint8_t* field, int width, int height) {
     auto& view = g_source_ghost;
     const auto* choice = source_ghost_mode();
+    const int offset = ur::presentation::source_obj_ghost_view_offset(width, height);
     if (!choice || view.selection_mode != choice || !view.cursor || !view.trace || !dst || !field ||
-        width != 256 || height != 224 || pitch < 1024 || pitch % 4 ||
+        offset < 0 || pitch < static_cast<std::size_t>(width) * 4 || pitch % 4 ||
         pitch > SIZE_MAX / 224u || ur_baldosa_modern_root_guest_players() != 1u ||
         snesrecomp_desktop_product_is_paused()) return 0;
     const auto frame = view.cursor->race_frame;
@@ -1762,20 +1763,19 @@ extern "C" int ur_baldosa_source_ghost_draw(std::uint8_t* dst, std::size_t pitch
         unsigned v=rgb[i];
         palette[i]=0xff000000u|(expand(v&31u)<<16)|(expand((v>>5)&31u)<<8)|expand((v>>10)&31u);
     }
-    // Only the host-owned presentation buffer is touched.
-    for(int y=0;y<height;++y)
-        std::memcpy(dst+std::size_t(y)*pitch,field+std::size_t(y)*1024,1024);
-    auto* words=reinterpret_cast<std::uint32_t*>(dst);
-    const bool drew=ur::presentation::blend_source_obj_ghost(words,(pitch/4)*224,pitch/4,
-        width,height,xy->first,xy->second,1,pixels,palette);
+    // Keep stock camera admission and translate its projection into the
+    // prepared Original field, including genuine calibrated side margins.
+    const bool drew=ur::presentation::compose_centered_source_obj_ghost(
+        dst, pitch, field, width, height, xy->first, xy->second, pixels, palette);
+    const auto row_bytes = static_cast<std::size_t>(width) * 4;
     if (drew && frame != view.last_receipt && frame%60u==0u) {
         view.last_receipt=frame;
         unsigned changed=0;
         for(int y=0;y<height;++y) for(int x=0;x<width;++x)
             changed += std::memcmp(dst+std::size_t(y)*pitch+4*x,
-                field+std::size_t(y)*1024+4*x,3)!=0;
+                field+std::size_t(y)*row_bytes+4*x,3)!=0;
         std::fprintf(stderr,"UR_BALDOSA_SOURCE_GHOST drawn=1 frame=%llu pose_frame=%llu x=%d y=%d changed=%u palette=",
-            static_cast<unsigned long long>(frame),static_cast<unsigned long long>(frame-1),xy->first,xy->second,changed);
+            static_cast<unsigned long long>(frame),static_cast<unsigned long long>(frame-1),xy->first+offset,xy->second,changed);
         for(unsigned i=1;i<16;++i) std::fprintf(stderr,"%04x",unsigned(rgb[i]));
         std::fprintf(stderr,"\n");
     }

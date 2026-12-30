@@ -3224,6 +3224,24 @@ extern "C" int ur_baldosa_source_ghost_draw(std::uint8_t*, std::size_t, const st
 extern "C" int ur_baldosa_modern_root_draw_frame(
     std::uint8_t* dst, std::size_t pitch, const std::uint8_t* field,
     int width, int height, double) {
+    // Opt-in evidence from the actual ordinary-host draw callback, not
+    // just the requested logical width or a settings-file read.
+    if (!g_visible && g_stock_handed_off && g_ram[0x0313] == 1 &&
+        dst && field && height == 224 &&
+        (width == 256 || width == 342) &&
+        pitch >= static_cast<std::size_t>(width) * 4 &&
+        std::getenv("UR_BALDOSA_QA_WIDE_DRAW")) {
+        static bool seen[4][2][2] = {};
+        const unsigned mode = static_cast<unsigned>(g_world_scene.race_mode);
+        const unsigned wide = width == 342 ? 1u : 0u;
+        const unsigned prepared = g_world_wide_prepared ? 1u : 0u;
+        if (mode < 4 && !seen[mode][wide][prepared]) {
+            seen[mode][wide][prepared] = true;
+            std::fprintf(stderr,
+                "UR_BALDOSA_WIDE_DRAW mode=%u raster=%dx%d prepared=%u\n",
+                mode, width, height, prepared);
+        }
+    }
     if (g_visible) {
         join_watch_seat_owners();
         if (g_tournament_panel_open && (!g_two_seat_join.ready() ||
@@ -4901,6 +4919,23 @@ static void drive_root_smoke(unsigned frame) {
                 save && frame == 68 ? kGamepadBtn_DpadRight :
                 frame == 70 ? kGamepadBtn_DpadDown :
                 save && frame == 72 ? kGamepadBtn_DpadRight :
+                frame == 80 || frame == 90 ? kGamepadBtn_B :
+                frame == 92 ? kGamepadBtn_A : -1;
+            if (button >= 0 &&
+                (!ur_baldosa_modern_root_gamepad(0, button, 1) ||
+                 !ur_baldosa_modern_root_gamepad(0, button, 0))) std::abort();
+            return;
+        }
+        if (std::getenv("UR_BALDOSA_QA_WIDE_OPTIONS_SAVE")) {
+            // Fresh anonymous, windowed Options: Widescreen is the last row.
+            if (frame == 68 &&
+                g_options.selected != ur::product::BaldosaOptionsRow::Widescreen)
+                std::abort();
+            const int button =
+                frame >= 60 && frame <= 63 ? kGamepadBtn_DpadDown :
+                frame == 64 ? kGamepadBtn_A :
+                frame == 66 ? kGamepadBtn_DpadUp :
+                frame == 68 ? kGamepadBtn_DpadRight :
                 frame == 80 || frame == 90 ? kGamepadBtn_B :
                 frame == 92 ? kGamepadBtn_A : -1;
             if (button >= 0 &&

@@ -19,6 +19,27 @@ LOG = (
 
 
 class OptionsProbeTests(unittest.TestCase):
+    def test_wide_practice_requires_actual_admitted_draw(self):
+        source = (
+            "UR_BALDOSA_NATIVE_PROFILE DEFAULT no_host_state=1\n"
+            "UR_BALDOSA_MODERN_ROOT opened=1\n"
+            "UR_BALDOSA_MODERN_ROOT practice_gamepad=DOWN\n"
+            "UR_BALDOSA_MODERN_ROOT practice_opened=1 available=20 course=0 source_menu_required=1\n"
+            "UR_BALDOSA_MODERN_ROOT practice_gamepad=A\n"
+            "UR_BALDOSA_MODERN_ROOT practice_gamepad=A\n"
+            "UR_BALDOSA_MODERN_ROOT practice_requested=1 course=0 name=DRAGSTER source_route=stock\n"
+            "UR_BALDOSA_MODERN_ROOT practice_entered=1 course=0 original_course=1 race=1 source_identity=verified\n")
+        fixed = "UR_BALDOSA_WIDE_DRAW mode=1 raster=256x224 prepared=0\n"
+        wide = "UR_BALDOSA_WIDE_DRAW mode=1 raster=342x224 prepared=1\n"
+        probe.verify_practice_wide_draw(source + fixed, wide=False)
+        probe.verify_practice_wide_draw(source + fixed + wide, wide=True)
+        for log, enabled in ((source, True), (source + fixed, True),
+                             (source + wide, False), (wide, True),
+                             (source + wide.replace("mode=1", "mode=2"), True),
+                             (source + wide.replace("prepared=1", "prepared=0"), True)):
+            with self.assertRaises(ValueError):
+                probe.verify_practice_wide_draw(log, wide=enabled)
+
     def test_events_and_requirements(self):
         self.assertEqual(len(probe.events(LOG)), 2)
         probe.require(LOG, "options_boot", load="missing", volume="100")

@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 493,
+  "revision": 494,
   "status": "running",
-  "updated_utc": "2026-12-30T03:04:19Z",
+  "updated_utc": "2026-12-30T04:03:50Z",
   "last_confirmed": {
-    "kind": "native_repeat_practice_integrated_positive_and_ordinary_negative",
-    "source_sha": "2422f48186ec54196d8b409de8f1195392d6cb89",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3576",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan and live fidelity rev490. Ordinary negative run52641937326/job162905826671 passed. Independently downloaded artifact18196125926, exact ZIP SHA256 316ae74a10e682eed7e6d8dc1fa361f22783b2a009a06e72dda638413810d07c matches API, sole JSON CRC clean. Bound to tested synthetic merge90821daee9dc64c06c915072033db1d952f1f78b, producer52613902980 and executable5566d9cfc052674e18137346e8223a165e849b3ff801f34eb8678364a7184f34, separate fixture52487296719. Ordinary Modern Dragster track0 active at1590, exact2080 input frames result0x99 at3670 settled3676; foreground X down/up advanced120 frames to3796, no rewind/Practice admission/restoration/repeat; ordinary A reached0xf6 at3871, published ordinary record/ghost, typed save validated. PR comment8205576134. Reviewed source exclusions and nonoverlapping main Options changes through ade9c0dc152e0df90564b9b01a7fa5244585e711; exact PR head7b5eb128765854d955337dfd0b0b1e438764f403 tooling/hygiene/native seam/Windows passed, visual skipped. Squash integrated #3576 at2422f48186ec54196d8b409de8f1195392d6cb89; read back main ref, closed merged PR, parent and changed blobs; root37b900f2edf19a717586e2613a29362b591d8c24, pause688ab9212d0769f9e1f83503f82d06bc097c0c9a, both test and scheduler blobs match PR. No main push workflow observed yet. Exact old PE is not integrated main proof; current main has separately verified Options improvements. Physical controller, rendered strip, Authentic/private replay negative runtime remain unverified; source guards present. No new compilation, candidate replacement, formal credit; retain QA08/Zoo auditory holds. Issue535 remains open: historic issue text differs from implemented current Practice isolation/anchor reuse, reconcile against canonical contract before closure. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "native_authentic_repeat_practice_exclusion",
+    "source_sha": "e59e1d9ed680643a1a1af9d4f9b05f1b4dd4b67d",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52667865486",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and live checkpoint rev493; inspected execution queue and project plan. Exact attempt4 run52667865486 source e59e1d9ed680643a1a1af9d4f9b05f1b4dd4b67d, validation162991685553 and native162991869372 passed. All five cohort tests passed, immutable package retrieval succeeded. Independently downloaded receipt18206596619, sole JSON CRC clean, ZIP SHA256 5a0202393fa176250b0cc5d6b26b5a059bfa1b15a09548476fad99867491d390 matches API and upload log. Bound to synthetic merge90821daee9dc64c06c915072033db1d952f1f78b, producer52613902980 exe5566d9cfc052674e18137346e8223a165e849b3ff801f34eb8678364a7184f34, separate fixture52487296719. Actual Authentic stock Dragster active frame945, exact2080 input frames to result0x99 frame3025 settled3031; foreground X down/up advanced120 frames to3151, zero rewind, repeat, Practice admission/restoration, Modern root/profile/archives or Modern publication. Ordinary A reached0xf6 at3226, stock save8192 bytes. Issue535 comment8209366587. Provenance regression and scoped Authentic exclusion closed; no new runtime defect, no production change or redundant compilation, no integrated-main binary claim. Physical controllers, visual Repeat strip and private-replay negative runtime remain unverified; retain QA08/Zoo auditory holds and formal 0/45 0/12. Next choose highest-value concrete incomplete player journey or defect; avoid additional repeat-path probes absent a product decision. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -607,13 +607,14 @@
     52613902980,
     52632540258,
     52641937326,
-    52660078442
+    52660078442,
+    52667865486
   ],
   "next": {
-    "work_id": "authentic_repeat_practice_exclusion",
-    "action": "Inspect exact attempt4 native experiment; authenticate bounded receipt and resolve demonstrated defect or proceed to next material player journey.",
-    "first_move": "Check run52667865486 and job logs; distinguish provenance, route, and runtime failures.",
-    "pass_condition": "Actual Authentic completed Dragster result, exact input count, foreground X inert with no Modern admission or rewind; retain remaining physical/visual/private replay limitations."
+    "work_id": "next_material_player_journey",
+    "action": "Identify and advance highest-value demonstrated runtime defect or incomplete player journey from current main and live issue state; retain remaining Repeat exclusions as scoped gaps.",
+    "first_move": "Check current product source and open runtime issue status, plus latest Windows checkpoint to avoid overlap. Prefer reuse of an existing exact PE or a focused product change; do not repeat successful Authentic/ordinary/Practice diagnostics.",
+    "pass_condition": "Concrete runtime repair integrated with proportionate verification, or meaningful new source-bound player journey evidence; no self-awarded gate credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -826,7 +827,7 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6",
     "prior_source_sha": "019ab74d59ec824c5d1d356403d9a3e3bf91190c"
   },
-  "last_continuation": "Authentic exclusion attempt 3 run52660078442/job162966117218 failed before game execution at the immutable PR package retrieval assertion (tools/windows_zoo_cohort.py:129). Current producer API confirms successful PR run52613902980 exact head7b5eb128765854d955337dfd0b0b1e438764f403 but pull_requests is now empty; direct PR3576 API confirms merged same head, same-repo branch and merge2422f48186ec54196d8b409de8f1195392d6cb89. Independently retrieved immutable tested synthetic merge90821daee9dc64c06c915072033db1d952f1f78b parents8bcca130d0cabcb45968b5e0998ab10b8639dbd7 and PR head, tree98b4a4a6257888d8fac11cc4821ac1bde6224d5c; distinguish actual checkout parent from PR API base afbf5574. Original four cohort tests passed. Patched only experiment consumer to authenticate merged PR and pinned synthetic checkout when association is empty; nonempty mismatches still reject, exact artifact IDs/digests/member sets and fixture checks unchanged. Added tests for valid closed/open cases and refusal of mismatched PR, merge, parents, tree and nonempty wrong association. Atomically pushed attempt4 e59e1d9ed680643a1a1af9d4f9b05f1b4dd4b67d; source blob00e6346d24a7610a679d17981d81528c2d9d8ac4 testd977ebf6abb321d3f70aa3b4d969faea2898508b requestdf753fc4dd48557935528b8d3a2e412863a3223f read back; exact push run52667865486 queued. No runtime evidence in failed run, no new product code or rebuild/candidate change; new tests pending. Preserve Authentic/private replay/controller/visual limitations and QA08/Zoo audio holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+  "last_continuation": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and live checkpoint rev493; inspected execution queue and project plan. Exact attempt4 run52667865486 source e59e1d9ed680643a1a1af9d4f9b05f1b4dd4b67d, validation162991685553 and native162991869372 passed. All five cohort tests passed, immutable package retrieval succeeded. Independently downloaded receipt18206596619, sole JSON CRC clean, ZIP SHA256 5a0202393fa176250b0cc5d6b26b5a059bfa1b15a09548476fad99867491d390 matches API and upload log. Bound to synthetic merge90821daee9dc64c06c915072033db1d952f1f78b, producer52613902980 exe5566d9cfc052674e18137346e8223a165e849b3ff801f34eb8678364a7184f34, separate fixture52487296719. Actual Authentic stock Dragster active frame945, exact2080 input frames to result0x99 frame3025 settled3031; foreground X down/up advanced120 frames to3151, zero rewind, repeat, Practice admission/restoration, Modern root/profile/archives or Modern publication. Ordinary A reached0xf6 at3226, stock save8192 bytes. Issue535 comment8209366587. Provenance regression and scoped Authentic exclusion closed; no new runtime defect, no production change or redundant compilation, no integrated-main binary claim. Physical controllers, visual Repeat strip and private-replay negative runtime remain unverified; retain QA08/Zoo auditory holds and formal 0/45 0/12. Next choose highest-value concrete incomplete player journey or defect; avoid additional repeat-path probes absent a product decision. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
     "base_sha": "40b4faefde46098d064877d9675b0edcab048cf9",
@@ -3623,7 +3624,7 @@
       },
       "merge_sha": "2422f48186ec54196d8b409de8f1195392d6cb89",
       "authentic_negative": {
-        "status": "queued",
+        "status": "passed",
         "branch": "experiments/fidelity-practice-result-x-20261229",
         "source_sha": "e59e1d9ed680643a1a1af9d4f9b05f1b4dd4b67d",
         "harness_blob": "df1e3bea991a2024cd62b7498bb2d07da9835a66",
@@ -3642,7 +3643,30 @@
         },
         "consumer_blob": "00e6346d24a7610a679d17981d81528c2d9d8ac4",
         "test_blob": "d977ebf6abb321d3f70aa3b4d969faea2898508b",
-        "retry_scope": "Authentic exclusion attempt 3 run52660078442/job162966117218 failed before game execution at the immutable PR package retrieval assertion (tools/windows_zoo_cohort.py:129). Current producer API confirms successful PR run52613902980 exact head7b5eb128765854d955337dfd0b0b1e438764f403 but pull_requests is now empty; direct PR3576 API confirms merged same head, same-repo branch and merge2422f48186ec54196d8b409de8f1195392d6cb89. Independently retrieved immutable tested synthetic merge90821daee9dc64c06c915072033db1d952f1f78b parents8bcca130d0cabcb45968b5e0998ab10b8639dbd7 and PR head, tree98b4a4a6257888d8fac11cc4821ac1bde6224d5c; distinguish actual checkout parent from PR API base afbf5574. Original four cohort tests passed. Patched only experiment consumer to authenticate merged PR and pinned synthetic checkout when association is empty; nonempty mismatches still reject, exact artifact IDs/digests/member sets and fixture checks unchanged. Added tests for valid closed/open cases and refusal of mismatched PR, merge, parents, tree and nonempty wrong association. Atomically pushed attempt4 e59e1d9ed680643a1a1af9d4f9b05f1b4dd4b67d; source blob00e6346d24a7610a679d17981d81528c2d9d8ac4 testd977ebf6abb321d3f70aa3b4d969faea2898508b requestdf753fc4dd48557935528b8d3a2e412863a3223f read back; exact push run52667865486 queued. No runtime evidence in failed run, no new product code or rebuild/candidate change; new tests pending. Preserve Authentic/private replay/controller/visual limitations and QA08/Zoo audio holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+        "retry_scope": "Authentic exclusion attempt 3 run52660078442/job162966117218 failed before game execution at the immutable PR package retrieval assertion (tools/windows_zoo_cohort.py:129). Current producer API confirms successful PR run52613902980 exact head7b5eb128765854d955337dfd0b0b1e438764f403 but pull_requests is now empty; direct PR3576 API confirms merged same head, same-repo branch and merge2422f48186ec54196d8b409de8f1195392d6cb89. Independently retrieved immutable tested synthetic merge90821daee9dc64c06c915072033db1d952f1f78b parents8bcca130d0cabcb45968b5e0998ab10b8639dbd7 and PR head, tree98b4a4a6257888d8fac11cc4821ac1bde6224d5c; distinguish actual checkout parent from PR API base afbf5574. Original four cohort tests passed. Patched only experiment consumer to authenticate merged PR and pinned synthetic checkout when association is empty; nonempty mismatches still reject, exact artifact IDs/digests/member sets and fixture checks unchanged. Added tests for valid closed/open cases and refusal of mismatched PR, merge, parents, tree and nonempty wrong association. Atomically pushed attempt4 e59e1d9ed680643a1a1af9d4f9b05f1b4dd4b67d; source blob00e6346d24a7610a679d17981d81528c2d9d8ac4 testd977ebf6abb321d3f70aa3b4d969faea2898508b requestdf753fc4dd48557935528b8d3a2e412863a3223f read back; exact push run52667865486 queued. No runtime evidence in failed run, no new product code or rebuild/candidate change; new tests pending. Preserve Authentic/private replay/controller/visual limitations and QA08/Zoo audio holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+        "result": {
+          "job_id": 162991869372,
+          "validate_job_id": 162991685553,
+          "unit_tests": 5,
+          "artifact_id": 18206596619,
+          "artifact_sha256": "5a0202393fa176250b0cc5d6b26b5a059bfa1b15a09548476fad99867491d390",
+          "exact_input_frames": 2080,
+          "entry_frame": 945,
+          "result_frame": 3025,
+          "settled_frame": 3031,
+          "after_x_frame": 3151,
+          "after_a_frame": 3226,
+          "after_a_menu": 246,
+          "repeat_applied": 0,
+          "practice_entered": 0,
+          "practice_restored": 0,
+          "modern_root_opened": false,
+          "modern_profile_applied": false,
+          "modern_archives": {},
+          "published_result": false,
+          "stock_save_bytes": 8192,
+          "comment": "https://github.com/gamesbyian/UR-Recomp/issues/535#issuecomment-8209366587"
+        }
       }
     }
   }

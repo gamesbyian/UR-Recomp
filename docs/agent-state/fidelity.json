@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 491,
+  "revision": 492,
   "status": "running",
-  "updated_utc": "2026-12-30T01:03:54Z",
+  "updated_utc": "2026-12-30T02:04:04Z",
   "last_confirmed": {
     "kind": "native_repeat_practice_integrated_positive_and_ordinary_negative",
     "source_sha": "2422f48186ec54196d8b409de8f1195392d6cb89",
@@ -609,10 +609,10 @@
     52641937326
   ],
   "next": {
-    "work_id": "FIDELITY-NEXT-MATERIAL-JOURNEY",
-    "action": "Confirm integrated Repeat source/available postmerge checks, reconcile canonical Quick Practice contract and continue the highest-impact remaining demonstrated gameplay/persistence defect or incomplete journey.",
-    "first_move": "Check main #3576 integration status and Windows coordination; use existing successful exact-PR evidence, no redundant rebuild merely to restate it. Assess issue535 historic contract against canonical Quick Practice spec; retain remaining physical/visual/Authentic/private replay evidence needs for consolidated native candidate or proportionate focused verification. Review current work queue and unresolved QA08/Zoo auditory holds for cheapest material discriminator; advance independent product work if no useful repeat follow-up.",
-    "pass_condition": "Material runtime repair or complete player journey with proportionate evidence and integrated software; preserve current candidate and exact acceptance scope."
+    "work_id": "FIDELITY-PRACTICE-AUTHENTIC-EXCLUSION",
+    "action": "Adjudicate the exact Authentic stock result experiment and repair demonstrated defects or advance an independent player journey.",
+    "first_move": "Inspect run52660078442 actual native result and bounded receipt independently; distinguish stock route/seed or harness failures from product faults. Do not rerun positive/ordinary Modern witnesses. If successful, retain Authentic scope and choose private replay exclusion only if useful and proportionate; otherwise advance another material incomplete journey. Coordinate with Windows current source and preserve QA08/Zoo audio holds.",
+    "pass_condition": "Actual completed Authentic race, registered input, X exclusion and stock continuation with source-bound evidence, or useful material repair and integrated software. No acceptance/candidate change without required evidence."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -825,11 +825,7 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6",
     "prior_source_sha": "019ab74d59ec824c5d1d356403d9a3e3bf91190c"
   },
-  "last_continuation": {
-    "kind": "practice_result_boundary_discriminator_retry",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52558633442",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live fidelity rev482. Exact attempt1 source1db4a45f5de463080411bd9deb437b07593e6ae4 validate162582172816 passed, native162582456968 failed, cohort retrieval passed. Independently downloaded 1423-byte artifact18155209555 SHA256 11d7fd8dc59f46593e4adf1f8200b467761a9cdb4a53558cfc9ddea25f45320a matches listing and upload log; sole JSON CRC clean; producer/source/package/exe/fixture/binding identities match previously authenticated cohort. Actual named Dragster Practice entered track0 active1 host970, exact 2152 guest input words; after-drive host3122 menu22 (0x16), active0, track1; no retained menu99 sample; returncode3 at subsequent expected result wait, harness assertion line129. One sandbox entry/restoration, no rejected admission/result/run/tour publication; baseline raw and typed hashes exact, archives empty after quit. This is consistent with archived 72-frame post-result tail passing the result and stock progression to Zoo; not evidence of a product defect or successful same-course repeat. Prior paired run52072117536 explicitly advanced Dragster result to Zoo. Native root restores scratch at stock MAIN or shutdown; no native one-action result repeat shown. Chose narrow discriminator: drop only 72 post-result frames, retain 2080 exact registered driving words; require settled same-course result99 (6 further frames), explicit stock A and observed destination without presupposing F6, second actual finish via fresh named root, all isolation and cold assertions retained. Does not prove same-session one-action repeat. Exact retry source da07c8f3002143335c0f8a891051cc9afd0a5e6f, harness9d55bb073973768e6205ba071aee12db2d990131 request2d90f2b4567986e27e8baa544ff4ec5f96113ae0 run52558633442 queued; same immutable pre-Focus-Pause-Off executable, no rebuild. No production change, new candidate, genuine fifth qualification, formal or physical credit. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
-  },
+  "last_continuation": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, canonical Quick Practice spec, current queue and live fidelity rev491. Main ref still2422f48186ec54196d8b409de8f1195392d6cb89, no exact postmerge push workflows observed in current API lookup. Windows rev583 owns #3579 adopted display CAS; exact-head checks appear completed, leave integration to Windows. Reconciled #535 historical contract with canonical disposable Practice and rollback anchor reuse in comment8206934059; retain issue for outstanding physical/visual/private replay evidence. Chose a bounded Authentic exclusion witness, reusing exact tested PR3576 PE and existing separate fixture cohort. Same existing experiment branch, atomic commit57f72196cfbad6cfe5f156cad6facce6abe4ffa6, harness df1e3bea991a2024cd62b7498bb2d07da9835a66 and request a599d98d325fc8f54f91fcb03e716e61b953ba21 read back. Authentic env with Modern root requested but expected inert, stock menu route rather than Modern handoff, archived exact SRAM seed in isolated work/saves, 2080 registered input words to settled Dragster result, actual foreground X down/up and strict 120-frame monotonic no rewind, no Modern root/profile/Practice or archive admission, sample A destination and check stock save size. Existing producer/fixture provenance checks retained; fixture not used for Authentic profile creation. Exact push run52660078442 queued. Authentic stock route/seed consumption, input transport and runtime verdict not yet proven; no compilation, new product edit, candidate replacement or formal credit. QA08 residual and Zoo audio holds reviewed; no new actionable causal evidence, keep holds rather than repeat trace expansion. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
     "base_sha": "40b4faefde46098d064877d9675b0edcab048cf9",
@@ -3624,7 +3620,19 @@
           "typed_save_valid": true
         }
       },
-      "merge_sha": "2422f48186ec54196d8b409de8f1195392d6cb89"
+      "merge_sha": "2422f48186ec54196d8b409de8f1195392d6cb89",
+      "authentic_negative": {
+        "status": "queued",
+        "branch": "experiments/fidelity-practice-result-x-20261229",
+        "source_sha": "57f72196cfbad6cfe5f156cad6facce6abe4ffa6",
+        "harness_blob": "df1e3bea991a2024cd62b7498bb2d07da9835a66",
+        "request_blob": "a599d98d325fc8f54f91fcb03e716e61b953ba21",
+        "run_id": 52660078442,
+        "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52660078442",
+        "producer_run_id": 52613902980,
+        "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, canonical Quick Practice spec, current queue and live fidelity rev491. Main ref still2422f48186ec54196d8b409de8f1195392d6cb89, no exact postmerge push workflows observed in current API lookup. Windows rev583 owns #3579 adopted display CAS; exact-head checks appear completed, leave integration to Windows. Reconciled #535 historical contract with canonical disposable Practice and rollback anchor reuse in comment8206934059; retain issue for outstanding physical/visual/private replay evidence. Chose a bounded Authentic exclusion witness, reusing exact tested PR3576 PE and existing separate fixture cohort. Same existing experiment branch, atomic commit57f72196cfbad6cfe5f156cad6facce6abe4ffa6, harness df1e3bea991a2024cd62b7498bb2d07da9835a66 and request a599d98d325fc8f54f91fcb03e716e61b953ba21 read back. Authentic env with Modern root requested but expected inert, stock menu route rather than Modern handoff, archived exact SRAM seed in isolated work/saves, 2080 registered input words to settled Dragster result, actual foreground X down/up and strict 120-frame monotonic no rewind, no Modern root/profile/Practice or archive admission, sample A destination and check stock save size. Existing producer/fixture provenance checks retained; fixture not used for Authentic profile creation. Exact push run52660078442 queued. Authentic stock route/seed consumption, input transport and runtime verdict not yet proven; no compilation, new product edit, candidate replacement or formal credit. QA08 residual and Zoo audio holds reviewed; no new actionable causal evidence, keep holds rather than repeat trace expansion. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+        "comment": "https://github.com/gamesbyian/UR-Recomp/issues/535#issuecomment-8206934059"
+      }
     }
   }
 }

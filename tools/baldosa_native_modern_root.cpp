@@ -992,6 +992,10 @@ bool g_records_visited = false;
 std::size_t g_second_racer_preset = 1;
 ur::product::BaldosaNativeRunSaveFeedback g_run_save_feedback =
     ur::product::BaldosaNativeRunSaveFeedback::None;
+// Separate from ordinary Records publication: a saved pair does not imply
+// that its tournament receipt was committed.
+ur::product::BaldosaNativeRunSaveFeedback g_tournament_save_feedback =
+    ur::product::BaldosaNativeRunSaveFeedback::None;
 std::string g_records_status;
 std::string g_records_recent;
 std::string g_records_detail;
@@ -1298,6 +1302,7 @@ bool reopen_on_observed_stock_main() {
     g_practice_launch = {};
     g_unbound_two_player_warning_open = false;
     g_run_save_feedback = ur::product::BaldosaNativeRunSaveFeedback::None;
+    g_tournament_save_feedback = ur::product::BaldosaNativeRunSaveFeedback::None;
     g_two_seat_join.cancel();
     g_p2_join_edges.reset();
     g_stock_handed_off = false;
@@ -2538,6 +2543,10 @@ extern "C" void ur_baldosa_modern_root_tournament_pair_published(
     }
     const auto status = g_tournament_host.published(*token, *path);
     using Status = ur::product::LocalTournamentCoordinatorStatus;
+    using Feedback = ur::product::BaldosaNativeRunSaveFeedback;
+    g_tournament_save_feedback = status == Status::Committed
+        ? Feedback::FixtureCredited : status == Status::StorageFailed
+        ? Feedback::FixturePending : Feedback::FixtureRejected;
     std::fprintf(stderr, "UR_BALDOSA_NATIVE_TOURNAMENT receipt=%s\n",
         status == Status::Committed ? "committed" :
         status == Status::StorageFailed ? "pending" : "rejected");
@@ -2704,6 +2713,7 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
         }
     }
     g_run_save_feedback = ur::product::BaldosaNativeRunSaveFeedback::None;
+    g_tournament_save_feedback = ur::product::BaldosaNativeRunSaveFeedback::None;
     g_visible = true;
     g_render_reported = false;
     g_paint_count = 0;
@@ -3251,8 +3261,10 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
         promote_lone_seat2_pad();
     }
     const bool repeat_ready = practice_repeat_ready();
+    const auto save_feedback = ur::product::baldosa_native_result_feedback(
+        g_run_save_feedback, g_tournament_save_feedback, g_handed_off_players);
     if (!g_visible && !repeat_ready &&
-        g_run_save_feedback == ur::product::BaldosaNativeRunSaveFeedback::None) {
+        save_feedback == ur::product::BaldosaNativeRunSaveFeedback::None) {
         g_last_native_destination_stage.clear();
         return ur_baldosa_source_ghost_draw(dst, pitch, field, width, height);
     }
@@ -3289,7 +3301,7 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
         }
         return ur::product::render_baldosa_native_run_save_feedback(
             painter, reinterpret_cast<std::uint32_t*>(dst),
-            static_cast<int>(pitch / 4), height, g_run_save_feedback,
+            static_cast<int>(pitch / 4), height, save_feedback,
             width) ? 1 : 0;
     }
     if (ur::product::modern_title_active(g_title)) {
@@ -4065,11 +4077,13 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
         (g_handed_off_players == 1u && g_ram[0x009fu] == 0x99u) ||
         (g_handed_off_players == 2u &&
          g_ram[0x009fu] == ur::title::kOrdinaryTwoPlayerRaceResultMenu);
-    if (g_run_save_feedback !=
-            ur::product::BaldosaNativeRunSaveFeedback::None &&
-        (g_visible || !g_stock_handed_off ||
-         g_ram[0x0313u] == 0x01u || !stock_result_still_visible))
+    if (g_visible || !g_stock_handed_off ||
+        g_ram[0x0313u] == 0x01u || !stock_result_still_visible) {
         g_run_save_feedback = ur::product::BaldosaNativeRunSaveFeedback::None;
+        g_tournament_save_feedback = ur::product::BaldosaNativeRunSaveFeedback::None;
+    }
+    if (g_handed_off_players != 2u)
+        g_tournament_save_feedback = ur::product::BaldosaNativeRunSaveFeedback::None;
     // The original guest can return to stock setup and let a player change
     // the mode without revisiting our root. Such a new session must NOT
     // inherit the previous acknowledged 1P/2P result authority.

@@ -102,10 +102,12 @@ static void counters(void) {
 static void present(void) {
     counters(); ur_ws_margins_prepare_frame(1,43);
     assert(frames==1 && worlds==1 && forces>0);
+    assert(ur_ws_margins_frame_ready());
 }
 static void suppress(void) {
     counters(); ur_ws_margins_prepare_frame(1,43);
     assert(frames==1 && worlds==0 && forces==0 && splits==0);
+    assert(!ur_ws_margins_frame_ready());
 }
 int main(void) {
     course(); hdma(0); stream(0x0C00,0,14);
@@ -121,11 +123,22 @@ int main(void) {
     course(); hdma(1); stream(0x0C00,0,7); stream(0x1C00,7,14);
     counters(); ur_ws_margins_prepare_frame(1,43);
     assert(frames==1 && worlds==1 && forces>0 && splits==1);
+    assert(ur_ws_margins_frame_ready());
     flip_nine(0x1C00,8);
     suppress(); assert(ur_ws_margins_calibrated());
     flip_nine(0x1C00,8);
     counters(); ur_ws_margins_prepare_frame(1,43);
     assert(frames==1 && worlds==1 && forces>0 && splits==1);
+
+    assert(ur_ws_margins_frame_ready());
+    /* A missing PPU must revoke the current frame without touching the
+     * retained diagnostic calibration. */
+    g_ppu = NULL;
+    counters(); ur_ws_margins_prepare_frame(1,43);
+    assert(!ur_ws_margins_frame_ready() && frames==0 && forces==0);
+    g_ppu = &ppu;
+    counters(); ur_ws_margins_prepare_frame(1,43);
+    assert(ur_ws_margins_frame_ready() && forces>0);
 
     /* Switching from an active widened 2P frame to Original must retire
      * both the world-keyed shadow and its per-frame registration. A second
@@ -137,6 +150,7 @@ int main(void) {
     assert(!ur_ws_margins_calibrated());
     counters(); ur_ws_margins_prepare_frame(0,0);
     assert(resets==reset_before+1 && frames==0);
+    assert(!ur_ws_margins_frame_ready());
     /* Compare the production code's 10-bit unwrapping with the donor
      * ws_ring.c scroll contract. First top, then bottom crosses 1023->0;
      * both cameras subsequently reverse. Nothing from this fixture alone

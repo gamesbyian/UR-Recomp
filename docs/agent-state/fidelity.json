@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 503,
+  "revision": 504,
   "status": "running",
-  "updated_utc": "2026-12-30T12:56:26Z",
+  "updated_utc": "2026-12-30T13:56:07Z",
   "last_confirmed": {
-    "kind": "stock_main_reentry_integrated",
-    "source_sha": "d37310e01b0c13ab14d51bef068708d75c3e296d",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3584",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev500 and Windows rev592. Exact revised PR3584 head5e60ebc8be45bbbc805539ad39e76d0b5cd46b0a native52726874260/job163186278865, tooling52726874158, hygiene52726874212, seam52726874203 all passed; visual52726874131 skipped. Native automatic controller journey already runs mode30 and mode32, so no separate experiment/rebuild needed. Downloaded controller artifact18232122708: SHA256 f3da0b4c8fd5d5c513cb169e0592871d6699162637779e1f1b381a54443ed188 matches API, ZIP CRC clean. Mode30 log has all seven consecutive denial markers stable=1..7 on genuine MAIN, then fresh virtual SDL B, reopened, painted, Records reopened and closed. Mode32 log genuine source result at frame5785, result A, track/tour/rider X backtrack, MAIN at6043, fresh B reopened/painted, 900-frame idle and earned Records validated=1 unavailable=0, closed, quit confirmation. Source API pins producer PR/head, tested synthetic source042806d26b7d1286196767e306f3b814880b9296 parent base5a4f9800d8b232f19a6db3001fad7bd727bd172b and head; tree e163fa6dbe57e7fda5c66373fed74044eaebfb7f. Evidence comment8218819373. Reviewed both PR patches, #3585 changed only disjoint ghost composition files, no input/reentry contract impact. Confirmed main6ab4d758f2c7f9ec2408986384fdbf68c8581760 before expected-head squash merge d37310e01b0c13ab14d51bef068708d75c3e296d; verified merged status and all three integrated blobs equal tested synthetic checkout. Separate real Switcher user misnavigation not reproduced, keyboard/orphan P2 shared source guard not independently exercised here, physical and visual acceptance outstanding. No consolidated build, nominee replacement, formal credit. Preserve QA08/Zoo auditory holds. Next prioritize next materially incomplete gameplay journey or demonstrated runtime defect, coordinate shared work with Windows. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "tournament_roster_catalog_integrated",
+    "source_sha": "2447ef49325a4b98a6df0030e6d79e86697bcb4b",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3587",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev503 and Windows rev595. Exact PR3587 head130ba9681259d7ee51640445ed7ef5c503b3e7ea: hygiene52751772146, tooling52751772140, native boot52751772121 and Windows52751772084/job163270267129 all success. Inspected Windows step outcomes: real PE build, controller/Records and persistence, parallel authentic journeys, packaging and extracted launcher/NTFS recovery passed; optional unrelated diagnostics skipped. Reviewed exact two-file patch; main unchanged at d37310e01b0c13ab14d51bef068708d75c3e296d before expected-head squash merge2447ef49325a4b98a6df0030e6d79e86697bcb4b. Confirmed main identical to merge and both integrated blobs match exact tested head (290cafb17319cc8357cf09cfc56f3d153ba80322, da53034ae72a05ad3ab33ce357592f6c8ef7a7e0). Comment8223172064. Large-catalog physical/visual native tournament session not performed; compiled production panel regression establishes model behavior, not formal acceptance. No manual redundant build or nominee replacement. Next choose material gameplay defect/incomplete journey, coordinate with Windows #3586. Preserve QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -631,7 +631,11 @@
     52726874158,
     52726874212,
     52726874203,
-    52726874131
+    52726874131,
+    52751772084,
+    52751772121,
+    52751772140,
+    52751772146
   ],
   "next": {
     "work_id": "tournament_roster_catalog",
@@ -3821,7 +3825,7 @@
     }
   },
   "pending_tournament_roster_catalog": {
-    "status": "pr_open_panel_regression_passed_windows_pending",
+    "status": "merged_all_applicable_checks_passed",
     "pr": 3587,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3587",
     "branch": "fidelity/tournament-roster-catalog-20261230",
@@ -3848,6 +3852,11 @@
       "windows_job": 163270267129,
       "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3587#issuecomment-8221642905",
       "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev502 and Windows rev594. Exact head full tooling logs four shards all OK; measured panel C++ module 5.5119s, wrapper asserts compiler availability and compiles/runs production header fixture for available compilers; new 20-profile roster, late identities and existing eight-entrant cap exercised. Native boot and hygiene passed. Actual Windows PE compiled; completed controller/persistence/presentation/Records steps passed; parallel player journeys still running. Reviewed production Baldosa setup forwarding complete catalog and dynamic six-row cursor-relative painter; no fixed 16-row renderer limit. Main remained d37310e01b0c13ab14d51bef068708d75c3e296d; Windows #3586 remains open with separate wide work. Narrow model test and existing native path sufficient for ordinary integration after applicable CI finishes; large-catalog end-to-end visual/physical run not performed. No redundant dispatch, merge, nominee replacement or formal credit. Next inspect completed Windows exact head, fix failures at cause, compare main for intervening relevant changes, expected-head merge and verify integrated blobs if all checks pass. Preserve QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    },
+    "merge_sha": "2447ef49325a4b98a6df0030e6d79e86697bcb4b",
+    "integration": {
+      "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev503 and Windows rev595. Exact PR3587 head130ba9681259d7ee51640445ed7ef5c503b3e7ea: hygiene52751772146, tooling52751772140, native boot52751772121 and Windows52751772084/job163270267129 all success. Inspected Windows step outcomes: real PE build, controller/Records and persistence, parallel authentic journeys, packaging and extracted launcher/NTFS recovery passed; optional unrelated diagnostics skipped. Reviewed exact two-file patch; main unchanged at d37310e01b0c13ab14d51bef068708d75c3e296d before expected-head squash merge2447ef49325a4b98a6df0030e6d79e86697bcb4b. Confirmed main identical to merge and both integrated blobs match exact tested head (290cafb17319cc8357cf09cfc56f3d153ba80322, da53034ae72a05ad3ab33ce357592f6c8ef7a7e0). Comment8223172064. Large-catalog physical/visual native tournament session not performed; compiled production panel regression establishes model behavior, not formal acceptance. No manual redundant build or nominee replacement. Next choose material gameplay defect/incomplete journey, coordinate with Windows #3586. Preserve QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+      "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3587#issuecomment-8223172064"
     }
   }
 }

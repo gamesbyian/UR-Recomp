@@ -40,6 +40,27 @@ class OptionsProbeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 probe.verify_practice_wide_draw(log, wide=enabled)
 
+    def test_two_player_wide_draw_requires_actual_stock_route_and_mode(self):
+        handoff = (
+            "UR_BALDOSA_MODERN_ROOT opened=1\n"
+            "UR_BALDOSA_MODERN_ROOT painted=1 destinations=5 renderer=shared\n"
+            "UR_BALDOSA_MODERN_ROOT selected=2\n"
+            "UR_BALDOSA_MODERN_ROOT stock_requested players=2\n"
+            "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d\n")
+        fixed = "UR_BALDOSA_WIDE_DRAW mode=2 raster=256x224 prepared=0\n"
+        wide = "UR_BALDOSA_WIDE_DRAW mode=2 raster=342x224 prepared=1\n"
+        probe.verify_two_player_wide_draw(handoff + fixed, wide=False)
+        probe.verify_two_player_wide_draw(handoff + fixed + wide, wide=True)
+        for log, enabled in (
+                (handoff, True), (handoff + fixed, True),
+                (handoff + wide, False), (wide + handoff, True),
+                (handoff.replace("menu=3d", "menu=3c") + wide, True),
+                (handoff + wide.replace("mode=2", "mode=1"), True),
+                (handoff + wide.replace("prepared=1", "prepared=0"), True),
+                (handoff + wide + wide.replace("mode=2", "mode=3"), True)):
+            with self.assertRaises(ValueError):
+                probe.verify_two_player_wide_draw(log, wide=enabled)
+
     def test_events_and_requirements(self):
         self.assertEqual(len(probe.events(LOG)), 2)
         probe.require(LOG, "options_boot", load="missing", volume="100")

@@ -167,17 +167,31 @@ def verify_post_quarantine_cold_reopen(
 def verify_practice_wide_draw(log: str, *, wide: bool) -> None:
     from baldosa_native_practice_probe import require_native_practice_source
     require_native_practice_source(log)
+    verify_gameplay_wide_draw(log, mode=1, wide=wide)
+
+
+def verify_two_player_wide_draw(log: str, *, wide: bool) -> None:
+    from baldosa_windows_native_pause_route import verify_native_modern_root_log
+    verify_native_modern_root_log(log, players=2)
+    # Only accept the actual race draw after the acknowledged stock handoff.
+    handoff = "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d"
+    verify_gameplay_wide_draw(log[log.index(handoff):], mode=2, wide=wide)
+
+
+def verify_gameplay_wide_draw(log: str, *, mode: int, wide: bool) -> None:
     draws = re.findall(
         r"(?m)^UR_BALDOSA_WIDE_DRAW mode=(\d+) raster=(\d+)x224 prepared=([01])$", log)
     if not draws or any((width == "342") != (prepared == "1")
                         for _, width, prepared in draws):
         raise ValueError("Missing or inconsistent ordinary gameplay draw witness")
     if wide:
-        if ("1", "342", "1") not in draws:
-            raise ValueError("Cold 16:9 Practice never drew calibrated expanded gameplay")
-    elif ("1", "256", "0") not in draws or any(
+        if (str(mode), "342", "1") not in draws or any(
+                drawn_mode != str(mode) for drawn_mode, width, _ in draws
+                if width == "342"):
+            raise ValueError(f"Cold 16:9 mode {mode} lacks correctly classified expanded gameplay")
+    elif (str(mode), "256", "0") not in draws or any(
             width != "256" for _, width, _ in draws):
-        raise ValueError("Original Practice did not retain fixed gameplay geometry")
+        raise ValueError(f"Original mode {mode} did not retain fixed gameplay geometry")
 
 
 def run_wide_practice(exe: Path, rom: Path, out: Path, *,
@@ -186,6 +200,12 @@ def run_wide_practice(exe: Path, rom: Path, out: Path, *,
     # second real process with the latter's unmodified typed Options bytes.
     route = ("turbo on\nuntil16 0053 == F60C\nwait 900\n"
              "until16 0053 == 8610\nuntil 0E1F != 00\nwait 180\nquit\n")
+    from baldosa_windows_native_pause_route import native_modern_race_entry_script
+    two_player_route = native_modern_race_entry_script(2)
+    end = "dump go\nquit\n"
+    if not two_player_route.endswith(end):
+        raise ValueError("Existing native 2P root-to-GO route changed")
+    two_player_route = two_player_route[:-len(end)] + "dump go\nwait 180\nquit\n"
     out.mkdir()
     for wide in (False, True):
         user = out / ("wide-user" if wide else "original-user")
@@ -208,7 +228,20 @@ def run_wide_practice(exe: Path, rom: Path, out: Path, *,
         verify_practice_wide_draw(log, wide=wide)
         if wide and options.read_bytes() != before:
             raise ValueError("Cold 16:9 Practice rewrote the saved Options bytes")
+        # Cold independent 2P process using the same actual player preference.
+        # Preserve the proven anonymous stock 2P root and GO route.
+        two_player_work = out / ("wide-2p-game" if wide else "original-2p-game")
+        two_player_work.mkdir()
+        options_before = options.read_bytes() if options.exists() else None
+        two_player_log = run_game_with_config(
+            exe, rom, user, two_player_work, "2", video, timeout,
+            volume=100, script=two_player_route, wide_draw=True,
+            profile_select=False)
+        verify_two_player_wide_draw(two_player_log, wide=wide)
+        if (options.read_bytes() if options.exists() else None) != options_before:
+            raise ValueError("Cold 2P gameplay rewrote the saved Options bytes")
     return {"original_1p_draw": True, "cold_16x9_1p_draw": True,
+            "original_2p_draw": True, "cold_16x9_2p_draw": True,
             "physical_display_certified": False}
 
 
@@ -562,7 +595,7 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
         "wide_practice": wide_practice,
         "readonly_config_case": "enforced_and_refused" if enforced
         else "skipped_account_can_write_readonly_files",
-        "games": 22 + (1 if enforced else 0),
+        "games": 24 + (1 if enforced else 0),
         "output_resolution": {"selected": selected, "native": native,
                               "distinct": "pass" if distinct == "1" else "not_exercised_same_size",
                               "cold_restored": True, "defaults_cleared": True},
@@ -598,7 +631,8 @@ def run_game_with_config(exe, rom, user, work, smoke, video, timeout, *,
                          volume, read_only=False, custom_pad_maps=False,
                          reuse_config=False, pad_swap_stage=None, implicit_config=False,
                          motion_stage=None, key_edit_stage=None, output_stage=None,
-                         script=IDLE, wide_save=False, wide_draw=False):
+                         script=IDLE, wide_save=False, wide_draw=False,
+                         profile_select=True):
     """run_game() rewrites config.ini; carry the prior volume forward the way
     the real launcher's persistent config.ini would."""
     import os
@@ -620,7 +654,7 @@ def run_game_with_config(exe, rom, user, work, smoke, video, timeout, *,
     env = {**os.environ, "SNESRECOMP_USER_DATA_DIR": str(user),
            "UR_EXECUTION_MODE": "modern", "UR_BALDOSA_MODERN_ROOT": "1",
            "UR_BALDOSA_MODERN_ROOT_KEY_SMOKE": smoke,
-           "UR_BALDOSA_MODERN_PROFILE_SELECT": "1",
+           "UR_BALDOSA_MODERN_PROFILE_SELECT": "1" if profile_select else "0",
            "UR_BALDOSA_MODERN_INPUT": "1", "UR_BALDOSA_PAUSE_SMOKE": "0",
            "SDL_VIDEODRIVER": video, "SDL_AUDIODRIVER": "dummy"}
     for name, enabled in (("UR_BALDOSA_QA_WIDE_OPTIONS_SAVE", wide_save),

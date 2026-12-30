@@ -137,7 +137,7 @@ extern "C" void ur_baldosa_ws24_prepare_frame(
     // newly exposed BG cells are provided by the verified live course model.
     ur_ws_margins_prepare_frame(
         try_margin ? 1 : 0, try_margin ? backing_margin() : 0);
-    prepared_wide = try_margin && ur_ws_margins_calibrated();
+    prepared_wide = try_margin && ur_ws_margins_frame_ready();
     const bool admit = prepared_wide;
     *width = admit ? wide_width() : 256;
     *height = 224;
@@ -192,7 +192,7 @@ extern "C" void ur_baldosa_ws24_begin_sim_frame(unsigned frame) {
 extern "C" int ur_baldosa_ws24_draw_frame(std::uint8_t* dst,
     std::size_t pitch, const std::uint8_t* field,
     int width, int height, double alpha) {
-    if (!prepared_wide || !ur_ws_margins_calibrated() ||
+    if (!prepared_wide || !ur_ws_margins_frame_ready() ||
         width != wide_width() || height != 224)
         return ur_baldosa_hd_draw_frame(dst, pitch, field, width, height, alpha);
 

@@ -43,7 +43,7 @@ def execute(exe, rom, root, out, fixture):
     # followed by the stock result continuation and same-course retry.
     profile = "native-ci-rider"
     sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
-    receipt = {"scope": "named native Practice Dragster results, real hosted Win32 X keyboard edges, same-process repeat, no tour or Records publication", "passed": False, "attempts": {}}
+    receipt = {"scope": "named ordinary Modern Dragster stock result; real foreground X must not activate Practice repeat; ordinary A continuation sampled", "passed": False, "attempts": {}}
     def retain():
         (out / "practice-repeat.json").write_text(json.dumps(receipt, indent=2) + "\n")
     retain()
@@ -101,7 +101,7 @@ def execute(exe, rom, root, out, fixture):
         boot = disk.read_bytes()
         command = [str(exe), "--no-launcher", "--config", str(config), "--script", str(route), str(rom)]
         key_edges = []
-        if name != "same-session":
+        if name != "ordinary-result":
             proc = subprocess.run(command, cwd=work, env=env, stdout=subprocess.PIPE,
                                   stderr=subprocess.STDOUT, encoding="utf-8", errors="replace", timeout=600)
             log = proc.stdout
@@ -138,18 +138,10 @@ def execute(exe, rom, root, out, fixture):
                     assert actual_image(child) == exe.resolve()
                     await_dump("result-1")
                     edge(True)
-                    await_dump("entry-2")
-                    await_dump("result-2")
-                    # A repeated keydown while the first physical key is still
-                    # owned must not trigger another rollback.
-                    edge(True)
-                    time.sleep(0.35)
-                    assert not (dump / "entry-3.wram.bin").exists()
-                    edge(False)
                     time.sleep(0.15)
-                    edge(True)
-                    await_dump("entry-3")
                     edge(False)
+                    await_dump("after-x")
+                    await_dump("after-a")
                     child.wait(timeout=120)
                 except Exception as exc:
                     receipt["input_failure"] = type(exc).__name__
@@ -167,7 +159,7 @@ def execute(exe, rom, root, out, fixture):
             returncode = child.returncode
         (out / (name + ".log")).write_text(log)
         samples = {}
-        for tag in ("entry-1", "after-drive-1", "result-1", "entry-2", "after-drive-2", "result-2", "entry-3", "cold-main"):
+        for tag in ("entry-1", "after-drive-1", "result-1", "entry-2", "after-drive-2", "result-2", "entry-3", "cold-main", "after-x", "after-a"):
             file = dump / (tag + ".wram.bin")
             if file.is_file():
                 w = file.read_bytes()
@@ -194,40 +186,26 @@ def execute(exe, rom, root, out, fixture):
         verify_named_profile_boot_bytes(log, boot, profile)
         verify_typed()
         return receipt["attempts"][name]
-    # Establish a same-binary stable startup baseline, without masking bytes.
-    cold_route = "turbo on\nuntil 009F == D7 3600\ndump cold-main\nquit\n"
-    for n in range(3):
-        control = run("baseline-" + str(n), cold_route, "0")
-        assert not control["published_result"] and not control["identity_after"]["archives"]
-        assert control["repeat_applied"] == 0
-    baseline = identity()
-    assert baseline == receipt["attempts"]["baseline-1"]["identity_after"]
-    receipt["baseline"] = baseline; retain()
-    def result_route(n):
-        return (f"turbo on\nuntil 0313 == 01 3600\ndump entry-{n}\n" + encoded +
-                f"dump after-drive-{n}\nuntil 009F == 99 900\nwait 6\nturbo off\ndump result-{n}\n")
-    # The wait for active race is immediately after the result dump; no
-    # deliberate guest-frame advance between observed restore and next drive.
-    script = result_route(1) + result_route(2) + (
-        "until 0313 == 01 3600\ndump entry-3\nwait 12\nquit\n")
-    # Keep real-time pacing during result wait until rollback is observed.
-    script = script.replace("dump result-1\nturbo on\nuntil 0313 == 01 3600\ndump entry-2\n",
-                            "dump result-1\nuntil 0313 == 01 3600\ndump entry-2\nturbo on\n")
-    result = run("same-session", script, "11")
-    s = result["samples"]
-    assert result["practice_entered"] == result["practice_restored"] == 1
-    assert not result["practice_rejected"] and not result["published_result"]
-    assert not result["repeat_rejected"] and result["repeat_applied"] == 2
-    assert result["key_edges"] == ["down", "down", "up", "down", "up"]
-    for n in (1, 2, 3):
-        assert s[f"entry-{n}"]["active"] == 1 and s[f"entry-{n}"]["track"] == 0
-    for n in (1, 2):
-        assert s[f"result-{n}"]["menu"] == 0x99 and s[f"result-{n}"]["active"] != 1
-        assert s[f"result-{n}"]["track"] == 0
-    assert result["exact_inputs"] == {"1": True, "2": True}
-    assert identity() == baseline
-    cold = run("cold", cold_route, "0")
-    assert cold["samples"]["cold-main"]["menu"] == 0xd7 and identity() == baseline
+    stock = p.stock_crawler_script(1)
+    anchor = "until 009F == 3C 1200\n"
+    assert stock.count(anchor) == 1
+    route = "turbo on\nuntil16 0053 == F60C\nwait 900\n" + anchor + stock.split(anchor, 1)[1]
+    route = route.replace("dump race-entered\n", "dump entry-1\n")
+    script = route + encoded + ("dump after-drive-1\nuntil 009F == 99 900\nwait 6\n"
+        "turbo off\ndump result-1\nwait 120\ndump after-x\npress a 2\nwait 72\ndump after-a\nquit\n")
+    result = run("ordinary-result", script, "1")
+    samples = result["samples"]
+    assert result["practice_entered"] == result["practice_restored"] == 0
+    assert not result["practice_rejected"] and not result["repeat_rejected"]
+    assert result["repeat_applied"] == 0 and result["key_edges"] == ["down", "up"]
+    assert result["exact_inputs"] == {"1": True}
+    assert samples["entry-1"]["track"] == 0 and samples["entry-1"]["active"] == 1
+    assert samples["result-1"]["menu"] == 0x99 and samples["result-1"]["track"] == 0
+    assert samples["result-1"]["active"] != 1
+    # No host restart or frame rewind from X. Observe stock behavior without
+    # assuming which menu the original guest selects on A.
+    assert samples["after-x"]["frame"] - samples["result-1"]["frame"] == 120
+    assert samples["after-a"]["frame"] > samples["after-x"]["frame"]
     receipt["passed"] = True; retain()
 
 

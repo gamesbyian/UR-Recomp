@@ -37,7 +37,9 @@ class LocalTournamentPanelCppTests(unittest.TestCase):
         begin = host.index("void tournament_navigate(")
         end = host.index("void join_confirm(", begin)
         body = host[begin:end]
-        begin = body.index("    const auto previous = g_tournament_panel.page;")
+        previous = body.index("    const auto previous = g_tournament_panel.page;")
+        receipt_end = "        return;\n    }\n"
+        begin = body.rindex(receipt_end, 0, previous) + len(receipt_end)
         end = body.index("    if (request.kind == Request::Close)", begin)
         block = body[begin:end]
         source = r'''

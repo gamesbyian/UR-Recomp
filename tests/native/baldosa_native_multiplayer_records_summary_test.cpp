@@ -162,6 +162,38 @@ int main() {
         fs::remove_all(unicode_root);
     }
 
+    // A process cut between the real sidecar-first and run claims leaves
+    // a public sidecar but no run. The Records screen must show incomplete
+    // history without minting a result, even when it is the only artifact.
+    {
+        const auto interrupted = root / "interrupted-pair";
+        fs::create_directory(interrupted);
+        const auto missing_run = interrupted / "001-interrupted.urrun";
+        assert(save_multiplayer_match_record_for_run(
+            missing_run.string(), run, *pair));
+        assert(!fs::exists(missing_run));
+        const auto incomplete = inspect_baldosa_native_two_player_records_archive(
+            interrupted.string(), "alpha");
+        assert(incomplete.directory_available);
+        assert(incomplete.validated_pairs == 0);
+        assert(incomplete.unavailable_pairs == 1);
+        assert(incomplete.selected_profile_matches == 0);
+        assert(incomplete.latest_match_line.empty());
+        assert(load_valid_multiplayer_matches(interrupted.string()).empty());
+        // Completing the exact pair removes the warning without a double
+        // count or a new storage format. Unrelated sidecars are ignored.
+        assert(save_completed_run_record_file(missing_run.string(), run));
+        std::ofstream(interrupted / "unrelated.urmatch") << "ignored";
+        const auto completed = inspect_baldosa_native_two_player_records_archive(
+            interrupted.string(), "alpha");
+        assert(completed.directory_available);
+        assert(completed.validated_pairs == 1);
+        assert(completed.unavailable_pairs == 0);
+        assert(completed.selected_profile_matches == 1);
+        assert(completed.wins == 1);
+        assert(completed.latest_match_line == "LAST 01 WIN 00:28.76");
+    }
+
     // Never enumerate a substituted foreign archive directory, including
     // broken symlinks that exists() would wrongly classify as missing.
     const auto redirected = root / "redirected";

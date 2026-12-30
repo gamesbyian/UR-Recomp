@@ -27,10 +27,12 @@ inspect_baldosa_native_two_player_records_archive(
     }
     if (status != BaldosaNativeArchiveDirectory::Present) return out;
     bool scan_succeeded = false;
+    std::size_t orphaned_sidecars = 0;
     auto inspected = inspect_multiplayer_match_artifacts(
-        directory, &scan_succeeded);
+        directory, &scan_succeeded, &orphaned_sidecars);
     if (!scan_succeeded) return out;
     out.directory_available = true;
+    out.unavailable_pairs = orphaned_sidecars;
     std::vector<StoredMultiplayerMatch> admitted;
     admitted.reserve(inspected.size());
     for (auto& item : inspected) {

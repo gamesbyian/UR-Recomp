@@ -52,12 +52,16 @@ struct MultiplayerMatchArtifactHealth {
  * Inspect the shared multiplayer-runs namespace without promoting standalone
  * .urrun files or malformed/missing sidecars into multiplayer history.
  *
+ * Optional orphaned_sidecars reports public .urrun.urmatch claims whose
+ * sibling run is absent or not an archive entry. Such claims are not results
+ * and are never admitted to the returned run-artifact catalog.
  * Filename order is host storage order only. Match/result authority remains
  * the validated run+sidecar pair.
  */
 std::vector<InspectedMultiplayerMatchArtifact>
 inspect_multiplayer_match_artifacts(const std::string& directory,
-                                   bool* scan_succeeded = nullptr);
+                                   bool* scan_succeeded = nullptr,
+                                   std::size_t* orphaned_sidecars = nullptr);
 
 MultiplayerMatchArtifactHealth summarize_multiplayer_match_artifact_health(
     const std::vector<InspectedMultiplayerMatchArtifact>& artifacts);

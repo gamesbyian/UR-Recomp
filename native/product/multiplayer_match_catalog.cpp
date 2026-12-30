@@ -13,9 +13,8 @@ bool is_run_artifact(const std::filesystem::directory_entry& entry) {
     // admit a different archive's run. Preserve symlinked .urrun entries
     // as unavailable evidence rather than loading them or hiding them.
     const auto status = entry.symlink_status(ec);
-    if (ec) return false;
     return entry.path().extension() == ".urrun" &&
-        (std::filesystem::is_regular_file(status) ||
+        (ec || std::filesystem::is_regular_file(status) ||
          std::filesystem::is_symlink(status));
 }
 
@@ -23,8 +22,10 @@ bool is_run_artifact(const std::filesystem::directory_entry& entry) {
 
 std::vector<InspectedMultiplayerMatchArtifact>
 inspect_multiplayer_match_artifacts(const std::string& directory,
-                                   bool* scan_succeeded) {
+                                   bool* scan_succeeded,
+                                   std::size_t* orphaned_sidecars) {
     if (scan_succeeded) *scan_succeeded = false;
+    if (orphaned_sidecars) *orphaned_sidecars = 0;
     std::vector<InspectedMultiplayerMatchArtifact> inspected;
     if (directory.empty()) return inspected;
 
@@ -33,15 +34,38 @@ inspect_multiplayer_match_artifacts(const std::string& directory,
     if (ec) return inspected;
 
     std::vector<std::filesystem::path> paths;
+    std::vector<std::filesystem::path> sidecar_runs;
     // A partial or failed enumeration cannot masquerade as empty history.
     // Use the error-code increment so mid-scan I/O failures also fail closed.
     const std::filesystem::directory_iterator end;
     for (; it != end; it.increment(ec)) {
         if (is_run_artifact(*it)) paths.push_back(it->path());
+        if (orphaned_sidecars && it->path().extension() == ".urmatch") {
+            const auto run_path = it->path().stem();
+            if (run_path.extension() == ".urrun")
+                sidecar_runs.push_back(it->path().parent_path() / run_path);
+        }
     }
     if (ec) return inspected;
     if (scan_succeeded) *scan_succeeded = true;
     std::sort(paths.begin(), paths.end());
+    if (orphaned_sidecars) {
+        for (const auto& run_path : sidecar_runs) {
+            // The writer claims the sidecar first. A process cut can leave
+            // this public name without a run. Report it as unavailable, not
+            // as an earned match; a live writer may also be between claims.
+            if (std::binary_search(paths.begin(), paths.end(), run_path))
+                continue;
+            std::error_code status_error;
+            const auto status = std::filesystem::symlink_status(
+                run_path, status_error);
+            // A matching run can have a different spelling on Windows, or
+            // may have appeared after enumeration. Do not double count it.
+            if (!std::filesystem::is_regular_file(status) &&
+                !std::filesystem::is_symlink(status))
+                ++*orphaned_sidecars;
+        }
+    }
 
     inspected.reserve(paths.size());
     for (const auto& path : paths) {

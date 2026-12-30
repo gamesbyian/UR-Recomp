@@ -98,11 +98,12 @@ class BaldosaNativeTwoPlayerPublicationTests(unittest.TestCase):
         join = root.split("void join_confirm(unsigned seat) {", 1)[1].split(
             "void open_stock_racer_setup()", 1)[0]
         self.assertIn("confirmed_join_still_admissible()", join)
+        self.assertIn("request_stock_route(2, g_vs_selected)", join)
         self.assertIn("if (g_tournament_selected)", join)
         self.assertIn('const char* failure_reason = "tournament_open_failed";', join)
         self.assertIn("if (!open_tournament_panel(failure_reason)) stock_route_abort(failure_reason);", join)
         self.assertLess(join.index("open_tournament_panel(failure_reason)"),
-                        join.index("request_stock_route(2)"))
+                        join.index("request_stock_route(2, g_vs_selected)"))
         panel = root.split("void tournament_navigate(", 1)[1].split(
             "void join_confirm(unsigned seat)", 1)[0]
         self.assertIn("confirmed_join_still_admissible()", panel)

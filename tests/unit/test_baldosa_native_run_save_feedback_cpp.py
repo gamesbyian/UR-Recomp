@@ -61,7 +61,9 @@ std::uint8_t g_ram[0x20000]{};
 struct FakeHost {
     Status outcome = Status::Committed;
     unsigned calls = 0;
-    Status published(const std::string&, const std::string&) {
+    Status published(const std::optional<std::string>& token,
+                     const std::string& path) {
+        assert(token && *token == "fixture" && path == "pair");
         ++calls;
         return outcome;
     }

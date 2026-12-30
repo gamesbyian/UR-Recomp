@@ -31,7 +31,10 @@ class BaldosaNativeRunSaveFeedbackTests(unittest.TestCase):
 
     def test_shipping_callback_and_result_lifetime(self):
         host = HOST.read_text(encoding="utf-8")
-        start = host.index('extern "C" void ur_baldosa_modern_root_tournament_pair_published(')
+        start = host.index("ur::product::BaldosaTournamentCaptureBinding\nur_baldosa_modern_root_bind_tournament_attempt(")
+        end = host.index('extern "C" void ur_baldosa_modern_root_tournament_pair_published(', start)
+        binder = host[start:end]
+        start = end
         end = host.index('extern "C" void ur_baldosa_modern_root_abandon_tournament_attempt(', start)
         callback = host[start:end]
         start = host.index('extern "C" void ur_baldosa_modern_root_set_run_save_feedback(')
@@ -42,6 +45,7 @@ class BaldosaNativeRunSaveFeedbackTests(unittest.TestCase):
         lifetime = host[start:end]
         source = r'''
 #include "baldosa_native_run_save_feedback.hpp"
+#include "baldosa_guest_result_observer.hpp"
 #include "local_tournament_session_coordinator.hpp"
 #include "uniracers_two_player_result.hpp"
 #include <cassert>
@@ -62,6 +66,16 @@ std::uint8_t g_ram[0x20000]{};
 struct FakeHost {
     Status outcome = Status::Committed;
     unsigned calls = 0;
+    bool armed = false;
+    unsigned abandoned = 0;
+    bool awaiting_capture() const { return armed; }
+    void abandon_unsettled() { armed = false; ++abandoned; }
+    std::optional<std::string> bind(const std::string& p1,
+                                   const std::string& p2, int course) {
+        assert(p1 == "p1" && p2 == "p2");
+        armed = false;
+        return course == 1 ? std::optional<std::string>{"fixture"} : std::nullopt;
+    }
     Status published(const std::optional<std::string>& token,
                      const std::string& path) {
         assert(token && *token == "fixture" && path == "pair");
@@ -69,8 +83,16 @@ struct FakeHost {
         return outcome;
     }
 } g_tournament_host;
+bool profiles_admitted = true;
+bool ur_baldosa_modern_root_source_bound_2p_profiles(
+    HostProfileCatalogEntry* p1, HostProfileCatalogEntry* p2) {
+    p1->profile_id = "p1";
+    p2->profile_id = "p2";
+    return profiles_admitted;
+}
+bool confirmed_join_still_admissible() { return profiles_admitted; }
 void SDL_Delay(unsigned) { std::abort(); }
-''' + callback + record_callback + r'''
+''' + binder + callback + record_callback + r'''
 void frame() {
 ''' + lifetime + r'''
 }
@@ -89,7 +111,7 @@ int main() {
         auto expected = status == Status::Committed ? Feedback::FixtureCredited :
             status == Status::StorageFailed ? Feedback::FixturePending : Feedback::FixtureRejected;
         ur_baldosa_modern_root_set_run_save_feedback(2);
-        ur_baldosa_modern_root_tournament_pair_published(&token, &path);
+        ur_baldosa_modern_root_tournament_pair_published(&token, &path, false);
         assert(displayed() == expected);
         ur_baldosa_modern_root_set_run_save_feedback(2);
         frame();
@@ -102,13 +124,42 @@ int main() {
         assert(displayed() == Feedback::Saved);
     }
     const auto calls = g_tournament_host.calls;
-    ur_baldosa_modern_root_tournament_pair_published(&empty_token, &path);
-    ur_baldosa_modern_root_tournament_pair_published(&token, &empty_path);
-    ur_baldosa_modern_root_tournament_pair_published(nullptr, &path);
+    ur_baldosa_modern_root_tournament_pair_published(&empty_token, &path, false);
+    ur_baldosa_modern_root_tournament_pair_published(&token, &empty_path, false);
+    ur_baldosa_modern_root_tournament_pair_published(nullptr, &path, false);
     assert(g_tournament_host.calls == calls && displayed() == Feedback::Saved);
+    // Exact entry disposition: ordinary play is not a refusal, an armed
+    // wrong course (or revoked pair) is. Neither may call the receipt writer.
+    auto ordinary = ur_baldosa_modern_root_bind_tournament_attempt(4);
+    assert(!ordinary.token && !ordinary.refused);
+    g_tournament_host.armed = true;
+    auto accepted = ur_baldosa_modern_root_bind_tournament_attempt(1);
+    assert(accepted.token == token && !accepted.refused);
+    g_tournament_host.armed = true;
+    auto refused = ur_baldosa_modern_root_bind_tournament_attempt(4);
+    assert(!refused.token && refused.refused);
+    g_tournament_host.armed = true;
+    profiles_admitted = false;
+    auto revoked = ur_baldosa_modern_root_bind_tournament_attempt(1);
+    assert(!revoked.token && revoked.refused && g_tournament_host.abandoned == 1);
+    profiles_admitted = true;
+    // No feedback is published for malformed paths, even when refused.
+    ur_baldosa_modern_root_tournament_pair_published(&refused.token, &empty_path, refused.refused);
+    assert(displayed() == Feedback::Saved);
+    ur_baldosa_modern_root_tournament_pair_published(&refused.token, &path, refused.refused);
+    ur_baldosa_modern_root_set_run_save_feedback(2);
+    frame();
+    assert(displayed() == Feedback::FixtureRejected && g_tournament_host.calls == calls);
+    g_ram[0x009f] = 0xd7;
+    frame();
+    assert(displayed() == Feedback::None);
+    g_ram[0x009f] = ur::title::kOrdinaryTwoPlayerRaceResultMenu;
+    ur_baldosa_modern_root_tournament_pair_published(&ordinary.token, &path, ordinary.refused);
+    ur_baldosa_modern_root_set_run_save_feedback(2);
+    assert(displayed() == Feedback::Saved && g_tournament_host.calls == calls);
     for (unsigned cut = 0; cut < 5; ++cut) {
         g_tournament_host.outcome = Status::Committed;
-        ur_baldosa_modern_root_tournament_pair_published(&token, &path);
+        ur_baldosa_modern_root_tournament_pair_published(&token, &path, false);
         assert(displayed() == Feedback::FixtureCredited);
         if (cut == 0) g_visible = true;
         if (cut == 1) g_stock_handed_off = false;

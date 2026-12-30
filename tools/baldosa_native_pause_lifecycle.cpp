@@ -85,7 +85,7 @@ int ur_baldosa_modern_publish_settled_two_player_match_with_path(
     const ur::product::HostProfileCatalogEntry* p2,
     std::string* committed_run_path);
 void ur_baldosa_modern_root_tournament_pair_published(
-    const std::optional<std::string>*, const std::string*);
+    const std::optional<std::string>*, const std::string*, bool);
 void ur_baldosa_modern_root_abandon_tournament_attempt(void);
 
 void ur_baldosa_modern_root_set_run_save_feedback(unsigned);
@@ -105,7 +105,7 @@ void ur_baldosa_guest_snapshot_after_run_frame(
     const SnesDesktopHostFrameStats* stats);
 }
 
-std::optional<std::string> ur_baldosa_modern_root_bind_tournament_attempt(int);
+ur::product::BaldosaTournamentCaptureBinding ur_baldosa_modern_root_bind_tournament_attempt(int);
 
 extern "C" int ur_baldosa_source_obj_read(
     std::uint8_t bank, std::uint16_t addr, std::uint8_t* dst, std::size_t count);
@@ -1988,7 +1988,8 @@ extern "C" void ur_baldosa_product_after_run_frame(
                         &committed_path);
                 if (saved == 1)
                     ur_baldosa_modern_root_tournament_pair_published(
-                        &retry->result.tournament_capture_attempt, &committed_path);
+                        &retry->result.tournament_capture_attempt, &committed_path,
+                        retry->result.tournament_capture_refused);
                 const auto outcome = g_pending_two_player_match.after_retry(
                     saved == 1, stats->frame);
                 if (outcome == ur::product::BaldosaRunRetryOutcome::Exhausted)
@@ -2058,7 +2059,8 @@ extern "C" void ur_baldosa_product_after_run_frame(
                         &*terminal, &p1, &p2, &committed_path);
                     if (published == 1)
                         ur_baldosa_modern_root_tournament_pair_published(
-                            &terminal->tournament_capture_attempt, &committed_path);
+                            &terminal->tournament_capture_attempt, &committed_path,
+                            terminal->tournament_capture_refused);
                     if (published != 1 &&
                         g_pending_two_player_match.defer_failed_publication(
                             *terminal, p1, p2, stats->frame)) {

@@ -14,7 +14,7 @@ void BaldosaGuestResultObserver::reset() noexcept {
     race_course_index_ = 0;
     previous_line_ = {};
     p1_finish_ticks60_.reset();
-    tournament_capture_attempt_.reset();
+    tournament_capture_ = {};
     resolved_inputs_.reset();
     captured_input_frames_ = 0;
     ghost_frame_cursor_.reset();
@@ -59,9 +59,9 @@ std::optional<BaldosaSettledResult> BaldosaGuestResultObserver::observe(
                 ? course.course_index : 0;
             // A denied/missing binding is final for this race. Do not retry
             // at subsequent active frames or after seeing the winner.
-            tournament_capture_attempt_.reset();
+            tournament_capture_ = {};
             if (players == 2u && race_course_index_ != 0 && bind_attempt)
-                tournament_capture_attempt_ = bind_attempt(race_course_index_);
+                tournament_capture_ = bind_attempt(race_course_index_);
             p1_finish_ticks60_.reset();
             resolved_inputs_.reset();
             captured_input_frames_ = 0;
@@ -151,7 +151,8 @@ std::optional<BaldosaSettledResult> BaldosaGuestResultObserver::observe(
                 first_race_frame_, host_frame, 0u,
                 race_course_index_, result,
                 captured_input_frames_, resolved_inputs_.inputs(),
-                {}, std::move(tournament_capture_attempt_),
+                {}, std::move(tournament_capture_.token),
+                tournament_capture_.refused,
             };
         }
     } else {

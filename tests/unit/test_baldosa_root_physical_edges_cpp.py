@@ -46,9 +46,27 @@ class BaldosaRootPhysicalEdgesTests(unittest.TestCase):
         for guard in (
             "!configured()", "g_visible", "!g_stock_handed_off",
             "g_stock_target != -1", "g_ram[0x009f] != 0xd7u",
-            "g_ram[0x0313] == 0x01u",
+            "g_ram[0x0313] == 0x01u", "!stock_main_reentry_observed()",
+            "g_stock_main_reentry_stable < kStockMainReentrySettleFrames",
         ):
             self.assertIn(guard, authority)
+
+    def test_stock_main_reentry_uses_qualified_consecutive_guest_frames(self):
+        source = SOURCE.read_text(encoding="utf-8")
+        qualified = source.split("bool stock_main_reentry_observed() {", 1)[1]
+        qualified = qualified.split("bool reopen_on_observed_stock_main()", 1)[0]
+        self.assertIn("qualified_stock_frontend_menu(", qualified)
+        self.assertIn("g_ram[0x0053u], g_ram[0x0054u]) == 0xd7u", qualified)
+        self.assertIn("g_ram[0x0313u] != 1u", qualified)
+        self.assertIn("kStockMainReentrySettleFrames = kSinglePlayerInvalidMenuSettleFrames", source)
+        observer = source.split('extern "C" void ur_baldosa_modern_root_after_run_frame', 1)[1]
+        observer = observer.split("static void drive_root_smoke(unsigned frame) {", 1)[0]
+        self.assertIn("if (stock_main_reentry_observed())", observer)
+        self.assertIn("++g_stock_main_reentry_stable", observer)
+        self.assertIn("g_stock_main_reentry_stable = 0", observer)
+        self.assertIn("g_stock_main_reentry_stable >= kStockMainReentrySettleFrames", observer)
+        self.assertIn("early_main_denied=1", source)
+        self.assertIn("if (!early_main_rejected) std::abort();", source)
 
     def test_native_cpp_edge_contract(self):
         compiler = shutil.which("g++") or shutil.which("clang++")

@@ -1074,6 +1074,10 @@ void reset_handoff_invalid_menu() {
     g_handed_off_invalid_menu = 0x100u;
     g_handed_off_invalid_streak = 0u;
 }
+// Independent of the result-authority streak, which is cleared when seats
+// are revoked. Reentry remains available after a genuine return to MAIN.
+constexpr unsigned kStockMainReentrySettleFrames = kSinglePlayerInvalidMenuSettleFrames;
+unsigned g_stock_main_reentry_stable = 0;
 bool g_reentry_smoke_queued = false;
 bool g_reentry_needs_paint = false;
 
@@ -1263,12 +1267,20 @@ void repeat_practice_result() {
             "UR_BALDOSA_MODERN_ROOT practice_repeat=rejected course=%d\n", track);
     }
 }
+bool stock_main_reentry_observed() {
+    return configured() && !g_visible && g_stock_handed_off &&
+        g_stock_target == -1 && g_ram[0x0313u] != 1u &&
+        ur::product::qualified_stock_frontend_menu(
+            g_ram[0x009fu], g_ram[0x0053u], g_ram[0x0054u]) == 0xd7u;
+}
+
 bool reopen_on_observed_stock_main() {
     // This is the only frontend reentry authority. Keyboard Escape and
     // P1 physical gamepad B share exactly the same guest-state admission.
     if (!configured() || g_visible || !g_stock_handed_off ||
         g_stock_target != -1 || g_ram[0x009f] != 0xd7u ||
-        g_ram[0x0313] == 0x01u) return false;
+        g_ram[0x0313] == 0x01u || !stock_main_reentry_observed() ||
+        g_stock_main_reentry_stable < kStockMainReentrySettleFrames) return false;
     if (!restore_practice_session()) return false;
     cancel_private_replay("stock_main");
     g_tournament_host.abandon_unsettled();
@@ -1290,6 +1302,7 @@ bool reopen_on_observed_stock_main() {
     g_handed_off_players = 0;
     g_handed_off_saw_race = false;
     reset_handoff_invalid_menu();
+    g_stock_main_reentry_stable = 0;
     g_reentry_needs_paint = true;
     ur_baldosa_product_set_host_focus(1);
     std::fprintf(stderr,
@@ -2695,6 +2708,7 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
     g_handed_off_players = 0;
     g_handed_off_saw_race = false;
     reset_handoff_invalid_menu();
+    g_stock_main_reentry_stable = 0;
     g_reentry_smoke_queued = false;
     g_reentry_needs_paint = false;
     ur_baldosa_product_set_host_focus(1);
@@ -4033,6 +4047,16 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
             reset_handoff_invalid_menu();
         }
     }
+    // Completed guest-frame observations only. D7 is reused as scratch
+    // (including Switcher course loads), so a single raw byte is not MAIN.
+    // Use the existing source frontend qualifier and the same eight-frame
+    // stability interval as the settled 1P seat-revocation guard above.
+    if (stock_main_reentry_observed()) {
+        if (g_stock_main_reentry_stable < kStockMainReentrySettleFrames)
+            ++g_stock_main_reentry_stable;
+    } else {
+        g_stock_main_reentry_stable = 0;
+    }
     const char* reopen_test = std::getenv("UR_BALDOSA_MODERN_ROOT_REENTER_SMOKE");
     // Test-only trace of actual guest transitions. This is intentionally
     // passive: never type an input or modify a guest menu/state byte.
@@ -4051,8 +4075,8 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
     }
     if (reopen_test && std::strcmp(reopen_test, "1") == 0 &&
         g_stock_handed_off && !g_visible && !g_reentry_smoke_queued &&
-        g_stock_target == -1 && g_ram[0x009f] == 0xd7u &&
-        g_ram[0x0313] != 0x01u) {
+        stock_main_reentry_observed() &&
+        g_stock_main_reentry_stable >= kStockMainReentrySettleFrames) {
         g_reentry_smoke_queued = true;
         SDL_Event event{};
         event.type = SDL_KEYDOWN;
@@ -5568,6 +5592,7 @@ static void drive_root_smoke(unsigned frame) {
         static unsigned return_stage = 0;
         static unsigned settled_setup = 0;
         static unsigned reopened_frame = 0;
+        static bool early_main_rejected = false;
         if (std::strcmp(opt, "30") == 0 && pad) {
             const unsigned menu = g_ram[0x009fu];
             const bool stock_setup = g_stock_handed_off && !g_visible &&
@@ -5587,9 +5612,18 @@ static void drive_root_smoke(unsigned frame) {
                         pad, SDL_GAMEPAD_BUTTON_WEST, false))
                     std::abort();
                 return_stage = 2;
-            } else if (return_stage == 2 && g_stock_handed_off &&
-                       !g_visible && menu == 0xd7u &&
-                       g_ram[0x0313u] != 1u) {
+            } else if (return_stage == 2 && stock_main_reentry_observed() &&
+                       g_stock_main_reentry_stable < kStockMainReentrySettleFrames) {
+                // Exercise the real shared authority against genuine, early
+                // source MAIN observations, without injecting a guest input.
+                if (reopen_on_observed_stock_main() || g_visible) std::abort();
+                early_main_rejected = true;
+                std::fprintf(stderr,
+                    "UR_BALDOSA_MODERN_PAD_RETURN early_main_denied=1 stable=%u\n",
+                    g_stock_main_reentry_stable);
+            } else if (return_stage == 2 && stock_main_reentry_observed() &&
+                       g_stock_main_reentry_stable >= kStockMainReentrySettleFrames) {
+                if (!early_main_rejected) std::abort();
                 if (!SDL_SetJoystickVirtualButton(
                         pad, SDL_GAMEPAD_BUTTON_EAST, true))
                     std::abort();

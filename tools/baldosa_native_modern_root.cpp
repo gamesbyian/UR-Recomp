@@ -64,6 +64,8 @@ extern unsigned char* g_sram;
 extern int g_sram_size;
 void ur_baldosa_product_set_host_focus(int);
 int ur_baldosa_product_system_gamepad(int player, int button, int pressed);
+int ur_baldosa_native_practice_repeat_available(void);
+int ur_baldosa_native_practice_repeat(void);
 int snesrecomp_desktop_product_set_paused(int);
 int snesrecomp_desktop_product_is_paused(void);
 unsigned snesrecomp_desktop_product_pause_presentations(void);
@@ -171,6 +173,12 @@ ur::product::QuickPracticeAvailability native_practice_availability() {
         : ur::product::quick_practice_no_tracks();
 }
 int g_practice_target_track = -1;
+// Bound to the source-verified ordinary Practice admission, never a replay.
+int g_practice_repeat_track = -1;
+unsigned g_practice_repeat_result_frames = 0;
+bool g_practice_repeat_key_owned = false;
+long long g_practice_repeat_pad_owner = -1;
+constexpr unsigned kPracticeRepeatResultSettleFrames = 6;
 // One short, player-facing sentence on the root (cleared by the next action).
 std::string g_root_notice;
 constexpr unsigned kPracticeInputGapFrames = 20;
@@ -1086,6 +1094,8 @@ bool restore_practice_session() {
     std::memcpy(g_sram, g_practice_sram_snapshot.data(),
                 ur::product::kStockSramBytes);
     g_practice_session_active = false;
+    g_practice_repeat_track = -1;
+    g_practice_repeat_result_frames = 0;
     g_practice_sram_snapshot.clear();
     g_practice_previous_save_root.clear();
     std::fprintf(stderr,
@@ -1142,6 +1152,8 @@ bool begin_practice_session() {
     }
     RtlEnsureSaveDir();
     g_practice_session_active = true;
+    g_practice_repeat_track = -1;
+    g_practice_repeat_result_frames = 0;
     std::fprintf(stderr,
         "UR_BALDOSA_MODERN_ROOT practice_sram_sandbox=1 bytes=8192 "
         "root=practice-session publication=disabled\n");
@@ -1150,6 +1162,8 @@ bool begin_practice_session() {
 void practice_route_abort(const char* reason) {
     ur_baldosa_product_cancel_stock_menu_input();
     g_practice_target_track = -1;
+    g_practice_repeat_track = -1;
+    g_practice_repeat_result_frames = 0;
     if (std::strcmp(reason, "cancelled") != 0)
         g_root_notice = std::strcmp(reason, "timeout") == 0
             ? "COURSE NOT REACHABLE - RETRY"
@@ -1205,6 +1219,47 @@ bool configured() {
     const char* mode = std::getenv("UR_EXECUTION_MODE");
     return opt && std::strcmp(opt, "1") == 0 &&
         !(mode && std::strcmp(mode, "authentic") == 0);
+}
+// Only an admitted human Practice attempt may offer the shortcut. A stable
+// stock result and the unchanged live course are required; the lifecycle
+// independently requires its rollback anchor and an unpaused Modern host.
+bool practice_repeat_source_result() {
+    return configured() && !g_visible && g_stock_handed_off &&
+        g_handed_off_players == 1u && g_practice_session_active &&
+        g_practice_repeat_track >= 0 &&
+        g_ram[0x00ceu] == g_practice_repeat_track &&
+        g_ram[0x009fu] == 0x99u && g_ram[0x0313u] != 1u;
+}
+bool practice_repeat_ready() {
+    return practice_repeat_source_result() &&
+        g_practice_repeat_result_frames >= kPracticeRepeatResultSettleFrames &&
+        ur_baldosa_native_practice_repeat_available();
+}
+void observe_practice_repeat_result() {
+    if (g_practice_repeat_track < 0) return;
+    if (practice_repeat_source_result()) {
+        if (g_practice_repeat_result_frames < kPracticeRepeatResultSettleFrames)
+            ++g_practice_repeat_result_frames;
+        return;
+    }
+    // A stock continuation or a different actual race retires this offer.
+    // Repeat itself clears the streak before restoring the existing anchor.
+    if (g_practice_repeat_result_frames >= kPracticeRepeatResultSettleFrames ||
+        (g_ram[0x0313u] == 1u && g_ram[0x00ceu] != g_practice_repeat_track))
+        g_practice_repeat_track = -1;
+    g_practice_repeat_result_frames = 0;
+}
+void repeat_practice_result() {
+    if (!practice_repeat_ready()) return;
+    const int track = g_practice_repeat_track;
+    if (ur_baldosa_native_practice_repeat()) {
+        g_practice_repeat_result_frames = 0;
+        std::fprintf(stderr,
+            "UR_BALDOSA_MODERN_ROOT practice_repeat=applied course=%d\n", track);
+    } else {
+        std::fprintf(stderr,
+            "UR_BALDOSA_MODERN_ROOT practice_repeat=rejected course=%d\n", track);
+    }
 }
 bool reopen_on_observed_stock_main() {
     // This is the only frontend reentry authority. Keyboard Escape and
@@ -2729,6 +2784,15 @@ extern "C" int ur_baldosa_modern_root_key(int key, int pressed) {
     // on SDL key-repeat; a new physical press is required.
     const bool first_press =
         g_navigation_edges.keyboard(physical, pressed != 0);
+    if (key == SDLK_x && g_practice_repeat_key_owned) {
+        if (!pressed) g_practice_repeat_key_owned = false;
+        return 1;
+    }
+    if (key == SDLK_x && first_press && practice_repeat_ready()) {
+        g_practice_repeat_key_owned = true;
+        repeat_practice_result();
+        return 1;
+    }
     if (g_original_attract_visible) {
         if (first_press) wake_original_stock_attract();
         return 1; // retain physical latch across the wake
@@ -2902,6 +2966,20 @@ extern "C" int ur_baldosa_modern_root_gamepad(
     // P2 never owns this root. These latches do not alter the guest word.
     const bool first_press =
         g_navigation_edges.p1_gamepad(physical, pressed != 0);
+    if (button == kGamepadBtn_X) {
+        const auto source = snesrecomp_desktop_product_seat_source(0);
+        if (g_practice_repeat_pad_owner != -1 && source != g_practice_repeat_pad_owner)
+            g_practice_repeat_pad_owner = -1;
+        if (g_practice_repeat_pad_owner != -1) {
+            if (!pressed) g_practice_repeat_pad_owner = -1;
+            return 1;
+        }
+        if (first_press && source >= 0 && practice_repeat_ready()) {
+            g_practice_repeat_pad_owner = source;
+            repeat_practice_result();
+            return 1;
+        }
+    }
     if (g_original_attract_visible) {
         if (first_press) {
             const bool genuine_p1_start_in_demo =
@@ -3065,7 +3143,8 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
         join_return_moved_pad();
         promote_lone_seat2_pad();
     }
-    if (!g_visible &&
+    const bool repeat_ready = practice_repeat_ready();
+    if (!g_visible && !repeat_ready &&
         g_run_save_feedback == ur::product::BaldosaNativeRunSaveFeedback::None) {
         g_last_native_destination_stage.clear();
         return ur_baldosa_source_ghost_draw(dst, pitch, field, width, height);
@@ -3090,6 +3169,17 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
         g_last_native_destination_stage.clear();
         g_native_menu_motion = {};
         g_native_menu_motion_root_presents = 0;
+        if (repeat_ready) {
+            const auto& pal = ur::product::kModernStockMenuPalette;
+            auto* pixels = reinterpret_cast<std::uint32_t*>(dst);
+            const int stride = static_cast<int>(pitch / 4);
+            const int x = (width - 192) / 2;
+            painter.fill_rect(pixels, stride, height, x, 193, 192, 21, pal.background);
+            painter.stroke_rect(pixels, stride, height, x, 193, 192, 21, pal.title_yellow);
+            painter.draw_text(pixels, stride, height, x + 13, 199,
+                              "X  REPEAT PRACTICE", pal.title_yellow, 1);
+            return 1;
+        }
         return ur::product::render_baldosa_native_run_save_feedback(
             painter, reinterpret_cast<std::uint32_t*>(dst),
             static_cast<int>(pitch / 4), height, g_run_save_feedback,
@@ -3529,6 +3619,9 @@ void observe_practice_guest() {
         return;
     }
     const int entered_track = g_practice_target_track;
+    g_practice_repeat_track =
+        g_private_replay.phase() == NativeReplayPhase::Idle ? entered_track : -1;
+    g_practice_repeat_result_frames = 0;
     g_practice_target_track = -1;
     g_practice_launch = {};
     g_visible = false;
@@ -3799,6 +3892,7 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
     // Report each observed frame and fail closed on any non-demo phase.
     ur_baldosa_product_attract_source_demo_observed(g_ram[0x0313u] == 1u);
     ur_baldosa_modern_root_stock_observe_guest();
+    observe_practice_repeat_result();
     if (g_visible && g_stock_target == -1 && g_ram[0x009fu] == 0xd7u &&
         g_ram[0x0313u] != 1u) {
         if (g_replay_source_main_stable < ur::product::kQuickPracticeMenuSettleObservations)

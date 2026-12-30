@@ -40,6 +40,8 @@ std::vector<std::uint8_t> memory(8192, 0x22);
 std::uint8_t* g_sram = memory.data();
 int g_sram_size = 8192;
 bool g_practice_session_active = true;
+int g_practice_repeat_track = 4;
+unsigned g_practice_repeat_result_frames = 6;
 std::vector<std::uint8_t> g_practice_sram_snapshot(8192, 0x11);
 std::string g_practice_previous_save_root = "saves/profile-one";
 std::string live_root = "practice-session";
@@ -63,6 +65,7 @@ int main() {
     assert(g_practice_session_active);
     assert(g_practice_sram_snapshot.size() == 8192);
     assert(g_practice_previous_save_root == "saves/profile-one");
+    assert(g_practice_repeat_track == 4 && g_practice_repeat_result_frames == 6);
 
     // A later acknowledged restoration commits the exact snapshot once.
     refuse_set_root = false;
@@ -72,6 +75,7 @@ int main() {
     assert(!g_practice_session_active);
     assert(g_practice_sram_snapshot.empty());
     assert(g_practice_previous_save_root.empty());
+    assert(g_practice_repeat_track == -1 && g_practice_repeat_result_frames == 0);
 
     // A malformed snapshot must not even attempt a save-root switch.
     g_practice_session_active = true;
@@ -122,6 +126,7 @@ int main() {
     assert(g_handed_off_players == 0 && !g_handed_off_saw_race && !host_focus);
     assert(g_handed_off_invalid_menu == 0x100u && g_handed_off_invalid_streak == 0u);
     assert(g_practice_launch == 0 && g_practice_target_track == -1);
+    assert(g_practice_repeat_track == -1 && g_practice_repeat_result_frames == 0);
     assert(cancel_calls == 1 && replay_cancel_calls == 1);
     // A menu-to-race transition is also unsafe even before race=1.
     g_ram[0x0313] = 0;

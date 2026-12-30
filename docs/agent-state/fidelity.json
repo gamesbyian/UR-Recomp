@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 501,
+  "revision": 502,
   "status": "running",
-  "updated_utc": "2026-12-30T11:05:17Z",
+  "updated_utc": "2026-12-30T12:39:19Z",
   "last_confirmed": {
     "kind": "stock_main_reentry_integrated",
     "source_sha": "d37310e01b0c13ab14d51bef068708d75c3e296d",
@@ -634,10 +634,10 @@
     52726874131
   ],
   "next": {
-    "work_id": "stock_main_reentry",
-    "action": "Verify and integrate #3584 if native reentry and regression evidence supports it.",
-    "first_move": "Check revised exact-head workflows and compare source identity; reuse successful matching package for targeted mode30 and post-race/keyboard/orphan-P2 regressions, unless automatic results already establish witnesses. Coordinate Windows #3585 before integration.",
-    "pass_condition": "Actual source early MAIN rejection and settled fresh input reentry, preserved ordinary gameplay and Records navigation; applicable checks and safe integration; no gate credit."
+    "work_id": "tournament_roster_catalog",
+    "action": "Verify and integrate #3587 with proportionate evidence.",
+    "first_move": "Inspect exact head applicable workflows, compiled panel regression and native integration; verify intervening #3586 is disjoint from changed model/test or reconcile. If required use cheapest bounded late-catalog native journey without duplicate broad compilation.",
+    "pass_condition": "All admitted identities remain reachable in setup, exact seated preselection and create request with later identities, unchanged selected entrant cap and existing journeys, safe integration; no formal credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -851,10 +851,10 @@
     "prior_source_sha": "019ab74d59ec824c5d1d356403d9a3e3bf91190c"
   },
   "last_continuation": {
-    "kind": "stock_main_reentry_fixture_repaired",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3584",
-    "source_sha": "5e60ebc8be45bbbc805539ad39e76d0b5cd46b0a",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev499 and Windows rev591 (#3585 centered wide ghost open; coordinate before shared integration). Exact original PR3584 head49939d66f075ea4a0cf9f6c9c02315a845763ec7: native52717064936/job163153252442 passed, hygiene52717065051 and seam52717064874 passed; visual52717064949 skipped. Tooling52717064838/job163153251155 reported one error across four shards, test_settled_single_player_handoff_and_immediate_two_player_revocation. Source inspection shows old extraction end at reopen_test now includes independent reentry observer whose symbols are absent from seat-only C++ fixture. Corrected extraction boundary to the start of new observer (all previous revocation assertions retained; independent reentry source/runtime contracts unchanged), test-only commit5e60ebc8be45bbbc805539ad39e76d0b5cd46b0a, read back blob3051885ee6137854ce2230dddcb75d4258dd0c0b. Exact revised workflows not yet returned at initial lookup. Prior successful native run produced unexpired ROM-free package18229490748 digest4a34bb1aa4afff1f42457847bdd2bc788646154549e833305e93070b81a20ad6 and binding18228364784 digest3643da78db1286e4b886eabc625a9eb9b576f66dc730abcf0f97c17db4286594; use provenance-bound package for targeted test if sufficient, or revised automatic package. Native log has no explicit mode30 early denial marker at lookup; targeted runtime remains pending. No manual broad rerun, new production change, merge, physical evidence, nominee replacement or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "tournament_roster_catalog_fix_pr",
+    "source_sha": "130ba9681259d7ee51640445ed7ef5c503b3e7ea",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3587",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev501 and Windows rev593. Main d37310e01b0c13ab14d51bef068708d75c3e296d. Windows #3586 owns native wide Options/root, avoid shared root edits. Reviewed old #3446 failed legacy J04 (run49134203268/job151144089298, actual prior cold three and same-session two-fixture passes, three-entrant assertion on expected pair outcome at Python line12; artifact list empty; legacy source not current shipping authority). Windows checkpoint confirms newer native six-fixture tournament/three-way tie and cold History and J06 witnesses already integrated; do not restart those or merge legacy conflicting PR. Found current source-confirmed player-facing roster omission: BaldosaNativeTwoSeatJoin accepts 2..128 admitted profiles; shared make_local_tournament_setup silently copies first 16 from independently validated catalog; with 20 and confirmed seats at indices18/19 neither selected, and later entrants cannot be chosen. Both current native and legacy painters already scroll dynamically. Shared panel correction retains full catalog order, leaves selected eight-entrant cap, identity and coordinator/storage untouched. PR3587 head130ba9681259d7ee51640445ed7ef5c503b3e7ea from current main, production blob290cafb17319cc8357cf09cfc56f3d153ba80322 and test da53034ae72a05ad3ab33ce357592f6c8ef7a7e0; diff checked, mergeable. Regression uses 20 entries, both late seated preselected case-insensitively, ordinary down/confirm chooses third late identity, exact three-profile request, three fixtures and wrap; existing cap test unchanged. Native bridge52751772084, native boot52751772121, tooling52751772140, hygiene52751772146 in progress. No executed regression or player reproduction yet, no merge, new candidate, physical or formal credit. Verify applicable results including compiled panel test and determine cheapest relevant native confirmation; no redundant full manual workflow. Preserve QA08/Zoo audio holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -3819,5 +3819,20 @@
       "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3584#issuecomment-8218819373",
       "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev500 and Windows rev592. Exact revised PR3584 head5e60ebc8be45bbbc805539ad39e76d0b5cd46b0a native52726874260/job163186278865, tooling52726874158, hygiene52726874212, seam52726874203 all passed; visual52726874131 skipped. Native automatic controller journey already runs mode30 and mode32, so no separate experiment/rebuild needed. Downloaded controller artifact18232122708: SHA256 f3da0b4c8fd5d5c513cb169e0592871d6699162637779e1f1b381a54443ed188 matches API, ZIP CRC clean. Mode30 log has all seven consecutive denial markers stable=1..7 on genuine MAIN, then fresh virtual SDL B, reopened, painted, Records reopened and closed. Mode32 log genuine source result at frame5785, result A, track/tour/rider X backtrack, MAIN at6043, fresh B reopened/painted, 900-frame idle and earned Records validated=1 unavailable=0, closed, quit confirmation. Source API pins producer PR/head, tested synthetic source042806d26b7d1286196767e306f3b814880b9296 parent base5a4f9800d8b232f19a6db3001fad7bd727bd172b and head; tree e163fa6dbe57e7fda5c66373fed74044eaebfb7f. Evidence comment8218819373. Reviewed both PR patches, #3585 changed only disjoint ghost composition files, no input/reentry contract impact. Confirmed main6ab4d758f2c7f9ec2408986384fdbf68c8581760 before expected-head squash merge d37310e01b0c13ab14d51bef068708d75c3e296d; verified merged status and all three integrated blobs equal tested synthetic checkout. Separate real Switcher user misnavigation not reproduced, keyboard/orphan P2 shared source guard not independently exercised here, physical and visual acceptance outstanding. No consolidated build, nominee replacement, formal credit. Preserve QA08/Zoo auditory holds. Next prioritize next materially incomplete gameplay journey or demonstrated runtime defect, coordinate shared work with Windows. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
     }
+  },
+  "pending_tournament_roster_catalog": {
+    "status": "pr_open_checks_pending",
+    "pr": 3587,
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3587",
+    "branch": "fidelity/tournament-roster-catalog-20261230",
+    "base_sha": "d37310e01b0c13ab14d51bef068708d75c3e296d",
+    "head_sha": "130ba9681259d7ee51640445ed7ef5c503b3e7ea",
+    "runs": [
+      52751772084,
+      52751772121,
+      52751772140,
+      52751772146
+    ],
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev501 and Windows rev593. Main d37310e01b0c13ab14d51bef068708d75c3e296d. Windows #3586 owns native wide Options/root, avoid shared root edits. Reviewed old #3446 failed legacy J04 (run49134203268/job151144089298, actual prior cold three and same-session two-fixture passes, three-entrant assertion on expected pair outcome at Python line12; artifact list empty; legacy source not current shipping authority). Windows checkpoint confirms newer native six-fixture tournament/three-way tie and cold History and J06 witnesses already integrated; do not restart those or merge legacy conflicting PR. Found current source-confirmed player-facing roster omission: BaldosaNativeTwoSeatJoin accepts 2..128 admitted profiles; shared make_local_tournament_setup silently copies first 16 from independently validated catalog; with 20 and confirmed seats at indices18/19 neither selected, and later entrants cannot be chosen. Both current native and legacy painters already scroll dynamically. Shared panel correction retains full catalog order, leaves selected eight-entrant cap, identity and coordinator/storage untouched. PR3587 head130ba9681259d7ee51640445ed7ef5c503b3e7ea from current main, production blob290cafb17319cc8357cf09cfc56f3d153ba80322 and test da53034ae72a05ad3ab33ce357592f6c8ef7a7e0; diff checked, mergeable. Regression uses 20 entries, both late seated preselected case-insensitively, ordinary down/confirm chooses third late identity, exact three-profile request, three fixtures and wrap; existing cap test unchanged. Native bridge52751772084, native boot52751772121, tooling52751772140, hygiene52751772146 in progress. No executed regression or player reproduction yet, no merge, new candidate, physical or formal credit. Verify applicable results including compiled panel test and determine cheapest relevant native confirmation; no redundant full manual workflow. Preserve QA08/Zoo audio holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

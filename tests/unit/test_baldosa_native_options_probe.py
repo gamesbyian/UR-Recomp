@@ -61,6 +61,23 @@ class OptionsProbeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 probe.verify_two_player_wide_draw(log, wide=enabled)
 
+    def test_wide_margin_rgb_requires_real_variation_in_each_required_band(self):
+        two = ("UR_BALDOSA_WIDE_MARGIN_RGB mode=2 top_left=13 top_right=25 "
+               "bottom_left=7 bottom_right=9\n")
+        one = ("UR_BALDOSA_WIDE_MARGIN_RGB mode=1 top_left=0 top_right=0 "
+               "bottom_left=7 bottom_right=9\n")
+        probe.verify_wide_margin_rgb(two, mode=2, wide=True)
+        probe.verify_wide_margin_rgb(one, mode=1, wide=True)
+        probe.verify_wide_margin_rgb("", mode=1, wide=False)
+        for log, mode, enabled in (
+                ("", 2, True), (two, 2, False), (two + two, 2, True),
+                (two, 1, True), (two.replace("top_right=25", "top_right=0"), 2, True),
+                (one.replace("bottom_left=7", "bottom_left=0"), 1, True),
+                (two.replace("bottom_right=9", "bottom_right=4705"), 2, True),
+                (two.replace("top_left=13", "top_left=-1"), 2, True)):
+            with self.assertRaises(ValueError):
+                probe.verify_wide_margin_rgb(log, mode=mode, wide=enabled)
+
     def test_events_and_requirements(self):
         self.assertEqual(len(probe.events(LOG)), 2)
         probe.require(LOG, "options_boot", load="missing", volume="100")

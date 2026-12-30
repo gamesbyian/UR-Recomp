@@ -194,6 +194,28 @@ def verify_gameplay_wide_draw(log: str, *, mode: int, wide: bool) -> None:
         raise ValueError(f"Original mode {mode} did not retain fixed gameplay geometry")
 
 
+def verify_wide_margin_rgb(log: str, *, mode: int, wide: bool) -> None:
+    """Require actual horizontal RGB variation, not a reported raster size."""
+    prefix = "UR_BALDOSA_WIDE_MARGIN_RGB "
+    matches = re.findall(
+        r"(?m)^UR_BALDOSA_WIDE_MARGIN_RGB mode=(\d+) top_left=(\d+) "
+        r"top_right=(\d+) bottom_left=(\d+) bottom_right=(\d+)$", log)
+    if log.count(prefix) != len(matches):
+        raise ValueError("Malformed native wide margin receipt")
+    if not wide:
+        if matches:
+            raise ValueError("Original gameplay unexpectedly produced wide margins")
+        return
+    if len(matches) != 1 or int(matches[0][0]) != mode:
+        raise ValueError("Missing, duplicate or wrong-mode native margin receipt")
+    tl, tr, bl, br = map(int, matches[0][1:])
+    # Each half contains 112 rows of 42 adjacent pixel pairs per side.
+    if any(n > 112 * 42 for n in (tl, tr, bl, br)):
+        raise ValueError("Impossible native margin transition count")
+    if not (tl + bl and tr + br) or (mode != 1 and not all((tl, tr, bl, br))):
+        raise ValueError("Native wide margins are flat or edge-replicated")
+
+
 def run_wide_practice(exe: Path, rom: Path, out: Path, *,
                       timeout: int, video: str) -> dict:
     # Independent fresh Original control and player-selected 16:9, then a
@@ -226,6 +248,7 @@ def run_wide_practice(exe: Path, rom: Path, out: Path, *,
             exe, rom, user, work, "11", video, timeout,
             volume=100, reuse_config=wide, script=route, wide_draw=True)
         verify_practice_wide_draw(log, wide=wide)
+        verify_wide_margin_rgb(log, mode=1, wide=wide)
         if wide and options.read_bytes() != before:
             raise ValueError("Cold 16:9 Practice rewrote the saved Options bytes")
         # Cold independent 2P process using the same actual player preference.
@@ -238,10 +261,13 @@ def run_wide_practice(exe: Path, rom: Path, out: Path, *,
             volume=100, script=two_player_route, wide_draw=True,
             profile_select=False)
         verify_two_player_wide_draw(two_player_log, wide=wide)
+        verify_wide_margin_rgb(two_player_log, mode=2, wide=wide)
         if (options.read_bytes() if options.exists() else None) != options_before:
             raise ValueError("Cold 2P gameplay rewrote the saved Options bytes")
     return {"original_1p_draw": True, "cold_16x9_1p_draw": True,
             "original_2p_draw": True, "cold_16x9_2p_draw": True,
+            "cold_16x9_1p_nonflat_rgb_margins": True,
+            "cold_16x9_2p_nonflat_rgb_margins_both_halves": True,
             "physical_display_certified": False}
 
 

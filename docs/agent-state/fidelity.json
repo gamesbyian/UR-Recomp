@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 496,
+  "revision": 497,
   "status": "running",
-  "updated_utc": "2026-12-30T06:04:24Z",
+  "updated_utc": "2026-12-30T07:01:54Z",
   "last_confirmed": {
-    "kind": "attract_root_exit_stale_contract_repair",
-    "source_sha": "abf5fed155cc561c1d98c8e72ebcc05019cbd06c",
-    "url": "https://github.com/gamesbyian/UR-Recomp/commit/abf5fed155cc561c1d98c8e72ebcc05019cbd06c",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev495, Windows rev587 and main0eccdb03cabbbdbf997193973e96ee8678f6ae2f. PR3581 original exact head cc35e8bda740f8dea2c0e0f7af4736e55631d0d7: hygiene52683812523, atlas52683812404 and seam52683812482 passed; visual52683812560 skipped; native52683812500/job163044028896 failed before compilation at title presenter contract, and tooling52683812426/job163044028415 failed with exactly two reported stale dispatcher upper-bound assertions (51 rather than newly registered 53). Inspected failed logs and actual PR diff. Atomically committed test-only correction abf5fed155cc561c1d98c8e72ebcc05019cbd06c, retaining exact upper bound 53 and additionally rejecting stale bounds 51/52; no assertion removal or production changes. Verified PR head and both new blobs. Automatic revised native52691649224 and visual52691649172 in progress; tooling52691649181, seam52691649184, atlas52691649195, hygiene52691649171 queued at lookup. No manual rebuild or dispatch. Runtime still unverified; after successful native package, execute focused modes52/53 against exact provenance and retain old modes as regression controls, only then integrate; coordinate with Windows #3582 wide-frame publication and avoid interfering with ordinary wide consumer work. No candidate/physical/formal credit, preserve QA08 and Zoo audio holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "attract_root_exact_package_runtime_dispatch",
+    "source_sha": "24c3311e2b7b40d3232783b6caf19f608caf28e9",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52700092219",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev496. Windows rev588 integrated #3582 at 5ad3faa0438aedacfa84563e17c7698f6377377d and owns ordinary wide-frame consumer. Exact PR3581 head abf5fed155cc561c1d98c8e72ebcc05019cbd06c: native52691649224/job163069599574 compiled and passed all executed steps; tooling52691649181, hygiene52691649171, atlas52691649195, seam52691649184 passed; visual52691649172 skipped; new root modes not exercised by automatic native build. Run metadata binds exact head and PR3581; synthetic source abee94d7cf365d18c7ed29c34e3399ddea78c50d, parents 0eccdb03cabbbdbf997193973e96ee8678f6ae2f and exact head, tree4abe3d40f769c595aa6128d279ac6a2ca6414b9b. Immutable ROM-free package artifact18217701441 outer SHA256 674ce7c3b471b235c0c23a712ee9373690d1f2c5e0c7b7404f202ec34fde834a; binding18217746334 outer SHA256 45d8f8acc3cde6b78dd9e93c0516b6201247ba891e17000332b0159547112834, both unexpired. Created isolated experiment branch from current main 5ad3faa0, exact retrieval script commit bd25940ae18b464d98c8ccbb06966248ee6c16dc, native harness 91ccf2e291c730338da6ec8bb5e14c69258d310e, manifest 91e776926302f21e6e22989f56d7a9b24d9da3f5, request head24c3311e2b7b40d3232783b6caf19f608caf28e9. Retains existing cohort unit functions, experiment-only entry uses pinned PR artifact pair, no fixture, no changes to standing workflow, exact inner ZIP/manifest/PE binding, isolated per-route temp root, modes52/53 first and controls35/36/37/20 sequentially, no raw ROM/save/log retention, bounded receipt only. Push run52700092219 queued at lookup. No runtime result yet, no new production edit, merge, redundant compilation, candidate replacement or formal/physical credit; preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -614,12 +614,18 @@
     52683812523,
     52683812404,
     52683812482,
-    52683812560
+    52683812560,
+    52691649224,
+    52691649171,
+    52691649172,
+    52691649195,
+    52691649181,
+    52691649184
   ],
   "next": {
     "work_id": "modern_attract_root_exit",
-    "action": "Verify PR3581, fix real failures, run targeted native mode52/53 on exact changed PE then integrate if clean.",
-    "first_move": "Inspect revised exact-head checks 52691649224/52691649181 and current main/Windows stream. If successful, reuse actual PR build artifact with exact provenance for focused 52/53 (visual workflow may skip); source tests alone insufficient. Verify no modal/Options/Records interception and source stable D7; preserve existing modes and controls.",
+    "action": "Verify focused exact-package native experiment 52700092219 and integrate PR3581 if clean.",
+    "first_move": "Read jobs and bounded JSON receipt, independently authenticate exact PR/source/package and per-mode observations. If failure inspect relevant evidence and fix cause without weakening assertions. Review current main and PR conflict/shared code with Windows #3582 integration; preserve controls and merge when proportionate verification is sufficient.",
     "pass_condition": "Actual native semantic pad/keyboard root demo recovery with unchanged source admission, no launch on exit edge, proportionate regression and merge. No self-awarded gate credit."
   },
   "fallback": {
@@ -3677,7 +3683,7 @@
     }
   },
   "pending_attract_root_exit": {
-    "status": "pr_open_contract_repaired_ci_pending",
+    "status": "pr_checks_passed_targeted_native_queued",
     "pr": 3581,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3581",
     "branch": "fidelity/attract-root-exit-20261230",
@@ -3707,6 +3713,17 @@
         52691649195,
         52691649171
       ]
+    },
+    "targeted_runtime": {
+      "branch": "experiments/fidelity-attract-root-exit-20261230",
+      "source_sha": "24c3311e2b7b40d3232783b6caf19f608caf28e9",
+      "base_sha": "5ad3faa0438aedacfa84563e17c7698f6377377d",
+      "run_id": 52700092219,
+      "producer_run": 52691649224,
+      "producer_source": "abee94d7cf365d18c7ed29c34e3399ddea78c50d",
+      "package_id": 18217701441,
+      "binding_id": 18217746334,
+      "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev496. Windows rev588 integrated #3582 at 5ad3faa0438aedacfa84563e17c7698f6377377d and owns ordinary wide-frame consumer. Exact PR3581 head abf5fed155cc561c1d98c8e72ebcc05019cbd06c: native52691649224/job163069599574 compiled and passed all executed steps; tooling52691649181, hygiene52691649171, atlas52691649195, seam52691649184 passed; visual52691649172 skipped; new root modes not exercised by automatic native build. Run metadata binds exact head and PR3581; synthetic source abee94d7cf365d18c7ed29c34e3399ddea78c50d, parents 0eccdb03cabbbdbf997193973e96ee8678f6ae2f and exact head, tree4abe3d40f769c595aa6128d279ac6a2ca6414b9b. Immutable ROM-free package artifact18217701441 outer SHA256 674ce7c3b471b235c0c23a712ee9373690d1f2c5e0c7b7404f202ec34fde834a; binding18217746334 outer SHA256 45d8f8acc3cde6b78dd9e93c0516b6201247ba891e17000332b0159547112834, both unexpired. Created isolated experiment branch from current main 5ad3faa0, exact retrieval script commit bd25940ae18b464d98c8ccbb06966248ee6c16dc, native harness 91ccf2e291c730338da6ec8bb5e14c69258d310e, manifest 91e776926302f21e6e22989f56d7a9b24d9da3f5, request head24c3311e2b7b40d3232783b6caf19f608caf28e9. Retains existing cohort unit functions, experiment-only entry uses pinned PR artifact pair, no fixture, no changes to standing workflow, exact inner ZIP/manifest/PE binding, isolated per-route temp root, modes52/53 first and controls35/36/37/20 sequentially, no raw ROM/save/log retention, bounded receipt only. Push run52700092219 queued at lookup. No runtime result yet, no new production edit, merge, redundant compilation, candidate replacement or formal/physical credit; preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
     }
   }
 }

@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 494,
+  "revision": 495,
   "status": "running",
-  "updated_utc": "2026-12-30T04:03:50Z",
+  "updated_utc": "2026-12-30T05:04:32Z",
   "last_confirmed": {
-    "kind": "native_authentic_repeat_practice_exclusion",
-    "source_sha": "e59e1d9ed680643a1a1af9d4f9b05f1b4dd4b67d",
-    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52667865486",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and live checkpoint rev493; inspected execution queue and project plan. Exact attempt4 run52667865486 source e59e1d9ed680643a1a1af9d4f9b05f1b4dd4b67d, validation162991685553 and native162991869372 passed. All five cohort tests passed, immutable package retrieval succeeded. Independently downloaded receipt18206596619, sole JSON CRC clean, ZIP SHA256 5a0202393fa176250b0cc5d6b26b5a059bfa1b15a09548476fad99867491d390 matches API and upload log. Bound to synthetic merge90821daee9dc64c06c915072033db1d952f1f78b, producer52613902980 exe5566d9cfc052674e18137346e8223a165e849b3ff801f34eb8678364a7184f34, separate fixture52487296719. Actual Authentic stock Dragster active frame945, exact2080 input frames to result0x99 frame3025 settled3031; foreground X down/up advanced120 frames to3151, zero rewind, repeat, Practice admission/restoration, Modern root/profile/archives or Modern publication. Ordinary A reached0xf6 at3226, stock save8192 bytes. Issue535 comment8209366587. Provenance regression and scoped Authentic exclusion closed; no new runtime defect, no production change or redundant compilation, no integrated-main binary claim. Physical controllers, visual Repeat strip and private-replay negative runtime remain unverified; retain QA08/Zoo auditory holds and formal 0/45 0/12. Next choose highest-value concrete incomplete player journey or defect; avoid additional repeat-path probes absent a product decision. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "modern_attract_root_exit_source_fix_pr",
+    "source_sha": "cc35e8bda740f8dea2c0e0f7af4736e55631d0d7",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3581",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, open issues, and resumed live rev494. Windows rev586 integrated #3580 and owns calibrated wider live scene staging; coordinate before shared root integration. Historical #890 P2 restart fix #2990 merged; #2079 rapid title demo exit #2758 merged with existing modes35–37. Current main0eccdb03cabbbdbf997193973e96ee8678f6ae2f still restricts actual Start/Return exit to visible title, even after A has entered root during active demo; existing mode20 witnesses deferred Play until natural recovery around frame3818. Fresh source-confirmed UX gap: pressing Start on gameplay root merely chooses/denies rather than exiting guest. PR3581 ready exact head cc35e8bda740f8dea2c0e0f7af4736e55631d0d7 adds narrowly scoped root gameplay Start/Return bridge reuse (Play/Practice/Multiplayer only, no Records/Options, modal, join, quit, pending route or recovered demo), active-demo hint, preserves original observed D7+60, release handling and no automatic host confirmation. Modes52/53 require A wake→A root→denied A→fresh real semantic Start/Return held repeat/release→source MAIN recovered by2050, no handoff, existing natural/rapid modes retained. Added capture driver routes; source readback only, not compiled or runtime tested. Visual baseline automatic job is branch-filtered and may skip: reuse exact PR Windows package to execute focused modes52/53 before merge; do not rebuild just for capture or dispatch broad redundant workflow. No candidate change, no physical or formal credit; preserve QA08/Zoo audio holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -611,10 +611,10 @@
     52667865486
   ],
   "next": {
-    "work_id": "next_material_player_journey",
-    "action": "Identify and advance highest-value demonstrated runtime defect or incomplete player journey from current main and live issue state; retain remaining Repeat exclusions as scoped gaps.",
-    "first_move": "Check current product source and open runtime issue status, plus latest Windows checkpoint to avoid overlap. Prefer reuse of an existing exact PE or a focused product change; do not repeat successful Authentic/ordinary/Practice diagnostics.",
-    "pass_condition": "Concrete runtime repair integrated with proportionate verification, or meaningful new source-bound player journey evidence; no self-awarded gate credit."
+    "work_id": "modern_attract_root_exit",
+    "action": "Verify PR3581, fix real failures, run targeted native mode52/53 on exact changed PE then integrate if clean.",
+    "first_move": "Inspect exact-head required checks, current Windows stream and main drift. Use actual build artifact with exact provenance; source tests alone insufficient. Verify no modal/Options/Records interception and source stable D7; preserve existing modes and controls.",
+    "pass_condition": "Actual native semantic pad/keyboard root demo recovery with unchanged source admission, no launch on exit edge, proportionate regression and merge. No self-awarded gate credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -3669,5 +3669,20 @@
         }
       }
     }
+  },
+  "pending_attract_root_exit": {
+    "status": "pr_open_source_only",
+    "pr": 3581,
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3581",
+    "branch": "fidelity/attract-root-exit-20261230",
+    "base_sha": "0eccdb03cabbbdbf997193973e96ee8678f6ae2f",
+    "head_sha": "cc35e8bda740f8dea2c0e0f7af4736e55631d0d7",
+    "blobs": {
+      "tools/baldosa_native_modern_root.cpp": "77dc43ec7d3f459965abbfb798bb188c8e8c5210",
+      "tests/unit/test_modern_title_default_stock_attract.py": "5e313a107bc5e9f421f3a58df8f6641bc49b8838",
+      "tools/qa_modern_visual_win32_capture_driver.py": "27a007fc8d447435111f5a464f7e9594a7180517"
+    },
+    "issue": "https://github.com/gamesbyian/UR-Recomp/issues/2079",
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, open issues, and resumed live rev494. Windows rev586 integrated #3580 and owns calibrated wider live scene staging; coordinate before shared root integration. Historical #890 P2 restart fix #2990 merged; #2079 rapid title demo exit #2758 merged with existing modes35–37. Current main0eccdb03cabbbdbf997193973e96ee8678f6ae2f still restricts actual Start/Return exit to visible title, even after A has entered root during active demo; existing mode20 witnesses deferred Play until natural recovery around frame3818. Fresh source-confirmed UX gap: pressing Start on gameplay root merely chooses/denies rather than exiting guest. PR3581 ready exact head cc35e8bda740f8dea2c0e0f7af4736e55631d0d7 adds narrowly scoped root gameplay Start/Return bridge reuse (Play/Practice/Multiplayer only, no Records/Options, modal, join, quit, pending route or recovered demo), active-demo hint, preserves original observed D7+60, release handling and no automatic host confirmation. Modes52/53 require A wake→A root→denied A→fresh real semantic Start/Return held repeat/release→source MAIN recovered by2050, no handoff, existing natural/rapid modes retained. Added capture driver routes; source readback only, not compiled or runtime tested. Visual baseline automatic job is branch-filtered and may skip: reuse exact PR Windows package to execute focused modes52/53 before merge; do not rebuild just for capture or dispatch broad redundant workflow. No candidate change, no physical or formal credit; preserve QA08/Zoo audio holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

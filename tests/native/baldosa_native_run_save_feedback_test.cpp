@@ -62,6 +62,26 @@ int main() {
         painter, pixels.data(), 344, 224,
         BaldosaNativeRunSaveFeedback::NotSaved, 342));
     assert(fill_x == 75 && border_x == 75 && label_x == 88);
+    // Receipt acknowledgement supersedes the ordinary saved-pair status
+    // only for 2P; neither a pending nor rejected receipt becomes credited.
+    using Feedback = BaldosaNativeRunSaveFeedback;
+    for (auto fixture : {Feedback::FixtureCredited, Feedback::FixturePending,
+                         Feedback::FixtureRejected}) {
+        const char* expected = fixture == Feedback::FixtureCredited
+            ? "FIXTURE CREDITED" : fixture == Feedback::FixturePending
+            ? "FIXTURE SAVE PENDING" : "FIXTURE NOT CREDITED";
+        assert(baldosa_native_result_feedback(Feedback::Saved, fixture, 2) == fixture);
+        assert(baldosa_native_result_feedback(Feedback::None, fixture, 2) == fixture);
+        assert(baldosa_native_result_feedback(Feedback::Saved, fixture, 1) == Feedback::Saved);
+        for (int width : {256, 342}) {
+            assert(render_baldosa_native_run_save_feedback(
+                painter, pixels.data(), 344, 224, fixture, width));
+            assert(label == expected && label.size() <= 20);
+            assert(fill_x == (width - 192) / 2 && border_x == fill_x && label_x == fill_x + 13);
+        }
+    }
+    assert(baldosa_native_result_feedback(Feedback::Saved, Feedback::None, 2) == Feedback::Saved);
+    assert(baldosa_native_result_feedback(Feedback::NotSaved, Feedback::None, 2) == Feedback::NotSaved);
     const auto previous_fill = fill_calls;
     assert(!render_baldosa_native_run_save_feedback(
         painter, pixels.data(), 256, 224,

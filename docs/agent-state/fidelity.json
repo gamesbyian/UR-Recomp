@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 499,
+  "revision": 500,
   "status": "running",
-  "updated_utc": "2026-12-30T09:02:30Z",
+  "updated_utc": "2026-12-30T10:02:00Z",
   "last_confirmed": {
     "kind": "attract_root_exit_integrated",
     "source_sha": "fe8f5c2f742d65b69c183868e149c00544163cf0",
@@ -621,12 +621,17 @@
     52691649195,
     52691649181,
     52691649184,
-    52700092219
+    52700092219,
+    52717064936,
+    52717064838,
+    52717065051,
+    52717064874,
+    52717064949
   ],
   "next": {
     "work_id": "stock_main_reentry",
     "action": "Verify and integrate #3584 if native reentry and regression evidence supports it.",
-    "first_move": "Check exact head automatic jobs and actual native mode coverage; reuse successful exact PR package for focused modes30 and post-race/keyboard/orphan-P2 regression as necessary, repair source or stale tests at cause. Coordinate Windows wide consumer shared root changes.",
+    "first_move": "Check revised exact-head workflows and compare source identity; reuse successful matching package for targeted mode30 and post-race/keyboard/orphan-P2 regressions, unless automatic results already establish witnesses. Coordinate Windows #3585 before integration.",
     "pass_condition": "Actual source early MAIN rejection and settled fresh input reentry, preserved ordinary gameplay and Records navigation; applicable checks and safe integration; no gate credit."
   },
   "fallback": {
@@ -841,10 +846,10 @@
     "prior_source_sha": "019ab74d59ec824c5d1d356403d9a3e3bf91190c"
   },
   "last_continuation": {
-    "kind": "stock_main_reentry_pr_open",
+    "kind": "stock_main_reentry_fixture_repaired",
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3584",
-    "source_sha": "49939d66f075ea4a0cf9f6c9c02315a845763ec7",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, historical work queue, live fidelity rev498 and Windows rev590 (wide NMI scene admission #3583 merged; ordinary wide consumer separately owned). Current main5a4f9800d8b232f19a6db3001fad7bd727bd172b. Reviewed open player-visible issues #1751 (existing save refusal fix; independent human acceptance remains), #890 (historical restart correction), #969 (native tournament implementation already in current root and open draft #3446), #971 and existing reentry route. Chose credible latent input ownership risk in #971: current root documents actual Switcher raw D7/3C scratch before active race and existing source qualifier and eight-frame 1P seat invalidation; reopen_on_observed_stock_main still admits a single raw D7 and may steal focus or restore Practice scratch early. No actual player misnavigation reproduction yet. PR3584 adds independent consecutive qualified MAIN counter, reuse of existing eight-frame interval, current qualified state recheck before reentry, reset on startup/reopen/nonqualified frame, preserves keyboard/P1/orphan P2 edge ownership and original gameplay, updates existing Escape smoke, extends existing real SDL mode30 with early authority rejection on genuine MAIN and subsequent settled virtual-pad B and existing Records path. Test source contracts updated. Exact head49939d66f075ea4a0cf9f6c9c02315a845763ec7, read back root15b8b17ad7df0ec2eaebade3034d7bcd830f876e and test ed6acd9434cd41fe5a1acb7ec78b48f4572815c7. Native52717064936 in progress; tooling52717064838, hygiene52717065051, seam52717064874 queued; visual52717064949 skipped. No native runtime result yet, no new candidate, merge or formal/physical credit. If checks succeed, reuse exact PR executable and run mode30 plus post-race reentry and relevant keyboard/orphan-pad controls if available; inspect actual logs for negative and settled witness, responsiveness and no held-button regression; fix any failure at cause. Coordinate shared source with Windows before integration. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "source_sha": "5e60ebc8be45bbbc805539ad39e76d0b5cd46b0a",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev499 and Windows rev591 (#3585 centered wide ghost open; coordinate before shared integration). Exact original PR3584 head49939d66f075ea4a0cf9f6c9c02315a845763ec7: native52717064936/job163153252442 passed, hygiene52717065051 and seam52717064874 passed; visual52717064949 skipped. Tooling52717064838/job163153251155 reported one error across four shards, test_settled_single_player_handoff_and_immediate_two_player_revocation. Source inspection shows old extraction end at reopen_test now includes independent reentry observer whose symbols are absent from seat-only C++ fixture. Corrected extraction boundary to the start of new observer (all previous revocation assertions retained; independent reentry source/runtime contracts unchanged), test-only commit5e60ebc8be45bbbc805539ad39e76d0b5cd46b0a, read back blob3051885ee6137854ce2230dddcb75d4258dd0c0b. Exact revised workflows not yet returned at initial lookup. Prior successful native run produced unexpired ROM-free package18229490748 digest4a34bb1aa4afff1f42457847bdd2bc788646154549e833305e93070b81a20ad6 and binding18228364784 digest3643da78db1286e4b886eabc625a9eb9b576f66dc730abcf0f97c17db4286594; use provenance-bound package for targeted test if sufficient, or revised automatic package. Native log has no explicit mode30 early denial marker at lookup; targeted runtime remains pending. No manual broad rerun, new production change, merge, physical evidence, nominee replacement or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -3759,13 +3764,13 @@
     "merge_sha": "fe8f5c2f742d65b69c183868e149c00544163cf0"
   },
   "pending_stock_main_reentry": {
-    "status": "pr_open_native_verification_pending",
+    "status": "test_fixture_repaired_native_passed_targeted_pending",
     "pr": 3584,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3584",
     "issue": "https://github.com/gamesbyian/UR-Recomp/issues/971",
     "branch": "fidelity/stock-main-reentry-20261230",
     "base_sha": "5a4f9800d8b232f19a6db3001fad7bd727bd172b",
-    "head_sha": "49939d66f075ea4a0cf9f6c9c02315a845763ec7",
+    "head_sha": "5e60ebc8be45bbbc805539ad39e76d0b5cd46b0a",
     "runs": [
       52717064936,
       52717064838,
@@ -3773,6 +3778,16 @@
       52717064874,
       52717064949
     ],
-    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, historical work queue, live fidelity rev498 and Windows rev590 (wide NMI scene admission #3583 merged; ordinary wide consumer separately owned). Current main5a4f9800d8b232f19a6db3001fad7bd727bd172b. Reviewed open player-visible issues #1751 (existing save refusal fix; independent human acceptance remains), #890 (historical restart correction), #969 (native tournament implementation already in current root and open draft #3446), #971 and existing reentry route. Chose credible latent input ownership risk in #971: current root documents actual Switcher raw D7/3C scratch before active race and existing source qualifier and eight-frame 1P seat invalidation; reopen_on_observed_stock_main still admits a single raw D7 and may steal focus or restore Practice scratch early. No actual player misnavigation reproduction yet. PR3584 adds independent consecutive qualified MAIN counter, reuse of existing eight-frame interval, current qualified state recheck before reentry, reset on startup/reopen/nonqualified frame, preserves keyboard/P1/orphan P2 edge ownership and original gameplay, updates existing Escape smoke, extends existing real SDL mode30 with early authority rejection on genuine MAIN and subsequent settled virtual-pad B and existing Records path. Test source contracts updated. Exact head49939d66f075ea4a0cf9f6c9c02315a845763ec7, read back root15b8b17ad7df0ec2eaebade3034d7bcd830f876e and test ed6acd9434cd41fe5a1acb7ec78b48f4572815c7. Native52717064936 in progress; tooling52717064838, hygiene52717065051, seam52717064874 queued; visual52717064949 skipped. No native runtime result yet, no new candidate, merge or formal/physical credit. If checks succeed, reuse exact PR executable and run mode30 plus post-race reentry and relevant keyboard/orphan-pad controls if available; inspect actual logs for negative and settled witness, responsiveness and no held-button regression; fix any failure at cause. Coordinate shared source with Windows before integration. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, historical work queue, live fidelity rev498 and Windows rev590 (wide NMI scene admission #3583 merged; ordinary wide consumer separately owned). Current main5a4f9800d8b232f19a6db3001fad7bd727bd172b. Reviewed open player-visible issues #1751 (existing save refusal fix; independent human acceptance remains), #890 (historical restart correction), #969 (native tournament implementation already in current root and open draft #3446), #971 and existing reentry route. Chose credible latent input ownership risk in #971: current root documents actual Switcher raw D7/3C scratch before active race and existing source qualifier and eight-frame 1P seat invalidation; reopen_on_observed_stock_main still admits a single raw D7 and may steal focus or restore Practice scratch early. No actual player misnavigation reproduction yet. PR3584 adds independent consecutive qualified MAIN counter, reuse of existing eight-frame interval, current qualified state recheck before reentry, reset on startup/reopen/nonqualified frame, preserves keyboard/P1/orphan P2 edge ownership and original gameplay, updates existing Escape smoke, extends existing real SDL mode30 with early authority rejection on genuine MAIN and subsequent settled virtual-pad B and existing Records path. Test source contracts updated. Exact head49939d66f075ea4a0cf9f6c9c02315a845763ec7, read back root15b8b17ad7df0ec2eaebade3034d7bcd830f876e and test ed6acd9434cd41fe5a1acb7ec78b48f4572815c7. Native52717064936 in progress; tooling52717064838, hygiene52717065051, seam52717064874 queued; visual52717064949 skipped. No native runtime result yet, no new candidate, merge or formal/physical credit. If checks succeed, reuse exact PR executable and run mode30 plus post-race reentry and relevant keyboard/orphan-pad controls if available; inspect actual logs for negative and settled witness, responsiveness and no held-button regression; fix any failure at cause. Coordinate shared source with Windows before integration. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "previous_head_sha": "49939d66f075ea4a0cf9f6c9c02315a845763ec7",
+    "fixture_repair": {
+      "failed_run": 52717064838,
+      "failed_job": 163153251155,
+      "prior_native_run": 52717064936,
+      "prior_package_id": 18229490748,
+      "prior_binding_id": 18228364784,
+      "blob": "3051885ee6137854ce2230dddcb75d4258dd0c0b",
+      "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev499 and Windows rev591 (#3585 centered wide ghost open; coordinate before shared integration). Exact original PR3584 head49939d66f075ea4a0cf9f6c9c02315a845763ec7: native52717064936/job163153252442 passed, hygiene52717065051 and seam52717064874 passed; visual52717064949 skipped. Tooling52717064838/job163153251155 reported one error across four shards, test_settled_single_player_handoff_and_immediate_two_player_revocation. Source inspection shows old extraction end at reopen_test now includes independent reentry observer whose symbols are absent from seat-only C++ fixture. Corrected extraction boundary to the start of new observer (all previous revocation assertions retained; independent reentry source/runtime contracts unchanged), test-only commit5e60ebc8be45bbbc805539ad39e76d0b5cd46b0a, read back blob3051885ee6137854ce2230dddcb75d4258dd0c0b. Exact revised workflows not yet returned at initial lookup. Prior successful native run produced unexpired ROM-free package18229490748 digest4a34bb1aa4afff1f42457847bdd2bc788646154549e833305e93070b81a20ad6 and binding18228364784 digest3643da78db1286e4b886eabc625a9eb9b576f66dc730abcf0f97c17db4286594; use provenance-bound package for targeted test if sufficient, or revised automatic package. Native log has no explicit mode30 early denial marker at lookup; targeted runtime remains pending. No manual broad rerun, new production change, merge, physical evidence, nominee replacement or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    }
   }
 }

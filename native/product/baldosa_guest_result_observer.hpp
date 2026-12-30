@@ -25,6 +25,13 @@ enum class BaldosaSettledResultKind : std::uint8_t {
     OrdinaryTwoPlayerRace,
 };
 
+// Distinguish ordinary unarmed play from a refused explicitly armed fixture.
+// The refusal is presentation evidence only and cannot authorize a receipt.
+struct BaldosaTournamentCaptureBinding {
+    std::optional<std::string> token{};
+    bool refused = false;
+};
+
 struct BaldosaSettledResult {
     BaldosaSettledResultKind kind = BaldosaSettledResultKind::TimedOnePlayerRace;
     std::uint64_t first_race_host_frame = 0;
@@ -45,6 +52,7 @@ struct BaldosaSettledResult {
     // Host coordinator token retained from the first eligible 2P frame only.
     // Never derive a fixture identity from the terminal result or Records.
     std::optional<std::string> tournament_capture_attempt{};
+    bool tournament_capture_refused = false;
 };
 
 // The active frame on the exact completed-run input timeline. The first
@@ -59,8 +67,9 @@ class BaldosaGuestResultObserver {
 public:
     using GhostSampleReader = decltype(&read_completed_run_ghost_world_sample);
     // The host supplies the already-armed coordinator and confirmed seats.
-    // Called once at source-identified 2P Race entry; null means no credit.
-    using TwoPlayerAttemptBinder = std::optional<std::string> (*)(int course_index);
+    // Called once at source-identified 2P Race entry. An unarmed race
+    // and a refused armed attempt both carry no token, but differ in feedback.
+    using TwoPlayerAttemptBinder = BaldosaTournamentCaptureBinding (*)(int course_index);
     explicit BaldosaGuestResultObserver(GhostSampleReader reader = nullptr)
         : ghost_reader_(reader) {}
     void reset() noexcept;
@@ -91,7 +100,7 @@ private:
     int race_course_index_ = 0;
     UrUniracersLineSnapshot previous_line_{};
     std::optional<std::uint64_t> p1_finish_ticks60_;
-    std::optional<std::string> tournament_capture_attempt_;
+    BaldosaTournamentCaptureBinding tournament_capture_{};
     CompletedRunRecorder resolved_inputs_;
     std::uint64_t captured_input_frames_ = 0;
     std::optional<BaldosaGhostFrameCursor> ghost_frame_cursor_;

@@ -11,6 +11,7 @@
 #include "modern_root_physical_edges.hpp"
 #include "baldosa_native_records_summary.hpp"
 #include "baldosa_native_run_record_admission.hpp"
+#include "baldosa_guest_result_observer.hpp"
 #include "completed_run_replay.hpp"
 #include "baldosa_native_profile_path_guard.hpp"
 #include "baldosa_native_multiplayer_records_summary.hpp"
@@ -2514,21 +2515,33 @@ extern "C" int ur_baldosa_modern_root_source_bound_2p_profiles(
 }
 
 // Called only by the real guest-frame observer, never by a terminal result.
-std::optional<std::string>
+ur::product::BaldosaTournamentCaptureBinding
 ur_baldosa_modern_root_bind_tournament_attempt(int course_index) {
-    if (!g_tournament_host.awaiting_capture()) return std::nullopt;
+    if (!g_tournament_host.awaiting_capture()) return {};
     ur::product::HostProfileCatalogEntry p1{}, p2{};
     if (!ur_baldosa_modern_root_source_bound_2p_profiles(&p1, &p2) ||
         !confirmed_join_still_admissible()) {
         g_tournament_host.abandon_unsettled();
-        return std::nullopt;
+        return {std::nullopt, true};
     }
-    return g_tournament_host.bind(p1.profile_id, p2.profile_id, course_index);
+    auto token = g_tournament_host.bind(p1.profile_id, p2.profile_id, course_index);
+    const bool refused = !token;
+    return {std::move(token), refused};
 }
 
 extern "C" void ur_baldosa_modern_root_tournament_pair_published(
-    const std::optional<std::string>* token, const std::string* path) {
-    if (!token || !*token || !path || path->empty()) return;
+    const std::optional<std::string>* token, const std::string* path,
+    bool capture_refused) {
+    if (!token || !path || path->empty()) return;
+    if (!*token) {
+        // This exact ordinary Records pair was saved, but an armed fixture
+        // had already been refused at source race entry (e.g. wrong course).
+        // An ordinary unarmed race has no such refusal and keeps RECORD SAVED.
+        if (capture_refused)
+            g_tournament_save_feedback =
+                ur::product::BaldosaNativeRunSaveFeedback::FixtureRejected;
+        return;
+    }
     // Explicit native smoke route only: the ordinary writer has returned
     // success, but the coordinator has not yet attempted the fixture claim.
     // The harness must terminate this disposable process externally.

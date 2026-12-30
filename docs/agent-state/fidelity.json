@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 508,
+  "revision": 509,
   "status": "running",
-  "updated_utc": "2026-12-30T17:07:30Z",
+  "updated_utc": "2026-12-30T17:56:47Z",
   "last_confirmed": {
-    "kind": "tournament_result_feedback_pr_opened",
-    "source_sha": "5af0b6dc38c75e7f692d3f28bf1a5a80b748a8a7",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3590",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev507 and Windows rev598 (#3589 wide Practice cold witness integrated). Main53fcd991504e22602d8ad1ae3630ee867f5097d8. Reviewed open player issues and existing QA08/Zoo auditory holds; no new causal evidence warrants another trace. Inspected native tournament receipt publication, result-strip renderer and lifetime, existing coordinator retry. Source-confirmed gap: ordinary Records pair may be saved while tournament receipt is pending/rejected; the callback reports the outcome only to stderr, while the stock result strip reports ordinary record status. PR3590 exact head5af0b6dc38c75e7f692d3f28bf1a5a80b748a8a7 adds distinct credited/pending/not credited fixture feedback using existing result strip; receipt state independent of ordinary callback order, only active for 2P, cleared on leaving result/root reentry/configuration. No scoring, durable receipt retry, storage format or guest change. Extended existing C++ renderer regression covers three outcomes, 1P exclusion, ordinary fallback and 256/342 widths. Exact PR diff inspected and file hashes verified via API. Native Windows52798647372, tooling52798647309, hygiene52798647308, native boot52798647349, seam52798647455 in progress; optional visual52798647357 skipped. Mergeable at lookup. No actual player storage failure, executed regression or live result rendering verified yet; no merge, manual duplicate dispatch, nominee change or formal/physical credit. Next verify actual compiled regression and automatic native tournament/ordinary 2P paths, confirm actual receipt callback/result lifetime and no misleading status on ordinary races; if automatic coverage lacks actual fixture-feedback witness use cheapest targeted existing exact package/fixture or host callback regression (do not weaken fault/receipt checks). Coordinate Windows shared-root edits before integration. Keep QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "tournament_feedback_native_pass_host_regression_added",
+    "source_sha": "f2861aeeb6474a337f5dbd4210f995065d601a58",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3590#issuecomment-8229870391",
+    "result": "Read live fidelity rev508, main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and Windows rev599. Exact initial head 5af0b6dc38c75e7f692d3f28bf1a5a80b748a8a7: all five applicable automatic workflows passed (visual baseline skipped). Tooling 7750 tests including 174 skips, zero failures. Windows job 163430117113 reports actual earned tournament fixture and cold History, three-entrant scoring and successor cold restore, ordinary 2P pair/cold Records and 1P earned return. This establishes persistence and ordinary-route regressions, not actual rendering of the new text; I could not establish execution of the standalone renderer regression from timing logs. Added test-only commit f2861aeeb6474a337f5dbd4210f995065d601a58 to explicitly compile the existing renderer test and execute extracted shipping callback and result-lifetime block with simulated coordinator outcomes, both callback orders, missing token/path, ordinary result and root/handoff/new-race/mode exits. No production changes since tested head. New exact-head checks not yet visible; do not merge until focused test executes. Windows #3591 changes disjoint Options probe/test only. No actual storage-failure session, physical or visual credit, nominee change or formal acceptance.\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -640,13 +640,19 @@
     52779141151,
     52779141174,
     52779141331,
-    52779141258
+    52779141258,
+    52798647372,
+    52798647309,
+    52798647308,
+    52798647349,
+    52798647455,
+    52798647357
   ],
   "next": {
     "work_id": "tournament_result_feedback_verification",
-    "action": "Verify PR3590 exact-head regression and actual native tournament result feedback, then integrate when proportionate evidence is sufficient.",
-    "first_move": "Inspect exact automatic workflow jobs and relevant logs. Verify receipt-status mapping and result-strip lifetime including ordinary 2P/1P controls; if real callback/presentation witness absent, add the cheapest targeted verification using existing exact producer. Coordinate current Windows shared-root work, fix failures at cause and avoid redundant full-suite dispatch.",
-    "pass_condition": "Correct explicit receipt outcome without false credit or stale/ordinary result feedback; integrate expected head after applicable checks and relevant verification. Retain limits; no formal credit."
+    "action": "Verify new test-only exact head f2861aeeb6474a337f5dbd4210f995065d601a58 and integrate PR3590 if checks pass.",
+    "first_move": "Inspect automatic runs for new head, especially explicit native renderer and extracted host callback/lifetime tests. Fix any failure at cause, compare intervening main changes (Windows #3591 disjoint at last lookup), expected-head merge if sufficient. Reuse initial successful native PE evidence for unchanged production, no manual redundant full dispatch.",
+    "pass_condition": "Compiled targeted feedback/lifetime tests and applicable checks pass; no false credit or stale/ordinary fixture feedback; verified integrated blobs. No formal acceptance credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -3891,16 +3897,17 @@
     }
   },
   "pending_tournament_result_feedback": {
-    "status": "pr_open_verification_pending",
+    "status": "initial_native_checks_passed_focused_host_regression_pending",
     "pr": 3590,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3590",
     "branch": "fidelity/tournament-result-feedback-20261230",
     "base_sha": "53fcd991504e22602d8ad1ae3630ee867f5097d8",
-    "head_sha": "5af0b6dc38c75e7f692d3f28bf1a5a80b748a8a7",
+    "head_sha": "f2861aeeb6474a337f5dbd4210f995065d601a58",
     "blobs": {
       "native/product/baldosa_native_run_save_feedback.hpp": "31a47503fe1c80ad4d1b879c56447c98b10f55b0",
       "tests/native/baldosa_native_run_save_feedback_test.cpp": "aa6773e1d44bd549a5b8aca24497b0deea5160d8",
-      "tools/baldosa_native_modern_root.cpp": "09efa7ffc19037f6df8ba6ce20e5c28657ffba15"
+      "tools/baldosa_native_modern_root.cpp": "09efa7ffc19037f6df8ba6ce20e5c28657ffba15",
+      "tests/unit/test_baldosa_native_run_save_feedback_cpp.py": "4d7476ceff2a2c5151e334f5ffadc3ffee1aa917"
     },
     "runs": [
       52798647372,
@@ -3910,6 +3917,16 @@
       52798647455,
       52798647357
     ],
-    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev507 and Windows rev598 (#3589 wide Practice cold witness integrated). Main53fcd991504e22602d8ad1ae3630ee867f5097d8. Reviewed open player issues and existing QA08/Zoo auditory holds; no new causal evidence warrants another trace. Inspected native tournament receipt publication, result-strip renderer and lifetime, existing coordinator retry. Source-confirmed gap: ordinary Records pair may be saved while tournament receipt is pending/rejected; the callback reports the outcome only to stderr, while the stock result strip reports ordinary record status. PR3590 exact head5af0b6dc38c75e7f692d3f28bf1a5a80b748a8a7 adds distinct credited/pending/not credited fixture feedback using existing result strip; receipt state independent of ordinary callback order, only active for 2P, cleared on leaving result/root reentry/configuration. No scoring, durable receipt retry, storage format or guest change. Extended existing C++ renderer regression covers three outcomes, 1P exclusion, ordinary fallback and 256/342 widths. Exact PR diff inspected and file hashes verified via API. Native Windows52798647372, tooling52798647309, hygiene52798647308, native boot52798647349, seam52798647455 in progress; optional visual52798647357 skipped. Mergeable at lookup. No actual player storage failure, executed regression or live result rendering verified yet; no merge, manual duplicate dispatch, nominee change or formal/physical credit. Next verify actual compiled regression and automatic native tournament/ordinary 2P paths, confirm actual receipt callback/result lifetime and no misleading status on ordinary races; if automatic coverage lacks actual fixture-feedback witness use cheapest targeted existing exact package/fixture or host callback regression (do not weaken fault/receipt checks). Coordinate Windows shared-root edits before integration. Keep QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev507 and Windows rev598 (#3589 wide Practice cold witness integrated). Main53fcd991504e22602d8ad1ae3630ee867f5097d8. Reviewed open player issues and existing QA08/Zoo auditory holds; no new causal evidence warrants another trace. Inspected native tournament receipt publication, result-strip renderer and lifetime, existing coordinator retry. Source-confirmed gap: ordinary Records pair may be saved while tournament receipt is pending/rejected; the callback reports the outcome only to stderr, while the stock result strip reports ordinary record status. PR3590 exact head5af0b6dc38c75e7f692d3f28bf1a5a80b748a8a7 adds distinct credited/pending/not credited fixture feedback using existing result strip; receipt state independent of ordinary callback order, only active for 2P, cleared on leaving result/root reentry/configuration. No scoring, durable receipt retry, storage format or guest change. Extended existing C++ renderer regression covers three outcomes, 1P exclusion, ordinary fallback and 256/342 widths. Exact PR diff inspected and file hashes verified via API. Native Windows52798647372, tooling52798647309, hygiene52798647308, native boot52798647349, seam52798647455 in progress; optional visual52798647357 skipped. Mergeable at lookup. No actual player storage failure, executed regression or live result rendering verified yet; no merge, manual duplicate dispatch, nominee change or formal/physical credit. Next verify actual compiled regression and automatic native tournament/ordinary 2P paths, confirm actual receipt callback/result lifetime and no misleading status on ordinary races; if automatic coverage lacks actual fixture-feedback witness use cheapest targeted existing exact package/fixture or host callback regression (do not weaken fault/receipt checks). Coordinate Windows shared-root edits before integration. Keep QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "initial_tested_head": "5af0b6dc38c75e7f692d3f28bf1a5a80b748a8a7",
+    "verification": {
+      "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3590#issuecomment-8229870391",
+      "windows_job": 163430117113,
+      "tooling_job": 163430116005,
+      "tests": 7750,
+      "skipped": 174,
+      "failures": 0,
+      "scope": "Exact initial head 5af0b6dc38c75e7f692d3f28bf1a5a80b748a8a7: all five applicable automatic workflows passed (visual baseline skipped). Tooling 7750 tests including 174 skips, zero failures. Windows job 163430117113 reports actual earned tournament fixture and cold History, three-entrant scoring and successor cold restore, ordinary 2P pair/cold Records and 1P earned return. This establishes persistence and ordinary-route regressions, not actual rendering of the new text; I could not establish execution of the standalone renderer regression from timing logs. Added test-only commit f2861aeeb6474a337f5dbd4210f995065d601a58 to explicitly compile the existing renderer test and execute extracted shipping callback and result-lifetime block with simulated coordinator outcomes, both callback orders, missing token/path, ordinary result and root/handoff/new-race/mode exits. No production changes since tested head. New exact-head checks not yet visible; do not merge until focused test executes. Windows #3591 changes disjoint Options probe/test only. No actual storage-failure session, physical or visual credit, nominee change or formal acceptance.\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    }
   }
 }

@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 500,
+  "revision": 501,
   "status": "running",
-  "updated_utc": "2026-12-30T10:02:00Z",
+  "updated_utc": "2026-12-30T11:05:17Z",
   "last_confirmed": {
-    "kind": "attract_root_exit_integrated",
-    "source_sha": "fe8f5c2f742d65b69c183868e149c00544163cf0",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3581",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev497 and Windows rev589. Exact experiment52700092219 validate163097112475 and native163097271704 passed (four cohort tests plus six runtime routes). Independently downloaded receipt18220620843: SHA256 e598d624137034f9e15d5b9a9acde34449e5aaa36b15843e497a1cb3b082e676, sole JSON member, CRC clean, exact producer52691649224/source abee94d7cf365d18c7ed29c34e3399ddea78c50d/head abf5fed155cc561c1d98c8e72ebcc05019cbd06c and pinned package/binding pair match. PE df9e62f46b286809117c7cda3d0e256aff2314cb179000a461fbc878de3cc722. Modes52/53 both deferred at1710 and recovered at1902 stable60, no host confirmation, held/release assertions pass. Controls35/36/37 recover at1790/1794/1794; natural20 at3816. All five applicable exact PR workflows passed, visual skipped. Main only advanced by #3582's five disjoint margin admission files; reviewed both actual patches, no shared changes or input contract impact. Evidence comment8214422446. Squash merged expected head in #3581 at fe8f5c2f742d65b69c183868e149c00544163cf0, verified merged state and all five integrated blobs equal exact tested PR blobs. No consolidated build, new experiment, candidate replacement, physical/visual or formal credit; preserve QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "stock_main_reentry_integrated",
+    "source_sha": "d37310e01b0c13ab14d51bef068708d75c3e296d",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3584",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev500 and Windows rev592. Exact revised PR3584 head5e60ebc8be45bbbc805539ad39e76d0b5cd46b0a native52726874260/job163186278865, tooling52726874158, hygiene52726874212, seam52726874203 all passed; visual52726874131 skipped. Native automatic controller journey already runs mode30 and mode32, so no separate experiment/rebuild needed. Downloaded controller artifact18232122708: SHA256 f3da0b4c8fd5d5c513cb169e0592871d6699162637779e1f1b381a54443ed188 matches API, ZIP CRC clean. Mode30 log has all seven consecutive denial markers stable=1..7 on genuine MAIN, then fresh virtual SDL B, reopened, painted, Records reopened and closed. Mode32 log genuine source result at frame5785, result A, track/tour/rider X backtrack, MAIN at6043, fresh B reopened/painted, 900-frame idle and earned Records validated=1 unavailable=0, closed, quit confirmation. Source API pins producer PR/head, tested synthetic source042806d26b7d1286196767e306f3b814880b9296 parent base5a4f9800d8b232f19a6db3001fad7bd727bd172b and head; tree e163fa6dbe57e7fda5c66373fed74044eaebfb7f. Evidence comment8218819373. Reviewed both PR patches, #3585 changed only disjoint ghost composition files, no input/reentry contract impact. Confirmed main6ab4d758f2c7f9ec2408986384fdbf68c8581760 before expected-head squash merge d37310e01b0c13ab14d51bef068708d75c3e296d; verified merged status and all three integrated blobs equal tested synthetic checkout. Separate real Switcher user misnavigation not reproduced, keyboard/orphan P2 shared source guard not independently exercised here, physical and visual acceptance outstanding. No consolidated build, nominee replacement, formal credit. Preserve QA08/Zoo auditory holds. Next prioritize next materially incomplete gameplay journey or demonstrated runtime defect, coordinate shared work with Windows. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -626,7 +626,12 @@
     52717064838,
     52717065051,
     52717064874,
-    52717064949
+    52717064949,
+    52726874260,
+    52726874158,
+    52726874212,
+    52726874203,
+    52726874131
   ],
   "next": {
     "work_id": "stock_main_reentry",
@@ -3764,7 +3769,7 @@
     "merge_sha": "fe8f5c2f742d65b69c183868e149c00544163cf0"
   },
   "pending_stock_main_reentry": {
-    "status": "test_fixture_repaired_native_passed_targeted_pending",
+    "status": "merged_native_passed",
     "pr": 3584,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3584",
     "issue": "https://github.com/gamesbyian/UR-Recomp/issues/971",
@@ -3788,6 +3793,31 @@
       "prior_binding_id": 18228364784,
       "blob": "3051885ee6137854ce2230dddcb75d4258dd0c0b",
       "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev499 and Windows rev591 (#3585 centered wide ghost open; coordinate before shared integration). Exact original PR3584 head49939d66f075ea4a0cf9f6c9c02315a845763ec7: native52717064936/job163153252442 passed, hygiene52717065051 and seam52717064874 passed; visual52717064949 skipped. Tooling52717064838/job163153251155 reported one error across four shards, test_settled_single_player_handoff_and_immediate_two_player_revocation. Source inspection shows old extraction end at reopen_test now includes independent reentry observer whose symbols are absent from seat-only C++ fixture. Corrected extraction boundary to the start of new observer (all previous revocation assertions retained; independent reentry source/runtime contracts unchanged), test-only commit5e60ebc8be45bbbc805539ad39e76d0b5cd46b0a, read back blob3051885ee6137854ce2230dddcb75d4258dd0c0b. Exact revised workflows not yet returned at initial lookup. Prior successful native run produced unexpired ROM-free package18229490748 digest4a34bb1aa4afff1f42457847bdd2bc788646154549e833305e93070b81a20ad6 and binding18228364784 digest3643da78db1286e4b886eabc625a9eb9b576f66dc730abcf0f97c17db4286594; use provenance-bound package for targeted test if sufficient, or revised automatic package. Native log has no explicit mode30 early denial marker at lookup; targeted runtime remains pending. No manual broad rerun, new production change, merge, physical evidence, nominee replacement or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    },
+    "merge_sha": "d37310e01b0c13ab14d51bef068708d75c3e296d",
+    "result": {
+      "run_id": 52726874260,
+      "job_id": 163186278865,
+      "tooling": 52726874158,
+      "hygiene": 52726874212,
+      "seam": 52726874203,
+      "visual_skipped": 52726874131,
+      "source_sha": "042806d26b7d1286196767e306f3b814880b9296",
+      "artifact_id": 18232122708,
+      "artifact_sha256": "f3da0b4c8fd5d5c513cb169e0592871d6699162637779e1f1b381a54443ed188",
+      "early_denied_stable": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "settled_mode30": "fresh SDL B reopened and painted; Records opened/closed",
+      "mode32": "source result then track/tour/rider MAIN; reentry, 900 idle frames, one earned record, quit",
+      "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3584#issuecomment-8218819373",
+      "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev500 and Windows rev592. Exact revised PR3584 head5e60ebc8be45bbbc805539ad39e76d0b5cd46b0a native52726874260/job163186278865, tooling52726874158, hygiene52726874212, seam52726874203 all passed; visual52726874131 skipped. Native automatic controller journey already runs mode30 and mode32, so no separate experiment/rebuild needed. Downloaded controller artifact18232122708: SHA256 f3da0b4c8fd5d5c513cb169e0592871d6699162637779e1f1b381a54443ed188 matches API, ZIP CRC clean. Mode30 log has all seven consecutive denial markers stable=1..7 on genuine MAIN, then fresh virtual SDL B, reopened, painted, Records reopened and closed. Mode32 log genuine source result at frame5785, result A, track/tour/rider X backtrack, MAIN at6043, fresh B reopened/painted, 900-frame idle and earned Records validated=1 unavailable=0, closed, quit confirmation. Source API pins producer PR/head, tested synthetic source042806d26b7d1286196767e306f3b814880b9296 parent base5a4f9800d8b232f19a6db3001fad7bd727bd172b and head; tree e163fa6dbe57e7fda5c66373fed74044eaebfb7f. Evidence comment8218819373. Reviewed both PR patches, #3585 changed only disjoint ghost composition files, no input/reentry contract impact. Confirmed main6ab4d758f2c7f9ec2408986384fdbf68c8581760 before expected-head squash merge d37310e01b0c13ab14d51bef068708d75c3e296d; verified merged status and all three integrated blobs equal tested synthetic checkout. Separate real Switcher user misnavigation not reproduced, keyboard/orphan P2 shared source guard not independently exercised here, physical and visual acceptance outstanding. No consolidated build, nominee replacement, formal credit. Preserve QA08/Zoo auditory holds. Next prioritize next materially incomplete gameplay journey or demonstrated runtime defect, coordinate shared work with Windows. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
     }
   }
 }

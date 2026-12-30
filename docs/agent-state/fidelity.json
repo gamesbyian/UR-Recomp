@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 489,
+  "revision": 490,
   "status": "running",
-  "updated_utc": "2026-12-29T23:00:00Z",
+  "updated_utc": "2026-12-29T23:59:00Z",
   "last_confirmed": {
-    "kind": "practice_repeat_exact_packaged_runtime_witness_dispatched",
-    "source_sha": "e33bde7288d59ce6128bc67777b4ef7edd0c6ff7",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3576#issuecomment-8202713747",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev488, #3576 diff, native source route and immutable producer API/artifact metadata. Fresh main7b145c2c113f56b0cac859594a64f2192dd8cbb1; new isolated experiment branch experiments/fidelity-practice-result-x-20261229, source e33bde7288d59ce6128bc67777b4ef7edd0c6ff7. Reuse PR3576 successful run52613902980 (API PR head7b5eb128765854d955337dfd0b0b1e438764f403, actual tested synthetic merge90821daee9dc64c06c915072033db1d952f1f78b) package18186236420 and binding18186875502, strict API provenance, exact outer member sets/digests and internal manifest/executable identity. Separate older fixture cohort52487296719/source09702ba8d1a585d566d69fd63385ec010ec2e7f9 retained as explicitly independent seed fixture; exact seed and typed boot/verification required. Hosted foreground Win32 keyboard X scoped to actual disposable child PID, two registered 2080-word drives in one process, settled result, first X then held duplicate down at second result, release and fresh X, third same-course active sample; three startup controls, exact raw/typed/archive and cold integrity, bounded result only. No proprietary raw output, no new build or production changes. Experiment source readback harness564378971c4319ed50f375a3ea807d3a9686e96d consumerabb8073fe29ce7db28878a2bbc5de17143841b42 request2d8d83d0a467669eb3d01feee8e51d5ed9f0ae02; exact push run52632540258 queued. Actual X transport, rollback alignment, fixture compatibility and cold stability unverified; no controller/Authentic/private-replay/ordinary stock result negative native proof in this experiment. PR remains open, no candidate replacement, no physical or formal credit. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "practice_repeat_positive_native_pass_ordinary_negative_dispatched",
+    "source_sha": "8cda44d408b2bb0a75a7d4dd9577f1ad8a85bed7",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3576#issuecomment-8204096542",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, Quick Practice contract and live fidelity rev489. Exact run52632540258/job162874506557 passed; independently downloaded receipt18192475552, ZIP SHA256 6e0141af6a4fead51d2db7edaff9a3de3c250edb5a9b1945778156799adba891, CRC clean sole JSON. Receipt binds tested synthetic merge90821daee9dc64c06c915072033db1d952f1f78b, producer52613902980 exe5566d9cfc052674e18137346e8223a165e849b3ff801f34eb8678364a7184f34, separate fixture52487296719. Same process, actual named Dragster track0 active at frame970, 2080 exact guest input words to result0x99 frame3050 settled3056 twice, two real foreground X rollback edges restore same frame970 including third active entry. Duplicate held down suppressed; release fresh edge succeeds. One Practice admission/restoration, no rejection or publication, empty archives, exact stable raw/typed baseline and cold identity. PR comment8204096542. No physical controller, visual strip capture, Authentic/private replay or ordinary result negative runtime proof yet. Current main7b145c2c113f56b0cac859594a64f2192dd8cbb1 adds output selector in nonoverlapping root regions vs tested base; do not transfer exact binary evidence to new integration. Chose one narrowly scoped ordinary Modern stock Dragster result X negative witness using same exact PE and fixture, actual ordinary Play then source-backed Crawler slot1, 2080 words, X down/up foreground, strict 120 guest-frame monotonic no rewind, zero repeat/practice, typed validation and A destination sampled. Atomically committed8cda44d408b2bb0a75a7d4dd9577f1ad8a85bed7 on existing experiment branch, readback harness33499d659def272704e725ac80583b8951c66def and requestc612b3f2824ab959ded81dd0e44ef96cb23a13c0; run52641937326 in progress. Ordinary route/input/result/focus not yet proven. No production changes, merge, candidate replacement, redundant compilation, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -604,13 +604,14 @@
     52613902994,
     52613903010,
     52613902948,
-    52613902980
+    52613902980,
+    52632540258
   ],
   "next": {
     "work_id": "FIDELITY-PRACTICE-REPEAT",
-    "action": "Inspect exact retry results and choose a native results-safe repeat route.",
-    "first_move": "Authenticate run52558633442 result and partial samples. Require actual menu99 same-course finish, exact guest input sequence and save isolation. Inspect explicit stock A destination, don't infer F6 or one-action Repeat from fresh-process repeat. If result still missed, inspect actual boundary via narrower sampling before any product edit. If established, design smallest native results-safe action using existing restart authority or stock route and coordinate shared files with Windows. Preserve fifth qualification, QA08, Zoo auditory and formal holds.",
-    "pass_condition": "Actual native same-course result and repeat with save/archive isolation; implement and proportionately verify a native results action or demonstrated defect, not a new guest authority."
+    "action": "Resolve ordinary-result exclusion and integrate PR3576 with proportionate current-main checks.",
+    "first_move": "Authenticate ordinary negative run52641937326, exact package/fixture and actual sample/typed verification. If route/focus/input failure, repair narrow recipe; if X rewinds or enters Practice, fix product. Review explicit source guards for Authentic/private replay, relevant existing native tests and visual scope. Reconcile current main output-options changes without overwriting Windows work; verify applicable checks on integrated source before merge. Do not claim controller or exact merged binary evidence from hosted keyboard witness.",
+    "pass_condition": "Actual same-session repeat positive and ordinary stock result exclusion, reviewed Authentic/private replay guards, proportionate checks and integrated shipping behavior; preserve candidate identity and formal acceptance holds."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -3523,7 +3524,7 @@
     },
     "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed live rev483 (prior run did not update checkpoint). Independently downloaded both receipts, CRC clean, ZIP digests match artifact listings and exact producer52487296719 source09702ba8d1a585d566d69fd63385ec010ec2e7f9 and package/exe/fixture/binding identities match authenticated cohort. Retry run52558633442 native job162619988992 failed only cold identity assertion line163; receipt18160906317 SHA256 e235fbb99f95e4f725fb720bd91527c725c34363b900b364e038319c433bd7f2. Two separate fresh-root actual named Dragster Practice races, each 2080 matched guest input frames, settled result0x99/track0, one sandbox entry and restoration each, exact raw/typed baseline and empty archives, no result publication; stock A observed still0x99, no same-session Repeat demonstrated. Control run52569208492 source3144dad6bb9143fe6e09d68cd456dfc63f9690fb native job162656820338 success, receipt18164499005 SHA256 858270f9acc3b91f2d39150e488c4b9be9aa10b5fbd0db1c3b31c126bc8c11df. Three no-Practice cold launches: first raw/typed equals prior baseline, second exact previous cold transition (raw one byte offset8191=0x1FFF; typed validated, same size), third byte stable; no publication/archive. Known original mirroring-probe offset documented in docs/knowledge/progression-sram-and-results.md; exclude Practice-specific regression in this scope, no blanket save mask. Evidence #535 comment8194955860. Next: implement missing shipping native one-action Repeat Practice on actual settled result using existing rollback Restart anchor per docs/QUICK-PRACTICE-PICKER.md, verify two same-session cycles and no career publication, preserve Authentic and ordinary stock navigation. No production edits, candidate replacement, rebuild, physical or formal credit; producer predates Focus Pause Off. Keep QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
     "implementation": {
-      "status": "targeted_exact_packaged_repeat_witness_queued",
+      "status": "positive_exact_packaged_repeat_witness_passed_ordinary_negative_in_progress",
       "pr": 3576,
       "url": "https://github.com/gamesbyian/UR-Recomp/pull/3576",
       "base_sha": "afbf5574db2bc927264a8cb7c7a7ae56a93e055c",
@@ -3559,7 +3560,7 @@
       "focus_isolation_result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev486. Repaired exact-head tooling52602658420 passed; hygiene52602654531 and native seam52602654547 passed, visual52602654640 skipped. Native52602656597/job162772268077 built exact synthetic merge d5d40730035e40e7800122a7ae8d877c3e8721a3, 12/13 parallel journeys passed again; only Options real keyboard focus failed (no_keyboard_focus, signal22/exit150), same as previous run. Reviewed full failed logs, runner and unit tests. Options needs shared desktop focus unlike semantic controller routes. Chose targeted harness correction: run original full Options command exclusively after every other local journey has exited in both scheduling modes, no retry/masking or weakened assertions; all 13 commands/indices and baseline seed dependencies preserved. Added unit regression for exclusive ordering in both modes. Atomic commit 7b5eb128765854d955337dfd0b0b1e438764f403 on PR3576 verified by ref and PR head, source readback inspected. Tool blob e4f52834c01c969eb02360fd3683017ec70436a2; unit blob 4cc49c3d9695b262d25bce39c7f749e9f4b394ea. No new checks observed yet; no new production changes or runtime proof. PR comment https://github.com/gamesbyian/UR-Recomp/pull/3576#issuecomment-8199894847. Windows rev578 owns output-selector witness #3577; no branch changes there. Next inspect exact-head automatic results, distinguish isolated focus failure if repeated. Native same-session actual Repeat still needs targeted changed-build diagnostic (X -> same active anchor -> second actual result -> repeat again; held/release, stock/Authentic/private replay exclusions and career/archive isolation). No merge/candidate change/physical or formal credit, preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
       "exclusive_options_native_result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live rev487. Exact PR3576 head7b5eb128765854d955337dfd0b0b1e438764f403: tooling52613903001, hygiene52613902994 and native seam52613903010 passed; visual52613902948 skipped. Native52613902980/job162810883548 passed on synthetic merge90821daee9dc64c06c915072033db1d952f1f78b; inspected actual job steps and logs: all 13 original journeys exit0, exclusive Options 15.0s and Practice breadth 362.9s. No weakened assertion or repeat runtime witness. Desktop contention supported but unique cause not proved. Exact PR package artifact18186236420 outer SHA256 6fe1725e5c0dd983d67c436df1cf7ffc9d36233d901bd1ed657ea7d80197d75e, inner ZIP SHA256 685c920f64ffe1ec87890246463852c9791fed6dea495139353004aee6858193, exe5566d9cfc052674e18137346e8223a165e849b3ff801f34eb8678364a7184f34; binding artifact18186875502 outer SHA256 b07838f39b36e1c53c13d3a5e8db555cacd0f0d8574f6051670729148215dc9e. Producer metadata/logs inspected only, no independent download yet; reusable cohort export not requested on PR. Target exact changed build for native completed Practice -> X -> same active anchor -> second actual result -> X, held/release and save/archive isolation; reuse existing packaged PE if feasible, authenticate independently, avoid redundant broad build. If reusing prior fixture separately, bind its actual prior cohort/source and verify output seed; do not claim same-source fixture. Current main7b145c2c113f56b0cac859594a64f2192dd8cbb1 now includes Windows #3577, touches root and Options; PR REST mergeable=true, clean, reported tested base still afbf5574; do not infer integrated source equivalence. No production edit, new experiment dispatch, merge or candidate/physical/formal credit. Preserve QA08 and Zoo auditory holds. PR comment https://github.com/gamesbyian/UR-Recomp/pull/3576#issuecomment-8201320892. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
       "targeted_witness": {
-        "status": "queued",
+        "status": "passed",
         "branch": "experiments/fidelity-practice-result-x-20261229",
         "base_sha": "7b145c2c113f56b0cac859594a64f2192dd8cbb1",
         "source_sha": "e33bde7288d59ce6128bc67777b4ef7edd0c6ff7",
@@ -3573,7 +3574,36 @@
         "binding_artifact_id": 18186875502,
         "fixture_run_id": 52487296719,
         "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev488, #3576 diff, native source route and immutable producer API/artifact metadata. Fresh main7b145c2c113f56b0cac859594a64f2192dd8cbb1; new isolated experiment branch experiments/fidelity-practice-result-x-20261229, source e33bde7288d59ce6128bc67777b4ef7edd0c6ff7. Reuse PR3576 successful run52613902980 (API PR head7b5eb128765854d955337dfd0b0b1e438764f403, actual tested synthetic merge90821daee9dc64c06c915072033db1d952f1f78b) package18186236420 and binding18186875502, strict API provenance, exact outer member sets/digests and internal manifest/executable identity. Separate older fixture cohort52487296719/source09702ba8d1a585d566d69fd63385ec010ec2e7f9 retained as explicitly independent seed fixture; exact seed and typed boot/verification required. Hosted foreground Win32 keyboard X scoped to actual disposable child PID, two registered 2080-word drives in one process, settled result, first X then held duplicate down at second result, release and fresh X, third same-course active sample; three startup controls, exact raw/typed/archive and cold integrity, bounded result only. No proprietary raw output, no new build or production changes. Experiment source readback harness564378971c4319ed50f375a3ea807d3a9686e96d consumerabb8073fe29ce7db28878a2bbc5de17143841b42 request2d8d83d0a467669eb3d01feee8e51d5ed9f0ae02; exact push run52632540258 queued. Actual X transport, rollback alignment, fixture compatibility and cold stability unverified; no controller/Authentic/private-replay/ordinary stock result negative native proof in this experiment. PR remains open, no candidate replacement, no physical or formal credit. Preserve QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
-        "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3576#issuecomment-8202713747"
+        "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3576#issuecomment-8202713747",
+        "result": {
+          "job_id": 162874506557,
+          "artifact_id": 18192475552,
+          "artifact_sha256": "6e0141af6a4fead51d2db7edaff9a3de3c250edb5a9b1945778156799adba891",
+          "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3576#issuecomment-8204096542",
+          "completed_races": 2,
+          "exact_inputs_per_race": 2080,
+          "repeat_applied": 2,
+          "held_duplicate_suppressed": true,
+          "active_anchor_frame": 970,
+          "result_frame": 3050,
+          "settled_frame": 3056,
+          "career_raw": "569e93718ca3d345537bc05ce644b85425e11b761d6b7b189aee2ceb31051e25",
+          "career_typed": "f4a51ea559d3b947695ec7db0fd3bc9af3278aef99bd10c08ae00bf682c28c6f",
+          "cold_identity": true,
+          "published_result": false,
+          "archives": {}
+        }
+      },
+      "ordinary_negative": {
+        "status": "in_progress",
+        "branch": "experiments/fidelity-practice-result-x-20261229",
+        "source_sha": "8cda44d408b2bb0a75a7d4dd9577f1ad8a85bed7",
+        "harness_blob": "33499d659def272704e725ac80583b8951c66def",
+        "request_blob": "c612b3f2824ab959ded81dd0e44ef96cb23a13c0",
+        "run_id": 52641937326,
+        "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52641937326",
+        "producer_run_id": 52613902980,
+        "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, Quick Practice contract and live fidelity rev489. Exact run52632540258/job162874506557 passed; independently downloaded receipt18192475552, ZIP SHA256 6e0141af6a4fead51d2db7edaff9a3de3c250edb5a9b1945778156799adba891, CRC clean sole JSON. Receipt binds tested synthetic merge90821daee9dc64c06c915072033db1d952f1f78b, producer52613902980 exe5566d9cfc052674e18137346e8223a165e849b3ff801f34eb8678364a7184f34, separate fixture52487296719. Same process, actual named Dragster track0 active at frame970, 2080 exact guest input words to result0x99 frame3050 settled3056 twice, two real foreground X rollback edges restore same frame970 including third active entry. Duplicate held down suppressed; release fresh edge succeeds. One Practice admission/restoration, no rejection or publication, empty archives, exact stable raw/typed baseline and cold identity. PR comment8204096542. No physical controller, visual strip capture, Authentic/private replay or ordinary result negative runtime proof yet. Current main7b145c2c113f56b0cac859594a64f2192dd8cbb1 adds output selector in nonoverlapping root regions vs tested base; do not transfer exact binary evidence to new integration. Chose one narrowly scoped ordinary Modern stock Dragster result X negative witness using same exact PE and fixture, actual ordinary Play then source-backed Crawler slot1, 2080 words, X down/up foreground, strict 120 guest-frame monotonic no rewind, zero repeat/practice, typed validation and A destination sampled. Atomically committed8cda44d408b2bb0a75a7d4dd9577f1ad8a85bed7 on existing experiment branch, readback harness33499d659def272704e725ac80583b8951c66def and requestc612b3f2824ab959ded81dd0e44ef96cb23a13c0; run52641937326 in progress. Ordinary route/input/result/focus not yet proven. No production changes, merge, candidate replacement, redundant compilation, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
       }
     }
   }

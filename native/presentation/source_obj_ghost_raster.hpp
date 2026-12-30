@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 
 namespace ur::presentation {
 
@@ -79,6 +80,34 @@ inline bool blend_source_obj_ghost(
         }
     }
     return drew;
+}
+
+// The stock camera projects into the center 256 columns. The calibrated
+// 342-column PPU exposes 43 additional columns on either side, not a
+// stretched or rescaled camera. Keep all other geometry fail-closed.
+inline constexpr int source_obj_ghost_view_offset(int width, int height) noexcept {
+    if (height != 224) return -1;
+    return width == 256 ? 0 : width == 342 ? 43 : -1;
+}
+
+// Native Original presentation only (logical 1x pixels). The caller
+// retains scene, projection, source and palette admission.
+inline bool compose_centered_source_obj_ghost(
+    std::uint8_t* dst, std::size_t pitch, const std::uint8_t* field,
+    int width, int height, int stock_x, int stock_y,
+    const SourceObjIndices& pixels, const SourceObjPalette& palette) noexcept {
+    const int offset = source_obj_ghost_view_offset(width, height);
+    if (offset < 0 || !dst || !field ||
+        pitch < static_cast<std::size_t>(width) * 4 || pitch % 4 ||
+        pitch > SIZE_MAX / 224u || stock_x > INT32_MAX - offset)
+        return false;
+    const auto row_bytes = static_cast<std::size_t>(width) * 4;
+    for (int y = 0; y < height; ++y)
+        std::memcpy(dst + static_cast<std::size_t>(y) * pitch,
+                    field + static_cast<std::size_t>(y) * row_bytes, row_bytes);
+    return blend_source_obj_ghost(reinterpret_cast<std::uint32_t*>(dst),
+        (pitch / 4) * 224, pitch / 4, width, height,
+        stock_x + offset, stock_y, 1, pixels, palette);
 }
 
 } // namespace ur::presentation

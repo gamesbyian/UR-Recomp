@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 502,
+  "revision": 503,
   "status": "running",
-  "updated_utc": "2026-12-30T12:39:19Z",
+  "updated_utc": "2026-12-30T12:56:26Z",
   "last_confirmed": {
     "kind": "stock_main_reentry_integrated",
     "source_sha": "d37310e01b0c13ab14d51bef068708d75c3e296d",
@@ -3821,7 +3821,7 @@
     }
   },
   "pending_tournament_roster_catalog": {
-    "status": "pr_open_checks_pending",
+    "status": "pr_open_panel_regression_passed_windows_pending",
     "pr": 3587,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3587",
     "branch": "fidelity/tournament-roster-catalog-20261230",
@@ -3833,6 +3833,21 @@
       52751772140,
       52751772146
     ],
-    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev501 and Windows rev593. Main d37310e01b0c13ab14d51bef068708d75c3e296d. Windows #3586 owns native wide Options/root, avoid shared root edits. Reviewed old #3446 failed legacy J04 (run49134203268/job151144089298, actual prior cold three and same-session two-fixture passes, three-entrant assertion on expected pair outcome at Python line12; artifact list empty; legacy source not current shipping authority). Windows checkpoint confirms newer native six-fixture tournament/three-way tie and cold History and J06 witnesses already integrated; do not restart those or merge legacy conflicting PR. Found current source-confirmed player-facing roster omission: BaldosaNativeTwoSeatJoin accepts 2..128 admitted profiles; shared make_local_tournament_setup silently copies first 16 from independently validated catalog; with 20 and confirmed seats at indices18/19 neither selected, and later entrants cannot be chosen. Both current native and legacy painters already scroll dynamically. Shared panel correction retains full catalog order, leaves selected eight-entrant cap, identity and coordinator/storage untouched. PR3587 head130ba9681259d7ee51640445ed7ef5c503b3e7ea from current main, production blob290cafb17319cc8357cf09cfc56f3d153ba80322 and test da53034ae72a05ad3ab33ce357592f6c8ef7a7e0; diff checked, mergeable. Regression uses 20 entries, both late seated preselected case-insensitively, ordinary down/confirm chooses third late identity, exact three-profile request, three fixtures and wrap; existing cap test unchanged. Native bridge52751772084, native boot52751772121, tooling52751772140, hygiene52751772146 in progress. No executed regression or player reproduction yet, no merge, new candidate, physical or formal credit. Verify applicable results including compiled panel test and determine cheapest relevant native confirmation; no redundant full manual workflow. Preserve QA08/Zoo audio holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev501 and Windows rev593. Main d37310e01b0c13ab14d51bef068708d75c3e296d. Windows #3586 owns native wide Options/root, avoid shared root edits. Reviewed old #3446 failed legacy J04 (run49134203268/job151144089298, actual prior cold three and same-session two-fixture passes, three-entrant assertion on expected pair outcome at Python line12; artifact list empty; legacy source not current shipping authority). Windows checkpoint confirms newer native six-fixture tournament/three-way tie and cold History and J06 witnesses already integrated; do not restart those or merge legacy conflicting PR. Found current source-confirmed player-facing roster omission: BaldosaNativeTwoSeatJoin accepts 2..128 admitted profiles; shared make_local_tournament_setup silently copies first 16 from independently validated catalog; with 20 and confirmed seats at indices18/19 neither selected, and later entrants cannot be chosen. Both current native and legacy painters already scroll dynamically. Shared panel correction retains full catalog order, leaves selected eight-entrant cap, identity and coordinator/storage untouched. PR3587 head130ba9681259d7ee51640445ed7ef5c503b3e7ea from current main, production blob290cafb17319cc8357cf09cfc56f3d153ba80322 and test da53034ae72a05ad3ab33ce357592f6c8ef7a7e0; diff checked, mergeable. Regression uses 20 entries, both late seated preselected case-insensitively, ordinary down/confirm chooses third late identity, exact three-profile request, three fixtures and wrap; existing cap test unchanged. Native bridge52751772084, native boot52751772121, tooling52751772140, hygiene52751772146 in progress. No executed regression or player reproduction yet, no merge, new candidate, physical or formal credit. Verify applicable results including compiled panel test and determine cheapest relevant native confirmation; no redundant full manual workflow. Preserve QA08/Zoo audio holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "verification": {
+      "tooling_run": 52751772140,
+      "tooling_job": 163270267090,
+      "tests": 7748,
+      "skipped": 174,
+      "failures": 0,
+      "panel_module_seconds": 5.5119,
+      "native_boot_run": 52751772121,
+      "native_boot_job": 163270267235,
+      "hygiene_run": 52751772146,
+      "windows_run": 52751772084,
+      "windows_job": 163270267129,
+      "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3587#issuecomment-8221642905",
+      "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev502 and Windows rev594. Exact head full tooling logs four shards all OK; measured panel C++ module 5.5119s, wrapper asserts compiler availability and compiles/runs production header fixture for available compilers; new 20-profile roster, late identities and existing eight-entrant cap exercised. Native boot and hygiene passed. Actual Windows PE compiled; completed controller/persistence/presentation/Records steps passed; parallel player journeys still running. Reviewed production Baldosa setup forwarding complete catalog and dynamic six-row cursor-relative painter; no fixed 16-row renderer limit. Main remained d37310e01b0c13ab14d51bef068708d75c3e296d; Windows #3586 remains open with separate wide work. Narrow model test and existing native path sufficient for ordinary integration after applicable CI finishes; large-catalog end-to-end visual/physical run not performed. No redundant dispatch, merge, nominee replacement or formal credit. Next inspect completed Windows exact head, fix failures at cause, compare main for intervening relevant changes, expected-head merge and verify integrated blobs if all checks pass. Preserve QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    }
   }
 }

@@ -64,11 +64,15 @@ bool late_capture_due() noexcept {
 // Sampling again at prepare uses the most recent authoritative guest state;
 // neither sampler writes to SNES memory or changes the calibrated world.
 ur::product::HostSceneComposition sample_live_scene() noexcept {
-    if (g_ram[0x0313] != 0x01 && g_ram[0x009F] == 0xD7)
+    // The stock menu byte is scratch during course loads, even before
+    // the active-race flag. Only the frontend NMI may latch or retire mode.
+    const auto menu = ur::product::qualified_stock_frontend_menu(
+        g_ram[0x009F], g_ram[0x0053], g_ram[0x0054]);
+    if (g_ram[0x0313] != 0x01 && menu == 0xD7)
         ur::product::reset_widescreen_scene_state(&live_scene);
     const auto previous = live_scene.race_mode;
     const auto scene = ur::product::observe_widescreen_scene(
-        &live_scene, g_ram[0x0313], g_ram[0x009F]);
+        &live_scene, g_ram[0x0313], menu);
     if (previous != live_scene.race_mode) {
         std::fprintf(stderr,
             "UR_BALDOSA_WS342_LIVE_MODE frame=%u mode=%u guest_race=%02X frontend=%02X\n",

@@ -114,6 +114,9 @@ struct ModernRootOverlayView {
     std::string_view options_pad_hint{};
     std::size_t options_selected = 0;
     std::size_t options_row_count = 0;
+    // Optional viewport metadata: default zero preserves older host layouts.
+    std::size_t options_first_row = 0;
+    std::size_t options_total_rows = 0;
     std::array<ModernRootOptionRowView, kModernRootOptionRows> options_rows{};
     std::string_view options_status{};
     std::string_view options_notice{};
@@ -163,12 +166,22 @@ inline void render_modern_options_modal(
         paint.stroke_rect(pixels, stride, surface_height,
                           bx, by, bw, bh, palette.title_yellow);
         const auto cells = modern_overlay_text_cells(panel_w - 30);
+        const auto visible_rows = view.options_row_count < kModernRootOptionRows
+            ? view.options_row_count : kModernRootOptionRows;
+        const bool scrollable = !view.options_controls_help &&
+            visible_rows > 0 && view.options_total_rows > visible_rows &&
+            view.options_first_row <= view.options_total_rows - visible_rows &&
+            view.options_selected < visible_rows;
+        std::string heading = "OPTIONS";
+        if (scrollable)
+            heading += "  " + std::to_string(view.options_first_row +
+                view.options_selected + 1) + "/" + std::to_string(view.options_total_rows);
         paint.draw_text(pixels, stride, surface_height,
                         bx + 9 * scale, by + 8 * scale,
                         view.options_controls_help
                             ? (view.options_pad_page_title.empty()
                                 ? "MENU CONTROLS" : view.options_pad_page_title.c_str())
-                            : "OPTIONS",
+                            : fit_modern_overlay_text(heading, cells).c_str(),
                         palette.title_yellow, scale);
         if (view.options_controls_help && !view.options_pad_page_title.empty()) {
             for (std::size_t i = 0; i < view.options_pad_rows.size(); ++i) {
@@ -266,8 +279,12 @@ inline void render_modern_options_modal(
                 } else {
                     // Preserve the original compact 4:3 string and spacing.
                     std::string label(row.label);
-                    if (label.size() < 9) label.append(9 - label.size(), ' ');
-                    else label += ' ';
+                    // Prefer the established alignment, but recover padding
+                    // before clipping a real setting or its change arrows.
+                    const auto natural = label.size() + 1;
+                    auto padded = natural < 9 ? std::size_t{9} : natural;
+                    if (1 + padded + value.size() > cells) padded = natural;
+                    label.append(padded - label.size(), ' ');
                     paint.draw_text(pixels, stride, surface_height,
                                     bx + 9 * scale, row_y,
                                     fit_modern_overlay_text(
@@ -305,8 +322,10 @@ inline void render_modern_options_modal(
                             bx + 9 * scale, by + 114 * scale,
                             fit_modern_overlay_text(
                                 !has_selection ? "B BACK" : adjustable
-                                    ? "L/R CHANGE  B BACK"
-                                    : "A SELECT  B BACK",
+                                    ? (scrollable ? "UP/DN L/R CHANGE B BACK"
+                                                  : "L/R CHANGE  B BACK")
+                                    : (scrollable ? "UP/DN A SELECT B BACK"
+                                                  : "A SELECT  B BACK"),
                                 cells).c_str(),
                             palette.cursor_blue, scale);
         }

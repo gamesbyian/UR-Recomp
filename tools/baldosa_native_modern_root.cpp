@@ -884,6 +884,8 @@ void fill_options_view(
     const auto first = selected >= visible ? selected - visible + 1 : 0;
     view.options_selected = selected - first;
     view.options_row_count = visible;
+    view.options_first_row = first;
+    view.options_total_rows = count;
     for (std::size_t i = 0; i < visible; ++i) {
         const auto& row = option_text[first + i];
         view.options_rows[i] = {row.label, row.value, row.adjustable};

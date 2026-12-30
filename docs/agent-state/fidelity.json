@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 512,
+  "revision": 513,
   "status": "running",
-  "updated_utc": "2026-12-30T21:12:34Z",
+  "updated_utc": "2026-12-30T21:13:27.531Z",
   "last_confirmed": {
     "kind": "tournament_refused_capture_feedback_pr",
     "source_sha": "2399a38d72671753d58de08e2fc0e24104154e3a",
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3593",
-    "result": "Read current main AGENTS blob 305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev511 and Windows rev602. Main c4333b54da9ef7b728ea4321ca7eead4fd29c5c6 includes #3592. Windows lane explicitly owns next ordinary VS route; confirmed Modern ordinary 2P targets stock cursor 1/menu 0x3d, not VS 0x3e; leave VS implementation to Windows to avoid overlap. Source-confirmed defect: refused armed fixture (e.g. wrong ordinary Race course) collapses to ordinary no-token at terminal, so saved ordinary pair never displays existing fixture rejection. PR #3593 preserves explicit refusal separately in the binder and observer, carries exact race-bound disposition into settled result and publication retry, displays existing FixtureRejected only on successful pair append with explicit refusal. No receipt access without token, no new persisted fields, scoring/mode/guest authority unchanged. Extended observer and extracted shipping host callback regression covers accepted/refused/unarmed, revoked seats, invalid publication path, no receipt access, feedback lifetime. Verified exact six-file comparison; automatic workflow lookup returned no runs yet. No executed regression, live wrong-course attempt, merge, redundant manual dispatch, candidate replacement, physical or formal credit. Next inspect exact-head applicable automatic checks and compiled regressions, repair at cause, compare current main and shared Windows changes before expected-head merge if sufficient. Retain QA08/Zoo auditory holds.\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "result": "Read current main AGENTS blob 305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev511 and Windows rev602. Main c4333b54da9ef7b728ea4321ca7eead4fd29c5c6 includes #3592. Windows lane explicitly owns next ordinary VS route; confirmed Modern ordinary 2P targets stock cursor 1/menu 0x3d, not VS 0x3e; leave VS implementation to Windows to avoid overlap. Source-confirmed defect: refused armed fixture (e.g. wrong ordinary Race course) collapses to ordinary no-token at terminal, so saved ordinary pair never displays existing fixture rejection. PR #3593 preserves explicit refusal separately in the binder and observer, carries exact race-bound disposition into settled result and publication retry, displays existing FixtureRejected only on successful pair append with explicit refusal. No receipt access without token, no new persisted fields, scoring/mode/guest authority unchanged. Extended observer and extracted shipping host callback regression covers accepted/refused/unarmed, revoked seats, invalid publication path, no receipt access, feedback lifetime. Verified exact six-file comparison; automatic workflow lookup returned no runs yet. No executed regression, live wrong-course attempt, merge, redundant manual dispatch, candidate replacement, physical or formal credit. Next inspect exact-head applicable automatic checks and compiled regressions, repair at cause, compare current main and shared Windows changes before expected-head merge if sufficient. Retain QA08/Zoo auditory holds.\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable).\nAutomatic exact-head runs subsequently appeared: hygiene 52841009229 passed; optional visual 52841009367 skipped; native boot 52841009180, tooling 52841009241, native Windows 52841009310 and execution seam 52841009199 in progress. No manual dispatch."
   },
   "completed_run_ids": [
     45293798231,
@@ -3981,7 +3981,7 @@
     }
   },
   "pending_tournament_refused_capture_feedback": {
-    "status": "pr_open_checks_not_yet_visible",
+    "status": "pr_open_checks_in_progress",
     "pr": 3593,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3593",
     "branch": "fidelity/tournament-refused-capture-feedback-20261230",
@@ -3995,7 +3995,14 @@
       "tests/native/baldosa_guest_result_observer_test.cpp": "a551201e84ae092fd779dab5511b89e3aaa653ec",
       "tests/unit/test_baldosa_native_run_save_feedback_cpp.py": "6d2270d5532ef6bb5ea9b2117261da72e721c60d"
     },
-    "runs": [],
-    "scope": "Read current main AGENTS blob 305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev511 and Windows rev602. Main c4333b54da9ef7b728ea4321ca7eead4fd29c5c6 includes #3592. Windows lane explicitly owns next ordinary VS route; confirmed Modern ordinary 2P targets stock cursor 1/menu 0x3d, not VS 0x3e; leave VS implementation to Windows to avoid overlap. Source-confirmed defect: refused armed fixture (e.g. wrong ordinary Race course) collapses to ordinary no-token at terminal, so saved ordinary pair never displays existing fixture rejection. PR #3593 preserves explicit refusal separately in the binder and observer, carries exact race-bound disposition into settled result and publication retry, displays existing FixtureRejected only on successful pair append with explicit refusal. No receipt access without token, no new persisted fields, scoring/mode/guest authority unchanged. Extended observer and extracted shipping host callback regression covers accepted/refused/unarmed, revoked seats, invalid publication path, no receipt access, feedback lifetime. Verified exact six-file comparison; automatic workflow lookup returned no runs yet. No executed regression, live wrong-course attempt, merge, redundant manual dispatch, candidate replacement, physical or formal credit. Next inspect exact-head applicable automatic checks and compiled regressions, repair at cause, compare current main and shared Windows changes before expected-head merge if sufficient. Retain QA08/Zoo auditory holds.\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "runs": [
+      52841009180,
+      52841009241,
+      52841009367,
+      52841009310,
+      52841009199,
+      52841009229
+    ],
+    "scope": "Read current main AGENTS blob 305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev511 and Windows rev602. Main c4333b54da9ef7b728ea4321ca7eead4fd29c5c6 includes #3592. Windows lane explicitly owns next ordinary VS route; confirmed Modern ordinary 2P targets stock cursor 1/menu 0x3d, not VS 0x3e; leave VS implementation to Windows to avoid overlap. Source-confirmed defect: refused armed fixture (e.g. wrong ordinary Race course) collapses to ordinary no-token at terminal, so saved ordinary pair never displays existing fixture rejection. PR #3593 preserves explicit refusal separately in the binder and observer, carries exact race-bound disposition into settled result and publication retry, displays existing FixtureRejected only on successful pair append with explicit refusal. No receipt access without token, no new persisted fields, scoring/mode/guest authority unchanged. Extended observer and extracted shipping host callback regression covers accepted/refused/unarmed, revoked seats, invalid publication path, no receipt access, feedback lifetime. Verified exact six-file comparison; automatic workflow lookup returned no runs yet. No executed regression, live wrong-course attempt, merge, redundant manual dispatch, candidate replacement, physical or formal credit. Next inspect exact-head applicable automatic checks and compiled regressions, repair at cause, compare current main and shared Windows changes before expected-head merge if sufficient. Retain QA08/Zoo auditory holds.\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable).\nAutomatic exact-head runs subsequently appeared: hygiene 52841009229 passed; optional visual 52841009367 skipped; native boot 52841009180, tooling 52841009241, native Windows 52841009310 and execution seam 52841009199 in progress. No manual dispatch."
   }
 }

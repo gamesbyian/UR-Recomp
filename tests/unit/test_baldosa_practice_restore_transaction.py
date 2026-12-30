@@ -191,7 +191,9 @@ class PracticeRestoreTransactionTests(unittest.TestCase):
         source = SOURCE.read_text(encoding="utf-8")
         reset = production_restore_function(source, "void reset_handoff_invalid_menu() {")
         start = source.index("    if (g_visible || g_handed_off_players != 1u)")
-        end = source.index('    const char* reopen_test =', start)
+        # This fixture exercises seat revocation only; the independent MAIN
+        # reentry observer has its own runtime and source-contract coverage.
+        end = source.index("    if (stock_main_reentry_observed())", start)
         constant = next(line for line in source.splitlines()
                         if line.startswith("constexpr unsigned kSinglePlayerInvalidMenuSettleFrames"))
         harness = r'''

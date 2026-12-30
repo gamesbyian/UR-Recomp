@@ -1669,7 +1669,6 @@ void tournament_navigate(ur::product::LocalTournamentPanelNav nav) {
         }
         return;
     }
-    g_tournament_notice.clear();
     const auto previous = g_tournament_panel.page;
     if (previous == Page::History && !g_tournament_history.empty() &&
         (nav == Nav::Up || nav == Nav::Down)) {
@@ -1681,6 +1680,10 @@ void tournament_navigate(ur::product::LocalTournamentPanelNav nav) {
     }
     const auto request = local_tournament_panel_navigate(g_tournament_panel,
         nav, g_tournament_session ? g_tournament_session->results.fixtures.size() : 0);
+    // A partial History scan remains partial while the player browses it.
+    // Clear transient notices only on other pages or when leaving History.
+    if (previous != Page::History || g_tournament_panel.page != Page::History)
+        g_tournament_notice.clear();
     if (g_tournament_panel.page == Page::History && previous != Page::History)
         tournament_refresh_history();
     if (request.kind == Request::Close) {

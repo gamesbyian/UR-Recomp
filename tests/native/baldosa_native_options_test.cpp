@@ -923,6 +923,49 @@ int main() {
         baldosa_options_boot(model, output_path, host);
         assert(output.staged_w == 0 && output.staged_h == 0);
     }
+    // A framework-adopted display shortcut must not cause a false conflict
+    // on the next Options action, but unrelated concurrent changes still do.
+    {
+        const auto path = (root / "adopted-live-display.txt").string();
+        FakeHost fake;
+        BaldosaNativeOptions model;
+        baldosa_options_boot(model, path, make_host(fake));
+        baldosa_options_open(model);
+        baldosa_options_activate(model); // windowed -> borderless, creates store
+        assert(model.status == BaldosaOptionsStatus::Saved);
+        const auto original = *model.persisted;
+        fake.fullscreen = 0;
+        assert(baldosa_options_adopt_live_display(path, 0, fake.vsync) ==
+               BaldosaOptionsAdopt::Saved);
+        const auto adopted = slurp(path);
+        assert(!baldosa_options_refresh_live_display(model)); // presenter refresh
+        assert(*model.persisted == original); // no per-frame store refresh
+        assert(slurp(path) == adopted);
+        model.selected = BaldosaOptionsRow::FocusPause;
+        baldosa_options_activate(model);
+        assert(model.status == BaldosaOptionsStatus::Saved);
+        assert(!baldosa_options_focus_pause(model));
+        assert(model.persisted->settings.display_mode == HostDisplayMode::Windowed);
+        assert(fake.fullscreen == 0);
+
+        // A successor with additional changes cannot be silently adopted.
+        auto foreign = *model.persisted;
+        foreign.settings.display_mode = HostDisplayMode::BorderlessFullscreen;
+        foreign.settings.reduced_motion = true;
+        fake.fullscreen = 1;
+        assert(save_host_product_state_file_if_current(path, model.persisted, foreign)
+               == HostProductSaveStatus::Saved);
+        const auto foreign_bytes = slurp(path);
+        assert(!baldosa_options_refresh_live_display(model));
+        baldosa_options_activate(model);
+        assert(model.status == BaldosaOptionsStatus::ChangedElsewhere);
+        assert(slurp(path) == foreign_bytes && *model.persisted == foreign);
+        assert(!baldosa_options_focus_pause(model));
+        baldosa_options_activate(model);
+        assert(model.status == BaldosaOptionsStatus::Saved);
+        assert(baldosa_options_focus_pause(model));
+        assert(model.persisted->settings.reduced_motion == std::optional<bool>(true));
+    }
     // Exclusive output is a real monitor choice, with deduplicated sizes,
     // CAS persistence, rollback on conflict, and safe re-entry.
     {

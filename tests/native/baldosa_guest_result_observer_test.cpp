@@ -13,10 +13,12 @@ unsigned bind_calls = 0;
 int bound_course = 0;
 bool allow_binding = true;
 const std::string token = "0123456789abcdef0123456789abcdef";
-std::optional<std::string> bind_attempt(int course_index) {
+ur::product::BaldosaTournamentCaptureBinding bind_attempt(int course_index) {
     ++bind_calls;
     bound_course = course_index;
-    return allow_binding ? std::optional<std::string>{token} : std::nullopt;
+    return allow_binding
+        ? ur::product::BaldosaTournamentCaptureBinding{token, false}
+        : ur::product::BaldosaTournamentCaptureBinding{std::nullopt, true};
 }
 void write16(std::array<std::uint8_t, 0x20000>& mem,
              std::size_t offset, unsigned n) {
@@ -102,7 +104,7 @@ int main() {
     assert(p1->p1_finish_ticks60 == 740u);
     assert(p1->course_index == 1);
     assert(!p1->two_player);
-    assert(!p1->tournament_capture_attempt && bind_calls == 0);
+    assert(!p1->tournament_capture_attempt && !p1->tournament_capture_refused && bind_calls == 0);
     assert(p1->captured_input_frames == 5);
     assert(p1->mapped_inputs.size() == 1);
     assert(p1->mapped_inputs[0].start_frame == 1);
@@ -155,7 +157,7 @@ int main() {
     assert(two->p1_finish_ticks60 == 0);
     assert(two->course_index == 1);
     assert(two->two_player);
-    assert(two->tournament_capture_attempt == token && bind_calls == 1);
+    assert(two->tournament_capture_attempt == token && !two->tournament_capture_refused && bind_calls == 1);
     assert(two->two_player->player1_hundredths == 874);
     assert(two->two_player->player2_hundredths == 913);
     assert(two->two_player->outcome ==
@@ -179,7 +181,7 @@ int main() {
     assert(!poll(2, 36));
     // A new 2P race invalidates the previous P1 result.
     ram[0x0313] = 1;
-    allow_binding = false; // wrong course/seats or absent armed fixture
+    allow_binding = false; // explicitly armed fixture refused at entry
     assert(!poll(2, 39));
     assert(bind_calls == 2);
     allow_binding = true;
@@ -194,7 +196,7 @@ int main() {
     ram[0x017f] = 1;
     // Identical successive results are valid after the writer boundary.
     const auto unbound = poll(2, 43);
-    assert(unbound && !unbound->tournament_capture_attempt);
+    assert(unbound && !unbound->tournament_capture_attempt && unbound->tournament_capture_refused);
     assert(bind_calls == 2);
 
     // Unlike stale terminal screens, an entirely new genuine guest race
@@ -247,7 +249,7 @@ int main() {
     write_sram16(sram, 0x0618, 60000);
     write_sram16(sram, 0x061a, 913);
     const auto ordinary = poll(2, 54);
-    assert(ordinary && !ordinary->tournament_capture_attempt && bind_calls == 3);
+    assert(ordinary && !ordinary->tournament_capture_attempt && !ordinary->tournament_capture_refused && bind_calls == 3);
     assert(ordinary->two_player->player1_hundredths == 60000);
     assert(ordinary->two_player->outcome ==
         ur::title::OrdinaryTwoPlayerRaceOutcome::Player2Win);

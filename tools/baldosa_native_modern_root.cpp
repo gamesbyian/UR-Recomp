@@ -3251,6 +3251,42 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
                 "UR_BALDOSA_WIDE_DRAW mode=%u raster=%dx%d prepared=%u\n",
                 mode, width, height, prepared);
         }
+        // Inspect the actual contiguous expanded PPU field before any host
+        // overlay. Count horizontal RGB transitions inside the two 43-pixel
+        // margins (not the centre seam or alpha). A flat matte or horizontally
+        // replicated edge cannot satisfy this witness. This is a structural
+        // check, not a claim of source pixel parity or final SDL output.
+        static bool margin_seen[4] = {};
+        if (wide && prepared && mode >= 1 && mode < 4 && !margin_seen[mode]) {
+            unsigned changes[2][2] = {};
+            for (int y = 0; y < height; ++y) {
+                const auto* row = field + static_cast<std::size_t>(y) * width * 4;
+                for (unsigned side = 0; side < 2; ++side) {
+                    const int first = side == 0 ? 0 : width - 43;
+                    std::uint32_t previous{};
+                    std::memcpy(&previous, row + first * 4, 4);
+                    for (int x = first + 1; x < first + 43; ++x) {
+                        std::uint32_t current{};
+                        std::memcpy(&current, row + x * 4, 4);
+                        if ((current ^ previous) & 0x00ffffffu)
+                            ++changes[y >= height / 2 ? 1 : 0][side];
+                        previous = current;
+                    }
+                }
+            }
+            const bool both_sides =
+                (changes[0][0] || changes[1][0]) &&
+                (changes[0][1] || changes[1][1]);
+            const bool both_bands = changes[0][0] && changes[0][1] &&
+                changes[1][0] && changes[1][1];
+            if (both_sides && (mode == 1 || both_bands)) {
+                margin_seen[mode] = true;
+                std::fprintf(stderr,
+                    "UR_BALDOSA_WIDE_MARGIN_RGB mode=%u top_left=%u top_right=%u "
+                    "bottom_left=%u bottom_right=%u\n",
+                    mode, changes[0][0], changes[0][1], changes[1][0], changes[1][1]);
+            }
+        }
     }
     if (g_visible) {
         join_watch_seat_owners();

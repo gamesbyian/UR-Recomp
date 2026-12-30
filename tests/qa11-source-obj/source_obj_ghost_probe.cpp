@@ -50,6 +50,34 @@ int main(int argc, char** argv) {
                                0,0,1,invalid,palette) || surface!=before ||
         blend_source_obj_ghost(surface.data(),11,6,4,2,0,0,1,pixels,palette) ||
         surface!=before) return 4;
+    // Exercise the actual native composition helper on both geometries:
+    // copy the complete prepared field, translate by 43 without scaling,
+    // preserve every other pixel and leave padded destination rows alone.
+    for (const int width : {256,342}) {
+        const int pitch = width + 7;
+        const int offset = width == 342 ? 43 : 0;
+        std::vector<std::uint32_t> field(width*224);
+        for (std::size_t i=0;i<field.size();++i)
+            field[i]=0xff000000u | (static_cast<std::uint32_t>(i)&0x00ffffffu);
+        std::vector<std::uint32_t> dest(pitch*224,0xdeadbeefu);
+        auto expected=dest;
+        for (int y=0;y<224;++y)
+            std::copy_n(field.data()+y*width,width,expected.data()+y*pitch);
+        if (!blend_source_obj_ghost(expected.data(),expected.size(),pitch,
+                                    width,224,offset+12,37,1,pixels,palette)) return 19;
+        if (!compose_centered_source_obj_ghost(
+                reinterpret_cast<std::uint8_t*>(dest.data()),pitch*4,
+                reinterpret_cast<const std::uint8_t*>(field.data()),width,224,
+                12,37,pixels,palette) || dest!=expected) return 20;
+        if (compose_centered_source_obj_ghost(
+                reinterpret_cast<std::uint8_t*>(dest.data()),(width-1)*4,
+                reinterpret_cast<const std::uint8_t*>(field.data()),width,224,
+                12,37,pixels,palette) || dest!=expected) return 21;
+        if (compose_centered_source_obj_ghost(
+                reinterpret_cast<std::uint8_t*>(dest.data()),pitch*4,
+                reinterpret_cast<const std::uint8_t*>(field.data()),304,224,
+                12,37,pixels,palette) || dest!=expected) return 22;
+    }
     // Restrict shipping admission to the independently observed combinations.
     for (std::uint16_t s=0;s<5;++s) for (std::uint16_t g=0;g<5;++g) {
         const bool expected=(s==0 && g==0) || (g==1 && (s==0 || s==2));

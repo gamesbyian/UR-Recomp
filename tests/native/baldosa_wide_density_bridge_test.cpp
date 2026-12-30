@@ -21,6 +21,7 @@ int g_last_margin = -1;
 int g_calls = 0;
 bool g_calibrated = false;
 bool g_force_uncalibrated = false;
+bool g_force_suppressed = false;
 }
 
 extern "C" void ur_ws_margins_prepare_frame(int enabled, int extra) {
@@ -29,6 +30,9 @@ extern "C" void ur_ws_margins_prepare_frame(int enabled, int extra) {
 }
 extern "C" int ur_ws_margins_calibrated(void) {
     return g_calibrated && !g_force_uncalibrated ? 1 : 0;
+}
+extern "C" int ur_ws_margins_frame_ready(void) {
+    return ur_ws_margins_calibrated() && !g_force_suppressed;
 }
 extern "C" void ur_baldosa_hd_begin_sim_frame(unsigned) {}
 extern "C" int ur_baldosa_hd_presentation_scale(void) { return g_scale; }
@@ -115,6 +119,27 @@ int main() {
         assert(ur_baldosa_ws24_original_viewport(
             342 * scale + 1, 224 * scale, 3840, 2160, &x, &y, &w, &h) == 0);
     }
+    // A transient mismatch may retain the course calibration while
+    // suppressing margin publication. The host must still use fixed width.
+    g_force_suppressed = true;
+    ur_baldosa_ws24_prepare_frame(0, 0, &width, &height);
+    assert(ur_ws_margins_calibrated());
+    assert(width == 256 && height == 224 && g_last_margin == 48);
+    g_scale = 4;
+    check_frame(g_scale, width);
+    {
+        int x = -1, y = -1, w = -1, h = -1;
+        assert(ur_baldosa_ws24_original_viewport(
+            342 * 4, 224 * 4, 3840, 2160, &x, &y, &w, &h) == 0);
+        assert(ur_baldosa_ws24_original_viewport(
+            256 * 4, 224 * 4, 3840, 2160, &x, &y, &w, &h) == 1);
+        assert(x == 480 && y == 0 && w == 2880 && h == 2160);
+    }
+    g_force_suppressed = false;
+    ur_baldosa_ws24_prepare_frame(0, 0, &width, &height);
+    assert(width == 342 && height == 224);
+    check_frame(g_scale, width);
+
     // Calibration failure must restore source width, never fabricate margins.
     g_force_uncalibrated = true;
     ur_baldosa_ws24_prepare_frame(0, 0, &width, &height);

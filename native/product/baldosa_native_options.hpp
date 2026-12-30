@@ -6,7 +6,7 @@
 // controller edge. Every row is a control the shipping host genuinely
 // applies (window mode, swap interval, mixer level) -- there are no
 // functional-looking toggles that do nothing. Anything the pinned host does
-// not honour (rumble, widescreen, render scale) is deliberately absent rather than disabled.
+// not honour (rumble, render scale) is deliberately absent rather than disabled.
 //
 // Persistence reuses the existing Modern HostSettings model and the existing
 // typed HostProductState codec/CAS store, but in its OWN file
@@ -44,8 +44,9 @@ enum class BaldosaOptionsRow : std::uint8_t {
     FocusPause = 6,
     Ghost = 7,
     Output = 8,
+    Widescreen = 9,
 };
-inline constexpr std::size_t kBaldosaOptionsRowCount = 9;
+inline constexpr std::size_t kBaldosaOptionsRowCount = 10;
 inline constexpr int kBaldosaOptionsVolumeStep = 10;
 inline constexpr int kBaldosaOptionsDefaultVolume = 100;
 
@@ -83,6 +84,8 @@ struct BaldosaOptionsHost {
     std::vector<HostOutputMode> (*output_modes)(void*) = nullptr;
     // 1 applied, 0 refused with prior output intact, -1 rollback failed.
     int (*apply_output)(void*, int width, int height) = nullptr;
+    // The native renderer consumes this model's saved preference directly.
+    bool widescreen_supported = false;
 
     bool valid() const noexcept {
         return get_display && apply_display && get_volume && set_volume;
@@ -159,6 +162,7 @@ constexpr const char* baldosa_options_row_label(
     case BaldosaOptionsRow::Motion: return "MOTION";
     case BaldosaOptionsRow::FocusPause: return "FOCUS PAUSE";
     case BaldosaOptionsRow::Output: return "OUTPUT";
+    case BaldosaOptionsRow::Widescreen: return "WIDESCREEN";
     }
     return "";
 }
@@ -211,19 +215,34 @@ inline bool baldosa_options_output_visible(const BaldosaNativeOptions& model) no
     return model.live_display_known && model.display == HostDisplayMode::Fullscreen &&
            model.host.output_modes && model.host.apply_output && model.host.get_output;
 }
+inline HostWidescreenMode baldosa_options_widescreen(
+    const BaldosaNativeOptions& model) noexcept {
+    return model.host.widescreen_supported && model.persisted
+        ? model.persisted->settings.widescreen_mode : HostWidescreenMode::Original;
+}
 inline std::size_t baldosa_options_visible_row_count(const BaldosaNativeOptions& model) noexcept {
-    return 7u + (model.ghost >= 0 ? 1u : 0u) +
+    return 7u + (model.host.widescreen_supported ? 1u : 0u) +
+           (model.ghost >= 0 ? 1u : 0u) +
            (baldosa_options_output_visible(model) ? 1u : 0u);
 }
 inline std::size_t baldosa_options_selected_index(const BaldosaNativeOptions& model) noexcept {
+    if (model.selected == BaldosaOptionsRow::Widescreen) return 7u;
+    if (model.selected == BaldosaOptionsRow::Ghost)
+        return 7u + (model.host.widescreen_supported ? 1u : 0u);
     if (model.selected == BaldosaOptionsRow::Output)
-        return model.ghost >= 0 ? 8u : 7u;
+        return 7u + (model.host.widescreen_supported ? 1u : 0u) +
+            (model.ghost >= 0 ? 1u : 0u);
     return static_cast<std::size_t>(model.selected);
 }
 inline BaldosaOptionsRow baldosa_options_row_at(
     const BaldosaNativeOptions& model, std::size_t index) noexcept {
-    if (index == 7 && model.ghost < 0) return BaldosaOptionsRow::Output;
-    return static_cast<BaldosaOptionsRow>(index);
+    if (index < 7) return static_cast<BaldosaOptionsRow>(index);
+    if (model.host.widescreen_supported) {
+        if (index == 7) return BaldosaOptionsRow::Widescreen;
+        --index;
+    }
+    if (index == 7 && model.ghost >= 0) return BaldosaOptionsRow::Ghost;
+    return BaldosaOptionsRow::Output;
 }
 inline std::optional<HostOutputResolution> baldosa_options_live_output(
     const BaldosaNativeOptions& model) {
@@ -317,7 +336,8 @@ inline BaldosaOptionsStatus persist(
     BaldosaNativeOptions& model, HostDisplayMode display, HostVSyncMode vsync,
     bool quarantine_first, std::optional<bool> motion,
     std::optional<bool> focus_pause = std::nullopt, bool reset_output = false,
-    std::optional<HostOutputResolution> output = std::nullopt) {
+    std::optional<HostOutputResolution> output = std::nullopt,
+    std::optional<HostWidescreenMode> widescreen = std::nullopt) {
     HostProductState next = model.persisted.value_or(HostProductState{});
     next.settings.display_mode = display;
     next.settings.vsync_mode = vsync;
@@ -325,6 +345,9 @@ inline BaldosaOptionsStatus persist(
     if (focus_pause) next.settings.pause_on_focus_loss = *focus_pause;
     if (reset_output) next.settings.output_resolution = HostOutputResolution::native();
     else if (output) next.settings.output_resolution = *output;
+    if (reset_output && model.host.widescreen_supported)
+        next.settings.widescreen_mode = HostWidescreenMode::Original;
+    else if (widescreen) next.settings.widescreen_mode = *widescreen;
     std::optional<HostProductState> expected = model.persisted;
     BaldosaOptionsStatus damaged_note = BaldosaOptionsStatus::None;
     if (quarantine_first) {
@@ -718,6 +741,16 @@ inline void baldosa_options_adjust(BaldosaNativeOptions& model, int delta) {
             model.load == BaldosaOptionsLoad::Damaged, model.motion,
             !baldosa_options_focus_pause(model));
         break;
+    case BaldosaOptionsRow::Widescreen:
+        if (!model.host.widescreen_supported) break;
+        model.status = persist(model,
+            model.persisted ? model.persisted->settings.display_mode : model.display,
+            model.persisted ? model.persisted->settings.vsync_mode : model.vsync,
+            model.load == BaldosaOptionsLoad::Damaged, model.motion,
+            std::nullopt, false, std::nullopt,
+            baldosa_options_widescreen(model) == HostWidescreenMode::Original
+                ? HostWidescreenMode::Authentic16x9 : HostWidescreenMode::Original);
+        break;
     case BaldosaOptionsRow::Controls:
     case BaldosaOptionsRow::Reset:
         break;
@@ -742,6 +775,7 @@ inline void baldosa_options_activate(BaldosaNativeOptions& model) {
     case BaldosaOptionsRow::Motion:
     case BaldosaOptionsRow::FocusPause:
     case BaldosaOptionsRow::Output:
+    case BaldosaOptionsRow::Widescreen:
         baldosa_options_adjust(model, 1);
         break;
     case BaldosaOptionsRow::Volume:
@@ -819,15 +853,19 @@ baldosa_options_row_texts(const BaldosaNativeOptions& model) {
         model.motion_override == 0 ? "ENV FULL" : !model.motion ? "SYSTEM" :
         *model.motion ? "REDUCED" : "FULL", model.motion_override < 0};
     rows[6] = {"FOCUS PAUSE", baldosa_options_focus_pause(model) ? "ON" : "OFF", true};
+    std::size_t next = 7;
+    if (model.host.widescreen_supported)
+        rows[next++] = {"WIDESCREEN", baldosa_options_widescreen(model) ==
+            HostWidescreenMode::Original ? "ORIGINAL" : "16:9", true};
     if (model.ghost >= 0)
-        rows[7] = {"GHOST", baldosa_options_ghost_label(model.ghost), true};
+        rows[next++] = {"GHOST", baldosa_options_ghost_label(model.ghost), true};
     if (baldosa_options_output_visible(model)) {
         const auto current = baldosa_options_live_output(model);
         std::string value = "UNAVAILABLE";
         if (current)
             value = current->kind == HostOutputResolutionKind::Native ? "NATIVE" :
                 std::to_string(current->width) + "x" + std::to_string(current->height);
-        rows[model.ghost >= 0 ? 8 : 7] = {"OUTPUT", value, current.has_value()};
+        rows[next] = {"OUTPUT", value, current.has_value()};
     }
     return rows;
 }

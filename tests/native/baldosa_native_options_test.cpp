@@ -1066,6 +1066,43 @@ int main() {
         assert(fake.fullscreen == 0 && fake.w == 0 && fake.h == 0);
         assert(model.persisted->settings.output_resolution == HostOutputResolution::native());
     }
+    // A capable shipping host exposes a real, stored widescreen preference.
+    // Hosts without the renderer retain their existing menu topology.
+    {
+        FakeHost fake;
+        auto host = make_host(fake);
+        host.widescreen_supported = true;
+        const auto path = (root / "widescreen.txt").string();
+        BaldosaNativeOptions model;
+        baldosa_options_boot(model, path, host);
+        baldosa_options_open(model);
+        assert(baldosa_options_visible_row_count(model) == 8);
+        baldosa_options_move(model, -1);
+        assert(model.selected == BaldosaOptionsRow::Widescreen);
+        assert(baldosa_options_selected_index(model) == 7);
+        assert(baldosa_options_row_texts(model)[7].value == "ORIGINAL");
+        baldosa_options_activate(model);
+        assert(model.status == BaldosaOptionsStatus::Saved);
+        assert(baldosa_options_widescreen(model) == HostWidescreenMode::Authentic16x9);
+        assert(baldosa_options_row_texts(model)[7].value == "16:9");
+        BaldosaNativeOptions cold;
+        baldosa_options_boot(cold, path, host);
+        assert(baldosa_options_widescreen(cold) == HostWidescreenMode::Authentic16x9);
+        baldosa_options_open(cold);
+        cold.selected = BaldosaOptionsRow::Reset;
+        baldosa_options_activate(cold);
+        assert(cold.status == BaldosaOptionsStatus::DefaultsRestored);
+        assert(baldosa_options_widescreen(cold) == HostWidescreenMode::Original);
+        const auto loaded = load_host_product_state_file(path);
+        assert(loaded.loaded() && loaded.state->settings.widescreen_mode ==
+               HostWidescreenMode::Original);
+        model.selected = BaldosaOptionsRow::Widescreen;
+        const auto bytes = slurp(path);
+        baldosa_options_activate(model);
+        assert(model.status == BaldosaOptionsStatus::ChangedElsewhere);
+        assert(slurp(path) == bytes);
+        assert(baldosa_options_widescreen(model) == HostWidescreenMode::Original);
+    }
     fs::remove_all(root);
     std::puts("PASS: native Options apply, persist, roll back and recover");
     return 0;

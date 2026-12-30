@@ -903,6 +903,7 @@ ur::product::BaldosaNativeTwoSeatJoin g_two_seat_join{};
 // Owned by the existing root; explicit fixture selection will arm this host.
 ur::product::BaldosaNativeTournamentHost g_tournament_host;
 bool g_tournament_selected = false;
+bool g_vs_selected = false;
 bool g_tournament_panel_open = false;
 bool g_tournament_keyboard_confirm = false;
 long long g_tournament_p1_source = -1;
@@ -916,6 +917,7 @@ std::size_t g_tournament_history_cursor = 0;
 void reset_tournament_panel() {
     g_tournament_panel_open = false;
     g_tournament_selected = false;
+    g_vs_selected = false;
     g_tournament_panel = {};
     g_tournament_session.reset();
     g_tournament_catalog.clear();
@@ -1071,6 +1073,7 @@ std::vector<std::uint8_t> g_tour_route_snapshot;
 bool g_tour_restart_committing = false;
 bool g_tour_route_failed = false;
 unsigned g_handed_off_players = 0;
+bool g_handed_off_vs = false;
 bool g_handed_off_saw_race = false;
 unsigned g_handed_off_invalid_menu = 0x100u;
 unsigned g_handed_off_invalid_streak = 0u;
@@ -1194,6 +1197,7 @@ void practice_route_abort(const char* reason) {
         g_stock_handed_off = true; // permits source MAIN reentry, not Records
         g_ever_entered_stock = true;
         g_handed_off_players = 0;
+        g_handed_off_vs = false;
         g_handed_off_saw_race = false;
         reset_handoff_invalid_menu();
         ur_baldosa_product_set_host_focus(0);
@@ -1307,6 +1311,7 @@ bool reopen_on_observed_stock_main() {
     g_p2_join_edges.reset();
     g_stock_handed_off = false;
     g_handed_off_players = 0;
+    g_handed_off_vs = false;
     g_handed_off_saw_race = false;
     reset_handoff_invalid_menu();
     g_stock_main_reentry_stable = 0;
@@ -1468,14 +1473,15 @@ bool begin_native_tour_route(ur::product::ModernTourEntryIntent intent) {
         unsigned(current.tour_row));
     return true;
 }
-void request_stock_route(int players) {
-    g_stock_target = players - 1;
+void request_stock_route(int players, bool versus = false) {
+    g_stock_target = versus ? 2 : players - 1;
     g_stock_settle = 0;
     g_stock_budget = ur::product::kQuickPracticeLaunchMaxObservations;
     g_stock_waiting_cursor = false;
     g_stock_waiting_transition = false;
     std::fprintf(stderr,
         "UR_BALDOSA_MODERN_ROOT stock_requested players=%d\n", players);
+    if (versus) std::fprintf(stderr, "UR_BALDOSA_MODERN_ROOT vs_requested=1\n");
 }
 // True while P2's confirming device is still the one in seat 2.
 bool join_p2_owner_present() {
@@ -1780,7 +1786,7 @@ void join_confirm(unsigned seat) {
             if (!open_tournament_panel(failure_reason)) stock_route_abort(failure_reason);
             return;
         }
-        request_stock_route(2);
+        request_stock_route(2, g_vs_selected);
     }
 }
 std::vector<ur::product::HostProfileCatalogEntry> native_selectable_racers() {
@@ -2032,7 +2038,7 @@ void choose() {
         if (!named_profile_still_playable()) return;
         std::fprintf(stderr,
             "UR_BALDOSA_MODERN_ROOT unbound_2p_consented=1\n");
-        request_stock_route(2);
+        request_stock_route(2, g_vs_selected);
         return;
     }
     if (g_tournament_panel_open) {
@@ -2110,6 +2116,7 @@ void choose() {
     }
     if (!named_profile_still_playable()) return;
     if (selected == ModernRootDestination::Multiplayer) {
+        g_vs_selected = false;
         // No anonymous match binding: historical stock 2P remains playable
         // without manufacturing profile identities. A verified named P1
         // with at least two catalog entries must explicitly confirm both.
@@ -2299,8 +2306,17 @@ void adjust(int delta) {
         tournament_navigate(delta > 0 ? LocalTournamentPanelNav::Right : LocalTournamentPanelNav::Left);
         return;
     }
+    if (g_unbound_two_player_warning_open && g_stock_target == -1) {
+        g_vs_selected = delta < 0;
+        return;
+    }
     if (g_two_seat_join.open() && g_stock_target == -1 && !g_two_seat_join.ready()) {
-        g_tournament_selected = delta > 0;
+        // Preserve Right from Match -> Tournament and Left back to Match.
+        // Left from Match selects VS; Right from VS returns to Match.
+        const bool was_tournament = g_tournament_selected;
+        const bool was_vs = g_vs_selected;
+        g_tournament_selected = delta > 0 && !was_vs;
+        g_vs_selected = delta < 0 && !was_tournament;
         if (g_tournament_selected && g_two_seat_join.confirmed(0) &&
             g_tournament_p1_source != -1 &&
             snesrecomp_desktop_product_seat_source(0) != g_tournament_p1_source) {
@@ -2503,7 +2519,7 @@ extern "C" int ur_baldosa_modern_root_source_bound_2p_profiles(
     ur::product::HostProfileCatalogEntry* p1,
     ur::product::HostProfileCatalogEntry* p2) {
     if (!p1 || !p2 || g_visible || !g_stock_handed_off ||
-        g_handed_off_players != 2u || !g_two_seat_join.ready())
+        g_handed_off_players != 2u || g_handed_off_vs || !g_two_seat_join.ready())
         return 0;
     const auto* first = g_two_seat_join.participant(0);
     const auto* second = g_two_seat_join.participant(1);
@@ -2721,6 +2737,7 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
     g_stock_budget = 0;
     g_stock_handed_off = false;
     g_handed_off_players = 0;
+    g_handed_off_vs = false;
     g_handed_off_saw_race = false;
     reset_handoff_invalid_menu();
     g_stock_main_reentry_stable = 0;
@@ -3434,6 +3451,8 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
         view.first_racer_preset_name = presets[chosen].name;
     view.two_seat_join_open = g_two_seat_join.open() && !g_tournament_panel_open;
     view.join_tournament_mode = g_tournament_selected;
+    view.multiplayer_vs_available = true;
+    view.multiplayer_vs_selected = g_vs_selected;
     if (view.two_seat_join_open) {
         const auto* p1 = g_two_seat_join.candidate(0);
         const auto* p2 = g_two_seat_join.candidate(1);
@@ -3783,6 +3802,7 @@ void observe_practice_guest() {
     g_stock_handed_off = true;
     g_ever_entered_stock = true;
     g_handed_off_players = 1u;
+    g_handed_off_vs = false;
     g_handed_off_saw_race = true;
     reset_handoff_invalid_menu();
     ur_baldosa_product_set_host_focus(0);
@@ -3815,6 +3835,7 @@ void finish_native_tour_route(bool in_race) {
     g_ever_entered_stock = true;
     g_career_stock_handed_off = true;
     g_handed_off_players = 1u;
+    g_handed_off_vs = false;
     g_handed_off_saw_race = in_race;
     reset_handoff_invalid_menu();
     ur_baldosa_product_set_host_focus(0);
@@ -3929,7 +3950,7 @@ extern "C" void ur_baldosa_modern_root_stock_observe_guest(void) {
     if (g_stock_target == -1) return;
     // The stock-menu route itself takes several frames. Do not release host
     // input using participants revoked after their second confirmation.
-    if (g_stock_target == 1 && g_two_seat_join.open() &&
+    if (g_stock_target >= 1 && g_two_seat_join.open() &&
         !confirmed_join_still_admissible()) {
         stock_route_abort("join_authority_changed");
         return;
@@ -3947,10 +3968,11 @@ extern "C" void ur_baldosa_modern_root_stock_observe_guest(void) {
         return;
     }
     const std::uint8_t expected =
-        g_stock_target == 0 ? 0x3cu : 0x3du;
+        g_stock_target == 0 ? 0x3cu : g_stock_target == 1 ? 0x3du : 0x3eu;
     if (g_stock_waiting_transition) {
         if (menu == expected) {
-            const int players = g_stock_target + 1;
+            g_handed_off_vs = g_stock_target == 2;
+            const int players = g_stock_target == 0 ? 1 : 2;
             g_stock_target = -1;
             g_visible = false;
             g_stock_handed_off = true;
@@ -3988,8 +4010,8 @@ extern "C" void ur_baldosa_modern_root_stock_observe_guest(void) {
     }
     const auto desired = g_stock_target == 0
         ? ur::product::stock_main_menu_one_player_input(cursor)
-        : (cursor < 1 ? ur::product::QuickPracticeMenuInput::Down
-           : cursor > 1 ? ur::product::QuickPracticeMenuInput::Up
+        : (cursor < g_stock_target ? ur::product::QuickPracticeMenuInput::Down
+           : cursor > g_stock_target ? ur::product::QuickPracticeMenuInput::Up
            : ur::product::QuickPracticeMenuInput::Accept);
     const auto mask = ur::product::quick_practice_runner_mask(
         ur::product::launch_input_from_menu_input(desired));
@@ -4111,7 +4133,7 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
     // lost source handoff, or mode change. No guest result is fabricated.
     const bool stock_result_still_visible =
         (g_handed_off_players == 1u && g_ram[0x009fu] == 0x99u) ||
-        (g_handed_off_players == 2u &&
+        (g_handed_off_players == 2u && !g_handed_off_vs &&
          g_ram[0x009fu] == ur::title::kOrdinaryTwoPlayerRaceResultMenu);
     if (g_visible || !g_stock_handed_off ||
         g_ram[0x0313u] == 0x01u || !stock_result_still_visible) {
@@ -4134,10 +4156,11 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
         if (g_ram[0x0313u] == 1u)
             g_handed_off_saw_race = true;
         const bool opposite_mode =
-            (g_handed_off_players == 1 && menu == 0x3du) ||
-            (g_handed_off_players == 2 && menu == 0x3cu);
+            (g_handed_off_players == 1 && (menu == 0x3du || menu == 0x3eu)) ||
+            (g_handed_off_players == 2 && (menu == 0x3cu ||
+                (g_handed_off_vs ? menu == 0x3du : menu == 0x3eu)));
         const bool setup_after_race = g_handed_off_saw_race &&
-            (menu == 0x3cu || menu == 0x3du ||
+            (menu == 0x3cu || menu == 0x3du || menu == 0x3eu ||
              menu == 0x6du || menu == 0xf6u);
         const bool invalid = g_ram[0x0313u] != 1u &&
             (menu == 0xd7u || opposite_mode || setup_after_race);
@@ -4162,6 +4185,7 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
             g_tournament_host.abandon_unsettled();
             g_two_seat_join.cancel();
             g_handed_off_players = 0;
+            g_handed_off_vs = false;
             g_handed_off_saw_race = false;
             reset_handoff_invalid_menu();
         }
@@ -7524,8 +7548,9 @@ extern "C" int ur_baldosa_modern_root_next_event_observation(void) {
          stage == ModernTourContinueStage::AwaitNextEventRace) ? 1 : 0;
 }
 extern "C" unsigned ur_baldosa_modern_root_guest_players(void) {
+    // The result observer supports ordinary Race records, not VS records.
     return configured() && !g_practice_session_active &&
-        !g_visible && g_stock_handed_off
+        !g_visible && g_stock_handed_off && !g_handed_off_vs
         ? g_handed_off_players : 0u;
 }
 

@@ -139,6 +139,9 @@ struct ModernRootOverlayView {
     // 6 Next Event (only when one unqualified slot remains).
     unsigned native_tour_panel = 0;
     bool native_tour_next_event_available = false;
+    // Only hosts with genuine VS routing advertise the choice.
+    bool multiplayer_vs_available = false;
+    bool multiplayer_vs_selected = false;
 };
 
 // The shared native OPTIONS modal (root and in-race pause). Origin and scale

@@ -270,6 +270,8 @@ typedef struct BandState {
 static BandState s_band[kMaxBands];
 static int s_band_count;
 static int s_ever_active;
+/* Frame publication is distinct from retained camera calibration. */
+static int s_frame_ready;
 static unsigned s_presented_frames;
 static unsigned s_mismatch_frames;
 static int s_max_mismatches;
@@ -290,6 +292,10 @@ int ur_ws_margins_calibrated(void) {
         if (!s_band[i].calibrated)
             return 0;
     return 1;
+}
+
+int ur_ws_margins_frame_ready(void) {
+    return s_frame_ready;
 }
 
 /* Margins are served from the course model, which is the content the game
@@ -446,6 +452,7 @@ static int update_band(int index, const UrWsBg1Band* band) {
 }
 
 void ur_ws_margins_prepare_frame(int enabled, int extra_pixels) {
+    s_frame_ready = 0;
     if (!g_ppu)
         return;
     UrWsBg1Band bands[kMaxBands];
@@ -480,6 +487,7 @@ void ur_ws_margins_prepare_frame(int enabled, int extra_pixels) {
     for (int i = 0; i < count; i++)
         force_margins(&bands[i], &s_band[i], extra_pixels);
     s_ever_active = 1;
+    s_frame_ready = 1;
     s_presented_frames++;
 }
 

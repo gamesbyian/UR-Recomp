@@ -84,8 +84,13 @@ int ur_ws_parse_bg1_bands(const uint8_t* wram, UrWsBg1Band* bands,
  * `enabled` is nonzero only for a live world-expand race. */
 void ur_ws_margins_prepare_frame(int enabled, int extra_pixels);
 
-/* Diagnostics: 1 while a calibration is held for the current race. */
+/* Diagnostics: 1 while a calibration is held for the current race.
+ * A transient mismatch can retain calibration but suppress publication. */
 int ur_ws_margins_calibrated(void);
+
+/* Presentation admission: 1 only when every band published margins in
+ * the latest prepare call. Do not widen on retained calibration alone. */
+int ur_ws_margins_frame_ready(void);
 
 #ifdef __cplusplus
 }

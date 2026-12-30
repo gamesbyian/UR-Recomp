@@ -170,8 +170,27 @@ int main() {
     ur_baldosa_ws24_prepare_frame(0, 0, &width, &height);
     assert(width == 256 && height == 224 && g_last_margin == 0);
 
+    // A course-load scratch 3C is not evidence of a selection.
     g_ram[0x0313] = 0x00;
+    g_ram[0x009F] = 0x3C;
+    g_ram[0x0053] = 0x10;
+    g_ram[0x0054] = 0x86;
+    ur_baldosa_ws24_begin_sim_frame(3000);
+    g_ram[0x0313] = 0x01;
+    ur_baldosa_ws24_prepare_frame(0, 0, &width, &height);
+    assert(width == 256 && height == 224 && g_last_margin == 0);
+
+    g_ram[0x0313] = 0x00;
+    g_ram[0x0053] = 0x0C;
+    g_ram[0x0054] = 0xF6;
     g_ram[0x009F] = 0x3C; // Title-owned 1P pre-race latch.
+    ur_baldosa_ws24_begin_sim_frame(3001);
+    ur_baldosa_ws24_prepare_frame(0, 0, &width, &height);
+    assert(width == 256 && g_last_margin == 0);
+    // A course-load scratch D7 must not erase the real 1P latch.
+    g_ram[0x0053] = 0x10;
+    g_ram[0x0054] = 0x86;
+    g_ram[0x009F] = 0xD7;
     ur_baldosa_ws24_begin_sim_frame(3001);
     ur_baldosa_ws24_prepare_frame(0, 0, &width, &height);
     assert(width == 256 && g_last_margin == 0);
@@ -192,6 +211,8 @@ int main() {
     assert(width == 256 && height == 224 && g_last_margin == 0);
 
     // Returning to settled frontend must retire the old 1P mode.
+    g_ram[0x0053] = 0x0C;
+    g_ram[0x0054] = 0xF6;
     g_ram[0x009F] = 0xD7;
     ur_baldosa_ws24_begin_sim_frame(3004);
     ur_baldosa_ws24_prepare_frame(0, 0, &width, &height);

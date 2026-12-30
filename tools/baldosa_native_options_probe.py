@@ -164,6 +164,54 @@ def verify_post_quarantine_cold_reopen(
         raise ValueError("Cold Options reopen altered quarantined bytes")
 
 
+def verify_practice_wide_draw(log: str, *, wide: bool) -> None:
+    from baldosa_native_practice_probe import require_native_practice_source
+    require_native_practice_source(log)
+    draws = re.findall(
+        r"(?m)^UR_BALDOSA_WIDE_DRAW mode=(\d+) raster=(\d+)x224 prepared=([01])$", log)
+    if not draws or any((width == "342") != (prepared == "1")
+                        for _, width, prepared in draws):
+        raise ValueError("Missing or inconsistent ordinary gameplay draw witness")
+    if wide:
+        if ("1", "342", "1") not in draws:
+            raise ValueError("Cold 16:9 Practice never drew calibrated expanded gameplay")
+    elif ("1", "256", "0") not in draws or any(
+            width != "256" for _, width, _ in draws):
+        raise ValueError("Original Practice did not retain fixed gameplay geometry")
+
+
+def run_wide_practice(exe: Path, rom: Path, out: Path, *,
+                      timeout: int, video: str) -> dict:
+    # Independent fresh Original control and player-selected 16:9, then a
+    # second real process with the latter's unmodified typed Options bytes.
+    route = ("turbo on\nuntil16 0053 == F60C\nwait 900\n"
+             "until16 0053 == 8610\nuntil 0E1F != 00\nwait 180\nquit\n")
+    out.mkdir()
+    for wide in (False, True):
+        user = out / ("wide-user" if wide else "original-user")
+        user.mkdir()
+        work = out / ("wide-game" if wide else "original-game")
+        work.mkdir()
+        options = user / "options-v1.txt"
+        if wide:
+            saved = run_game_with_config(
+                exe, rom, user, work, "48", video, timeout,
+                volume=100, wide_save=True)
+            require(saved, "options_adjusted", row="WIDESCREEN", status="SAVED")
+            if settings_of(options).get("widescreen") != "16x9":
+                raise ValueError("Real Options did not save 16:9")
+            before = options.read_bytes()
+            (work / "log.txt").rename(work / "save-log.txt")
+        log = run_game_with_config(
+            exe, rom, user, work, "11", video, timeout,
+            volume=100, reuse_config=wide, script=route, wide_draw=True)
+        verify_practice_wide_draw(log, wide=wide)
+        if wide and options.read_bytes() != before:
+            raise ValueError("Cold 16:9 Practice rewrote the saved Options bytes")
+    return {"original_1p_draw": True, "cold_16x9_1p_draw": True,
+            "physical_display_certified": False}
+
+
 def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
     for path in (exe, rom):
         if path.is_symlink() or not path.is_file():
@@ -507,11 +555,14 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
             or settings_of(output_file).get("display_mode") != "windowed"
             or (output_user / "host-state-v1.txt").exists()):
         raise ValueError("Output Defaults did not clear the explicit preference safely")
+    wide_practice = run_wide_practice(
+        exe, rom, out / "wide-practice", timeout=timeout, video=video)
     return {
         "scope": "native-windows-options-semantic-pad-journey",
+        "wide_practice": wide_practice,
         "readonly_config_case": "enforced_and_refused" if enforced
         else "skipped_account_can_write_readonly_files",
-        "games": 19 + (1 if enforced else 0),
+        "games": 22 + (1 if enforced else 0),
         "output_resolution": {"selected": selected, "native": native,
                               "distinct": "pass" if distinct == "1" else "not_exercised_same_size",
                               "cold_restored": True, "defaults_cleared": True},
@@ -546,13 +597,14 @@ def run(exe: Path, rom: Path, out: Path, *, timeout: int, video: str) -> dict:
 def run_game_with_config(exe, rom, user, work, smoke, video, timeout, *,
                          volume, read_only=False, custom_pad_maps=False,
                          reuse_config=False, pad_swap_stage=None, implicit_config=False,
-                         motion_stage=None, key_edit_stage=None, output_stage=None):
+                         motion_stage=None, key_edit_stage=None, output_stage=None,
+                         script=IDLE, wide_save=False, wide_draw=False):
     """run_game() rewrites config.ini; carry the prior volume forward the way
     the real launcher's persistent config.ini would."""
     import os
     import subprocess
     route = work / "stock-route.txt"
-    route.write_text(IDLE, encoding="ascii")
+    route.write_text(script, encoding="ascii")
     ini = work / "config.ini"
     # A later, unrelated Volume key must not determine Sound persistence.
     if not reuse_config:
@@ -571,6 +623,12 @@ def run_game_with_config(exe, rom, user, work, smoke, video, timeout, *,
            "UR_BALDOSA_MODERN_PROFILE_SELECT": "1",
            "UR_BALDOSA_MODERN_INPUT": "1", "UR_BALDOSA_PAUSE_SMOKE": "0",
            "SDL_VIDEODRIVER": video, "SDL_AUDIODRIVER": "dummy"}
+    for name, enabled in (("UR_BALDOSA_QA_WIDE_OPTIONS_SAVE", wide_save),
+                          ("UR_BALDOSA_QA_WIDE_DRAW", wide_draw)):
+        if enabled:
+            env[name] = "1"
+        else:
+            env.pop(name, None)
     if output_stage:
         env["UR_BALDOSA_QA_OUTPUT_OPTIONS_STAGE"] = output_stage
     else:

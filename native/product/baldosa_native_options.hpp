@@ -475,6 +475,25 @@ inline bool baldosa_options_refresh_live_display(BaldosaNativeOptions& model) {
     return false;
 }
 
+// The framework adopts its own external display changes into an existing
+// typed store. An open panel can still hold the earlier CAS token even after
+// its live labels have refreshed. Before a player edit, recognize only the
+// exact display-only successor matching the live host. All unrelated edits
+// still conflict normally; the final save remains a compare-and-swap.
+// No file access is added to the per-frame refresh path.
+inline void baldosa_options_sync_adopted_display(BaldosaNativeOptions& model) {
+    if (!model.open || !model.live_display_known || !model.persisted) return;
+    if (model.persisted->settings.display_mode == model.display &&
+        model.persisted->settings.vsync_mode == model.vsync) return;
+    auto expected = *model.persisted;
+    expected.settings.display_mode = model.display;
+    expected.settings.vsync_mode = model.vsync;
+    std::optional<HostProductState> current;
+    if (baldosa_options_detail::read_state(model.path, current) ==
+            BaldosaOptionsLoad::Loaded && current && *current == expected)
+        model.persisted = current;
+}
+
 inline void baldosa_options_move(BaldosaNativeOptions& model, int delta) {
     if (baldosa_options_refresh_live_display(model)) return;
     if (model.controls_help || delta == 0) return;
@@ -641,6 +660,7 @@ inline void change_volume(BaldosaNativeOptions& model, int percent) {
 // clamps (no surprising jump from silent back to full).
 inline void baldosa_options_adjust(BaldosaNativeOptions& model, int delta) {
     if (baldosa_options_refresh_live_display(model) || delta == 0) return;
+    baldosa_options_sync_adopted_display(model);
     if (model.controls_help) {
         model.controls_page = (model.controls_page + (delta > 0 ? 1u : 10u)) % 11u;
         return;
@@ -709,6 +729,7 @@ inline void baldosa_options_adjust(BaldosaNativeOptions& model, int delta) {
 // help, or restores the three defaults. LEFT/RIGHT never wrap volume.
 inline void baldosa_options_activate(BaldosaNativeOptions& model) {
     if (baldosa_options_refresh_live_display(model)) return;
+    baldosa_options_sync_adopted_display(model);
     using namespace baldosa_options_detail;
     if (model.controls_help) {
         model.controls_help = false;

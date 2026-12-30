@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 510,
+  "revision": 511,
   "status": "running",
-  "updated_utc": "2026-12-30T18:57:00Z",
+  "updated_utc": "2026-12-30T20:04:57Z",
   "last_confirmed": {
-    "kind": "tournament_feedback_renderer_passed_callback_fixture_repaired",
-    "source_sha": "c9bcf5a7f39c583119d432ea631bcb5d8d18b4f9",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3590#issuecomment-8231420141",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev509 and Windows rev600. Exact head f2861aeeb6474a337f5dbd4210f995065d601a58: Windows52808199476/job163462891167 actual PE, parallel journeys, persistence, packaging and launcher recovery passed; hygiene52808199489, seam52808199439, boot52808199440 passed; visual52808199671 skipped. Tooling52808199430/job163462890092 failed one new test; downloaded and read full failure artifact18264612259. Separate compiled renderer labels/source widths test passed. Callback fixture compile failure due to stub signature taking string rather than const optional<string>& as actual host published method requires. Corrected stub signature and asserts exact forwarded token/path, no assertion removed, no production changes; test-only commit c9bcf5a7f39c583119d432ea631bcb5d8d18b4f9, new test blob d81243aed3ede25cf3a90376defc54237b907a15. Revised tooling52818290264, Windows52818290259, hygiene52818290190, seam52818290158, boot52818290183 pending at lookup; visual52818290138 skipped. Main advanced via disjoint #3591 Options probe/test. Next inspect exact revised tooling and applicable automatic results, resolve failure at cause, compare latest main and expected-head merge if sufficient. No manual redundant dispatch, merge, actual storage-failure runtime, physical/visual acceptance, nominee change or formal credit. Preserve QA08/Zoo auditory holds.\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "tournament_result_feedback_merged",
+    "source_sha": "484ba6588659aa6e575a396d4925778754165797",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3590#issuecomment-8233141190",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev510 and Windows rev601. Exact revised PR3590 head c9bcf5a7f39c583119d432ea631bcb5d8d18b4f9: tooling52818290264/job163497260056 all four shards OK (7753 tests, 174 skipped, zero failures), measured explicit compile/run feedback module 1.2375s; corrected optional-token shipping callback fixture and renderer passed. Native Windows52818290259/job163497261403 actual PE, controller, parallel authentic journeys, persistence, packaging and extracted launcher recovery passed. Native boot52818290183, seam52818290158, hygiene52818290190 passed; optional visual52818290138 skipped. Inspected complete four-file PR patch and main comparison; main aebc97a0668a89af1b35f0e2bcfb9be1bdf0c71f differs from original base only by disjoint #3591 Options probe/test. Expected-head squash merged 484ba6588659aa6e575a396d4925778754165797; main confirmed at merge, all four integrated blobs match recorded exact tested head. Evidence comment8233141190. Actual storage-failure display on live game and physical/visual acceptance not performed. No redundant manual dispatch, candidate replacement or formal credit. Windows rev601 flags credible missing ordinary VS route (Modern root 2P stock cursor1/0x3d vs VS cursor2/0x3e); next examine applicable product contract and actual player reachability, coordinate #3592 shared wide work; repair only demonstrated missing functionality without bypassing genuine root or inventing mode authority. Preserve QA08/Zoo auditory holds.\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -652,13 +652,18 @@
     52808199430,
     52808199440,
     52808199439,
-    52808199476
+    52808199476,
+    52818290264,
+    52818290183,
+    52818290158,
+    52818290190,
+    52818290259
   ],
   "next": {
-    "work_id": "tournament_result_feedback_verification",
-    "action": "Verify new test-only exact head f2861aeeb6474a337f5dbd4210f995065d601a58 and integrate PR3590 if checks pass.",
-    "first_move": "Inspect automatic runs for new head, especially explicit native renderer and extracted host callback/lifetime tests. Fix any failure at cause, compare intervening main changes (Windows #3591 disjoint at last lookup), expected-head merge if sufficient. Reuse initial successful native PE evidence for unchanged production, no manual redundant full dispatch.",
-    "pass_condition": "Compiled targeted feedback/lifetime tests and applicable checks pass; no false credit or stale/ordinary fixture feedback; verified integrated blobs. No formal acceptance credit."
+    "work_id": "ordinary_vs_route_reachability",
+    "action": "Investigate ordinary VS player-route reachability identified by Windows rev601 and advance material missing functionality if demonstrated.",
+    "first_move": "Read current product specification and current main root/guest handoff contracts; trace actual player discoverability and pinned VS selector semantics. Coordinate with Windows #3592 shared-root work. Do not substitute a diagnostic route for a player journey; if intended route exists, establish evidence or pivot to another material defect.",
+    "pass_condition": "Resolve demonstrated material route defect with integrated proportionate player-path verification, or record concrete evidence that current route is reachable or outside product scope; no invented acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -668,10 +673,10 @@
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
     "type": "merged_pr",
-    "pr_number": 3588,
-    "commit_sha": "b5da0b694f2847fcfb190ba05e1c967dd30f82f1",
-    "source_sha": "999842d027e39f7f07eab86744b8c75d5266c03a",
-    "gameplay_scope": "Tournament History incomplete-scan warning retained during browsing, reset on exit and reassessed on entry."
+    "pr_number": 3590,
+    "commit_sha": "484ba6588659aa6e575a396d4925778754165797",
+    "source_sha": "c9bcf5a7f39c583119d432ea631bcb5d8d18b4f9",
+    "gameplay_scope": "Separate tournament fixture receipt acknowledgement from ordinary Records feedback on the stock two-player result, with correct lifetime."
   },
   "first_course": {
     "course": "USA Zoom Zoo Circuit",
@@ -3903,7 +3908,7 @@
     }
   },
   "pending_tournament_result_feedback": {
-    "status": "renderer_passed_callback_fixture_signature_fixed_pending_checks",
+    "status": "merged_all_applicable_checks_passed",
     "pr": 3590,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3590",
     "branch": "fidelity/tournament-result-feedback-20261230",
@@ -3963,6 +3968,16 @@
       ],
       "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3590#issuecomment-8231420141",
       "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev509 and Windows rev600. Exact head f2861aeeb6474a337f5dbd4210f995065d601a58: Windows52808199476/job163462891167 actual PE, parallel journeys, persistence, packaging and launcher recovery passed; hygiene52808199489, seam52808199439, boot52808199440 passed; visual52808199671 skipped. Tooling52808199430/job163462890092 failed one new test; downloaded and read full failure artifact18264612259. Separate compiled renderer labels/source widths test passed. Callback fixture compile failure due to stub signature taking string rather than const optional<string>& as actual host published method requires. Corrected stub signature and asserts exact forwarded token/path, no assertion removed, no production changes; test-only commit c9bcf5a7f39c583119d432ea631bcb5d8d18b4f9, new test blob d81243aed3ede25cf3a90376defc54237b907a15. Revised tooling52818290264, Windows52818290259, hygiene52818290190, seam52818290158, boot52818290183 pending at lookup; visual52818290138 skipped. Main advanced via disjoint #3591 Options probe/test. Next inspect exact revised tooling and applicable automatic results, resolve failure at cause, compare latest main and expected-head merge if sufficient. No manual redundant dispatch, merge, actual storage-failure runtime, physical/visual acceptance, nominee change or formal credit. Preserve QA08/Zoo auditory holds.\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    },
+    "merge_sha": "484ba6588659aa6e575a396d4925778754165797",
+    "integration": {
+      "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3590#issuecomment-8233141190",
+      "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev510 and Windows rev601. Exact revised PR3590 head c9bcf5a7f39c583119d432ea631bcb5d8d18b4f9: tooling52818290264/job163497260056 all four shards OK (7753 tests, 174 skipped, zero failures), measured explicit compile/run feedback module 1.2375s; corrected optional-token shipping callback fixture and renderer passed. Native Windows52818290259/job163497261403 actual PE, controller, parallel authentic journeys, persistence, packaging and extracted launcher recovery passed. Native boot52818290183, seam52818290158, hygiene52818290190 passed; optional visual52818290138 skipped. Inspected complete four-file PR patch and main comparison; main aebc97a0668a89af1b35f0e2bcfb9be1bdf0c71f differs from original base only by disjoint #3591 Options probe/test. Expected-head squash merged 484ba6588659aa6e575a396d4925778754165797; main confirmed at merge, all four integrated blobs match recorded exact tested head. Evidence comment8233141190. Actual storage-failure display on live game and physical/visual acceptance not performed. No redundant manual dispatch, candidate replacement or formal credit. Windows rev601 flags credible missing ordinary VS route (Modern root 2P stock cursor1/0x3d vs VS cursor2/0x3e); next examine applicable product contract and actual player reachability, coordinate #3592 shared wide work; repair only demonstrated missing functionality without bypassing genuine root or inventing mode authority. Preserve QA08/Zoo auditory holds.\n\nDevelopment model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+      "tooling_job": 163497260056,
+      "windows_job": 163497261403,
+      "tests": 7753,
+      "skipped": 174,
+      "failures": 0
     }
   }
 }

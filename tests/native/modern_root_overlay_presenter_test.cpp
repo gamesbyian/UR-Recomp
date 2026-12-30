@@ -559,6 +559,43 @@ int main() {
                                       old_view,view));
     assert(contains("A SELECT  B BACK"));
     assert(!contains("L/R CHANGE  B BACK"));
+    // A hidden ninth row must be discoverable before the player reaches it.
+    // The same shared modal paints the absolute position at either end.
+    view.options_row_count = 8;
+    view.options_total_rows = 9;
+    view.options_first_row = 0;
+    view.options_selected = 0;
+    view.options_rows[7] = {"GHOST", "PERSONAL BEST", true};
+    painted.clear();
+    assert(render_modern_root_overlay(painter,pixels,256,224,1,240,
+                                      old_view,view));
+    assert(contains("OPTIONS  1/9"));
+    assert(contains("UP/DN L/R CHANGE B BACK"));
+    view.options_selected = 2;
+    painted.clear();
+    assert(render_modern_root_overlay(painter,pixels,256,224,1,240,
+                                      old_view,view));
+    assert(contains("OPTIONS  3/9"));
+    assert(contains("UP/DN A SELECT B BACK"));
+    view.options_selected = 7;
+    painted.clear();
+    assert(render_modern_root_overlay(painter,pixels,256,224,1,240,
+                                      old_view,view));
+    assert(contains(">GHOST < PERSONAL BEST >"));
+    view.options_first_row = 1;
+    view.options_rows[7] = {"OUTPUT", "3840x2160", true};
+    painted.clear();
+    text_draws.clear();
+    assert(render_modern_root_overlay(painter,pixels,256,224,1,240,
+                                      old_view,view));
+    assert(contains("OPTIONS  9/9"));
+    assert(contains(">OUTPUT   < 3840x2160 >"));
+    assert(text_draws_fit(old_view));
+    // The unscrolled model and old callers retain the original heading/hint.
+    view.options_first_row = 0;
+    view.options_total_rows = 0;
+    view.options_row_count = 3;
+    view.options_rows[7] = {};
     // Invalid host focus must not advertise a Confirm action, and an
     // empty Options model has no selectable action at all.
     view.options_selected = 99;

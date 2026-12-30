@@ -150,6 +150,42 @@ void test_entrant_cap() {
         kLocalTournamentMaxEntrants, "selection capped at eight");
 }
 
+void test_large_catalog_roster() {
+    std::vector<HostProfileCatalogEntry> many;
+    for (int i = 0; i < 20; ++i) {
+        many.push_back({"p" + std::to_string(i), {"P", 0}});
+    }
+    // Both already confirmed seats are beyond the old 16-row cutoff.
+    auto state = make_local_tournament_setup(many, "P18", "p19");
+    check(state.candidates == many, "all admitted profiles remain reachable in catalog order");
+    check(local_tournament_setup_selected_count(state) == 2,
+        "late seated pair remains preselected");
+    check(local_tournament_setup_can_start(state), "late seated pair can start");
+    if (state.candidates.size() != many.size()) return;
+    check(state.selected[18] && state.selected[19],
+        "both late seated identities selected");
+    for (std::size_t i = 0; i < 17; ++i) {
+        local_tournament_panel_navigate(state, LocalTournamentPanelNav::Down, 0);
+    }
+    check(state.cursor == 17, "ordinary navigation reaches late profile");
+    local_tournament_panel_navigate(state, LocalTournamentPanelNav::Confirm, 0);
+    check(state.selected[17], "late third entrant selectable");
+    for (std::size_t i = 0; i < 5; ++i) {
+        local_tournament_panel_navigate(state, LocalTournamentPanelNav::Down, 0);
+    }
+    check(state.cursor == local_tournament_setup_start_row(state),
+        "navigation reaches start after full roster");
+    const auto request = local_tournament_panel_navigate(
+        state, LocalTournamentPanelNav::Confirm, 0);
+    check(request.kind == LocalTournamentPanelRequestKind::Create &&
+        request.roster == std::vector<std::string>({"p17", "p18", "p19"}),
+        "create carries exact three late identities");
+    check(local_tournament_setup_race_count(state) == 3,
+        "three late entrants schedule three races");
+    local_tournament_panel_navigate(state, LocalTournamentPanelNav::Down, 0);
+    check(state.cursor == 0, "full roster navigation wraps");
+}
+
 void test_overview_and_fixtures() {
     auto made = make_local_round_robin(
         {"alpha", "bravo", "charlie"}, local_tournament_course_preset(0));
@@ -263,6 +299,7 @@ int main() {
     test_course_presets();
     test_setup_flow();
     test_entrant_cap();
+    test_large_catalog_roster();
     test_overview_and_fixtures();
     if (g_failures) {
         std::fprintf(stderr, "%d failure(s)\n", g_failures);

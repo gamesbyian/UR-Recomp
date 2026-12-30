@@ -125,9 +125,10 @@ inline LocalTournamentPanelState make_local_tournament_setup(
     std::string_view seated_p2) {
     LocalTournamentPanelState state;
     state.page = LocalTournamentPanelPage::Setup;
-    const std::size_t limit = std::min<std::size_t>(catalog.size(), 16);
-    state.candidates.assign(catalog.begin(),
-        catalog.begin() + static_cast<std::ptrdiff_t>(limit));
+    // Profile identities are independent of the 16 stock rider presets.
+    // Keep every admitted profile reachable through the scrolling roster;
+    // only the number of selected tournament entrants is capped.
+    state.candidates = catalog;
     state.selected.assign(state.candidates.size(), false);
     const auto k1 = local_tournament_storage_key(seated_p1);
     const auto k2 = local_tournament_storage_key(seated_p2);

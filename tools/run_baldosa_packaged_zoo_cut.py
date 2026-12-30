@@ -39,11 +39,9 @@ def actual_image(child):
 
 
 def execute(exe, rom, root, out, fixture):
-    # Distinct product journey: an actual completed isolated Practice race,
-    # followed by the stock result continuation and same-course retry.
-    profile = "native-ci-rider"
+    # Distinct exclusion witness: authentic stock result, not a named Modern profile.
     sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
-    receipt = {"scope": "named ordinary Modern Dragster stock result; real foreground X must not activate Practice repeat; ordinary A continuation sampled", "passed": False, "attempts": {}}
+    receipt = {"scope": "Authentic Dragster stock result; real foreground X must not activate Modern Practice repeat; ordinary A continuation sampled", "passed": False, "attempts": {}}
     def retain():
         (out / "practice-repeat.json").write_text(json.dumps(receipt, indent=2) + "\n")
     retain()
@@ -71,34 +69,33 @@ def execute(exe, rom, root, out, fixture):
                    check=True, capture_output=True, timeout=30)
     assert sha(seed) == meta["emitted_sram_sha256"]
     user = root / "user"; user.mkdir()
-    subprocess.run([str(fixture), str(user), str(seed)], check=True, capture_output=True, timeout=30)
-    save = user / "saves" / ("profile-" + profile)
-    disk = save / "save.srm"
-    typed = save / "host-profile.txt"
-    assert sha(disk) == sha(seed) and typed.is_file()
+    # Authentic uses the original stock save, not the named Modern profile fixture.
+    # Seed the isolated cwd save root, following probe_original_event_complete.
+    receipt["seed_sha256"] = sha(seed)
+    retain()
     def archives():
         return {str(x.relative_to(user)): sha(x) for x in user.rglob("*")
                 if x.is_file() and x.suffix in (".urrun", ".urghost", ".urmatch")}
-    def identity():
-        return {"raw": sha(disk), "typed": sha(typed), "archives": archives()}
-    def verify_typed():
-        v = subprocess.run([str(fixture), str(user), profile, "--verify-native-save"],
-                           capture_output=True, text=True, timeout=30)
-        assert v.returncode == 0 and f"VERIFIED profile={profile} sram=8192" in v.stdout
-        assert not (save / "native-sram-checkpoint.pending").exists()
+    def identity(disk):
+        return {"raw": sha(disk) if disk.is_file() else None,
+                "raw_bytes": disk.stat().st_size if disk.is_file() else None,
+                "archives": archives()}
     def run(name, script, smoke):
         work = root / name; work.mkdir()
         dump = work / "dump"; dump.mkdir()
         route = work / "route.script"; route.write_text(script, encoding="ascii")
         config = work / "config.ini"; config.write_text("[Sound]\nEnableAudio = 0\n[General]\nDisableFrameDelay = 0\n", encoding="ascii")
-        env = dict(os.environ, SNESRECOMP_USER_DATA_DIR=str(user), UR_EXECUTION_MODE="modern",
+        env = dict(os.environ, SNESRECOMP_USER_DATA_DIR=str(work), UR_EXECUTION_MODE="authentic",
                    UR_BALDOSA_MODERN_ROOT="1", UR_BALDOSA_MODERN_ROOT_KEY_SMOKE=smoke,
                    UR_BALDOSA_PRACTICE_TEST_STEPS="0", UR_BALDOSA_MODERN_PROFILE_SELECT="1",
                    UR_BALDOSA_PROFILE_BOOT_SRAM_WITNESS="1", UR_BALDOSA_MODERN_INPUT="1",
                    UR_BALDOSA_PAUSE_SMOKE="0", UR_BALDOSA_EARNED_TOUR_TRACE="1",
                    UR_NOGAP_GUEST_WITNESS="1", SDL_AUDIODRIVER="dummy", SDL_VIDEODRIVER="windows",
                    SNESRECOMP_DUMP_DIR=str(dump), SNESRECOMP_FRAMEDUMP_PIXELS="0")
-        boot = disk.read_bytes()
+        save = work / "saves"; save.mkdir()
+        disk = save / "save.srm"
+        shutil.copyfile(seed, disk)
+        assert sha(disk) == receipt["seed_sha256"]
         command = [str(exe), "--no-launcher", "--config", str(config), "--script", str(route), str(rom)]
         key_edges = []
         if name != "ordinary-result":
@@ -176,25 +173,28 @@ def execute(exe, rom, root, out, fixture):
         receipt["attempts"][name] = {"returncode": returncode, "samples": samples, "key_edges": key_edges,
             "repeat_applied": log.count("practice_repeat=applied course=0"),
             "repeat_rejected": "practice_repeat=rejected" in log,
-            "exact_inputs": exact_inputs, "identity_after": identity(),
+            "exact_inputs": exact_inputs, "identity_after": identity(disk),
+            "modern_root_opened": "UR_BALDOSA_MODERN_ROOT opened=1" in log,
+            "modern_profile_applied": "UR_BALDOSA_NATIVE_PROFILE APPLIED profile=" in log,
+            "modern_archives": {str(x.relative_to(work)): sha(x) for x in work.rglob("*")
+                                if x.is_file() and x.suffix in (".urrun", ".urghost", ".urmatch")},
             "practice_entered": log.count("practice_entered=1 course=0 original_course=1 race=1 source_identity=verified"),
             "practice_restored": log.count("practice_sram_restored=1 bytes=8192"),
             "practice_rejected": "practice_rejected=" in log,
             "published_result": any(t in log for t in ("UR_BALDOSA_NATIVE_RESULT observed=1", "UR_BALDOSA_NATIVE_RUN CAPTURED=1", "UR_BALDOSA_LIVE_TOUR_SAVE", "UR_BALDOSA_LIVE_CIRCUIT_SAVE", "UR_BALDOSA_LIVE_TOUR_COMPLETION"))}
         retain()
         assert returncode == 0 and "input_failure" not in receipt
-        verify_named_profile_boot_bytes(log, boot, profile)
-        verify_typed()
+        assert disk.is_file() and disk.stat().st_size == 8192
         return receipt["attempts"][name]
     stock = p.stock_crawler_script(1)
-    anchor = "until 009F == 3C 1200\n"
-    assert stock.count(anchor) == 1
-    route = "turbo on\nuntil16 0053 == F60C\nwait 900\n" + anchor + stock.split(anchor, 1)[1]
+    route = "turbo on\n" + stock
     route = route.replace("dump race-entered\n", "dump entry-1\n")
     script = route + encoded + ("dump after-drive-1\nuntil 009F == 99 900\nwait 6\n"
         "turbo off\ndump result-1\nwait 120\ndump after-x\npress a 2\nwait 72\ndump after-a\nquit\n")
-    result = run("ordinary-result", script, "1")
+    result = run("ordinary-result", script, "0")
     samples = result["samples"]
+    assert not result["modern_root_opened"] and not result["modern_profile_applied"]
+    assert not result["modern_archives"]
     assert result["practice_entered"] == result["practice_restored"] == 0
     assert not result["practice_rejected"] and not result["repeat_rejected"]
     assert result["repeat_applied"] == 0 and result["key_edges"] == ["down", "up"]

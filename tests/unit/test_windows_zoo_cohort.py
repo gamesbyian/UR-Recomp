@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
@@ -67,6 +68,37 @@ class CohortTests(unittest.TestCase):
                            ("head_repository", {"full_name": "other/repo"})):
             with self.assertRaises(ValueError):
                 c.verify_run(dict(r, **{key: value}), m)
+
+    def test_closed_pr_origin_and_refusals(self):
+        run = {"pull_requests": [], "head_branch": "fidelity/native-practice-result-repeat-20261229"}
+        pr = {"number": 3576, "merged": True,
+              "head": {"sha": c.PR_HEAD, "ref": run["head_branch"], "repo": {"full_name": c.REPO}},
+              "base": {"ref": "main", "repo": {"full_name": c.REPO}},
+              "merge_commit_sha": "2422f48186ec54196d8b409de8f1195392d6cb89"}
+        commit = {"sha": c.PR_SOURCE, "parents": [
+            {"sha": "8bcca130d0cabcb45968b5e0998ab10b8639dbd7"}, {"sha": c.PR_HEAD}],
+            "tree": {"sha": "98b4a4a6257888d8fac11cc4821ac1bde6224d5c"}}
+        def verify(p, s):
+            with patch.object(c, "api", side_effect=[json.dumps(p).encode(), json.dumps(s).encode()]):
+                c.verify_pr_origin(run)
+        verify(pr, commit)
+        for bad in (dict(pr, merged=False), dict(pr, merge_commit_sha="0"*40),
+                    dict(pr, head=dict(pr["head"], sha="0"*40))):
+            with self.assertRaises(ValueError):
+                verify(bad, commit)
+        for bad in (dict(commit, parents=commit["parents"][::-1]),
+                    dict(commit, tree={"sha": "0"*40})):
+            with self.assertRaises(ValueError):
+                verify(pr, bad)
+        with patch.object(c, "api") as api:
+            with self.assertRaises(ValueError):
+                c.verify_pr_origin(dict(run, pull_requests=[{"number": 999}]))
+            api.assert_not_called()
+        with patch.object(c, "api") as api:
+            c.verify_pr_origin(dict(run, pull_requests=[{
+                "number": 3576, "head": {"sha": c.PR_HEAD},
+                "base": {"sha": "afbf5574db2bc927264a8cb7c7a7ae56a93e055c"}}]))
+            api.assert_not_called()
 
     def test_archive_exact_set_and_digest(self):
         with tempfile.TemporaryDirectory() as d:

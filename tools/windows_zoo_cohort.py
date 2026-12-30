@@ -120,15 +120,41 @@ PR_EXE = "5566d9cfc052674e18137346e8223a165e849b3ff801f34eb8678364a7184f34"
 PR_PACKAGE_ID = 18186236420
 PR_BINDING_ID = 18186875502
 
+# Closed PRs can lose their Actions run association. In that case verify
+# the exact merged PR and immutable synthetic checkout instead; the PR base
+# metadata is not necessarily the first parent of the tested checkout.
+def verify_pr_origin(run):
+    links = run["pull_requests"]
+    if links:
+        if not any(pr["number"] == 3576 and pr["head"]["sha"] == PR_HEAD
+                   and pr["base"]["sha"] == "afbf5574db2bc927264a8cb7c7a7ae56a93e055c"
+                   for pr in links):
+            raise ValueError("unexpected producer PR association")
+        return
+    pr = json.loads(api("/pulls/3576"))
+    if (pr["number"] != 3576 or pr["merged"] is not True
+            or pr["head"]["sha"] != PR_HEAD
+            or pr["head"]["ref"] != run["head_branch"]
+            or pr["head"]["repo"]["full_name"] != REPO
+            or pr["base"]["repo"]["full_name"] != REPO
+            or pr["base"]["ref"] != "main"
+            or pr["merge_commit_sha"] != "2422f48186ec54196d8b409de8f1195392d6cb89"):
+        raise ValueError("unexpected merged producer PR")
+    source = json.loads(api("/git/commits/" + PR_SOURCE))
+    if (source["sha"] != PR_SOURCE
+            or [p["sha"] for p in source["parents"]] != [
+                "8bcca130d0cabcb45968b5e0998ab10b8639dbd7", PR_HEAD]
+            or source["tree"]["sha"] != "98b4a4a6257888d8fac11cc4821ac1bde6224d5c"):
+        raise ValueError("unexpected tested synthetic checkout")
+
+
 def fetch_pr_package(root):
     run = json.loads(api("/actions/runs/" + str(PR_RUN)))
     assert run["event"] == "pull_request" and run["id"] == PR_RUN
     assert run["head_sha"] == PR_HEAD and run["conclusion"] == "success"
     assert run["repository"]["full_name"] == run["head_repository"]["full_name"] == REPO
     assert run["path"].split("@", 1)[0] == ".github/workflows/baldosa-windows-native-bridge.yml"
-    assert any(pr["number"] == 3576 and pr["head"]["sha"] == PR_HEAD
-               and pr["base"]["sha"] == "afbf5574db2bc927264a8cb7c7a7ae56a93e055c"
-               for pr in run["pull_requests"])
+    verify_pr_origin(run)
     for kind, ident, name, sha, names in (
         ("pr-package", PR_PACKAGE_ID, "baldosa-modern-windows-x64-romless-candidate",
          "6fe1725e5c0dd983d67c436df1cf7ffc9d36233d901bd1ed657ea7d80197d75e", {ZIP, ZIP + ".sha256"}),

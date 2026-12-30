@@ -124,7 +124,7 @@ class DefaultStockAttractSourceContract(unittest.TestCase):
     def test_rapid_exit_fixture_requires_source_d7_and_fresh_confirm(self):
         section = self.source.split('// CI-only mode 35:', 1)[1].split(
             '// CI-only mode 28:', 1)[0]
-        self.assertIn("mode < 1 || mode > 51", self.source)
+        self.assertIn("mode < 1 || mode > 53", self.source)
         self.assertIn('std::strcmp(fixture, "35") != 0', self.source)
         self.assertIn('frame == 1600', section)
         self.assertIn('kGamepadBtn_Start, 1', section)
@@ -217,6 +217,30 @@ class DefaultStockAttractSourceContract(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn('"stock-attract-keyboard-post-wake-exit": ("37", 2000,', driver)
+
+    def test_root_demo_exit_is_scoped_to_gameplay_and_preserves_admission(self):
+        helper = self.source.split(
+            "bool original_attract_root_gameplay_exit_available() noexcept {", 1
+        )[1].split("void choose()", 1)[0]
+        for modal in ("g_options.open", "g_records_open", "g_records_replay_pending",
+                      "g_confirm_quit", "g_two_seat_join.open()", "g_tour_panel",
+                      "g_original_attract_main_recovered", "g_practice_picker.visible"):
+            self.assertIn(modal, helper)
+        for dest in ("Play", "Practice", "Multiplayer"):
+            self.assertIn("ModernRootDestination::" + dest, helper)
+        self.assertNotIn("ModernRootDestination::Records", helper)
+        self.assertNotIn("ModernRootDestination::Options", helper)
+        self.assertEqual(self.source.count(
+            "||\n         original_attract_root_gameplay_exit_available())"), 2)
+        probe = self.source.split("// CI-only modes 52/53:", 1)[1].split(
+            "// CI-only mode 37:", 1)[0]
+        for marker in ("frame == 1710", "frame == 1712", "frame == 1714",
+                       "frame == 1716", "frame == 2050",
+                       "original_stock_attract_source_ready()",
+                       'g_root_notice != "READY TO PLAY"',
+                       "root_demo_exit_ready=1", "g_stock_target != -1"):
+            self.assertIn(marker, probe)
+        self.assertNotIn("g_ram[0x009fu] =", probe)
 
 if __name__ == "__main__":
     unittest.main()

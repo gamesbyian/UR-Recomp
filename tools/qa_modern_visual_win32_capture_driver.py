@@ -81,6 +81,8 @@ ROUTES = {
     "stock-attract-start-exit": ("35", 2000, "UR_MODERN_TITLE_STOCK_ATTRACT rapid_start_root_ready=1 frame=1990"),
     "stock-attract-post-wake-start-exit": ("36", 2000, "UR_MODERN_TITLE_STOCK_ATTRACT post_wake_start_root_ready=1 frame=1990"),
     "stock-attract-keyboard-post-wake-exit": ("37", 2000, "UR_MODERN_TITLE_STOCK_ATTRACT post_wake_keyboard_root_ready=1 frame=1990"),
+    "stock-attract-root-pad-exit": ("52", 2060, "UR_MODERN_TITLE_STOCK_ATTRACT root_demo_exit_ready=1 frame=2050 keyboard=0"),
+    "stock-attract-root-keyboard-exit": ("53", 2060, "UR_MODERN_TITLE_STOCK_ATTRACT root_demo_exit_ready=1 frame=2050 keyboard=1"),
 }
 
 

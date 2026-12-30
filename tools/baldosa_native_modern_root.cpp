@@ -1865,6 +1865,24 @@ bool original_stock_attract_source_ready() noexcept {
              ur::product::kQuickPracticeMenuSettleObservations &&
          g_ram[0x009fu] == 0xd7u && g_ram[0x0313u] != 1u);
 }
+// Once A has entered the root, the player must still be able to exit the
+// real demo. Only top-level gameplay destinations are eligible; Start/Return
+// retain their normal confirmation meaning in Records, Options and modals.
+bool original_attract_root_gameplay_exit_available() noexcept {
+    if (g_original_attract_main_recovered || g_tour_route_failed ||
+        g_tour_panel || native_tour_route_pending() || g_options.open ||
+        g_practice_picker.visible || g_existing_switch_open ||
+        g_second_racer_open || g_first_racer_open ||
+        g_unbound_two_player_warning_open || g_tournament_panel_open ||
+        g_two_seat_join.open() || g_records_open || g_records_replay_pending ||
+        g_confirm_quit ||
+        ur::product::quick_practice_launch_owns_player_input(g_practice_launch))
+        return false;
+    const auto selected = ur::product::modern_root_menu_selected(g_menu);
+    return selected == ModernRootDestination::Play ||
+           selected == ModernRootDestination::Practice ||
+           selected == ModernRootDestination::Multiplayer;
+}
 void choose() {
     if (g_tour_route_failed && !g_confirm_quit) return;
     if (native_tour_route_pending()) return;
@@ -2023,7 +2041,8 @@ void choose() {
     if (!original_stock_attract_source_ready() &&
         selected != ModernRootDestination::Records &&
         selected != ModernRootDestination::Options) {
-        g_root_notice = "ORIGINAL DEMO RUNNING";
+        g_root_notice = g_ram[0x0313u] == 1u
+            ? "DEMO: PRESS START / ENTER" : "ORIGINAL DEMO RUNNING";
         std::fprintf(stderr,
             "UR_MODERN_TITLE_STOCK_ATTRACT play_deferred=1 frame=%u source_menu=%02x source_race=%02x guest_writes=0\n",
             g_title_guest_frame, static_cast<unsigned>(g_ram[0x009fu]),
@@ -2547,6 +2566,8 @@ extern "C" void ur_baldosa_modern_root_after_config(void) {
         std::strcmp(fixture, "35") != 0 &&
         std::strcmp(fixture, "36") != 0 &&
         std::strcmp(fixture, "37") != 0 &&
+        std::strcmp(fixture, "52") != 0 &&
+        std::strcmp(fixture, "53") != 0 &&
         std::strcmp(fixture, "39") != 0 &&
         std::strcmp(fixture, "40") != 0 &&
         std::strcmp(fixture, "20") != 0 &&
@@ -2803,7 +2824,8 @@ extern "C" int ur_baldosa_modern_root_key(int key, int pressed) {
         return key == SDLK_ESCAPE && first_press &&
                reopen_on_observed_stock_main() ? 1 : 0;
     if (g_original_attract_woken && g_visible &&
-        ur::product::modern_title_active(g_title) &&
+        (ur::product::modern_title_active(g_title) ||
+         original_attract_root_gameplay_exit_available()) &&
         key == SDLK_RETURN && first_press &&
         !g_post_wake_keyboard_start_held &&
         g_ram[0x0313u] == 1u && g_stock_target == -1) {
@@ -3001,7 +3023,8 @@ extern "C" int ur_baldosa_modern_root_gamepad(
         return 1; // repeated/held physical down never launches Play
     }
     if (g_visible && g_original_attract_woken &&
-        ur::product::modern_title_active(g_title) &&
+        (ur::product::modern_title_active(g_title) ||
+         original_attract_root_gameplay_exit_available()) &&
         button == kGamepadBtn_Start && first_press &&
         g_ram[0x0313u] == 1u && g_stock_target == -1) {
         // A/B/keyboard wake remains host-only. A *new, real P1 Start*
@@ -3916,7 +3939,8 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
         if (!g_original_attract_main_recovered &&
             original_stock_attract_source_ready()) {
             g_original_attract_main_recovered = true;
-            if (g_root_notice == "ORIGINAL DEMO RUNNING")
+            if (g_root_notice == "ORIGINAL DEMO RUNNING" ||
+                g_root_notice == "DEMO: PRESS START / ENTER")
                 g_root_notice = "READY TO PLAY";
             std::fprintf(stderr,
                 "UR_MODERN_TITLE_STOCK_ATTRACT source_main_recovered=1 frame=%u menu=d7 race=%02x stable=%u guest_writes=0\n",
@@ -4060,7 +4084,7 @@ static void drive_root_smoke(unsigned frame) {
         if ((!g_visible && !g_original_attract_visible &&
              !source_return_probe) ||
             !opt || !parse_end || *parse_end != '\0' ||
-            mode < 1 || mode > 51) return;
+            mode < 1 || mode > 53) return;
         // Test-only: stop scripted input after this frame so a human or a
         // screenshot harness can inspect the held screen.
         const char* last = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE_LAST_FRAME");
@@ -5084,7 +5108,7 @@ static void drive_root_smoke(unsigned frame) {
                 !ur_baldosa_modern_root_gamepad(0, kGamepadBtn_A, 1) ||
                 !ur_baldosa_modern_root_gamepad(0, kGamepadBtn_A, 0) ||
                 g_stock_target != -1 || g_named_profile_stale ||
-                g_root_notice != "ORIGINAL DEMO RUNNING")
+                g_root_notice != "DEMO: PRESS START / ENTER")
                 std::abort();
             std::fprintf(stderr,
                 "UR_MODERN_TITLE_STOCK_ATTRACT native_play_denied=1 frame=%u profile_stale=0\n", frame);
@@ -5113,6 +5137,61 @@ static void drive_root_smoke(unsigned frame) {
             std::fprintf(stderr,
                 "UR_MODERN_TITLE_STOCK_ATTRACT play_rearmed=1 frame=%u source_main=d7 stable=%u guest_writes=0\n",
                 frame, static_cast<unsigned>(g_original_attract_main_stable));
+        }
+        return;
+    }
+    // CI-only modes 52/53: A wakes then enters the root while the source
+    // demo still runs. A cannot launch Play; a fresh Start/Return can exit
+    // the demo without confirming Play. Preserve ordinary admission.
+    if (std::strcmp(opt, "52") == 0 || std::strcmp(opt, "53") == 0) {
+        const bool keyboard = std::strcmp(opt, "53") == 0;
+        const auto start = [keyboard](int pressed) {
+            return keyboard ? ur_baldosa_modern_root_key(SDLK_RETURN, pressed)
+                            : ur_baldosa_modern_root_gamepad(0, kGamepadBtn_Start, pressed);
+        };
+        if (frame == 1600) {
+            if (!g_original_attract_visible || g_visible ||
+                g_ram[0x0313u] != 1u ||
+                !ur_baldosa_modern_root_gamepad(0, kGamepadBtn_A, 1) ||
+                !g_visible || !ur::product::modern_title_active(g_title))
+                std::abort();
+        } else if (frame == 1602) {
+            if (!ur_baldosa_modern_root_gamepad(0, kGamepadBtn_A, 0))
+                std::abort();
+        } else if (frame == 1660) {
+            if (!ur_baldosa_modern_root_gamepad(0, kGamepadBtn_A, 1) ||
+                !ur_baldosa_modern_root_gamepad(0, kGamepadBtn_A, 0))
+                std::abort();
+        } else if (frame == 1710) {
+            if (!g_visible || ur::product::modern_title_active(g_title) ||
+                g_ram[0x0313u] != 1u || original_stock_attract_source_ready() ||
+                !ur_baldosa_modern_root_gamepad(0, kGamepadBtn_A, 1) ||
+                !ur_baldosa_modern_root_gamepad(0, kGamepadBtn_A, 0) ||
+                g_stock_target != -1 || g_named_profile_stale ||
+                g_root_notice != "DEMO: PRESS START / ENTER")
+                std::abort();
+        } else if (frame == 1712) {
+            if (!original_attract_root_gameplay_exit_available() ||
+                !start(1) || g_stock_target != -1 ||
+                (keyboard && !g_post_wake_keyboard_start_held))
+                std::abort();
+        } else if (frame == 1714) {
+            if (!start(1) || g_stock_target != -1) std::abort();
+        } else if (frame == 1716) {
+            if (!start(0) || g_post_wake_keyboard_start_held)
+                std::abort();
+        } else if (frame == 2050) {
+            if (!g_visible || ur::product::modern_title_active(g_title) ||
+                !g_original_attract_main_recovered ||
+                !original_stock_attract_source_ready() ||
+                g_ram[0x009fu] != 0xd7u || g_ram[0x0313u] == 1u ||
+                g_stock_target != -1 || g_named_profile_stale ||
+                g_root_notice != "READY TO PLAY")
+                std::abort();
+            std::fprintf(stderr,
+                "UR_MODERN_TITLE_STOCK_ATTRACT root_demo_exit_ready=1 frame=%u keyboard=%d stable=%u host_confirm=0\n",
+                frame, keyboard ? 1 : 0,
+                static_cast<unsigned>(g_original_attract_main_stable));
         }
         return;
     }

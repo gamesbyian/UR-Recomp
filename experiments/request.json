@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "windows_zoo_cut",
+  "question": "Does the exact successful PR 3581 native Windows executable recover the original guest demo from the visible Modern gameplay root with fresh semantic pad Start and keyboard Return, without confirming Play?",
+  "expected": "Modes 52/53 reach original MAIN D7 with at least 60 stable observations, denied Play first, no host confirmation, held edge and release assertions intact. Existing modes 35/36/37 and natural mode 20 remain controls. Exact package and binding authenticated; no rebuild, physical or formal credit.",
+  "owner": "fidelity",
+  "attempt": 1
 }

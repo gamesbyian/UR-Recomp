@@ -18,6 +18,8 @@ enum class BaldosaNativeRunSaveFeedback : std::uint8_t {
     FixtureCredited = 4,
     FixturePending = 5,
     FixtureRejected = 6,
+    ReplayComplete = 7,
+    ReplayMismatch = 8,
 };
 
 inline const char* baldosa_native_run_save_label(
@@ -35,6 +37,10 @@ inline const char* baldosa_native_run_save_label(
         return "FIXTURE SAVE PENDING";
     case BaldosaNativeRunSaveFeedback::FixtureRejected:
         return "FIXTURE NOT CREDITED";
+    case BaldosaNativeRunSaveFeedback::ReplayComplete:
+        return "REPLAY COMPLETE";
+    case BaldosaNativeRunSaveFeedback::ReplayMismatch:
+        return "REPLAY DID NOT MATCH";
     case BaldosaNativeRunSaveFeedback::None:
         return nullptr;
     }
@@ -46,7 +52,17 @@ inline const char* baldosa_native_run_save_label(
 // callback ordering, and must never be shown on a one-player result.
 inline BaldosaNativeRunSaveFeedback baldosa_native_result_feedback(
     BaldosaNativeRunSaveFeedback record, BaldosaNativeRunSaveFeedback fixture,
-    unsigned players) noexcept {
+    unsigned players, BaldosaNativeRunSaveFeedback replay =
+        BaldosaNativeRunSaveFeedback::None, bool practice = false) noexcept {
+    // Private playback has no career or fixture publication authority.
+    // Never present a stale ordinary save acknowledgement in its sandbox.
+    if (practice) {
+        if (players == 1u &&
+            (replay == BaldosaNativeRunSaveFeedback::ReplayComplete ||
+             replay == BaldosaNativeRunSaveFeedback::ReplayMismatch))
+            return replay;
+        return BaldosaNativeRunSaveFeedback::None;
+    }
     if (players == 2u && (fixture == BaldosaNativeRunSaveFeedback::FixtureCredited ||
                         fixture == BaldosaNativeRunSaveFeedback::FixturePending ||
                         fixture == BaldosaNativeRunSaveFeedback::FixtureRejected))
@@ -70,11 +86,13 @@ inline bool render_baldosa_native_run_save_feedback(
     paint.stroke_rect(pixels, stride, height, x, y,
                       width, band_height,
                       (feedback == BaldosaNativeRunSaveFeedback::NotSaved ||
-                       feedback == BaldosaNativeRunSaveFeedback::FixtureRejected)
+                       feedback == BaldosaNativeRunSaveFeedback::FixtureRejected ||
+                       feedback == BaldosaNativeRunSaveFeedback::ReplayMismatch)
                           ? pal.secondary_grey : pal.title_yellow);
     paint.draw_text(pixels, stride, height, x + 13, y + 6, label,
                     (feedback == BaldosaNativeRunSaveFeedback::Saved ||
-                     feedback == BaldosaNativeRunSaveFeedback::FixtureCredited)
+                     feedback == BaldosaNativeRunSaveFeedback::FixtureCredited ||
+                     feedback == BaldosaNativeRunSaveFeedback::ReplayComplete)
                         ? pal.title_yellow : 0xFFFFFFFFu, 1);
     return true;
 }

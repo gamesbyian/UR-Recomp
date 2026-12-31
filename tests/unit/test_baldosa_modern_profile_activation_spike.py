@@ -53,7 +53,7 @@ int main(void) {
       ++cases;
     }
   }
-  printf("palette callback: %u synthetic display/colour cases passed\n", cases);
+  printf("palette callback: %u synthetic display/colour cases passed\\n", cases);
   return 0;
 }
 """

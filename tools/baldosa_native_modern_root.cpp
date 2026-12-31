@@ -4264,12 +4264,27 @@ static void drive_root_smoke(unsigned frame) {
         if ((!g_visible && !g_original_attract_visible &&
              !source_return_probe) ||
             !opt || !parse_end || *parse_end != '\0' ||
-            mode < 1 || mode > 53) return;
+            mode < 1 || mode > 54) return;
         // Test-only: stop scripted input after this frame so a human or a
         // screenshot harness can inspect the held screen.
         const char* last = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE_LAST_FRAME");
         if (last && *last && frame > static_cast<unsigned>(std::strtoul(
                 last, nullptr, 10))) return;
+    }
+    // 54: anonymous Modern VS through the ordinary semantic P1 pad
+    // handler. No stock route injection or guest state changes. The stock
+    // script takes over only downstream of the real frontend handoff.
+    if (std::strcmp(opt, "54") == 0) {
+        const int button = frame == 60 || frame == 62 ? kGamepadBtn_DpadDown :
+            frame == 64 ? kGamepadBtn_A :
+            frame == 68 ? kGamepadBtn_DpadLeft :
+            frame == 72 ? kGamepadBtn_A : -1;
+        if (button < 0) return;
+        if ((frame == 68 || frame == 72) && !g_unbound_two_player_warning_open)
+            std::abort();
+        if (!ur_baldosa_modern_root_gamepad(0, button, 1) ||
+            !ur_baldosa_modern_root_gamepad(0, button, 0)) std::abort();
+        return;
     }
     // 50: select contextual Next Event with ordinary root keyboard edges.
     // 51: cancel after the restored Track Select, before active handoff.

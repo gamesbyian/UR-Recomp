@@ -61,6 +61,38 @@ class OptionsProbeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 probe.verify_two_player_wide_draw(log, wide=enabled)
 
+    def test_vs_wide_draw_requires_consent_distinct_route_and_actual_pixels(self):
+        prefix = "UR_BALDOSA_MODERN_ROOT "
+        handoff = "".join(prefix + stage + "\n" for stage in (
+            "opened=1",
+            "painted=1 destinations=5 renderer=shared",
+            "selected=2",
+            "unbound_2p_warning_open=1",
+            "unbound_2p_consented=1",
+            "stock_requested players=2",
+            "vs_requested=1",
+            "stock_entered players=2 menu=3e",
+        ))
+        fixed = "UR_BALDOSA_WIDE_DRAW mode=3 raster=256x224 prepared=0\n"
+        wide = "UR_BALDOSA_WIDE_DRAW mode=3 raster=342x224 prepared=1\n"
+        margins = ("UR_BALDOSA_WIDE_MARGIN_RGB mode=3 top_left=13 top_right=25 "
+                   "bottom_left=7 bottom_right=9\n")
+        probe.verify_vs_wide_draw(handoff + fixed, wide=False)
+        probe.verify_vs_wide_draw(handoff + fixed + wide + margins, wide=True)
+        for log, enabled in (
+                (handoff + wide, True),
+                (handoff + fixed + margins, False),
+                (wide + margins + handoff, True),
+                (handoff.replace("menu=3e", "menu=3d") + wide + margins, True),
+                (handoff.replace(prefix + "vs_requested=1\n", "") + wide + margins, True),
+                (handoff.replace(prefix + "unbound_2p_consented=1\n", "") + wide + margins, True),
+                (handoff + prefix + "stock_entered players=2 menu=3d\n" + wide + margins, True),
+                (handoff + prefix + "stock_rejected=fixture\n" + wide + margins, True),
+                (handoff + wide.replace("mode=3", "mode=2") + margins, True),
+                (handoff + wide + margins.replace("bottom_left=7", "bottom_left=0"), True)):
+            with self.assertRaises(ValueError):
+                probe.verify_vs_wide_draw(log, wide=enabled)
+
     def test_wide_margin_rgb_requires_real_variation_in_each_required_band(self):
         two = ("UR_BALDOSA_WIDE_MARGIN_RGB mode=2 top_left=13 top_right=25 "
                "bottom_left=7 bottom_right=9\n")

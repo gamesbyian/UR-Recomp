@@ -57,9 +57,22 @@ class NativeModernTitleTest(unittest.TestCase):
             self.assertIn(f'std::strcmp(opt, "{mode}") == 0', source)
         # The new earned-tour witnesses must remain within the bounded
         # dispatcher and use only the ordinary desktop key entry point.
-        self.assertIn("mode < 1 || mode > 53", source)
-        for stale_limit in (40, 42, 47, 48, 49, 50, 51, 52):
+        self.assertIn("mode < 1 || mode > 54", source)
+        for stale_limit in (40, 42, 47, 48, 49, 50, 51, 52, 53):
             self.assertNotIn(f"mode < 1 || mode > {stale_limit}", source)
+        # Anonymous VS uses ordinary semantic pad edges, never a direct
+        # stock request or guest-state mutation.
+        vs = source.split("// 54: anonymous Modern VS", 1)[1].split(
+            "// 50: select contextual Next Event", 1)[0]
+        for marker in ('std::strcmp(opt, "54") == 0',
+                       "kGamepadBtn_DpadDown", "kGamepadBtn_DpadLeft",
+                       "kGamepadBtn_A", "g_unbound_two_player_warning_open",
+                       "ur_baldosa_modern_root_gamepad(0, button, 1)",
+                       "ur_baldosa_modern_root_gamepad(0, button, 0)"):
+            self.assertIn(marker, vs)
+        for bypass in ("request_stock_route(", "queue_stock_menu_input(",
+                       "g_ram[", "g_sram"):
+            self.assertNotIn(bypass, vs)
         self.assertIn('const bool pad_pages_probe = std::strcmp(opt, "48") == 0', source)
         self.assertIn('if (std::strcmp(opt, "12") == 0 || pad_pages_probe)', source)
         tour = source.split("// CI-only earned-tour routes.", 1)[1].split(

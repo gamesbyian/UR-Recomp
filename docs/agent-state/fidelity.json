@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 529,
+  "revision": 530,
   "status": "running",
-  "updated_utc": "2026-12-31T12:56:35Z",
+  "updated_utc": "2026-12-31T14:03:00Z",
   "last_confirmed": {
-    "kind": "interrupted_replay_witness_checksum_repair",
-    "source_sha": "74f3ee89a16324e93589c4892d1126b9e3dbfb9d",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3604#issuecomment-8254637548",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev528. Main remained 0c1d4819e1365f4245b0e8196c125573a2e65457 at lookup. Exact PR3604 original head852aaa32b050d356624b5989b357b19b39c95344: tooling, seam and hygiene success; SDL skipped; Windows52961565865/job163975397344 failed in pilot authentic journeys with ValueError Source run checksum mismatch at shortened_replay_record(existing), before interrupted launch. Canonical completed_run_record.cpp uses standard FNV-1a 14695981039346656037; ghost trace and raster receipts use 1469598103934665603. Prior test shared wrong constant. Fixed derivative only and replaced test with full canonical-shaped source/expected bodies and hardcoded independent checksum vectors 97567b978b7ac126/dcc8a54d4d502ecd calculated locally using hex basis; no production change or weakened assertions. Atomic two-file commit74f3ee89a16324e93589c4892d1126b9e3dbfb9d on same PR, diff readback verified. Original tooling job163975397192: 7759 tests, 174 skips, zero failures. Revised four applicable automatic workflows in progress, SDL skipped. Actual interrupted raster, resumed live controller response and career isolation on interrupted journey remain unverified. No duplicate dispatch, merge, candidate replacement, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "interrupted_replay_native_witness_integrated",
+    "source_sha": "dae500d995818cbd08a980721e4c11bdd8218352",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3604#issuecomment-8256053814",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev529 and Windows rev617. PR3604 revised exact head74f3ee89a16324e93589c4892d1126b9e3dbfb9d: four applicable automatic workflows succeeded, SDL skipped. Tooling52968859036/job163999630067: 7759 tests including174 skips, zero failures. Windows52968859059/job163999630780 actual native PE and authentic parallel journeys passed. Downloaded artifact18333547742 and inspected report and interrupted log, confirmed 120-frame derivative admitted at guest frame1029, cancellation, warning raster frame1152, 8192-byte SRAM restoration, unchanged career and archive in both profiles, no publication or success. Independently computed 256x224 PAM SHA256 b1cda7e84fba226cd92bfdc05294065f290894f507d8d624fa70ba7cea1d7718 and pixel FNV 9b9ea2a46ebeb510 matching report and receipt; visually inspected readable REPLAY STOPPED: LIVE on stock race, 433 white ink pixels reported. Positive replay exact and isolated. Main unchanged from base before expected-head squash dae500d995818cbd08a980721e4c11bdd8218352; all four integrated main blobs match tested head. No redundant dispatch, candidate replacement, physical or formal credit. Post-interruption distinct live controller response, native widescreen and live mismatch result remain unverified. Prefer distinct material gameplay/player journey next; return to controller response if plausible failure mechanism demonstrated. Windows owns #3602/controller experiment and wide pause/ghost; retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -704,13 +704,18 @@
     52961565871,
     52961565865,
     52961565877,
-    52961565924
+    52961565924,
+    52968859026,
+    52968859077,
+    52968859058,
+    52968859059,
+    52968859036
   ],
   "next": {
-    "work_id": "private_replay_stopped_raster_witness",
-    "action": "Inspect revised PR3604 native Windows and applicable checks; repair any further demonstrated failure at cause or integrate after actual interrupted replay witness.",
-    "first_move": "Inspect Windows52968859059 logs and retained raster if successful; ensure shortened record admitted and exhausted, warning readable, career and archive isolation. Check current main and Windows lane before expected-head integration. Do not duplicate successful checks.",
-    "pass_condition": "Native interruption visual and archive/authority isolation verified and PR integrated proportionately; retain live-input response, mismatch and physical gaps. No formal credit."
+    "work_id": "material_gameplay_journey",
+    "action": "Choose a distinct demonstrated material gameplay defect or incomplete player journey, using current main and existing QA evidence.",
+    "first_move": "Read current product plan and active Windows checkpoint, avoid overlapping #3602 controller work and wide pause/ghost. Investigate cheapest meaningful discriminator; prioritize functional repair over another replay diagnostic absent a plausible material risk.",
+    "pass_condition": "Deliver proportionately verified integrated software or actionable runtime evidence, preserving formal holds and candidate identity."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -720,10 +725,10 @@
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
     "type": "merged_pr",
-    "pr_number": 3600,
-    "commit_sha": "4674787faf42dd5c79b0d434558ee1f4ce387797",
-    "source_sha": "fd537af1072fcb3fc1f34eacb9b44f43dc5a770b",
-    "gameplay_scope": "Separate private replay settled feedback on the stock 1P result, with scratch isolation and correct lifetime."
+    "pr_number": 3604,
+    "commit_sha": "dae500d995818cbd08a980721e4c11bdd8218352",
+    "source_sha": "74f3ee89a16324e93589c4892d1126b9e3dbfb9d",
+    "gameplay_scope": "Actual interrupted private replay warning raster and original/disposable career/archive isolation."
   },
   "first_course": {
     "course": "USA Zoom Zoo Circuit",
@@ -924,10 +929,10 @@
     "prior_source_sha": "019ab74d59ec824c5d1d356403d9a3e3bf91190c"
   },
   "last_continuation": {
-    "kind": "private_replay_input_exhaustion_feedback_pr",
-    "source_sha": "821dd1d6e3dc7424a729a7b7a138c92d4a7ebc66",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3603",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev525 and Windows rev614. Main01305cd8dad9f8e7217a4abca45ea9717186e277. Source-confirmed private replay failure path: next_guest_word changes AwaitingResult to Diverged on exhaustion; native observer cancels, clears feedback, and resumes live guest input in scratch without informing player. PR3603 exposes REPLAY STOPPED: LIVE during active owned scratch race, converts to REPLAY DID NOT MATCH only on immediately following actual stock result, retains root mismatch notice, clears on setup/ownership/sandbox loss or new race after result; no change to input, sandbox, replay validation, authority, or publication. Existing render and extracted shipping lifetime/branch fixture extended for both widths, active-to-result, explicit divergence and ownership cuts. Diff reviewed; no executed new checks yet. Early intentional cancellation and non-result transitional frames before later result remain outside this targeted fix; stopped strip deliberately not captured as a result witness. Windows #3602 active VS Back callback/probe hunks disjoint by review, reconcile current main before merging. Automatic runs at lookup [{\"id\":52944339604,\"name\":\"Modern visual QA native SDL baseline\",\"status\":\"completed\",\"conclusion\":\"skipped\"},{\"id\":52944339610,\"name\":\"Native build and boot smoke\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52944339651,\"name\":\"Baldosa native Windows x64 bridge feasibility\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52944339661,\"name\":\"Repository hygiene\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52944339621,\"name\":\"Project tooling unit tests\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52944339782,\"name\":\"Baldosa Modern native execution seam\",\"status\":\"in_progress\",\"conclusion\":null}]. Next verify compiled regression and normal private playback; obtain cheapest targeted actual shortened-input disposable record overrun, live warning pixels, subsequent live control and career/archive isolation without inventing earned history; use exact existing producer if available. No merge, manual duplicate dispatch, nominee replacement, physical or formal credit. QA08/Zoo auditory holds retained. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "interrupted_replay_native_witness_integrated",
+    "source_sha": "dae500d995818cbd08a980721e4c11bdd8218352",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3604#issuecomment-8256053814",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev529 and Windows rev617. PR3604 revised exact head74f3ee89a16324e93589c4892d1126b9e3dbfb9d: four applicable automatic workflows succeeded, SDL skipped. Tooling52968859036/job163999630067: 7759 tests including174 skips, zero failures. Windows52968859059/job163999630780 actual native PE and authentic parallel journeys passed. Downloaded artifact18333547742 and inspected report and interrupted log, confirmed 120-frame derivative admitted at guest frame1029, cancellation, warning raster frame1152, 8192-byte SRAM restoration, unchanged career and archive in both profiles, no publication or success. Independently computed 256x224 PAM SHA256 b1cda7e84fba226cd92bfdc05294065f290894f507d8d624fa70ba7cea1d7718 and pixel FNV 9b9ea2a46ebeb510 matching report and receipt; visually inspected readable REPLAY STOPPED: LIVE on stock race, 433 white ink pixels reported. Positive replay exact and isolated. Main unchanged from base before expected-head squash dae500d995818cbd08a980721e4c11bdd8218352; all four integrated main blobs match tested head. No redundant dispatch, candidate replacement, physical or formal credit. Post-interruption distinct live controller response, native widescreen and live mismatch result remain unverified. Prefer distinct material gameplay/player journey next; return to controller response if plausible failure mechanism demonstrated. Windows owns #3602/controller experiment and wide pause/ghost; retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -4280,7 +4285,7 @@
     }
   },
   "pending_private_replay_stopped_raster_witness": {
-    "status": "revised_checks_pending",
+    "status": "merged_all_applicable_checks_passed",
     "pr": 3604,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3604",
     "branch": "fidelity/private-replay-stopped-witness-20261231",
@@ -4310,6 +4315,26 @@
       "tests": 7759,
       "skipped": 174,
       "failures": 0
+    },
+    "merge_sha": "dae500d995818cbd08a980721e4c11bdd8218352",
+    "integration": {
+      "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev529 and Windows rev617. PR3604 revised exact head74f3ee89a16324e93589c4892d1126b9e3dbfb9d: four applicable automatic workflows succeeded, SDL skipped. Tooling52968859036/job163999630067: 7759 tests including174 skips, zero failures. Windows52968859059/job163999630780 actual native PE and authentic parallel journeys passed. Downloaded artifact18333547742 and inspected report and interrupted log, confirmed 120-frame derivative admitted at guest frame1029, cancellation, warning raster frame1152, 8192-byte SRAM restoration, unchanged career and archive in both profiles, no publication or success. Independently computed 256x224 PAM SHA256 b1cda7e84fba226cd92bfdc05294065f290894f507d8d624fa70ba7cea1d7718 and pixel FNV 9b9ea2a46ebeb510 matching report and receipt; visually inspected readable REPLAY STOPPED: LIVE on stock race, 433 white ink pixels reported. Positive replay exact and isolated. Main unchanged from base before expected-head squash dae500d995818cbd08a980721e4c11bdd8218352; all four integrated main blobs match tested head. No redundant dispatch, candidate replacement, physical or formal credit. Post-interruption distinct live controller response, native widescreen and live mismatch result remain unverified. Prefer distinct material gameplay/player journey next; return to controller response if plausible failure mechanism demonstrated. Windows owns #3602/controller experiment and wide pause/ghost; retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+      "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3604#issuecomment-8256053814",
+      "tooling_job": 163999630067,
+      "windows_job": 163999630780,
+      "tests": 7759,
+      "skipped": 174,
+      "failures": 0,
+      "artifact_id": 18333547742,
+      "raster_sha256": "b1cda7e84fba226cd92bfdc05294065f290894f507d8d624fa70ba7cea1d7718",
+      "receipt_fnv": "9b9ea2a46ebeb510",
+      "white_text_pixels": 433,
+      "verified_blobs": {
+        ".github/workflows/baldosa-windows-native-bridge.yml": "b942699eee9fd88a5c4678e2d401437109a667dc",
+        "tests/unit/test_baldosa_native_1p_records_probe.py": "1e7bfef7b4c3f326640c87572b6ae6ac0682412b",
+        "tools/baldosa_native_1p_records_probe.py": "61e7ab8441bc2d0261a876bf173ce9d4499c78d9",
+        "tools/baldosa_native_modern_root.cpp": "15a0be911af14fe8a5aa83906f5875a498ceea3e"
+      }
     }
   }
 }

@@ -82,6 +82,25 @@ int main() {
     }
     assert(baldosa_native_result_feedback(Feedback::Saved, Feedback::None, 2) == Feedback::Saved);
     assert(baldosa_native_result_feedback(Feedback::NotSaved, Feedback::None, 2) == Feedback::NotSaved);
+    // A private playback result is never a Records or tournament save.
+    for (auto replay : {Feedback::ReplayComplete, Feedback::ReplayMismatch}) {
+        const char* expected = replay == Feedback::ReplayComplete
+            ? "REPLAY COMPLETE" : "REPLAY DID NOT MATCH";
+        assert(baldosa_native_result_feedback(Feedback::Saved, Feedback::FixtureCredited,
+            1, replay, true) == replay);
+        assert(baldosa_native_result_feedback(Feedback::Saved, Feedback::FixtureCredited,
+            1, replay, false) == Feedback::Saved);
+        assert(baldosa_native_result_feedback(Feedback::Saved, Feedback::FixtureCredited,
+            2, replay, true) == Feedback::None);
+        for (int width : {256, 342}) {
+            assert(render_baldosa_native_run_save_feedback(
+                painter, pixels.data(), 344, 224, replay, width));
+            assert(label == expected && label.size() <= 20);
+            assert(fill_x == (width - 192) / 2 && border_x == fill_x && label_x == fill_x + 13);
+        }
+    }
+    assert(baldosa_native_result_feedback(Feedback::Saved, Feedback::None,
+        1, Feedback::None, true) == Feedback::None);
     const auto previous_fill = fill_calls;
     assert(!render_baldosa_native_run_save_feedback(
         painter, pixels.data(), 256, 224,

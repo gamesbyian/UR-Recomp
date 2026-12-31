@@ -999,6 +999,9 @@ ur::product::BaldosaNativeRunSaveFeedback g_run_save_feedback =
 // that its tournament receipt was committed.
 ur::product::BaldosaNativeRunSaveFeedback g_tournament_save_feedback =
     ur::product::BaldosaNativeRunSaveFeedback::None;
+// Private playback settlement is separate from publication feedback.
+ur::product::BaldosaNativeRunSaveFeedback g_replay_result_feedback =
+    ur::product::BaldosaNativeRunSaveFeedback::None;
 std::string g_records_status;
 std::string g_records_recent;
 std::string g_records_detail;
@@ -1035,6 +1038,7 @@ int replay_selection_course() {
     return course;
 }
 void cancel_private_replay(const char* reason) {
+    g_replay_result_feedback = ur::product::BaldosaNativeRunSaveFeedback::None;
     if (g_private_replay.phase() != ur::product::NativeReplayPhase::Idle)
         std::fprintf(stderr, "UR_BALDOSA_PRIVATE_REPLAY cancelled=%s\n", reason);
     g_private_replay.cancel();
@@ -3328,7 +3332,8 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
     }
     const bool repeat_ready = practice_repeat_ready();
     const auto save_feedback = ur::product::baldosa_native_result_feedback(
-        g_run_save_feedback, g_tournament_save_feedback, g_handed_off_players);
+        g_run_save_feedback, g_tournament_save_feedback, g_handed_off_players,
+        g_replay_result_feedback, g_practice_session_active);
     if (!g_visible && !repeat_ready &&
         save_feedback == ur::product::BaldosaNativeRunSaveFeedback::None) {
         g_last_native_destination_stage.clear();
@@ -4155,6 +4160,10 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
     }
     if (g_handed_off_players != 2u)
         g_tournament_save_feedback = ur::product::BaldosaNativeRunSaveFeedback::None;
+    if (g_visible || !g_stock_handed_off || !g_practice_session_active ||
+        g_handed_off_players != 1u || g_ram[0x0313u] == 1u ||
+        !stock_result_still_visible)
+        g_replay_result_feedback = ur::product::BaldosaNativeRunSaveFeedback::None;
     // The original guest can return to stock setup and let a player change
     // the mode without revisiting our root. Such a new session must NOT
     // inherit the previous acknowledged 1P/2P result authority.
@@ -7639,7 +7648,9 @@ extern "C" void ur_baldosa_modern_root_replay_observe(
         "UR_BALDOSA_PRIVATE_REPLAY settled=%d exact_record_bytes=%d frames=%llu publication=disabled\n",
         matched ? 1 : 0, matched ? 1 : 0,
         static_cast<unsigned long long>(g_private_replay.consumed_frames()));
-    g_root_notice = matched ? "REPLAY COMPLETE" : "REPLAY DID NOT MATCH";
+    g_replay_result_feedback = matched ? BaldosaNativeRunSaveFeedback::ReplayComplete
+                                       : BaldosaNativeRunSaveFeedback::ReplayMismatch;
+    g_root_notice = baldosa_native_run_save_label(g_replay_result_feedback);
     g_private_replay.cancel();
     g_private_replay_observer.reset();
 }

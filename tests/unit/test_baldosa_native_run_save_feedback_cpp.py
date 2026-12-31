@@ -59,6 +59,8 @@ using Feedback = BaldosaNativeRunSaveFeedback;
 using Status = LocalTournamentCoordinatorStatus;
 Feedback g_run_save_feedback = Feedback::None;
 Feedback g_tournament_save_feedback = Feedback::None;
+Feedback g_replay_result_feedback = Feedback::None;
+bool g_practice_session_active = false;
 unsigned g_handed_off_players = 2;
 bool g_handed_off_vs = false;
 bool g_visible = false, g_stock_handed_off = true;
@@ -98,7 +100,8 @@ void frame() {
 }
 Feedback displayed() {
     return baldosa_native_result_feedback(g_run_save_feedback,
-        g_tournament_save_feedback, g_handed_off_players);
+        g_tournament_save_feedback, g_handed_off_players,
+        g_replay_result_feedback, g_practice_session_active);
 }
 int main() {
     std::optional<std::string> token{"fixture"};
@@ -180,6 +183,31 @@ int main() {
         g_handed_off_players = 2;
         g_handed_off_vs = false;
         g_ram[0x009f] = ur::title::kOrdinaryTwoPlayerRaceResultMenu;
+    }
+    // The shipping per-frame lifetime retains the settled private result
+    // only on the same owned one-player scratch result surface.
+    g_practice_session_active = true;
+    g_handed_off_players = 1;
+    g_ram[0x009f] = 0x99;
+    for (auto replay : {Feedback::ReplayComplete, Feedback::ReplayMismatch}) {
+        for (unsigned cut = 0; cut < 5; ++cut) {
+            g_replay_result_feedback = replay;
+            frame();
+            assert(displayed() == replay);
+            if (cut == 0) g_visible = true;
+            if (cut == 1) g_stock_handed_off = false;
+            if (cut == 2) g_ram[0x0313] = 1;
+            if (cut == 3) g_ram[0x009f] = 0xd7;
+            if (cut == 4) g_practice_session_active = false;
+            frame();
+            assert(g_replay_result_feedback == Feedback::None);
+            g_visible = false;
+            g_stock_handed_off = true;
+            g_ram[0x0313] = 0;
+            g_ram[0x009f] = 0x99;
+            g_practice_session_active = true;
+            assert(displayed() == Feedback::None);
+        }
     }
 }
 '''

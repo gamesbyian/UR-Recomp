@@ -616,23 +616,18 @@ extern "C" int ur_baldosa_modern_publish_settled_one_player_run(
             ur::product::kStockSramBytes))
         return 0;
 
-    // Refuse preexisting symlinked Records roots or profile directories.
-    // This is an explicit no-follow preflight atop the canonical append
-    // writer; it does not claim race-free path opening against malicious
-    // directory replacements by an uncooperating process.
-    const fs::path parent = g_native_user_root / "runs";
-    const fs::path directory = parent / g_verified_native_profile_id;
-    const auto safe_directory = [](const fs::path& candidate) {
-        std::error_code ec;
-        // Inspect the entry, not its target: exists() follows a dangling
-        // symlink and wrongly accepts it as an absent first-run directory.
-        const auto status = fs::symlink_status(candidate, ec);
-        if (status.type() == fs::file_type::not_found)
-            return !ec || ec == std::errc::no_such_file_or_directory;
-        return !ec && !fs::is_symlink(status) &&
-               fs::is_directory(status);
-    };
-    if (!safe_directory(parent) || !safe_directory(directory)) return 0;
+    // Use the same root-to-leaf admission as Records and replay. In
+    // particular, Windows junctions are not reliably reported as symlinks
+    // by C++17. A redirected archive must not receive a saved result that
+    // the cold Records reader would subsequently refuse.
+    const fs::path directory =
+        g_native_user_root / "runs" / g_verified_native_profile_id;
+    if (ur::product::baldosa_native_archive_directory(directory) ==
+            ur::product::BaldosaNativeArchiveDirectory::Unavailable) {
+        std::fprintf(stderr,
+            "UR_BALDOSA_NATIVE_RUN PUBLISH_REJECTED reason=archive unavailable\n");
+        return 0;
+    }
 
     std::string path, detail;
     if (!ur::product::append_completed_run_record(
@@ -768,14 +763,16 @@ extern "C" int ur_baldosa_modern_publish_settled_two_player_match_with_path(
             opponent.state->stock_sram->data(), kStockSramBytes))
         return 0;
 
-    // One canonical namespace and one two-artifact atomic commit. Reject
-    // substituted shared Records directories, including broken symlinks.
+    // One canonical namespace and one paired commit. Apply the same
+    // archive admission as the cold 2P Records reader, including junctions
+    // and redirected ancestors. A genuinely absent archive is writable.
     const fs::path archive = g_native_user_root / "multiplayer-runs";
-    std::error_code ec;
-    const auto status = fs::symlink_status(archive, ec);
-    if (ec && ec != std::errc::no_such_file_or_directory) return 0;
-    if (status.type() != fs::file_type::not_found &&
-        (fs::is_symlink(status) || !fs::is_directory(status))) return 0;
+    if (baldosa_native_archive_directory(archive) ==
+            BaldosaNativeArchiveDirectory::Unavailable) {
+        std::fprintf(stderr,
+            "UR_BALDOSA_NATIVE_MATCH PUBLISH_REJECTED reason=archive unavailable\n");
+        return 0;
+    }
     std::string path, detail;
     if (!append_multiplayer_match_pair(
             archive.u8string(), *run, *match, &path, &detail)) {

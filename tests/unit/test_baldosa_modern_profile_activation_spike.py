@@ -90,6 +90,56 @@ int main(void) {
         with self.assertRaisesRegex(ValueError, "pause seam"):
             probe.patch_main(main.replace(probe.NATIVE_MARK, ""))
 
+    def test_wide_frozen_viewport_uses_same_calibration_as_live(self):
+        # Compile the exact staged callback and actual product callback with
+        # the shared output-composition implementation, not a reimplementation.
+        root = Path(__file__).resolve().parents[2]
+        source = (root / "tools/baldosa_native_modern_root.cpp").read_text()
+        begin = source.index('extern "C" int ur_baldosa_modern_world_viewport(')
+        end = source.index("// Diagnostic source-raster capture", begin)
+        main = ("/* " + probe.NATIVE_MARK + " */\n" +
+                probe.MAIN_HOST + probe.MAIN_PAUSE + "};\n")
+        staged = probe.patch_main(main)
+        begin_stage = staged.index("static void ur_baldosa_modern_root_viewport(")
+        end_stage = staged.index("extern int ur_baldosa_modern_root_draw_frame(", begin_stage)
+        body = ('#include "widescreen_output_composition.hpp"\n'
+                '#include <cassert>\n'
+                'static bool g_world_wide_prepared = false;\n'
+                'struct SnesDisplayViewport { int x,y,width,height; };\n'
+                + source[begin:end] + staged[begin_stage:end_stage] + r"""
+int main() {
+  for (auto size : {SnesDisplayViewport{0,0,1920,1080},
+                    SnesDisplayViewport{0,0,1000,700},
+                    SnesDisplayViewport{0,0,2560,1080},
+                    SnesDisplayViewport{0,0,1231,777}}) {
+    g_world_wide_prepared = true;
+    SnesDisplayViewport live{}, frozen{};
+    ur_baldosa_modern_root_viewport(342,224,size.width,size.height,&live);
+    ur_baldosa_modern_root_viewport(684,448,size.width,size.height,&frozen);
+    assert(live.width > 0 && live.height > 0);
+    assert(live.x == frozen.x && live.y == frozen.y &&
+           live.width == frozen.width && live.height == frozen.height);
+    g_world_wide_prepared = false;
+    frozen = {9,8,7,6};
+    ur_baldosa_modern_root_viewport(684,448,size.width,size.height,&frozen);
+    assert(frozen.x == 9 && frozen.y == 8 && frozen.width == 7 && frozen.height == 6);
+    g_world_wide_prepared = true;
+    ur_baldosa_modern_root_viewport(512,448,size.width,size.height,&frozen);
+    assert(frozen.x == 9 && frozen.y == 8 && frozen.width == 7 && frozen.height == 6);
+  }
+}
+""")
+        with tempfile.TemporaryDirectory() as d:
+            harness = Path(d) / "viewport.cpp"
+            exe = Path(d) / "viewport.exe"
+            harness.write_text("#include <initializer_list>\n" + body, encoding="utf-8")
+            product = root / "native/product"
+            subprocess.run(["g++", "-std=c++17", "-Wall", "-Wextra",
+                            "-Werror", "-I", str(product), str(harness),
+                            str(product / "widescreen_output_composition.cpp"),
+                            "-o", str(exe)], check=True)
+            subprocess.run([str(exe)], check=True)
+
     def test_cmake_reuses_existing_modern_components_and_is_atomic(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

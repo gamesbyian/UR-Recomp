@@ -3224,7 +3224,10 @@ extern "C" int ur_baldosa_modern_world_viewport(
     int iw, int ih, int dw, int dh, int* x, int* y, int* w, int* h) {
     // A frozen gameplay raster retains its last prepared geometry. No
     // calibration or guest read occurs inside the viewport/frozen draw.
-    if (!g_world_wide_prepared || iw != 342 || ih != 224 ||
+    // The pinned frozen presenter doubles the last live source in both
+    // axes. Keep the same calibrated output for a 684x448 frozen world.
+    if (!g_world_wide_prepared ||
+        !((iw == 342 && ih == 224) || (iw == 684 && ih == 448)) ||
         !x || !y || !w || !h) return 0;
     const auto plan = ur::product::resolve_16x9_output_composition(
         ur::product::HostGraphicsRepresentation::Original,

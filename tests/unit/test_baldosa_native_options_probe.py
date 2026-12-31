@@ -19,6 +19,33 @@ LOG = (
 
 
 class OptionsProbeTests(unittest.TestCase):
+    def test_wide_pause_requires_frozen_pixels_viewport_and_guest_resume(self):
+        lines = [
+            "UR_BALDOSA_WIDE_PAUSE_VIEWPORT source=342x224 drawable=1000x700 rect=0,69,1000,562",
+            "UR_BALDOSA_NATIVE_PAUSE ARMED guest=2000 live_race=1 modern_session=1 physical_sdl=1",
+            "UR_BALDOSA_NATIVE_PAUSE PANEL_RENDERED=1 pixels=684x448 renderer=shared guest_steps=0",
+            "UR_BALDOSA_WIDE_PAUSE_VIEWPORT source=684x448 drawable=1000x700 rect=0,69,1000,562",
+            "UR_BALDOSA_WIDE_PAUSE_RGB raster=684x448 paints=23 four_nonflat_bands=1 overlay_unchanged=1 frozen_unchanged=1",
+            "UR_BALDOSA_NATIVE_PAUSE FROZEN_PRESENT guest=2000 present_count=23 no_guest_steps=1",
+            "UR_BALDOSA_NATIVE_PAUSE RELEASED guest=2000 frozen_pumps=24 physical_sdl=1",
+            "UR_BALDOSA_NATIVE_PAUSE RESUMED previous_guest=2000 new_guest=2001 frozen_pumps=24",
+        ]
+        log = "\n".join(lines)
+        probe.verify_wide_pause(log)
+        for i in range(len(lines)):
+            with self.subTest(missing=i), self.assertRaises(ValueError):
+                probe.verify_wide_pause("\n".join(lines[:i] + lines[i+1:]))
+        for changed in (
+            log + "\n" + lines[4],
+            log.replace("source=684x448 drawable=1000x700 rect=0,69,1000,562",
+                        "source=684x448 drawable=1000x700 rect=0,68,1000,562"),
+            log.replace("new_guest=2001", "new_guest=2002"),
+            log.replace("overlay_unchanged=1", "overlay_unchanged=0"),
+            log.replace("present_count=23", "present_count=22"),
+        ):
+            with self.assertRaises(ValueError):
+                probe.verify_wide_pause(changed)
+
     def test_wide_practice_requires_actual_admitted_draw(self):
         source = (
             "UR_BALDOSA_NATIVE_PROFILE DEFAULT no_host_state=1\n"

@@ -247,6 +247,37 @@ def verify_wide_margin_rgb(log: str, *, mode: int, wide: bool) -> None:
         raise ValueError("Native wide margins are flat or edge-replicated")
 
 
+def verify_wide_pause(log: str) -> None:
+    patterns = [
+        r"UR_BALDOSA_NATIVE_PAUSE ARMED guest=(\d+) live_race=1 modern_session=1 physical_sdl=1",
+        r"UR_BALDOSA_NATIVE_PAUSE PANEL_RENDERED=1 pixels=684x448 renderer=shared guest_steps=0",
+        r"UR_BALDOSA_WIDE_PAUSE_RGB raster=684x448 paints=23 four_nonflat_bands=1 overlay_unchanged=1 frozen_unchanged=1",
+        r"UR_BALDOSA_NATIVE_PAUSE FROZEN_PRESENT guest=(\d+) present_count=(\d+) no_guest_steps=1",
+        r"UR_BALDOSA_NATIVE_PAUSE RELEASED guest=(\d+) frozen_pumps=24 physical_sdl=1",
+        r"UR_BALDOSA_NATIVE_PAUSE RESUMED previous_guest=(\d+) new_guest=(\d+) frozen_pumps=24",
+    ]
+    matches = [list(re.finditer(r"(?m)^" + p + "$", log)) for p in patterns]
+    if any(len(m) != 1 for m in matches):
+        raise ValueError("Missing or duplicate native wide pause evidence")
+    armed, panel, rgb, frozen, release, resume = [m[0] for m in matches]
+    if not armed.start() < panel.start() < rgb.start() < frozen.start() < release.start() < resume.start():
+        raise ValueError("Unordered native wide pause evidence")
+    frame = int(armed[1])
+    if (int(frozen[1]) != frame or int(frozen[2]) < 23 or
+            int(release[1]) != frame or int(resume[1]) != frame or
+            int(resume[2]) != frame + 1 or "FAIL=" in log):
+        raise ValueError("Native wide pause did not preserve and resume the guest")
+    viewports = re.findall(
+        r"(?m)^UR_BALDOSA_WIDE_PAUSE_VIEWPORT source=(342x224|684x448) "
+        r"drawable=(\d+)x(\d+) rect=(\d+),(\d+),(\d+),(\d+)$", log)
+    if (len(viewports) != 2 or [v[0] for v in viewports] != ["342x224", "684x448"] or
+            viewports[0][1:] != viewports[1][1:]):
+        raise ValueError("Native wide pause changed calibrated viewport")
+    dw, dh, x, y, w, h = map(int, viewports[0][1:])
+    if not (0 < w <= dw and 0 < h <= dh and x + w <= dw and y + h <= dh):
+        raise ValueError("Invalid native wide pause viewport")
+
+
 def run_wide_practice(exe: Path, rom: Path, out: Path, *,
                       timeout: int, video: str) -> dict:
     # Independent fresh Original control and player-selected 16:9, then a
@@ -294,9 +325,11 @@ def run_wide_practice(exe: Path, rom: Path, out: Path, *,
         two_player_log = run_game_with_config(
             exe, rom, user, two_player_work, "2", video, timeout,
             volume=100, script=two_player_route, wide_draw=True,
-            profile_select=False)
+            wide_pause=wide, profile_select=False)
         verify_two_player_wide_draw(two_player_log, wide=wide)
         verify_wide_margin_rgb(two_player_log, mode=2, wide=wide)
+        if wide:
+            verify_wide_pause(two_player_log)
         if (options.read_bytes() if options.exists() else None) != options_before:
             raise ValueError("Cold 2P gameplay rewrote the saved Options bytes")
         # Separate cold VS process; the Modern semantic pad must select VS,
@@ -316,6 +349,7 @@ def run_wide_practice(exe: Path, rom: Path, out: Path, *,
             "original_2p_draw": True, "cold_16x9_2p_draw": True,
             "cold_16x9_1p_nonflat_rgb_margins": True,
             "cold_16x9_2p_nonflat_rgb_margins_both_halves": True,
+            "cold_16x9_2p_frozen_pause_margin_and_viewport": True,
             "physical_display_certified": False}
 
 
@@ -706,7 +740,7 @@ def run_game_with_config(exe, rom, user, work, smoke, video, timeout, *,
                          reuse_config=False, pad_swap_stage=None, implicit_config=False,
                          motion_stage=None, key_edit_stage=None, output_stage=None,
                          script=IDLE, wide_save=False, wide_draw=False,
-                         profile_select=True):
+                         profile_select=True, wide_pause=False):
     """run_game() rewrites config.ini; carry the prior volume forward the way
     the real launcher's persistent config.ini would."""
     import os
@@ -732,11 +766,16 @@ def run_game_with_config(exe, rom, user, work, smoke, video, timeout, *,
            "UR_BALDOSA_MODERN_INPUT": "1", "UR_BALDOSA_PAUSE_SMOKE": "0",
            "SDL_VIDEODRIVER": video, "SDL_AUDIODRIVER": "dummy"}
     for name, enabled in (("UR_BALDOSA_QA_WIDE_OPTIONS_SAVE", wide_save),
-                          ("UR_BALDOSA_QA_WIDE_DRAW", wide_draw)):
+                          ("UR_BALDOSA_QA_WIDE_DRAW", wide_draw),
+                          ("UR_BALDOSA_QA_WIDE_PAUSE", wide_pause),
+                          ("UR_BALDOSA_PHYSICAL_PAUSE_SMOKE", wide_pause),
+                          ("UR_BALDOSA_PAUSE_REQUIRE_RACE", wide_pause)):
         if enabled:
             env[name] = "1"
         else:
             env.pop(name, None)
+    if wide_pause:
+        env["UR_BALDOSA_PAUSE_SMOKE"] = "1"
     if output_stage:
         env["UR_BALDOSA_QA_OUTPUT_OPTIONS_STAGE"] = output_stage
     else:

@@ -70,6 +70,7 @@ int ur_baldosa_modern_root_key(int key, int pressed);
 int ur_baldosa_modern_root_gamepad(int player, int button, int pressed);
 void ur_baldosa_modern_root_after_run_frame(unsigned frame);
 void ur_baldosa_modern_root_host_tick(void);
+int ur_baldosa_qa_wide_pause_ready(void);
 int ur_baldosa_modern_root_frozen_draw(
     std::uint8_t* pixels, std::size_t pitch, int width, int height);
 void ur_baldosa_modern_root_replay_observe(unsigned frame, std::uint32_t word);
@@ -1565,6 +1566,27 @@ extern "C" int ur_baldosa_product_system_gamepad(
     return used ? 1 : 0;
 }
 
+// Test-only RGB witness of the actual frozen host raster, excluding alpha
+// and the central pause panel. All four expanded 86px bands are outside
+// the 400px panel of the 684x448 frozen renderer.
+static std::vector<std::uint32_t> wide_pause_margins(
+    const std::uint8_t* pixels, std::size_t pitch) {
+    std::vector<std::uint32_t> rgb;
+    rgb.reserve(448u * 172u);
+    for (int y = 0; y < 448; ++y) {
+        const auto* row = pixels + static_cast<std::size_t>(y) * pitch;
+        for (int side = 0; side < 2; ++side) {
+            const int first = side ? 598 : 0;
+            for (int x = first; x < first + 86; ++x) {
+                std::uint32_t v{};
+                std::memcpy(&v, row + x * 4, 4);
+                rgb.push_back(v & 0x00ffffffu);
+            }
+        }
+    }
+    return rgb;
+}
+
 // Called solely by Baldosa's ORIGINAL frozen-frame renderer after it copies
 // the last raster. This operates on host pixels; no guest draw/step or SRAM.
 extern "C" int ur_baldosa_product_pause_draw(
@@ -1580,6 +1602,12 @@ extern "C" int ur_baldosa_product_pause_draw(
     if (ur_baldosa_modern_root_pause_options_active())
         return ur_baldosa_modern_root_pause_options_draw(
             pixels, pitch, width, height);
+    const bool wide_qa = g_armed && std::getenv("UR_BALDOSA_QA_WIDE_PAUSE");
+    std::vector<std::uint32_t> before;
+    if (wide_qa) {
+        require(width == 684 && height == 448, "wide_pause_wrong_frozen_geometry");
+        before = wide_pause_margins(pixels, pitch);
+    }
     const ur::product::ModernRootOverlayPainter paint{
         &snes_ovl_fill_rect, &snes_ovl_stroke_rect, &snes_ovl_draw_text};
     if (!ur::product::render_native_modern_pause_overlay(
@@ -1588,6 +1616,29 @@ extern "C" int ur_baldosa_product_pause_draw(
             ur_modern_session_restart_available(g_modern_session) != 0,
             ur::product::controller_hotplug_notice_text(g_lifecycle_pause.hotplug())))
         return 0;
+    if (wide_qa) {
+        require(before == wide_pause_margins(pixels, pitch),
+                "wide_pause_overlay_changed_world_margins");
+        static std::vector<std::uint32_t> first;
+        static unsigned paints = 0;
+        if (first.empty()) {
+            unsigned changes[2][2]{};
+            for (int y = 0; y < 448; ++y)
+                for (int side = 0; side < 2; ++side)
+                    for (int x = 1; x < 86; ++x) {
+                        const auto i = static_cast<std::size_t>(y * 172 + side * 86 + x);
+                        if (before[i] != before[i - 1])
+                            ++changes[y >= 224 ? 1 : 0][side];
+                    }
+            require(changes[0][0] && changes[0][1] &&
+                    changes[1][0] && changes[1][1], "wide_pause_flat_frozen_band");
+            first = before;
+        }
+        require(first == before, "wide_pause_frozen_margins_changed");
+        if (++paints == 23)
+            std::fprintf(stderr,
+                "UR_BALDOSA_WIDE_PAUSE_RGB raster=684x448 paints=23 four_nonflat_bands=1 overlay_unchanged=1 frozen_unchanged=1\n");
+    }
     ++g_pause_panel_paints;
     if (!g_pause_panel_logged) {
         std::fprintf(stderr,
@@ -2234,7 +2285,11 @@ extern "C" void ur_baldosa_product_after_run_frame(
     // Explicit test frame only. Require the actual source guest's in-race
     // byte, shared with Modern's existing title-state observer, when enabled.
     // A script advancing frames without entering a race cannot pass the gate.
-    if (!g_armed && stats->frame == g_pause_at_frame) {
+    // For the cold widescreen journey use observed live 2P draw/GO
+    // rather than assuming a frame number from another source route.
+    const bool wide_qa = std::getenv("UR_BALDOSA_QA_WIDE_PAUSE") != nullptr;
+    if (!g_armed && (wide_qa ? ur_baldosa_qa_wide_pause_ready() != 0 :
+                               stats->frame == g_pause_at_frame)) {
         const bool live_race = g_ram[0x0313] == 0x01;
         if (g_require_race)
             require(live_race, "expected_live_race_state");

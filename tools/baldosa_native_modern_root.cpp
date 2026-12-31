@@ -1953,8 +1953,19 @@ void choose() {
             ur::product::QuickPracticeSelectionCommand::Confirm,
             native_practice_availability());
         if (selected.result != ur::product::QuickPracticeSelectionResult::Confirmed ||
-            !selected.target.valid) return;
+            !selected.target.valid) {
+            // Keep the shared availability normalization, but never launch a
+            // different course on the same confirmation edge.
+            g_practice_picker = selected.state;
+            if (!g_practice_picker.visible)
+                g_root_notice = "NO PRACTICE COURSES AVAILABLE";
+            return;
+        }
         if (!begin_practice_session()) {
+            // The child picker covers the root notice. Return to the selected
+            // Practice destination so the refusal is visible and retryable.
+            g_practice_picker = selected.state;
+            g_root_notice = "PRACTICE SAVE UNAVAILABLE";
             std::fprintf(stderr,
                 "UR_BALDOSA_MODERN_ROOT practice_rejected=save_sandbox "
                 "source_course_admitted=0\n");
@@ -2103,10 +2114,12 @@ void choose() {
                 "course=%d source_menu_required=1\n",
                 ur::product::quick_practice_available_count(availability),
                 static_cast<int>(g_practice_picker.picker.track_id));
-        else
+        else {
+            g_root_notice = "NO PRACTICE COURSES AVAILABLE";
             std::fprintf(stderr,
                 "UR_BALDOSA_MODERN_ROOT practice_unavailable=1 "
                 "reason=no_unlocked_tours\n");
+        }
         return;
     }
     if (selected == ModernRootDestination::Records) {

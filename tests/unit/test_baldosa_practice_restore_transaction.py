@@ -148,6 +148,82 @@ int main() {
 
 
 class PracticeRestoreTransactionTests(unittest.TestCase):
+    def test_practice_confirmation_refusal_and_retry(self):
+        compiler = shutil.which("g++") or shutil.which("clang++")
+        if not compiler:
+            self.skipTest("No C++17 compiler")
+        source = SOURCE.read_text(encoding="utf-8")
+        choose = production_restore_function(source, "void choose() {")
+        start = choose.index("    if (g_practice_picker.visible) {")
+        end = choose.index("    if (g_existing_switch_open)", start)
+        harness = r'''
+#include <cassert>
+#include <cctype>
+#include <cstdio>
+#include <string>
+#include "quick_practice_available_selection.hpp"
+#include "quick_practice_launch.hpp"
+using namespace ur::product;
+QuickPracticeAvailability available = quick_practice_all_tracks();
+QuickPracticeSelection g_practice_picker{};
+QuickPracticeLaunchState g_practice_launch{};
+int g_practice_target_track = -1;
+int g_practice_input_gap = 0;
+std::string g_root_notice;
+bool allow_sandbox = false;
+unsigned sandbox_calls = 0;
+bool named_profile_still_playable() { return true; }
+QuickPracticeAvailability native_practice_availability() { return available; }
+bool begin_practice_session() { ++sandbox_calls; return allow_sandbox; }
+'''
+        main = r'''
+int main() {
+    g_practice_picker = open_available_quick_practice_selection(0, available);
+    confirm();
+    assert(sandbox_calls == 1);
+    assert(!g_practice_picker.visible);
+    assert(g_root_notice == "PRACTICE SAVE UNAVAILABLE");
+    assert(g_practice_target_track == -1);
+    assert(g_practice_launch.stage == QuickPracticeLaunchStage::Idle);
+
+    // A newly opened picker is usable after the refusal is resolved.
+    allow_sandbox = true;
+    g_root_notice.clear();
+    g_practice_picker = open_available_quick_practice_selection(0, available);
+    confirm();
+    assert(sandbox_calls == 2 && !g_practice_picker.visible);
+    assert(g_practice_target_track == 0);
+    assert(g_practice_launch.stage == QuickPracticeLaunchStage::AwaitMain);
+
+    // A changed availability snapshot may normalize, but must not admit
+    // another course until a fresh confirmation.
+    g_practice_launch = {};
+    g_practice_target_track = -1;
+    g_practice_picker = open_available_quick_practice_selection(0, available);
+    available = quick_practice_set_track_available(quick_practice_no_tracks(), 5, true);
+    confirm();
+    assert(sandbox_calls == 2 && g_practice_picker.visible);
+    assert(g_practice_picker.picker.track_id == 5);
+    assert(g_practice_launch.stage == QuickPracticeLaunchStage::Idle);
+    available = quick_practice_no_tracks();
+    confirm();
+    assert(sandbox_calls == 2 && !g_practice_picker.visible);
+    assert(g_root_notice == "NO PRACTICE COURSES AVAILABLE");
+    assert(g_practice_target_track == -1);
+}
+'''
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            cpp = root / "confirm.cpp"
+            binary = root / "confirm"
+            cpp.write_text(harness + "\nvoid confirm() {\n" +
+                           choose[start:end] + "}\n" + main, encoding="utf-8")
+            subprocess.run([compiler, "-std=c++17", "-Wall", "-Wextra",
+                            "-Werror", "-pedantic", "-I",
+                            str(ROOT / "native/product"), str(cpp), "-o", str(binary)],
+                           check=True, capture_output=True, text=True)
+            subprocess.run([str(binary)], check=True, capture_output=True, text=True)
+
     def test_failed_root_restore_does_not_commit_sram(self):
         compiler = shutil.which("g++") or shutil.which("clang++")
         if not compiler:

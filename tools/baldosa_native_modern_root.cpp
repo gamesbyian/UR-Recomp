@@ -4355,6 +4355,17 @@ static void drive_root_smoke(unsigned frame) {
                     g_named_vs_back_armed = true;
                     if (!SDL_SetJoystickVirtualButton(
                             pads[0], SDL_GAMEPAD_BUTTON_EAST, true)) std::abort();
+                    // SDL queues virtual state until a joystick update.
+                    // Apply it explicitly in this test-only producer; leave
+                    // event dequeue and dispatch to the real desktop host.
+                    SDL_UpdateJoysticks();
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_VS_BACK_TRACE applied_down=%u gamepad_events=%u joystick_events=%u\n",
+                        unsigned(SDL_GetJoystickButton(pads[0], SDL_GAMEPAD_BUTTON_EAST)),
+                        unsigned(SDL_EventEnabled(SDL_EVENT_GAMEPAD_BUTTON_DOWN)),
+                        unsigned(SDL_EventEnabled(SDL_EVENT_JOYSTICK_BUTTON_DOWN)));
+                    if (!SDL_GetJoystickButton(pads[0], SDL_GAMEPAD_BUTTON_EAST))
+                        std::abort();
                     back_frame = frame;
                     back_stage = 1;
                     std::fprintf(stderr, "UR_BALDOSA_NAMED_VS live_back_pressed=1\n");
@@ -4371,6 +4382,11 @@ static void drive_root_smoke(unsigned frame) {
                 if (g_named_vs_back_down_seen && frame >= back_frame + 6u) {
                     if (!SDL_SetJoystickVirtualButton(
                             pads[0], SDL_GAMEPAD_BUTTON_EAST, false)) std::abort();
+                    SDL_UpdateJoysticks();
+                    std::fprintf(stderr, "UR_BALDOSA_VS_BACK_TRACE applied_up=%u\n",
+                        unsigned(!SDL_GetJoystickButton(pads[0], SDL_GAMEPAD_BUTTON_EAST)));
+                    if (SDL_GetJoystickButton(pads[0], SDL_GAMEPAD_BUTTON_EAST))
+                        std::abort();
                     release_frame = frame;
                     back_stage = 2;
                 }

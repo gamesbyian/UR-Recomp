@@ -178,6 +178,37 @@ def verify_two_player_wide_draw(log: str, *, wide: bool) -> None:
     verify_gameplay_wide_draw(log[log.index(handoff):], mode=2, wide=wide)
 
 
+def verify_vs_wide_draw(log: str, *, wide: bool) -> None:
+    """Require the actual anonymous VS route, consent and classified draw."""
+    prefix = "UR_BALDOSA_MODERN_ROOT "
+    stages = (
+        "opened=1",
+        "painted=1 destinations=5 renderer=shared",
+        "selected=2",
+        "unbound_2p_warning_open=1",
+        "unbound_2p_consented=1",
+        "stock_requested players=2",
+        "vs_requested=1",
+        "stock_entered players=2 menu=3e",
+    )
+    lines = log.splitlines()
+    positions = []
+    for stage in stages:
+        marker = prefix + stage
+        if lines.count(marker) != 1:
+            raise ValueError(f"Native VS route missing/duplicate: {marker}")
+        positions.append(lines.index(marker))
+    if positions != sorted(positions) or any(
+            line.startswith(prefix + "stock_rejected=") or
+            (line.startswith(prefix + "stock_entered ") and
+             line != prefix + stages[-1])
+            for line in lines):
+        raise ValueError("Native VS route aborted, substituted or out of order")
+    after = "\n".join(lines[positions[-1] + 1:])
+    verify_gameplay_wide_draw(after, mode=3, wide=wide)
+    verify_wide_margin_rgb(after, mode=3, wide=wide)
+
+
 def verify_gameplay_wide_draw(log: str, *, mode: int, wide: bool) -> None:
     draws = re.findall(
         r"(?m)^UR_BALDOSA_WIDE_DRAW mode=(\d+) raster=(\d+)x224 prepared=([01])$", log)
@@ -228,6 +259,10 @@ def run_wide_practice(exe: Path, rom: Path, out: Path, *,
     if not two_player_route.endswith(end):
         raise ValueError("Existing native 2P root-to-GO route changed")
     two_player_route = two_player_route[:-len(end)] + "dump go\nwait 180\nquit\n"
+    # The pinned stock VS route has the same post-Main rider/tour/track
+    # confirmations as 2P. Use its actual two-seat movement after GO.
+    vs_route = two_player_route.replace(
+        "dump go\nwait 180\nquit\n", "dump go\npress right+p2:right 180\nquit\n")
     out.mkdir()
     for wide in (False, True):
         user = out / ("wide-user" if wide else "original-user")
@@ -264,7 +299,20 @@ def run_wide_practice(exe: Path, rom: Path, out: Path, *,
         verify_wide_margin_rgb(two_player_log, mode=2, wide=wide)
         if (options.read_bytes() if options.exists() else None) != options_before:
             raise ValueError("Cold 2P gameplay rewrote the saved Options bytes")
+        # Separate cold VS process; the Modern semantic pad must select VS,
+        # and the source-owned setup script must reach active VS gameplay.
+        vs_work = out / ("wide-vs-game" if wide else "original-vs-game")
+        vs_work.mkdir()
+        vs_log = run_game_with_config(
+            exe, rom, user, vs_work, "54", video, timeout,
+            volume=100, script=vs_route, wide_draw=True,
+            profile_select=False)
+        verify_vs_wide_draw(vs_log, wide=wide)
+        if (options.read_bytes() if options.exists() else None) != options_before:
+            raise ValueError("Cold VS gameplay rewrote the saved Options bytes")
     return {"original_1p_draw": True, "cold_16x9_1p_draw": True,
+            "original_vs_draw": True, "cold_16x9_vs_draw": True,
+            "cold_16x9_vs_nonflat_rgb_margins_both_halves": True,
             "original_2p_draw": True, "cold_16x9_2p_draw": True,
             "cold_16x9_1p_nonflat_rgb_margins": True,
             "cold_16x9_2p_nonflat_rgb_margins_both_halves": True,

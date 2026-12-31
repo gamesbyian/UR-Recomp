@@ -102,6 +102,7 @@ bool g_visible = true;
 bool g_stock_handed_off = false;
 bool g_ever_entered_stock = false;
 unsigned g_handed_off_players = 1;
+bool g_handed_off_vs = true;
 bool g_handed_off_saw_race = true;
 unsigned g_handed_off_invalid_menu = 0xd7u;
 unsigned g_handed_off_invalid_streak = 7u;
@@ -123,7 +124,7 @@ int main() {
     assert(g_practice_session_active && live_root == "practice-session");
     assert(set_root_calls == 0 && memory[0] == 0x22);
     assert(!g_visible && g_stock_handed_off && g_ever_entered_stock);
-    assert(g_handed_off_players == 0 && !g_handed_off_saw_race && !host_focus);
+    assert(g_handed_off_players == 0 && !g_handed_off_vs && !g_handed_off_saw_race && !host_focus);
     assert(g_handed_off_invalid_menu == 0x100u && g_handed_off_invalid_streak == 0u);
     assert(g_practice_launch == 0 && g_practice_target_track == -1);
     assert(g_practice_repeat_track == -1 && g_practice_repeat_result_frames == 0);
@@ -203,6 +204,7 @@ class PracticeRestoreTransactionTests(unittest.TestCase):
 std::uint8_t g_ram[0x20000]{};
 bool g_visible = false;
 unsigned g_handed_off_players = 1u;
+bool g_handed_off_vs = false;
 bool g_handed_off_saw_race = false;
 unsigned g_handed_off_invalid_menu = 0x100u;
 unsigned g_handed_off_invalid_streak = 0u;
@@ -217,8 +219,9 @@ void sample(unsigned menu, unsigned race, unsigned frames, bool frontend = true)
     g_ram[0x0313] = race;
     for (unsigned i = 0; i < frames; ++i) observe();
 }
-void seat(unsigned players) {
+void seat(unsigned players, bool versus = false) {
     g_handed_off_players = players;
+    g_handed_off_vs = versus;
     g_handed_off_saw_race = false;
     reset_handoff_invalid_menu();
 }
@@ -267,6 +270,18 @@ int main() {
     sample(0xd7, 0, 1);
     assert(g_handed_off_players == 0 && g_two_seat_join.cancels == 5);
     assert(g_tournament_host.abandons == 5);
+    // VS setup is not a departure from VS, but ordinary Match is.
+    seat(2, true);
+    sample(0x3e, 0, 1);
+    assert(g_handed_off_players == 2 && g_handed_off_vs);
+    sample(0x3d, 0, 1);
+    assert(g_handed_off_players == 0 && !g_handed_off_vs);
+    assert(g_two_seat_join.cancels == 6);
+    // Ordinary Match must not retain authority after entering VS.
+    seat(2);
+    sample(0x3e, 0, 1);
+    assert(g_handed_off_players == 0 && !g_handed_off_vs);
+    assert(g_two_seat_join.cancels == 7 && g_tournament_host.abandons == 7);
 }
 '''
         with tempfile.TemporaryDirectory() as td:

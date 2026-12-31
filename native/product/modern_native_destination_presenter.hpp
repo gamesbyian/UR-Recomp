@@ -490,7 +490,11 @@ inline bool render_modern_native_destination(
             " / " + std::string(v.join_p2_stock), kModernMenuCheckerLegibleGrey);
         modern_native_destination_line(
             p, pixels, stride, surface_height, c, 97,
-            v.join_tournament_mode ? "TOURNAMENT LEFT MATCH" : "MATCH RIGHT TOURNAMENT",
+            v.multiplayer_vs_available
+                ? (v.join_tournament_mode ? "TOURNAMENT LEFT MATCH" :
+                   v.multiplayer_vs_selected ? "VS RIGHT MATCH / NO SAVE" :
+                   "MATCH L VS R TOURNAMENT")
+                : (v.join_tournament_mode ? "TOURNAMENT LEFT MATCH" : "MATCH RIGHT TOURNAMENT"),
             col.title_yellow);
         modern_native_destination_line(
             p, pixels, stride, surface_height, c, 108,
@@ -535,6 +539,10 @@ inline bool render_modern_native_destination(
         modern_native_destination_line(
             p, pixels, stride, surface_height, c, 85,
             "2P RESULTS NOT SAVED", kModernMenuCheckerLegibleGrey);
+        if (v.multiplayer_vs_available)
+            modern_native_destination_line(p, pixels, stride, surface_height,
+                c, 104, v.multiplayer_vs_selected ? "VS RIGHT MATCH" : "MATCH LEFT VS",
+                col.title_yellow);
         modern_native_destination_line(
             p, pixels, stride, surface_height, c, 124,
             "P1 A ANYWAY   B BACK", col.cursor_blue);

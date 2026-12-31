@@ -60,6 +60,7 @@ using Status = LocalTournamentCoordinatorStatus;
 Feedback g_run_save_feedback = Feedback::None;
 Feedback g_tournament_save_feedback = Feedback::None;
 unsigned g_handed_off_players = 2;
+bool g_handed_off_vs = false;
 bool g_visible = false, g_stock_handed_off = true;
 std::uint8_t g_ram[0x20000]{};
 struct FakeHost {
@@ -156,7 +157,7 @@ int main() {
     ur_baldosa_modern_root_tournament_pair_published(&ordinary.token, &path, ordinary.refused);
     ur_baldosa_modern_root_set_run_save_feedback(2);
     assert(displayed() == Feedback::Saved && g_tournament_host.calls == calls);
-    for (unsigned cut = 0; cut < 4; ++cut) {
+    for (unsigned cut = 0; cut < 5; ++cut) {
         g_tournament_host.outcome = Status::Committed;
         ur_baldosa_modern_root_tournament_pair_published(&token, &path, false);
         assert(displayed() == Feedback::FixtureCredited);
@@ -169,12 +170,15 @@ int main() {
             ur_baldosa_modern_root_set_run_save_feedback(2);
             assert(displayed() == Feedback::Saved);
         }
+        if (cut == 4) g_handed_off_vs = true;
         frame();
         assert(g_tournament_save_feedback == Feedback::None);
+        if (cut == 4) assert(g_run_save_feedback == Feedback::None);
         g_visible = false;
         g_stock_handed_off = true;
         g_ram[0x0313] = 0;
         g_handed_off_players = 2;
+        g_handed_off_vs = false;
         g_ram[0x009f] = ur::title::kOrdinaryTwoPlayerRaceResultMenu;
     }
 }

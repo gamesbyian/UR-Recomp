@@ -650,6 +650,24 @@ int main() {
             return box.colour == kModernStockMenuPalette.cursor_blue;
         }) == 1); // only P2 owns the selection band
     clear();
+    v.multiplayer_vs_available = true;
+    assert(render_modern_native_destination(painter,scratch,256,224,
+                                             1,240,original,v));
+    assert(has("MATCH L VS R TOURNAMENT"));
+    clear();
+    v.multiplayer_vs_selected = true;
+    assert(render_modern_native_destination(painter,scratch,256,224,
+                                             1,240,original,v));
+    assert(has("VS RIGHT MATCH / NO SAVE"));
+    clear();
+    v.multiplayer_vs_selected = false;
+    v.join_tournament_mode = true;
+    assert(render_modern_native_destination(painter,scratch,256,224,
+                                             1,240,original,v));
+    assert(has("TOURNAMENT LEFT MATCH"));
+    clear();
+    v.join_tournament_mode = false;
+    v.multiplayer_vs_available = false;
     v.join_p1_confirmed = true;
     v.join_p2_confirmed = true;
     assert(render_modern_native_destination(painter,scratch,256,224,
@@ -744,6 +762,16 @@ int main() {
     assert(!has("STOCK 2P STILL PLAYABLE"));
     assert(!has("NO MATCH HISTORY SAVED")); // replaced by clearer result policy
     assert(has("P1 A ANYWAY   B BACK"));
+    clear();
+    v.multiplayer_vs_available = true;
+    assert(render_modern_native_destination(painter,scratch,256,224,
+                                             1,240,original,v));
+    assert(has("MATCH LEFT VS"));
+    clear();
+    v.multiplayer_vs_selected = true;
+    assert(render_modern_native_destination(painter,scratch,256,224,
+                                             1,240,original,v));
+    assert(has("VS RIGHT MATCH") && has("2P RESULTS NOT SAVED"));
     clear();
     assert(!render_modern_native_destination({},scratch,256,224,
                                               1,240,original,v));

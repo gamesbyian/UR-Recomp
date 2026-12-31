@@ -83,9 +83,11 @@ int main() {
     assert(baldosa_native_result_feedback(Feedback::Saved, Feedback::None, 2) == Feedback::Saved);
     assert(baldosa_native_result_feedback(Feedback::NotSaved, Feedback::None, 2) == Feedback::NotSaved);
     // A private playback result is never a Records or tournament save.
-    for (auto replay : {Feedback::ReplayComplete, Feedback::ReplayMismatch}) {
+    for (auto replay : {Feedback::ReplayComplete, Feedback::ReplayMismatch,
+                        Feedback::ReplayStopped}) {
         const char* expected = replay == Feedback::ReplayComplete
-            ? "REPLAY COMPLETE" : "REPLAY DID NOT MATCH";
+            ? "REPLAY COMPLETE" : replay == Feedback::ReplayMismatch
+            ? "REPLAY DID NOT MATCH" : "REPLAY STOPPED: LIVE";
         assert(baldosa_native_result_feedback(Feedback::Saved, Feedback::FixtureCredited,
             1, replay, true) == replay);
         assert(baldosa_native_result_feedback(Feedback::Saved, Feedback::FixtureCredited,

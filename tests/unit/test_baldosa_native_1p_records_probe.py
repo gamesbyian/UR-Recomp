@@ -87,16 +87,15 @@ class NativeOnePlayerRecordsProbeTests(unittest.TestCase):
                     probe.replay_result_raster(work, "")
 
     def test_shortened_replay_preserves_prefix_and_recomputes_checksum(self):
-        body = (b"URRUN 1\nframe_count 200\ninput 0 80 10 0\n"
-                b"input 100 50 20 0\ninput 160 40 40 0\nEND\n")
-        def signed(data):
-            fnv = 1469598103934665603
-            for byte in data:
-                fnv = ((fnv ^ byte) * 1099511628211) & 0xffffffffffffffff
-            return data + f"checksum {fnv:016x}\n".encode("ascii")
-        source = signed(body)
-        expected = signed(b"URRUN 1\nframe_count 120\ninput 0 80 10 0\n"
-                          b"input 100 20 20 0\nEND\n")
+        # Fixed URRUN codec vectors, independent of the helper's checksum loop.
+        header = (b"URRUN 1\ngame uniracers-usa\nrom_sha256 " + b"0" * 64 +
+                  b"\nbuild_compat native-v1\ncourse course:01\nmode race-1p\n"
+                  b"elapsed_ticks60 200\n")
+        source = (header + b"frame_count 200\nterminal_digest -\ninput 0 80 10 0\n"
+                  b"input 100 50 20 0\ninput 160 40 40 0\nEND\n"
+                  b"checksum 97567b978b7ac126\n")
+        expected = (header + b"frame_count 120\nterminal_digest -\ninput 0 80 10 0\n"
+                    b"input 100 20 20 0\nEND\nchecksum dcc8a54d4d502ecd\n")
         self.assertEqual(probe.shortened_replay_record(source), expected)
         for frames in (0, 200, 201):
             with self.assertRaises(ValueError):

@@ -186,7 +186,9 @@ def shortened_replay_record(record: bytes, frames: int = 120) -> bytes:
     if len(old_frames) != 1 or not 0 < frames < old_frames[0]:
         raise ValueError("Shortened replay must be a strict positive prefix")
     def checksum(body: bytes) -> str:
-        value = 1469598103934665603
+        # URRUN uses the full FNV-1a offset basis in completed_run_record.cpp.
+        # Ghost traces and raster receipts intentionally use a different basis.
+        value = 14695981039346656037
         for byte in body:
             value = ((value ^ byte) * 1099511628211) & 0xffffffffffffffff
         return f"{value:016x}"

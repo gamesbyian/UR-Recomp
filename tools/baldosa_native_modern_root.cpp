@@ -4364,6 +4364,59 @@ static void drive_root_smoke(unsigned frame) {
         static unsigned release_frame = 0;
         static bool saw_go = false;
         static unsigned last_state = 0x100u;
+        static unsigned reopened_frame = 0;
+        if (back_stage == 4) {
+            if (frame > back_frame + 90u) std::abort();
+            if (g_visible && !g_reentry_needs_paint) {
+                if (!SDL_SetJoystickVirtualButton(
+                        pads[0], SDL_GAMEPAD_BUTTON_EAST, false)) std::abort();
+                SDL_UpdateJoysticks();
+                reopened_frame = frame;
+                back_stage = 5;
+            }
+            return;
+        }
+        if (back_stage == 5) {
+            if (!g_visible || g_stock_handed_off || g_handed_off_players != 0u ||
+                    g_handed_off_vs) std::abort();
+            const unsigned elapsed = frame - reopened_frame;
+            if (elapsed == 48u) {
+                const auto* p1 = g_two_seat_join.candidate(0);
+                const auto* p2 = g_two_seat_join.candidate(1);
+                if (!g_two_seat_join.open() || !p1 || !p2 ||
+                        p1->profile_id != "mike" || p2->profile_id != "martin" ||
+                        g_two_seat_join.confirmed(0) || g_two_seat_join.confirmed(1) ||
+                        g_vs_selected || g_tournament_selected ||
+                        g_stock_target != -1 ||
+                        snesrecomp_desktop_product_seat_source(0) !=
+                            static_cast<long long>(SDL_GetJoystickID(pads[0])) ||
+                        snesrecomp_desktop_product_seat_source(1) !=
+                            static_cast<long long>(SDL_GetJoystickID(pads[1])))
+                    std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_NAMED_VS fresh_join_after_stock_quit=1\n");
+            }
+            if (elapsed == 72u) {
+                if (g_two_seat_join.open() || g_stock_target != -1) std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_NAMED_VS fresh_join_closed=1\n");
+                back_stage = 6;
+                return;
+            }
+            const SDL_GamepadButton button =
+                (elapsed == 16u || elapsed == 24u || elapsed == 17u || elapsed == 25u)
+                    ? SDL_GAMEPAD_BUTTON_DPAD_DOWN :
+                (elapsed == 32u || elapsed == 33u) ? SDL_GAMEPAD_BUTTON_SOUTH :
+                (elapsed == 56u || elapsed == 57u) ? SDL_GAMEPAD_BUTTON_EAST :
+                    SDL_GAMEPAD_BUTTON_INVALID;
+            if (button != SDL_GAMEPAD_BUTTON_INVALID) {
+                const bool down = elapsed == 16u || elapsed == 24u ||
+                    elapsed == 32u || elapsed == 56u;
+                if (!SDL_SetJoystickVirtualButton(pads[0], button, down))
+                    std::abort();
+                SDL_UpdateJoysticks();
+            }
+            return;
+        }
+        if (back_stage == 6) return;
         if (!g_visible && g_stock_handed_off) {
             // Independently observe VS via the source-qualified scene latch.
             // GO is a barrier, not an eight-frame invariant of NMI/ticker.
@@ -4457,10 +4510,36 @@ static void drive_root_smoke(unsigned frame) {
                     back_stage = 3;
                     std::fprintf(stderr, "UR_BALDOSA_NAMED_VS live_back_denied=1 still_vs=1\n");
                 }
+            } else if (back_stage == 3) {
+                // Observe the actual stock result/challenger/track choice
+                // transitions; no host-side menu injection or WRAM writes.
+                const unsigned menu = g_ram[0x009fu];
+                const unsigned trace = 0x100u + menu;
+                if (trace != last_state) {
+                    last_state = trace;
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_VS_BACK_TRACE post_race frame=%u menu=%02x phase=%02x%02x active=%u players=%u stable=%u\n",
+                        frame, menu, unsigned(g_ram[0x0054u]),
+                        unsigned(g_ram[0x0053u]), unsigned(g_ram[0x0313u]),
+                        g_handed_off_players, g_stock_main_reentry_stable);
+                }
+                if (stock_main_reentry_observed() &&
+                        g_stock_main_reentry_stable >= kStockMainReentrySettleFrames) {
+                    if (g_handed_off_players != 0u || g_handed_off_vs ||
+                            g_handed_off_saw_race || g_two_seat_join.open())
+                        std::abort();
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_NAMED_VS stock_main_settled=1 authority_revoked=1\n");
+                    back_stage = 4;
+                    back_frame = frame;
+                    if (!SDL_SetJoystickVirtualButton(
+                            pads[0], SDL_GAMEPAD_BUTTON_EAST, true)) std::abort();
+                    SDL_UpdateJoysticks();
+                }
             }
             return;
         }
-        if (back_stage != 0 && back_stage != 3) std::abort();
+        if (back_stage != 0) std::abort();
         if (frame == 50u || frame == 52u) {
             const int i = frame == 50u ? 0 : 1;
             SDL_VirtualJoystickDesc desc;

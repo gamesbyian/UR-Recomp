@@ -153,12 +153,21 @@ def run_guest(exe: Path, rom: Path, work: Path, user: Path,
         # HostGetenv("UR_BACKGROUND_PAD_INPUT") prepends SNESRECOMP_;
         # the unprefixed spelling does not reach the pinned host lookup.
         env["SNESRECOMP_UR_BACKGROUND_PAD_INPUT"] = "1"
-    process = subprocess.run(
-        [str(exe), "--no-launcher", "--config", str(cfg), "--script",
-         str(route), str(rom)], cwd=work, env=env, capture_output=True,
-        # Native path diagnostics are UTF-8 even when Win32 Python defaults
-        # to an ANSI codepage. Preserve non-ACP guest Records path receipts.
-        text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    try:
+        process = subprocess.run(
+            [str(exe), "--no-launcher", "--config", str(cfg), "--script",
+             str(route), str(rom)], cwd=work, env=env, capture_output=True,
+            # Native path diagnostics are UTF-8 even when Win32 Python defaults
+            # to an ANSI codepage. Preserve non-ACP guest Records path receipts.
+            text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        def decode(value: bytes | str | None) -> str:
+            return (value.decode("utf-8", errors="replace")
+                    if isinstance(value, bytes) else value or "")
+        partial = decode(exc.stdout) + "\n" + decode(exc.stderr)
+        (work / "log.txt").write_text(partial, encoding="utf-8")
+        raise RuntimeError(
+            f"Native 2P journey timed out; last receipts: {partial[-5000:]}") from exc
     log = process.stdout + "\n" + process.stderr
     (work / "log.txt").write_text(log, encoding="utf-8")
     if process.returncode:

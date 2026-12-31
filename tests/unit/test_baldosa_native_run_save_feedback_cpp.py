@@ -43,9 +43,13 @@ class BaldosaNativeRunSaveFeedbackTests(unittest.TestCase):
         start = host.index("    const bool stock_result_still_visible =")
         end = host.index("    // The original guest can return to stock setup", start)
         lifetime = host[start:end]
+        start = host.index("    } else if (phase == NativeReplayPhase::Diverged || g_visible ||")
+        end = host.index("    const auto result = g_private_replay_observer.observe(", start)
+        divergence = host[start:end]
         source = r'''
 #include "baldosa_native_run_save_feedback.hpp"
 #include "baldosa_guest_result_observer.hpp"
+#include "completed_run_replay.hpp"
 #include "local_tournament_session_coordinator.hpp"
 #include "uniracers_two_player_result.hpp"
 #include <cassert>
@@ -65,6 +69,13 @@ unsigned g_handed_off_players = 2;
 bool g_handed_off_vs = false;
 bool g_visible = false, g_stock_handed_off = true;
 std::uint8_t g_ram[0x20000]{};
+std::string g_root_notice;
+unsigned replay_cancellations = 0;
+void cancel_private_replay(const char* reason) {
+    assert(std::strcmp(reason, "guest_diverged_or_left_route") == 0);
+    ++replay_cancellations;
+    g_replay_result_feedback = Feedback::None;
+}
 struct FakeHost {
     Status outcome = Status::Committed;
     unsigned calls = 0;
@@ -97,6 +108,10 @@ void SDL_Delay(unsigned) { std::abort(); }
 ''' + binder + callback + record_callback + r'''
 void frame() {
 ''' + lifetime + r'''
+}
+void replay_divergence(NativeReplayPhase phase) {
+    if (false) {
+''' + divergence + r'''
 }
 Feedback displayed() {
     return baldosa_native_result_feedback(g_run_save_feedback,
@@ -214,7 +229,8 @@ int main() {
     // terminal result follows, show mismatch instead of completion.
     g_ram[0x009f] = 0;
     g_ram[0x0313] = 1;
-    g_replay_result_feedback = Feedback::ReplayStopped;
+    replay_divergence(NativeReplayPhase::Diverged);
+    assert(replay_cancellations == 1 && g_root_notice == "REPLAY DID NOT MATCH");
     frame(); frame();
     assert(displayed() == Feedback::ReplayStopped);
     g_ram[0x0313] = 0;
@@ -224,6 +240,16 @@ int main() {
     g_ram[0x0313] = 1;
     frame();
     assert(displayed() == Feedback::None);
+    g_ram[0x0313] = 0;
+    replay_divergence(NativeReplayPhase::Diverged);
+    assert(displayed() == Feedback::ReplayMismatch);
+    g_ram[0x0313] = 1;
+    g_visible = true;
+    g_root_notice.clear();
+    replay_divergence(NativeReplayPhase::Diverged);
+    assert(g_root_notice.empty() && displayed() == Feedback::None);
+    g_visible = false;
+    g_ram[0x009f] = 0;
     for (unsigned cut = 0; cut < 5; ++cut) {
         g_replay_result_feedback = Feedback::ReplayStopped;
         if (cut == 0) g_visible = true;

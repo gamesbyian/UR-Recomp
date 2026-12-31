@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 531,
+  "revision": 532,
   "status": "running",
-  "updated_utc": "2026-12-31T15:09:00Z",
+  "updated_utc": "2026-12-31T16:00:00Z",
   "last_confirmed": {
-    "kind": "interrupted_replay_native_witness_integrated",
-    "source_sha": "dae500d995818cbd08a980721e4c11bdd8218352",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3604#issuecomment-8256053814",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev529 and Windows rev617. PR3604 revised exact head74f3ee89a16324e93589c4892d1126b9e3dbfb9d: four applicable automatic workflows succeeded, SDL skipped. Tooling52968859036/job163999630067: 7759 tests including174 skips, zero failures. Windows52968859059/job163999630780 actual native PE and authentic parallel journeys passed. Downloaded artifact18333547742 and inspected report and interrupted log, confirmed 120-frame derivative admitted at guest frame1029, cancellation, warning raster frame1152, 8192-byte SRAM restoration, unchanged career and archive in both profiles, no publication or success. Independently computed 256x224 PAM SHA256 b1cda7e84fba226cd92bfdc05294065f290894f507d8d624fa70ba7cea1d7718 and pixel FNV 9b9ea2a46ebeb510 matching report and receipt; visually inspected readable REPLAY STOPPED: LIVE on stock race, 433 white ink pixels reported. Positive replay exact and isolated. Main unchanged from base before expected-head squash dae500d995818cbd08a980721e4c11bdd8218352; all four integrated main blobs match tested head. No redundant dispatch, candidate replacement, physical or formal credit. Post-interruption distinct live controller response, native widescreen and live mismatch result remain unverified. Prefer distinct material gameplay/player journey next; return to controller response if plausible failure mechanism demonstrated. Windows owns #3602/controller experiment and wide pause/ghost; retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "practice_start_refusal_integrated",
+    "source_sha": "4d635eb54cfa940ea221f8ddf04605a50e0d3bd6",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3605#issuecomment-8258937128",
+    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev531. PR3605 exact head af7797c9e161894d0364821350fc10bd8f3e793d four applicable automatic workflows succeeded; SDL skipped. Tooling52987707094/job164062224843 logs: 7760 tests including174 skips, zero failures. Windows52987707199/job164062226086 real native PE build and parallel authentic journeys succeeded; Practice lifecycle artifact18340478677 retained (not independently inspected). Windows #3602 merged 87873c2c6535861614dca1a43982ef9f69771ac1 before integration, reviewed separate host hunks. Expected-head squash 4d635eb54cfa940ea221f8ddf04605a50e0d3bd6 verified exact two-file merge patch, byte-identical Practice confirm and unavailable-course sections versus tested head, test blob46d7808fd9782749e4cf356cdeba49f97f5a028f, combined host e8aa689c196a6a252e9634b5044265cd0e81a0d5 on main. Combined tree not independently executed; no actual denied-scratch notice raster or native retry witness. Proportionate ordinary integration; consider existing Practice lifecycle probe for bounded disposable file obstruction and retry, retaining career bytes and no guest admission on refusal, only if cheaply feasible. Do not interfere with Windows positive VS return or controller work; retain QA08/Zoo auditory holds. No candidate replacement, physical or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -709,13 +709,18 @@
     52968859077,
     52968859058,
     52968859059,
-    52968859036
+    52968859036,
+    52987707111,
+    52987707199,
+    52987707094,
+    52987707131,
+    52987707106
   ],
   "next": {
-    "work_id": "native_practice_start_refusal",
-    "action": "Verify exact PR3605 automatic checks, correct any failures and integrate proportionately.",
-    "first_move": "Fetch exact head af7797c9 workflow runs and compiled source-extraction test results; review current main and #3602 overlap; consider a bounded native scratch-refusal/retry witness only if material evidence is still missing.",
-    "pass_condition": "Relevant checks pass on exact source, normal Practice admission and save isolation preserved, correction integrated; no formal gate credit without independent evidence."
+    "work_id": "native_practice_denied_scratch_witness",
+    "action": "Inspect existing Practice lifecycle probe for cheap native refusal/retry evidence; if not proportionate, move to distinct demonstrated player journey defect.",
+    "first_move": "Read current main and Windows checkpoint; inspect existing scratch guard and Practice probe for isolated obstruction with no career mutation, native notice visibility, and retry on same route. Avoid repeating normal journey or overlapping Windows VS/controller work.",
+    "pass_condition": "Actual isolated denial/retry evidence if feasible, or reasoned deferral and meaningful next correction; no gate credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -725,10 +730,10 @@
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
     "type": "merged_pr",
-    "pr_number": 3604,
-    "commit_sha": "dae500d995818cbd08a980721e4c11bdd8218352",
-    "source_sha": "74f3ee89a16324e93589c4892d1126b9e3dbfb9d",
-    "gameplay_scope": "Actual interrupted private replay warning raster and original/disposable career/archive isolation."
+    "pr_number": 3605,
+    "commit_sha": "4d635eb54cfa940ea221f8ddf04605a50e0d3bd6",
+    "source_sha": "af7797c9e161894d0364821350fc10bd8f3e793d",
+    "gameplay_scope": "Visible and retryable Quick Practice admission refusal and stale availability normalization."
   },
   "first_course": {
     "course": "USA Zoom Zoo Circuit",
@@ -929,10 +934,10 @@
     "prior_source_sha": "019ab74d59ec824c5d1d356403d9a3e3bf91190c"
   },
   "last_continuation": {
-    "kind": "practice_start_refusal_pr_open",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3605",
-    "source_sha": "af7797c9e161894d0364821350fc10bd8f3e793d",
-    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, player journeys and live fidelity rev530/Windows rev618. Reviewed latest issue evidence #535/#967/#968/#969/#977 and active Windows #3602 (separate choose() hunks; avoid VS, controller and wide pause/ghost work). Chose native Quick Practice start refusal: current shipping choose() returns silently on existing scratch sandbox rejection; empty availability likewise logs only to stderr, and changed availability normalization is discarded on stale confirmation. Source-confirmed, not an executed runtime reproduction. PR3605 returns to selected root Practice on sandbox denial with PRACTICE SAVE UNAVAILABLE, reports no available courses, applies shared normalized selection without launching another course on the same press. No change to scratch guard, guest route, career authority, saves, codecs or scoring. Added source-extraction C++ test for controlled denial, retry, normalized stale choice and empty availability; existing independent restore test preserved. Exact two-file diff and blob identities reviewed. No automatic runs returned yet at initial lookup; PR mergeable not yet confirmed. Next inspect exact-head checks, compiled regression, and existing Windows probe; correct actual failures and integrate proportionately. Consider bounded real scratch refusal/retry if existing evidence insufficient; do not weaken guard or repeat unrelated tests. No new runtime witness, merge, release candidate replacement, physical or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "practice_start_refusal_integrated",
+    "source_sha": "4d635eb54cfa940ea221f8ddf04605a50e0d3bd6",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3605#issuecomment-8258937128",
+    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev531. PR3605 exact head af7797c9e161894d0364821350fc10bd8f3e793d four applicable automatic workflows succeeded; SDL skipped. Tooling52987707094/job164062224843 logs: 7760 tests including174 skips, zero failures. Windows52987707199/job164062226086 real native PE build and parallel authentic journeys succeeded; Practice lifecycle artifact18340478677 retained (not independently inspected). Windows #3602 merged 87873c2c6535861614dca1a43982ef9f69771ac1 before integration, reviewed separate host hunks. Expected-head squash 4d635eb54cfa940ea221f8ddf04605a50e0d3bd6 verified exact two-file merge patch, byte-identical Practice confirm and unavailable-course sections versus tested head, test blob46d7808fd9782749e4cf356cdeba49f97f5a028f, combined host e8aa689c196a6a252e9634b5044265cd0e81a0d5 on main. Combined tree not independently executed; no actual denied-scratch notice raster or native retry witness. Proportionate ordinary integration; consider existing Practice lifecycle probe for bounded disposable file obstruction and retry, retaining career bytes and no guest admission on refusal, only if cheaply feasible. Do not interfere with Windows positive VS return or controller work; retain QA08/Zoo auditory holds. No candidate replacement, physical or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
@@ -4338,7 +4343,7 @@
     }
   },
   "pending_practice_start_refusal": {
-    "status": "pr_open_automatic_checks_pending",
+    "status": "merged_all_applicable_checks_passed",
     "pr": 3605,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3605",
     "branch": "fidelity/practice-start-refusal-20261231",
@@ -4348,7 +4353,25 @@
       "tools/baldosa_native_modern_root.cpp": "0f03b23210cbc362ded236769c2847a5cb319f3e",
       "tests/unit/test_baldosa_practice_restore_transaction.py": "46d7808fd9782749e4cf356cdeba49f97f5a028f"
     },
-    "runs": [],
-    "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, player journeys and live fidelity rev530/Windows rev618. Reviewed latest issue evidence #535/#967/#968/#969/#977 and active Windows #3602 (separate choose() hunks; avoid VS, controller and wide pause/ghost work). Chose native Quick Practice start refusal: current shipping choose() returns silently on existing scratch sandbox rejection; empty availability likewise logs only to stderr, and changed availability normalization is discarded on stale confirmation. Source-confirmed, not an executed runtime reproduction. PR3605 returns to selected root Practice on sandbox denial with PRACTICE SAVE UNAVAILABLE, reports no available courses, applies shared normalized selection without launching another course on the same press. No change to scratch guard, guest route, career authority, saves, codecs or scoring. Added source-extraction C++ test for controlled denial, retry, normalized stale choice and empty availability; existing independent restore test preserved. Exact two-file diff and blob identities reviewed. No automatic runs returned yet at initial lookup; PR mergeable not yet confirmed. Next inspect exact-head checks, compiled regression, and existing Windows probe; correct actual failures and integrate proportionately. Consider bounded real scratch refusal/retry if existing evidence insufficient; do not weaken guard or repeat unrelated tests. No new runtime witness, merge, release candidate replacement, physical or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "runs": [
+      52987707111,
+      52987707199,
+      52987707094,
+      52987707131,
+      52987707106
+    ],
+    "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, player journeys and live fidelity rev530/Windows rev618. Reviewed latest issue evidence #535/#967/#968/#969/#977 and active Windows #3602 (separate choose() hunks; avoid VS, controller and wide pause/ghost work). Chose native Quick Practice start refusal: current shipping choose() returns silently on existing scratch sandbox rejection; empty availability likewise logs only to stderr, and changed availability normalization is discarded on stale confirmation. Source-confirmed, not an executed runtime reproduction. PR3605 returns to selected root Practice on sandbox denial with PRACTICE SAVE UNAVAILABLE, reports no available courses, applies shared normalized selection without launching another course on the same press. No change to scratch guard, guest route, career authority, saves, codecs or scoring. Added source-extraction C++ test for controlled denial, retry, normalized stale choice and empty availability; existing independent restore test preserved. Exact two-file diff and blob identities reviewed. No automatic runs returned yet at initial lookup; PR mergeable not yet confirmed. Next inspect exact-head checks, compiled regression, and existing Windows probe; correct actual failures and integrate proportionately. Consider bounded real scratch refusal/retry if existing evidence insufficient; do not weaken guard or repeat unrelated tests. No new runtime witness, merge, release candidate replacement, physical or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "merge_sha": "4d635eb54cfa940ea221f8ddf04605a50e0d3bd6",
+    "integration": {
+      "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev531. PR3605 exact head af7797c9e161894d0364821350fc10bd8f3e793d four applicable automatic workflows succeeded; SDL skipped. Tooling52987707094/job164062224843 logs: 7760 tests including174 skips, zero failures. Windows52987707199/job164062226086 real native PE build and parallel authentic journeys succeeded; Practice lifecycle artifact18340478677 retained (not independently inspected). Windows #3602 merged 87873c2c6535861614dca1a43982ef9f69771ac1 before integration, reviewed separate host hunks. Expected-head squash 4d635eb54cfa940ea221f8ddf04605a50e0d3bd6 verified exact two-file merge patch, byte-identical Practice confirm and unavailable-course sections versus tested head, test blob46d7808fd9782749e4cf356cdeba49f97f5a028f, combined host e8aa689c196a6a252e9634b5044265cd0e81a0d5 on main. Combined tree not independently executed; no actual denied-scratch notice raster or native retry witness. Proportionate ordinary integration; consider existing Practice lifecycle probe for bounded disposable file obstruction and retry, retaining career bytes and no guest admission on refusal, only if cheaply feasible. Do not interfere with Windows positive VS return or controller work; retain QA08/Zoo auditory holds. No candidate replacement, physical or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+      "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3605#issuecomment-8258937128",
+      "tooling_job": 164062224843,
+      "windows_job": 164062226086,
+      "tests": 7760,
+      "skipped": 174,
+      "failures": 0,
+      "artifact_id": 18340478677,
+      "combined_host_blob": "e8aa689c196a6a252e9634b5044265cd0e81a0d5"
+    }
   }
 }

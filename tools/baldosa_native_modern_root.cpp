@@ -7797,6 +7797,10 @@ extern "C" void ur_baldosa_modern_root_host_tick(void) {
                 g_root_notice = "OPTIONS PAUSE LOST - RETRY";
             } else {
                 g_records_open = false;
+                // A queued replay is only authorized by an intact Records
+                // freeze followed by acknowledged resume. A lost freeze
+                // must not launch the stale selection on the next guest tick.
+                g_records_replay_pending = false;
                 g_root_notice = "RECORDS PAUSE LOST - RETRY";
             }
             g_options_modal_frozen = false;

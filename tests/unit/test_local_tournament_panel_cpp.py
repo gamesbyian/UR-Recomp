@@ -96,6 +96,35 @@ int main() {
     g_tournament_notice = "OLD NOTICE";
     navigate(Nav::Down);
     assert(g_tournament_notice.empty());
+    g_tournament_panel = make_local_tournament_setup(
+        {{"alpha", {"Alpha", 0}}, {"bravo", {"Bravo", 1}}}, "alpha", "bravo");
+    g_tournament_panel.cursor = 1;
+    navigate(Nav::Confirm);
+    g_tournament_panel.cursor = local_tournament_setup_start_row(g_tournament_panel);
+    navigate(Nav::Confirm);
+    assert(g_tournament_notice == "SELECT AT LEAST 2 RACERS");
+    assert(g_tournament_panel.page == Page::Setup);
+    g_tournament_panel.cursor = 1;
+    navigate(Nav::Confirm);
+    assert(g_tournament_notice.empty());
+    assert(local_tournament_setup_can_start(g_tournament_panel));
+    std::vector<HostProfileCatalogEntry> many;
+    for (int i = 0; i < 9; ++i)
+        many.push_back({"p" + std::to_string(i), {"P", 0}});
+    g_tournament_panel = make_local_tournament_setup(many, "p0", "p1");
+    for (std::size_t i = 2; i < 9; ++i) {
+        g_tournament_panel.cursor = i;
+        navigate(Nav::Confirm);
+    }
+    assert(g_tournament_notice == "MAX 8 RACERS - DESELECT");
+    assert(!g_tournament_panel.selected[8]);
+    g_tournament_panel.cursor = 0;
+    navigate(Nav::Confirm);
+    assert(g_tournament_notice.empty());
+    g_tournament_panel.cursor = 8;
+    navigate(Nav::Confirm);
+    assert(g_tournament_panel.selected[8]);
+    assert(g_tournament_notice.empty());
 }
 '''
         compilers = [c for c in ("g++", "clang++") if shutil.which(c)]

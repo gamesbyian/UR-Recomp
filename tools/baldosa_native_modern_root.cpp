@@ -1710,6 +1710,11 @@ void tournament_navigate(ur::product::LocalTournamentPanelNav nav) {
         g_tournament_notice.clear();
     if (g_tournament_panel.page == Page::History && previous != Page::History)
         tournament_refresh_history();
+    const auto setup_refusal = local_tournament_setup_refusal_notice(request.setup_refusal);
+    if (!setup_refusal.empty()) {
+        g_tournament_notice = setup_refusal;
+        return; // stay on setup; no coordinator mutation or fixture admission
+    }
     if (request.kind == Request::Close) {
         reset_tournament_panel();
         g_two_seat_join.cancel();

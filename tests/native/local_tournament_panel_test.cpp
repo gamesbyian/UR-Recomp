@@ -113,6 +113,20 @@ void test_setup_flow() {
         state, LocalTournamentPanelNav::Confirm, 0);
     check(request.kind == LocalTournamentPanelRequestKind::None,
         "single entrant refused");
+    check(request.setup_refusal == LocalTournamentSetupRefusal::TooFewEntrants,
+        "single entrant gets an actionable refusal");
+    check(state.page == LocalTournamentPanelPage::Setup &&
+        request.roster.empty(), "refusal retains setup without create request");
+    state.cursor = 1;
+    request = local_tournament_panel_navigate(state, LocalTournamentPanelNav::Confirm, 0);
+    check(request.setup_refusal == LocalTournamentSetupRefusal::None,
+        "correcting roster succeeds");
+    state.cursor = local_tournament_setup_start_row(state);
+    request = local_tournament_panel_navigate(state, LocalTournamentPanelNav::Confirm, 0);
+    check(request.kind == LocalTournamentPanelRequestKind::Create &&
+        request.setup_refusal == LocalTournamentSetupRefusal::None &&
+        request.roster == std::vector<std::string>({"alpha", "bravo"}),
+        "retry emits only the corrected pair");
 
     // Up from the top wraps to START.
     state.cursor = 0;
@@ -148,6 +162,18 @@ void test_entrant_cap() {
     }
     check(local_tournament_setup_selected_count(state) ==
         kLocalTournamentMaxEntrants, "selection capped at eight");
+    state.cursor = 9;
+    const auto before = state.selected;
+    auto refused = local_tournament_panel_navigate(state, LocalTournamentPanelNav::Confirm, 0);
+    check(refused.kind == LocalTournamentPanelRequestKind::None &&
+        refused.setup_refusal == LocalTournamentSetupRefusal::EntrantLimit &&
+        state.selected == before, "ninth entrant refused without changing roster");
+    state.cursor = 0;
+    local_tournament_panel_navigate(state, LocalTournamentPanelNav::Confirm, 0);
+    state.cursor = 9;
+    const auto accepted = local_tournament_panel_navigate(state, LocalTournamentPanelNav::Confirm, 0);
+    check(accepted.setup_refusal == LocalTournamentSetupRefusal::None &&
+        state.selected[9] && !state.selected[0], "deselect then add succeeds");
 }
 
 void test_large_catalog_roster() {

@@ -93,8 +93,9 @@ class NativeTwoPlayerRecordsProbe(unittest.TestCase):
                                     root / mode, root / "user", script="quit\n",
                                     smoke=mode, timeout=15, video="dummy")
                     env = invoked.call_args.kwargs["env"]
-                    self.assertEqual(env.get("UR_BACKGROUND_PAD_INPUT"),
+                    self.assertEqual(env.get("SNESRECOMP_UR_BACKGROUND_PAD_INPUT"),
                                      "1" if mode == "55" else None)
+                    self.assertNotIn("UR_BACKGROUND_PAD_INPUT", env)
 
     def test_reuses_stock_two_player_go_and_pinned_drive(self):
         from baldosa_windows_native_pause_route import (

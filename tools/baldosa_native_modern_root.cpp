@@ -4352,6 +4352,15 @@ static void drive_root_smoke(unsigned frame) {
                     if (!pads[0] || snesrecomp_desktop_product_seat_source(0) !=
                             static_cast<long long>(SDL_GetJoystickID(pads[0])))
                         std::abort();
+                    // Verify the hosted input opt-in reached SDL itself, not
+                    // just the Python subprocess environment.
+                    const bool background = SDL_GetHintBoolean(
+                        SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, false);
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_VS_BACK_TRACE SDL=%d background=%u focus=%u\n",
+                        SDL_GetVersion(), unsigned(background),
+                        unsigned(SDL_GetKeyboardFocus() != nullptr));
+                    if (!background) std::abort();
                     g_named_vs_back_armed = true;
                     if (!SDL_SetJoystickVirtualButton(
                             pads[0], SDL_GAMEPAD_BUTTON_EAST, true)) std::abort();

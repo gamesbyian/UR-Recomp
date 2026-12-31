@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 522,
+  "revision": 523,
   "status": "running",
-  "updated_utc": "2026-12-31T05:59:33Z",
+  "updated_utc": "2026-12-31T07:06:15Z",
   "last_confirmed": {
-    "kind": "private_replay_result_feedback_integrated",
-    "source_sha": "4674787faf42dd5c79b0d434558ee1f4ce387797",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3600#issuecomment-8245909441",
-    "result": "Read live fidelity rev521 and current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide. Integrated PR3600 via expected-head squash 4674787faf42dd5c79b0d434558ee1f4ce387797. Exact tested merge4aa74ba31923e090ba284759a58f8581df56351b: five applicable workflows succeeded, visual SDL baseline skipped. Tooling52905775796/job163791103913 all four shards OK, 7756 tests including174 skips, zero failures, changed compiled painter and extracted shipping lifetime module0.8591s. Windows52905775812/job163791104055 successful parallel actual 1P result -> cold Records -> private playback journey; inspected probe contract: requires armed, admitted, settled=1 exact_record_bytes=1, scratch SRAM restoration, career authority bytes and original run/ghost archive unchanged, no career publication. Unicode replay stage/retire is separate. Native rendered replay result pixels and live mismatch remain unverified, early cancellation outside scope. Windows #3599 merged a0dc3b6cd52aefc21779f2b5d776212e2b82f681; reviewed both patches, common host file VS CI-only input dispatcher is disjoint from replay feedback lifecycle/rendering; five replay hunks uniquely apply. Verified three integrated blobs equal tested head and merged host text exactly equals prior main plus all five replay hunks; current main matches all four. Proportionate integration accepted, combined-tree suite not rerun, no manual duplicate dispatch, candidate replacement, physical or formal acceptance. Direct rendered acknowledgement witness remains cheapest targeted follow-up using existing real playback route when available. Retain QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "private_replay_result_raster_witness_pr_opened",
+    "source_sha": "108e80796fd50074b5d450f187c80d721e2a6c5a",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3601",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev522 and Windows rev611. Main4674787faf42dd5c79b0d434558ee1f4ce387797. Followed existing #3600 evidence gap: actual result raster had not been witnessed. PR3601 adds a bounded opt-in one-shot post-overlay PAM capture to the existing host capture writer and uses existing authentic 1P -> cold Records -> private playback route (smoke38). Probe requires exactly one success raster, exact dimensions/receipt FNV and centered yellow horizontal border plus nonempty multicolumn/multirow text ink, retains file SHA256 and explicitly uploads only the named replay PAM with existing logs; no extra guest journey or manual dispatch. Synthetic 256/342 admission cases reject blank/missing/duplicate receipts, not actual gameplay or OCR. Verified four-file PR patch and exact head108e80796fd50074b5d450f187c80d721e2a6c5a. At lookup Windows52920788789 in progress, tooling52920788833, seam52920788772, hygiene52920788872 queued; visual SDL52920788796 skipped. New tests and live raster not yet executed/inspected. Need inspect exact run, check actual capture and whether turbo renders this frame; repair at cause if absent, preserve all career bytes and result checks. Capture label remains legacy MODERN_TITLE receipt because same writer; not final drawable or physical display evidence. Native mismatch/cancellation remain unverified. No gameplay/authority/format changes, merge, nominee replacement or formal credit. Retain QA08/Zoo auditory holds; Windows owns active VS return. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -686,10 +686,10 @@
     52905775812
   ],
   "next": {
-    "work_id": "private_replay_result_surface_witness",
-    "action": "Obtain proportionate direct evidence of private replay acknowledgement on the actual result surface, or pivot to a distinct material player-journey defect if only redundant full builds are available.",
-    "first_move": "Inspect existing real 1P Records private playback probe and native presentation/readback facilities; add the cheapest read-only assertion for actual presented replay strip with normal settled replay, preferably in the existing automatic journey, without changing guest authority. Distinguish live pixel evidence from compiled callback coverage; retain mismatch/cancellation limits.",
-    "pass_condition": "Actual settled replay result presentation witness with no new career mutation, or explicit scoped remaining hold and useful distinct integrated development; no formal acceptance."
+    "work_id": "private_replay_result_raster_witness",
+    "action": "Resolve PR3601 automatic checks and integrate proportionately if exact native replay raster and existing career isolation checks pass.",
+    "first_move": "Inspect Windows52920788789 and tooling52920788833 exact-head execution and bounded replay PAM/receipt; diagnose actual paint/turbo or palette assumptions if failed. Compare current main and Windows lane for overlapping changes before expected-head merge.",
+    "pass_condition": "Real post-overlay replay completion raster from existing journey, receipt and source identity verified; retain explicit final drawable, mismatch, physical and formal qualification limitations."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -4168,5 +4168,21 @@
       "failures": 0,
       "merged_host_blob": "acca989c8491ed1d09d3f7cfd4e8b54bc34ee159"
     }
+  },
+  "pending_private_replay_result_raster_witness": {
+    "status": "pr_open_automatic_checks_pending",
+    "pr": 3601,
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3601",
+    "branch": "fidelity/private-replay-raster-witness-20261231",
+    "base_sha": "4674787faf42dd5c79b0d434558ee1f4ce387797",
+    "head_sha": "108e80796fd50074b5d450f187c80d721e2a6c5a",
+    "runs": [
+      52920788833,
+      52920788772,
+      52920788789,
+      52920788872,
+      52920788796
+    ],
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev522 and Windows rev611. Main4674787faf42dd5c79b0d434558ee1f4ce387797. Followed existing #3600 evidence gap: actual result raster had not been witnessed. PR3601 adds a bounded opt-in one-shot post-overlay PAM capture to the existing host capture writer and uses existing authentic 1P -> cold Records -> private playback route (smoke38). Probe requires exactly one success raster, exact dimensions/receipt FNV and centered yellow horizontal border plus nonempty multicolumn/multirow text ink, retains file SHA256 and explicitly uploads only the named replay PAM with existing logs; no extra guest journey or manual dispatch. Synthetic 256/342 admission cases reject blank/missing/duplicate receipts, not actual gameplay or OCR. Verified four-file PR patch and exact head108e80796fd50074b5d450f187c80d721e2a6c5a. At lookup Windows52920788789 in progress, tooling52920788833, seam52920788772, hygiene52920788872 queued; visual SDL52920788796 skipped. New tests and live raster not yet executed/inspected. Need inspect exact run, check actual capture and whether turbo renders this frame; repair at cause if absent, preserve all career bytes and result checks. Capture label remains legacy MODERN_TITLE receipt because same writer; not final drawable or physical display evidence. Native mismatch/cancellation remain unverified. No gameplay/authority/format changes, merge, nominee replacement or formal credit. Retain QA08/Zoo auditory holds; Windows owns active VS return. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

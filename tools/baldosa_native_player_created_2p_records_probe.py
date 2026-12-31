@@ -74,7 +74,11 @@ def verify_named_vs_join(log: str) -> None:
             prefix + "unbound_2p_", prefix + "reopened=1",
             "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=",
             "UR_BALDOSA_NATIVE_MATCH CAPTURED=1")):
-        raise ValueError(f"Named VS join cancelled, substituted or out of order: {observed}")
+        trace = [line for line in log.splitlines()
+                 if line.startswith("UR_BALDOSA_VS_BACK_TRACE ")]
+        raise ValueError(
+            f"Named VS join cancelled, substituted or out of order: {observed}; "
+            f"source trace: {trace[-24:]}")
 
 
 def exact_pair_digest(archive: Path) -> dict[str, str]:

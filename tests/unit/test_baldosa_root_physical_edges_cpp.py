@@ -22,7 +22,10 @@ class BaldosaRootPhysicalEdgesTests(unittest.TestCase):
         self.assertIn("key == SDLK_DOWN && frame == 60", source)
         self.assertIn("if (SDL_PushEvent(&event) != 1) std::abort();", source)
         self.assertIn("return key == SDLK_ESCAPE && first_press &&", source)
-        self.assertIn("return button == kGamepadBtn_B && first_press &&", source)
+        pad = source.split('extern "C" int ur_baldosa_modern_root_gamepad(', 1)[1]
+        self.assertIn("const bool reopened = button == kGamepadBtn_B && first_press &&\n"
+                      "            reopen_on_observed_stock_main();", pad)
+        self.assertIn("return reopened ? 1 : 0;", pad)
         self.assertNotIn("RtlRunFrame(", source)
         self.assertNotRegex(source, r"g_ram\\[0x009f\\]\\s*=(?!=)")
 

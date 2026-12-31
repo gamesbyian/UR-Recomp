@@ -4303,14 +4303,39 @@ static void drive_root_smoke(unsigned frame) {
         static unsigned live_frames = 0;
         static unsigned back_stage = 0;
         static unsigned back_frame = 0;
+        static bool saw_go = false;
+        static unsigned last_state = 0x100u;
         if (!g_visible && g_stock_handed_off) {
-            const bool live_vs = g_handed_off_players == 2u &&
-                g_handed_off_vs && g_handed_off_saw_race &&
-                g_ram[0x0313u] == 1u && g_ram[0x0053u] == 0x10u &&
+            // Independently observe VS via the source-qualified scene latch.
+            // GO is a barrier, not an eight-frame invariant of NMI/ticker.
+            const bool live_vs = g_world_scene.race_mode ==
+                ur::product::HostRacePresentationMode::Vs &&
+                g_ram[0x0313u] == 1u;
+            const bool go = g_ram[0x0053u] == 0x10u &&
                 g_ram[0x0054u] == 0x86u && g_ram[0x0e1fu] != 0u;
+            const bool authority = g_handed_off_players == 2u &&
+                g_handed_off_vs && g_handed_off_saw_race;
+            if (live_vs && go) saw_go = true;
+            const unsigned state = (live_vs ? 1u : 0u) |
+                (go ? 2u : 0u) | (authority ? 4u : 0u) |
+                (saw_go ? 8u : 0u);
+            if (state != last_state) {
+                last_state = state;
+                std::fprintf(stderr,
+                    "UR_BALDOSA_VS_BACK_TRACE frame=%u live=%u go=%u authority=%u latched_go=%u menu=%02x phase=%02x%02x active=%u players=%u vs=%u\n",
+                    frame, unsigned(live_vs), unsigned(go), unsigned(authority),
+                    unsigned(saw_go), unsigned(g_ram[0x009fu]),
+                    unsigned(g_ram[0x0054u]), unsigned(g_ram[0x0053u]),
+                    unsigned(g_ram[0x0313u]), g_handed_off_players,
+                    unsigned(g_handed_off_vs));
+            }
             if (back_stage == 0) {
-                live_frames = live_vs ? live_frames + 1u : 0u;
+                live_frames = live_vs && saw_go ? live_frames + 1u : 0u;
                 if (live_frames >= 8u) {
+                    if (!authority) {
+                        std::fprintf(stderr, "UR_BALDOSA_VS_BACK_TRACE live_vs_authority_lost=1\n");
+                        std::abort();
+                    }
                     if (!pads[0] || !SDL_SetJoystickVirtualButton(
                             pads[0], SDL_GAMEPAD_BUTTON_EAST, true)) std::abort();
                     back_frame = frame;
@@ -4322,7 +4347,7 @@ static void drive_root_smoke(unsigned frame) {
                         pads[0], SDL_GAMEPAD_BUTTON_EAST, false)) std::abort();
                 back_stage = 2;
             } else if (back_stage == 2 && frame >= back_frame + 8u) {
-                if (!live_vs || g_stock_main_reentry_stable != 0u)
+                if (!live_vs || !authority || g_stock_main_reentry_stable != 0u)
                     std::abort();
                 back_stage = 3;
                 std::fprintf(stderr, "UR_BALDOSA_NAMED_VS live_back_denied=1 still_vs=1\n");

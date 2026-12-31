@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 537,
+  "revision": 538,
   "status": "running",
-  "updated_utc": "2026-12-31T21:03:11Z",
+  "updated_utc": "2026-12-31T22:04:56.033Z",
   "last_confirmed": {
-    "kind": "tournament_setup_refusal_integrated",
-    "source_sha": "1a6255c78fe322fe4d47c4f629d6812cd4bd6ea4",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3608#issuecomment-8264213785",
-    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and fidelity rev535. PR3608 exact head731e4456349885bdbc207345784a96b1dc631afe all five applicable automatic workflows passed; visual baseline skipped. Tooling job164177534952: 7763 tests, 174 skips, zero failures. Native Windows job164177535477 passed authentic parallel gameplay journeys and controller/persistence regressions; native boot and execution seam passed. Main remained d87980838f6dadf384d719a2c6f2f97804c0b242 before expected-head squash1a6255c78fe322fe4d47c4f629d6812cd4bd6ea4; verified all four changed blobs match tested head. Compiled model and extracted shipping host refusal/retry coverage proportionate for narrow setup feedback; no direct native refusal rendering or end-to-end tournament retry witness. Next assess existing native tournament journey for cheapest direct refusal/retry evidence, or distinct material defect if no meaningful discriminator; avoid Windows overlap, retain QA08/Zoo auditory holds. No redundant dispatch, candidate replacement, physical or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "tournament_setup_native_retry_integrated",
+    "source_sha": "59888f43641aa0c2908c069f4591fa87276573a7",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3610#issuecomment-8266529840",
+    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev537. PR3610 exact head9a4c615299e50d36a26e8ce610f86dc0b6a962b6: four applicable automatic workflows passed, SDL skipped. Tooling job164231286571: 7765 tests including174 skips, zero failures. Native Windows job164231286543 actual parallel journeys passed. Downloaded artifact18361785143, independently inspected initial tournament and cold logs and earned manifest; successful compositor paint SELECT AT LEAST 2 RACERS, one entrant refusal with stock denied, same-session correction to two and cleared notice, event create/arm, guest frozen frame232 with208 paints and unchanged WRAM, actual stock 2P race result2761/2758 hundredths winner2 with2232 input frames and committed receipt; cold STANDINGS/HISTORY show Andrew champion. All three fixture/run/match SHA256 recomputed and matched manifest. Main base unchanged before expected-head squash59888f43641aa0c2908c069f4591fa87276573a7, all three changed blobs match tested head, squash and main. Compositor observation not independent pixel legibility or physical display; ninth entrant compiled-only. No production behavior change, redundant dispatch, candidate replacement or formal acceptance. Next distinct material gameplay/player journey, coordinate Windows, retain QA08/Zoo auditory holds; further refusal instrumentation only on credible material risk. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -723,13 +723,18 @@
     53022090319,
     53022090339,
     53022090454,
-    53022090402
+    53022090402,
+    53038318118,
+    53038318137,
+    53038318138,
+    53038318109,
+    53038318094
   ],
   "next": {
-    "work_id": "native_tournament_setup_retry_witness",
-    "action": "Inspect exact PR3610 automatic checks, repair actual failures and integrate proportionately.",
-    "first_move": "Read live main policy and checkpoint. Inspect exact-head native Windows J06 log and tooling checks, especially ordered painted/refused/retry and later earned pair/cold history; reconcile concurrent Windows changes.",
-    "pass_condition": "Actual same-session refusal and corrected retry followed by earned stock fixture; applicable checks pass and integrated source identity verified. No independent pixel or formal acceptance claim."
+    "work_id": "distinct_material_gameplay_defect",
+    "action": "Prioritize a distinct demonstrated material defect or incomplete player journey; defer further tournament refusal instrumentation unless new evidence implies material risk.",
+    "first_move": "Read live main policy and both checkpoint summaries; inspect relevant current issues/player journey evidence, select a bounded source-grounded correction or discriminator avoiding Windows overlap.",
+    "pass_condition": "Working behavior integrated with proportionate actual runtime evidence, or credible product risk bounded with explicit disposition; preserve formal acceptance holds."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -738,11 +743,11 @@
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
-    "type": "merged_pr",
-    "pr_number": 3605,
-    "commit_sha": "4d635eb54cfa940ea221f8ddf04605a50e0d3bd6",
-    "source_sha": "af7797c9e161894d0364821350fc10bd8f3e793d",
-    "gameplay_scope": "Visible and retryable Quick Practice admission refusal and stale availability normalization."
+    "type": "integrated_native_gameplay_evidence",
+    "pr_number": 3610,
+    "commit_sha": "59888f43641aa0c2908c069f4591fa87276573a7",
+    "source_sha": "9a4c615299e50d36a26e8ce610f86dc0b6a962b6",
+    "gameplay_scope": "Native two-pad Local Tournament setup refusal, same-session retry, earned stock result and cold History"
   },
   "first_course": {
     "course": "USA Zoom Zoo Circuit",
@@ -942,7 +947,7 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6",
     "prior_source_sha": "019ab74d59ec824c5d1d356403d9a3e3bf91190c"
   },
-  "last_continuation": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev536 and Windows rev624. Main9c81fd7cc72f2ed87eb68efd4fcd8cfdeda59d0a. Opened PR3610 from exact main, head9a4c615299e50d36a26e8ce610f86dc0b6a962b6. Reuse initial mode39 J06 with ordinary P1 SDL edges before existing 370/440 create/arm, deselect one entrant, attempt START, witness successful native child draw with exact warning, confirm frozen Setup and no session/capture/stock authority, restore entrant and clear notice, then reuse actual race, receipt and cold history. P2 modal/held checks retained, other variants unchanged. Strict Python ordered witness and missing/duplicate/malformed/reordered controls. Three changed files confirmed. No automatic runs visible at first lookup, no execution or integration yet. Compositor observation not independent pixel/physical display; ninth-entrant limit remains compiled-only. No redundant dispatch, production gameplay change or nominee replacement; QA08/Zoo auditory holds and formal counters unchanged. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+  "last_continuation": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev537. PR3610 exact head9a4c615299e50d36a26e8ce610f86dc0b6a962b6: four applicable automatic workflows passed, SDL skipped. Tooling job164231286571: 7765 tests including174 skips, zero failures. Native Windows job164231286543 actual parallel journeys passed. Downloaded artifact18361785143, independently inspected initial tournament and cold logs and earned manifest; successful compositor paint SELECT AT LEAST 2 RACERS, one entrant refusal with stock denied, same-session correction to two and cleared notice, event create/arm, guest frozen frame232 with208 paints and unchanged WRAM, actual stock 2P race result2761/2758 hundredths winner2 with2232 input frames and committed receipt; cold STANDINGS/HISTORY show Andrew champion. All three fixture/run/match SHA256 recomputed and matched manifest. Main base unchanged before expected-head squash59888f43641aa0c2908c069f4591fa87276573a7, all three changed blobs match tested head, squash and main. Compositor observation not independent pixel legibility or physical display; ninth entrant compiled-only. No production behavior change, redundant dispatch, candidate replacement or formal acceptance. Next distinct material gameplay/player journey, coordinate Windows, retain QA08/Zoo auditory holds; further refusal instrumentation only on credible material risk. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
     "base_sha": "40b4faefde46098d064877d9675b0edcab048cf9",
@@ -4445,12 +4450,33 @@
     "failures": 0
   },
   "pending_tournament_setup_native_retry": {
-    "status": "pr_open",
+    "status": "merged_all_applicable_checks_passed",
     "pr": 3610,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3610",
     "branch": "fidelity/tournament-setup-native-retry-20261231",
     "base_sha": "9c81fd7cc72f2ed87eb68efd4fcd8cfdeda59d0a",
     "head_sha": "9a4c615299e50d36a26e8ce610f86dc0b6a962b6",
-    "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev536 and Windows rev624. Main9c81fd7cc72f2ed87eb68efd4fcd8cfdeda59d0a. Opened PR3610 from exact main, head9a4c615299e50d36a26e8ce610f86dc0b6a962b6. Reuse initial mode39 J06 with ordinary P1 SDL edges before existing 370/440 create/arm, deselect one entrant, attempt START, witness successful native child draw with exact warning, confirm frozen Setup and no session/capture/stock authority, restore entrant and clear notice, then reuse actual race, receipt and cold history. P2 modal/held checks retained, other variants unchanged. Strict Python ordered witness and missing/duplicate/malformed/reordered controls. Three changed files confirmed. No automatic runs visible at first lookup, no execution or integration yet. Compositor observation not independent pixel/physical display; ninth-entrant limit remains compiled-only. No redundant dispatch, production gameplay change or nominee replacement; QA08/Zoo auditory holds and formal counters unchanged. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev536 and Windows rev624. Main9c81fd7cc72f2ed87eb68efd4fcd8cfdeda59d0a. Opened PR3610 from exact main, head9a4c615299e50d36a26e8ce610f86dc0b6a962b6. Reuse initial mode39 J06 with ordinary P1 SDL edges before existing 370/440 create/arm, deselect one entrant, attempt START, witness successful native child draw with exact warning, confirm frozen Setup and no session/capture/stock authority, restore entrant and clear notice, then reuse actual race, receipt and cold history. P2 modal/held checks retained, other variants unchanged. Strict Python ordered witness and missing/duplicate/malformed/reordered controls. Three changed files confirmed. No automatic runs visible at first lookup, no execution or integration yet. Compositor observation not independent pixel/physical display; ninth-entrant limit remains compiled-only. No redundant dispatch, production gameplay change or nominee replacement; QA08/Zoo auditory holds and formal counters unchanged. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "runs": [
+      53038318118,
+      53038318137,
+      53038318138,
+      53038318109,
+      53038318094
+    ],
+    "merge_sha": "59888f43641aa0c2908c069f4591fa87276573a7",
+    "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3610#issuecomment-8266529840",
+    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev537. PR3610 exact head9a4c615299e50d36a26e8ce610f86dc0b6a962b6: four applicable automatic workflows passed, SDL skipped. Tooling job164231286571: 7765 tests including174 skips, zero failures. Native Windows job164231286543 actual parallel journeys passed. Downloaded artifact18361785143, independently inspected initial tournament and cold logs and earned manifest; successful compositor paint SELECT AT LEAST 2 RACERS, one entrant refusal with stock denied, same-session correction to two and cleared notice, event create/arm, guest frozen frame232 with208 paints and unchanged WRAM, actual stock 2P race result2761/2758 hundredths winner2 with2232 input frames and committed receipt; cold STANDINGS/HISTORY show Andrew champion. All three fixture/run/match SHA256 recomputed and matched manifest. Main base unchanged before expected-head squash59888f43641aa0c2908c069f4591fa87276573a7, all three changed blobs match tested head, squash and main. Compositor observation not independent pixel legibility or physical display; ninth entrant compiled-only. No production behavior change, redundant dispatch, candidate replacement or formal acceptance. Next distinct material gameplay/player journey, coordinate Windows, retain QA08/Zoo auditory holds; further refusal instrumentation only on credible material risk. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "tooling_job": 164231286571,
+    "windows_job": 164231286543,
+    "artifact_id": 18361785143,
+    "tests": 7765,
+    "skipped": 174,
+    "failures": 0,
+    "verified_blobs": {
+      "tests/unit/test_baldosa_keyboard_pad_join.py": "6d222da5152650c8b9fe71cc3bf4dbd2c021be1e",
+      "tools/baldosa_native_modern_root.cpp": "ebc733a3d2ac31251a134b4df85f822e0e32134e",
+      "tools/run_baldosa_keyboard_pad_join_acceptance.py": "8213df26c6a64742a72c230403f5ccbd2a26701d"
+    }
   }
 }

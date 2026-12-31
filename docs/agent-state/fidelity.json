@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 517,
+  "revision": 518,
   "status": "running",
-  "updated_utc": "2026-12-31T01:07:33Z",
+  "updated_utc": "2026-12-31T02:00:28.936Z",
   "last_confirmed": {
-    "kind": "records_writer_archive_guard_pr_open",
-    "source_sha": "8c9eebda097b04392e784dd8a2464970491c1fe3",
+    "kind": "records_writer_archive_guard_integrated",
+    "source_sha": "063f37f2838dea2e424fa7f0f2f763200c9e1cea",
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3596",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev516 and Windows rev606 (VS route #3594 integrated; Windows owns live VS exercise). Current main850f9dcbab03116b9dd29abe2bb8f0e1ca308241. Source-confirmed discrepancy: shipping 1P and 2P writers independently use symlink_status to admit archive paths, while cold native Records uses the established root-to-leaf guard which also rejects Windows junction/reparse ancestors. A junction can be accepted by writer but refused by reader, misdirecting a saved race and reporting success for inaccessible history. #3596 reuses the exact existing archive guard for both production append sites; missing first-use directories still admissible, rejected paths use existing failure/retry feedback. No codec, result, lock or guest authority changes. Extend compiled path guard regression for absent/present named and shared directories, redirected parent/leaf/missing child, non-directory and untouched foreign root; source-wiring test asserts both publisher checks before append. Reviewed source and exact three-file diff, verified head blobs. Windows52876056225 in progress; tooling52876056188, hygiene52876056177 and seam52876056138 queued at lookup. No executed new regression yet or actual NTFS junction-backed gameplay. Existing guard documents junction behavior; this is preflight not race-free concurrent-adversary protection. Next inspect exact-head applicable automatic checks and executed path fixture, then obtain cheapest targeted actual Windows junction discriminator (existing package or compiled shipping guard; avoid another full build without new question) if needed before integration. Verify ordinary 1P/2P first-use saves and cold Records, compare current main before expected-head merge. No manual dispatch, merge, candidate replacement, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev517 and Windows rev607. Exact PR3596 head8c9eebda097b04392e784dd8a2464970491c1fe3, automatic test merge16d97c220af8575b251573f387feff9cd6b510db: all four applicable workflows passed. Tooling52876056188/job163693001340 all four shards OK, 7755 tests including 174 skips, zero failures; path guard module measured 0.8137s, wrapper compiles/runs changed fixture and asserts both publisher checks. Windows52876056225/job163693001898 built actual PE and exercised empty first-user root -> played 1P -> third-game Records, native-created P1/P2 -> played match -> exact pair -> both fresh Records, and Unicode cold archives. Parallel journeys, packaging and launcher recovery passed. Execution seam52876056138 and hygiene52876056177 passed. Packaged launcher external junction rejection is separate boundary, not archive-junction evidence. Existing unmodified GetFileAttributesW-based archive guard, executed Linux redirect/missing-child fixture, source wiring and real ordinary Windows writes/readback justify ordinary integration without redundant full manual build. Actual NTFS archive junction and live save-failure result presentation remain untested; retain targeted Windows archive junction check when inexpensive compute is available. Reviewed all three patches; base identical to main immediately before expected-head squash merge 063f37f2838dea2e424fa7f0f2f763200c9e1cea; verified all three integrated main blobs match tested head. Windows #3597 owns disjoint VS witness. No further production edits, manual dispatch, physical/formal credit or nominee replacement. Next prioritize distinct material gameplay/persistence defect or complete unresolved player journey; retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -668,7 +668,11 @@
     52858988721,
     52858988739,
     52858988711,
-    52858988722
+    52858988722,
+    52876056188,
+    52876056225,
+    52876056177,
+    52876056138
   ],
   "next": {
     "work_id": "records_incomplete_pair",
@@ -4060,7 +4064,7 @@
     }
   },
   "pending_records_writer_archive_guard": {
-    "status": "open_automatic_checks_pending",
+    "status": "merged_all_applicable_checks_passed",
     "pr": 3596,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3596",
     "branch": "fidelity/records-writer-archive-guard-20261231",
@@ -4077,6 +4081,16 @@
       52876056177,
       52876056138
     ],
-    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev516 and Windows rev606 (VS route #3594 integrated; Windows owns live VS exercise). Current main850f9dcbab03116b9dd29abe2bb8f0e1ca308241. Source-confirmed discrepancy: shipping 1P and 2P writers independently use symlink_status to admit archive paths, while cold native Records uses the established root-to-leaf guard which also rejects Windows junction/reparse ancestors. A junction can be accepted by writer but refused by reader, misdirecting a saved race and reporting success for inaccessible history. #3596 reuses the exact existing archive guard for both production append sites; missing first-use directories still admissible, rejected paths use existing failure/retry feedback. No codec, result, lock or guest authority changes. Extend compiled path guard regression for absent/present named and shared directories, redirected parent/leaf/missing child, non-directory and untouched foreign root; source-wiring test asserts both publisher checks before append. Reviewed source and exact three-file diff, verified head blobs. Windows52876056225 in progress; tooling52876056188, hygiene52876056177 and seam52876056138 queued at lookup. No executed new regression yet or actual NTFS junction-backed gameplay. Existing guard documents junction behavior; this is preflight not race-free concurrent-adversary protection. Next inspect exact-head applicable automatic checks and executed path fixture, then obtain cheapest targeted actual Windows junction discriminator (existing package or compiled shipping guard; avoid another full build without new question) if needed before integration. Verify ordinary 1P/2P first-use saves and cold Records, compare current main before expected-head merge. No manual dispatch, merge, candidate replacement, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev516 and Windows rev606 (VS route #3594 integrated; Windows owns live VS exercise). Current main850f9dcbab03116b9dd29abe2bb8f0e1ca308241. Source-confirmed discrepancy: shipping 1P and 2P writers independently use symlink_status to admit archive paths, while cold native Records uses the established root-to-leaf guard which also rejects Windows junction/reparse ancestors. A junction can be accepted by writer but refused by reader, misdirecting a saved race and reporting success for inaccessible history. #3596 reuses the exact existing archive guard for both production append sites; missing first-use directories still admissible, rejected paths use existing failure/retry feedback. No codec, result, lock or guest authority changes. Extend compiled path guard regression for absent/present named and shared directories, redirected parent/leaf/missing child, non-directory and untouched foreign root; source-wiring test asserts both publisher checks before append. Reviewed source and exact three-file diff, verified head blobs. Windows52876056225 in progress; tooling52876056188, hygiene52876056177 and seam52876056138 queued at lookup. No executed new regression yet or actual NTFS junction-backed gameplay. Existing guard documents junction behavior; this is preflight not race-free concurrent-adversary protection. Next inspect exact-head applicable automatic checks and executed path fixture, then obtain cheapest targeted actual Windows junction discriminator (existing package or compiled shipping guard; avoid another full build without new question) if needed before integration. Verify ordinary 1P/2P first-use saves and cold Records, compare current main before expected-head merge. No manual dispatch, merge, candidate replacement, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "merge_sha": "063f37f2838dea2e424fa7f0f2f763200c9e1cea",
+    "integration": {
+      "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev517 and Windows rev607. Exact PR3596 head8c9eebda097b04392e784dd8a2464970491c1fe3, automatic test merge16d97c220af8575b251573f387feff9cd6b510db: all four applicable workflows passed. Tooling52876056188/job163693001340 all four shards OK, 7755 tests including 174 skips, zero failures; path guard module measured 0.8137s, wrapper compiles/runs changed fixture and asserts both publisher checks. Windows52876056225/job163693001898 built actual PE and exercised empty first-user root -> played 1P -> third-game Records, native-created P1/P2 -> played match -> exact pair -> both fresh Records, and Unicode cold archives. Parallel journeys, packaging and launcher recovery passed. Execution seam52876056138 and hygiene52876056177 passed. Packaged launcher external junction rejection is separate boundary, not archive-junction evidence. Existing unmodified GetFileAttributesW-based archive guard, executed Linux redirect/missing-child fixture, source wiring and real ordinary Windows writes/readback justify ordinary integration without redundant full manual build. Actual NTFS archive junction and live save-failure result presentation remain untested; retain targeted Windows archive junction check when inexpensive compute is available. Reviewed all three patches; base identical to main immediately before expected-head squash merge 063f37f2838dea2e424fa7f0f2f763200c9e1cea; verified all three integrated main blobs match tested head. Windows #3597 owns disjoint VS witness. No further production edits, manual dispatch, physical/formal credit or nominee replacement. Next prioritize distinct material gameplay/persistence defect or complete unresolved player journey; retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+      "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3596#issuecomment-8241269722",
+      "tooling_job": 163693001340,
+      "windows_job": 163693001898,
+      "tests": 7755,
+      "skipped": 174,
+      "failures": 0
+    }
   }
 }

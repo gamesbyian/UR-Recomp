@@ -5,6 +5,7 @@ These synthetic log strings ONLY test admission, never constitute an event.
 """
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -49,6 +50,41 @@ class NativeOnePlayerRecordsProbeTests(unittest.TestCase):
             with self.subTest(broken=broken[-140:]):
                 with self.assertRaises(ValueError):
                     probe.source_result_published(broken)
+
+    def test_replay_raster_requires_border_ink_and_matching_receipt(self):
+        for width in (256, 342):
+            with self.subTest(width=width), tempfile.TemporaryDirectory() as temp:
+                work = Path(temp)
+                path = work / f"modern-native-replay-complete-{width}x224.pam"
+                header = (f"P7\nWIDTH {width}\nHEIGHT 224\nDEPTH 4\nMAXVAL 255\n"
+                          "TUPLTYPE RGB_ALPHA\nENDHDR\n").encode("ascii")
+                pixels = bytearray(width * 224 * 4)
+                left = (width - 192) // 2
+                def paint(x, y):
+                    offset = (y * width + x) * 4
+                    pixels[offset:offset + 4] = bytes.fromhex("f8f800ff")
+                for y in (193, 213):
+                    for x in range(left, left + 192):
+                        paint(x, y)
+                def save():
+                    path.write_bytes(header + pixels)
+                    fnv = 1469598103934665603
+                    for byte in pixels:
+                        fnv = ((fnv ^ byte) * 1099511628211) & 0xffffffffffffffff
+                    return ("UR_BALDOSA_MODERN_TITLE native_capture=1 stage=replay-complete "
+                            f"guest_frame=123 raster={width}x224 rgba_fnv1a64={fnv:016x} "
+                            f"path={path}\n")
+                with self.assertRaises(ValueError):
+                    probe.replay_result_raster(work, save())
+                for y in range(199, 204):
+                    for x in range(left + 13, left + 50):
+                        paint(x, y)
+                receipt = save()
+                self.assertEqual(probe.replay_result_raster(work, receipt)["source_width"], width)
+                with self.assertRaises(ValueError):
+                    probe.replay_result_raster(work, receipt + receipt)
+                with self.assertRaises(ValueError):
+                    probe.replay_result_raster(work, "")
 
     def test_fresh_game_records_must_be_read_only_and_exact(self):
         complete = (

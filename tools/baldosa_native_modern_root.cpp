@@ -1037,7 +1037,9 @@ int replay_selection_course() {
     for (const auto& run : rec.inputs) if (run.p2_mask) return -1;
     return course;
 }
+bool g_replay_result_raster_captured = false;
 void cancel_private_replay(const char* reason) {
+    g_replay_result_raster_captured = false;
     g_replay_result_feedback = ur::product::BaldosaNativeRunSaveFeedback::None;
     if (g_private_replay.phase() != ur::product::NativeReplayPhase::Idle)
         std::fprintf(stderr, "UR_BALDOSA_PRIVATE_REPLAY cancelled=%s\n", reason);
@@ -3196,11 +3198,15 @@ extern "C" int ur_baldosa_modern_world_viewport(
 // identity and inspect real 16:9 presented pixels. Opt-in and write-once.
 void capture_modern_title_native_frame(
     const std::uint8_t* source, std::size_t pitch, int width, int height,
-    const char* stage) {
+    const char* stage, bool replay_result = false) {
 #if defined(_WIN32)
-    const wchar_t* directory = _wgetenv(L"UR_BALDOSA_MODERN_TITLE_CAPTURE_DIR");
+    const wchar_t* directory = _wgetenv(replay_result
+        ? L"UR_BALDOSA_PRIVATE_REPLAY_CAPTURE_DIR"
+        : L"UR_BALDOSA_MODERN_TITLE_CAPTURE_DIR");
 #else
-    const char* directory = std::getenv("UR_BALDOSA_MODERN_TITLE_CAPTURE_DIR");
+    const char* directory = std::getenv(replay_result
+        ? "UR_BALDOSA_PRIVATE_REPLAY_CAPTURE_DIR"
+        : "UR_BALDOSA_MODERN_TITLE_CAPTURE_DIR");
 #endif
     if (!directory || !*directory || !source || width < 256 || height != 224 ||
         pitch < static_cast<std::size_t>(width) * 4) return;
@@ -3370,10 +3376,19 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
                               "X  REPEAT PRACTICE", pal.title_yellow, 1);
             return 1;
         }
-        return ur::product::render_baldosa_native_run_save_feedback(
+        const bool drawn = ur::product::render_baldosa_native_run_save_feedback(
             painter, reinterpret_cast<std::uint32_t*>(dst),
-            static_cast<int>(pitch / 4), height, save_feedback,
-            width) ? 1 : 0;
+            static_cast<int>(pitch / 4), height, save_feedback, width);
+        using Feedback = ur::product::BaldosaNativeRunSaveFeedback;
+        if (drawn && !g_replay_result_raster_captured &&
+            (save_feedback == Feedback::ReplayComplete ||
+             save_feedback == Feedback::ReplayMismatch)) {
+            g_replay_result_raster_captured = true;
+            capture_modern_title_native_frame(dst, pitch, width, height,
+                save_feedback == Feedback::ReplayComplete
+                    ? "replay-complete" : "replay-mismatch", true);
+        }
+        return drawn ? 1 : 0;
     }
     if (ur::product::modern_title_active(g_title)) {
         const bool drawn = ur::product::render_modern_title(

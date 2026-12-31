@@ -101,6 +101,8 @@ def run_game(exe: Path, rom: Path, work: Path, user: Path,
         "SDL_VIDEODRIVER": video,
         "SDL_AUDIODRIVER": "dummy",
     })
+    if root_smoke == "38":
+        env["UR_BALDOSA_PRIVATE_REPLAY_CAPTURE_DIR"] = str(work)
     try:
         process = subprocess.run(
             [str(exe), "--no-launcher", "--config", str(config),
@@ -114,6 +116,51 @@ def run_game(exe: Path, rom: Path, work: Path, user: Path,
         raise RuntimeError(
             f"Native Windows guest exited {process.returncode}: {log[-2700:]}")
     return log
+
+
+def replay_result_raster(work: Path, log: str) -> dict[str, object]:
+    """Require a real post-overlay source raster, not just a settlement log.
+
+    This checks the visible centered yellow frame and text ink, not physical
+    display output or independent OCR. The PAM is retained for visual review.
+    """
+    captures = list(work.glob("modern-native-replay-*.pam"))
+    if len(captures) != 1:
+        raise ValueError("Expected one replay result raster")
+    path = captures[0]
+    match = re.fullmatch(r"modern-native-replay-complete-(256|342)x224\.pam", path.name)
+    if not match:
+        raise ValueError("Missing successful replay result raster")
+    width = int(match[1])
+    header = (f"P7\nWIDTH {width}\nHEIGHT 224\nDEPTH 4\nMAXVAL 255\n"
+              "TUPLTYPE RGB_ALPHA\nENDHDR\n").encode("ascii")
+    data = path.read_bytes()
+    if not data.startswith(header) or len(data) != len(header) + width * 224 * 4:
+        raise ValueError("Invalid replay result PAM")
+    pixels = data[len(header):]
+    fnv = 1469598103934665603
+    for byte in pixels:
+        fnv = ((fnv ^ byte) * 1099511628211) & 0xffffffffffffffff
+    receipt = (rf"(?m)^UR_BALDOSA_MODERN_TITLE native_capture=1 stage=replay-complete "
+               rf"guest_frame=\d+ raster={width}x224 rgba_fnv1a64={fnv:016x} path=")
+    if len(re.findall(receipt, log)) != 1:
+        raise ValueError("Replay raster missing exact native capture receipt")
+    yellow = bytes.fromhex("f8f800ff")
+    def pixel(x: int, y: int) -> bytes:
+        offset = (y * width + x) * 4
+        return pixels[offset:offset + 4]
+    left = (width - 192) // 2
+    if (any(pixel(x, 193) != yellow for x in range(left, left + 192)) or
+            any(pixel(x, 213) != yellow for x in range(left, left + 192))):
+        raise ValueError("Replay result raster lacks centered acknowledgement border")
+    # Interior ink is separate from the border and must occupy multiple rows
+    # and columns, rather than accepting a blank colored rectangle.
+    ink = [(x, y) for y in range(199, 207) for x in range(left + 13, left + 179)
+           if pixel(x, y) == yellow]
+    if len({x for x, _ in ink}) < 20 or len({y for _, y in ink}) < 3:
+        raise ValueError("Replay result raster lacks visible acknowledgement text ink")
+    return {"file": path.name, "source_width": width, "height": 224,
+            "sha256": hashlib.sha256(data).hexdigest(), "yellow_text_pixels": len(ink)}
 
 
 def run(exe: Path, rom: Path, fixture: Path, seed: Path, output: Path,
@@ -206,6 +253,7 @@ def run(exe: Path, rom: Path, fixture: Path, seed: Path, output: Path,
             raise ValueError("Private native replay evidence missing: " + marker + "\n" +
                              "\n".join(line for line in replay.splitlines()
                                        if "PRIVATE_REPLAY" in line or "practice_" in line)[-4000:])
+    raster = replay_result_raster(output / "private_records_replay", replay)
     if any(marker in replay for marker in ("UR_BALDOSA_NATIVE_RUN CAPTURED=1",
                                             "UR_BALDOSA_NATIVE_RESULT observed=1")):
         raise ValueError("Private replay published career Records")
@@ -240,6 +288,7 @@ def run(exe: Path, rom: Path, fixture: Path, seed: Path, output: Path,
         "second_native_game_process_reopened_exact_new_record": True,
         "second_process_reloaded_previous_native_sram": True,
         "private_records_replay_exact_bytes_and_career_isolation": True,
+        "private_replay_result_source_raster": raster,
         "original_native_strict_event_pass": False,
         "physical_controller_hardware_tested": False,
         "release_gate_credit": 0,

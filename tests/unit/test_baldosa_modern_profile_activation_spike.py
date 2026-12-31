@@ -104,6 +104,7 @@ int main(void) {
         end_stage = staged.index("extern int ur_baldosa_modern_root_draw_frame(", begin_stage)
         body = ('#include "widescreen_output_composition.hpp"\n'
                 '#include <cassert>\n'
+                '#include <cstdio>\n#include <cstdlib>\n'
                 'static bool g_world_wide_prepared = false;\n'
                 'struct SnesDisplayViewport { int x,y,width,height; };\n'
                 + source[begin:end] + staged[begin_stage:end_stage] + r"""

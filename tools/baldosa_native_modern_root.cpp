@@ -3183,6 +3183,13 @@ extern "C" int ur_baldosa_modern_root_window_base_width(int) {
 // the renderer skips a draw or the root is driving a stock launch route.
 static ur::product::HostWidescreenSceneState g_world_scene{};
 static bool g_world_wide_prepared = false;
+static bool g_qa_wide_2p_margin_seen = false;
+
+extern "C" int ur_baldosa_qa_wide_pause_ready(void) {
+    return g_qa_wide_2p_margin_seen && g_world_wide_prepared &&
+        g_world_scene.race_mode == static_cast<decltype(g_world_scene.race_mode)>(2) &&
+        g_ram[0x0313] == 1 && g_ram[0x0e1f] != 0;
+}
 static ur::product::HostSceneComposition sample_world_scene() {
     using namespace ur::product;
     if (!configured()) {
@@ -3235,6 +3242,16 @@ extern "C" int ur_baldosa_modern_world_viewport(
     const auto vp = ur::product::resolve_output_viewport(plan, dw, dh);
     if (vp.width <= 0 || vp.height <= 0) return 0;
     *x = vp.x; *y = vp.y; *w = vp.width; *h = vp.height;
+    if (std::getenv("UR_BALDOSA_QA_WIDE_PAUSE")) {
+        static bool reported[2]{};
+        const unsigned frozen = iw == 684 ? 1u : 0u;
+        if (!reported[frozen]) {
+            reported[frozen] = true;
+            std::fprintf(stderr,
+                "UR_BALDOSA_WIDE_PAUSE_VIEWPORT source=%dx%d drawable=%dx%d rect=%d,%d,%d,%d\n",
+                iw, ih, dw, dh, *x, *y, *w, *h);
+        }
+    }
     return 1;
 }
 
@@ -3366,6 +3383,7 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
                 changes[1][0] && changes[1][1];
             if (both_sides && (mode == 1 || both_bands)) {
                 margin_seen[mode] = true;
+                if (mode == 2) g_qa_wide_2p_margin_seen = true;
                 std::fprintf(stderr,
                     "UR_BALDOSA_WIDE_MARGIN_RGB mode=%u top_left=%u top_right=%u "
                     "bottom_left=%u bottom_right=%u\n",

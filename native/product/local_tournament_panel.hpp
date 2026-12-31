@@ -107,12 +107,25 @@ enum class LocalTournamentPanelRequestKind {
     Close,
 };
 
+enum class LocalTournamentSetupRefusal { None, EntrantLimit, TooFewEntrants, InvalidSetup };
+
+inline std::string_view local_tournament_setup_refusal_notice(
+    LocalTournamentSetupRefusal refusal) {
+    switch (refusal) {
+    case LocalTournamentSetupRefusal::EntrantLimit: return "MAX 8 RACERS - DESELECT";
+    case LocalTournamentSetupRefusal::TooFewEntrants: return "SELECT AT LEAST 2 RACERS";
+    case LocalTournamentSetupRefusal::InvalidSetup: return "EVENT SETUP INVALID";
+    default: return {};
+    }
+}
+
 struct LocalTournamentPanelRequest {
     LocalTournamentPanelRequestKind kind = LocalTournamentPanelRequestKind::None;
     std::vector<std::string> roster;
     std::vector<std::string> courses;
     std::size_t legs = 1;
     std::size_t fixture_index = 0;
+    LocalTournamentSetupRefusal setup_refusal = LocalTournamentSetupRefusal::None;
 };
 
 enum class LocalTournamentPanelNav { Up, Down, Left, Right, Confirm, Back };
@@ -237,6 +250,8 @@ inline LocalTournamentPanelRequest local_tournament_panel_navigate(
                     local_tournament_setup_selected_count(state) <
                         kLocalTournamentMaxEntrants) {
                     state.selected[state.cursor] = next;
+                } else {
+                    request.setup_refusal = LocalTournamentSetupRefusal::EntrantLimit;
                 }
             } else if (state.cursor == courses_row) {
                 state.course_preset =
@@ -256,6 +271,10 @@ inline LocalTournamentPanelRequest local_tournament_panel_navigate(
                 request.courses =
                     local_tournament_course_preset(state.course_preset);
                 request.legs = state.legs;
+            } else if (state.cursor == start_row) {
+                request.setup_refusal = local_tournament_setup_selected_count(state) < 2
+                    ? LocalTournamentSetupRefusal::TooFewEntrants
+                    : LocalTournamentSetupRefusal::InvalidSetup;
             }
             break;
         default:

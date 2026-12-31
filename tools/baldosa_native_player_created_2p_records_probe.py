@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 from pathlib import Path
 
 from baldosa_native_first_racer_probe import (
@@ -28,7 +29,7 @@ from baldosa_native_2p_records_probe import (
 )
 from baldosa_windows_native_pause_route import (
     USA_SHA256, sha256,
-    verify_native_modern_root_log,
+    verify_native_modern_root_log, native_modern_race_entry_script,
 )
 
 P1 = "mike"
@@ -43,6 +44,34 @@ def source_martin_match_script() -> str:
     No guessed script modifications or guest memory writes are permitted.
     """
     return source_match_script()
+
+def verify_named_vs_join(log: str) -> None:
+    prefix = "UR_BALDOSA_MODERN_ROOT "
+    stages = [
+        prefix + "join_opened=1 players=2",
+        prefix + "join_confirmed seat=1",
+        prefix + "join_closed=1",
+        "UR_BALDOSA_NAMED_VS cancelled=1",
+        prefix + "join_opened=1 players=2",
+        "UR_BALDOSA_NAMED_VS reopened_match=1 fresh_seats=1",
+        prefix + "join_confirmed seat=1",
+        "UR_BALDOSA_NAMED_VS distinct_seats=1 p1_only=1",
+        prefix + "join_confirmed seat=2",
+        prefix + "stock_requested players=2",
+        prefix + "vs_requested=1",
+        prefix + "stock_entered players=2 menu=3e",
+    ]
+    relevant = ("join_opened", "join_confirmed", "join_closed",
+                "stock_requested", "stock_entered", "vs_requested")
+    observed = [line for line in log.splitlines()
+                if line.startswith("UR_BALDOSA_NAMED_VS ") or
+                line.startswith(tuple(prefix + name for name in relevant))]
+    if observed != stages or any(token in log for token in (
+            prefix + "stock_rejected=", prefix + "join_rejected",
+            prefix + "unbound_2p_", "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=",
+            "UR_BALDOSA_NATIVE_MATCH CAPTURED=1")):
+        raise ValueError(f"Named VS join cancelled, substituted or out of order: {observed}")
+
 
 def exact_pair_digest(archive: Path) -> dict[str, str]:
     if archive.is_symlink() or not archive.is_dir():
@@ -165,6 +194,29 @@ def run(exe: Path, rom: Path, fixture: Path, out: Path,
     original_p1 = profile_sram(user, P1)
     before_catalog = catalog.read_bytes()
 
+    # Use an isolated copy of the real UI-created profiles to check named
+    # VS without changing the established source-backed ordinary Match test.
+    vs_user = out / "Named VS User Data"
+    shutil.copytree(user, vs_user)
+    vs_script = native_modern_race_entry_script(2)
+    if not vs_script.endswith("dump go\nquit\n"):
+        raise ValueError("Existing stock route changed")
+    vs_script = vs_script[:-len("quit\n")] + "press right+p2:right 180\nquit\n"
+    vs_log = run_guest(exe, rom, out / "named_vs_cancel_reopen", vs_user,
+                       script=vs_script, smoke="55", timeout=timeout, video=video)
+    verify_boot_sram(vs_log, original_p1, profile=P1)
+    verify_named_vs_join(vs_log)
+    require_legacy_untouched(vs_user, legacy_bootstrap)
+    if ((vs_user / catalog.name).read_bytes() != before_catalog or
+            (vs_user / selector.name).read_bytes() != before_selector or
+            profile_sram(vs_user, P2) != original_p2):
+        raise ValueError("Named VS changed profile authority or opponent SRAM")
+    archive = vs_user / "multiplayer-runs"
+    if archive.exists() and any(archive.iterdir()):
+        raise ValueError("Named VS incorrectly published ordinary Match history")
+    verify_native_save_codec(fixture, vs_user, timeout, profile=P1)
+    verify_native_save_codec(fixture, vs_user, timeout, profile=P2)
+
     # Game 3: genuine separately confirmed root seats, real stock source
     # menus and a settled 2P Race, not a synthetic GO/result or seeded data.
     played = run_guest(
@@ -277,6 +329,7 @@ def run(exe: Path, rom: Path, fixture: Path, out: Path,
     return {
         "scope": "two-native-ui-created-players-played-source-2p-and-both-ui-selected-records",
         "actual_frontend_created_profiles": [P1, P2],
+        "named_vs_cancel_reopen_distinct_sdl_seats": True,
         "p1_p2_created_through_native_gamepad_handler": True,
         "observed_stock_riders": [0, 2],
         "observed_source_guest_result": source_result,

@@ -4264,12 +4264,93 @@ static void drive_root_smoke(unsigned frame) {
         if ((!g_visible && !g_original_attract_visible &&
              !source_return_probe) ||
             !opt || !parse_end || *parse_end != '\0' ||
-            mode < 1 || mode > 54) return;
+            mode < 1 || mode > 55) return;
         // Test-only: stop scripted input after this frame so a human or a
         // screenshot harness can inspect the held screen.
         const char* last = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE_LAST_FRAME");
         if (last && *last && frame > static_cast<unsigned>(std::strtoul(
                 last, nullptr, 10))) return;
+    }
+    // 55: named VS with two independently seated SDL virtual pads.
+    // Cancel a partially confirmed VS join, reopen in Match, traverse
+    // Tournament -> Match -> VS, and confirm both named seats afresh.
+    // All navigation uses actual SDL button edges; observations are read-only.
+    if (std::strcmp(opt, "55") == 0) {
+#if SNESRECOMP_SDL3
+        static SDL_Joystick* pads[2] = {};
+        if (frame == 50u || frame == 52u) {
+            const int i = frame == 50u ? 0 : 1;
+            SDL_VirtualJoystickDesc desc;
+            SDL_INIT_INTERFACE(&desc);
+            desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+            desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
+            desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+            desc.vendor_id = 0x1209;
+            desc.product_id = static_cast<Uint16>(0x5581 + i);
+            desc.name = i ? "UR named VS P2" : "UR named VS P1";
+            const SDL_JoystickID id = SDL_AttachVirtualJoystick(&desc);
+            pads[i] = id ? SDL_OpenJoystick(id) : nullptr;
+            if (!pads[i]) std::abort();
+            return;
+        }
+        if (frame == 88u && (!g_two_seat_join.open() || !g_vs_selected ||
+                !g_two_seat_join.confirmed(0) || g_two_seat_join.confirmed(1) ||
+                g_stock_target != -1)) std::abort();
+        if (frame == 96u) {
+            if (g_two_seat_join.open() || g_stock_target != -1 ||
+                    g_tournament_panel_open || g_vs_selected) std::abort();
+            std::fprintf(stderr, "UR_BALDOSA_NAMED_VS cancelled=1\n");
+        }
+        if (frame == 104u) {
+            const auto* p1 = g_two_seat_join.candidate(0);
+            const auto* p2 = g_two_seat_join.candidate(1);
+            if (!g_two_seat_join.open() || !p1 || !p2 ||
+                    p1->profile_id != "mike" || p2->profile_id != "martin" ||
+                    p1->identity.rider_index != 0 || p2->identity.rider_index != 2 ||
+                    g_two_seat_join.confirmed(0) || g_two_seat_join.confirmed(1) ||
+                    g_vs_selected || g_tournament_selected || g_stock_target != -1)
+                std::abort();
+            std::fprintf(stderr, "UR_BALDOSA_NAMED_VS reopened_match=1 fresh_seats=1\n");
+        }
+        if (frame == 116u && (!g_tournament_selected || g_vs_selected ||
+                g_tournament_panel_open || g_stock_target != -1)) std::abort();
+        if (frame == 124u && (g_tournament_selected || g_vs_selected ||
+                g_stock_target != -1)) std::abort();
+        if (frame == 140u) {
+            if (!g_two_seat_join.open() || !g_vs_selected ||
+                    g_tournament_selected || g_tournament_panel_open ||
+                    !g_two_seat_join.confirmed(0) || g_two_seat_join.confirmed(1) ||
+                    g_stock_target != -1 || snesrecomp_desktop_product_seat_source(0) == -1 ||
+                    snesrecomp_desktop_product_seat_source(1) == -1 ||
+                    snesrecomp_desktop_product_seat_source(0) ==
+                        snesrecomp_desktop_product_seat_source(1)) std::abort();
+            std::fprintf(stderr, "UR_BALDOSA_NAMED_VS distinct_seats=1 p1_only=1\n");
+        }
+        struct Step { unsigned frame; int seat; SDL_GamepadButton button; };
+        static constexpr Step steps[] = {
+            {60u, 0, SDL_GAMEPAD_BUTTON_DPAD_DOWN},
+            {64u, 0, SDL_GAMEPAD_BUTTON_DPAD_DOWN},
+            {68u, 0, SDL_GAMEPAD_BUTTON_SOUTH},
+            {76u, 0, SDL_GAMEPAD_BUTTON_DPAD_LEFT},
+            {84u, 0, SDL_GAMEPAD_BUTTON_SOUTH},
+            {92u, 0, SDL_GAMEPAD_BUTTON_EAST},
+            {100u, 0, SDL_GAMEPAD_BUTTON_SOUTH},
+            {112u, 0, SDL_GAMEPAD_BUTTON_DPAD_RIGHT},
+            {120u, 0, SDL_GAMEPAD_BUTTON_DPAD_LEFT},
+            {128u, 0, SDL_GAMEPAD_BUTTON_DPAD_LEFT},
+            {136u, 0, SDL_GAMEPAD_BUTTON_SOUTH},
+            {144u, 1, SDL_GAMEPAD_BUTTON_SOUTH},
+        };
+        for (const auto& step : steps) {
+            if (frame != step.frame && frame != step.frame + 1u) continue;
+            if (!pads[step.seat] || !SDL_SetJoystickVirtualButton(
+                    pads[step.seat], step.button, frame == step.frame)) std::abort();
+            return;
+        }
+#else
+        std::abort();
+#endif
+        return;
     }
     // 54: anonymous Modern VS through the ordinary semantic P1 pad
     // handler. No stock route injection or guest state changes. The stock

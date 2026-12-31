@@ -86,6 +86,23 @@ class NativeOnePlayerRecordsProbeTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     probe.replay_result_raster(work, "")
 
+    def test_shortened_replay_preserves_prefix_and_recomputes_checksum(self):
+        # Fixed URRUN codec vectors, independent of the helper's checksum loop.
+        header = (b"URRUN 1\ngame uniracers-usa\nrom_sha256 " + b"0" * 64 +
+                  b"\nbuild_compat native-v1\ncourse course:01\nmode race-1p\n"
+                  b"elapsed_ticks60 200\n")
+        source = (header + b"frame_count 200\nterminal_digest -\ninput 0 80 10 0\n"
+                  b"input 100 50 20 0\ninput 160 40 40 0\nEND\n"
+                  b"checksum 97567b978b7ac126\n")
+        expected = (header + b"frame_count 120\nterminal_digest -\ninput 0 80 10 0\n"
+                    b"input 100 20 20 0\nEND\nchecksum dcc8a54d4d502ecd\n")
+        self.assertEqual(probe.shortened_replay_record(source), expected)
+        for frames in (0, 200, 201):
+            with self.assertRaises(ValueError):
+                probe.shortened_replay_record(source, frames)
+        with self.assertRaises(ValueError):
+            probe.shortened_replay_record(source.replace(b"100 50", b"100 51"))
+
     def test_fresh_game_records_must_be_read_only_and_exact(self):
         complete = (
             "UR_BALDOSA_NATIVE_PROFILE APPLIED profile=native-ci-rider "

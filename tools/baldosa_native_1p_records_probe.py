@@ -14,6 +14,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 
 from baldosa_windows_native_pause_route import (
@@ -118,19 +119,26 @@ def run_game(exe: Path, rom: Path, work: Path, user: Path,
     return log
 
 
-def replay_result_raster(work: Path, log: str) -> dict[str, object]:
+def replay_result_raster(work: Path, log: str, *,
+                         stage: str = "replay-complete") -> dict[str, object]:
     """Require a real post-overlay source raster, not just a settlement log.
 
     This checks the visible centered yellow frame and text ink, not physical
     display output or independent OCR. The PAM is retained for visual review.
     """
+    if stage not in ("replay-complete", "replay-stopped"):
+        raise ValueError("Unknown replay witness stage")
     captures = list(work.glob("modern-native-replay-*.pam"))
+    if stage == "replay-stopped":
+        # A later mismatch may also be captured; it cannot substitute for
+        # the actual active-race interruption strip.
+        captures = [p for p in captures if p.name.startswith("modern-native-replay-stopped-")]
     if len(captures) != 1:
-        raise ValueError("Expected one replay result raster")
+        raise ValueError("Expected one replay witness raster")
     path = captures[0]
-    match = re.fullmatch(r"modern-native-replay-complete-(256|342)x224\.pam", path.name)
+    match = re.fullmatch(rf"modern-native-{stage}-(256|342)x224\.pam", path.name)
     if not match:
-        raise ValueError("Missing successful replay result raster")
+        raise ValueError("Missing expected replay witness raster")
     width = int(match[1])
     header = (f"P7\nWIDTH {width}\nHEIGHT 224\nDEPTH 4\nMAXVAL 255\n"
               "TUPLTYPE RGB_ALPHA\nENDHDR\n").encode("ascii")
@@ -141,26 +149,65 @@ def replay_result_raster(work: Path, log: str) -> dict[str, object]:
     fnv = 1469598103934665603
     for byte in pixels:
         fnv = ((fnv ^ byte) * 1099511628211) & 0xffffffffffffffff
-    receipt = (rf"(?m)^UR_BALDOSA_MODERN_TITLE native_capture=1 stage=replay-complete "
+    receipt = (rf"(?m)^UR_BALDOSA_MODERN_TITLE native_capture=1 stage={stage} "
                rf"guest_frame=\d+ raster={width}x224 rgba_fnv1a64={fnv:016x} path=")
     if len(re.findall(receipt, log)) != 1:
         raise ValueError("Replay raster missing exact native capture receipt")
-    yellow = bytes.fromhex("f8f800ff")
+    border = bytes.fromhex("f8f800ff" if stage == "replay-complete" else "989898ff")
+    text_ink = bytes.fromhex("f8f800ff" if stage == "replay-complete" else "ffffffff")
     def pixel(x: int, y: int) -> bytes:
         offset = (y * width + x) * 4
         return pixels[offset:offset + 4]
     left = (width - 192) // 2
-    if (any(pixel(x, 193) != yellow for x in range(left, left + 192)) or
-            any(pixel(x, 213) != yellow for x in range(left, left + 192))):
+    if (any(pixel(x, 193) != border for x in range(left, left + 192)) or
+            any(pixel(x, 213) != border for x in range(left, left + 192))):
         raise ValueError("Replay result raster lacks centered acknowledgement border")
     # Interior ink is separate from the border and must occupy multiple rows
     # and columns, rather than accepting a blank colored rectangle.
     ink = [(x, y) for y in range(199, 207) for x in range(left + 13, left + 179)
-           if pixel(x, y) == yellow]
+           if pixel(x, y) == text_ink]
     if len({x for x, _ in ink}) < 20 or len({y for _, y in ink}) < 3:
         raise ValueError("Replay result raster lacks visible acknowledgement text ink")
     return {"file": path.name, "source_width": width, "height": 224,
-            "sha256": hashlib.sha256(data).hexdigest(), "yellow_text_pixels": len(ink)}
+            "sha256": hashlib.sha256(data).hexdigest(),
+            ("yellow_text_pixels" if stage == "replay-complete" else "white_text_pixels"): len(ink)}
+
+
+def shortened_replay_record(record: bytes, frames: int = 120) -> bytes:
+    """Fault-injection derivative for a disposable profile, never an earned run.
+
+    Preserve the canonical provenance, result metadata and exact input prefix.
+    Clip RLE runs to the new frame count and recalculate the artifact checksum.
+    """
+    lines = record.decode("ascii").splitlines()
+    if lines[0] != "URRUN 1" or lines[-2] != "END":
+        raise ValueError("Unexpected source record format")
+    old_frames = [int(row.split()[1]) for row in lines if row.startswith("frame_count ")]
+    if len(old_frames) != 1 or not 0 < frames < old_frames[0]:
+        raise ValueError("Shortened replay must be a strict positive prefix")
+    def checksum(body: bytes) -> str:
+        # URRUN uses the full FNV-1a offset basis in completed_run_record.cpp.
+        # Ghost traces and raster receipts intentionally use a different basis.
+        value = 14695981039346656037
+        for byte in body:
+            value = ((value ^ byte) * 1099511628211) & 0xffffffffffffffff
+        return f"{value:016x}"
+    original_body = ("\n".join(lines[:-1]) + "\n").encode("ascii")
+    if lines[-1] != "checksum " + checksum(original_body):
+        raise ValueError("Source run checksum mismatch")
+    clipped = []
+    for row in lines[:-1]:
+        if row.startswith("frame_count "):
+            row = f"frame_count {frames}"
+        elif row.startswith("input "):
+            _, start, duration, p1, p2 = row.split()
+            start, duration = int(start), int(duration)
+            if start >= frames:
+                continue
+            row = f"input {start} {min(duration, frames - start)} {p1} {p2}"
+        clipped.append(row)
+    body = ("\n".join(clipped) + "\n").encode("ascii")
+    return body + f"checksum {checksum(body)}\n".encode("ascii")
 
 
 def run(exe: Path, rom: Path, fixture: Path, seed: Path, output: Path,
@@ -272,6 +319,42 @@ def run(exe: Path, rom: Path, fixture: Path, seed: Path, output: Path,
             len(list(archive.glob("*.urghost"))) != 1 or
             "UR_BALDOSA_NATIVE_GHOST saved=1" in replay):
         raise ValueError("Private playback mutated native ghost evidence")
+    # Separate disposable profile tree: never change the genuine earned
+    # archive or use the edited record as career evidence.
+    stopped_user = output / "Disposable Interrupted Replay Profile"
+    shutil.copytree(user, stopped_user)
+    stopped_run = stopped_user / runs[0].relative_to(user)
+    stopped_ghost = stopped_user / ghost_path.relative_to(user)
+    stopped_ghost.unlink()  # original sidecar is bound to the original checksum
+    shortened = shortened_replay_record(existing)
+    stopped_run.write_bytes(shortened)
+    stopped_before = {stopped_user / path.relative_to(user): old
+                      for path, old in before.items()}
+    stopped_work = output / "interrupted_private_replay"
+    stopped = run_game(exe, rom, stopped_work, stopped_user,
+                       script="turbo on\nwait 10000\nquit\n", video=video,
+                       timeout=max(timeout, 180), root_smoke="38")
+    for marker in ("UR_BALDOSA_PRIVATE_REPLAY armed=1 course=1",
+                   "UR_BALDOSA_PRIVATE_REPLAY admitted=1",
+                   "UR_BALDOSA_PRIVATE_REPLAY cancelled=guest_diverged_or_left_route",
+                   "practice_sram_restored=1",
+                   "UR_BALDOSA_PRIVATE_REPLAY career_baseline_preserved=1"):
+        if stopped.count(marker) != 1:
+            raise ValueError("Interrupted private replay evidence missing: " + marker)
+    stopped_raster = replay_result_raster(stopped_work, stopped, stage="replay-stopped")
+    if any(marker in stopped for marker in ("UR_BALDOSA_NATIVE_RUN CAPTURED=1",
+                                           "UR_BALDOSA_NATIVE_RESULT observed=1",
+                                           "UR_BALDOSA_NATIVE_GHOST saved=1",
+                                           "UR_BALDOSA_PRIVATE_REPLAY settled=1")):
+        raise ValueError("Interrupted private replay published or claimed success")
+    if (stopped_run.read_bytes() != shortened or
+            set(stopped_run.parent.glob("*.urrun")) != {stopped_run} or
+            list(stopped_run.parent.glob("*.urghost")) or
+            any(path.read_bytes() != old for path, old in stopped_before.items())):
+        raise ValueError("Interrupted private replay changed disposable career or archive")
+    if (runs[0].read_bytes() != existing or ghost_path.read_bytes() != ghost_bytes or
+            any(path.read_bytes() != old for path, old in before.items())):
+        raise ValueError("Interrupted replay changed the original earned profile")
     evidence = output / "source-ghost"
     evidence.mkdir()
     (evidence / "source.urrun").write_bytes(existing)
@@ -289,6 +372,10 @@ def run(exe: Path, rom: Path, fixture: Path, seed: Path, output: Path,
         "second_process_reloaded_previous_native_sram": True,
         "private_records_replay_exact_bytes_and_career_isolation": True,
         "private_replay_result_source_raster": raster,
+        "interrupted_replay_source_raster": stopped_raster,
+        "interrupted_replay_disposable_record_sha256": hashlib.sha256(shortened).hexdigest(),
+        "interrupted_replay_input_prefix_frames": 120,
+        "interrupted_replay_career_and_archive_isolation": True,
         "original_native_strict_event_pass": False,
         "physical_controller_hardware_tested": False,
         "release_gate_credit": 0,

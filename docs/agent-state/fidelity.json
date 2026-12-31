@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 528,
+  "revision": 529,
   "status": "running",
-  "updated_utc": "2026-12-31T12:06:17Z",
+  "updated_utc": "2026-12-31T12:56:35Z",
   "last_confirmed": {
-    "kind": "private_replay_interrupted_native_witness_pr_open",
-    "source_sha": "852aaa32b050d356624b5989b357b19b39c95344",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3604",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev527. Main0c1d4819e1365f4245b0e8196c125573a2e65457. Opened four-file PR3604 at exact head852aaa32b050d356624b5989b357b19b39c95344. Extend existing genuine source-earned 1P->cold Records->successful private playback probe with separate disposable copied profile. Clip canonical copied RLE input to 120-frame prefix and recompute FNV checksum, remove copied ghost bound to original checksum, leave original earned bytes untouched. Reuse actual Records smoke38; require admitted and guest_diverged_or_left_route cancellation, active REPLAY STOPPED: LIVE source-raster receipt with grey frame/white text pixels, SRAM restoration and unchanged authority/archive bytes in both trees, no publication or success. Opt-in stopped one-shot capture separate from result capture. Added pure prefix/checksum test, artifact path limited to named log/PAM. Existing positive replay retained. No independent actual live-control response witness yet; no claim of exact glyph OCR, physical display or formal credit. At lookup four applicable runs queued/in progress, visual SDL skipped. Windows #3602 open; reconcile overlap in host before merge. No test execution verified yet, candidate replacement or duplicate dispatch. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "interrupted_replay_witness_checksum_repair",
+    "source_sha": "74f3ee89a16324e93589c4892d1126b9e3dbfb9d",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3604#issuecomment-8254637548",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev528. Main remained 0c1d4819e1365f4245b0e8196c125573a2e65457 at lookup. Exact PR3604 original head852aaa32b050d356624b5989b357b19b39c95344: tooling, seam and hygiene success; SDL skipped; Windows52961565865/job163975397344 failed in pilot authentic journeys with ValueError Source run checksum mismatch at shortened_replay_record(existing), before interrupted launch. Canonical completed_run_record.cpp uses standard FNV-1a 14695981039346656037; ghost trace and raster receipts use 1469598103934665603. Prior test shared wrong constant. Fixed derivative only and replaced test with full canonical-shaped source/expected bodies and hardcoded independent checksum vectors 97567b978b7ac126/dcc8a54d4d502ecd calculated locally using hex basis; no production change or weakened assertions. Atomic two-file commit74f3ee89a16324e93589c4892d1126b9e3dbfb9d on same PR, diff readback verified. Original tooling job163975397192: 7759 tests, 174 skips, zero failures. Revised four applicable automatic workflows in progress, SDL skipped. Actual interrupted raster, resumed live controller response and career isolation on interrupted journey remain unverified. No duplicate dispatch, merge, candidate replacement, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -699,13 +699,18 @@
     52944339651,
     52944339661,
     52944339621,
-    52944339782
+    52944339782,
+    52961565893,
+    52961565871,
+    52961565865,
+    52961565877,
+    52961565924
   ],
   "next": {
     "work_id": "private_replay_stopped_raster_witness",
-    "action": "Inspect exact PR3604 automatic checks, especially native Windows interrupted playback and retained stopped raster; repair any failed probe or runtime behavior at cause.",
-    "first_move": "Inspect Windows52961565865 job steps/logs/artifacts; ensure real shortened record admitted then exhausted, actual warning raster readable, career bytes preserved. Check tooling and seam, reconcile Windows #3602/current main before expected-head integration. Do not repeat successful checks without cause.",
-    "pass_condition": "Native interruption visual and archive/authority isolation verified and ordinary PR integrated proportionately; explicitly retain any remaining live-input response, mismatch or physical evidence gap; no formal credit."
+    "action": "Inspect revised PR3604 native Windows and applicable checks; repair any further demonstrated failure at cause or integrate after actual interrupted replay witness.",
+    "first_move": "Inspect Windows52968859059 logs and retained raster if successful; ensure shortened record admitted and exhausted, warning readable, career and archive isolation. Check current main and Windows lane before expected-head integration. Do not duplicate successful checks.",
+    "pass_condition": "Native interruption visual and archive/authority isolation verified and PR integrated proportionately; retain live-input response, mismatch and physical gaps. No formal credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -4275,7 +4280,7 @@
     }
   },
   "pending_private_replay_stopped_raster_witness": {
-    "status": "pr_open_checks_pending",
+    "status": "revised_checks_pending",
     "pr": 3604,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3604",
     "branch": "fidelity/private-replay-stopped-witness-20261231",
@@ -4288,6 +4293,23 @@
       52961565877,
       52961565924
     ],
-    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev527. Main0c1d4819e1365f4245b0e8196c125573a2e65457. Opened four-file PR3604 at exact head852aaa32b050d356624b5989b357b19b39c95344. Extend existing genuine source-earned 1P->cold Records->successful private playback probe with separate disposable copied profile. Clip canonical copied RLE input to 120-frame prefix and recompute FNV checksum, remove copied ghost bound to original checksum, leave original earned bytes untouched. Reuse actual Records smoke38; require admitted and guest_diverged_or_left_route cancellation, active REPLAY STOPPED: LIVE source-raster receipt with grey frame/white text pixels, SRAM restoration and unchanged authority/archive bytes in both trees, no publication or success. Opt-in stopped one-shot capture separate from result capture. Added pure prefix/checksum test, artifact path limited to named log/PAM. Existing positive replay retained. No independent actual live-control response witness yet; no claim of exact glyph OCR, physical display or formal credit. At lookup four applicable runs queued/in progress, visual SDL skipped. Windows #3602 open; reconcile overlap in host before merge. No test execution verified yet, candidate replacement or duplicate dispatch. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev527. Main0c1d4819e1365f4245b0e8196c125573a2e65457. Opened four-file PR3604 at exact head852aaa32b050d356624b5989b357b19b39c95344. Extend existing genuine source-earned 1P->cold Records->successful private playback probe with separate disposable copied profile. Clip canonical copied RLE input to 120-frame prefix and recompute FNV checksum, remove copied ghost bound to original checksum, leave original earned bytes untouched. Reuse actual Records smoke38; require admitted and guest_diverged_or_left_route cancellation, active REPLAY STOPPED: LIVE source-raster receipt with grey frame/white text pixels, SRAM restoration and unchanged authority/archive bytes in both trees, no publication or success. Opt-in stopped one-shot capture separate from result capture. Added pure prefix/checksum test, artifact path limited to named log/PAM. Existing positive replay retained. No independent actual live-control response witness yet; no claim of exact glyph OCR, physical display or formal credit. At lookup four applicable runs queued/in progress, visual SDL skipped. Windows #3602 open; reconcile overlap in host before merge. No test execution verified yet, candidate replacement or duplicate dispatch. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "revised_head_sha": "74f3ee89a16324e93589c4892d1126b9e3dbfb9d",
+    "revised_runs": [
+      52968859026,
+      52968859077,
+      52968859058,
+      52968859059,
+      52968859036
+    ],
+    "repair": {
+      "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev528. Main remained 0c1d4819e1365f4245b0e8196c125573a2e65457 at lookup. Exact PR3604 original head852aaa32b050d356624b5989b357b19b39c95344: tooling, seam and hygiene success; SDL skipped; Windows52961565865/job163975397344 failed in pilot authentic journeys with ValueError Source run checksum mismatch at shortened_replay_record(existing), before interrupted launch. Canonical completed_run_record.cpp uses standard FNV-1a 14695981039346656037; ghost trace and raster receipts use 1469598103934665603. Prior test shared wrong constant. Fixed derivative only and replaced test with full canonical-shaped source/expected bodies and hardcoded independent checksum vectors 97567b978b7ac126/dcc8a54d4d502ecd calculated locally using hex basis; no production change or weakened assertions. Atomic two-file commit74f3ee89a16324e93589c4892d1126b9e3dbfb9d on same PR, diff readback verified. Original tooling job163975397192: 7759 tests, 174 skips, zero failures. Revised four applicable automatic workflows in progress, SDL skipped. Actual interrupted raster, resumed live controller response and career isolation on interrupted journey remain unverified. No duplicate dispatch, merge, candidate replacement, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+      "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3604#issuecomment-8254637548",
+      "failed_job": 163975397344,
+      "tooling_job": 163975397192,
+      "tests": 7759,
+      "skipped": 174,
+      "failures": 0
+    }
   }
 }

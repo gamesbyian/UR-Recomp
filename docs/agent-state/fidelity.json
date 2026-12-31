@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 526,
+  "revision": 527,
   "status": "running",
-  "updated_utc": "2026-12-31T10:01:27Z",
+  "updated_utc": "2026-12-31T11:03:30Z",
   "last_confirmed": {
-    "kind": "private_replay_raster_witness_integration_verified",
-    "source_sha": "01305cd8dad9f8e7217a4abca45ea9717186e277",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3601#issuecomment-8249602460",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev524 and Windows rev613. PR3601 was already squash-merged at 2026-12-31T09:04:36Z when inspected; no duplicate merge. Independently verified exact revised head9b4af0d4ee0e5d23203d9d4307347a9ff69cf896 has four applicable successful automatic workflows (tooling52927275202/job163861301691, seam52927275214, Windows52927275230/job163861302172, hygiene52927275263; visual52927275243 skipped). Existing integration comment reports 7758 tests including174 skips, zero failures. Windows job steps confirm real PE build, source-earned Unicode replay, parallel authentic journeys and evidence retention. Main identical to merge01305cd8dad9f8e7217a4abca45ea9717186e277 at lookup; independently compared all five changed blob SHAs against exact tested head, all match. Earlier independently inspected 256x224 source raster remains valid; revised artifact not independently inspected. No native widescreen, live mismatch/cancellation, physical display or formal credit. Windows #3602 currently owns VS Back/return host route, avoid overlapping host changes until coordinated. Retain QA08/Zoo auditory holds. No manual dispatch or candidate replacement. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "private_replay_input_exhaustion_integrated",
+    "source_sha": "0c1d4819e1365f4245b0e8196c125573a2e65457",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3603#issuecomment-8252218855",
+    "result": "Read main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev526. Exact PR3603 head821dd1d6e3dc7424a729a7b7a138c92d4a7ebc66: five applicable automatic workflows successful, SDL visual baseline skipped. Tooling52944339621/job163918071951 four shards 1840+1880+2068+1970=7758 tests, 174 skipped, zero failures. Windows52944339651/job163918072687 built real PE, passed Unicode replay stage/retire and parallel authentic gameplay journeys, packaging and launcher recovery. Reviewed four patches, current main unchanged at01305cd8dad9f8e7217a4abca45ea9717186e277 before expected-head squash0c1d4819e1365f4245b0e8196c125573a2e65457. All four integrated main blobs equal exact tested head; Windows #3602 remained open before merge. Proportionate ordinary integration of presentation-only repair, no redundant dispatch. Actual shortened-record gameplay, live warning raster and restored live controller response remain unverified; intentional cancellation and transient nonresult gap outside scope. Existing tools/baldosa_native_1p_records_probe.py creates genuine result, fresh Records and successful private replay with career bytes and archive checks; investigate an isolated copy with shortened valid input runs and recomputed checksum, use same source-earned archive in separate disposable profile tree, assert warning and no publication, preserve original archive. No candidate replacement, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -693,13 +693,19 @@
     52927275214,
     52927275230,
     52927275243,
-    52927275263
+    52927275263,
+    52944339604,
+    52944339610,
+    52944339651,
+    52944339661,
+    52944339621,
+    52944339782
   ],
   "next": {
-    "work_id": "private_replay_input_exhaustion",
-    "action": "Resolve PR3603 exact-head checks and native stopped-playback witness; repair failures at cause and integrate after proportionate evidence.",
-    "first_move": "Inspect all applicable automatic checks and compiled branch/painter regression; target actual disposable shortened-record replay exhaustion and live control warning, preserve career bytes. Compare current main/Windows #3602 before expected-head merge.",
-    "pass_condition": "Native stopped-playback warning and existing normal replay remain correct; ownership and save isolation hold, applicable automatic checks pass and integrated source verified. No formal credit inferred."
+    "work_id": "private_replay_input_exhaustion_native_witness",
+    "action": "Obtain bounded actual native stopped-playback evidence or advance a distinct material defect if live test requires disproportionate infrastructure.",
+    "first_move": "Inspect completed run codec and actual private replay smoke38 control/capture path; isolate a valid truncated copy of a source-earned record in disposable profile tree, verify replay admitted and exhausted, warning raster and restored live input plus no career/archive mutation. Coordinate shared host/probe with Windows #3602.",
+    "pass_condition": "Actual source-earned disposable shortened playback warning and career isolation demonstrated or evidence gap explicitly retained; ordinary PRs integrated with applicable checks; no formal credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -4230,7 +4236,7 @@
     }
   },
   "pending_private_replay_input_exhaustion": {
-    "status": "pr_open_automatic_checks_pending",
+    "status": "merged_all_applicable_checks_passed",
     "pr": 3603,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3603",
     "branch": "fidelity/private-replay-input-exhaustion-20261231",
@@ -4250,6 +4256,22 @@
       52944339621,
       52944339782
     ],
-    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev525 and Windows rev614. Main01305cd8dad9f8e7217a4abca45ea9717186e277. Source-confirmed private replay failure path: next_guest_word changes AwaitingResult to Diverged on exhaustion; native observer cancels, clears feedback, and resumes live guest input in scratch without informing player. PR3603 exposes REPLAY STOPPED: LIVE during active owned scratch race, converts to REPLAY DID NOT MATCH only on immediately following actual stock result, retains root mismatch notice, clears on setup/ownership/sandbox loss or new race after result; no change to input, sandbox, replay validation, authority, or publication. Existing render and extracted shipping lifetime/branch fixture extended for both widths, active-to-result, explicit divergence and ownership cuts. Diff reviewed; no executed new checks yet. Early intentional cancellation and non-result transitional frames before later result remain outside this targeted fix; stopped strip deliberately not captured as a result witness. Windows #3602 active VS Back callback/probe hunks disjoint by review, reconcile current main before merging. Automatic runs at lookup [{\"id\":52944339604,\"name\":\"Modern visual QA native SDL baseline\",\"status\":\"completed\",\"conclusion\":\"skipped\"},{\"id\":52944339610,\"name\":\"Native build and boot smoke\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52944339651,\"name\":\"Baldosa native Windows x64 bridge feasibility\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52944339661,\"name\":\"Repository hygiene\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52944339621,\"name\":\"Project tooling unit tests\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52944339782,\"name\":\"Baldosa Modern native execution seam\",\"status\":\"in_progress\",\"conclusion\":null}]. Next verify compiled regression and normal private playback; obtain cheapest targeted actual shortened-input disposable record overrun, live warning pixels, subsequent live control and career/archive isolation without inventing earned history; use exact existing producer if available. No merge, manual duplicate dispatch, nominee replacement, physical or formal credit. QA08/Zoo auditory holds retained. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev525 and Windows rev614. Main01305cd8dad9f8e7217a4abca45ea9717186e277. Source-confirmed private replay failure path: next_guest_word changes AwaitingResult to Diverged on exhaustion; native observer cancels, clears feedback, and resumes live guest input in scratch without informing player. PR3603 exposes REPLAY STOPPED: LIVE during active owned scratch race, converts to REPLAY DID NOT MATCH only on immediately following actual stock result, retains root mismatch notice, clears on setup/ownership/sandbox loss or new race after result; no change to input, sandbox, replay validation, authority, or publication. Existing render and extracted shipping lifetime/branch fixture extended for both widths, active-to-result, explicit divergence and ownership cuts. Diff reviewed; no executed new checks yet. Early intentional cancellation and non-result transitional frames before later result remain outside this targeted fix; stopped strip deliberately not captured as a result witness. Windows #3602 active VS Back callback/probe hunks disjoint by review, reconcile current main before merging. Automatic runs at lookup [{\"id\":52944339604,\"name\":\"Modern visual QA native SDL baseline\",\"status\":\"completed\",\"conclusion\":\"skipped\"},{\"id\":52944339610,\"name\":\"Native build and boot smoke\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52944339651,\"name\":\"Baldosa native Windows x64 bridge feasibility\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52944339661,\"name\":\"Repository hygiene\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52944339621,\"name\":\"Project tooling unit tests\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52944339782,\"name\":\"Baldosa Modern native execution seam\",\"status\":\"in_progress\",\"conclusion\":null}]. Next verify compiled regression and normal private playback; obtain cheapest targeted actual shortened-input disposable record overrun, live warning pixels, subsequent live control and career/archive isolation without inventing earned history; use exact existing producer if available. No merge, manual duplicate dispatch, nominee replacement, physical or formal credit. QA08/Zoo auditory holds retained. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "merge_sha": "0c1d4819e1365f4245b0e8196c125573a2e65457",
+    "integration": {
+      "scope": "Read main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev526. Exact PR3603 head821dd1d6e3dc7424a729a7b7a138c92d4a7ebc66: five applicable automatic workflows successful, SDL visual baseline skipped. Tooling52944339621/job163918071951 four shards 1840+1880+2068+1970=7758 tests, 174 skipped, zero failures. Windows52944339651/job163918072687 built real PE, passed Unicode replay stage/retire and parallel authentic gameplay journeys, packaging and launcher recovery. Reviewed four patches, current main unchanged at01305cd8dad9f8e7217a4abca45ea9717186e277 before expected-head squash0c1d4819e1365f4245b0e8196c125573a2e65457. All four integrated main blobs equal exact tested head; Windows #3602 remained open before merge. Proportionate ordinary integration of presentation-only repair, no redundant dispatch. Actual shortened-record gameplay, live warning raster and restored live controller response remain unverified; intentional cancellation and transient nonresult gap outside scope. Existing tools/baldosa_native_1p_records_probe.py creates genuine result, fresh Records and successful private replay with career bytes and archive checks; investigate an isolated copy with shortened valid input runs and recomputed checksum, use same source-earned archive in separate disposable profile tree, assert warning and no publication, preserve original archive. No candidate replacement, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+      "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3603#issuecomment-8252218855",
+      "tooling_job": 163918071951,
+      "windows_job": 163918072687,
+      "tests": 7758,
+      "skipped": 174,
+      "failures": 0,
+      "verified_blobs": {
+        "tools/baldosa_native_modern_root.cpp": "e529672605f74d4ac045990e451c909efedf993d",
+        "native/product/baldosa_native_run_save_feedback.hpp": "7b9bb2ab4f7d3ea9720ee921afd927c817b78dfb",
+        "tests/native/baldosa_native_run_save_feedback_test.cpp": "0623c38451a4e8149f482c42678a01b36f3f5f8f",
+        "tests/unit/test_baldosa_native_run_save_feedback_cpp.py": "37b751cfdf10d9b32d08109b8a0b2d034df090a6"
+      }
+    }
   }
 }

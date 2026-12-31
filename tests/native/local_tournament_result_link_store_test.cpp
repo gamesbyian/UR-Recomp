@@ -117,6 +117,68 @@ int main() {
     check(fs::exists(link0) && !fs::exists(link0.string() + ".tmp"),
           "durable fixture link committed and no temporary residue");
 
+#if !defined(_WIN32)
+    // A byte-identical pair reached through an alias is not a canonical
+    // Records pair. Exercise real filesystem redirects, without changing
+    // the underlying run, sidecar or receipt.
+    const auto alias_root = root / "redirected-runs";
+    fs::create_directory_symlink(run_root, alias_root);
+    const auto alias_links = root / "alias-fixtures";
+    fs::create_directory(alias_links);
+    auto alias_state = *initial;
+    LocalTournamentLaunchState alias_launch;
+    check(local_tournament_arm_fixture(
+        alias_launch, alias_state, instance, first_attempt, 0) ==
+        LocalTournamentLaunchStatus::Armed, "alias test fixture armed");
+    const auto alias_path = alias_root / fs::path(path0).filename();
+    check(commit_saved_local_tournament_fixture(
+        alias_links.string(), alias_root.string(), alias_path.string(),
+        instance, first_attempt, alias_launch, alias_state) ==
+        Status::MatchRejected && alias_launch.pending &&
+        !alias_state.results[0] &&
+        fs::is_empty(alias_links),
+        "redirected archive cannot mint a fixture receipt");
+    const auto check_unavailable = [&](const fs::path& runs) {
+        const auto unavailable = restore_saved_local_tournament_fixtures(
+            link_root.string(), runs.string(), instance, *initial);
+        check(!unavailable.restored() && !unavailable.state &&
+              unavailable.status == Status::MatchRejected,
+              "redirected pair cannot restore tournament standings");
+    };
+    check_unavailable(alias_root);
+    const auto alias_parent = root / "redirected-parent";
+    fs::create_directory_symlink(root, alias_parent);
+    check_unavailable(alias_parent / run_root.filename());
+    fs::remove(alias_parent);
+    fs::remove(alias_root);
+    for (const fs::path& artifact : std::array<fs::path, 2>{
+            fs::path(path0),
+            fs::path(multiplayer_match_record_path_for_run(path0))}) {
+        const auto preserved = root / artifact.filename();
+        fs::rename(artifact, preserved);
+        fs::create_symlink(preserved, artifact);
+        check_unavailable(run_root);
+        check(commit_saved_local_tournament_fixture(
+            alias_links.string(), run_root.string(), path0, instance,
+            first_attempt, alias_launch, alias_state) ==
+            Status::MatchRejected && alias_launch.pending &&
+            !alias_state.results[0] && fs::is_empty(alias_links),
+            "redirected individual artifact cannot mint fixture credit");
+        fs::remove(artifact);
+        fs::rename(preserved, artifact);
+    }
+    const auto direct_restore = restore_saved_local_tournament_fixtures(
+        link_root.string(), run_root.string(), instance, *initial);
+    check(direct_restore.restored() && direct_restore.state->results[0] &&
+          !direct_restore.state->results[1],
+          "restoring direct files recovers exactly the original fixture");
+    check(commit_saved_local_tournament_fixture(
+        alias_links.string(), run_root.string(), path0, instance,
+        first_attempt, alias_launch, alias_state) == Status::Committed &&
+        alias_state.results[0] && !alias_launch.pending,
+        "direct pair remains eligible for independently armed fixture");
+#endif
+
     // A Unicode Windows profile root must survive fixture publication,
     // Records pair lookup and cold restoration without an ANSI round trip.
     const fs::path unicode_links = root / fs::u8path(u8"fixtures-测试-🎮");

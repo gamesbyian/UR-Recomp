@@ -1,5 +1,6 @@
 #include "local_tournament_result_link_store.hpp"
 #include "local_tournament_atomic_replace.hpp"
+#include "baldosa_native_profile_path_guard.hpp"
 #include "local_tournament_utf8_path.hpp"
 
 #include <atomic>
@@ -118,9 +119,20 @@ std::optional<StoredMultiplayerMatch> load_exact_saved_pair(
     if (!valid_run_filename(filename) ||
         multiplayer_runs_directory.empty()) return std::nullopt;
     // Records APIs accept UTF-8, while Windows filesystem paths are native.
-    const std::string path =
-        (host_native_path_from_utf8(multiplayer_runs_directory) / filename)
-            .u8string();
+    const auto directory = host_native_path_from_utf8(
+        multiplayer_runs_directory);
+    const auto run_path = directory / filename;
+    const auto path = run_path.u8string();
+    // A tournament receipt must not credit an archive or pair that native
+    // Records rejects as redirected. Check ancestors and both exact files
+    // before either codec opens them, including Windows reparse points.
+    if (baldosa_native_archive_directory(directory) !=
+            BaldosaNativeArchiveDirectory::Present ||
+        !baldosa_native_real_file(run_path) ||
+        !baldosa_native_real_file(host_native_path_from_utf8(
+            multiplayer_match_record_path_for_run(path)))) {
+        return std::nullopt;
+    }
     const auto run = load_completed_run_record_file(path);
     // The portable pair codec checks integrity and mode, not title identity.
     // Apply the same title boundary as native two-player Records before a

@@ -10,7 +10,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from baldosa_native_practice_probe import require_native_practice_source
+from baldosa_native_practice_probe import (
+    require_native_practice_source, require_practice_scratch_refusal)
+
 
 
 class NativePracticeProbeTests(unittest.TestCase):
@@ -47,6 +49,31 @@ class NativePracticeProbeTests(unittest.TestCase):
         for text in bad:
             with self.subTest(value=text[-100:]), self.assertRaises(ValueError):
                 require_native_practice_source(text)
+
+    def test_requires_actual_scratch_refusal_without_guest_admission(self):
+        good = (
+            "UR_BALDOSA_NATIVE_PROFILE APPLIED profile=mike root=saves/profile-mike\n"
+            "UR_BALDOSA_MODERN_ROOT practice_gamepad=DOWN\n"
+            "UR_BALDOSA_MODERN_ROOT practice_opened=1\n"
+            "UR_BALDOSA_MODERN_ROOT practice_gamepad=A\n"
+            "UR_BALDOSA_MODERN_ROOT practice_sandbox_rejected=scratch_root_untrusted\n"
+            "UR_BALDOSA_MODERN_ROOT practice_rejected=save_sandbox source_course_admitted=0\n"
+            "UR_BALDOSA_MODERN_ROOT practice_gamepad=A\n"
+        )
+        require_practice_scratch_refusal(good)
+        for bad in (
+            good.replace("scratch_root_untrusted", "source_guest_not_ready"),
+            good.replace("source_course_admitted=0", "source_course_admitted=1"),
+            good.replace("practice_gamepad=DOWN", "practice_gamepad=UP"),
+            good.replace("practice_gamepad=A", "practice_gamepad=B", 1),
+            good + good,
+            good + "practice_sram_sandbox=1\n",
+            good + "practice_requested=1\n",
+            good + "practice_entered=1\n",
+            good + "UR_BALDOSA_NATIVE_RUN CAPTURED=1\n",
+        ):
+            with self.subTest(value=bad[-100:]), self.assertRaises(ValueError):
+                require_practice_scratch_refusal(bad)
 
     def test_reuses_product_route_without_original_guest_writes(self):
         source = (ROOT / "tools/baldosa_native_modern_root.cpp").read_text()
@@ -161,7 +188,8 @@ class NativePracticeProbeTests(unittest.TestCase):
     def test_workflow_retains_practice_logs_in_separate_artifact(self):
         wf = (ROOT / ".github/workflows/baldosa-windows-native-bridge.yml").read_text()
         self.assertIn("name: baldosa-win32-native-practice-lifecycle", wf)
-        for token in ("named_p1_practice_hard_killed/log.txt",
+        for token in ("named_p1_practice_scratch_refused/log.txt",
+                      "named_p1_practice_hard_killed/log.txt",
                       "named_p1_practice_hard_killed/kill-receipt.json",
                       "named_p1_boot_after_practice_kill/log.txt",
                       "named_p1_practice_after_kill/log.txt",

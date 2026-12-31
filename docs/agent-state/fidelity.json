@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 521,
+  "revision": 522,
   "status": "running",
-  "updated_utc": "2026-12-31T05:04:30Z",
+  "updated_utc": "2026-12-31T05:59:33Z",
   "last_confirmed": {
-    "kind": "private_replay_result_feedback_pr_opened",
-    "source_sha": "fd537af1072fcb3fc1f34eacb9b44f43dc5a770b",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3600",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, product plan, fidelity rev520 and Windows rev610. Current main 7b76e4df1633c064d1f13fa02b986fafb01db0f4. Distinct source-confirmed player-visible defect: private replay settle records exact-match/mismatch in g_root_notice, but actual stock result paint path when root hidden only draws Repeat Practice or publication acknowledgement. Replay intentionally has neither. PR3600 introduces separate replay result state, existing source-width-centered strip, sandbox/seat guard and same-surface lifetime; root notice preserved. No gameplay, replay validation, save authority or formats changed. Existing compiled painter fixture extended for both widths/outcomes and extracted shipping lifecycle fixture for root, new race, handoff, menu and scratch exit. Four-file compare verified; tests not yet executed at PR creation. Applicable automatic runs at checkpoint: [{\"id\":52905775796,\"name\":\"Project tooling unit tests\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52905775967,\"name\":\"Repository hygiene\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52905775856,\"name\":\"Baldosa Modern native execution seam\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52905775794,\"name\":\"Native build and boot smoke\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52905775812,\"name\":\"Baldosa native Windows x64 bridge feasibility\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52905775965,\"name\":\"Modern visual QA native SDL baseline\",\"status\":\"completed\",\"conclusion\":\"skipped\"}]. Early divergence/cancellation outside settled result not addressed; actual live result pixels not yet verified. Windows #3599 may modify same host file, compare exact main changes before integration and rebase/retest affected checks if needed. Next verify compiled lifecycle and native private replay result witness, preserve sandbox/career byte evidence, get cheapest targeted render evidence. No duplicate manual dispatch, merge, candidate replacement, physical or formal credit. Retain QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "private_replay_result_feedback_integrated",
+    "source_sha": "4674787faf42dd5c79b0d434558ee1f4ce387797",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3600#issuecomment-8245909441",
+    "result": "Read live fidelity rev521 and current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide. Integrated PR3600 via expected-head squash 4674787faf42dd5c79b0d434558ee1f4ce387797. Exact tested merge4aa74ba31923e090ba284759a58f8581df56351b: five applicable workflows succeeded, visual SDL baseline skipped. Tooling52905775796/job163791103913 all four shards OK, 7756 tests including174 skips, zero failures, changed compiled painter and extracted shipping lifetime module0.8591s. Windows52905775812/job163791104055 successful parallel actual 1P result -> cold Records -> private playback journey; inspected probe contract: requires armed, admitted, settled=1 exact_record_bytes=1, scratch SRAM restoration, career authority bytes and original run/ghost archive unchanged, no career publication. Unicode replay stage/retire is separate. Native rendered replay result pixels and live mismatch remain unverified, early cancellation outside scope. Windows #3599 merged a0dc3b6cd52aefc21779f2b5d776212e2b82f681; reviewed both patches, common host file VS CI-only input dispatcher is disjoint from replay feedback lifecycle/rendering; five replay hunks uniquely apply. Verified three integrated blobs equal tested head and merged host text exactly equals prior main plus all five replay hunks; current main matches all four. Proportionate integration accepted, combined-tree suite not rerun, no manual duplicate dispatch, candidate replacement, physical or formal acceptance. Direct rendered acknowledgement witness remains cheapest targeted follow-up using existing real playback route when available. Retain QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -678,13 +678,18 @@
     52891206000,
     52891206011,
     52891205996,
-    52891205967
+    52891205967,
+    52905775794,
+    52905775856,
+    52905775967,
+    52905775796,
+    52905775812
   ],
   "next": {
-    "work_id": "private_replay_result_feedback",
-    "action": "Verify and integrate PR3600 if proportionate evidence sufficient.",
-    "first_move": "Inspect exact-head automatic runs, especially compiled feedback and native Windows replay path; obtain cheapest real result-pixel witness if not present. Check overlap with Windows #3599 before expected-head merge; revalidate invalidated checks.",
-    "pass_condition": "Correct visible private replay settled acknowledgement, no career publication or stale feedback, integrated verified source; no formal acceptance."
+    "work_id": "private_replay_result_surface_witness",
+    "action": "Obtain proportionate direct evidence of private replay acknowledgement on the actual result surface, or pivot to a distinct material player-journey defect if only redundant full builds are available.",
+    "first_move": "Inspect existing real 1P Records private playback probe and native presentation/readback facilities; add the cheapest read-only assertion for actual presented replay strip with normal settled replay, preferably in the existing automatic journey, without changing guest authority. Distinguish live pixel evidence from compiled callback coverage; retain mismatch/cancellation limits.",
+    "pass_condition": "Actual settled replay result presentation witness with no new career mutation, or explicit scoped remaining hold and useful distinct integrated development; no formal acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -694,10 +699,10 @@
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
     "type": "merged_pr",
-    "pr_number": 3590,
-    "commit_sha": "484ba6588659aa6e575a396d4925778754165797",
-    "source_sha": "c9bcf5a7f39c583119d432ea631bcb5d8d18b4f9",
-    "gameplay_scope": "Separate tournament fixture receipt acknowledgement from ordinary Records feedback on the stock two-player result, with correct lifetime."
+    "pr_number": 3600,
+    "commit_sha": "4674787faf42dd5c79b0d434558ee1f4ce387797",
+    "source_sha": "fd537af1072fcb3fc1f34eacb9b44f43dc5a770b",
+    "gameplay_scope": "Separate private replay settled feedback on the stock 1P result, with scratch isolation and correct lifetime."
   },
   "first_course": {
     "course": "USA Zoom Zoo Circuit",
@@ -4131,7 +4136,7 @@
     }
   },
   "pending_private_replay_result_feedback": {
-    "status": "open_automatic_checks_pending",
+    "status": "merged_all_applicable_checks_passed",
     "pr": 3600,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3600",
     "branch": "fidelity/private-replay-result-feedback-20261231",
@@ -4151,6 +4156,17 @@
       52905775812,
       52905775965
     ],
-    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, product plan, fidelity rev520 and Windows rev610. Current main 7b76e4df1633c064d1f13fa02b986fafb01db0f4. Distinct source-confirmed player-visible defect: private replay settle records exact-match/mismatch in g_root_notice, but actual stock result paint path when root hidden only draws Repeat Practice or publication acknowledgement. Replay intentionally has neither. PR3600 introduces separate replay result state, existing source-width-centered strip, sandbox/seat guard and same-surface lifetime; root notice preserved. No gameplay, replay validation, save authority or formats changed. Existing compiled painter fixture extended for both widths/outcomes and extracted shipping lifecycle fixture for root, new race, handoff, menu and scratch exit. Four-file compare verified; tests not yet executed at PR creation. Applicable automatic runs at checkpoint: [{\"id\":52905775796,\"name\":\"Project tooling unit tests\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52905775967,\"name\":\"Repository hygiene\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52905775856,\"name\":\"Baldosa Modern native execution seam\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52905775794,\"name\":\"Native build and boot smoke\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52905775812,\"name\":\"Baldosa native Windows x64 bridge feasibility\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52905775965,\"name\":\"Modern visual QA native SDL baseline\",\"status\":\"completed\",\"conclusion\":\"skipped\"}]. Early divergence/cancellation outside settled result not addressed; actual live result pixels not yet verified. Windows #3599 may modify same host file, compare exact main changes before integration and rebase/retest affected checks if needed. Next verify compiled lifecycle and native private replay result witness, preserve sandbox/career byte evidence, get cheapest targeted render evidence. No duplicate manual dispatch, merge, candidate replacement, physical or formal credit. Retain QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, product plan, fidelity rev520 and Windows rev610. Current main 7b76e4df1633c064d1f13fa02b986fafb01db0f4. Distinct source-confirmed player-visible defect: private replay settle records exact-match/mismatch in g_root_notice, but actual stock result paint path when root hidden only draws Repeat Practice or publication acknowledgement. Replay intentionally has neither. PR3600 introduces separate replay result state, existing source-width-centered strip, sandbox/seat guard and same-surface lifetime; root notice preserved. No gameplay, replay validation, save authority or formats changed. Existing compiled painter fixture extended for both widths/outcomes and extracted shipping lifecycle fixture for root, new race, handoff, menu and scratch exit. Four-file compare verified; tests not yet executed at PR creation. Applicable automatic runs at checkpoint: [{\"id\":52905775796,\"name\":\"Project tooling unit tests\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52905775967,\"name\":\"Repository hygiene\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52905775856,\"name\":\"Baldosa Modern native execution seam\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52905775794,\"name\":\"Native build and boot smoke\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52905775812,\"name\":\"Baldosa native Windows x64 bridge feasibility\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52905775965,\"name\":\"Modern visual QA native SDL baseline\",\"status\":\"completed\",\"conclusion\":\"skipped\"}]. Early divergence/cancellation outside settled result not addressed; actual live result pixels not yet verified. Windows #3599 may modify same host file, compare exact main changes before integration and rebase/retest affected checks if needed. Next verify compiled lifecycle and native private replay result witness, preserve sandbox/career byte evidence, get cheapest targeted render evidence. No duplicate manual dispatch, merge, candidate replacement, physical or formal credit. Retain QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "merge_sha": "4674787faf42dd5c79b0d434558ee1f4ce387797",
+    "integration": {
+      "scope": "Read live fidelity rev521 and current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide. Integrated PR3600 via expected-head squash 4674787faf42dd5c79b0d434558ee1f4ce387797. Exact tested merge4aa74ba31923e090ba284759a58f8581df56351b: five applicable workflows succeeded, visual SDL baseline skipped. Tooling52905775796/job163791103913 all four shards OK, 7756 tests including174 skips, zero failures, changed compiled painter and extracted shipping lifetime module0.8591s. Windows52905775812/job163791104055 successful parallel actual 1P result -> cold Records -> private playback journey; inspected probe contract: requires armed, admitted, settled=1 exact_record_bytes=1, scratch SRAM restoration, career authority bytes and original run/ghost archive unchanged, no career publication. Unicode replay stage/retire is separate. Native rendered replay result pixels and live mismatch remain unverified, early cancellation outside scope. Windows #3599 merged a0dc3b6cd52aefc21779f2b5d776212e2b82f681; reviewed both patches, common host file VS CI-only input dispatcher is disjoint from replay feedback lifecycle/rendering; five replay hunks uniquely apply. Verified three integrated blobs equal tested head and merged host text exactly equals prior main plus all five replay hunks; current main matches all four. Proportionate integration accepted, combined-tree suite not rerun, no manual duplicate dispatch, candidate replacement, physical or formal acceptance. Direct rendered acknowledgement witness remains cheapest targeted follow-up using existing real playback route when available. Retain QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+      "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3600#issuecomment-8245909441",
+      "tooling_job": 163791103913,
+      "windows_job": 163791104055,
+      "tests": 7756,
+      "skipped": 174,
+      "failures": 0,
+      "merged_host_blob": "acca989c8491ed1d09d3f7cfd4e8b54bc34ee159"
+    }
   }
 }

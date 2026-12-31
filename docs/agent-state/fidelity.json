@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 532,
+  "revision": 533,
   "status": "running",
-  "updated_utc": "2026-12-31T16:00:00Z",
+  "updated_utc": "2026-12-31T17:07:00Z",
   "last_confirmed": {
-    "kind": "practice_start_refusal_integrated",
-    "source_sha": "4d635eb54cfa940ea221f8ddf04605a50e0d3bd6",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3605#issuecomment-8258937128",
-    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev531. PR3605 exact head af7797c9e161894d0364821350fc10bd8f3e793d four applicable automatic workflows succeeded; SDL skipped. Tooling52987707094/job164062224843 logs: 7760 tests including174 skips, zero failures. Windows52987707199/job164062226086 real native PE build and parallel authentic journeys succeeded; Practice lifecycle artifact18340478677 retained (not independently inspected). Windows #3602 merged 87873c2c6535861614dca1a43982ef9f69771ac1 before integration, reviewed separate host hunks. Expected-head squash 4d635eb54cfa940ea221f8ddf04605a50e0d3bd6 verified exact two-file merge patch, byte-identical Practice confirm and unavailable-course sections versus tested head, test blob46d7808fd9782749e4cf356cdeba49f97f5a028f, combined host e8aa689c196a6a252e9634b5044265cd0e81a0d5 on main. Combined tree not independently executed; no actual denied-scratch notice raster or native retry witness. Proportionate ordinary integration; consider existing Practice lifecycle probe for bounded disposable file obstruction and retry, retaining career bytes and no guest admission on refusal, only if cheaply feasible. Do not interfere with Windows positive VS return or controller work; retain QA08/Zoo auditory holds. No candidate replacement, physical or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "practice_scratch_refusal_probe_opened",
+    "source_sha": "2530d87c6ab6ffa16dfa64f5fb38ad67bc3e9518",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3607",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev532. Main 4d635eb54cfa940ea221f8ddf04605a50e0d3bd6. Opened PR3607 extending the existing actual Win32 Practice lifecycle: after named Mike creation and two stable idle baseline boots, exclusively create a regular file at the disposable practice-session path; exercise existing P1 semantic Down/A/A with mode11 and require scratch_root_untrusted then save_sandbox refusal, no sandbox ownership, guest admission or publication, exact boot SRAM and unchanged four named authority files plus intact obstruction. Remove only the file created by the test; existing positive named Practice process is the cold retry and retains all earlier lifecycle and hard-kill assertions. Added negative parser fixtures and named refusal log retention. No production changes, no same-process retry or rendered notice witness. At lookup automatic runs [{\"id\":53005255380,\"name\":\"Baldosa native Windows x64 bridge feasibility\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":53005255397,\"name\":\"Project tooling unit tests\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":53005255130,\"name\":\"Repository hygiene\",\"status\":\"in_progress\",\"conclusion\":null}]; no new test outcome verified yet. Next inspect exact-head checks and actual log/boundary receipt, repair any failures at cause and integrate proportionately. Windows active named VS Quit work disjoint (no host change). Retain QA08/Zoo auditory holds, no candidate replacement or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -4373,5 +4373,24 @@
       "artifact_id": 18340478677,
       "combined_host_blob": "e8aa689c196a6a252e9634b5044265cd0e81a0d5"
     }
+  },
+  "pending_practice_scratch_refusal_witness": {
+    "status": "open_unverified",
+    "pr": 3607,
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3607",
+    "branch": "fidelity/practice-scratch-refusal-witness-20261231",
+    "base_sha": "4d635eb54cfa940ea221f8ddf04605a50e0d3bd6",
+    "head_sha": "2530d87c6ab6ffa16dfa64f5fb38ad67bc3e9518",
+    "runs": [
+      53005255380,
+      53005255397,
+      53005255130
+    ],
+    "blobs": {
+      "tools/baldosa_native_practice_probe.py": "8058b1cf4ba2a074562e9579bbc47af80e8c05f6",
+      "tests/unit/test_baldosa_native_practice_probe.py": "2410c568aa7d5b2a899cd919c18c11ace02ba75c",
+      ".github/workflows/baldosa-windows-native-bridge.yml": "410932a12e0586b7cd8bdadd9b5786c4b6af285a"
+    },
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev532. Main 4d635eb54cfa940ea221f8ddf04605a50e0d3bd6. Opened PR3607 extending the existing actual Win32 Practice lifecycle: after named Mike creation and two stable idle baseline boots, exclusively create a regular file at the disposable practice-session path; exercise existing P1 semantic Down/A/A with mode11 and require scratch_root_untrusted then save_sandbox refusal, no sandbox ownership, guest admission or publication, exact boot SRAM and unchanged four named authority files plus intact obstruction. Remove only the file created by the test; existing positive named Practice process is the cold retry and retains all earlier lifecycle and hard-kill assertions. Added negative parser fixtures and named refusal log retention. No production changes, no same-process retry or rendered notice witness. At lookup automatic runs [{\"id\":53005255380,\"name\":\"Baldosa native Windows x64 bridge feasibility\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":53005255397,\"name\":\"Project tooling unit tests\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":53005255130,\"name\":\"Repository hygiene\",\"status\":\"in_progress\",\"conclusion\":null}]; no new test outcome verified yet. Next inspect exact-head checks and actual log/boundary receipt, repair any failures at cause and integrate proportionately. Windows active named VS Quit work disjoint (no host change). Retain QA08/Zoo auditory holds, no candidate replacement or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

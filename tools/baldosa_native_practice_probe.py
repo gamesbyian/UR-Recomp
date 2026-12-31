@@ -62,6 +62,33 @@ def require_native_practice_source(log: str) -> None:
         raise ValueError("Practice route bypassed a source gate or forged Records")
 
 
+def require_practice_scratch_refusal(log: str) -> None:
+    """Observe the actual P1 attempt and filesystem refusal, not a fake result."""
+    stages = (
+        "UR_BALDOSA_NATIVE_PROFILE APPLIED profile=mike root=saves/profile-mike",
+        "UR_BALDOSA_MODERN_ROOT practice_gamepad=DOWN",
+        "UR_BALDOSA_MODERN_ROOT practice_opened=1",
+        "UR_BALDOSA_MODERN_ROOT practice_gamepad=A",
+        "UR_BALDOSA_MODERN_ROOT practice_sandbox_rejected=scratch_root_untrusted",
+        "UR_BALDOSA_MODERN_ROOT practice_rejected=save_sandbox source_course_admitted=0",
+    )
+    positions = [log.find(part) for part in stages]
+    if -1 in positions or positions != sorted(positions):
+        raise ValueError("Missing/reordered native Practice scratch refusal")
+    if (log.count(stages[-1]) != 1 or log.count(stages[-2]) != 1 or
+            log.count("UR_BALDOSA_MODERN_ROOT practice_gamepad=") != 3 or
+            log.count(stages[3]) != 2 or log.rfind(stages[3]) < positions[-1]):
+        raise ValueError("Practice refusal did not follow the exact P1 gesture")
+    for forbidden in (
+        "practice_sram_sandbox=1", "practice_sram_restored=1",
+        "practice_requested=1", "practice_entered=1", "stock_requested",
+        "stock_entered", "UR_BALDOSA_NATIVE_RESULT observed=1",
+        "UR_BALDOSA_NATIVE_RUN CAPTURED=1", "UR_BALDOSA_NATIVE_MATCH CAPTURED=1",
+    ):
+        if forbidden in log:
+            raise ValueError("Refused Practice unexpectedly entered play: " + forbidden)
+
+
 PRACTICE_STAY_SCRIPT = (
     "turbo on\n"
     "until16 0053 == F60C\n"
@@ -296,6 +323,33 @@ def run(exe: Path, rom: Path, out: Path,
             raise ValueError("Ordinary idle boot is not idempotent after "
                              "normalization: " + ", ".join(changed))
         named_files = snapshot(named_user, auth_files)
+    # Obstruct only the disposable scratch directory with a regular file.
+    # Never mutate or redirect career files, and never remove an existing
+    # scratch path. The following ordinary named Practice boot is the cold retry.
+    obstruction = named_user / "practice-session"
+    marker = b"disposable practice scratch obstruction\n"
+    with obstruction.open("xb") as stream:
+        stream.write(marker)
+    refused = run_game(
+        exe, rom, named_user, out / "named_p1_practice_scratch_refused", "11",
+        "turbo on\nwait 600\nquit\n", video, timeout)
+    require_practice_scratch_refusal(refused)
+    verify_boot_sram(refused, named_files["saves/profile-mike/save.srm"],
+                     profile="mike")
+    if (obstruction.is_symlink() or not obstruction.is_file() or
+            obstruction.read_bytes() != marker):
+        raise ValueError("Practice refusal modified the scratch obstruction")
+    changed = record_boundary(receipts, receipt_path, "after_scratch_refusal",
+                              named_user, named_files, "pre_practice_original")
+    if changed:
+        raise ValueError("Refused Practice altered named data: " +
+                         ", ".join(changed))
+    refused_archive = named_user / "runs" / "mike"
+    if refused_archive.exists() and (
+            refused_archive.is_symlink() or list(refused_archive.rglob("*.urrun"))):
+        raise ValueError("Refused Practice minted an earned completed run")
+    obstruction.unlink()
+
     # Compare exact actual guest-created profile bytes, with no fixture
     # seeding or data repair; the P1 files must survive a fresh practice game.
     named_log = run_game(
@@ -409,6 +463,9 @@ def run(exe: Path, rom: Path, out: Path,
             (out / "named_p1_practice_hard_killed" /
              "kill-receipt.json").read_text(encoding="utf-8")),
         "boundary_receipts": receipts,
+        "scratch_refusal_without_guest_admission": True,
+        "scratch_refusal_named_bytes_unchanged": True,
+        "scratch_refusal_cold_retry_admitted_and_restored": True,
         "hard_killed_practice_named_bytes_unchanged": True,
         "boot_after_practice_kill_exact_sram": True,
         "practice_after_kill_admitted_and_restored": True,

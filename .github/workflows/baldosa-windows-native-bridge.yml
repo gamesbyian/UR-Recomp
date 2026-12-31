@@ -2432,6 +2432,7 @@ jobs:
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_source_practice_dragster/report.json
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_source_practice_dragster/game1_practice_stock_dragster/log.txt
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_source_practice_dragster/named_p1_creation/log.txt
+            ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_source_practice_dragster/named_p1_practice_scratch_refused/log.txt
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_source_practice_dragster/named_p1_practice_guest/log.txt
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_source_practice_dragster/named_p1_practice_hard_killed/log.txt
             ${{ runner.temp }}/UR Baldosa Win32 Pause Route/native_source_practice_dragster/named_p1_practice_hard_killed/kill-receipt.json

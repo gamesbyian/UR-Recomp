@@ -1038,8 +1038,10 @@ int replay_selection_course() {
     return course;
 }
 bool g_replay_result_raster_captured = false;
+bool g_replay_stopped_raster_captured = false;
 void cancel_private_replay(const char* reason) {
     g_replay_result_raster_captured = false;
+    g_replay_stopped_raster_captured = false;
     g_replay_result_feedback = ur::product::BaldosaNativeRunSaveFeedback::None;
     if (g_private_replay.phase() != ur::product::NativeReplayPhase::Idle)
         std::fprintf(stderr, "UR_BALDOSA_PRIVATE_REPLAY cancelled=%s\n", reason);
@@ -3380,6 +3382,12 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
             painter, reinterpret_cast<std::uint32_t*>(dst),
             static_cast<int>(pitch / 4), height, save_feedback, width);
         using Feedback = ur::product::BaldosaNativeRunSaveFeedback;
+        if (drawn && !g_replay_stopped_raster_captured &&
+            save_feedback == Feedback::ReplayStopped) {
+            g_replay_stopped_raster_captured = true;
+            capture_modern_title_native_frame(dst, pitch, width, height,
+                "replay-stopped", true);
+        }
         if (drawn && !g_replay_result_raster_captured &&
             (save_feedback == Feedback::ReplayComplete ||
              save_feedback == Feedback::ReplayMismatch)) {

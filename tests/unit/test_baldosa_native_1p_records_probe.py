@@ -86,6 +86,24 @@ class NativeOnePlayerRecordsProbeTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     probe.replay_result_raster(work, "")
 
+    def test_shortened_replay_preserves_prefix_and_recomputes_checksum(self):
+        body = (b"URRUN 1\nframe_count 200\ninput 0 80 10 0\n"
+                b"input 100 50 20 0\ninput 160 40 40 0\nEND\n")
+        def signed(data):
+            fnv = 1469598103934665603
+            for byte in data:
+                fnv = ((fnv ^ byte) * 1099511628211) & 0xffffffffffffffff
+            return data + f"checksum {fnv:016x}\n".encode("ascii")
+        source = signed(body)
+        expected = signed(b"URRUN 1\nframe_count 120\ninput 0 80 10 0\n"
+                          b"input 100 20 20 0\nEND\n")
+        self.assertEqual(probe.shortened_replay_record(source), expected)
+        for frames in (0, 200, 201):
+            with self.assertRaises(ValueError):
+                probe.shortened_replay_record(source, frames)
+        with self.assertRaises(ValueError):
+            probe.shortened_replay_record(source.replace(b"100 50", b"100 51"))
+
     def test_fresh_game_records_must_be_read_only_and_exact(self):
         complete = (
             "UR_BALDOSA_NATIVE_PROFILE APPLIED profile=native-ci-rider "

@@ -3751,6 +3751,17 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
         // Observe the actual rendered child page, only for the cold witness.
         if (view.tournament_open) {
             const char* mode = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE");
+            if (mode && std::strcmp(mode, "39") == 0 &&
+                    !std::getenv("UR_BALDOSA_QA_TOURNAMENT_COLD_VARIANT") &&
+                    view.tournament_page == "SETUP" &&
+                    view.tournament_detail == "SELECT AT LEAST 2 RACERS") {
+                static bool refusal_painted = false;
+                if (!refusal_painted) {
+                    refusal_painted = true;
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_TOURNAMENT_SETUP painted=SELECT AT LEAST 2 RACERS\n");
+                }
+            }
             if (mode && std::strcmp(mode, "40") == 0) {
                 static std::string previous_page;
                 if (previous_page != view.tournament_page) {
@@ -6833,6 +6844,57 @@ static void drive_root_smoke(unsigned frame) {
                         std::abort();
                     std::fprintf(stderr,
                         "UR_BALDOSA_TOURNAMENT_P2 modal_back_repress_ignored=1\n");
+                }
+                // Initial two-racer Setup: use normal P1 SDL edges to
+                // deselect one entrant, refuse START, restore the same
+                // entrant and retry in this frozen session. Preserve the
+                // existing P2 hold and the normal 370/440 create/arm edges.
+                if (frame == 284u || frame == 285u ||
+                    frame == 310u || frame == 311u ||
+                    frame == 330u || frame == 331u ||
+                    frame == 340u || frame == 341u ||
+                    frame == 350u || frame == 351u) {
+                    if (frame == 284u &&
+                        (!g_tournament_panel_open ||
+                         g_tournament_panel.page != Page::Setup ||
+                         g_tournament_panel.cursor != 0 ||
+                         g_tournament_panel.selected.size() != 2 ||
+                         !g_tournament_panel.selected[0] ||
+                         ur::product::local_tournament_setup_selected_count(g_tournament_panel) != 2))
+                        std::abort();
+                    if (frame == 310u &&
+                        (g_tournament_panel.page != Page::Setup ||
+                         g_tournament_panel.cursor !=
+                             ur::product::local_tournament_setup_start_row(g_tournament_panel) ||
+                         ur::product::local_tournament_setup_selected_count(g_tournament_panel) != 1))
+                        std::abort();
+                    const auto button = frame == 330u || frame == 331u
+                        ? SDL_GAMEPAD_BUTTON_DPAD_DOWN
+                        : frame == 350u || frame == 351u
+                            ? SDL_GAMEPAD_BUTTON_DPAD_UP : SDL_GAMEPAD_BUTTON_SOUTH;
+                    if (!SDL_SetJoystickVirtualButton(pads[0], button,
+                            frame == 284u || frame == 310u || frame == 330u ||
+                            frame == 340u || frame == 350u)) std::abort();
+                    return;
+                }
+                if (frame == 320u || frame == 360u) {
+                    const bool refused = frame == 320u;
+                    if (!g_tournament_panel_open || !g_tournament_modal_frozen ||
+                        g_tournament_panel.page != Page::Setup ||
+                        g_tournament_panel.cursor !=
+                            ur::product::local_tournament_setup_start_row(g_tournament_panel) ||
+                        ur::product::local_tournament_setup_selected_count(g_tournament_panel) !=
+                            (refused ? 1u : 2u) ||
+                        (refused ? g_tournament_notice != "SELECT AT LEAST 2 RACERS"
+                                 : !g_tournament_notice.empty()) ||
+                        g_tournament_session || g_tournament_host.awaiting_capture() ||
+                        !confirmed_join_still_admissible() ||
+                        g_stock_target != -1 || g_stock_handed_off ||
+                        g_last_native_destination_stage != "local-tournament")
+                        std::abort();
+                    std::fprintf(stderr, "UR_BALDOSA_TOURNAMENT_SETUP %s\n",
+                        refused ? "refused=1 selected=1 stock_denied=1"
+                                : "retry_ready=1 selected=2 notice_cleared=1");
                 }
                 // East is also the original game's SNES A/stunt bit.
                 // A new press wholly inside the frozen Fixtures page must

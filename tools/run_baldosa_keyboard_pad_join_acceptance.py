@@ -68,6 +68,20 @@ def ordered(log: str, stages: tuple[str, ...], label: str) -> None:
         raise ValueError(f"{label}: stages out of order")
 
 
+def verify_tournament_setup_retry(log: str) -> None:
+    """Witness a real Setup refusal, corrected selection and earned fixture."""
+    ordered(log, (
+        "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
+        "UR_BALDOSA_TOURNAMENT_SETUP painted=SELECT AT LEAST 2 RACERS",
+        "UR_BALDOSA_TOURNAMENT_SETUP refused=1 selected=1 stock_denied=1",
+        "UR_BALDOSA_TOURNAMENT_SETUP retry_ready=1 selected=2 notice_cleared=1",
+        "UR_BALDOSA_NATIVE_TOURNAMENT event_created=1",
+        "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=0",
+        "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d",
+        "UR_BALDOSA_NATIVE_TOURNAMENT receipt=committed",
+    ), "explicit tournament setup refusal and retry")
+
+
 def verify_tournament_freeze(log: str) -> None:
     """Require an acknowledged, painted modal and unchanged guest on release."""
     prefix = "UR_BALDOSA_TOURNAMENT_FREEZE "
@@ -1664,13 +1678,7 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
     verify_tournament_freeze(tournament_log)
     verify_tournament_p2_modal_input(tournament_log)
     tournament_result = verify_controller_only_two_pad_race(tournament_log)
-    ordered(tournament_log, (
-        "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
-        "UR_BALDOSA_NATIVE_TOURNAMENT event_created=1",
-        "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=0",
-        "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d",
-        "UR_BALDOSA_NATIVE_TOURNAMENT receipt=committed",
-    ), "explicit tournament")
+    verify_tournament_setup_retry(tournament_log)
     if "stage=local-tournament " not in tournament_log:
         raise ValueError("Tournament panel was never painted")
     if "receipt=rejected" in tournament_log or "receipt=pending" in tournament_log:

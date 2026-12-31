@@ -19,6 +19,29 @@ def body(start: str) -> str:
 
 
 class KeyboardPadJoinTests(unittest.TestCase):
+    def test_tournament_setup_retry_requires_painted_refusal_before_creation(self):
+        stages = (
+            "UR_BALDOSA_NATIVE_TOURNAMENT panel_opened=1",
+            "UR_BALDOSA_TOURNAMENT_SETUP painted=SELECT AT LEAST 2 RACERS",
+            "UR_BALDOSA_TOURNAMENT_SETUP refused=1 selected=1 stock_denied=1",
+            "UR_BALDOSA_TOURNAMENT_SETUP retry_ready=1 selected=2 notice_cleared=1",
+            "UR_BALDOSA_NATIVE_TOURNAMENT event_created=1",
+            "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=0",
+            "UR_BALDOSA_MODERN_ROOT stock_entered players=2 menu=3d",
+            "UR_BALDOSA_NATIVE_TOURNAMENT receipt=committed",
+        )
+        runner.verify_tournament_setup_retry("\n".join(stages))
+        for invalid in (
+            stages[:1] + stages[2:],
+            stages[:2] + stages[3:],
+            stages[:3] + stages[4:],
+            stages[:1] + (stages[4],) + stages[1:4] + stages[5:],
+            stages[:2] + (stages[2] + " extra",) + stages[3:],
+            stages[:2] + (stages[1],) + stages[2:],
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                runner.verify_tournament_setup_retry("\n".join(invalid))
+
     def test_only_a_keyboard_p1_lets_the_lone_pad_join_as_p2(self):
         pad = body('extern "C" int ur_baldosa_modern_root_gamepad(')
         move = pad[pad.index("// Keyboard + one pad"):]

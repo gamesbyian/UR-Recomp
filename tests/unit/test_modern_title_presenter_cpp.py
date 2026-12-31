@@ -57,8 +57,8 @@ class NativeModernTitleTest(unittest.TestCase):
             self.assertIn(f'std::strcmp(opt, "{mode}") == 0', source)
         # The new earned-tour witnesses must remain within the bounded
         # dispatcher and use only the ordinary desktop key entry point.
-        self.assertIn("mode < 1 || mode > 54", source)
-        for stale_limit in (40, 42, 47, 48, 49, 50, 51, 52, 53):
+        self.assertIn("mode < 1 || mode > 55", source)
+        for stale_limit in (40, 42, 47, 48, 49, 50, 51, 52, 53, 54):
             self.assertNotIn(f"mode < 1 || mode > {stale_limit}", source)
         # Anonymous VS uses ordinary semantic pad edges, never a direct
         # stock request or guest-state mutation.

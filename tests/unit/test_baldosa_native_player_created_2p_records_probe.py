@@ -60,6 +60,35 @@ class NativePlayerCreated2PJourneyUnit(unittest.TestCase):
         self.assertTrue(script.endswith("dump after-source-2p-drive\nquit\n"))
         self.assertNotIn("write ", script.lower())
 
+    def test_named_vs_requires_fresh_distinct_seats_after_cancel(self):
+        root = "UR_BALDOSA_MODERN_ROOT "
+        log = "\n".join((
+            root + "join_opened=1 players=2",
+            root + "join_confirmed seat=1",
+            root + "join_closed=1",
+            "UR_BALDOSA_NAMED_VS cancelled=1",
+            root + "join_opened=1 players=2",
+            "UR_BALDOSA_NAMED_VS reopened_match=1 fresh_seats=1",
+            root + "join_confirmed seat=1",
+            "UR_BALDOSA_NAMED_VS distinct_seats=1 p1_only=1",
+            root + "join_confirmed seat=2",
+            root + "stock_requested players=2",
+            root + "vs_requested=1",
+            root + "stock_entered players=2 menu=3e",
+        )) + "\n"
+        flow.verify_named_vs_join(log)
+        for bad in (
+            log.replace("menu=3e", "menu=3d"),
+            log.replace("fresh_seats=1", "fresh_seats=0"),
+            log.replace("seat=2", "seat=1"),
+            log.replace(root + "join_closed=1\n", ""),
+            log + root + "stock_requested players=2\n",
+            log + "UR_BALDOSA_NATIVE_MATCH CAPTURED=1\n",
+            log + "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=0\n",
+        ):
+            with self.assertRaises(ValueError):
+                flow.verify_named_vs_join(bad)
+
     def test_legacy_anonymous_bootstrap_is_never_named_save_authority(self):
         with tempfile.TemporaryDirectory() as directory:
             user = Path(directory)

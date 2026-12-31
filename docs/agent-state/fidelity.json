@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 523,
+  "revision": 524,
   "status": "running",
-  "updated_utc": "2026-12-31T07:06:15Z",
+  "updated_utc": "2026-12-31T07:57:51.486Z",
   "last_confirmed": {
-    "kind": "private_replay_result_raster_witness_pr_opened",
-    "source_sha": "108e80796fd50074b5d450f187c80d721e2a6c5a",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3601",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev522 and Windows rev611. Main4674787faf42dd5c79b0d434558ee1f4ce387797. Followed existing #3600 evidence gap: actual result raster had not been witnessed. PR3601 adds a bounded opt-in one-shot post-overlay PAM capture to the existing host capture writer and uses existing authentic 1P -> cold Records -> private playback route (smoke38). Probe requires exactly one success raster, exact dimensions/receipt FNV and centered yellow horizontal border plus nonempty multicolumn/multirow text ink, retains file SHA256 and explicitly uploads only the named replay PAM with existing logs; no extra guest journey or manual dispatch. Synthetic 256/342 admission cases reject blank/missing/duplicate receipts, not actual gameplay or OCR. Verified four-file PR patch and exact head108e80796fd50074b5d450f187c80d721e2a6c5a. At lookup Windows52920788789 in progress, tooling52920788833, seam52920788772, hygiene52920788872 queued; visual SDL52920788796 skipped. New tests and live raster not yet executed/inspected. Need inspect exact run, check actual capture and whether turbo renders this frame; repair at cause if absent, preserve all career bytes and result checks. Capture label remains legacy MODERN_TITLE receipt because same writer; not final drawable or physical display evidence. Native mismatch/cancellation remain unverified. No gameplay/authority/format changes, merge, nominee replacement or formal credit. Retain QA08/Zoo auditory holds; Windows owns active VS return. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "private_replay_raster_verified_guard_repaired",
+    "source_sha": "9b4af0d4ee0e5d23203d9d4307347a9ff69cf896",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3601#issuecomment-8248202990",
+    "result": "Native Windows run52920788789/job163840092211 passed. Independently downloaded artifact18312269142, ZIP SHA256 5c210e3b5f51b3ebecbe00c1a43b34e51c3a2305ebd6a157c135e55400845f77 matches GitHub digest, all CRCs valid. Actual private replay course1 admitted frame1029, settled exact_record_bytes=1 frames2254 publication=disabled, career baseline preserved. Source raster frame3296 256x224, SHA256 8e35d2453f34ec2e7f10ba502bf1299d500d38473f1e28510e3f11d1bc78c3bc and independently computed receipt FNV 1678a21812318f16; both centered border rows match, 360 yellow text pixels. Visually inspected nearest-neighbor enlargement: DRAGSTER COMPLETE stock result, MIKE 0:27.98, readable REPLAY COMPLETE strip, no apparent overlap with standings. Report confirms original record and career isolation. This is actual source raster, not final drawable, widescreen native, physical display, or mismatch/cancellation. Seam and hygiene passed; tooling52920788833/job163840092128 failed one obsolete exact source-string assertion for _wgetenv(L\"UR_BALDOSA_MODERN_TITLE_CAPTURE_DIR\") after sharing the capture writer. Fixed only that test on PR branch at 9b4af0d4ee0e5d23203d9d4307347a9ff69cf896: normalized whitespace, require exact selection of both wide Windows names and corresponding POSIX names; preserve wide fopen, filesystem cleanup, UTF-8 receipt and negative narrow-path assertions. Compared revisions: only this test changed. Automatic revised tooling52927275202, seam52927275214 and Windows52927275230 in progress; hygiene52927275263 passed, visual52927275243 skipped. No manual duplicate dispatch or merge. Main identical to original base at comparison, Windows rev612 active VS return remains separate. Retain QA08/Zoo auditory holds; no candidate or acceptance change. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -683,13 +683,18 @@
     52905775856,
     52905775967,
     52905775796,
-    52905775812
+    52905775812,
+    52920788833,
+    52920788772,
+    52920788789,
+    52920788872,
+    52920788796
   ],
   "next": {
     "work_id": "private_replay_result_raster_witness",
-    "action": "Resolve PR3601 automatic checks and integrate proportionately if exact native replay raster and existing career isolation checks pass.",
-    "first_move": "Inspect Windows52920788789 and tooling52920788833 exact-head execution and bounded replay PAM/receipt; diagnose actual paint/turbo or palette assumptions if failed. Compare current main and Windows lane for overlapping changes before expected-head merge.",
-    "pass_condition": "Real post-overlay replay completion raster from existing journey, receipt and source identity verified; retain explicit final drawable, mismatch, physical and formal qualification limitations."
+    "action": "Verify revised PR3601 required checks and integrate with proportionate evidence; then pursue distinct material gameplay issue.",
+    "first_move": "Check revised tooling52927275202 for repaired Unicode guard and all applicable checks; native Windows evidence already independently verified on identical production/probe source, no manual duplicate dispatch. Compare live main and expected-head merge once requirements satisfied.",
+    "pass_condition": "Required checks satisfied, exact integrated files verified; retain actual source-raster witness and explicit limitations."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -4170,7 +4175,7 @@
     }
   },
   "pending_private_replay_result_raster_witness": {
-    "status": "pr_open_automatic_checks_pending",
+    "status": "native_raster_verified_tooling_guard_repaired_checks_pending",
     "pr": 3601,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3601",
     "branch": "fidelity/private-replay-raster-witness-20261231",
@@ -4183,6 +4188,23 @@
       52920788872,
       52920788796
     ],
-    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev522 and Windows rev611. Main4674787faf42dd5c79b0d434558ee1f4ce387797. Followed existing #3600 evidence gap: actual result raster had not been witnessed. PR3601 adds a bounded opt-in one-shot post-overlay PAM capture to the existing host capture writer and uses existing authentic 1P -> cold Records -> private playback route (smoke38). Probe requires exactly one success raster, exact dimensions/receipt FNV and centered yellow horizontal border plus nonempty multicolumn/multirow text ink, retains file SHA256 and explicitly uploads only the named replay PAM with existing logs; no extra guest journey or manual dispatch. Synthetic 256/342 admission cases reject blank/missing/duplicate receipts, not actual gameplay or OCR. Verified four-file PR patch and exact head108e80796fd50074b5d450f187c80d721e2a6c5a. At lookup Windows52920788789 in progress, tooling52920788833, seam52920788772, hygiene52920788872 queued; visual SDL52920788796 skipped. New tests and live raster not yet executed/inspected. Need inspect exact run, check actual capture and whether turbo renders this frame; repair at cause if absent, preserve all career bytes and result checks. Capture label remains legacy MODERN_TITLE receipt because same writer; not final drawable or physical display evidence. Native mismatch/cancellation remain unverified. No gameplay/authority/format changes, merge, nominee replacement or formal credit. Retain QA08/Zoo auditory holds; Windows owns active VS return. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev522 and Windows rev611. Main4674787faf42dd5c79b0d434558ee1f4ce387797. Followed existing #3600 evidence gap: actual result raster had not been witnessed. PR3601 adds a bounded opt-in one-shot post-overlay PAM capture to the existing host capture writer and uses existing authentic 1P -> cold Records -> private playback route (smoke38). Probe requires exactly one success raster, exact dimensions/receipt FNV and centered yellow horizontal border plus nonempty multicolumn/multirow text ink, retains file SHA256 and explicitly uploads only the named replay PAM with existing logs; no extra guest journey or manual dispatch. Synthetic 256/342 admission cases reject blank/missing/duplicate receipts, not actual gameplay or OCR. Verified four-file PR patch and exact head108e80796fd50074b5d450f187c80d721e2a6c5a. At lookup Windows52920788789 in progress, tooling52920788833, seam52920788772, hygiene52920788872 queued; visual SDL52920788796 skipped. New tests and live raster not yet executed/inspected. Need inspect exact run, check actual capture and whether turbo renders this frame; repair at cause if absent, preserve all career bytes and result checks. Capture label remains legacy MODERN_TITLE receipt because same writer; not final drawable or physical display evidence. Native mismatch/cancellation remain unverified. No gameplay/authority/format changes, merge, nominee replacement or formal credit. Retain QA08/Zoo auditory holds; Windows owns active VS return. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "revised_head_sha": "9b4af0d4ee0e5d23203d9d4307347a9ff69cf896",
+    "evidence": {
+      "artifact_id": 18312269142,
+      "run_id": 52920788789,
+      "job_id": 163840092211,
+      "raster_sha256": "8e35d2453f34ec2e7f10ba502bf1299d500d38473f1e28510e3f11d1bc78c3bc",
+      "receipt_fnv": "1678a21812318f16",
+      "yellow_text_pixels": 360,
+      "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3601#issuecomment-8248202990"
+    },
+    "revised_runs": [
+      52927275202,
+      52927275214,
+      52927275230,
+      52927275243,
+      52927275263
+    ]
   }
 }

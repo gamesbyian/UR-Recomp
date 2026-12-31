@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 518,
+  "revision": 519,
   "status": "running",
-  "updated_utc": "2026-12-31T02:00:28.936Z",
+  "updated_utc": "2026-12-31T03:03:48Z",
   "last_confirmed": {
-    "kind": "records_writer_archive_guard_integrated",
-    "source_sha": "063f37f2838dea2e424fa7f0f2f763200c9e1cea",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3596",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev517 and Windows rev607. Exact PR3596 head8c9eebda097b04392e784dd8a2464970491c1fe3, automatic test merge16d97c220af8575b251573f387feff9cd6b510db: all four applicable workflows passed. Tooling52876056188/job163693001340 all four shards OK, 7755 tests including 174 skips, zero failures; path guard module measured 0.8137s, wrapper compiles/runs changed fixture and asserts both publisher checks. Windows52876056225/job163693001898 built actual PE and exercised empty first-user root -> played 1P -> third-game Records, native-created P1/P2 -> played match -> exact pair -> both fresh Records, and Unicode cold archives. Parallel journeys, packaging and launcher recovery passed. Execution seam52876056138 and hygiene52876056177 passed. Packaged launcher external junction rejection is separate boundary, not archive-junction evidence. Existing unmodified GetFileAttributesW-based archive guard, executed Linux redirect/missing-child fixture, source wiring and real ordinary Windows writes/readback justify ordinary integration without redundant full manual build. Actual NTFS archive junction and live save-failure result presentation remain untested; retain targeted Windows archive junction check when inexpensive compute is available. Reviewed all three patches; base identical to main immediately before expected-head squash merge 063f37f2838dea2e424fa7f0f2f763200c9e1cea; verified all three integrated main blobs match tested head. Windows #3597 owns disjoint VS witness. No further production edits, manual dispatch, physical/formal credit or nominee replacement. Next prioritize distinct material gameplay/persistence defect or complete unresolved player journey; retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "tournament_pair_path_admission_pr_open",
+    "source_sha": "ac16631c7cd42fdad43c8e49b0ff495a53acf919",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3598",
+    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, product plan, fidelity rev518 and Windows rev608 (#3597 VS witness remains Windows-owned). Main063f37f2838dea2e424fa7f0f2f763200c9e1cea. Source-confirmed discrepancy: exact tournament pair loader follows run/sidecar and directory redirects while native Records rejects them. Cold receipt may award standings for an unavailable pair; live fixture credit uses same loader. PR3598 uses existing native archive and real-file guard for both exact pair artifacts, including Windows reparse attributes, before decode. No scoring, codec, authority or persistence format changes. Existing result-link compiled fixture extended with disposable real POSIX directory, ancestor, run and sidecar links; verifies refusal, unchanged pending state/no new receipt, all-or-nothing restore and exact direct recovery. Windows alias-specific cases are not executed by POSIX fixture; no actual NTFS alias gameplay or new compiled execution yet. Exact two-file compare and blobs verified. Automatic checks [{\"id\":52891206027,\"name\":\"Native build and boot smoke\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52891206001,\"name\":\"Windows tournament coordinator UTF-8 lifecycle regression\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52891206000,\"name\":\"Windows tournament result-link UTF-8 regression\",\"status\":\"completed\",\"conclusion\":\"success\"},{\"id\":52891206011,\"name\":\"Baldosa native Windows x64 bridge feasibility\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52891205996,\"name\":\"Local multiplayer product contracts\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52891205967,\"name\":\"Repository hygiene\",\"status\":\"completed\",\"conclusion\":\"success\"}]. Next verify compiled regressions and applicable native Windows journeys; fix failures at cause, verify current main and expected-head merge if proportionate evidence sufficient. No manual duplicate dispatch, candidate replacement, physical or formal credit. Retain QA08/Zoo auditory holds, targeted NTFS archive-junction and live save failure evidence gap. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -675,10 +675,10 @@
     52876056138
   ],
   "next": {
-    "work_id": "next_material_runtime_defect",
-    "action": "Prioritize demonstrated material runtime defects or incomplete player journeys; retain targeted archive-junction evidence gap.",
-    "first_move": "Read current main policy, Windows lane and unresolved journey evidence. Avoid overlap with VS #3597. Obtain a targeted NTFS archive-junction test when inexpensive Windows compute is available; otherwise pursue a distinct material defect. Preserve QA08/Zoo auditory holds.",
-    "pass_condition": "Resolve a source- or runtime-demonstrated material product defect with proportionate verification and integration; distinguish actual Windows behavior from compiled fixture or source evidence."
+    "work_id": "tournament_pair_path_admission",
+    "action": "Verify and integrate PR #3598 if applicable checks and compiled regressions pass.",
+    "first_move": "Inspect exact head ac16631c7cd42fdad43c8e49b0ff495a53acf919 automatic workflows, compiled result-link test and ordinary native Windows tournament journeys. Fix demonstrated failures at cause, compare current main and shared Windows changes before expected-head merge. Retain direct NTFS and live save-failure evidence gaps.",
+    "pass_condition": "Verified applicable checks and actual compiled redirected-pair refusal/recovery; ordinary Windows fixture persistence and cold retrieval remain working; source integration confirmed."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -4092,5 +4092,26 @@
       "skipped": 174,
       "failures": 0
     }
+  },
+  "pending_tournament_pair_path_admission": {
+    "status": "pr_open_pending_checks",
+    "pr": 3598,
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3598",
+    "branch": "fidelity/tournament-pair-path-admission-20261231",
+    "base_sha": "063f37f2838dea2e424fa7f0f2f763200c9e1cea",
+    "head_sha": "ac16631c7cd42fdad43c8e49b0ff495a53acf919",
+    "blobs": {
+      "native/product/local_tournament_result_link_store.cpp": "a30fec100e3d1217cac9bab664b2930e56bdb5bf",
+      "tests/native/local_tournament_result_link_store_test.cpp": "c305b8f9e99c75b436fac26fb53596e386a2be60"
+    },
+    "runs": [
+      52891206027,
+      52891206001,
+      52891206000,
+      52891206011,
+      52891205996,
+      52891205967
+    ],
+    "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, product plan, fidelity rev518 and Windows rev608 (#3597 VS witness remains Windows-owned). Main063f37f2838dea2e424fa7f0f2f763200c9e1cea. Source-confirmed discrepancy: exact tournament pair loader follows run/sidecar and directory redirects while native Records rejects them. Cold receipt may award standings for an unavailable pair; live fixture credit uses same loader. PR3598 uses existing native archive and real-file guard for both exact pair artifacts, including Windows reparse attributes, before decode. No scoring, codec, authority or persistence format changes. Existing result-link compiled fixture extended with disposable real POSIX directory, ancestor, run and sidecar links; verifies refusal, unchanged pending state/no new receipt, all-or-nothing restore and exact direct recovery. Windows alias-specific cases are not executed by POSIX fixture; no actual NTFS alias gameplay or new compiled execution yet. Exact two-file compare and blobs verified. Automatic checks [{\"id\":52891206027,\"name\":\"Native build and boot smoke\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52891206001,\"name\":\"Windows tournament coordinator UTF-8 lifecycle regression\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52891206000,\"name\":\"Windows tournament result-link UTF-8 regression\",\"status\":\"completed\",\"conclusion\":\"success\"},{\"id\":52891206011,\"name\":\"Baldosa native Windows x64 bridge feasibility\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52891205996,\"name\":\"Local multiplayer product contracts\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":52891205967,\"name\":\"Repository hygiene\",\"status\":\"completed\",\"conclusion\":\"success\"}]. Next verify compiled regressions and applicable native Windows journeys; fix failures at cause, verify current main and expected-head merge if proportionate evidence sufficient. No manual duplicate dispatch, candidate replacement, physical or formal credit. Retain QA08/Zoo auditory holds, targeted NTFS archive-junction and live save failure evidence gap. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

@@ -10,9 +10,9 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 538,
+  "revision": 539,
   "status": "running",
-  "updated_utc": "2026-12-31T22:04:56.033Z",
+  "updated_utc": "2026-12-31T23:02:31.224Z",
   "last_confirmed": {
     "kind": "tournament_setup_native_retry_integrated",
     "source_sha": "59888f43641aa0c2908c069f4591fa87276573a7",
@@ -731,10 +731,10 @@
     53038318094
   ],
   "next": {
-    "work_id": "distinct_material_gameplay_defect",
-    "action": "Prioritize a distinct demonstrated material defect or incomplete player journey; defer further tournament refusal instrumentation unless new evidence implies material risk.",
-    "first_move": "Read live main policy and both checkpoint summaries; inspect relevant current issues/player journey evidence, select a bounded source-grounded correction or discriminator avoiding Windows overlap.",
-    "pass_condition": "Working behavior integrated with proportionate actual runtime evidence, or credible product risk bounded with explicit disposition; preserve formal acceptance holds."
+    "work_id": "records_replay_freeze_fault",
+    "action": "Inspect exact-head automatic results for PR3612, repair failures at cause and integrate with proportionate verification.",
+    "first_move": "Read current AGENTS/checkpoint; inspect PR3612 head and workflow jobs; verify compiled injected-fault regression and native existing replay coverage, then expected-head merge if eligible. Coordinate against Windows ghost work.",
+    "pass_condition": "Corrected fail-closed path integrated with compiled regression and applicable native compatibility results; distinguish injected failure from observed natural Windows freeze loss; no formal acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -947,7 +947,7 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6",
     "prior_source_sha": "019ab74d59ec824c5d1d356403d9a3e3bf91190c"
   },
-  "last_continuation": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev537. PR3610 exact head9a4c615299e50d36a26e8ce610f86dc0b6a962b6: four applicable automatic workflows passed, SDL skipped. Tooling job164231286571: 7765 tests including174 skips, zero failures. Native Windows job164231286543 actual parallel journeys passed. Downloaded artifact18361785143, independently inspected initial tournament and cold logs and earned manifest; successful compositor paint SELECT AT LEAST 2 RACERS, one entrant refusal with stock denied, same-session correction to two and cleared notice, event create/arm, guest frozen frame232 with208 paints and unchanged WRAM, actual stock 2P race result2761/2758 hundredths winner2 with2232 input frames and committed receipt; cold STANDINGS/HISTORY show Andrew champion. All three fixture/run/match SHA256 recomputed and matched manifest. Main base unchanged before expected-head squash59888f43641aa0c2908c069f4591fa87276573a7, all three changed blobs match tested head, squash and main. Compositor observation not independent pixel legibility or physical display; ninth entrant compiled-only. No production behavior change, redundant dispatch, candidate replacement or formal acceptance. Next distinct material gameplay/player journey, coordinate Windows, retain QA08/Zoo auditory holds; further refusal instrumentation only on credible material risk. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+  "last_continuation": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and fidelity rev538; Windows rev626 integrated wide pause and next owns widescreen ghost. Reviewed live open QA issues and shipping native root. Source-confirmed pending Records replay may survive loss of acknowledged modal freeze (pause state/frame/WRAM fault); fault closes already-closed child and sets retry notice but next guest callback can consume pending request and launch stale replay without fresh confirmation. PR3612 from exact main8fd04a19a2a9ca5d01f88a5188484fe6fe1dbb34 revokes queued request at Records freeze failure; extracted shipping host tick regression covers pause loss, frame mismatch, WRAM mismatch, normal deferred resume/refusal then acknowledged retry, ordinary Records fault. No change to save ownership, gameplay, normal replay, or Windows ghost work. Exact head3299590b4b49a67a599484cece8947b0d3d3b2ea. Four automatic workflows queued/in progress at lookup, visual baseline skipped. No actual natural native freeze failure or compiled execution confirmed yet. Next inspect exact-head checks, repair failure at cause and integrate proportionately. Retain QA08/Zoo auditory holds, no redundant dispatch, candidate replacement, physical or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
     "base_sha": "40b4faefde46098d064877d9675b0edcab048cf9",
@@ -4478,5 +4478,25 @@
       "tools/baldosa_native_modern_root.cpp": "ebc733a3d2ac31251a134b4df85f822e0e32134e",
       "tools/run_baldosa_keyboard_pad_join_acceptance.py": "8213df26c6a64742a72c230403f5ccbd2a26701d"
     }
+  },
+  "pending_records_replay_freeze_fault": {
+    "status": "pr_open_checks_pending",
+    "pr": 3612,
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3612",
+    "branch": "fidelity/replay-freeze-fault-20261231",
+    "base_sha": "8fd04a19a2a9ca5d01f88a5188484fe6fe1dbb34",
+    "head_sha": "3299590b4b49a67a599484cece8947b0d3d3b2ea",
+    "blobs": {
+      "tools/baldosa_native_modern_root.cpp": "d320ea7bc91dcbf2dfa9c0307ed9b21987a44ea2",
+      "tests/unit/test_baldosa_native_1p_records_probe.py": "9d5c55d22901849f3c658e6c3f9ae4c11ffb1523"
+    },
+    "runs": [
+      53052469447,
+      53052469574,
+      53052469515,
+      53052469586,
+      53052469611
+    ],
+    "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and fidelity rev538; Windows rev626 integrated wide pause and next owns widescreen ghost. Reviewed live open QA issues and shipping native root. Source-confirmed pending Records replay may survive loss of acknowledged modal freeze (pause state/frame/WRAM fault); fault closes already-closed child and sets retry notice but next guest callback can consume pending request and launch stale replay without fresh confirmation. PR3612 from exact main8fd04a19a2a9ca5d01f88a5188484fe6fe1dbb34 revokes queued request at Records freeze failure; extracted shipping host tick regression covers pause loss, frame mismatch, WRAM mismatch, normal deferred resume/refusal then acknowledged retry, ordinary Records fault. No change to save ownership, gameplay, normal replay, or Windows ghost work. Exact head3299590b4b49a67a599484cece8947b0d3d3b2ea. Four automatic workflows queued/in progress at lookup, visual baseline skipped. No actual natural native freeze failure or compiled execution confirmed yet. Next inspect exact-head checks, repair failure at cause and integrate proportionately. Retain QA08/Zoo auditory holds, no redundant dispatch, candidate replacement, physical or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

@@ -3100,9 +3100,19 @@ extern "C" int ur_baldosa_modern_root_gamepad(
             g_title_guest_frame);
         return 1;
     }
-    if (!g_visible)
-        return button == kGamepadBtn_B && first_press &&
-               reopen_on_observed_stock_main() ? 1 : 0;
+    if (!g_visible) {
+        const bool reopened = button == kGamepadBtn_B && first_press &&
+            reopen_on_observed_stock_main();
+        // Mode 55 needs evidence from the actual dispatched P1 edge, not
+        // merely from successfully setting a virtual joystick button.
+        if (button == kGamepadBtn_B && first_press && !reopened &&
+            g_handed_off_vs && g_ram[0x0313u] == 1u) {
+            const char* probe = std::getenv("UR_BALDOSA_MODERN_ROOT_KEY_SMOKE");
+            if (probe && std::strcmp(probe, "55") == 0)
+                std::fprintf(stderr, "UR_BALDOSA_NAMED_VS live_back_dispatched=1 reopened=0\n");
+        }
+        return reopened ? 1 : 0;
+    }
     if (!first_press) return 1;
     if (ur::product::modern_title_active(g_title)) {
         if (action == 2)
@@ -4268,7 +4278,8 @@ static void drive_root_smoke(unsigned frame) {
         char* parse_end = nullptr;
         const long mode = opt && *opt ? std::strtol(opt, &parse_end, 10) : 0;
         const bool source_return_probe =
-            (mode == 30 || mode == 31 || mode == 32 || mode == 34 || mode == 39) &&
+            (mode == 30 || mode == 31 || mode == 32 || mode == 34 || mode == 39 ||
+             mode == 55) &&
             g_stock_handed_off && !g_visible;
         if ((!g_visible && !g_original_attract_visible &&
              !source_return_probe) ||
@@ -4287,6 +4298,38 @@ static void drive_root_smoke(unsigned frame) {
     if (std::strcmp(opt, "55") == 0) {
 #if SNESRECOMP_SDL3
         static SDL_Joystick* pads[2] = {};
+        // Continue the same native SDL journey into live VS gameplay.
+        // Never manufacture a stock MAIN observation or a race flag.
+        static unsigned live_frames = 0;
+        static unsigned back_stage = 0;
+        static unsigned back_frame = 0;
+        if (!g_visible && g_stock_handed_off) {
+            const bool live_vs = g_handed_off_players == 2u &&
+                g_handed_off_vs && g_handed_off_saw_race &&
+                g_ram[0x0313u] == 1u && g_ram[0x0053u] == 0x10u &&
+                g_ram[0x0054u] == 0x86u && g_ram[0x0e1fu] != 0u;
+            if (back_stage == 0) {
+                live_frames = live_vs ? live_frames + 1u : 0u;
+                if (live_frames >= 8u) {
+                    if (!pads[0] || !SDL_SetJoystickVirtualButton(
+                            pads[0], SDL_GAMEPAD_BUTTON_EAST, true)) std::abort();
+                    back_frame = frame;
+                    back_stage = 1;
+                    std::fprintf(stderr, "UR_BALDOSA_NAMED_VS live_back_pressed=1\n");
+                }
+            } else if (back_stage == 1 && frame > back_frame) {
+                if (!SDL_SetJoystickVirtualButton(
+                        pads[0], SDL_GAMEPAD_BUTTON_EAST, false)) std::abort();
+                back_stage = 2;
+            } else if (back_stage == 2 && frame >= back_frame + 8u) {
+                if (!live_vs || g_stock_main_reentry_stable != 0u)
+                    std::abort();
+                back_stage = 3;
+                std::fprintf(stderr, "UR_BALDOSA_NAMED_VS live_back_denied=1 still_vs=1\n");
+            }
+            return;
+        }
+        if (back_stage != 0 && back_stage != 3) std::abort();
         if (frame == 50u || frame == 52u) {
             const int i = frame == 50u ? 0 : 1;
             SDL_VirtualJoystickDesc desc;

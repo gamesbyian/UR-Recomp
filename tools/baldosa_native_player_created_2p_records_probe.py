@@ -60,6 +60,9 @@ def verify_named_vs_join(log: str) -> None:
         prefix + "stock_requested players=2",
         prefix + "vs_requested=1",
         prefix + "stock_entered players=2 menu=3e",
+        "UR_BALDOSA_NAMED_VS live_back_pressed=1",
+        "UR_BALDOSA_NAMED_VS live_back_dispatched=1 reopened=0",
+        "UR_BALDOSA_NAMED_VS live_back_denied=1 still_vs=1",
     ]
     relevant = ("join_opened", "join_confirmed", "join_closed",
                 "stock_requested", "stock_entered", "vs_requested")
@@ -68,7 +71,8 @@ def verify_named_vs_join(log: str) -> None:
                 line.startswith(tuple(prefix + name for name in relevant))]
     if observed != stages or any(token in log for token in (
             prefix + "stock_rejected=", prefix + "join_rejected",
-            prefix + "unbound_2p_", "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=",
+            prefix + "unbound_2p_", prefix + "reopened=1",
+            "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=",
             "UR_BALDOSA_NATIVE_MATCH CAPTURED=1")):
         raise ValueError(f"Named VS join cancelled, substituted or out of order: {observed}")
 
@@ -330,6 +334,7 @@ def run(exe: Path, rom: Path, fixture: Path, out: Path,
         "scope": "two-native-ui-created-players-played-source-2p-and-both-ui-selected-records",
         "actual_frontend_created_profiles": [P1, P2],
         "named_vs_cancel_reopen_distinct_sdl_seats": True,
+        "named_vs_live_back_denied": True,
         "p1_p2_created_through_native_gamepad_handler": True,
         "observed_stock_riders": [0, 2],
         "observed_source_guest_result": source_result,

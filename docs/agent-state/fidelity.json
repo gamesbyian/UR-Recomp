@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 515,
+  "revision": 516,
   "status": "running",
-  "updated_utc": "2026-12-30T23:07:30Z",
+  "updated_utc": "2026-12-30T23:58:35Z",
   "last_confirmed": {
-    "kind": "incomplete_multiplayer_pair_records_pr_opened",
-    "source_sha": "36e5d636c2a4914351c2a40412881d24acd161cf",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3595",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev514 and Windows rev604 (#3594 owns ordinary VS route). Current main45d4f18597149ebf3126f205c278bb67bf295128. Reviewed open issues and existing Records publication/census tests. Concrete retained defect: production append_multiplayer_match_pair claims public .urrun.urmatch before .urrun, and existing process-cut test verifies actual exit77 at this exact boundary leaving one sidecar and zero runs; native 2P summary scans runs only, reporting zero unavailable pairs even for this known incomplete state. PR3595 exact head36e5d636c2a4914351c2a40412881d24acd161cf extends same catalog scan with optional orphan count consumed by native 2P summary; no new result authority, pair writes, format, or deletion; existing generic return catalog remains run-based. Preserve symlink rejection, include unreadable run entry status errors rather than suppressing. Existing compiled summary regression extended for sidecar-only, no earned results, complete exact sibling without double count and unrelated sidecar excluded. Writer crash witness is existing, reader fixture constructed, not a fresh live player process cut. Transient publication may be reported as incomplete until rescan. Exact four-file comparison and blobs verified. Automatic tooling52858988725, hygiene52858988721, Windows52858988739, native boot52858988711 and multiplayer contracts52858988722 queued/in progress. No executed new regression, merge, redundant manual dispatch, candidate change or formal/physical credit. Next inspect exact-head compiled native Records/catalog regressions and existing process-cut test results, native Windows and applicable checks; resolve failures at cause and compare live main before expected-head merge. Keep QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "incomplete_multiplayer_pair_records_integrated",
+    "source_sha": "0c6d43a5ce30b75e27bc3bf55daa31d0abcadbb4",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3595#issuecomment-8238701630",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev515 and Windows rev605. Exact PR3595 head36e5d636c2a4914351c2a40412881d24acd161cf: all five applicable automatic workflows passed. Tooling52858988725/job163635389544 all four shards OK (7754 tests including 174 skips, zero failures); measured native Records regression module 5.2198s, catalog 2.3542s and writer process-cut module 2.6333s. Checked wrappers: native Records test compiles changed summary regression and runs its assertions; writer test terminates separate process at sidecar-first boundary (exit77), checks one sidecar/zero runs and successful restart publication. Multiplayer contracts52858988722/job163635389223 ran 31 tests OK. Native Windows52858988739/job163635390141 actual PE including changed sources, earned Unicode ordinary 2P pair and cold Records for both players, parallel native journeys, packaging and launcher recovery passed. Native boot52858988711 and hygiene52858988721 passed. Reviewed all four patches; main identical to original base before expected-head squash merge0c6d43a5ce30b75e27bc3bf55daa31d0abcadbb4; verified main and all four integrated blobs match tested head. Reader regression constructs interrupted artifact state separately; no actual interrupted player save followed by live Records presentation performed. No archive mutation, manual duplicate dispatch, physical or formal acceptance or nominee replacement. Windows rev605 continues ordinary VS route; avoid duplication. Next pursue distinct material runtime defect or incomplete player journey with cheap discriminator, retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -663,7 +663,12 @@
     52841009367,
     52841009310,
     52841009199,
-    52841009229
+    52841009229,
+    52858988725,
+    52858988721,
+    52858988739,
+    52858988711,
+    52858988722
   ],
   "next": {
     "work_id": "records_incomplete_pair",
@@ -4022,7 +4027,7 @@
     }
   },
   "pending_records_incomplete_pair": {
-    "status": "pr_open_automatic_checks_pending",
+    "status": "merged_all_applicable_checks_passed",
     "pr": 3595,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3595",
     "branch": "fidelity/records-incomplete-pair-20261230",
@@ -4041,6 +4046,17 @@
       52858988711,
       52858988722
     ],
-    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev514 and Windows rev604 (#3594 owns ordinary VS route). Current main45d4f18597149ebf3126f205c278bb67bf295128. Reviewed open issues and existing Records publication/census tests. Concrete retained defect: production append_multiplayer_match_pair claims public .urrun.urmatch before .urrun, and existing process-cut test verifies actual exit77 at this exact boundary leaving one sidecar and zero runs; native 2P summary scans runs only, reporting zero unavailable pairs even for this known incomplete state. PR3595 exact head36e5d636c2a4914351c2a40412881d24acd161cf extends same catalog scan with optional orphan count consumed by native 2P summary; no new result authority, pair writes, format, or deletion; existing generic return catalog remains run-based. Preserve symlink rejection, include unreadable run entry status errors rather than suppressing. Existing compiled summary regression extended for sidecar-only, no earned results, complete exact sibling without double count and unrelated sidecar excluded. Writer crash witness is existing, reader fixture constructed, not a fresh live player process cut. Transient publication may be reported as incomplete until rescan. Exact four-file comparison and blobs verified. Automatic tooling52858988725, hygiene52858988721, Windows52858988739, native boot52858988711 and multiplayer contracts52858988722 queued/in progress. No executed new regression, merge, redundant manual dispatch, candidate change or formal/physical credit. Next inspect exact-head compiled native Records/catalog regressions and existing process-cut test results, native Windows and applicable checks; resolve failures at cause and compare live main before expected-head merge. Keep QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev514 and Windows rev604 (#3594 owns ordinary VS route). Current main45d4f18597149ebf3126f205c278bb67bf295128. Reviewed open issues and existing Records publication/census tests. Concrete retained defect: production append_multiplayer_match_pair claims public .urrun.urmatch before .urrun, and existing process-cut test verifies actual exit77 at this exact boundary leaving one sidecar and zero runs; native 2P summary scans runs only, reporting zero unavailable pairs even for this known incomplete state. PR3595 exact head36e5d636c2a4914351c2a40412881d24acd161cf extends same catalog scan with optional orphan count consumed by native 2P summary; no new result authority, pair writes, format, or deletion; existing generic return catalog remains run-based. Preserve symlink rejection, include unreadable run entry status errors rather than suppressing. Existing compiled summary regression extended for sidecar-only, no earned results, complete exact sibling without double count and unrelated sidecar excluded. Writer crash witness is existing, reader fixture constructed, not a fresh live player process cut. Transient publication may be reported as incomplete until rescan. Exact four-file comparison and blobs verified. Automatic tooling52858988725, hygiene52858988721, Windows52858988739, native boot52858988711 and multiplayer contracts52858988722 queued/in progress. No executed new regression, merge, redundant manual dispatch, candidate change or formal/physical credit. Next inspect exact-head compiled native Records/catalog regressions and existing process-cut test results, native Windows and applicable checks; resolve failures at cause and compare live main before expected-head merge. Keep QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "merge_sha": "0c6d43a5ce30b75e27bc3bf55daa31d0abcadbb4",
+    "integration": {
+      "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3595#issuecomment-8238701630",
+      "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev515 and Windows rev605. Exact PR3595 head36e5d636c2a4914351c2a40412881d24acd161cf: all five applicable automatic workflows passed. Tooling52858988725/job163635389544 all four shards OK (7754 tests including 174 skips, zero failures); measured native Records regression module 5.2198s, catalog 2.3542s and writer process-cut module 2.6333s. Checked wrappers: native Records test compiles changed summary regression and runs its assertions; writer test terminates separate process at sidecar-first boundary (exit77), checks one sidecar/zero runs and successful restart publication. Multiplayer contracts52858988722/job163635389223 ran 31 tests OK. Native Windows52858988739/job163635390141 actual PE including changed sources, earned Unicode ordinary 2P pair and cold Records for both players, parallel native journeys, packaging and launcher recovery passed. Native boot52858988711 and hygiene52858988721 passed. Reviewed all four patches; main identical to original base before expected-head squash merge0c6d43a5ce30b75e27bc3bf55daa31d0abcadbb4; verified main and all four integrated blobs match tested head. Reader regression constructs interrupted artifact state separately; no actual interrupted player save followed by live Records presentation performed. No archive mutation, manual duplicate dispatch, physical or formal acceptance or nominee replacement. Windows rev605 continues ordinary VS route; avoid duplication. Next pursue distinct material runtime defect or incomplete player journey with cheap discriminator, retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+      "tooling_job": 163635389544,
+      "windows_job": 163635390141,
+      "contracts_job": 163635389223,
+      "tests": 7754,
+      "skipped": 174,
+      "failures": 0
+    }
   }
 }

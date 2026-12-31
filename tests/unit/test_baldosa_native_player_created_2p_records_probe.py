@@ -60,6 +60,18 @@ class NativePlayerCreated2PJourneyUnit(unittest.TestCase):
         self.assertTrue(script.endswith("dump after-source-2p-drive\nquit\n"))
         self.assertNotIn("write ", script.lower())
 
+    def test_named_vs_stock_quit_uses_source_controls(self):
+        script = flow.source_named_vs_quit_script()
+        self.assertIn("turbo off\npress right 180\nturbo on\n", script)
+        self.assertEqual(script.count("press right+b 24\n"), 51)
+        self.assertIn("until 009F == F9", script)
+        self.assertIn("until 009F == D3", script)
+        self.assertIn("until 009F == 3F", script)
+        quit_route = script.split("until 009F == 5A\n", 1)[1]
+        self.assertEqual(quit_route.count("press p2:down 2\n"), 4)
+        self.assertIn("turbo off\npress p2:a 2\n", quit_route)
+        self.assertNotIn("write ", script.lower())
+
     def test_named_vs_requires_fresh_distinct_seats_after_cancel(self):
         root = "UR_BALDOSA_MODERN_ROOT "
         log = "\n".join((
@@ -79,6 +91,13 @@ class NativePlayerCreated2PJourneyUnit(unittest.TestCase):
             "UR_BALDOSA_NAMED_VS live_back_dispatched=1 reopened=0",
             "UR_BALDOSA_NAMED_VS live_back_released=1",
             "UR_BALDOSA_NAMED_VS live_back_denied=1 still_vs=1",
+            "UR_BALDOSA_NAMED_VS stock_main_settled=1 authority_revoked=1",
+            root + "reopened=1 menu=d7 guest_writes=0",
+            root + "reopened_painted=1 renderer=shared",
+            root + "join_opened=1 players=2",
+            "UR_BALDOSA_NAMED_VS fresh_join_after_stock_quit=1",
+            root + "join_closed=1",
+            "UR_BALDOSA_NAMED_VS fresh_join_closed=1",
         )) + "\n"
         flow.verify_named_vs_join(log)
         for bad in (
@@ -89,6 +108,9 @@ class NativePlayerCreated2PJourneyUnit(unittest.TestCase):
             log + root + "stock_requested players=2\n",
             log.replace("live_back_dispatched=1", "live_back_dispatched=0"),
             log.replace("still_vs=1", "still_vs=0"),
+            log.replace("authority_revoked=1", "authority_revoked=0"),
+            log.replace(root + "reopened_painted=1 renderer=shared\n", ""),
+            log.replace("fresh_join_after_stock_quit=1", "fresh_join_after_stock_quit=0"),
             log.replace("UR_BALDOSA_NAMED_VS live_back_pressed=1\n", ""),
             log.replace("UR_BALDOSA_NAMED_VS live_back_dispatched=1 reopened=0\n", ""),
             log.replace("UR_BALDOSA_NAMED_VS live_back_released=1\n", ""),

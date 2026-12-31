@@ -60,13 +60,18 @@ def source_named_vs_quit_script() -> str:
     steps = [
         "turbo off", "press right 180",  # genuine live Back denial
         "turbo on",
-        *[step for _ in range(51)
+        # Exact native trace: drive starts at 2534, race exits at 4781,
+        # F9 first appears at 4820. The pinned script host inserts one
+        # neutral frame per press, so 45 pairs consume 2250 frames.
+        # Stop at 4784, before the result: the old 51 pairs pressed B
+        # through F9/D3 into 3F and then waited for an already-passed F9.
+        *[step for _ in range(45)
           for step in ("press right+b 24", "press right 24")],
-        "until 009F == F9", "wait 120", "press a 2",
-        "until 009F == D3", "wait 120", "press a 2",
-        "until 009F == 3F", "wait 120",
+        "until 009F == F9 600", "wait 120", "press a 2",
+        "until 009F == D3 600", "wait 120", "press a 2",
+        "until 009F == 3F 600", "wait 120",
         "press p2:right 2", "wait 60", "press p2:a 2",
-        "until 009F == 5A", "wait 120",
+        "until 009F == 5A 600", "wait 120",
         *[step for _ in range(4)
           for step in ("press p2:down 2", "wait 28")],
         "turbo off", "press p2:a 2",

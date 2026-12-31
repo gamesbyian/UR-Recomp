@@ -63,11 +63,16 @@ class NativePlayerCreated2PJourneyUnit(unittest.TestCase):
     def test_named_vs_stock_quit_uses_source_controls(self):
         script = flow.source_named_vs_quit_script()
         self.assertIn("turbo off\npress right 180\nturbo on\n", script)
-        self.assertEqual(script.count("press right+b 24\n"), 51)
-        self.assertIn("until 009F == F9", script)
-        self.assertIn("until 009F == D3", script)
-        self.assertIn("until 009F == 3F", script)
-        quit_route = script.split("until 009F == 5A\n", 1)[1]
+        self.assertEqual(script.count("press right+b 24\n"), 45)
+        drive = script.split("turbo off\npress right 180\nturbo on\n", 1)[1]
+        drive = drive.split("until 009F == F9 600\n", 1)[0]
+        # Pinned TickScript emits one neutral frame after each press.
+        self.assertEqual(sum(int(line.split()[-1]) + 1
+                             for line in drive.splitlines()), 2250)
+        self.assertIn("until 009F == F9 600", script)
+        self.assertIn("until 009F == D3 600", script)
+        self.assertIn("until 009F == 3F 600", script)
+        quit_route = script.split("until 009F == 5A 600\n", 1)[1]
         self.assertEqual(quit_route.count("press p2:down 2\n"), 4)
         self.assertIn("turbo off\npress p2:a 2\n", quit_route)
         self.assertNotIn("write ", script.lower())

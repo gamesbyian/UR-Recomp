@@ -5,6 +5,8 @@ These synthetic log strings ONLY test admission, never constitute an event.
 """
 from pathlib import Path
 import sys
+import shutil
+import subprocess
 import tempfile
 import unittest
 
@@ -102,6 +104,113 @@ class NativeOnePlayerRecordsProbeTests(unittest.TestCase):
                 probe.shortened_replay_record(source, frames)
         with self.assertRaises(ValueError):
             probe.shortened_replay_record(source.replace(b"100 50", b"100 51"))
+
+
+    def test_records_freeze_fault_revokes_pending_replay(self):
+        """Execute the shipping host tick with injected freeze failures."""
+        compiler = shutil.which("g++") or shutil.which("clang++")
+        if not compiler:
+            self.skipTest("No C++17 compiler")
+        source = (ROOT / "tools/baldosa_native_modern_root.cpp").read_text(
+            encoding="utf-8")
+        start = source.index('extern "C" void ur_baldosa_modern_root_host_tick(void) {')
+        end = source.index("// Redraw the actual Modern view", start)
+        harness = r'''
+#include <array>
+#include <cassert>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <string>
+bool configured() { return true; }
+bool g_visible = true;
+struct Options { bool open = false, controls_help = false; } g_options;
+bool g_pause_options_open = false, g_records_open = false;
+bool g_tournament_panel_open = false, g_records_modal_paused = true;
+bool g_tournament_modal_frozen = false, g_options_modal_frozen = false;
+bool g_records_replay_pending = true, g_records_two_player = false;
+bool g_records_frozen_page = false;
+unsigned g_title_guest_frame = 100, g_records_frozen_frame = 100;
+unsigned g_records_frozen_ticks = 4, g_records_frozen_paints = 2;
+unsigned g_records_frozen_pages = 0, g_records_script_ticks = 0;
+int g_records_backdrop_width = 256;
+std::array<std::uint8_t, 0x20000> g_records_frozen_ram{};
+std::uint8_t g_ram[0x20000]{};
+std::string g_root_notice = "PREPARING SOURCE REPLAY - B TO CANCEL";
+bool paused = true, allow_resume = true;
+const char* root_freeze_log() { return "FREEZE"; }
+bool snesrecomp_desktop_product_is_paused() { return paused; }
+bool snesrecomp_desktop_product_set_paused(int value) {
+    if (!value && !allow_resume) return false;
+    paused = value != 0;
+    return true;
+}
+void stock_route_abort(const char*) { assert(false); }
+void ur_baldosa_product_j06_freeze_boundary(unsigned) { assert(false); }
+void drive_root_smoke(unsigned) {}
+'''
+        main = r'''
+void reset() {
+    paused = true;
+    allow_resume = true;
+    g_records_modal_paused = true;
+    g_records_open = false; // Right closed Records and queued a replay.
+    g_records_replay_pending = true;
+    g_title_guest_frame = g_records_frozen_frame;
+    g_ram[0] = 0;
+    g_root_notice = "PREPARING SOURCE REPLAY - B TO CANCEL";
+}
+void assert_revoked() {
+    assert(!g_records_modal_paused && !g_records_open);
+    assert(!g_records_replay_pending);
+    assert(g_root_notice == "RECORDS PAUSE LOST - RETRY");
+    // A later intact guest tick cannot resurrect this request.
+    ur_baldosa_modern_root_host_tick();
+    assert(!g_records_replay_pending);
+}
+int main() {
+    // A real loss of pause, changed frame or changed guest RAM must revoke
+    // the queued replay, not just close a modal that is already closed.
+    paused = false;
+    ur_baldosa_modern_root_host_tick();
+    assert_revoked();
+    reset();
+    ++g_title_guest_frame;
+    ur_baldosa_modern_root_host_tick();
+    assert_revoked();
+    reset();
+    g_ram[0] = 1;
+    ur_baldosa_modern_root_host_tick();
+    assert_revoked();
+
+    // An intact freeze with a temporarily refused resume must not lose the
+    // request or release the modal. A subsequent acknowledged resume may
+    // proceed through the existing source-route checks.
+    reset();
+    allow_resume = false;
+    ur_baldosa_modern_root_host_tick();
+    assert(paused && g_records_modal_paused && g_records_replay_pending);
+    allow_resume = true;
+    ur_baldosa_modern_root_host_tick();
+    assert(!paused && !g_records_modal_paused && g_records_replay_pending);
+    assert(g_root_notice == "PREPARING SOURCE REPLAY - B TO CANCEL");
+    // A fault during an ordinary Records visit also closes the modal.
+    reset();
+    g_records_open = true;
+    g_records_replay_pending = false;
+    paused = false;
+    ur_baldosa_modern_root_host_tick();
+    assert_revoked();
+}
+'''
+        with tempfile.TemporaryDirectory() as temp:
+            cpp = Path(temp) / "freeze.cpp"
+            binary = Path(temp) / "freeze"
+            cpp.write_text(harness + source[start:end] + main, encoding="utf-8")
+            subprocess.run([compiler, "-std=c++17", "-Wall", "-Wextra",
+                            "-Werror", "-pedantic", str(cpp), "-o", str(binary)],
+                           check=True, capture_output=True, text=True)
+            subprocess.run([str(binary)], check=True, capture_output=True, text=True)
 
     def test_fresh_game_records_must_be_read_only_and_exact(self):
         complete = (

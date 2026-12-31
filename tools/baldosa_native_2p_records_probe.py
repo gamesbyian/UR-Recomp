@@ -145,6 +145,14 @@ def run_guest(exe: Path, rom: Path, work: Path, user: Path,
            "UR_BALDOSA_PAUSE_SMOKE": "0",
            "SDL_VIDEODRIVER": video,
            "SDL_AUDIODRIVER": "dummy"}
+    if smoke == "55":
+        # The named VS journey uses physical virtual-pad events during the
+        # parallel hosted desktop pilot. It tests reentry, not focus policy.
+        # Reuse the explicit test-only SDL background input opt-in;
+        # production and independent focus acceptance remain unchanged.
+        # HostGetenv("UR_BACKGROUND_PAD_INPUT") prepends SNESRECOMP_;
+        # the unprefixed spelling does not reach the pinned host lookup.
+        env["SNESRECOMP_UR_BACKGROUND_PAD_INPUT"] = "1"
     process = subprocess.run(
         [str(exe), "--no-launcher", "--config", str(cfg), "--script",
          str(route), str(rom)], cwd=work, env=env, capture_output=True,

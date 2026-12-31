@@ -1096,6 +1096,10 @@ void reset_handoff_invalid_menu() {
 // are revoked. Reentry remains available after a genuine return to MAIN.
 constexpr unsigned kStockMainReentrySettleFrames = kSinglePlayerInvalidMenuSettleFrames;
 unsigned g_stock_main_reentry_stable = 0;
+// Mode-55-only handshake: a submitted virtual state is not an SDL callback.
+bool g_named_vs_back_armed = false;
+bool g_named_vs_back_down_seen = false;
+bool g_named_vs_back_up_seen = false;
 bool g_reentry_smoke_queued = false;
 bool g_reentry_needs_paint = false;
 
@@ -2939,6 +2943,10 @@ extern "C" int ur_baldosa_modern_root_key(int key, int pressed) {
 
 extern "C" int ur_baldosa_modern_root_gamepad(
     int player, int button, int pressed) {
+    if (g_named_vs_back_armed && button == kGamepadBtn_B)
+        std::fprintf(stderr,
+            "UR_BALDOSA_VS_BACK_TRACE callback seat=%d pressed=%d visible=%u\n",
+            player + 1, pressed, unsigned(g_visible));
     if (g_original_attract_visible && player == 1) {
         // The P2 physical wake is consumed; retain its exact button until
         // release so the next event cannot leak into original demo guest.
@@ -3104,9 +3112,23 @@ extern "C" int ur_baldosa_modern_root_gamepad(
             g_title_guest_frame);
         return 1;
     }
-    if (!g_visible)
-        return button == kGamepadBtn_B && first_press &&
-               reopen_on_observed_stock_main() ? 1 : 0;
+    if (!g_visible) {
+        const bool reopened = button == kGamepadBtn_B && first_press &&
+            reopen_on_observed_stock_main();
+        // Mode 55 needs evidence from the actual dispatched P1 edge, not
+        // merely from successfully setting a virtual joystick button.
+        if (g_named_vs_back_armed && button == kGamepadBtn_B && !reopened &&
+            g_handed_off_vs && g_ram[0x0313u] == 1u) {
+            if (first_press) {
+                g_named_vs_back_down_seen = true;
+                std::fprintf(stderr, "UR_BALDOSA_NAMED_VS live_back_dispatched=1 reopened=0\n");
+            } else if (!pressed && g_named_vs_back_down_seen) {
+                g_named_vs_back_up_seen = true;
+                std::fprintf(stderr, "UR_BALDOSA_NAMED_VS live_back_released=1\n");
+            }
+        }
+        return reopened ? 1 : 0;
+    }
     if (!first_press) return 1;
     if (ur::product::modern_title_active(g_title)) {
         if (action == 2)
@@ -4301,7 +4323,8 @@ static void drive_root_smoke(unsigned frame) {
         char* parse_end = nullptr;
         const long mode = opt && *opt ? std::strtol(opt, &parse_end, 10) : 0;
         const bool source_return_probe =
-            (mode == 30 || mode == 31 || mode == 32 || mode == 34 || mode == 39) &&
+            (mode == 30 || mode == 31 || mode == 32 || mode == 34 || mode == 39 ||
+             mode == 55) &&
             g_stock_handed_off && !g_visible;
         if ((!g_visible && !g_original_attract_visible &&
              !source_return_probe) ||
@@ -4320,6 +4343,111 @@ static void drive_root_smoke(unsigned frame) {
     if (std::strcmp(opt, "55") == 0) {
 #if SNESRECOMP_SDL3
         static SDL_Joystick* pads[2] = {};
+        // Continue the same native SDL journey into live VS gameplay.
+        // Never manufacture a stock MAIN observation or a race flag.
+        static unsigned live_frames = 0;
+        static unsigned back_stage = 0;
+        static unsigned back_frame = 0;
+        static unsigned release_frame = 0;
+        static bool saw_go = false;
+        static unsigned last_state = 0x100u;
+        if (!g_visible && g_stock_handed_off) {
+            // Independently observe VS via the source-qualified scene latch.
+            // GO is a barrier, not an eight-frame invariant of NMI/ticker.
+            const bool live_vs = g_world_scene.race_mode ==
+                ur::product::HostRacePresentationMode::Vs &&
+                g_ram[0x0313u] == 1u;
+            const bool go = g_ram[0x0053u] == 0x10u &&
+                g_ram[0x0054u] == 0x86u && g_ram[0x0e1fu] != 0u;
+            const bool authority = g_handed_off_players == 2u &&
+                g_handed_off_vs && g_handed_off_saw_race;
+            if (live_vs && go) saw_go = true;
+            const unsigned state = (live_vs ? 1u : 0u) |
+                (go ? 2u : 0u) | (authority ? 4u : 0u) |
+                (saw_go ? 8u : 0u);
+            if (back_stage == 0 && state != last_state) {
+                last_state = state;
+                std::fprintf(stderr,
+                    "UR_BALDOSA_VS_BACK_TRACE frame=%u live=%u go=%u authority=%u latched_go=%u menu=%02x phase=%02x%02x active=%u players=%u vs=%u\n",
+                    frame, unsigned(live_vs), unsigned(go), unsigned(authority),
+                    unsigned(saw_go), unsigned(g_ram[0x009fu]),
+                    unsigned(g_ram[0x0054u]), unsigned(g_ram[0x0053u]),
+                    unsigned(g_ram[0x0313u]), g_handed_off_players,
+                    unsigned(g_handed_off_vs));
+            }
+            if (back_stage == 0) {
+                live_frames = live_vs && saw_go ? live_frames + 1u : 0u;
+                if (live_frames >= 8u) {
+                    if (!authority) {
+                        std::fprintf(stderr, "UR_BALDOSA_VS_BACK_TRACE live_vs_authority_lost=1\n");
+                        std::abort();
+                    }
+                    if (!pads[0] || snesrecomp_desktop_product_seat_source(0) !=
+                            static_cast<long long>(SDL_GetJoystickID(pads[0])))
+                        std::abort();
+                    // Verify the hosted input opt-in reached SDL itself, not
+                    // just the Python subprocess environment.
+                    const bool background = SDL_GetHintBoolean(
+                        SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, false);
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_VS_BACK_TRACE SDL=%d background=%u focus=%u\n",
+                        SDL_GetVersion(), unsigned(background),
+                        unsigned(SDL_GetKeyboardFocus() != nullptr));
+                    if (!background) std::abort();
+                    g_named_vs_back_armed = true;
+                    if (!SDL_SetJoystickVirtualButton(
+                            pads[0], SDL_GAMEPAD_BUTTON_EAST, true)) std::abort();
+                    // SDL queues virtual state until a joystick update.
+                    // Apply it explicitly in this test-only producer; leave
+                    // event dequeue and dispatch to the real desktop host.
+                    SDL_UpdateJoysticks();
+                    std::fprintf(stderr,
+                        "UR_BALDOSA_VS_BACK_TRACE applied_down=%u gamepad_events=%u joystick_events=%u\n",
+                        unsigned(SDL_GetJoystickButton(pads[0], SDL_GAMEPAD_BUTTON_EAST)),
+                        unsigned(SDL_EventEnabled(SDL_EVENT_GAMEPAD_BUTTON_DOWN)),
+                        unsigned(SDL_EventEnabled(SDL_EVENT_JOYSTICK_BUTTON_DOWN)));
+                    if (!SDL_GetJoystickButton(pads[0], SDL_GAMEPAD_BUTTON_EAST))
+                        std::abort();
+                    back_frame = frame;
+                    back_stage = 1;
+                    std::fprintf(stderr, "UR_BALDOSA_NAMED_VS live_back_pressed=1\n");
+                }
+            } else if (back_stage == 1) {
+                // Turbo/host event cadence need not match guest frame cadence.
+                // Keep the physical state held until its actual P1 callback.
+                if (!live_vs || !authority || frame > back_frame + 90u) {
+                    std::fprintf(stderr, "UR_BALDOSA_VS_BACK_TRACE down_timeout frame=%u seen=%u virtual_down=%u\n",
+                        frame, unsigned(g_named_vs_back_down_seen),
+                        unsigned(SDL_GetJoystickButton(pads[0], SDL_GAMEPAD_BUTTON_EAST)));
+                    std::abort();
+                }
+                if (g_named_vs_back_down_seen && frame >= back_frame + 6u) {
+                    if (!SDL_SetJoystickVirtualButton(
+                            pads[0], SDL_GAMEPAD_BUTTON_EAST, false)) std::abort();
+                    SDL_UpdateJoysticks();
+                    std::fprintf(stderr, "UR_BALDOSA_VS_BACK_TRACE applied_up=%u\n",
+                        unsigned(!SDL_GetJoystickButton(pads[0], SDL_GAMEPAD_BUTTON_EAST)));
+                    if (SDL_GetJoystickButton(pads[0], SDL_GAMEPAD_BUTTON_EAST))
+                        std::abort();
+                    release_frame = frame;
+                    back_stage = 2;
+                }
+            } else if (back_stage == 2) {
+                if (!live_vs || !authority || g_stock_main_reentry_stable != 0u ||
+                        frame > release_frame + 60u) {
+                    std::fprintf(stderr, "UR_BALDOSA_VS_BACK_TRACE up_timeout frame=%u seen=%u\n",
+                        frame, unsigned(g_named_vs_back_up_seen));
+                    std::abort();
+                }
+                if (g_named_vs_back_up_seen && frame >= release_frame + 8u) {
+                    g_named_vs_back_armed = false;
+                    back_stage = 3;
+                    std::fprintf(stderr, "UR_BALDOSA_NAMED_VS live_back_denied=1 still_vs=1\n");
+                }
+            }
+            return;
+        }
+        if (back_stage != 0 && back_stage != 3) std::abort();
         if (frame == 50u || frame == 52u) {
             const int i = frame == 50u ? 0 : 1;
             SDL_VirtualJoystickDesc desc;

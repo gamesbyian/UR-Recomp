@@ -4175,10 +4175,20 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
     }
     if (g_handed_off_players != 2u)
         g_tournament_save_feedback = ur::product::BaldosaNativeRunSaveFeedback::None;
+    using ReplayFeedback = ur::product::BaldosaNativeRunSaveFeedback;
     if (g_visible || !g_stock_handed_off || !g_practice_session_active ||
-        g_handed_off_players != 1u || g_ram[0x0313u] == 1u ||
-        !stock_result_still_visible)
-        g_replay_result_feedback = ur::product::BaldosaNativeRunSaveFeedback::None;
+        g_handed_off_players != 1u) {
+        g_replay_result_feedback = ReplayFeedback::None;
+    } else if (g_replay_result_feedback == ReplayFeedback::ReplayStopped) {
+        // Playback ran out of recorded input before a terminal result.
+        // While the same scratch race is active, disclose that live input
+        // has resumed. Never carry this warning into a new race or setup.
+        if (g_ram[0x0313u] != 1u)
+            g_replay_result_feedback = stock_result_still_visible
+                ? ReplayFeedback::ReplayMismatch : ReplayFeedback::None;
+    } else if (g_ram[0x0313u] == 1u || !stock_result_still_visible) {
+        g_replay_result_feedback = ReplayFeedback::None;
+    }
     // The original guest can return to stock setup and let a player change
     // the mode without revisiting our root. Such a new session must NOT
     // inherit the previous acknowledged 1P/2P result authority.
@@ -7650,7 +7660,16 @@ extern "C" void ur_baldosa_modern_root_replay_observe(
             frame, identity.course_index);
     } else if (phase == NativeReplayPhase::Diverged || g_visible ||
                !g_stock_handed_off || g_handed_off_players != 1u) {
+        const bool owned = !g_visible && g_stock_handed_off &&
+            g_handed_off_players == 1u;
         cancel_private_replay("guest_diverged_or_left_route");
+        if (phase == NativeReplayPhase::Diverged && owned) {
+            g_root_notice = "REPLAY DID NOT MATCH";
+            if (g_ram[0x0313u] == 1u)
+                g_replay_result_feedback = BaldosaNativeRunSaveFeedback::ReplayStopped;
+            else if (g_ram[0x009fu] == 0x99u)
+                g_replay_result_feedback = BaldosaNativeRunSaveFeedback::ReplayMismatch;
+        }
         return;
     }
     const auto result = g_private_replay_observer.observe(1u, g_ram, sizeof(g_ram),

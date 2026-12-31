@@ -209,6 +209,37 @@ int main() {
             assert(displayed() == Feedback::None);
         }
     }
+    // An exhausted replay returns live control, not a verified result.
+    // Hold the warning while the same scratch race remains active; if a
+    // terminal result follows, show mismatch instead of completion.
+    g_ram[0x009f] = 0;
+    g_ram[0x0313] = 1;
+    g_replay_result_feedback = Feedback::ReplayStopped;
+    frame(); frame();
+    assert(displayed() == Feedback::ReplayStopped);
+    g_ram[0x0313] = 0;
+    g_ram[0x009f] = 0x99;
+    frame();
+    assert(displayed() == Feedback::ReplayMismatch);
+    g_ram[0x0313] = 1;
+    frame();
+    assert(displayed() == Feedback::None);
+    for (unsigned cut = 0; cut < 5; ++cut) {
+        g_replay_result_feedback = Feedback::ReplayStopped;
+        if (cut == 0) g_visible = true;
+        if (cut == 1) g_stock_handed_off = false;
+        if (cut == 2) g_handed_off_players = 2;
+        if (cut == 3) g_practice_session_active = false;
+        if (cut == 4) { g_ram[0x0313] = 0; g_ram[0x009f] = 0xd7; }
+        frame();
+        assert(g_replay_result_feedback == Feedback::None);
+        g_visible = false;
+        g_stock_handed_off = true;
+        g_handed_off_players = 1;
+        g_practice_session_active = true;
+        g_ram[0x0313] = 1;
+        g_ram[0x009f] = 0;
+    }
 }
 '''
         with tempfile.TemporaryDirectory() as work:

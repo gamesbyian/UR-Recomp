@@ -1,6 +1,7 @@
 #pragma once
 
-// Host-only status strip on an already-settled native stock result.
+// Host-only status strip on an already-settled native stock result, or
+// an interrupted private replay that has returned control to the player.
 // It describes the canonical Records append or the separate tournament
 // receipt acknowledgement, never guest medals or gameplay completion.
 // Draws into an existing copied host raster.
@@ -20,6 +21,7 @@ enum class BaldosaNativeRunSaveFeedback : std::uint8_t {
     FixtureRejected = 6,
     ReplayComplete = 7,
     ReplayMismatch = 8,
+    ReplayStopped = 9,
 };
 
 inline const char* baldosa_native_run_save_label(
@@ -41,6 +43,8 @@ inline const char* baldosa_native_run_save_label(
         return "REPLAY COMPLETE";
     case BaldosaNativeRunSaveFeedback::ReplayMismatch:
         return "REPLAY DID NOT MATCH";
+    case BaldosaNativeRunSaveFeedback::ReplayStopped:
+        return "REPLAY STOPPED: LIVE";
     case BaldosaNativeRunSaveFeedback::None:
         return nullptr;
     }
@@ -59,7 +63,8 @@ inline BaldosaNativeRunSaveFeedback baldosa_native_result_feedback(
     if (practice) {
         if (players == 1u &&
             (replay == BaldosaNativeRunSaveFeedback::ReplayComplete ||
-             replay == BaldosaNativeRunSaveFeedback::ReplayMismatch))
+             replay == BaldosaNativeRunSaveFeedback::ReplayMismatch ||
+             replay == BaldosaNativeRunSaveFeedback::ReplayStopped))
             return replay;
         return BaldosaNativeRunSaveFeedback::None;
     }
@@ -87,7 +92,8 @@ inline bool render_baldosa_native_run_save_feedback(
                       width, band_height,
                       (feedback == BaldosaNativeRunSaveFeedback::NotSaved ||
                        feedback == BaldosaNativeRunSaveFeedback::FixtureRejected ||
-                       feedback == BaldosaNativeRunSaveFeedback::ReplayMismatch)
+                       feedback == BaldosaNativeRunSaveFeedback::ReplayMismatch ||
+                       feedback == BaldosaNativeRunSaveFeedback::ReplayStopped)
                           ? pal.secondary_grey : pal.title_yellow);
     paint.draw_text(pixels, stride, height, x + 13, y + 6, label,
                     (feedback == BaldosaNativeRunSaveFeedback::Saved ||

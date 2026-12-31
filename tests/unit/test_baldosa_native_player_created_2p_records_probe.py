@@ -77,6 +77,7 @@ class NativePlayerCreated2PJourneyUnit(unittest.TestCase):
             root + "stock_entered players=2 menu=3e",
             "UR_BALDOSA_NAMED_VS live_back_pressed=1",
             "UR_BALDOSA_NAMED_VS live_back_dispatched=1 reopened=0",
+            "UR_BALDOSA_NAMED_VS live_back_released=1",
             "UR_BALDOSA_NAMED_VS live_back_denied=1 still_vs=1",
         )) + "\n"
         flow.verify_named_vs_join(log)
@@ -90,6 +91,8 @@ class NativePlayerCreated2PJourneyUnit(unittest.TestCase):
             log.replace("still_vs=1", "still_vs=0"),
             log.replace("UR_BALDOSA_NAMED_VS live_back_pressed=1\n", ""),
             log.replace("UR_BALDOSA_NAMED_VS live_back_dispatched=1 reopened=0\n", ""),
+            log.replace("UR_BALDOSA_NAMED_VS live_back_released=1\n", ""),
+            log.replace("live_back_released=1", "live_back_released=0"),
             log + root + "reopened=1 menu=d7 guest_writes=0\n",
             log + "UR_BALDOSA_NATIVE_MATCH CAPTURED=1\n",
             log + "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=0\n",

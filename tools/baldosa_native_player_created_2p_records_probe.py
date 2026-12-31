@@ -62,6 +62,7 @@ def verify_named_vs_join(log: str) -> None:
         prefix + "stock_entered players=2 menu=3e",
         "UR_BALDOSA_NAMED_VS live_back_pressed=1",
         "UR_BALDOSA_NAMED_VS live_back_dispatched=1 reopened=0",
+        "UR_BALDOSA_NAMED_VS live_back_released=1",
         "UR_BALDOSA_NAMED_VS live_back_denied=1 still_vs=1",
     ]
     relevant = ("join_opened", "join_confirmed", "join_closed",
@@ -209,7 +210,9 @@ def run(exe: Path, rom: Path, fixture: Path, out: Path,
     vs_script = native_modern_race_entry_script(2)
     if not vs_script.endswith("dump go\nquit\n"):
         raise ValueError("Existing stock route changed")
-    vs_script = vs_script[:-len("quit\n")] + "press right+p2:right 180\nquit\n"
+    # Exercise the live physical SDL edges at ordinary presentation cadence.
+    # The source-owned route to GO remains unchanged.
+    vs_script = vs_script[:-len("quit\n")] + "turbo off\npress right+p2:right 180\nquit\n"
     vs_log = run_guest(exe, rom, out / "named_vs_cancel_reopen", vs_user,
                        script=vs_script, smoke="55", timeout=timeout, video=video)
     verify_boot_sram(vs_log, original_p1, profile=P1)

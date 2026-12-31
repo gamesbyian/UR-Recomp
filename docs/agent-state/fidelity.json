@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 516,
+  "revision": 517,
   "status": "running",
-  "updated_utc": "2026-12-30T23:58:35Z",
+  "updated_utc": "2026-12-31T01:07:33Z",
   "last_confirmed": {
-    "kind": "incomplete_multiplayer_pair_records_integrated",
-    "source_sha": "0c6d43a5ce30b75e27bc3bf55daa31d0abcadbb4",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3595#issuecomment-8238701630",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev515 and Windows rev605. Exact PR3595 head36e5d636c2a4914351c2a40412881d24acd161cf: all five applicable automatic workflows passed. Tooling52858988725/job163635389544 all four shards OK (7754 tests including 174 skips, zero failures); measured native Records regression module 5.2198s, catalog 2.3542s and writer process-cut module 2.6333s. Checked wrappers: native Records test compiles changed summary regression and runs its assertions; writer test terminates separate process at sidecar-first boundary (exit77), checks one sidecar/zero runs and successful restart publication. Multiplayer contracts52858988722/job163635389223 ran 31 tests OK. Native Windows52858988739/job163635390141 actual PE including changed sources, earned Unicode ordinary 2P pair and cold Records for both players, parallel native journeys, packaging and launcher recovery passed. Native boot52858988711 and hygiene52858988721 passed. Reviewed all four patches; main identical to original base before expected-head squash merge0c6d43a5ce30b75e27bc3bf55daa31d0abcadbb4; verified main and all four integrated blobs match tested head. Reader regression constructs interrupted artifact state separately; no actual interrupted player save followed by live Records presentation performed. No archive mutation, manual duplicate dispatch, physical or formal acceptance or nominee replacement. Windows rev605 continues ordinary VS route; avoid duplication. Next pursue distinct material runtime defect or incomplete player journey with cheap discriminator, retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "records_writer_archive_guard_pr_open",
+    "source_sha": "8c9eebda097b04392e784dd8a2464970491c1fe3",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3596",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev516 and Windows rev606 (VS route #3594 integrated; Windows owns live VS exercise). Current main850f9dcbab03116b9dd29abe2bb8f0e1ca308241. Source-confirmed discrepancy: shipping 1P and 2P writers independently use symlink_status to admit archive paths, while cold native Records uses the established root-to-leaf guard which also rejects Windows junction/reparse ancestors. A junction can be accepted by writer but refused by reader, misdirecting a saved race and reporting success for inaccessible history. #3596 reuses the exact existing archive guard for both production append sites; missing first-use directories still admissible, rejected paths use existing failure/retry feedback. No codec, result, lock or guest authority changes. Extend compiled path guard regression for absent/present named and shared directories, redirected parent/leaf/missing child, non-directory and untouched foreign root; source-wiring test asserts both publisher checks before append. Reviewed source and exact three-file diff, verified head blobs. Windows52876056225 in progress; tooling52876056188, hygiene52876056177 and seam52876056138 queued at lookup. No executed new regression yet or actual NTFS junction-backed gameplay. Existing guard documents junction behavior; this is preflight not race-free concurrent-adversary protection. Next inspect exact-head applicable automatic checks and executed path fixture, then obtain cheapest targeted actual Windows junction discriminator (existing package or compiled shipping guard; avoid another full build without new question) if needed before integration. Verify ordinary 1P/2P first-use saves and cold Records, compare current main before expected-head merge. No manual dispatch, merge, candidate replacement, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -4058,5 +4058,25 @@
       "skipped": 174,
       "failures": 0
     }
+  },
+  "pending_records_writer_archive_guard": {
+    "status": "open_automatic_checks_pending",
+    "pr": 3596,
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3596",
+    "branch": "fidelity/records-writer-archive-guard-20261231",
+    "base_sha": "850f9dcbab03116b9dd29abe2bb8f0e1ca308241",
+    "head_sha": "8c9eebda097b04392e784dd8a2464970491c1fe3",
+    "blobs": {
+      "tools/baldosa_modern_profile_activation.cpp": "db0e3e65418b62111808c050143ebf5bf07d1e8a",
+      "tests/native/baldosa_native_profile_path_guard_test.cpp": "63551f4ad5bca2a537f207bbe536615cb0e00141",
+      "tests/unit/test_baldosa_native_profile_path_guard_cpp.py": "28655ff0737a9ec72b7f47d27d976aed4485d807"
+    },
+    "runs": [
+      52876056188,
+      52876056225,
+      52876056177,
+      52876056138
+    ],
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev516 and Windows rev606 (VS route #3594 integrated; Windows owns live VS exercise). Current main850f9dcbab03116b9dd29abe2bb8f0e1ca308241. Source-confirmed discrepancy: shipping 1P and 2P writers independently use symlink_status to admit archive paths, while cold native Records uses the established root-to-leaf guard which also rejects Windows junction/reparse ancestors. A junction can be accepted by writer but refused by reader, misdirecting a saved race and reporting success for inaccessible history. #3596 reuses the exact existing archive guard for both production append sites; missing first-use directories still admissible, rejected paths use existing failure/retry feedback. No codec, result, lock or guest authority changes. Extend compiled path guard regression for absent/present named and shared directories, redirected parent/leaf/missing child, non-directory and untouched foreign root; source-wiring test asserts both publisher checks before append. Reviewed source and exact three-file diff, verified head blobs. Windows52876056225 in progress; tooling52876056188, hygiene52876056177 and seam52876056138 queued at lookup. No executed new regression yet or actual NTFS junction-backed gameplay. Existing guard documents junction behavior; this is preflight not race-free concurrent-adversary protection. Next inspect exact-head applicable automatic checks and executed path fixture, then obtain cheapest targeted actual Windows junction discriminator (existing package or compiled shipping guard; avoid another full build without new question) if needed before integration. Verify ordinary 1P/2P first-use saves and cold Records, compare current main before expected-head merge. No manual dispatch, merge, candidate replacement, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

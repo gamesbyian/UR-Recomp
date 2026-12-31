@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 535,
+  "revision": 536,
   "status": "running",
-  "updated_utc": "2026-12-31T19:04:50Z",
+  "updated_utc": "2026-12-31T20:02:12Z",
   "last_confirmed": {
-    "kind": "practice_scratch_refusal_witness_integrated",
-    "source_sha": "38f79bf8a620cbc8b948464f668710fe4bb29d8e",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3607#issuecomment-8261769843",
-    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and fidelity rev533. PR3607 exact head2530d87c6ab6ffa16dfa64f5fb38ad67bc3e9518 all three applicable automatic workflows passed. Tooling job164121205051: 7762 tests, 174 skips, zero failures. Native job164121205818 authentic parallel journeys passed; downloaded artifact18348575621 and independently inspected report, refusal/retry logs and boundary receipts. Mike 8192-byte boot SRAM FNV2adcbf8d on both processes; semantic Down/A/A refusal scratch_root_untrusted, source_course_admitted=0; cold retry admitted original Dragster and restored SRAM. All four named authority SHA256 values identical at refusal, hard kill, ordinary reboot and recovery boundaries. No published Practice result. Main unchanged from base before expected-head squash38f79bf8a620cbc8b948464f668710fe4bb29d8e; three changed blobs match tested head. Same-process retry and rendered notice not witnessed. Proportionate evidence for storage refusal and cold recovery; defer further instrumentation unless evidence indicates material defect. Next investigate distinct material gameplay/player journey, coordinate with Windows named VS Quit work; retain QA08/Zoo auditory holds. No new production change, duplicate dispatch, candidate replacement, physical or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "tournament_setup_refusal_integrated",
+    "source_sha": "1a6255c78fe322fe4d47c4f629d6812cd4bd6ea4",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3608#issuecomment-8264213785",
+    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and fidelity rev535. PR3608 exact head731e4456349885bdbc207345784a96b1dc631afe all five applicable automatic workflows passed; visual baseline skipped. Tooling job164177534952: 7763 tests, 174 skips, zero failures. Native Windows job164177535477 passed authentic parallel gameplay journeys and controller/persistence regressions; native boot and execution seam passed. Main remained d87980838f6dadf384d719a2c6f2f97804c0b242 before expected-head squash1a6255c78fe322fe4d47c4f629d6812cd4bd6ea4; verified all four changed blobs match tested head. Compiled model and extracted shipping host refusal/retry coverage proportionate for narrow setup feedback; no direct native refusal rendering or end-to-end tournament retry witness. Next assess existing native tournament journey for cheapest direct refusal/retry evidence, or distinct material defect if no meaningful discriminator; avoid Windows overlap, retain QA08/Zoo auditory holds. No redundant dispatch, candidate replacement, physical or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -717,7 +717,13 @@
     52987707106,
     53005255380,
     53005255397,
-    53005255130
+    53005255130,
+    53022090399,
+    53022090353,
+    53022090319,
+    53022090339,
+    53022090454,
+    53022090402
   ],
   "next": {
     "work_id": "native_tournament_setup_refusals",
@@ -4413,7 +4419,7 @@
     }
   },
   "pending_tournament_setup_refusal": {
-    "status": "pr_open_verification_pending",
+    "status": "integrated",
     "pr": 3608,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3608",
     "branch": "fidelity/tournament-setup-refusals-20261231",
@@ -4427,6 +4433,20 @@
       53022090454,
       53022090402
     ],
-    "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, QA player journeys, fidelity rev534 and Windows rev622. Main d87980838f6dadf384d719a2c6f2f97804c0b242. Windows moving to wide pause/ghost; avoid overlap. Reviewed open issues and old Monster #3533 diagnostic hold. Source-confirmed Local Tournament Setup silent confirmation refusals: fewer than two selected entrants at START and ninth entrant at capacity produced None with no explanation. Existing panel model now returns typed refusal separately from create/arm requests; native host uses existing detail notice and remains in Setup, no coordinator mutation or gameplay admission. Added model and extracted host regressions for refusal and corrected selection retry, unchanged entrant bounds and ordinary create request. PR3608 exact head731e4456349885bdbc207345784a96b1dc631afe, reviewed all four patches. Automatic runs at lookup [{\"id\":53022090399,\"name\":\"Native build and boot smoke\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":53022090353,\"name\":\"Project tooling unit tests\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":53022090319,\"name\":\"Modern visual QA native SDL baseline\",\"status\":\"completed\",\"conclusion\":\"skipped\"},{\"id\":53022090339,\"name\":\"Baldosa native Windows x64 bridge feasibility\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":53022090454,\"name\":\"Baldosa Modern native execution seam\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":53022090402,\"name\":\"Repository hygiene\",\"status\":\"completed\",\"conclusion\":\"success\"}]. No compiled or native result confirmed yet; original defect source-confirmed only, not live reproduction. Next inspect exact-head automatic checks, correct failures at cause and integrate proportionately. No redundant dispatch, nominee change, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, QA player journeys, fidelity rev534 and Windows rev622. Main d87980838f6dadf384d719a2c6f2f97804c0b242. Windows moving to wide pause/ghost; avoid overlap. Reviewed open issues and old Monster #3533 diagnostic hold. Source-confirmed Local Tournament Setup silent confirmation refusals: fewer than two selected entrants at START and ninth entrant at capacity produced None with no explanation. Existing panel model now returns typed refusal separately from create/arm requests; native host uses existing detail notice and remains in Setup, no coordinator mutation or gameplay admission. Added model and extracted host regressions for refusal and corrected selection retry, unchanged entrant bounds and ordinary create request. PR3608 exact head731e4456349885bdbc207345784a96b1dc631afe, reviewed all four patches. Automatic runs at lookup [{\"id\":53022090399,\"name\":\"Native build and boot smoke\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":53022090353,\"name\":\"Project tooling unit tests\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":53022090319,\"name\":\"Modern visual QA native SDL baseline\",\"status\":\"completed\",\"conclusion\":\"skipped\"},{\"id\":53022090339,\"name\":\"Baldosa native Windows x64 bridge feasibility\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":53022090454,\"name\":\"Baldosa Modern native execution seam\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":53022090402,\"name\":\"Repository hygiene\",\"status\":\"completed\",\"conclusion\":\"success\"}]. No compiled or native result confirmed yet; original defect source-confirmed only, not live reproduction. Next inspect exact-head automatic checks, correct failures at cause and integrate proportionately. No redundant dispatch, nominee change, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "merge_sha": "1a6255c78fe322fe4d47c4f629d6812cd4bd6ea4",
+    "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3608#issuecomment-8264213785",
+    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and fidelity rev535. PR3608 exact head731e4456349885bdbc207345784a96b1dc631afe all five applicable automatic workflows passed; visual baseline skipped. Tooling job164177534952: 7763 tests, 174 skips, zero failures. Native Windows job164177535477 passed authentic parallel gameplay journeys and controller/persistence regressions; native boot and execution seam passed. Main remained d87980838f6dadf384d719a2c6f2f97804c0b242 before expected-head squash1a6255c78fe322fe4d47c4f629d6812cd4bd6ea4; verified all four changed blobs match tested head. Compiled model and extracted shipping host refusal/retry coverage proportionate for narrow setup feedback; no direct native refusal rendering or end-to-end tournament retry witness. Next assess existing native tournament journey for cheapest direct refusal/retry evidence, or distinct material defect if no meaningful discriminator; avoid Windows overlap, retain QA08/Zoo auditory holds. No redundant dispatch, candidate replacement, physical or formal credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "verified_blobs": {
+      "native/product/local_tournament_panel.hpp": "90c4bb1af608d63d013eef1dfb1241b4b5569c9c",
+      "tests/native/local_tournament_panel_test.cpp": "c4a0fb9007325a6820fcfd9f82d7ba15879a371d",
+      "tests/unit/test_local_tournament_panel_cpp.py": "a9a67690bf8dd91b8928453074113e2b6e51f1e4",
+      "tools/baldosa_native_modern_root.cpp": "34657834b47257fee7098707c78a7c2904a4a1b5"
+    },
+    "tooling_job": 164177534952,
+    "windows_job": 164177535477,
+    "tests": 7763,
+    "skipped": 174,
+    "failures": 0
   }
 }

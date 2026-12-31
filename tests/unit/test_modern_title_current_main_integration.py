@@ -33,7 +33,8 @@ class ModernTitleCurrentMainIntegration(unittest.TestCase):
         # The opt-in atlas path must survive a non-ACP Windows username,
         # both on write and on failure cleanup. Receipts remain UTF-8.
         for required in (
-            '_wgetenv(L"UR_BALDOSA_MODERN_TITLE_CAPTURE_DIR")',
+            '_wgetenv(replay_result ? L"UR_BALDOSA_PRIVATE_REPLAY_CAPTURE_DIR" : L"UR_BALDOSA_MODERN_TITLE_CAPTURE_DIR")',
+            'std::getenv(replay_result ? "UR_BALDOSA_PRIVATE_REPLAY_CAPTURE_DIR" : "UR_BALDOSA_MODERN_TITLE_CAPTURE_DIR")',
             '_wfopen(file.c_str(), L"wb")',
             'std::filesystem::remove(file, remove_error)',
             'file.u8string()',
@@ -41,7 +42,7 @@ class ModernTitleCurrentMainIntegration(unittest.TestCase):
             'std::fopen(file.c_str(), "wb")',  # unchanged POSIX path
         ):
             with self.subTest(required=required):
-                self.assertIn(required, capture)
+                self.assertIn(required, " ".join(capture.split()))
         self.assertNotIn("std::fopen(file.string().c_str()", capture)
         self.assertNotIn("std::remove(file.string().c_str()", capture)
 

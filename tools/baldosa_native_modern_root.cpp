@@ -2939,6 +2939,10 @@ extern "C" int ur_baldosa_modern_root_key(int key, int pressed) {
 
 extern "C" int ur_baldosa_modern_root_gamepad(
     int player, int button, int pressed) {
+    if (g_named_vs_back_armed && button == kGamepadBtn_B)
+        std::fprintf(stderr,
+            "UR_BALDOSA_VS_BACK_TRACE callback seat=%d pressed=%d visible=%u\n",
+            player + 1, pressed, unsigned(g_visible));
     if (g_original_attract_visible && player == 1) {
         // The P2 physical wake is consumed; retain its exact button until
         // release so the next event cannot leak into original demo guest.
@@ -4359,8 +4363,9 @@ static void drive_root_smoke(unsigned frame) {
                 // Turbo/host event cadence need not match guest frame cadence.
                 // Keep the physical state held until its actual P1 callback.
                 if (!live_vs || !authority || frame > back_frame + 90u) {
-                    std::fprintf(stderr, "UR_BALDOSA_VS_BACK_TRACE down_timeout frame=%u seen=%u\n",
-                        frame, unsigned(g_named_vs_back_down_seen));
+                    std::fprintf(stderr, "UR_BALDOSA_VS_BACK_TRACE down_timeout frame=%u seen=%u virtual_down=%u\n",
+                        frame, unsigned(g_named_vs_back_down_seen),
+                        unsigned(SDL_GetJoystickButton(pads[0], SDL_GAMEPAD_BUTTON_EAST)));
                     std::abort();
                 }
                 if (g_named_vs_back_down_seen && frame >= back_frame + 6u) {

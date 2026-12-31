@@ -82,6 +82,20 @@ class NativeTwoPlayerRecordsProbe(unittest.TestCase):
             self.assertEqual(
                 (root / "cold" / "log.txt").read_text(encoding="utf-8"), log)
 
+    def test_named_vs_only_opts_into_hosted_background_pad_input(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            with mock.patch.dict(probe.os.environ, {}, clear=True), mock.patch.object(
+                    probe.subprocess, "run", return_value=subprocess.CompletedProcess(
+                        [], 0, stdout="", stderr="")) as invoked:
+                for mode in ("55", "3", "1"):
+                    probe.run_guest(root / "native.exe", root / "original.sfc",
+                                    root / mode, root / "user", script="quit\n",
+                                    smoke=mode, timeout=15, video="dummy")
+                    env = invoked.call_args.kwargs["env"]
+                    self.assertEqual(env.get("UR_BACKGROUND_PAD_INPUT"),
+                                     "1" if mode == "55" else None)
+
     def test_reuses_stock_two_player_go_and_pinned_drive(self):
         from baldosa_windows_native_pause_route import (
             native_modern_race_entry_script,

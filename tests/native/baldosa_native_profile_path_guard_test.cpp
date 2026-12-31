@@ -59,6 +59,9 @@ int main() {
     for (const auto& redirected : {runs, multiplayer_runs}) {
         ec.clear();
         fs::create_directory_symlink(foreign, redirected, ec);
+#if !defined(_WIN32)
+        assert(!ec);
+#endif
         if (!ec) {
             assert(baldosa_native_archive_directory(redirected) ==
                    Archive::Unavailable);
@@ -70,6 +73,9 @@ int main() {
     assert(fs::create_directory(runs));
     ec.clear();
     fs::create_directory_symlink(foreign, named_runs, ec);
+#if !defined(_WIN32)
+    assert(!ec);
+#endif
     if (!ec) {
         assert(baldosa_native_archive_directory(named_runs) ==
                Archive::Unavailable);
@@ -77,6 +83,9 @@ int main() {
     }
     assert(fs::is_empty(foreign));
     assert(baldosa_native_archive_directory(named_runs) == Archive::Missing);
+    { std::ofstream(multiplayer_runs) << "not an archive"; }
+    assert(baldosa_native_archive_directory(multiplayer_runs) == Archive::Unavailable);
+    assert(fs::remove(multiplayer_runs));
 
     const auto scratch = real_root / "practice-session";
     const auto scratch_save = scratch / "save.srm";

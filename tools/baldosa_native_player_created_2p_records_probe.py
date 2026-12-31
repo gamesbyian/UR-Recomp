@@ -45,6 +45,41 @@ def source_martin_match_script() -> str:
     """
     return source_match_script()
 
+def source_named_vs_quit_script() -> str:
+    """Adapt the existing original VS challenger/QUIT route after Modern GO.
+
+    The original emulator fixture tests/input/vs-challenger-route.input
+    drives P1 alone (180 right, then alternating 24-frame right+B/right).
+    Its branch_input(..., 4) in tools/probe_vs_challenger.py reaches MAIN
+    via P2 selecting QUIT on the real track-choice menu.  Relative timing
+    and menu barriers here still require native execution; no guest writes.
+    """
+    base = native_modern_race_entry_script(2)
+    if not base.endswith("dump go\nquit\n"):
+        raise ValueError("Existing stock route changed")
+    steps = [
+        "turbo off", "press right 180",  # genuine live Back denial
+        "turbo on",
+        # Exact native trace: drive starts at 2534, race exits at 4781,
+        # F9 first appears at 4820. The pinned script host inserts one
+        # neutral frame per press, so 45 pairs consume 2250 frames.
+        # Stop at 4784, before the result: the old 51 pairs pressed B
+        # through F9/D3 into 3F and then waited for an already-passed F9.
+        *[step for _ in range(45)
+          for step in ("press right+b 24", "press right 24")],
+        "until 009F == F9 600", "wait 120", "press a 2",
+        "until 009F == D3 600", "wait 120", "press a 2",
+        "until 009F == 3F 600", "wait 120",
+        "press p2:right 2", "wait 60", "press p2:a 2",
+        "until 009F == 5A 600", "wait 120",
+        *[step for _ in range(4)
+          for step in ("press p2:down 2", "wait 28")],
+        "turbo off", "press p2:a 2",
+        "wait 300", "dump after-stock-quit", "quit",
+    ]
+    return base[:-len("quit\n")] + "\n".join(steps) + "\n"
+
+
 def verify_named_vs_join(log: str) -> None:
     prefix = "UR_BALDOSA_MODERN_ROOT "
     stages = [
@@ -64,15 +99,23 @@ def verify_named_vs_join(log: str) -> None:
         "UR_BALDOSA_NAMED_VS live_back_dispatched=1 reopened=0",
         "UR_BALDOSA_NAMED_VS live_back_released=1",
         "UR_BALDOSA_NAMED_VS live_back_denied=1 still_vs=1",
+        "UR_BALDOSA_NAMED_VS stock_main_settled=1 authority_revoked=1",
+        prefix + "reopened=1 menu=d7 guest_writes=0",
+        prefix + "reopened_painted=1 renderer=shared",
+        prefix + "join_opened=1 players=2",
+        "UR_BALDOSA_NAMED_VS fresh_join_after_stock_quit=1",
+        prefix + "join_closed=1",
+        "UR_BALDOSA_NAMED_VS fresh_join_closed=1",
     ]
     relevant = ("join_opened", "join_confirmed", "join_closed",
-                "stock_requested", "stock_entered", "vs_requested")
+                "stock_requested", "stock_entered", "vs_requested",
+                "reopened=", "reopened_painted=")
     observed = [line for line in log.splitlines()
                 if line.startswith("UR_BALDOSA_NAMED_VS ") or
                 line.startswith(tuple(prefix + name for name in relevant))]
     if observed != stages or any(token in log for token in (
             prefix + "stock_rejected=", prefix + "join_rejected",
-            prefix + "unbound_2p_", prefix + "reopened=1",
+            prefix + "unbound_2p_",
             "UR_BALDOSA_NATIVE_TOURNAMENT fixture_armed=",
             "UR_BALDOSA_NATIVE_MATCH CAPTURED=1")):
         trace = [line for line in log.splitlines()
@@ -207,12 +250,7 @@ def run(exe: Path, rom: Path, fixture: Path, out: Path,
     # VS without changing the established source-backed ordinary Match test.
     vs_user = out / "Named VS User Data"
     shutil.copytree(user, vs_user)
-    vs_script = native_modern_race_entry_script(2)
-    if not vs_script.endswith("dump go\nquit\n"):
-        raise ValueError("Existing stock route changed")
-    # Exercise the live physical SDL edges at ordinary presentation cadence.
-    # The source-owned route to GO remains unchanged.
-    vs_script = vs_script[:-len("quit\n")] + "turbo off\npress right+p2:right 180\nquit\n"
+    vs_script = source_named_vs_quit_script()
     vs_log = run_guest(exe, rom, out / "named_vs_cancel_reopen", vs_user,
                        script=vs_script, smoke="55", timeout=timeout, video=video)
     verify_boot_sram(vs_log, original_p1, profile=P1)
@@ -342,6 +380,7 @@ def run(exe: Path, rom: Path, fixture: Path, out: Path,
         "actual_frontend_created_profiles": [P1, P2],
         "named_vs_cancel_reopen_distinct_sdl_seats": True,
         "named_vs_live_back_denied": True,
+        "named_vs_stock_quit_reentry_fresh_join": True,
         "p1_p2_created_through_native_gamepad_handler": True,
         "observed_stock_riders": [0, 2],
         "observed_source_guest_result": source_result,

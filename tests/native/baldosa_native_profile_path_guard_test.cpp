@@ -37,6 +37,56 @@ int main() {
     } else {
         std::cout << "SKIP: symlink creation unsupported: " << ec.message() << '\n';
     }
+    // The publishing bridge and cold Records readers share this check.
+    // Missing canonical first-run directories remain admissible, but a
+    // redirected leaf or a missing child beneath a redirect never is.
+    using ur::product::baldosa_native_archive_directory;
+    using Archive = ur::product::BaldosaNativeArchiveDirectory;
+    const auto runs = real_root / "runs";
+    const auto named_runs = runs / "alpha";
+    const auto multiplayer_runs = real_root / "multiplayer-runs";
+    const auto foreign = workspace / "foreign-records";
+    assert(fs::create_directory(foreign));
+    assert(baldosa_native_archive_directory(named_runs) == Archive::Missing);
+    assert(baldosa_native_archive_directory(multiplayer_runs) == Archive::Missing);
+    assert(fs::create_directories(named_runs));
+    assert(fs::create_directory(multiplayer_runs));
+    assert(baldosa_native_archive_directory(named_runs) == Archive::Present);
+    assert(baldosa_native_archive_directory(multiplayer_runs) == Archive::Present);
+    assert(fs::remove(named_runs));
+    assert(fs::remove(runs));
+    assert(fs::remove(multiplayer_runs));
+    for (const auto& redirected : {runs, multiplayer_runs}) {
+        ec.clear();
+        fs::create_directory_symlink(foreign, redirected, ec);
+#if !defined(_WIN32)
+        assert(!ec);
+#endif
+        if (!ec) {
+            assert(baldosa_native_archive_directory(redirected) ==
+                   Archive::Unavailable);
+            assert(baldosa_native_archive_directory(redirected / "alpha") ==
+                   Archive::Unavailable);
+            assert(fs::remove(redirected));
+        }
+    }
+    assert(fs::create_directory(runs));
+    ec.clear();
+    fs::create_directory_symlink(foreign, named_runs, ec);
+#if !defined(_WIN32)
+    assert(!ec);
+#endif
+    if (!ec) {
+        assert(baldosa_native_archive_directory(named_runs) ==
+               Archive::Unavailable);
+        assert(fs::remove(named_runs));
+    }
+    assert(fs::is_empty(foreign));
+    assert(baldosa_native_archive_directory(named_runs) == Archive::Missing);
+    { std::ofstream(multiplayer_runs) << "not an archive"; }
+    assert(baldosa_native_archive_directory(multiplayer_runs) == Archive::Unavailable);
+    assert(fs::remove(multiplayer_runs));
+
     const auto scratch = real_root / "practice-session";
     const auto scratch_save = scratch / "save.srm";
     using ur::product::baldosa_native_practice_scratch_is_private;

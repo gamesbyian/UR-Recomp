@@ -27,6 +27,23 @@ class NativeProfilePathGuardTests(unittest.TestCase):
                              finished.stdout + finished.stderr)
             self.assertIn("PASS: direct named-profile root", finished.stdout)
 
+    def test_records_writers_reuse_cold_reader_archive_admission(self):
+        bridge = (ROOT / "tools/baldosa_modern_profile_activation.cpp"
+                  ).read_text(encoding="utf-8")
+        for name, path, append in (
+            ("ur_baldosa_modern_publish_settled_one_player_run",
+             "directory", "append_completed_run_record"),
+            ("ur_baldosa_modern_publish_settled_two_player_match_with_path",
+             "archive", "append_multiplayer_match_pair"),
+        ):
+            body = bridge.split('extern "C" int ' + name + "(", 1)[1]
+            body = body.split('extern "C"', 1)[0]
+            guard = body.index("baldosa_native_archive_directory(" + path + ")")
+            self.assertLess(guard, body.index(append + "("))
+            blocked = body[guard:body.index(append + "(")]
+            self.assertIn("BaldosaNativeArchiveDirectory::Unavailable", blocked)
+            self.assertIn("return 0;", blocked)
+
 
 if __name__ == "__main__":
     unittest.main()

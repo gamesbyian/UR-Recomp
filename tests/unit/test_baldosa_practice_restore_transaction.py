@@ -224,7 +224,7 @@ int main() {
                            check=True, capture_output=True, text=True)
             subprocess.run([str(binary)], check=True, capture_output=True, text=True)
 
-
+    def test_failed_root_restore_does_not_commit_sram(self):
         compiler = shutil.which("g++") or shutil.which("clang++")
         if not compiler:
             self.skipTest("No C++17 compiler")

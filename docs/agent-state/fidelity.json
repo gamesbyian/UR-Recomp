@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 553,
+  "revision": 554,
   "status": "running",
-  "updated_utc": "2027-01-01T13:04:41Z",
+  "updated_utc": "2027-01-01T14:09:00Z",
   "last_confirmed": {
-    "kind": "qualified_attract_recovery_exact_pr_package_passed",
-    "source_sha": "cc45390a539fd2bb52966db306e8698cf18d930a",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3619#issuecomment-8281656621",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev552 and Windows rev640. Exact consumer53136160998 validate164543361409/native164543482212 success. Independently downloaded and audited receipt18399514319, package18392325142 and binding18391971368; outer digests match listing/request, inner ZIP bf498a464eae4b3973cbe19a902984da05e330d31e85ba84fe194c1bb2098f84, EXE e110f9a6e1298941e41156b62a723c339591e5149ee50e85a54c167b7523fbad and binding JSON cc953280b3da46cde557d7b9ea38e8b24cdc50eb717dba0565af7388a1d1c8e4 match actual bytes and receipt; three immutable file hashes agree. Exact harness blob1ae9c8d0993fa237c7d615f485d5804594b6222d reviewed. All six routes exit0, reveal, semantic markers and exactly one MAIN recovery at stable60/race00: 52/53 frame1902, 35 frame1790, 36/37 frame1794, 20 frame3816. 52/53/20 early Play deferred1710 (race01); 20 additionally deferred3770 raw d7/race00, before settled MAIN. Actual observed deferral does not isolate new qualifier from preexisting threshold nor demonstrate natural 60-frame false streak. Audio disabled, no raw logs beyond hashes, semantic callbacks not physical input. No new defect indicated; no repeat build, production edit, nominee change, formal credit or predecessor acceptance transfer. Receipt expires Jan15. Windows #3620 integrated retention bridge and owns candidate decision. QA08/Zoo auditory holds remain; genuine Monster fifth qualification needs viable winning source input; no blind rerun. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "practice_main_rider_ownership_repair_pr_open",
+    "source_sha": "7d093496f831c7cb8e356c2fdc29351a7a351252",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3621",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and project plan; live fidelity rev553 and Windows rev641. Windows owns #3619-inclusive campaign 53145921373; no duplicate export or nomination. Reviewed open PR3533 (conflicting, previous fixed Monster routes not winning) and authenticated 2014 post-Switcher source receipt: only Dragster at f22941..25344 and again f25731..36000, no sustained Monster. Do not repeat blind fixed input. Independent credible latent routing risk: shipping observe_practice_guest uses raw MAIN D7 and rider 3C during both normal observation and release gap, despite actual aliases in nonfrontend guest state, and established existing qualified_stock_frontend_menu. PR3621 from current main63fc46c8b5b02de9a73462efa7b4823bdd0b8cf5 reuses the qualifier solely for D7/3C in both paths, keeps other stages and verified course admission unchanged. Added compiled extracted production helper regression for 59+alias, sustained alias, fresh 60 owned observations, gap invalidation and unchanged other stages; preserved existing 45-track model coverage. Both exact changed files reviewed from head7d093496f831c7cb8e356c2fdc29351a7a351252, PR mergeable. Hygiene passed, four applicable workflows in progress, visual skipped. No actual erroneous Practice edge, compiled result, native compatibility, integration, new candidate or formal credit yet. Next inspect exact-head checks and repair any failures at cause; integrate proportionately and coordinate with Windows. Genuine fifth Monster qualification, QA08 and Zoo auditory holds remain. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -765,10 +765,10 @@
     53136160998
   ],
   "next": {
-    "work_id": "material_player_journey_or_defect",
-    "action": "Read current live policy and Windows checkpoint; prioritize demonstrated runtime defects or missing working gameplay. Assess existing source/input resources for a genuine fifth Monster qualification; only execute a bounded route with a credible discriminator, otherwise choose independent material defect or missing journey. Preserve QA08 and Zoo audible holds; no blind experiment repeats.",
-    "first_move": "Check current main/active PRs and Windows coordination; inspect prior Monster failure and registered source-input coverage before committing to a route.",
-    "pass_condition": "Integrated repair with proportionate regression or meaningful actual player-journey evidence; no formal credit absent independent ledger requirements."
+    "work_id": "practice_route_menu_ownership",
+    "action": "Inspect PR3621 exact-head automatic results; repair failures at cause, integrate with proportionate native compatibility evidence. Coordinate Windows campaign source identity and do not duplicate or interrupt producer.",
+    "first_move": "Check live main policy, Windows and fidelity checkpoints, PR3621 exact head, applicable workflow results and source identity.",
+    "pass_condition": "Compiled negative and positive source ownership regression, applicable checks and native compatibility, safe integration. No natural false edge or formal credit inferred."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -981,7 +981,7 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6",
     "prior_source_sha": "019ab74d59ec824c5d1d356403d9a3e3bf91190c"
   },
-  "last_continuation": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev552 and Windows rev640. Exact consumer53136160998 validate164543361409/native164543482212 success. Independently downloaded and audited receipt18399514319, package18392325142 and binding18391971368; outer digests match listing/request, inner ZIP bf498a464eae4b3973cbe19a902984da05e330d31e85ba84fe194c1bb2098f84, EXE e110f9a6e1298941e41156b62a723c339591e5149ee50e85a54c167b7523fbad and binding JSON cc953280b3da46cde557d7b9ea38e8b24cdc50eb717dba0565af7388a1d1c8e4 match actual bytes and receipt; three immutable file hashes agree. Exact harness blob1ae9c8d0993fa237c7d615f485d5804594b6222d reviewed. All six routes exit0, reveal, semantic markers and exactly one MAIN recovery at stable60/race00: 52/53 frame1902, 35 frame1790, 36/37 frame1794, 20 frame3816. 52/53/20 early Play deferred1710 (race01); 20 additionally deferred3770 raw d7/race00, before settled MAIN. Actual observed deferral does not isolate new qualifier from preexisting threshold nor demonstrate natural 60-frame false streak. Audio disabled, no raw logs beyond hashes, semantic callbacks not physical input. No new defect indicated; no repeat build, production edit, nominee change, formal credit or predecessor acceptance transfer. Receipt expires Jan15. Windows #3620 integrated retention bridge and owns candidate decision. QA08/Zoo auditory holds remain; genuine Monster fifth qualification needs viable winning source input; no blind rerun. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+  "last_continuation": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and project plan; live fidelity rev553 and Windows rev641. Windows owns #3619-inclusive campaign 53145921373; no duplicate export or nomination. Reviewed open PR3533 (conflicting, previous fixed Monster routes not winning) and authenticated 2014 post-Switcher source receipt: only Dragster at f22941..25344 and again f25731..36000, no sustained Monster. Do not repeat blind fixed input. Independent credible latent routing risk: shipping observe_practice_guest uses raw MAIN D7 and rider 3C during both normal observation and release gap, despite actual aliases in nonfrontend guest state, and established existing qualified_stock_frontend_menu. PR3621 from current main63fc46c8b5b02de9a73462efa7b4823bdd0b8cf5 reuses the qualifier solely for D7/3C in both paths, keeps other stages and verified course admission unchanged. Added compiled extracted production helper regression for 59+alias, sustained alias, fresh 60 owned observations, gap invalidation and unchanged other stages; preserved existing 45-track model coverage. Both exact changed files reviewed from head7d093496f831c7cb8e356c2fdc29351a7a351252, PR mergeable. Hygiene passed, four applicable workflows in progress, visual skipped. No actual erroneous Practice edge, compiled result, native compatibility, integration, new candidate or formal credit yet. Next inspect exact-head checks and repair any failures at cause; integrate proportionately and coordinate with Windows. Genuine fifth Monster qualification, QA08 and Zoo auditory holds remain. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
     "base_sha": "40b4faefde46098d064877d9675b0edcab048cf9",
@@ -4742,5 +4742,26 @@
     "binding_inner_sha256": "cc953280b3da46cde557d7b9ea38e8b24cdc50eb717dba0565af7388a1d1c8e4",
     "audit_comment": "https://github.com/gamesbyian/UR-Recomp/pull/3619#issuecomment-8281656621",
     "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev552 and Windows rev640. Exact consumer53136160998 validate164543361409/native164543482212 success. Independently downloaded and audited receipt18399514319, package18392325142 and binding18391971368; outer digests match listing/request, inner ZIP bf498a464eae4b3973cbe19a902984da05e330d31e85ba84fe194c1bb2098f84, EXE e110f9a6e1298941e41156b62a723c339591e5149ee50e85a54c167b7523fbad and binding JSON cc953280b3da46cde557d7b9ea38e8b24cdc50eb717dba0565af7388a1d1c8e4 match actual bytes and receipt; three immutable file hashes agree. Exact harness blob1ae9c8d0993fa237c7d615f485d5804594b6222d reviewed. All six routes exit0, reveal, semantic markers and exactly one MAIN recovery at stable60/race00: 52/53 frame1902, 35 frame1790, 36/37 frame1794, 20 frame3816. 52/53/20 early Play deferred1710 (race01); 20 additionally deferred3770 raw d7/race00, before settled MAIN. Actual observed deferral does not isolate new qualifier from preexisting threshold nor demonstrate natural 60-frame false streak. Audio disabled, no raw logs beyond hashes, semantic callbacks not physical input. No new defect indicated; no repeat build, production edit, nominee change, formal credit or predecessor acceptance transfer. Receipt expires Jan15. Windows #3620 integrated retention bridge and owns candidate decision. QA08/Zoo auditory holds remain; genuine Monster fifth qualification needs viable winning source input; no blind rerun. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+  },
+  "pending_practice_route_menu_ownership": {
+    "status": "pr_open_automatic_verification_pending",
+    "pr": 3621,
+    "branch": "fidelity/practice-menu-ownership-20270101",
+    "base_sha": "63fc46c8b5b02de9a73462efa7b4823bdd0b8cf5",
+    "head_sha": "7d093496f831c7cb8e356c2fdc29351a7a351252",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3621",
+    "blobs": {
+      "tools/baldosa_native_modern_root.cpp": "88c2218516e5b347688fe0ce2c184a22244234c0",
+      "tests/unit/test_quick_practice_launch_cpp.py": "4b0cda684c1820d7ef3706e97b3ac1bda0f7f8ef"
+    },
+    "runs": [
+      53149599856,
+      53149599770,
+      53149599844,
+      53149599778,
+      53149599744,
+      53149599806
+    ],
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and project plan; live fidelity rev553 and Windows rev641. Windows owns #3619-inclusive campaign 53145921373; no duplicate export or nomination. Reviewed open PR3533 (conflicting, previous fixed Monster routes not winning) and authenticated 2014 post-Switcher source receipt: only Dragster at f22941..25344 and again f25731..36000, no sustained Monster. Do not repeat blind fixed input. Independent credible latent routing risk: shipping observe_practice_guest uses raw MAIN D7 and rider 3C during both normal observation and release gap, despite actual aliases in nonfrontend guest state, and established existing qualified_stock_frontend_menu. PR3621 from current main63fc46c8b5b02de9a73462efa7b4823bdd0b8cf5 reuses the qualifier solely for D7/3C in both paths, keeps other stages and verified course admission unchanged. Added compiled extracted production helper regression for 59+alias, sustained alias, fresh 60 owned observations, gap invalidation and unchanged other stages; preserved existing 45-track model coverage. Both exact changed files reviewed from head7d093496f831c7cb8e356c2fdc29351a7a351252, PR mergeable. Hygiene passed, four applicable workflows in progress, visual skipped. No actual erroneous Practice edge, compiled result, native compatibility, integration, new candidate or formal credit yet. Next inspect exact-head checks and repair any failures at cause; integrate proportionately and coordinate with Windows. Genuine fifth Monster qualification, QA08 and Zoo auditory holds remain. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

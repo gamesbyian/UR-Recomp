@@ -94,6 +94,7 @@ int main() {
 
 
 ABORT_HARNESS = r'''
+#include "widescreen_output_composition.hpp"
 std::uint8_t g_ram[0x20000]{};
 int g_practice_target_track = 0;
 int g_practice_launch = 1;
@@ -136,12 +137,23 @@ int main() {
     assert(g_practice_session_active && set_root_calls == 0);
     assert(replay_cancel_calls == 2);
     assert(memory[0] == 0x22);
-    // Observed MAIN permits the same existing transactional restoration.
+    // A raw D7 alias before GO is not a frontend MAIN observation.
     g_ram[0x009f] = 0xd7;
+    g_ram[0x0053] = 0x10;
+    g_ram[0x0054] = 0x86;
+    practice_route_abort("cancelled");
+    assert(g_practice_session_active && live_root == "practice-session");
+    assert(set_root_calls == 0 && memory[0] == 0x22);
+    assert(!g_visible && g_stock_handed_off && !host_focus);
+    assert(g_handed_off_players == 0 && !g_handed_off_saw_race);
+    assert(replay_cancel_calls == 3);
+    // A genuine frontend MAIN permits the existing transactional restoration.
+    g_ram[0x0053] = 0x0c;
+    g_ram[0x0054] = 0xf6;
     practice_route_abort("cancelled");
     assert(!g_practice_session_active && live_root == "saves/profile-one");
     assert(set_root_calls == 1 && memory[0] == 0x11);
-    assert(replay_cancel_calls == 3);
+    assert(replay_cancel_calls == 4);
     return 0;
 }
 '''
@@ -274,7 +286,8 @@ int main() {
             cpp.write_text(HARNESS_PREFIX + restore + ABORT_HARNESS + reset + abort + ABORT_MAIN,
                            encoding="utf-8")
             subprocess.run([compiler, "-std=c++17", "-Wall", "-Wextra",
-                            "-Werror", "-pedantic", str(cpp), "-o", str(binary)],
+                            "-Werror", "-pedantic", "-I",
+                            str(ROOT / "native/product"), str(cpp), "-o", str(binary)],
                            check=True, capture_output=True, text=True)
             subprocess.run([str(binary)], check=True, capture_output=True, text=True)
 

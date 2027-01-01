@@ -1204,8 +1204,13 @@ void practice_route_abort(const char* reason) {
     // or in a transition that will enter one. Releasing that guest after
     // restoring career SRAM would give it career write ownership. Retain
     // the scratch transaction until observed stock MAIN reentry or shutdown.
+    // The raw menu byte can alias D7 during course load (before race=1).
+    // Only the stock frontend NMI owns that byte as a menu. Retain scratch
+    // on an unqualified observation; settled MAIN reentry will restore it.
     if (g_practice_session_active &&
-        (g_ram[0x0313u] == 1u || g_ram[0x009fu] != 0xd7u)) {
+        (g_ram[0x0313u] == 1u ||
+         ur::product::qualified_stock_frontend_menu(
+             g_ram[0x009fu], g_ram[0x0053u], g_ram[0x0054u]) != 0xd7u)) {
         g_visible = false;
         g_stock_handed_off = true; // permits source MAIN reentry, not Records
         g_ever_entered_stock = true;

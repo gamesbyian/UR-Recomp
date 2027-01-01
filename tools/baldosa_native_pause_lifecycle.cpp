@@ -223,17 +223,12 @@ void source_ghost_observe(const std::optional<ur::product::BaldosaGhostFrameCurs
     }
     view.cursor = c;
 }
-std::optional<std::pair<int,int>> source_ghost_project(std::uint16_t wx, std::uint16_t wy) {
+std::optional<std::pair<int,int>> source_ghost_project(std::uint16_t wx, std::uint16_t wy, int width) {
     const auto u = [](unsigned a) { return unsigned(g_ram[a]) | (unsigned(g_ram[a+1]) << 8); };
-    const auto neg = [](unsigned a,unsigned b) { return ((a-b)&0x8000u)!=0; };
-    const unsigned x = (wx-u(0x419))&0xffffu, y = (wy-u(0x41d))&0xffffu;
-    const unsigned shifts = u(0x3ed);
-    if (shifts > 15 || g_ram[0xddb]) return std::nullopt;
-    const unsigned scaled = (x << shifts)&0xffffu;
-    if (neg(y,0xffd7) || !neg(y,0xe1) || neg(scaled,u(0x421)) || !neg(scaled,u(0x423)))
-        return std::nullopt;
-    return std::pair<int,int>{int(x&u(0xd49)&255u)-(scaled&0x8000u?256:0),
-                              int(y)-(y&0x8000u?65536:0)};
+    return ur::presentation::project_source_obj_ghost(
+        static_cast<std::uint16_t>(wx-u(0x419)),
+        static_cast<std::uint16_t>(wy-u(0x41d)),
+        u(0x3ed),u(0x421),u(0x423),u(0xd49),g_ram[0xddb]!=0,width);
 }
 
 bool g_smoke_initialized;
@@ -1797,7 +1792,7 @@ extern "C" int ur_baldosa_source_ghost_draw(std::uint8_t* dst, std::size_t pitch
     if (!now || !prev || (now->sprite_attr&15u)!=6u ||
         !ur::presentation::source_obj_ghost_pose_supported(
             prev->composition.p1_selector, prev->composition.p1_companion_gate_word)) return 0;
-    const auto xy = source_ghost_project(now->world_x, now->world_y);
+    const auto xy = source_ghost_project(now->world_x, now->world_y, width);
     if (!xy) return 0;
     const auto& pose = prev->composition;
     const auto cells = ur::presentation::resolve_source_obj_tiles(source_obj_runtime_read, nullptr,
@@ -1814,8 +1809,8 @@ extern "C" int ur_baldosa_source_ghost_draw(std::uint8_t* dst, std::size_t pitch
         unsigned v=rgb[i];
         palette[i]=0xff000000u|(expand(v&31u)<<16)|(expand((v>>5)&31u)<<8)|expand((v>>10)&31u);
     }
-    // Keep stock camera admission and translate its projection into the
-    // prepared Original field, including genuine calibrated side margins.
+    // Translate the admitted stock-relative projection into the prepared
+    // field; wide-only rejected poses are restricted to the added margins.
     const bool drew=ur::presentation::compose_centered_source_obj_ghost(
         dst, pitch, field, width, height, xy->first, xy->second, pixels, palette);
     const auto row_bytes = static_cast<std::size_t>(width) * 4;

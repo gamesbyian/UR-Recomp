@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 555,
+  "revision": 556,
   "status": "running",
-  "updated_utc": "2027-01-01T15:02:03Z",
+  "updated_utc": "2027-01-01T16:03:12Z",
   "last_confirmed": {
-    "kind": "practice_route_menu_ownership_integrated_successor_zoo_cut_queued",
-    "source_sha": "dbae942b7a4bbc2f93b07a247fc69ad34110878d",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3621#issuecomment-8283829988",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and project plan; live fidelity rev554 and Windows rev642. PR3621 exact head7d093496f831c7cb8e356c2fdc29351a7a351252: five applicable workflows passed, visual skipped. Tooling job164585554019: 7770 cases,174 skips,7596 passed,zero failures. Win32 job164585554640 real build, cold earned Unicode Records replay, parallel authentic journeys and Practice lifecycle passed; dedicated ten-course breadth/Dragster steps skipped. Main base unchanged, expected-head squash dbae942b7a4bbc2f93b07a247fc69ad34110878d; both changed blobs match head/squash/main. Natural false Practice edge remains unobserved. Windows rev642 exact successor 53145921373 passed, cohort/binding/package published digests and expiry independently verified against Windows byte audit, no fresh download. Created exact-main successor Zoo-cut branch and bound immutable cohort per Windows coordination, request d00bff4b63007b75a882009e1d0782522e47b18c, push run53155975043 queued. Producer includes #3619, predates #3621; no rebuild, nomination or formal credit. Next audit actual receipt and source bindings; preserve prior fifth genuine Monster qualification, QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qualified_main_successor_zoo_cut_passed_receipt_audited",
+    "source_sha": "83b70ae20908de4bb05eb880ac41fcdbecdd7cf4",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8285077145",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev555 and Windows rev643. Exact successor consumer53155975043 validate164605540914/native164605689028 success. Independently downloaded receipt18408267051 and binding18406726606; outer SHA256 match API/upload and checkpoint, receipt inner and binding inner hashes verified. Consumer source blobs33490459a38331f2a85815b092e47939c13b64a8/bb9f8482ccfd75bd414105b630d0af915fc4bfb7 and manifest7a52b7d208dbea6a41eb272fab6a30be26de6e87 reviewed, source/ZIP/PE/fixture hashes match receipt and binding; cohort checked by consumer and prior Windows byte audit, not independently redownloaded. External kill unearned unchanged/no phantom; earned durable rank2510 holder0 checksum valid, exact acknowledged save frame6839, cold Resume settled with typed progression. Three raw cold SRAM differences outside record table (1872,4263,8191), no whole-image equivalence claim. Actual Bowl/Switcher/Dragster add flags11110, cold preserved; manual Monster and automatic Next Event interruption and cancel publish nothing, cold career/source preserved; private Switcher replay valid checksum and 4701 frame-aligned ghost samples, authority preserved. Seeded final Bowl medal committed5599 cold medal1 and cleared continuation; not genuine five-event tour. Audio disabled, no raw private scratch or physical/independent acceptance. No new persistence defect indicated. Producer includes #3619, predates #3621. Windows #3622 owns retention; receipt expires Jan15. No new production edit, duplicate build, nominee or formal ledger change. Next focus distinct material defect or genuine fifth Monster qualification with viable winning input; preserve QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -768,7 +768,8 @@
     53149599844,
     53149599778,
     53149599744,
-    53149599806
+    53149599806,
+    53155975043
   ],
   "next": {
     "work_id": "qualified_main_successor_zoo_cut",
@@ -4783,7 +4784,7 @@
     "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and project plan; live fidelity rev554 and Windows rev642. PR3621 exact head7d093496f831c7cb8e356c2fdc29351a7a351252: five applicable workflows passed, visual skipped. Tooling job164585554019: 7770 cases,174 skips,7596 passed,zero failures. Win32 job164585554640 real build, cold earned Unicode Records replay, parallel authentic journeys and Practice lifecycle passed; dedicated ten-course breadth/Dragster steps skipped. Main base unchanged, expected-head squash dbae942b7a4bbc2f93b07a247fc69ad34110878d; both changed blobs match head/squash/main. Natural false Practice edge remains unobserved. Windows rev642 exact successor 53145921373 passed, cohort/binding/package published digests and expiry independently verified against Windows byte audit, no fresh download. Created exact-main successor Zoo-cut branch and bound immutable cohort per Windows coordination, request d00bff4b63007b75a882009e1d0782522e47b18c, push run53155975043 queued. Producer includes #3619, predates #3621; no rebuild, nomination or formal credit. Next audit actual receipt and source bindings; preserve prior fifth genuine Monster qualification, QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "pending_qualified_main_successor_zoo_cut": {
-    "status": "queued",
+    "status": "passed_bounded_native_receipt_audited",
     "branch": "experiments/fidelity-zoo-qualified-main-cut-20270101",
     "base_sha": "dbae942b7a4bbc2f93b07a247fc69ad34110878d",
     "manifest_commit": "2e27eeec3628ad088b407cc2d69a8d2319037b61",
@@ -4802,6 +4803,14 @@
       "fixture_sha256": "b00cc11ba049ddb0b5e96fa073ea2b28c2f6ff63fd249797cc8df448794802f2"
     },
     "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8283857883",
-    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and project plan; live fidelity rev554 and Windows rev642. PR3621 exact head7d093496f831c7cb8e356c2fdc29351a7a351252: five applicable workflows passed, visual skipped. Tooling job164585554019: 7770 cases,174 skips,7596 passed,zero failures. Win32 job164585554640 real build, cold earned Unicode Records replay, parallel authentic journeys and Practice lifecycle passed; dedicated ten-course breadth/Dragster steps skipped. Main base unchanged, expected-head squash dbae942b7a4bbc2f93b07a247fc69ad34110878d; both changed blobs match head/squash/main. Natural false Practice edge remains unobserved. Windows rev642 exact successor 53145921373 passed, cohort/binding/package published digests and expiry independently verified against Windows byte audit, no fresh download. Created exact-main successor Zoo-cut branch and bound immutable cohort per Windows coordination, request d00bff4b63007b75a882009e1d0782522e47b18c, push run53155975043 queued. Producer includes #3619, predates #3621; no rebuild, nomination or formal credit. Next audit actual receipt and source bindings; preserve prior fifth genuine Monster qualification, QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and project plan; live fidelity rev554 and Windows rev642. PR3621 exact head7d093496f831c7cb8e356c2fdc29351a7a351252: five applicable workflows passed, visual skipped. Tooling job164585554019: 7770 cases,174 skips,7596 passed,zero failures. Win32 job164585554640 real build, cold earned Unicode Records replay, parallel authentic journeys and Practice lifecycle passed; dedicated ten-course breadth/Dragster steps skipped. Main base unchanged, expected-head squash dbae942b7a4bbc2f93b07a247fc69ad34110878d; both changed blobs match head/squash/main. Natural false Practice edge remains unobserved. Windows rev642 exact successor 53145921373 passed, cohort/binding/package published digests and expiry independently verified against Windows byte audit, no fresh download. Created exact-main successor Zoo-cut branch and bound immutable cohort per Windows coordination, request d00bff4b63007b75a882009e1d0782522e47b18c, push run53155975043 queued. Producer includes #3619, predates #3621; no rebuild, nomination or formal credit. Next audit actual receipt and source bindings; preserve prior fifth genuine Monster qualification, QA08 and Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "validation_job": 164605540914,
+    "native_job": 164605689028,
+    "artifact_id": 18408267051,
+    "artifact_sha256": "d55d9ca007d4a10f0f3991407f47a76fa38a92ad9ee77877fcaa5586c0e1fdad",
+    "receipt_inner_sha256": "11af9bd4b3b171b6ce28aa98677ec5d4a90709a11460bda78f1d96034275637f",
+    "binding_inner_sha256": "14fb9cadbc88d53f05ddd9aba1bb244f610ff3d3f7d429305ce5bc8652d5848c",
+    "audit_comment": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8285077145",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev555 and Windows rev643. Exact successor consumer53155975043 validate164605540914/native164605689028 success. Independently downloaded receipt18408267051 and binding18406726606; outer SHA256 match API/upload and checkpoint, receipt inner and binding inner hashes verified. Consumer source blobs33490459a38331f2a85815b092e47939c13b64a8/bb9f8482ccfd75bd414105b630d0af915fc4bfb7 and manifest7a52b7d208dbea6a41eb272fab6a30be26de6e87 reviewed, source/ZIP/PE/fixture hashes match receipt and binding; cohort checked by consumer and prior Windows byte audit, not independently redownloaded. External kill unearned unchanged/no phantom; earned durable rank2510 holder0 checksum valid, exact acknowledged save frame6839, cold Resume settled with typed progression. Three raw cold SRAM differences outside record table (1872,4263,8191), no whole-image equivalence claim. Actual Bowl/Switcher/Dragster add flags11110, cold preserved; manual Monster and automatic Next Event interruption and cancel publish nothing, cold career/source preserved; private Switcher replay valid checksum and 4701 frame-aligned ghost samples, authority preserved. Seeded final Bowl medal committed5599 cold medal1 and cleared continuation; not genuine five-event tour. Audio disabled, no raw private scratch or physical/independent acceptance. No new persistence defect indicated. Producer includes #3619, predates #3621. Windows #3622 owns retention; receipt expires Jan15. No new production edit, duplicate build, nominee or formal ledger change. Next focus distinct material defect or genuine fifth Monster qualification with viable winning input; preserve QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

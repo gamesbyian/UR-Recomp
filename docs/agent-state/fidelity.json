@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 542,
+  "revision": 543,
   "status": "running",
-  "updated_utc": "2027-01-01T01:56:46Z",
+  "updated_utc": "2027-01-01T02:58:22Z",
   "last_confirmed": {
-    "kind": "practice_stale_profile_notice_integrated",
-    "source_sha": "71e38e0a97e176ccc28c261ad22d95bc396f29a7",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3614",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and fidelity rev541; Windows rev629 owns #3615 wide ghost edge experiment. PR3614 exact head4b5f03c78e4f81750f339de39adf111f619e1987: all four applicable automatic workflows passed, visual baseline skipped. Tooling job164321562532: 7767 tests including174 skips, zero failures; full suite includes compiled stale-profile refusal and prior Practice regressions. Native Windows job164321562407 passed authentic parallel gameplay journeys and Practice lifecycle, controller and storage compatibility; native execution seam also passed. PR base629ee894c663ae94d531ba4436b43328d3706b28 unchanged at premerge inspection; expected-head squash71e38e0a97e176ccc28c261ad22d95bc396f29a7, both changed blobs independently matched tested head, squash and main. Actual native stale-profile warning rendering and naturally occurring profile authority loss remain unverified; compiled refusal and native compatibility are proportionate for integration. No redundant dispatch, nominee change, physical or formal acceptance. Retain QA08/Zoo auditory holds. Next distinct material defect or incomplete player journey; avoid #3615 overlap, pursue direct stale-profile native witness only if credible material risk warrants. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "deferred_records_replay_admission_notice_pr_open",
+    "source_sha": "adee023965a0a351e675bf3b7ffb1ea7800928d1",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3616",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, plan and fidelity rev542; Windows rev630 owns #3615 edge ghost experiment. Main 71e38e0a. Source-confirmed deferred Records replay admission clears PREPARING before rechecking selection availability/profile/phase, allowing silent refusal after modal closure. PR3616 adds retry feedback and preserves existing stale-profile restart notice, timeout, source readiness, archive/sandbox validation. Extracted shipping-function C++17 regressions for changed availability after waiting, null/empty profile, stale profile, busy, timeout, arm/sandbox refusal and successful deferred admission. Source-reviewed only; compiled and native checks not yet established, no natural fault reproduction or rendered notice witness. No manual dispatch, integration, nominee or formal acceptance change. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -741,10 +741,10 @@
     53065849867
   ],
   "next": {
-    "work_id": "distinct_material_runtime_or_journey",
-    "action": "Find and resolve a distinct material runtime defect or incomplete player journey; coordinate with Windows wide ghost edge experiment.",
-    "first_move": "Read live main AGENTS and both current checkpoints; inspect outstanding QA findings and actual shipping paths, select a concrete observable failure with proportionate verification. Retain QA08/Zoo auditory holds; do not duplicate #3615 or pursue stale-profile native injection without credible remaining product risk.",
-    "pass_condition": "Integrated working correction or actionable runtime evidence with clear disposition and next discriminator; no inferred formal acceptance."
+    "work_id": "deferred_records_replay_admission_notice",
+    "action": "Inspect #3616 exact-head automatic checks and resolve failures at cause, integrate after proportionate compiled and native compatibility verification.",
+    "first_move": "Read live main policy and both checkpoints; fetch exact PR head, workflows, relevant job logs and check main changes before merging. No duplicate dispatch; keep #3615 separate.",
+    "pass_condition": "Compiled refusal/retry and ordinary native replay compatibility verified; merge exact tested changes, record limitations and move to a distinct material gameplay defect or journey."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -4552,5 +4552,21 @@
       "tools/baldosa_native_modern_root.cpp": "e46c05e7ac0b4b83a19f1da54b4fd8506e3fad20",
       "tests/unit/test_baldosa_practice_restore_transaction.py": "2953e869d797541b61889dd8dc8067af73163b2c"
     }
+  },
+  "pending_deferred_records_replay_notice": {
+    "pr": 3616,
+    "branch": "fidelity/replay-deferred-admission-notice",
+    "base_sha": "71e38e0a97e176ccc28c261ad22d95bc396f29a7",
+    "head_sha": "adee023965a0a351e675bf3b7ffb1ea7800928d1",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3616",
+    "status": "automatic_verification_pending",
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, plan and fidelity rev542; Windows rev630 owns #3615 edge ghost experiment. Main 71e38e0a. Source-confirmed deferred Records replay admission clears PREPARING before rechecking selection availability/profile/phase, allowing silent refusal after modal closure. PR3616 adds retry feedback and preserves existing stale-profile restart notice, timeout, source readiness, archive/sandbox validation. Extracted shipping-function C++17 regressions for changed availability after waiting, null/empty profile, stale profile, busy, timeout, arm/sandbox refusal and successful deferred admission. Source-reviewed only; compiled and native checks not yet established, no natural fault reproduction or rendered notice witness. No manual dispatch, integration, nominee or formal acceptance change. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "runs": [
+      53079120613,
+      53079120043,
+      53079120023,
+      53079120085,
+      53079120104
+    ]
   }
 }

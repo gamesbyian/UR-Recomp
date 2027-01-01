@@ -209,10 +209,24 @@ std::uint16_t g_original_attract_main_stable = 0;
 // Records may remain open while the guest starts an idle demo. Require
 // independent, consecutive real MAIN observations before replay owns saves.
 std::uint16_t g_replay_source_main_stable = 0;
+// D7 is also a course-load scratch value. Match the stock route's
+// frontend NMI ownership before counting or admitting MAIN observations.
+bool source_main_observed() noexcept {
+    return g_ram[0x0313u] != 1u &&
+        ur::product::qualified_stock_frontend_menu(
+            g_ram[0x009fu], g_ram[0x0053u], g_ram[0x0054u]) == 0xd7u;
+}
+void advance_source_main_streak(std::uint16_t& streak) noexcept {
+    if (!source_main_observed()) {
+        streak = 0;
+    } else if (streak < ur::product::kQuickPracticeMenuSettleObservations) {
+        ++streak;
+    }
+}
 bool replay_source_main_ready() noexcept {
     return g_replay_source_main_stable >=
         ur::product::kQuickPracticeMenuSettleObservations &&
-        g_ram[0x009fu] == 0xd7u && g_ram[0x0313u] != 1u;
+        source_main_observed();
 }
 int g_original_attract_p2_release_button = -1;
 // Unknown wake buttons are host-owned through their matching release.
@@ -1915,7 +1929,7 @@ bool original_stock_attract_source_ready() noexcept {
     return !g_original_attract_woken ||
         (g_original_attract_main_stable >=
              ur::product::kQuickPracticeMenuSettleObservations &&
-         g_ram[0x009fu] == 0xd7u && g_ram[0x0313u] != 1u);
+         source_main_observed());
 }
 // Once A has entered the root, the player must still be able to exit the
 // real demo. Only top-level gameplay destinations are eligible; Start/Return
@@ -4207,10 +4221,8 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
     ur_baldosa_product_attract_source_demo_observed(g_ram[0x0313u] == 1u);
     ur_baldosa_modern_root_stock_observe_guest();
     observe_practice_repeat_result();
-    if (g_visible && g_stock_target == -1 && g_ram[0x009fu] == 0xd7u &&
-        g_ram[0x0313u] != 1u) {
-        if (g_replay_source_main_stable < ur::product::kQuickPracticeMenuSettleObservations)
-            ++g_replay_source_main_stable;
+    if (g_visible && g_stock_target == -1) {
+        advance_source_main_streak(g_replay_source_main_stable);
     } else {
         g_replay_source_main_stable = 0;
     }
@@ -4218,13 +4230,7 @@ extern "C" void ur_baldosa_modern_root_after_run_frame(unsigned frame) {
     // Require the SAME 60 consecutive MAIN observations as the already
     // shipping source-menu route before the demo can unlock Play.
     if (g_original_attract_woken) {
-        if (g_ram[0x009fu] == 0xd7u && g_ram[0x0313u] != 1u) {
-            if (g_original_attract_main_stable <
-                    ur::product::kQuickPracticeMenuSettleObservations)
-                ++g_original_attract_main_stable;
-        } else {
-            g_original_attract_main_stable = 0;
-        }
+        advance_source_main_streak(g_original_attract_main_stable);
         if (!g_original_attract_main_recovered &&
             original_stock_attract_source_ready()) {
             g_original_attract_main_recovered = true;

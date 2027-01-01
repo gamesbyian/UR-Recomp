@@ -341,9 +341,11 @@ jobs:
     # Converting a running PR back to draft cancels its superseded run.
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false || inputs.run_on_draft == true
     runs-on: windows-2022
-    # The full journeys and package passed at the 35-minute ceiling, but
-    # late evidence upload was cancelled. Leave bounded upload headroom.
-    timeout-minutes: 45
+    # Consolidated run 53095462634 reached real NTFS recovery at the
+    # 45-minute job ceiling after native journeys and package assembly.
+    # Preserve all recovery checks and leave bounded time for the exact
+    # package, binding, and reusable cohort uploads.
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash

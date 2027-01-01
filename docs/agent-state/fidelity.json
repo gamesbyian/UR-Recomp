@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 543,
+  "revision": 544,
   "status": "running",
-  "updated_utc": "2027-01-01T02:58:22Z",
+  "updated_utc": "2027-01-01T04:04:21Z",
   "last_confirmed": {
-    "kind": "deferred_records_replay_admission_notice_pr_open",
-    "source_sha": "adee023965a0a351e675bf3b7ffb1ea7800928d1",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3616",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, plan and fidelity rev542; Windows rev630 owns #3615 edge ghost experiment. Main 71e38e0a. Source-confirmed deferred Records replay admission clears PREPARING before rechecking selection availability/profile/phase, allowing silent refusal after modal closure. PR3616 adds retry feedback and preserves existing stale-profile restart notice, timeout, source readiness, archive/sandbox validation. Extracted shipping-function C++17 regressions for changed availability after waiting, null/empty profile, stale profile, busy, timeout, arm/sandbox refusal and successful deferred admission. Source-reviewed only; compiled and native checks not yet established, no natural fault reproduction or rendered notice witness. No manual dispatch, integration, nominee or formal acceptance change. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "deferred_records_replay_admission_notice_integrated",
+    "source_sha": "b566f89f6c245f38d29ca265b2ee6eb8e4635b28",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3616#issuecomment-8272674478",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev543 and Windows rev631. PR3616 exact head adee023965a0a351e675bf3b7ffb1ea7800928d1: four applicable automatic workflows passed, visual baseline skipped. Tooling job164364389752: 7768 tests including174 skips, zero failures, four shard summaries inspected. Native Windows job164364389477: actual source-earned Unicode replay after cold Records, parallel authentic Windows journeys and controller/storage compatibility passed. Main unchanged from base71e38e0a97e176ccc28c261ad22d95bc396f29a7 before expected-head squash b566f89f6c245f38d29ca265b2ee6eb8e4635b28; both changed blobs independently match tested head, squash and main. Compiled branch regressions and native ordinary-replay compatibility proportionate for source-confirmed notice defect; natural fault and actual rendered refusal remain unverified. Next choose distinct material defect or incomplete player journey, prioritize actual observable defects; avoid Windows #3615 margin-only ghost repair, retain QA08/Zoo auditory holds. No extra dispatch, nominee change, physical or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -738,7 +738,12 @@
     53065849880,
     53065849919,
     53065849980,
-    53065849867
+    53065849867,
+    53079120613,
+    53079120043,
+    53079120023,
+    53079120085,
+    53079120104
   ],
   "next": {
     "work_id": "deferred_records_replay_admission_notice",
@@ -4559,7 +4564,7 @@
     "base_sha": "71e38e0a97e176ccc28c261ad22d95bc396f29a7",
     "head_sha": "adee023965a0a351e675bf3b7ffb1ea7800928d1",
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3616",
-    "status": "automatic_verification_pending",
+    "status": "merged_all_applicable_checks_passed",
     "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, plan and fidelity rev542; Windows rev630 owns #3615 edge ghost experiment. Main 71e38e0a. Source-confirmed deferred Records replay admission clears PREPARING before rechecking selection availability/profile/phase, allowing silent refusal after modal closure. PR3616 adds retry feedback and preserves existing stale-profile restart notice, timeout, source readiness, archive/sandbox validation. Extracted shipping-function C++17 regressions for changed availability after waiting, null/empty profile, stale profile, busy, timeout, arm/sandbox refusal and successful deferred admission. Source-reviewed only; compiled and native checks not yet established, no natural fault reproduction or rendered notice witness. No manual dispatch, integration, nominee or formal acceptance change. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
     "runs": [
       53079120613,
@@ -4567,6 +4572,18 @@
       53079120023,
       53079120085,
       53079120104
-    ]
+    ],
+    "merge_sha": "b566f89f6c245f38d29ca265b2ee6eb8e4635b28",
+    "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3616#issuecomment-8272674478",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev543 and Windows rev631. PR3616 exact head adee023965a0a351e675bf3b7ffb1ea7800928d1: four applicable automatic workflows passed, visual baseline skipped. Tooling job164364389752: 7768 tests including174 skips, zero failures, four shard summaries inspected. Native Windows job164364389477: actual source-earned Unicode replay after cold Records, parallel authentic Windows journeys and controller/storage compatibility passed. Main unchanged from base71e38e0a97e176ccc28c261ad22d95bc396f29a7 before expected-head squash b566f89f6c245f38d29ca265b2ee6eb8e4635b28; both changed blobs independently match tested head, squash and main. Compiled branch regressions and native ordinary-replay compatibility proportionate for source-confirmed notice defect; natural fault and actual rendered refusal remain unverified. Next choose distinct material defect or incomplete player journey, prioritize actual observable defects; avoid Windows #3615 margin-only ghost repair, retain QA08/Zoo auditory holds. No extra dispatch, nominee change, physical or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "tooling_job": 164364389752,
+    "windows_job": 164364389477,
+    "tests": 7768,
+    "skipped": 174,
+    "failures": 0,
+    "verified_blobs": {
+      "tools/baldosa_native_modern_root.cpp": "d048fc23ebd3b21cd4083fbffc9bc9614d1b2bc8",
+      "tests/unit/test_baldosa_native_1p_records_probe.py": "7dcfb9d83fc5b265e79ee0821f5390ee2fa7d4f5"
+    }
   }
 }

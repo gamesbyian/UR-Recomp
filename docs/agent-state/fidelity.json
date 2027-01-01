@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 548,
+  "revision": 549,
   "status": "running",
-  "updated_utc": "2027-01-01T08:06:00Z",
+  "updated_utc": "2027-01-01T09:02:22Z",
   "last_confirmed": {
-    "kind": "qualified_replay_attract_main_stale_assertion_repaired",
-    "source_sha": "ca4fe3a759965f3f1fde11c41d76a37401c56833",
+    "kind": "qualified_replay_attract_main_integrated",
+    "source_sha": "04a86a02b1af5be726b37cb41d6a546f767e4ab3",
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3619",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev547 and Windows rev635. PR3619 initial exact head36b5dfd4: native Windows, native seam and hygiene succeeded, SDL skipped; tooling job164444902695 failed only stale structural assertion test_replay_does_not_arm_sandbox_during_idle_demo, 7769 total including174 skips. Updated existing assertion to follow source_main_observed and explicitly verify qualified frontend predicate, three inputs, D7 and active-race exclusion; retained pending-before-arm and sandbox ordering checks. No production change in repair commit. Exact revised head ca4fe3a759965f3f1fde11c41d76a37401c56833 is mergeable; five applicable automatic checks running, visual baseline skipped. No manual dispatch, integration, candidate replacement or formal acceptance. Windows rev635 owns PR3618 timeout assertion repair and successor producer, do not duplicate. Natural false streak and actual recovery fault remain unobserved; retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev548 and Windows rev636. Exact revised head ca4fe3a759965f3f1fde11c41d76a37401c56833: five applicable workflows passed, SDL baseline skipped. Tooling job164464028308 four shards 1847+1881+2069+1972=7769 cases,174 skips,zero failures; native job164464028277 passed actual Win32 build, cold source-earned Records replay, parallel authentic journeys and controller/storage checks; dedicated native original idle-attract route skipped. Quick Practice contracts and native seam passed. Main moved only by #3618 disjoint timeout/CI assertion repair; proportionate integration by expected-head squash04a86a02b1af5be726b37cb41d6a546f767e4ab3; all three blobs independently match head/squash/current main. Natural 60-frame false streak and native post-attract recovery timing remain unverified. Windows producer53113114802 in progress on predecessor source2207e009e637523af366f1e9f1d32b0869f59fa4; it excludes #3619, so keep exact scope and coordinate before nomination, no duplicate build. Retain QA08/Zoo auditory holds. No new production edits, manual dispatch, nominee replacement, physical or formal acceptance this invocation. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -753,13 +753,19 @@
     53104616721,
     53104616735,
     53104616658,
-    53104616655
+    53104616655,
+    53110789832,
+    53110789783,
+    53110789722,
+    53110789733,
+    53110789806,
+    53110789732
   ],
   "next": {
-    "work_id": "qualified_replay_attract_main",
-    "action": "Inspect revised exact-head checks including Quick Practice contracts; fix genuine failures, integrate with proportionate evidence and verify all three blobs. Coordinate Windows successor only after successful cohort/binding export.",
-    "first_move": "Read live checkpoints, PR3619 head ca4fe3a7 workflows and PR3618 successor status. Do not consume cancelled 53095462634 or duplicate active checks.",
-    "pass_condition": "Integrated repair with verified compiled regressions and relevant native compatibility; candidate-bound Zoo cut when successful cohort available; formal holds retained."
+    "work_id": "next_material_journey_or_successor_zoo",
+    "action": "Choose distinct material runtime defect or incomplete player journey, prioritizing demonstrated product faults. Coordinate successful successor cohort/binding with Windows; producer 53113114802 predates #3619, preserve exact scope and decide refreshed evidence before nomination; do not automatically rebuild.",
+    "first_move": "Read current main policy and live checkpoints; inspect exact producer status and Windows coordination, then use existing matching evidence or pursue independent material work. Dedicated native post-attract timing only if credible material risk warrants it.",
+    "pass_condition": "Verified integrated behavior or targeted source-bound successor Zoo external-cut evidence with exact identity; retain QA08/Zoo auditory holds and formal acceptance counters."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -4633,7 +4639,7 @@
     "base_sha": "1c4a57b231c2e7eada0524ba30bdf4ea8a5bb2a8",
     "head_sha": "ca4fe3a759965f3f1fde11c41d76a37401c56833",
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3619",
-    "status": "open_stale_assertion_repaired_automatic_checks_running",
+    "status": "merged_all_applicable_checks_passed",
     "blobs": {
       "tools/baldosa_native_modern_root.cpp": "fe44716f46670d6f2a7cb89753bb30492b279d96",
       "tests/unit/test_baldosa_native_1p_records_probe.py": "0ff3c66cc6a8936cde16187a991f2308e6314db4",
@@ -4658,6 +4664,18 @@
       53110789732
     ],
     "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3619#issuecomment-8276623577",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev547 and Windows rev635. PR3619 initial exact head36b5dfd4: native Windows, native seam and hygiene succeeded, SDL skipped; tooling job164444902695 failed only stale structural assertion test_replay_does_not_arm_sandbox_during_idle_demo, 7769 total including174 skips. Updated existing assertion to follow source_main_observed and explicitly verify qualified frontend predicate, three inputs, D7 and active-race exclusion; retained pending-before-arm and sandbox ordering checks. No production change in repair commit. Exact revised head ca4fe3a759965f3f1fde11c41d76a37401c56833 is mergeable; five applicable automatic checks running, visual baseline skipped. No manual dispatch, integration, candidate replacement or formal acceptance. Windows rev635 owns PR3618 timeout assertion repair and successor producer, do not duplicate. Natural false streak and actual recovery fault remain unobserved; retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev548 and Windows rev636. Exact revised head ca4fe3a759965f3f1fde11c41d76a37401c56833: five applicable workflows passed, SDL baseline skipped. Tooling job164464028308 four shards 1847+1881+2069+1972=7769 cases,174 skips,zero failures; native job164464028277 passed actual Win32 build, cold source-earned Records replay, parallel authentic journeys and controller/storage checks; dedicated native original idle-attract route skipped. Quick Practice contracts and native seam passed. Main moved only by #3618 disjoint timeout/CI assertion repair; proportionate integration by expected-head squash04a86a02b1af5be726b37cb41d6a546f767e4ab3; all three blobs independently match head/squash/current main. Natural 60-frame false streak and native post-attract recovery timing remain unverified. Windows producer53113114802 in progress on predecessor source2207e009e637523af366f1e9f1d32b0869f59fa4; it excludes #3619, so keep exact scope and coordinate before nomination, no duplicate build. Retain QA08/Zoo auditory holds. No new production edits, manual dispatch, nominee replacement, physical or formal acceptance this invocation. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "merge_sha": "04a86a02b1af5be726b37cb41d6a546f767e4ab3",
+    "integration_comment": "https://github.com/gamesbyian/UR-Recomp/pull/3619#issuecomment-8277551163",
+    "tooling_job": 164464028308,
+    "windows_job": 164464028277,
+    "tests": 7769,
+    "skipped": 174,
+    "failures": 0,
+    "verified_blobs": {
+      "tools/baldosa_native_modern_root.cpp": "fe44716f46670d6f2a7cb89753bb30492b279d96",
+      "tests/unit/test_baldosa_native_1p_records_probe.py": "0ff3c66cc6a8936cde16187a991f2308e6314db4",
+      "tests/unit/test_quick_practice_launch_cpp.py": "6d58e153a935a3d610cabb65e1801c3f28f0f103"
+    }
   }
 }

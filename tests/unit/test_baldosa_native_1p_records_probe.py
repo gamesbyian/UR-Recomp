@@ -106,6 +106,78 @@ class NativeOnePlayerRecordsProbeTests(unittest.TestCase):
             probe.shortened_replay_record(source.replace(b"100 50", b"100 51"))
 
 
+    def test_replay_and_attract_require_qualified_main_streak(self):
+        """Execute the actual MAIN predicates with observed NMI ownership."""
+        compiler = shutil.which("g++") or shutil.which("clang++")
+        if not compiler:
+            self.skipTest("No C++17 compiler")
+        source = (ROOT / "tools/baldosa_native_modern_root.cpp").read_text(
+            encoding="utf-8")
+        start = source.index("bool source_main_observed() noexcept {")
+        end = source.index("int g_original_attract_p2_release_button", start)
+        attract = source.index("bool original_stock_attract_source_ready() noexcept {")
+        attract_end = source.index("// Once A has entered the root", attract)
+        harness = r'''
+#include <cassert>
+#include <cstdint>
+#include "quick_practice_route.hpp"
+#include "widescreen_output_composition.hpp"
+std::uint8_t g_ram[0x400]{};
+std::uint16_t g_replay_source_main_stable = 0;
+std::uint16_t g_original_attract_main_stable = 0;
+bool g_original_attract_woken = true;
+'''
+        main = r'''
+int main() {
+    using namespace ur::product;
+    g_ram[0x9f] = 0xd7;
+    g_ram[0x53] = 0x10;
+    g_ram[0x54] = 0x86;
+    for (unsigned i = 0; i < 120; ++i) {
+        advance_source_main_streak(g_replay_source_main_stable);
+        advance_source_main_streak(g_original_attract_main_stable);
+    }
+    assert(!replay_source_main_ready() && !original_stock_attract_source_ready());
+    assert(g_replay_source_main_stable == 0 && g_original_attract_main_stable == 0);
+    g_ram[0x53] = 0x0c;
+    g_ram[0x54] = 0xf6;
+    for (unsigned i = 1; i < kQuickPracticeMenuSettleObservations; ++i) {
+        advance_source_main_streak(g_replay_source_main_stable);
+        advance_source_main_streak(g_original_attract_main_stable);
+        assert(!replay_source_main_ready() && !original_stock_attract_source_ready());
+    }
+    advance_source_main_streak(g_replay_source_main_stable);
+    advance_source_main_streak(g_original_attract_main_stable);
+    assert(replay_source_main_ready() && original_stock_attract_source_ready());
+    advance_source_main_streak(g_replay_source_main_stable);
+    assert(g_replay_source_main_stable == kQuickPracticeMenuSettleObservations);
+    // Current ownership can disappear before another observation is counted.
+    g_ram[0x54] = 0x86;
+    assert(!replay_source_main_ready() && !original_stock_attract_source_ready());
+    advance_source_main_streak(g_replay_source_main_stable);
+    advance_source_main_streak(g_original_attract_main_stable);
+    assert(g_replay_source_main_stable == 0 && g_original_attract_main_stable == 0);
+    g_ram[0x54] = 0xf6;
+    g_ram[0x313] = 1;
+    assert(!source_main_observed());
+    g_ram[0x313] = 0;
+    g_ram[0x9f] = 0x3c;
+    assert(!source_main_observed());
+    g_original_attract_woken = false;
+    assert(original_stock_attract_source_ready());
+}
+'''
+        self.assertIn("advance_source_main_streak(g_replay_source_main_stable);", source)
+        self.assertIn("advance_source_main_streak(g_original_attract_main_stable);", source)
+        with tempfile.TemporaryDirectory() as work:
+            cpp = Path(work) / "main.cpp"
+            binary = Path(work) / "main"
+            cpp.write_text(harness + source[start:end] + source[attract:attract_end]
+                           + main, encoding="utf-8")
+            subprocess.run([compiler, "-std=c++17", "-I", str(ROOT / "native/product"),
+                            str(cpp), "-o", str(binary)], check=True)
+            subprocess.run([str(binary)], check=True)
+
     def test_pending_replay_admission_refusal_feedback(self):
         """Execute actual queued admission against changed eligibility."""
         compiler = shutil.which("g++") or shutil.which("clang++")

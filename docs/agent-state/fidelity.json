@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 539,
+  "revision": 540,
   "status": "running",
-  "updated_utc": "2026-12-31T23:02:31.224Z",
+  "updated_utc": "2027-01-01T00:03:04Z",
   "last_confirmed": {
-    "kind": "tournament_setup_native_retry_integrated",
-    "source_sha": "59888f43641aa0c2908c069f4591fa87276573a7",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3610#issuecomment-8266529840",
-    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev537. PR3610 exact head9a4c615299e50d36a26e8ce610f86dc0b6a962b6: four applicable automatic workflows passed, SDL skipped. Tooling job164231286571: 7765 tests including174 skips, zero failures. Native Windows job164231286543 actual parallel journeys passed. Downloaded artifact18361785143, independently inspected initial tournament and cold logs and earned manifest; successful compositor paint SELECT AT LEAST 2 RACERS, one entrant refusal with stock denied, same-session correction to two and cleared notice, event create/arm, guest frozen frame232 with208 paints and unchanged WRAM, actual stock 2P race result2761/2758 hundredths winner2 with2232 input frames and committed receipt; cold STANDINGS/HISTORY show Andrew champion. All three fixture/run/match SHA256 recomputed and matched manifest. Main base unchanged before expected-head squash59888f43641aa0c2908c069f4591fa87276573a7, all three changed blobs match tested head, squash and main. Compositor observation not independent pixel legibility or physical display; ninth entrant compiled-only. No production behavior change, redundant dispatch, candidate replacement or formal acceptance. Next distinct material gameplay/player journey, coordinate Windows, retain QA08/Zoo auditory holds; further refusal instrumentation only on credible material risk. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "records_replay_freeze_fault_integrated",
+    "source_sha": "3cc5dcb95c8f30c58be489a0586faa189ee64f1e",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3612#issuecomment-8268601087",
+    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev539 and Windows rev627. PR3612 exact head3299590b4b49a67a599484cece8947b0d3d3b2ea: four applicable automatic workflows passed, visual baseline skipped. Tooling job164277905592: 7767 tests observed including174 skips, zero failures; full suite includes compiled host tick injected pause/frame/WRAM failures, intact resume refusal/retry, ordinary Records failure. Native Windows job164277906012 passed source-earned Unicode replay cold Records, parallel authentic journeys and controller/storage regressions. Main unchanged at8fd04a19a2a9ca5d01f88a5188484fe6fe1dbb34 before expected-head squash3cc5dcb95c8f30c58be489a0586faa189ee64f1e; both changed blobs match tested head, squash and main. Native natural freeze-loss and warning rendering remain unverified; source-confirmed failure and compiled injected regression plus native compatibility are proportionate for integration. No additional dispatch, nominee change, physical or formal acceptance. Windows owns #3613 wide ghost. Retain QA08/Zoo auditory holds. Next distinct material gameplay defect or incomplete player journey; further freeze instrumentation only if credible risk justifies it. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -728,13 +728,18 @@
     53038318137,
     53038318138,
     53038318109,
-    53038318094
+    53038318094,
+    53052469447,
+    53052469574,
+    53052469515,
+    53052469586,
+    53052469611
   ],
   "next": {
-    "work_id": "records_replay_freeze_fault",
-    "action": "Inspect exact-head automatic results for PR3612, repair failures at cause and integrate with proportionate verification.",
-    "first_move": "Read current AGENTS/checkpoint; inspect PR3612 head and workflow jobs; verify compiled injected-fault regression and native existing replay coverage, then expected-head merge if eligible. Coordinate against Windows ghost work.",
-    "pass_condition": "Corrected fail-closed path integrated with compiled regression and applicable native compatibility results; distinguish injected failure from observed natural Windows freeze loss; no formal acceptance."
+    "work_id": "distinct_material_player_journey",
+    "action": "Review live material defects and incomplete player journeys; select a distinct source-confirmed or runtime-demonstrated defect with clear observable consequence.",
+    "first_move": "Read current AGENTS/checkpoint and Windows ownership, inspect open QA issues and native product paths; prioritize functional defect or cheapest meaningful acceptance discriminator. Avoid overlap with #3613 wide ghost, retain QA08/Zoo auditory holds.",
+    "pass_condition": "Integrated correction or substantive new native gameplay evidence, proportionate verified regressions, no inferred formal acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -743,11 +748,11 @@
   "no_progress_attempts": 0,
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
-    "type": "integrated_native_gameplay_evidence",
-    "pr_number": 3610,
-    "commit_sha": "59888f43641aa0c2908c069f4591fa87276573a7",
-    "source_sha": "9a4c615299e50d36a26e8ce610f86dc0b6a962b6",
-    "gameplay_scope": "Native two-pad Local Tournament setup refusal, same-session retry, earned stock result and cold History"
+    "type": "integrated_runtime_correction",
+    "pr_number": 3612,
+    "commit_sha": "3cc5dcb95c8f30c58be489a0586faa189ee64f1e",
+    "source_sha": "3299590b4b49a67a599484cece8947b0d3d3b2ea",
+    "gameplay_scope": "Revocation of stale Records replay request on guest freeze fault; compiled injected failure and native replay compatibility"
   },
   "first_course": {
     "course": "USA Zoom Zoo Circuit",
@@ -4480,7 +4485,7 @@
     }
   },
   "pending_records_replay_freeze_fault": {
-    "status": "pr_open_checks_pending",
+    "status": "merged_all_applicable_checks_passed",
     "pr": 3612,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3612",
     "branch": "fidelity/replay-freeze-fault-20261231",
@@ -4497,6 +4502,18 @@
       53052469586,
       53052469611
     ],
-    "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and fidelity rev538; Windows rev626 integrated wide pause and next owns widescreen ghost. Reviewed live open QA issues and shipping native root. Source-confirmed pending Records replay may survive loss of acknowledged modal freeze (pause state/frame/WRAM fault); fault closes already-closed child and sets retry notice but next guest callback can consume pending request and launch stale replay without fresh confirmation. PR3612 from exact main8fd04a19a2a9ca5d01f88a5188484fe6fe1dbb34 revokes queued request at Records freeze failure; extracted shipping host tick regression covers pause loss, frame mismatch, WRAM mismatch, normal deferred resume/refusal then acknowledged retry, ordinary Records fault. No change to save ownership, gameplay, normal replay, or Windows ghost work. Exact head3299590b4b49a67a599484cece8947b0d3d3b2ea. Four automatic workflows queued/in progress at lookup, visual baseline skipped. No actual natural native freeze failure or compiled execution confirmed yet. Next inspect exact-head checks, repair failure at cause and integrate proportionately. Retain QA08/Zoo auditory holds, no redundant dispatch, candidate replacement, physical or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and fidelity rev538; Windows rev626 integrated wide pause and next owns widescreen ghost. Reviewed live open QA issues and shipping native root. Source-confirmed pending Records replay may survive loss of acknowledged modal freeze (pause state/frame/WRAM fault); fault closes already-closed child and sets retry notice but next guest callback can consume pending request and launch stale replay without fresh confirmation. PR3612 from exact main8fd04a19a2a9ca5d01f88a5188484fe6fe1dbb34 revokes queued request at Records freeze failure; extracted shipping host tick regression covers pause loss, frame mismatch, WRAM mismatch, normal deferred resume/refusal then acknowledged retry, ordinary Records fault. No change to save ownership, gameplay, normal replay, or Windows ghost work. Exact head3299590b4b49a67a599484cece8947b0d3d3b2ea. Four automatic workflows queued/in progress at lookup, visual baseline skipped. No actual natural native freeze failure or compiled execution confirmed yet. Next inspect exact-head checks, repair failure at cause and integrate proportionately. Retain QA08/Zoo auditory holds, no redundant dispatch, candidate replacement, physical or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "merge_sha": "3cc5dcb95c8f30c58be489a0586faa189ee64f1e",
+    "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3612#issuecomment-8268601087",
+    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev539 and Windows rev627. PR3612 exact head3299590b4b49a67a599484cece8947b0d3d3b2ea: four applicable automatic workflows passed, visual baseline skipped. Tooling job164277905592: 7767 tests observed including174 skips, zero failures; full suite includes compiled host tick injected pause/frame/WRAM failures, intact resume refusal/retry, ordinary Records failure. Native Windows job164277906012 passed source-earned Unicode replay cold Records, parallel authentic journeys and controller/storage regressions. Main unchanged at8fd04a19a2a9ca5d01f88a5188484fe6fe1dbb34 before expected-head squash3cc5dcb95c8f30c58be489a0586faa189ee64f1e; both changed blobs match tested head, squash and main. Native natural freeze-loss and warning rendering remain unverified; source-confirmed failure and compiled injected regression plus native compatibility are proportionate for integration. No additional dispatch, nominee change, physical or formal acceptance. Windows owns #3613 wide ghost. Retain QA08/Zoo auditory holds. Next distinct material gameplay defect or incomplete player journey; further freeze instrumentation only if credible risk justifies it. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "tooling_job": 164277905592,
+    "windows_job": 164277906012,
+    "tests": 7767,
+    "skipped": 174,
+    "failures": 0,
+    "verified_blobs": {
+      "tools/baldosa_native_modern_root.cpp": "d320ea7bc91dcbf2dfa9c0307ed9b21987a44ea2",
+      "tests/unit/test_baldosa_native_1p_records_probe.py": "9d5c55d22901849f3c658e6c3f9ae4c11ffb1523"
+    }
   }
 }

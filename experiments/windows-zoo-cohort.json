@@ -1,0 +1,11 @@
+{
+  "source_sha": "2207e009e637523af366f1e9f1d32b0869f59fa4",
+  "run_id": 53113114802,
+  "cohort_id": 18391628634,
+  "binding_id": 18392646338,
+  "cohort_sha256": "48855bd9db488357e8816db6bddf0d5d852fad204ca6429c7c1ee8e366fe1f71",
+  "binding_sha256": "91f5d29a7caaf960076f5f5b4e9aa07469401638ee29b9a62aa0ef25024cdcdd",
+  "zip_sha256": "c92678c426d280210d8f22ffb35d4bedb7df2130657a29fc2852bfdeb50c30a8",
+  "exe_sha256": "b90f0d8f1c7b592c4e8bbde82c3d7fbf68ff7aef141aea014928b3e6c425479a",
+  "fixture_sha256": "80fdf3b082fb87e498fcabbb1ad1ac0eb64976a12697e8a0d73971332bb6ead1"
+}

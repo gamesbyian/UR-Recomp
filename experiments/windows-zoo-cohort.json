@@ -1,0 +1,10 @@
+{
+  "schema": "ur-experiment-practice-pr-package/1",
+  "run_id": 53149599844,
+  "source_sha": "eae6711ed2f96c86cf336a496ff7dde4ae2e7617",
+  "head_sha": "7d093496f831c7cb8e356c2fdc29351a7a351252",
+  "package_id": 18406677163,
+  "binding_id": 18406298260,
+  "package_outer_sha256": "f497bdc056a1afdba35df9ab3670feb45109672f9eadbba89f8eeb8b88d0c221",
+  "binding_outer_sha256": "e142c413d8af89a0363f304fb9abe1c779e9982057708fc3004fe86015a123cc"
+}

@@ -147,5 +147,78 @@ def main():
         parser.error("--out is required for run")
 
 
+
+# Experiment-local alternate entry point: exact successful PR package, no fixture.
+PR_RUN = 53149599844
+PR_HEAD = "7d093496f831c7cb8e356c2fdc29351a7a351252"
+PR_SOURCE = "eae6711ed2f96c86cf336a496ff7dde4ae2e7617"
+PR_BASE = "63fc46c8b5b02de9a73462efa7b4823bdd0b8cf5"
+PR_TREE = "1f88619e781918f4db3ad32d72034f0366762973"
+PACKAGE_ID = 18406677163
+BINDING_ID = 18406298260
+PACKAGE_OUTER = "f497bdc056a1afdba35df9ab3670feb45109672f9eadbba89f8eeb8b88d0c221"
+BINDING_OUTER = "e142c413d8af89a0363f304fb9abe1c779e9982057708fc3004fe86015a123cc"
+
+
+def fetch_practice(root):
+    run_info = json.loads(api("/actions/runs/" + str(PR_RUN)))
+    verify_run(run_info, {"run_id": PR_RUN, "source_sha": PR_HEAD})
+    assert run_info["event"] == "pull_request"
+    assert run_info["path"].split("@", 1)[0] == ".github/workflows/baldosa-windows-native-bridge.yml"
+    # GitHub can clear a merged PR run's association list. Require the
+    # exact merged PR and tested synthetic checkout, not merely a run ID.
+    links = run_info["pull_requests"]
+    if links:
+        assert any(link["number"] == 3621 and link["head"]["sha"] == PR_HEAD
+                   and link["base"]["sha"] == PR_BASE for link in links)
+    pr = json.loads(api("/pulls/3621"))
+    assert pr["number"] == 3621 and pr["merged"] is True
+    assert pr["head"]["sha"] == PR_HEAD and pr["base"]["sha"] == PR_BASE
+    assert pr["head"]["repo"]["full_name"] == pr["base"]["repo"]["full_name"] == REPO
+    assert pr["merge_commit_sha"] == "dbae942b7a4bbc2f93b07a247fc69ad34110878d"
+    source = json.loads(api("/git/commits/" + PR_SOURCE))
+    assert source["sha"] == PR_SOURCE and source["tree"]["sha"] == PR_TREE
+    assert [p["sha"] for p in source["parents"]] == [PR_BASE, PR_HEAD]
+    root.mkdir(parents=True, exist_ok=False)
+    for kind, ident, name, sha, names in (
+        ("package", PACKAGE_ID, "baldosa-modern-windows-x64-romless-candidate",
+         PACKAGE_OUTER, {ZIP, ZIP + ".sha256"}),
+        ("binding", BINDING_ID, "baldosa-win32-candidate-binding",
+         BINDING_OUTER, BINDING),
+    ):
+        endpoint = "/actions/artifacts/" + str(ident)
+        a = json.loads(api(endpoint))
+        verify_artifact(a, {"run_id": PR_RUN, "source_sha": PR_HEAD,
+                            "pr_id": ident, "pr_sha256": sha}, "pr", name)
+        data = api(endpoint + "/zip")
+        assert len(data) == a["size_in_bytes"]
+        unpack(data, sha, names, root / kind)
+
+
+def practice_main():
+    parser = argparse.ArgumentParser(description="Exact PR Practice breadth diagnostic")
+    parser.add_argument("operation", choices=("fetch", "run"))
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args()
+    assert not args.manifest.is_symlink() and args.manifest.stat().st_size < 4096
+    assert json.loads(args.manifest.read_bytes(), object_pairs_hook=unique) == {
+        "schema": "ur-experiment-practice-pr-package/1", "run_id": PR_RUN,
+        "source_sha": PR_SOURCE, "head_sha": PR_HEAD,
+        "package_id": PACKAGE_ID, "binding_id": BINDING_ID,
+        "package_outer_sha256": PACKAGE_OUTER, "binding_outer_sha256": BINDING_OUTER,
+    }
+    if args.operation == "fetch":
+        fetch_practice(args.root)
+    else:
+        assert args.out is not None
+        env = {k: v for k, v in os.environ.items()
+               if k.upper() not in {"GH_TOKEN", "GITHUB_TOKEN", "ACTIONS_RUNTIME_TOKEN"}
+               and not k.upper().startswith("ACTIONS_ID_TOKEN_")}
+        subprocess.run([sys.executable, str(Path(__file__).with_name("run_practice_pr_package.py")),
+                        str(args.root), str(args.out)], check=True, env=env, timeout=1800)
+
+
 if __name__ == "__main__":
-    main()
+    practice_main()

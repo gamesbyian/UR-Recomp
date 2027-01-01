@@ -11,6 +11,10 @@ permissions:
   actions: read
   contents: read
 
+concurrency:
+  group: retain-consolidated-2207e009-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   retain:
     runs-on: ubuntu-22.04

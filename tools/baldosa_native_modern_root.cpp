@@ -1475,7 +1475,7 @@ bool begin_native_tour_route(ur::product::ModernTourEntryIntent intent) {
     using namespace ur::product;
     ur::title::TourProgress current;
     if (!g_tour_source || !g_visible || g_stock_target != -1 ||
-        g_ram[0x009f] != 0xd7u || g_ram[0x0313] == 1u ||
+        !source_main_observed() ||
         ur_baldosa_modern_profile_frontend_tour(&current) != 1 ||
         !(current == *g_tour_source) || !g_sram ||
         g_sram_size != static_cast<int>(kStockSramBytes)) {
@@ -3873,9 +3873,10 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
 // transport. The original guest must enter the requested original course,
 // not merely show a 1P picker, before the host releases controller focus.
 // The source owns MAIN and rider select only under the frontend NMI.
-// Loading scratch has been observed to alias both IDs. Do not extend this
-// qualification to other Practice stages without their own source evidence.
-constexpr std::uint8_t practice_source_menu(std::uint8_t menu,
+// Loading scratch has been observed to alias both IDs. Practice and career
+// routing share this admission rule; leave other stages unchanged pending
+// their own source evidence.
+constexpr std::uint8_t route_source_menu(std::uint8_t menu,
     std::uint8_t nmi_low, std::uint8_t nmi_high) noexcept {
     return menu == 0xd7u || menu == 0x3cu
         ? ur::product::qualified_stock_frontend_menu(menu, nmi_low, nmi_high)
@@ -3912,7 +3913,7 @@ void observe_practice_guest() {
     // the very next frame after a cursor move (measured on the real guest:
     // a one-step tour/track move works, a multi-step walk strands). Give each
     // queued input a short physical-style gap before the next is considered.
-    const auto source_menu = practice_source_menu(
+    const auto source_menu = route_source_menu(
         g_ram[0x009f], g_ram[0x0053], g_ram[0x0054]);
     if (g_practice_input_gap > 0 && !in_race) {
         // Release the prior input without queuing a second edge. Still
@@ -4012,8 +4013,10 @@ void observe_native_tour_guest() {
         return;
     }
     const bool in_race = g_ram[0x0313u] == 1u;
+    const auto source_menu = route_source_menu(
+        g_ram[0x009f], g_ram[0x0053], g_ram[0x0054]);
     const auto step = advance_modern_tour_continue(g_tour_route,
-        {g_ram[0x009f], g_ram[0x009b], in_race});
+        {source_menu, g_ram[0x009b], in_race});
     if (step.next_event_race_entered) {
         const auto& progress = *g_tour_source;
         const auto track = unique_next_track_id(progress.tour_row, progress.qualified);

@@ -16,7 +16,7 @@ class QuickPracticeLaunchCppTests(unittest.TestCase):
         self.assertIn("g_practice_launch, source_menu", gap)
         observer = root.split("void observe_practice_guest() {", 1)[1].split(
             "\n// A restart save", 1)[0]
-        self.assertIn("practice_source_menu(\n"
+        self.assertIn("route_source_menu(\n"
                       "        g_ram[0x009f], g_ram[0x0053], g_ram[0x0054]);", observer)
         self.assertIn("source_menu, g_ram[0x009b], in_race,", observer)
         self.assertLess(gap.index("quick_practice_launch_observe_source_menu("),
@@ -27,8 +27,8 @@ class QuickPracticeLaunchCppTests(unittest.TestCase):
     def test_native_practice_rejects_unowned_main_and_rider_aliases(self):
         root = (ROOT / "tools" / "baldosa_native_modern_root.cpp").read_text(
             encoding="utf-8")
-        helper = "constexpr std::uint8_t practice_source_menu(" + root.split(
-            "constexpr std::uint8_t practice_source_menu(", 1)[1].split(
+        helper = "constexpr std::uint8_t route_source_menu(" + root.split(
+            "constexpr std::uint8_t route_source_menu(", 1)[1].split(
             "\nvoid observe_practice_guest()", 1)[0]
         source = (
             '#include "quick_practice_launch.hpp"\n'
@@ -41,8 +41,8 @@ int main() {
         auto state = begin_quick_practice_launch(quick_practice_target_for_track(0));
         state.stage = stage;
         const auto menu = quick_practice_expected_source_menu(stage);
-        const auto owned = practice_source_menu(menu, 0x0c, 0xf6);
-        const auto alias = practice_source_menu(menu, 0x10, 0x86);
+        const auto owned = route_source_menu(menu, 0x0c, 0xf6);
+        const auto alias = route_source_menu(menu, 0x10, 0x86);
         assert(owned == menu && alias == 0);
         for (unsigned i = 0; i < 59; ++i) {
             auto step = advance_quick_practice_launch(state, {owned, 0, false, -1});
@@ -72,12 +72,12 @@ int main() {
     state.menu_settle_observations = 60;
     state.waiting_for_selection_change = true;
     state = quick_practice_launch_observe_source_menu(
-        state, practice_source_menu(0xd7, 0x10, 0x86));
+        state, route_source_menu(0xd7, 0x10, 0x86));
     assert(!state.menu_settled && !state.waiting_for_selection_change);
     assert(state.menu_settle_observations == 0);
     // Other route stages retain their existing source observation contract.
     for (auto menu : {0x6d, 0xf6, 0x16})
-        assert(practice_source_menu(menu, 0x10, 0x86) == menu);
+        assert(route_source_menu(menu, 0x10, 0x86) == menu);
 }
 """)
         with tempfile.TemporaryDirectory() as tmp:

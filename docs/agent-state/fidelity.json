@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 551,
+  "revision": 552,
   "status": "running",
-  "updated_utc": "2027-01-01T11:04:50.258Z",
+  "updated_utc": "2027-01-01T12:05:00Z",
   "last_confirmed": {
-    "kind": "consolidated_windows_zoo_cut_receipt_audited",
-    "source_sha": "1e815483aa3c866ef15a63f82ab1f787972292ac",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8279520047",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev550 and Windows rev638. Exact consumer53123473076 jobs164503771243/164503891951 succeeded; downloaded receipt18396070007 (22198 bytes; outer SHA256 f266a5034ae0eaf0db4a1f7d296a161719a12c4c66e7c6120efacf20389098b4 matches API/upload) and binding18392646338 outer/inner independently matched expected values. Audited actual JSON and strict consumer source; source/package/exe/fixture identity consistent with prior Windows byte audit. Actual external kill without session-end/quit: unearned baseline record table preserved, no phantom; earned rank2510 holder0, valid checksum, cold/exit retained, exact acknowledged save frame6839, cold Resume settled with matching typed progression. Three byte cold/follow difference outside rank/holder table, no whole-image parity claim. Actual Bowl, Switcher, Dragster add qualifications, four earned flags11110. Manual Monster and automatic Next Event interruptions, Next Event cancel preserve career/source and publish nothing even after cold Resume. Switcher private replay exact record bytes, 4701 aligned ghost samples, no new publication. Separate seeded final-Bowl medal persisted and continuation cleared; not a genuine five-event tour. No new defect in tested persistence scope; diagnostic audio disabled, raw scratch not retained, no independent acceptance, physical test, nominee or ledger change. Producer predates #3619. Windows #3620 owns bounded retention; no duplicate build. Receipt expires Jan15. Next focus distinct material defect or missing player journey (genuine fifth Monster qualification needs winning source input), retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "qualified_attract_recovery_exact_pr_package_queued",
+    "source_sha": "cc45390a539fd2bb52966db306e8698cf18d930a",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53136160998",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev551 and Windows rev639. Main04a86a02b. Windows owns #3620 retention: exact package bridge verified, concurrency repair in flight. Chose distinct material compatibility question for #3619, which changes recovery admission and is absent from the consolidated successor: automatic native job passed but special original-idle routes skipped. Reuse exact #3619 PR package, successful bridge run and immutable wrapper listing digests checked, both unexpired. Synthetic checkout parent/tree and merged PR head/base/repo/merge identity verified via API; run's pull_requests list empty postmerge, strict direct merged-PR and synthetic tree/parents required, wrong nonempty association still rejects. Prior proven #3581 harness byte-identical, exercises modes52/53/35/36/37/20, actual native guest reveal, early Play refusal, semantic Start/Return wake/recovery, natural completion and >=60 settled MAIN. Experiment-local retrieval only; no standing workflow or product changes, no duplicate build. Exact four changed blobs and push run53136160998 queued. Next inspect actual runtime receipt and hashes; if failure isolate transport/assertion vs product at cause, preserve natural false-streak and older candidate limitations. No runtime result, physical or formal credit, nominee change or ledger edit; fifth genuine Monster qualification still lacks winning source input; retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -764,10 +764,10 @@
     53123473076
   ],
   "next": {
-    "work_id": "consolidated_windows_zoo_cut",
-    "action": "Inspect exact push run53123473076 and bounded receipt, independently verify archive digest and source/cohort binding, earned and unearned outcomes, settled cold career progression and further journeys. Resolve demonstrated defects at cause; no redundant build.",
-    "first_move": "Read live policy and checkpoints, check exact consumer run jobs and artifacts. If still executing, advance useful independent material work.",
-    "pass_condition": "Source-bound actual external cut, no phantom rank, genuine earned rank and cold Resume, with limits and any failed journey explicitly recorded; retain QA08/Zoo auditory and formal acceptance holds."
+    "work_id": "qualified_attract_recovery",
+    "action": "Inspect exact run53136160998 and bounded receipt, independently verify outer digest and exact package/binding/source and all six recovery paths. If failure repair at cause; no duplicate build.",
+    "first_move": "Read live policy and own/Windows checkpoints; check exact run jobs and artifacts.",
+    "pass_condition": "Actual native guest recovery on #3619 tested binary, early Play refused, fresh Start/Return and natural end, stable >=60; do not infer predecessor candidate parity or formal credit."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -815,8 +815,8 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows rev637 successful consolidated producer 53113114802; fixed Zoo consumer queued 53123473076; durable retention blocked, no nominee change.",
-    "next": "Review exact Zoo cut receipt and coordinate with Windows; preserve pre-#3619 producer scope. https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8278598456",
+    "status": "Windows rev639: exact consolidated predecessor wrapper retention bridge verified; #3620 concurrency correction pending. Zoo consumer passed; distinct #3619 exact native recovery test queued.",
+    "next": "Coordinate with Windows on exact producer scope and qualified MAIN latent-risk disposition; #3619 native result pending. No replacement or acceptance transfer.",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
       "source_sha": "08aeb05f985773e6a3b3d8239ca228c3218d0b0e",
@@ -4709,5 +4709,28 @@
     "binding_inner_sha256": "1aebf65f4578b0617b69161be25254bb9cfcb15fad59d72de8e2a5ed3e533c81",
     "audit_comment": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8279520047",
     "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev550 and Windows rev638. Exact consumer53123473076 jobs164503771243/164503891951 succeeded; downloaded receipt18396070007 (22198 bytes; outer SHA256 f266a5034ae0eaf0db4a1f7d296a161719a12c4c66e7c6120efacf20389098b4 matches API/upload) and binding18392646338 outer/inner independently matched expected values. Audited actual JSON and strict consumer source; source/package/exe/fixture identity consistent with prior Windows byte audit. Actual external kill without session-end/quit: unearned baseline record table preserved, no phantom; earned rank2510 holder0, valid checksum, cold/exit retained, exact acknowledged save frame6839, cold Resume settled with matching typed progression. Three byte cold/follow difference outside rank/holder table, no whole-image parity claim. Actual Bowl, Switcher, Dragster add qualifications, four earned flags11110. Manual Monster and automatic Next Event interruptions, Next Event cancel preserve career/source and publish nothing even after cold Resume. Switcher private replay exact record bytes, 4701 aligned ghost samples, no new publication. Separate seeded final-Bowl medal persisted and continuation cleared; not a genuine five-event tour. No new defect in tested persistence scope; diagnostic audio disabled, raw scratch not retained, no independent acceptance, physical test, nominee or ledger change. Producer predates #3619. Windows #3620 owns bounded retention; no duplicate build. Receipt expires Jan15. Next focus distinct material defect or missing player journey (genuine fifth Monster qualification needs winning source input), retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+  },
+  "pending_qualified_attract_recovery": {
+    "status": "queued_exact_pr_package_native_recovery",
+    "branch": "experiments/fidelity-qualified-attract-recovery-20270101",
+    "base_sha": "04a86a02b1af5be726b37cb41d6a546f767e4ab3",
+    "source_sha": "cc45390a539fd2bb52966db306e8698cf18d930a",
+    "run_id": 53136160998,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53136160998",
+    "producer_run": 53110789722,
+    "producer_head": "ca4fe3a759965f3f1fde11c41d76a37401c56833",
+    "producer_source": "c6326e05a5d11fb6c3f616e43965a269f325fee0",
+    "producer_tree": "fe84a72443669a2b1e7b620ad6d133709c61c237",
+    "producer_base": "1c4a57b231c2e7eada0524ba30bdf4ea8a5bb2a8",
+    "package_id": 18392325142,
+    "binding_id": 18391971368,
+    "package_outer_sha256": "cd90be77ba003a5b08395a3a2c5ab688f86a9183ae3d3a6d960859201a737bfa",
+    "binding_outer_sha256": "cde176fcff61a31a6e5c9db6259c2d56e1c10c0d697287a5051c82a82ba722c6",
+    "request_blob": "feb09b3081f49d99d5a110a9097017b6c802e9d4",
+    "manifest_blob": "ea99a9381ea76dcc82cc745a8dd6ffdeeacd2166",
+    "retrieval_blob": "e71fcb9927e229314592e161958bda142ab21f7e",
+    "harness_blob": "1ae9c8d0993fa237c7d615f485d5804594b6222d",
+    "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3619#issuecomment-8280628968",
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev551 and Windows rev639. Main04a86a02b. Windows owns #3620 retention: exact package bridge verified, concurrency repair in flight. Chose distinct material compatibility question for #3619, which changes recovery admission and is absent from the consolidated successor: automatic native job passed but special original-idle routes skipped. Reuse exact #3619 PR package, successful bridge run and immutable wrapper listing digests checked, both unexpired. Synthetic checkout parent/tree and merged PR head/base/repo/merge identity verified via API; run's pull_requests list empty postmerge, strict direct merged-PR and synthetic tree/parents required, wrong nonempty association still rejects. Prior proven #3581 harness byte-identical, exercises modes52/53/35/36/37/20, actual native guest reveal, early Play refusal, semantic Start/Return wake/recovery, natural completion and >=60 settled MAIN. Experiment-local retrieval only; no standing workflow or product changes, no duplicate build. Exact four changed blobs and push run53136160998 queued. Next inspect actual runtime receipt and hashes; if failure isolate transport/assertion vs product at cause, preserve natural false-streak and older candidate limitations. No runtime result, physical or formal credit, nominee change or ledger edit; fifth genuine Monster qualification still lacks winning source input; retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

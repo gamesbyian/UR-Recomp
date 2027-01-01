@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 558,
+  "revision": 559,
   "status": "running",
-  "updated_utc": "2027-01-01T17:57:18Z",
+  "updated_utc": "2027-01-01T19:02:00Z",
   "last_confirmed": {
-    "kind": "exact_practice_ownership_breadth_pass_audited",
-    "source_sha": "c8ae9f72e21fd708e4c791a669212a2246c6d03e",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8286757699",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev557 and Windows rev645. Exact consumer53169585592 validate164648440312/native164649359861 passed. Independently downloaded receipt18414096268, 1554 bytes; outer SHA256 fe2581feb7c899d29285d5ad5da85edbcae963280dfcadbdc6a61d3eea9d3ea6 matches listing, sole JSON inner SHA256 b1e5419d9db3ed59cbbcc50446650beae45f4c9a2bd5f4da32572cba4c184bb7. Reviewed exact harness blob b53ee2305eed4070d7f1772a0fda06212590e708 and producer probe blob04ab5343b06fb93cd50cb369bb59f71d4edf92a8. Receipt source/head/producer/package/binding and ZIP/PE digests agree with rev557; binding inner a498995d128ce96b20a0f46db006921d40525ac7d9a649c1cfa9b08d901c981b reported by consumer, package/binding independently audited by Windows (not redownloaded here). All ten distinct real native cases passed verified original course admission and SRAM scratch restoration markers in order: fresh Dragster, Bowl, Jumps, Short Cut, East (20 available); formatted Wobble, Last One, Down+Up, Vertical, 123 Jump (40 available). All five formatted saves byte-identical, zero .urrun/.urghost/.urmatch across ten; fresh saves had no baseline. No result observation or publication, no natural false Practice dispatch demonstrated, no race finishes, genuine tier2 unlock or physical input; audio disabled. Raw private logs ephemeral, receipt expires Jan15. Windows rev645 already independently audited and recorded issue978 comment8286757699, and owns exact same PE Practice Restart/paused Options experiment53173361303; avoid duplicate dispatch or comment. No product correction indicated, no build, nominee or formal credit. Next distinct material question or genuine fifth Monster qualification with viable source input; preserve QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "native_career_source_ownership_pr_open",
+    "source_sha": "35cb490dd34c9444a28a221af95b4731aacffbd0",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3624",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev558 and Windows rev646 (Practice Pause/Restart receipt independently audited; #3623 retention in progress). Main22381f24ec387c4cc2d16baaef9ada711507f92c. Reviewed raw menu ownership call sites and actual career state machine: native begin_native_tour_route admits raw D7, observe_native_tour_guest feeds raw D7/3C despite demonstrated nonfrontend loading aliases (QA03 run49087142192). Same credible latent mechanism as #3621: false cursor acknowledgement or 60-frame settlement; naturally wrong career dispatch not observed. PR3624 reuses source_main_observed at initial admission and renames the existing two-ID Practice helper for shared Practice/career route ownership; other stages, source SRAM and final course checks unchanged. Added extracted shipping helper compiled regression for all three intents, both menus, 59 owned +60 unowned observations, fresh settlement, false cursor acknowledgement and unchanged other stages; existing Practice tests preserved under helper rename and nine-tour routing tests unchanged. Exact three-file diff verified; all five applicable workflows queued, visual skipped. Next inspect exact-head checks and repair at cause, integrate proportionately, then coordinate native career compatibility with Windows. No new build dispatch, nominee replacement, natural faulty input, compiled result or formal credit. Genuine fifth Monster qualification still lacks viable winning input; QA08/Zoo auditory holds retained. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -4847,5 +4847,27 @@
     "binding_inner_sha256": "a498995d128ce96b20a0f46db006921d40525ac7d9a649c1cfa9b08d901c981b",
     "audit_comment": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8286757699",
     "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev557 and Windows rev645. Exact consumer53169585592 validate164648440312/native164649359861 passed. Independently downloaded receipt18414096268, 1554 bytes; outer SHA256 fe2581feb7c899d29285d5ad5da85edbcae963280dfcadbdc6a61d3eea9d3ea6 matches listing, sole JSON inner SHA256 b1e5419d9db3ed59cbbcc50446650beae45f4c9a2bd5f4da32572cba4c184bb7. Reviewed exact harness blob b53ee2305eed4070d7f1772a0fda06212590e708 and producer probe blob04ab5343b06fb93cd50cb369bb59f71d4edf92a8. Receipt source/head/producer/package/binding and ZIP/PE digests agree with rev557; binding inner a498995d128ce96b20a0f46db006921d40525ac7d9a649c1cfa9b08d901c981b reported by consumer, package/binding independently audited by Windows (not redownloaded here). All ten distinct real native cases passed verified original course admission and SRAM scratch restoration markers in order: fresh Dragster, Bowl, Jumps, Short Cut, East (20 available); formatted Wobble, Last One, Down+Up, Vertical, 123 Jump (40 available). All five formatted saves byte-identical, zero .urrun/.urghost/.urmatch across ten; fresh saves had no baseline. No result observation or publication, no natural false Practice dispatch demonstrated, no race finishes, genuine tier2 unlock or physical input; audio disabled. Raw private logs ephemeral, receipt expires Jan15. Windows rev645 already independently audited and recorded issue978 comment8286757699, and owns exact same PE Practice Restart/paused Options experiment53173361303; avoid duplicate dispatch or comment. No product correction indicated, no build, nominee or formal credit. Next distinct material question or genuine fifth Monster qualification with viable source input; preserve QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+  },
+  "pending_career_route_menu_ownership": {
+    "status": "pr_open_checks_queued",
+    "pr": 3624,
+    "branch": "fidelity/tour-source-ownership-20270101",
+    "base_sha": "22381f24ec387c4cc2d16baaef9ada711507f92c",
+    "head_sha": "35cb490dd34c9444a28a221af95b4731aacffbd0",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3624",
+    "blobs": {
+      "tools/baldosa_native_modern_root.cpp": "1e71cdf24f025cf454b394f506ead6db5522e008",
+      "tests/unit/test_quick_practice_launch_cpp.py": "99e699f856028703ea6996907da2e7c9047c6b89",
+      "tests/unit/test_modern_tour_continue_cpp.py": "b6288fae83b9fcea18d959660a5e99ce22fa0ba1"
+    },
+    "runs": [
+      53184704304,
+      53184704260,
+      53184704243,
+      53184704242,
+      53184704241,
+      53184704240
+    ],
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev558 and Windows rev646 (Practice Pause/Restart receipt independently audited; #3623 retention in progress). Main22381f24ec387c4cc2d16baaef9ada711507f92c. Reviewed raw menu ownership call sites and actual career state machine: native begin_native_tour_route admits raw D7, observe_native_tour_guest feeds raw D7/3C despite demonstrated nonfrontend loading aliases (QA03 run49087142192). Same credible latent mechanism as #3621: false cursor acknowledgement or 60-frame settlement; naturally wrong career dispatch not observed. PR3624 reuses source_main_observed at initial admission and renames the existing two-ID Practice helper for shared Practice/career route ownership; other stages, source SRAM and final course checks unchanged. Added extracted shipping helper compiled regression for all three intents, both menus, 59 owned +60 unowned observations, fresh settlement, false cursor acknowledgement and unchanged other stages; existing Practice tests preserved under helper rename and nine-tour routing tests unchanged. Exact three-file diff verified; all five applicable workflows queued, visual skipped. Next inspect exact-head checks and repair at cause, integrate proportionately, then coordinate native career compatibility with Windows. No new build dispatch, nominee replacement, natural faulty input, compiled result or formal credit. Genuine fifth Monster qualification still lacks viable winning input; QA08/Zoo auditory holds retained. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

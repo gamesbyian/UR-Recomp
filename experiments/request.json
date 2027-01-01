@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
   "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
+  "question": "Can the consolidated post-#3617 Windows product pass existing native, packaged and recovery journeys and produce one source-bound ROM-free candidate with matching reusable Zoo fixture?",
+  "expected": "Retain the exact candidate ZIP/PE, producer binding and matching qa-baldosa-native-export cohort; independently verify identities and relevant recovery evidence before any replacement nomination. No physical or gate credit.",
   "owner": "windows",
-  "attempt": 24
+  "attempt": 25
 }

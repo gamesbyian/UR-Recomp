@@ -13,9 +13,9 @@ import json
 from pathlib import Path
 
 
-def ppm(path):
+def ppm(path, *, width=256):
     magic, dims, maxval, rgb = path.read_bytes().split(b"\n", 3)
-    if (magic, dims, maxval, len(rgb)) != (b"P6", b"256 224", b"255", 256*224*3):
+    if width not in (256, 342) or (magic, dims, maxval, len(rgb)) != (b"P6", f"{width} 224".encode(), b"255", width*224*3):
         raise ValueError(f"invalid stock PPM {path}")
     return rgb
 
@@ -30,26 +30,28 @@ def palette_from_hex(text):
     return [(0,0,0)] + [(expand(c&31),expand((c>>5)&31),expand((c>>10)&31)) for c in words]
 
 
-def expected_composition(base, indices, palette, x, y):
-    if len(base) != 256*224*3 or len(indices) != 4096 or max(indices) > 15:
+def expected_composition(base, indices, palette, x, y, *, width=256):
+    # x is always the independently recovered stock camera coordinate.
+    if width not in (256, 342) or len(base) != width*224*3 or len(indices) != 4096 or max(indices) > 15:
         raise ValueError("bad field or OBJ indices")
     if not -256 <= x <= 255 or not -64 <= y <= 224:
         raise ValueError("bad projected position")
+    x += (width - 256)//2
     result = bytearray(base)
     covered = set()
     for i, index in enumerate(indices):
         px, py = x+i%64, y+i//64
-        if index == 0 or not (0 <= px < 256 and 0 <= py < 224):
+        if index == 0 or not (0 <= px < width and 0 <= py < 224):
             continue
-        start = (py*256+px)*3
+        start = (py*width+px)*3
         covered.add(start)
         for k, source in enumerate(palette[index]):
             result[start+k] = (source*128+base[start+k]*127+127)//255
     return bytes(result), covered
 
 
-def audit(base, actual, indices, palette, x, y):
-    expected, covered = expected_composition(base, indices, palette, x, y)
+def audit(base, actual, indices, palette, x, y, *, width=256):
+    expected, covered = expected_composition(base, indices, palette, x, y, width=width)
     if len(actual) != len(base):
         raise ValueError("different field sizes")
     diff = lambda a,b: sum(a[i:i+3] != b[i:i+3] for i in range(0,len(a),3))
@@ -59,7 +61,7 @@ def audit(base, actual, indices, palette, x, y):
         raise ValueError(f"RGB witness failed: changed={len(changed)} covered={len(covered)} mismatched={wrong} outside={len(changed-covered)}")
     # A shifted coordinate is deliberately wrong; require a discriminating
     # frame rather than accepting a solid raster or invisible ghost.
-    shifted,_ = expected_composition(base,indices,palette,x-1 if x==255 else x+1,y)
+    shifted,_ = expected_composition(base,indices,palette,x-1 if x==255 else x+1,y,width=width)
     wrong_position = diff(shifted,actual)
     if not wrong_position:
         raise ValueError("non-discriminating projected-position negative")
@@ -90,6 +92,18 @@ def self_test():
     # visible source field is addressed.
     clipped,_=expected_composition(base,raster,palette,-1,0)
     assert audit(base,clipped,raster,palette,-1,0)["changed_rgb_pixels"]==1
+    wide=bytes([20,40,60])*(342*224)
+    actual,covered=expected_composition(wide,raster,palette,-1,0,width=342)
+    assert covered=={42*3,(342+42)*3,(342+43)*3}
+    assert audit(wide,actual,raster,palette,-1,0,width=342)["changed_rgb_pixels"]==3
+    wrong=bytearray(actual)
+    wrong[0]=255  # unrelated margin pixel must not be masked
+    try:
+        audit(wide,bytes(wrong),raster,palette,-1,0,width=342)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("unrelated wide margin corruption accepted")
 
 
 if __name__=="__main__":

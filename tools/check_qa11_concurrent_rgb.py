@@ -30,11 +30,33 @@ def palette_from_hex(text):
     return [(0,0,0)] + [(expand(c&31),expand((c>>5)&31),expand((c>>10)&31)) for c in words]
 
 
+def wide_edge_candidate(w, wx, wy):
+    """Diagnostic only: ordinary unscaled, unwrapped camera and X rejection."""
+    if len(w) != 0x20000:
+        raise ValueError("invalid WRAM witness")
+    def u(a):
+        return int.from_bytes(w[a:a+2], "little")
+    def neg(a,b):
+        return bool((a-b)&0x8000)
+    if u(0x3ed) or w[0xddb] or u(0xd49)&255 != 255:
+        return None
+    x,y=(wx-u(0x419))&0xffff,(wy-u(0x41d))&0xffff
+    if neg(y,0xffd7) or not neg(y,0xe1):
+        return None
+    if not (neg(x,u(0x421)) or not neg(x,u(0x423))):
+        return None
+    x=x-65536 if x&0x8000 else x
+    y=y-65536 if y&0x8000 else y
+    # 64-pixel source grid intersects [-43,299); actual opaque pixels
+    # are checked separately against the complete RGB field.
+    return (x,y) if -106<=x<=298 else None
+
+
 def expected_composition(base, indices, palette, x, y, *, width=256):
-    # x is always the independently recovered stock camera coordinate.
+    # x is stock-relative; wide diagnostic also admits counterfactual X.
     if width not in (256, 342) or len(base) != width*224*3 or len(indices) != 4096 or max(indices) > 15:
         raise ValueError("bad field or OBJ indices")
-    if not -256 <= x <= 255 or not -64 <= y <= 224:
+    if not -256 <= x <= (298 if width==342 else 255) or not -64 <= y <= 224:
         raise ValueError("bad projected position")
     x += (width - 256)//2
     result = bytearray(base)
@@ -61,7 +83,7 @@ def audit(base, actual, indices, palette, x, y, *, width=256):
         raise ValueError(f"RGB witness failed: changed={len(changed)} covered={len(covered)} mismatched={wrong} outside={len(changed-covered)}")
     # A shifted coordinate is deliberately wrong; require a discriminating
     # frame rather than accepting a solid raster or invisible ghost.
-    shifted,_ = expected_composition(base,indices,palette,x-1 if x==255 else x+1,y,width=width)
+    shifted,_ = expected_composition(base,indices,palette,x-1 if x==(298 if width==342 else 255) else x+1,y,width=width)
     wrong_position = diff(shifted,actual)
     if not wrong_position:
         raise ValueError("non-discriminating projected-position negative")
@@ -96,6 +118,29 @@ def self_test():
     actual,covered=expected_composition(wide,raster,palette,-1,0,width=342)
     assert covered=={42*3,(342+42)*3,(342+43)*3}
     assert audit(wide,actual,raster,palette,-1,0,width=342)["changed_rgb_pixels"]==3
+    w=bytearray(0x20000)
+    def put(a,v): w[a:a+2]=(v&0xffff).to_bytes(2,"little")
+    put(0x419,1000)
+    put(0x41d,200)
+    put(0x421,-64)
+    put(0x423,256)
+    put(0xd49,255)
+    assert wide_edge_candidate(w,1260,220)==(260,20)
+    assert wide_edge_candidate(w,930,220)==(-70,20)
+    assert wide_edge_candidate(w,1255,220) is None
+    assert wide_edge_candidate(w,1299,220) is None
+    assert wide_edge_candidate(w,1260,158) is None
+    put(0x3ed,1)
+    assert wide_edge_candidate(w,1260,220) is None
+    put(0x3ed,0)
+    put(0xd49,127)
+    assert wide_edge_candidate(w,1260,220) is None
+    put(0xd49,255)
+    w[0xddb]=1
+    assert wide_edge_candidate(w,1260,220) is None
+    edge,covered=expected_composition(wide,raster,palette,260,20,width=342)
+    assert len(covered)==3 and all((i//3)%342>=299 for i in covered)
+    assert audit(wide,edge,raster,palette,260,20,width=342)["changed_rgb_pixels"]==3
     wrong=bytearray(actual)
     wrong[0]=255  # unrelated margin pixel must not be masked
     try:

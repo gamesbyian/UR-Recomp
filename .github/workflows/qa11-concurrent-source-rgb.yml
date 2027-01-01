@@ -1,7 +1,7 @@
 name: QA11 native original-source ghost qualification
 on:
   push:
-    branches: [qa11/original-ghost-production-integration-20261212, windows/qa11-earned-companion-render, windows/qa11-window-geometry, windows/qa11-live-drawable, windows/qa11-switcher-ghost, windows/qa11-wide-ghost]
+    branches: [qa11/original-ghost-production-integration-20261212, windows/qa11-earned-companion-render, windows/qa11-window-geometry, windows/qa11-live-drawable, windows/qa11-switcher-ghost, windows/qa11-wide-ghost, windows/qa11-wide-ghost-edge]
     paths: [".github/workflows/qa11-concurrent-source-rgb.yml", "tools/baldosa_native_pause_lifecycle.cpp", "tools/baldosa_native_modern_root.cpp", "native/presentation/source_obj_ghost_*.hpp", "native/product/baldosa_native_options.hpp", "tools/baldosa_modern_profile_activation.cpp", "tests/unit/test_baldosa_modern_options_spike.py", "tests/qa11-source-obj/**", "tools/check_qa11_concurrent_rgb.py", "tools/baldosa_native_first_racer_probe.py", "tools/run_baldosa_keyboard_pad_join_acceptance.py", "tools/baldosa_sdl_display_lifecycle_spike.py", "tests/unit/test_baldosa_sdl_display_lifecycle_spike.py"]
   workflow_dispatch:
 permissions:
@@ -46,7 +46,7 @@ jobs:
           from run_baldosa_keyboard_pad_join_acceptance import QUIET, PAD_RACE_RETURN, verify_five_destination_pad_post_result
           from run_baldosa_packaged_j20 import snapshot, immutable, records_freeze, read_checkpoint
           from check_qa11_native_obj_palette_projection import projection
-          from check_qa11_concurrent_rgb import ppm as read_ppm, palette_from_hex, expected_composition as compose, audit as audit_rgb
+          from check_qa11_concurrent_rgb import ppm as read_ppm, palette_from_hex, expected_composition as compose, audit as audit_rgb, wide_edge_candidate
           from baldosa_native_options_probe import settings_of, require, verify_gameplay_wide_draw, verify_wide_margin_rgb
           sha=lambda b:hashlib.sha256(b).hexdigest()
           t=Path(os.environ["RUNNER_TEMP"])
@@ -70,7 +70,8 @@ jobs:
           save()
           os.environ["SNESRECOMP_UR_BACKGROUND_PAD_INPUT"]="1"
           os.environ["UR_BALDOSA_PRODUCT_INPUT_ISOLATION_DIAGNOSTICS"]="1"
-          wide=os.environ.get("GITHUB_REF_NAME")=="windows/qa11-wide-ghost"
+          edge=os.environ.get("GITHUB_REF_NAME")=="windows/qa11-wide-ghost-edge"
+          wide=edge or os.environ.get("GITHUB_REF_NAME")=="windows/qa11-wide-ghost"
           width=342 if wide else 256
           def ppm(path): return read_ppm(path,width=width)
           def expected_composition(base,indices,palette,x,y): return compose(base,indices,palette,x,y,width=width)
@@ -188,7 +189,11 @@ jobs:
                   extra["SNESRECOMP_UR_QA11_DRAWABLE_DIR"]=str(shots)
                   extra["SNESRECOMP_UR_QA11_DRAWABLE_FRAMES"]=",".join(map(str,drawable_frames))
               if wide: extra["UR_BALDOSA_QA_WIDE_DRAW"]="1"
+              if edge: extra["UR_BALDOSA_QA_GHOST_SLOW_START"]="1"
               log=play(name,root,"32",route,extra,window_size=window_size)
+              if edge:
+                  assert "UR_QA11_GHOST_INPUT slow_start elapsed=0 right=0" in log
+                  assert "UR_QA11_GHOST_INPUT slow_start elapsed=180 right=1" in log
               if wide:
                   verify_gameplay_wide_draw(log,mode=1,wide=True)
                   verify_wide_margin_rgb(log,mode=1,wide=True)
@@ -231,19 +236,28 @@ jobs:
                       "record":sha((root/new[0]).read_bytes()),"trace":sha((root/(new[0]+".urghost")).read_bytes()),"drawable_dir":shots}
           off=capture("off","off")
           on=capture("previous","previous")
-          pb=capture("pb","pb")
-          assert "UR_BALDOSA_SOURCE_GHOST selected=1" in pb["log"] and "kind=pb" in pb["log"]
-          assert pb["race"]==on["race"] and pb["record"]==on["record"] and pb["trace"]==on["trace"]
-          assert set(pb["shots"])==set(on["shots"])
-          for f in sorted(pb["shots"]):
-              assert ppm(pb["shots"][f])==ppm(on["shots"][f])
-          report["pb_single_prior_parity_frames"]=len(pb["shots"])
+          if not edge:
+              pb=capture("pb","pb")
+              assert "UR_BALDOSA_SOURCE_GHOST selected=1" in pb["log"] and "kind=pb" in pb["log"]
+              assert pb["race"]==on["race"] and pb["record"]==on["record"] and pb["trace"]==on["trace"]
+              assert set(pb["shots"])==set(on["shots"])
+              for f in sorted(pb["shots"]):
+                  assert ppm(pb["shots"][f])==ppm(on["shots"][f])
+              report["pb_single_prior_parity_frames"]=len(pb["shots"])
           assert "UR_BALDOSA_SOURCE_GHOST selected=" not in off["log"]
           assert "UR_BALDOSA_SOURCE_GHOST selected=1" in on["log"]
           assert off["race"]==on["race"] and off["record"]==on["record"] and off["trace"]==on["trace"]
           assert set(off["shots"])==set(on["shots"]) and len(off["shots"])>=20
           report["paired_gameplay"]={"race":off["race"],"new_record":off["record"],"new_trace":off["trace"],"matched_present_frames":len(off["shots"])}
           save()
+          if edge:
+              assert on["trace"]!=sha(trace) and on["record"]!=sha(record)
+              assert int(on["race"][2])>int(re.findall(r"finish_ticks60=(\d+) input_frames=",seedlog)[0])
+              assert f"UR_BALDOSA_SOURCE_GHOST binding={binding} kind=previous" in on["log"]
+              report["edge_candidates"]=[]
+              report["stock_rejected_supported_samples"]=0
+              report["edge_scope"]="slower live route versus earned normal trace; ordinary unscaled signed projection only"
+              save()
           palette=palette_from_hex("0c63044818c618ec2529088f04950442089839ce10fc5294469e631977be")
           scratch=t/"source-indices.bin"
           retained_positions=set()
@@ -263,13 +277,33 @@ jobs:
               project[0x411:0x413]=now[1].to_bytes(2,"little")
               project[0x415:0x417]=now[2].to_bytes(2,"little")
               xy=projection(project)
-              if xy is None: continue
+              if xy is None and not edge: continue
               def resolve(sel,enabled):
                   try:
                       subprocess.run([str(oracle),"--resolve",str(rom),str(prev[7]),str(prev[9]),str(sel),str(enabled),str(int(bool(now[6]&64))),str(int(bool(now[6]&128))),str(scratch)],check=True)
                       return scratch.read_bytes()
                   finally:
                       scratch.unlink(missing_ok=True)
+              if edge and xy is None:
+                  base,actual=ppm(off["shots"][f]),ppm(on["shots"][f])
+                  assert base==actual, (f,"stock-rejected ghost changed RGB")
+                  report["stock_rejected_supported_samples"]+=1
+                  candidate_xy=wide_edge_candidate(w,now[1],now[2])
+                  if candidate_xy is not None:
+                      predicted,covered=expected_composition(base,resolve(selector,gate),palette,*candidate_xy)
+                      changed=[i for i in covered if base[i:i+3]!=predicted[i:i+3]]
+                      margin=sum((i//3)%342 not in range(43,299) for i in changed)
+                      row={"host_frame":f,"race_frame":relative,"xy":candidate_xy,
+                           "counterfactual_margin_rgb_pixels":margin,
+                           "counterfactual_center_rgb_pixels":len(changed)-margin,
+                           "actual_changed_rgb_pixels":0,"wram_sha256":sha(w),
+                           "primary":prev[7],"companion":prev[9],"selector":selector,"gate":gate}
+                      report["edge_candidates"].append(row)
+                      if margin and sum(r["counterfactual_margin_rgb_pixels"]>0 for r in report["edge_candidates"])<=8:
+                          shutil.copyfile(off["shots"][f],out/f"edge-stock-{f}.ppm")
+                          shutil.copyfile(on["shots"][f],out/f"edge-ghost-{f}.ppm")
+                  save()
+                  continue
               indices=resolve(selector,gate)
               base,actual=ppm(off["shots"][f]),ppm(on["shots"][f])
               expected,covered=expected_composition(base,indices,palette,*xy)
@@ -299,6 +333,15 @@ jobs:
                   row.update(audit(base,actual,indices,palette,*xy))
                   save()
           visible=[f for f in report["frames"] if f.get("changed_rgb_pixels",0)>0]
+          if edge:
+              assert report["stock_rejected_supported_samples"]+len(report["frames"])>0
+              assert all(f["mismatched_pixels"]==0 for f in report["frames"])
+              report["margin_candidate_frames"]=sum(r["counterfactual_margin_rgb_pixels"]>0 for r in report["edge_candidates"])
+              report["margin_only_candidate_frames"]=sum(r["counterfactual_margin_rgb_pixels"]>0 and not r["counterfactual_center_rgb_pixels"] for r in report["edge_candidates"])
+              report["stock_admitted_visible_frames"]=len(visible)
+              report["passed"]=True  # observation completed, not a product pass
+              save()
+              sys.exit(0)
           assert len(visible)>=2 and len({tuple(f["xy"]) for f in visible})>=2
           assert len(retained_positions)>=2
           assert all(f["mismatched_pixels"]==0 for f in report["frames"])
@@ -508,7 +551,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   authentic:
-    if: github.ref_name != 'windows/qa11-switcher-ghost' && github.ref_name != 'windows/qa11-wide-ghost'
+    if: github.ref_name != 'windows/qa11-switcher-ghost' && github.ref_name != 'windows/qa11-wide-ghost' && github.ref_name != 'windows/qa11-wide-ghost-edge'
     needs: build
     runs-on: windows-2022
     timeout-minutes: 15

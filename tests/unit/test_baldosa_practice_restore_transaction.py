@@ -172,12 +172,30 @@ int g_practice_input_gap = 0;
 std::string g_root_notice;
 bool allow_sandbox = false;
 unsigned sandbox_calls = 0;
-bool named_profile_still_playable() { return true; }
+bool profile_playable = true;
+bool named_profile_still_playable() {
+    if (!profile_playable) g_root_notice = "RACER CHANGED - RESTART GAME";
+    return profile_playable;
+}
 QuickPracticeAvailability native_practice_availability() { return available; }
 bool begin_practice_session() { ++sandbox_calls; return allow_sandbox; }
 '''
         main = r'''
 int main() {
+    // Profile authority can expire while the picker is open. Its modal
+    // obscures the root notice, so refusal must return to the root.
+    profile_playable = false;
+    g_practice_picker = open_available_quick_practice_selection(0, available);
+    confirm();
+    assert(!g_practice_picker.visible);
+    assert(g_root_notice == "RACER CHANGED - RESTART GAME");
+    assert(sandbox_calls == 0 && g_practice_target_track == -1);
+    assert(g_practice_launch.stage == QuickPracticeLaunchStage::Idle);
+
+    // Model a fresh admitted profile on a later boot, then retain all
+    // existing scratch-refusal, retry and availability regressions.
+    profile_playable = true;
+    g_root_notice.clear();
     g_practice_picker = open_available_quick_practice_selection(0, available);
     confirm();
     assert(sandbox_calls == 1);

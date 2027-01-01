@@ -1952,7 +1952,13 @@ void choose() {
         return;
     }
     if (g_practice_picker.visible) {
-        if (!named_profile_still_playable()) return;
+        if (!named_profile_still_playable()) {
+            // The stale-profile notice belongs to the root, not the child
+            // picker. Leave the picker without acquiring a scratch session
+            // or starting a different course under the invalid authority.
+            g_practice_picker = {};
+            return;
+        }
         const auto selected = ur::product::quick_practice_available_selection_apply(
             g_practice_picker,
             ur::product::QuickPracticeSelectionCommand::Confirm,

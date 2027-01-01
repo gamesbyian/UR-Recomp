@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 563,
+  "revision": 564,
   "status": "running",
-  "updated_utc": "2027-01-01T23:01:20Z",
+  "updated_utc": "2027-01-01T23:57:26Z",
   "last_confirmed": {
-    "kind": "cross_process_tournament_launch_retirement_pr_open",
-    "source_sha": "400f11b7e200e7165e011e14febb17536509827e",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3626",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev562 and Windows rev650. Main ace7fab786233b7ffe8805fde5839eaddd2eadad includes #3625; Windows owns queued consolidated producer53209456545. Reconciled #983: production store already serializes save and retire through TournamentLaunchPathLock; POSIX fork witness exists, Windows coordinator tests separately cover live fixture lease death/retry but not exact pathname stale retirement across independent processes. Chose distinct bounded storage-risk discriminator instead of redoing native career or candidate builds. PR3626 exact head400f11b7e200e7165e011e14febb17536509827e extends existing coordinator executable and Python process driver, with actual production lock/staging/retirement, Unicode temporary root, independent stale process observes contention before publisher replacement, exact old rejection and new canonical bytes; second lock holder externally killed without publication, separate process restores and exactly retires newer checkpoint idempotently. Existing live-lease tests and all production code unchanged. Exact two-file commit readback; existing Windows Unicode coordinator, POSIX contracts, tooling and hygiene workflows in progress. No executed new test or runtime defect, merge, production change, game rebuild, nominee or formal credit. Next verify exact-head compiled and process results, repair at cause if needed, integrate proportionately; distinguish ROM-free OS witness from packaged gameplay, physical NTFS and power-loss. Preserve fifth genuine Monster qualification and QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "cross_process_tournament_launch_retirement_merged",
+    "source_sha": "29051ce28b805b528602c936f00cde62e2048b97",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3626#issuecomment-8294127697",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev563 and Windows rev651 (consolidated producer success, byte audit and retention #3627 owned by Windows). #3626 exact head400f11b7e200e7165e011e14febb17536509827e all four applicable workflows successful. Windows coordinator164786584435 and Linux contracts164786584574 logs explicitly confirm independent-process replacement, stale retirement, holder death and exact retirement passed; prior live lease lifecycle also passed. Linux contracts 31 tests; tooling164786584444 7771 cases,174 skipped,7597 passed,zero failures; hygiene passed. Main base unchanged before expected-head squash29051ce28b805b528602c936f00cde62e2048b97; both changed blobs verified identical on head, merge and main. PR comment8294127697 and issue983 comment8294131614. Specific cooperative OS-lock risk bounded on hosted Windows/Linux disposable Unicode root, publisher uses production staging under exact lock directly; not independent full save API race, packaged End Event/rearm, cross-file coordination, physical NTFS or power-loss qualification. #983 remains open for broader evidence. No new production defect/edit, game rebuild, nominee or formal credit. Next distinct material discriminator, coordinate consolidated producer exact cohort with Windows; fifth genuine Monster qualification and QA08/Zoo auditory holds remain. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -777,7 +777,11 @@
     53184704242,
     53184704241,
     53184704240,
-    53199009055
+    53199009055,
+    53213198884,
+    53213198935,
+    53213198955,
+    53213198952
   ],
   "next": {
     "work_id": "tournament_launch_process_retirement",
@@ -4927,7 +4931,7 @@
     "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev561 and Windows rev649. Main588ccc9fe0dd10fcf0d1cd70d3ab31a7b66795dd unchanged. Exact consumer53199009055 validate164741565686/native164741692131 passed. Independently downloaded receipt18425636616, outer SHA256 matches API/upload, inner JSON verified; exact harness/wrapper/manifest reviewed. Source/head/package/ZIP/PE/fixture hashes match rev561 and Windows independent byte audit, including inner binding. Both Next Event clones passed: restored F6 slot4, automatic course5 admission active track4, ordinary quit before result; separate cancellation after F6 before entry. Both cold Resume F6 with flags11110 medal0 same rider/row, preserved typed/raw progress, selected raw ranges, rank tuples and archive hashes, no publication and untouched source. Four genuine qualifications are setup. Audio disabled, automated keyboard witness only, no physical test, whole SRAM equivalence, naturally faulty dispatch, fifth genuine qualification or formal acceptance. Windows rev649 owns #3625 retention and successor scope; no duplication, new production edit, build or nominee. Receipt expires Jan15. Next distinct product-significant discriminator or viable genuine Monster input; QA08/Zoo auditory holds retained. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "pending_tournament_launch_process_retirement": {
-    "status": "pr_open_checks_in_progress",
+    "status": "merged_hosted_windows_linux_process_witness_passed",
     "pr": 3626,
     "branch": "fidelity/tournament-launch-process-retirement-20270101",
     "base_sha": "ace7fab786233b7ffe8805fde5839eaddd2eadad",
@@ -4944,6 +4948,16 @@
       53213198955,
       53213198952
     ],
-    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev562 and Windows rev650. Main ace7fab786233b7ffe8805fde5839eaddd2eadad includes #3625; Windows owns queued consolidated producer53209456545. Reconciled #983: production store already serializes save and retire through TournamentLaunchPathLock; POSIX fork witness exists, Windows coordinator tests separately cover live fixture lease death/retry but not exact pathname stale retirement across independent processes. Chose distinct bounded storage-risk discriminator instead of redoing native career or candidate builds. PR3626 exact head400f11b7e200e7165e011e14febb17536509827e extends existing coordinator executable and Python process driver, with actual production lock/staging/retirement, Unicode temporary root, independent stale process observes contention before publisher replacement, exact old rejection and new canonical bytes; second lock holder externally killed without publication, separate process restores and exactly retires newer checkpoint idempotently. Existing live-lease tests and all production code unchanged. Exact two-file commit readback; existing Windows Unicode coordinator, POSIX contracts, tooling and hygiene workflows in progress. No executed new test or runtime defect, merge, production change, game rebuild, nominee or formal credit. Next verify exact-head compiled and process results, repair at cause if needed, integrate proportionately; distinguish ROM-free OS witness from packaged gameplay, physical NTFS and power-loss. Preserve fifth genuine Monster qualification and QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev562 and Windows rev650. Main ace7fab786233b7ffe8805fde5839eaddd2eadad includes #3625; Windows owns queued consolidated producer53209456545. Reconciled #983: production store already serializes save and retire through TournamentLaunchPathLock; POSIX fork witness exists, Windows coordinator tests separately cover live fixture lease death/retry but not exact pathname stale retirement across independent processes. Chose distinct bounded storage-risk discriminator instead of redoing native career or candidate builds. PR3626 exact head400f11b7e200e7165e011e14febb17536509827e extends existing coordinator executable and Python process driver, with actual production lock/staging/retirement, Unicode temporary root, independent stale process observes contention before publisher replacement, exact old rejection and new canonical bytes; second lock holder externally killed without publication, separate process restores and exactly retires newer checkpoint idempotently. Existing live-lease tests and all production code unchanged. Exact two-file commit readback; existing Windows Unicode coordinator, POSIX contracts, tooling and hygiene workflows in progress. No executed new test or runtime defect, merge, production change, game rebuild, nominee or formal credit. Next verify exact-head compiled and process results, repair at cause if needed, integrate proportionately; distinguish ROM-free OS witness from packaged gameplay, physical NTFS and power-loss. Preserve fifth genuine Monster qualification and QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "merge_sha": "29051ce28b805b528602c936f00cde62e2048b97",
+    "windows_job": 164786584435,
+    "contracts_job": 164786584574,
+    "tooling_job": 164786584444,
+    "tests": 7771,
+    "skipped": 174,
+    "failures": 0,
+    "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3626#issuecomment-8294127697",
+    "issue_comment": "https://github.com/gamesbyian/UR-Recomp/issues/983#issuecomment-8294131614",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev563 and Windows rev651 (consolidated producer success, byte audit and retention #3627 owned by Windows). #3626 exact head400f11b7e200e7165e011e14febb17536509827e all four applicable workflows successful. Windows coordinator164786584435 and Linux contracts164786584574 logs explicitly confirm independent-process replacement, stale retirement, holder death and exact retirement passed; prior live lease lifecycle also passed. Linux contracts 31 tests; tooling164786584444 7771 cases,174 skipped,7597 passed,zero failures; hygiene passed. Main base unchanged before expected-head squash29051ce28b805b528602c936f00cde62e2048b97; both changed blobs verified identical on head, merge and main. PR comment8294127697 and issue983 comment8294131614. Specific cooperative OS-lock risk bounded on hosted Windows/Linux disposable Unicode root, publisher uses production staging under exact lock directly; not independent full save API race, packaged End Event/rearm, cross-file coordination, physical NTFS or power-loss qualification. #983 remains open for broader evidence. No new production defect/edit, game rebuild, nominee or formal credit. Next distinct material discriminator, coordinate consolidated producer exact cohort with Windows; fifth genuine Monster qualification and QA08/Zoo auditory holds remain. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

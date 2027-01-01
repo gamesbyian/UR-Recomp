@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 549,
+  "revision": 550,
   "status": "running",
-  "updated_utc": "2027-01-01T09:02:22Z",
+  "updated_utc": "2027-01-01T10:05:03Z",
   "last_confirmed": {
-    "kind": "qualified_replay_attract_main_integrated",
-    "source_sha": "04a86a02b1af5be726b37cb41d6a546f767e4ab3",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3619",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev548 and Windows rev636. Exact revised head ca4fe3a759965f3f1fde11c41d76a37401c56833: five applicable workflows passed, SDL baseline skipped. Tooling job164464028308 four shards 1847+1881+2069+1972=7769 cases,174 skips,zero failures; native job164464028277 passed actual Win32 build, cold source-earned Records replay, parallel authentic journeys and controller/storage checks; dedicated native original idle-attract route skipped. Quick Practice contracts and native seam passed. Main moved only by #3618 disjoint timeout/CI assertion repair; proportionate integration by expected-head squash04a86a02b1af5be726b37cb41d6a546f767e4ab3; all three blobs independently match head/squash/current main. Natural 60-frame false streak and native post-attract recovery timing remain unverified. Windows producer53113114802 in progress on predecessor source2207e009e637523af366f1e9f1d32b0869f59fa4; it excludes #3619, so keep exact scope and coordinate before nomination, no duplicate build. Retain QA08/Zoo auditory holds. No new production edits, manual dispatch, nominee replacement, physical or formal acceptance this invocation. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "consolidated_windows_zoo_cut_queued",
+    "source_sha": "1e815483aa3c866ef15a63f82ab1f787972292ac",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53123473076",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev549, Windows rev637. Independently verified producer53113114802 validate164471258125 and native164471380039 both completed success, all enabled package, recovery, overlap, NTFS and native journey steps passed; verified live cohort/binding IDs and published digests against Windows byte audit (not a fresh independent download). Current main04a86a02b1af5be726b37cb41d6a546f767e4ab3 fixed consumer harness bb9f8482ccfd75bd414105b630d0af915fc4bfb7. Created exact-main experiment branch, cohort manifest d10c2822a7539e15d6760c1968fb10ec0b83631d, request commit1e815483aa3c866ef15a63f82ab1f787972292ac. Exact push run53123473076 queued. Reuses successful producer predating #3619; no duplicate native build. Initial create request refused because file exists on main; replaced by SHA-bound update, exact run confirmed. No consumer result, new production change, physical credit or acceptance; retain QA08/Zoo auditory holds. Windows durable retention blocked by connector egress, no bypass, cohort expires Jan8. Next inspect exact consumer jobs/receipt, audit identities and earned/unearned, cold continuation, other actual journey outcomes; fix source or harness at cause if needed. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -759,13 +759,14 @@
     53110789722,
     53110789733,
     53110789806,
-    53110789732
+    53110789732,
+    53113114802
   ],
   "next": {
-    "work_id": "next_material_journey_or_successor_zoo",
-    "action": "Choose distinct material runtime defect or incomplete player journey, prioritizing demonstrated product faults. Coordinate successful successor cohort/binding with Windows; producer 53113114802 predates #3619, preserve exact scope and decide refreshed evidence before nomination; do not automatically rebuild.",
-    "first_move": "Read current main policy and live checkpoints; inspect exact producer status and Windows coordination, then use existing matching evidence or pursue independent material work. Dedicated native post-attract timing only if credible material risk warrants it.",
-    "pass_condition": "Verified integrated behavior or targeted source-bound successor Zoo external-cut evidence with exact identity; retain QA08/Zoo auditory holds and formal acceptance counters."
+    "work_id": "consolidated_windows_zoo_cut",
+    "action": "Inspect exact push run53123473076 and bounded receipt, independently verify archive digest and source/cohort binding, earned and unearned outcomes, settled cold career progression and further journeys. Resolve demonstrated defects at cause; no redundant build.",
+    "first_move": "Read live policy and checkpoints, check exact consumer run jobs and artifacts. If still executing, advance useful independent material work.",
+    "pass_condition": "Source-bound actual external cut, no phantom rank, genuine earned rank and cold Resume, with limits and any failed journey explicitly recorded; retain QA08/Zoo auditory and formal acceptance holds."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -813,8 +814,8 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows rev635 owns #3618 timeout repair; previous export 53095462634 cancelled, no successor nominated.",
-    "next": "Coordinate same-run exact cohort and binding with Windows for fidelity Zoo consumer; no duplicate export. See https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8274096181",
+    "status": "Windows rev637 successful consolidated producer 53113114802; fixed Zoo consumer queued 53123473076; durable retention blocked, no nominee change.",
+    "next": "Review exact Zoo cut receipt and coordinate with Windows; preserve pre-#3619 producer scope. https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8278598456",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
       "source_sha": "08aeb05f985773e6a3b3d8239ca228c3218d0b0e",
@@ -978,7 +979,7 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6",
     "prior_source_sha": "019ab74d59ec824c5d1d356403d9a3e3bf91190c"
   },
-  "last_continuation": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev547 and Windows rev635. PR3619 initial exact head36b5dfd4: native Windows, native seam and hygiene succeeded, SDL skipped; tooling job164444902695 failed only stale structural assertion test_replay_does_not_arm_sandbox_during_idle_demo, 7769 total including174 skips. Updated existing assertion to follow source_main_observed and explicitly verify qualified frontend predicate, three inputs, D7 and active-race exclusion; retained pending-before-arm and sandbox ordering checks. No production change in repair commit. Exact revised head ca4fe3a759965f3f1fde11c41d76a37401c56833 is mergeable; five applicable automatic checks running, visual baseline skipped. No manual dispatch, integration, candidate replacement or formal acceptance. Windows rev635 owns PR3618 timeout assertion repair and successor producer, do not duplicate. Natural false streak and actual recovery fault remain unobserved; retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+  "last_continuation": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev549, Windows rev637. Independently verified producer53113114802 validate164471258125 and native164471380039 both completed success, all enabled package, recovery, overlap, NTFS and native journey steps passed; verified live cohort/binding IDs and published digests against Windows byte audit (not a fresh independent download). Current main04a86a02b1af5be726b37cb41d6a546f767e4ab3 fixed consumer harness bb9f8482ccfd75bd414105b630d0af915fc4bfb7. Created exact-main experiment branch, cohort manifest d10c2822a7539e15d6760c1968fb10ec0b83631d, request commit1e815483aa3c866ef15a63f82ab1f787972292ac. Exact push run53123473076 queued. Reuses successful producer predating #3619; no duplicate native build. Initial create request refused because file exists on main; replaced by SHA-bound update, exact run confirmed. No consumer result, new production change, physical credit or acceptance; retain QA08/Zoo auditory holds. Windows durable retention blocked by connector egress, no bypass, cohort expires Jan8. Next inspect exact consumer jobs/receipt, audit identities and earned/unearned, cold continuation, other actual journey outcomes; fix source or harness at cause if needed. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
     "base_sha": "40b4faefde46098d064877d9675b0edcab048cf9",
@@ -4677,5 +4678,28 @@
       "tests/unit/test_baldosa_native_1p_records_probe.py": "0ff3c66cc6a8936cde16187a991f2308e6314db4",
       "tests/unit/test_quick_practice_launch_cpp.py": "6d58e153a935a3d610cabb65e1801c3f28f0f103"
     }
+  },
+  "pending_consolidated_zoo_cut": {
+    "status": "queued",
+    "branch": "experiments/fidelity-zoo-consolidated-cut-20270101",
+    "base_sha": "04a86a02b1af5be726b37cb41d6a546f767e4ab3",
+    "source_sha": "1e815483aa3c866ef15a63f82ab1f787972292ac",
+    "manifest_commit": "d10c2822a7539e15d6760c1968fb10ec0b83631d",
+    "request_blob": "55104a7730355d3ce362129fa77f735d55418ac7",
+    "harness_blob": "bb9f8482ccfd75bd414105b630d0af915fc4bfb7",
+    "run_id": 53123473076,
+    "producer": {
+      "source_sha": "2207e009e637523af366f1e9f1d32b0869f59fa4",
+      "run_id": 53113114802,
+      "cohort_id": 18391628634,
+      "binding_id": 18392646338,
+      "cohort_sha256": "48855bd9db488357e8816db6bddf0d5d852fad204ca6429c7c1ee8e366fe1f71",
+      "binding_sha256": "91f5d29a7caaf960076f5f5b4e9aa07469401638ee29b9a62aa0ef25024cdcdd",
+      "zip_sha256": "c92678c426d280210d8f22ffb35d4bedb7df2130657a29fc2852bfdeb50c30a8",
+      "exe_sha256": "b90f0d8f1c7b592c4e8bbde82c3d7fbf68ff7aef141aea014928b3e6c425479a",
+      "fixture_sha256": "80fdf3b082fb87e498fcabbb1ad1ac0eb64976a12697e8a0d73971332bb6ead1"
+    },
+    "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8278598456",
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev549, Windows rev637. Independently verified producer53113114802 validate164471258125 and native164471380039 both completed success, all enabled package, recovery, overlap, NTFS and native journey steps passed; verified live cohort/binding IDs and published digests against Windows byte audit (not a fresh independent download). Current main04a86a02b1af5be726b37cb41d6a546f767e4ab3 fixed consumer harness bb9f8482ccfd75bd414105b630d0af915fc4bfb7. Created exact-main experiment branch, cohort manifest d10c2822a7539e15d6760c1968fb10ec0b83631d, request commit1e815483aa3c866ef15a63f82ab1f787972292ac. Exact push run53123473076 queued. Reuses successful producer predating #3619; no duplicate native build. Initial create request refused because file exists on main; replaced by SHA-bound update, exact run confirmed. No consumer result, new production change, physical credit or acceptance; retain QA08/Zoo auditory holds. Windows durable retention blocked by connector egress, no bypass, cohort expires Jan8. Next inspect exact consumer jobs/receipt, audit identities and earned/unearned, cold continuation, other actual journey outcomes; fix source or harness at cause if needed. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

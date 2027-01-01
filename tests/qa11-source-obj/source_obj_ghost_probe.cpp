@@ -78,6 +78,30 @@ int main(int argc, char** argv) {
                 reinterpret_cast<const std::uint8_t*>(field.data()),304,224,
                 12,37,pixels,palette) || dest!=expected) return 22;
     }
+    // Actual product projection: preserve stock admission and only extend
+    // ordinary unscaled fully margin-contained rejected grids.
+    const auto project=[](int x,int y,int width,unsigned shift=0,unsigned mask=255,
+                          bool alt=false,unsigned lower=0xffc0,unsigned upper=256) {
+        return project_source_obj_ghost(static_cast<std::uint16_t>(x),
+            static_cast<std::uint16_t>(y),shift,lower,upper,mask,alt,width);
+    };
+    using XY=std::pair<int,int>;
+    if (project(259,112,342)!=XY{259,112} || project(-70,20,342)!=XY{-70,20} ||
+        project(256,20,342)!=XY{256,20} || project(298,20,342)!=XY{298,20} ||
+        project(-106,20,342)!=XY{-106,20} ||
+        project(259,112,256) || project(-70,20,256) ||
+        project(299,20,342) || project(-107,20,342) ||
+        project(259,-42,342) || project(259,225,342) ||
+        project(259,112,342,0,127) || project(259,112,342,0,255,true) ||
+        project(259,112,342,1) || project(-50,20,342,0,255,false,0xffd8) ||
+        project(250,20,342,0,255,false,0xffc0,240)) return 23;
+    for (int width : {256,342}) {
+        if (project(12,37,width)!=XY{12,37} ||
+            project(-1,-1,width)!=XY{-1,-1} ||
+            project(255,20,width)!=XY{255,20} ||
+            project(12,37,width,0,15)!=XY{12,37} ||
+            project(12,37,width,1)!=XY{12,37}) return 24;
+    }
     // Restrict shipping admission to the independently observed combinations.
     for (std::uint16_t s=0;s<5;++s) for (std::uint16_t g=0;g<5;++g) {
         const bool expected=(s==0 && g==0) || (g==1 && (s==0 || s==2));

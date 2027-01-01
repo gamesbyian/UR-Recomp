@@ -4,6 +4,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <optional>
+#include <utility>
 
 namespace ur::presentation {
 
@@ -90,7 +92,29 @@ inline constexpr int source_obj_ghost_view_offset(int width, int height) noexcep
     return width == 256 ? 0 : width == 342 ? 43 : -1;
 }
 
-// Native Original presentation only (logical 1x pixels). The caller
+// Stock projection is unchanged for admitted poses. For an ordinary unscaled
+// unwrapped camera, a stock-rejected OBJ grid wholly outside the stock field
+// can still intersect the prepared wide margins. Do not relax rejection for
+// alternate/scaled/masked projections or grids intersecting the stock field.
+inline constexpr std::optional<std::pair<int,int>> project_source_obj_ghost(
+    std::uint16_t x, std::uint16_t y, unsigned shifts, unsigned lower,
+    unsigned upper, unsigned mask, bool alternate, int width) noexcept {
+    const auto neg = [](unsigned a, unsigned b) { return ((a-b)&0x8000u)!=0; };
+    if (shifts > 15 || alternate || neg(y,0xffd7) || !neg(y,0xe1))
+        return std::nullopt;
+    const unsigned scaled = (unsigned(x) << shifts)&0xffffu;
+    const int sy = int(y)-(y&0x8000u?65536:0);
+    if (!neg(scaled,lower) && neg(scaled,upper))
+        return std::pair<int,int>{int(x&mask&255u)-(scaled&0x8000u?256:0),sy};
+    if (width != 342 || shifts != 0 || (mask&255u) != 255u)
+        return std::nullopt;
+    const int sx = int(x)-(x&0x8000u?65536:0);
+    if ((sx >= -106 && sx <= -64) || (sx >= 256 && sx <= 298))
+        return std::pair<int,int>{sx,sy};
+    return std::nullopt;
+}
+
+// Native source presentation (logical 1x pixels). The caller
 // retains scene, projection, source and palette admission.
 inline bool compose_centered_source_obj_ghost(
     std::uint8_t* dst, std::size_t pitch, const std::uint8_t* field,

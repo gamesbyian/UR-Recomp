@@ -291,7 +291,6 @@ jobs:
                       scratch.unlink(missing_ok=True)
               if edge and xy is None:
                   base,actual=ppm(off["shots"][f]),ppm(on["shots"][f])
-                  assert base==actual, (f,"stock-rejected ghost changed RGB")
                   report["stock_rejected_supported_samples"]+=1
                   # Record why the conservative projection is ineligible;
                   # a rejected sample alone does not establish an X edge.
@@ -306,19 +305,24 @@ jobs:
                   counts=report["edge_rejection_breakdown"]
                   counts[reason]=counts.get(reason,0)+1
                   candidate_xy=wide_edge_candidate(w,now[1],now[2])
-                  if candidate_xy is not None:
+                  if candidate_xy is not None and (-106<=candidate_xy[0]<=-64 or 256<=candidate_xy[0]<=298):
                       predicted,covered=expected_composition(base,resolve(selector,gate),palette,*candidate_xy)
                       changed=[i for i in covered if base[i:i+3]!=predicted[i:i+3]]
                       margin=sum((i//3)%342 not in range(43,299) for i in changed)
+                      actual_changes=sum(base[i:i+3]!=actual[i:i+3] for i in range(0,len(base),3))
+                      assert actual==predicted, (f,"wide margin ghost differs from independent source composition")
+                      assert len(changed)==margin, (f,"wide-only projection altered stock field")
                       row={"host_frame":f,"race_frame":relative,"xy":candidate_xy,
                            "counterfactual_margin_rgb_pixels":margin,
                            "counterfactual_center_rgb_pixels":len(changed)-margin,
-                           "actual_changed_rgb_pixels":0,"wram_sha256":sha(w),
+                           "actual_changed_rgb_pixels":actual_changes,"wram_sha256":sha(w),
                            "primary":prev[7],"companion":prev[9],"selector":selector,"gate":gate}
                       report["edge_candidates"].append(row)
                       if margin and sum(r["counterfactual_margin_rgb_pixels"]>0 for r in report["edge_candidates"])<=8:
                           shutil.copyfile(off["shots"][f],out/f"edge-stock-{f}.ppm")
                           shutil.copyfile(on["shots"][f],out/f"edge-ghost-{f}.ppm")
+                  else:
+                      assert base==actual, (f,"ineligible stock-rejected ghost changed RGB")
                   save()
                   continue
               indices=resolve(selector,gate)
@@ -356,7 +360,9 @@ jobs:
               report["margin_candidate_frames"]=sum(r["counterfactual_margin_rgb_pixels"]>0 for r in report["edge_candidates"])
               report["margin_only_candidate_frames"]=sum(r["counterfactual_margin_rgb_pixels"]>0 and not r["counterfactual_center_rgb_pixels"] for r in report["edge_candidates"])
               report["stock_admitted_visible_frames"]=len(visible)
-              report["passed"]=True  # observation completed, not a product pass
+              assert report["margin_only_candidate_frames"]>=1, "Missing repaired real wide-only ghost witness"
+              assert all(r["actual_changed_rgb_pixels"]==r["counterfactual_margin_rgb_pixels"] for r in report["edge_candidates"])
+              report["passed"]=True  # scoped native verification, not release acceptance
               save()
               sys.exit(0)
           assert len(visible)>=2 and len({tuple(f["xy"]) for f in visible})>=2
@@ -371,7 +377,7 @@ jobs:
           if wide:
               # Actual source-world 342x224 Off/Previous/PB composition only.
               # Whole-raster RGB comparison includes both expanded margins;
-              # it does not extend stock camera admission or prove drawable pixels.
+              # the separate edge route checks extended admission; neither proves drawable pixels.
               for kind,run in (("previous",on),("pb",pb)):
                   assert f"UR_BALDOSA_SOURCE_GHOST selected=1 course=1 " in run["log"]
                   assert f"UR_BALDOSA_SOURCE_GHOST binding={binding} kind={kind}" in run["log"]

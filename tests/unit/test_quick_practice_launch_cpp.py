@@ -35,8 +35,11 @@ class QuickPracticeLaunchCppTests(unittest.TestCase):
         self.assertLess(arm, pending.index("begin_practice_session()"))
         guard = root.split("bool replay_source_main_ready() noexcept {", 1)[1].split("}", 1)[0]
         self.assertIn("kQuickPracticeMenuSettleObservations", guard)
-        self.assertIn("g_ram[0x009fu] == 0xd7u", guard)
-        self.assertIn("g_ram[0x0313u] != 1u", guard)
+        self.assertIn("source_main_observed()", guard)
+        observed = root.split("bool source_main_observed() noexcept {", 1)[1].split("}", 1)[0]
+        self.assertIn("g_ram[0x0313u] != 1u", observed)
+        self.assertIn("ur::product::qualified_stock_frontend_menu(", observed)
+        self.assertIn("g_ram[0x009fu], g_ram[0x0053u], g_ram[0x0054u]) == 0xd7u", observed)
         abort = root.split("void practice_route_abort(const char* reason) {", 1)[1].split(
             "practice_rejected=", 1)[0]
         self.assertIn("cancel_private_replay(reason);", abort)

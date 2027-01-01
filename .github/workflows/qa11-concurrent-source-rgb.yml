@@ -164,7 +164,10 @@ jobs:
           assert read_checkpoint(user,"mike")==boot_baseline
           report["normalized_boot_sha256"]=sha(boot_baseline)
           save()
-          first,last,stride=(2528,6400,32) if switcher else (2528,4096,16)
+          # The first edge run began at 2528, after the ghost was already rejected.
+          # Sample the countdown/GO separation densely, without expanding the
+          # number of full WRAM dumps or repeating the later rejected interval.
+          first,last,stride=(2320,2704,4) if edge else ((2528,6400,32) if switcher else (2528,4096,16))
           frames=list(range(first,last+1,stride))
           route="turbo on\nwait "+str(first)+"\ndump frame-"+str(first)+"\n"
           route+="".join(f"wait {stride}\ndump frame-{f}\n" for f in frames[1:])
@@ -256,6 +259,8 @@ jobs:
               assert f"UR_BALDOSA_SOURCE_GHOST binding={binding} kind=previous" in on["log"]
               report["edge_candidates"]=[]
               report["stock_rejected_supported_samples"]=0
+              report["edge_rejection_breakdown"]={}
+              report["edge_sample_window"]=[first,last,stride]
               report["edge_scope"]="slower live route versus earned normal trace; ordinary unscaled signed projection only"
               save()
           palette=palette_from_hex("0c63044818c618ec2529088f04950442089839ce10fc5294469e631977be")
@@ -288,6 +293,18 @@ jobs:
                   base,actual=ppm(off["shots"][f]),ppm(on["shots"][f])
                   assert base==actual, (f,"stock-rejected ghost changed RGB")
                   report["stock_rejected_supported_samples"]+=1
+                  # Record why the conservative projection is ineligible;
+                  # a rejected sample alone does not establish an X edge.
+                  def u(a): return int.from_bytes(w[a:a+2],"little")
+                  def neg(a,b): return bool((a-b)&0x8000)
+                  x,y=(now[1]-u(0x419))&0xffff,(now[2]-u(0x41d))&0xffff
+                  sx=x-65536 if x&0x8000 else x
+                  reason=("alternate" if w[0xddb] else "scaled" if u(0x3ed) else
+                          "masked" if u(0xd49)&255!=255 else
+                          "vertical" if neg(y,0xffd7) or not neg(y,0xe1) else
+                          "outside_expanded_grid" if not -106<=sx<=298 else "within_expanded_grid")
+                  counts=report["edge_rejection_breakdown"]
+                  counts[reason]=counts.get(reason,0)+1
                   candidate_xy=wide_edge_candidate(w,now[1],now[2])
                   if candidate_xy is not None:
                       predicted,covered=expected_composition(base,resolve(selector,gate),palette,*candidate_xy)

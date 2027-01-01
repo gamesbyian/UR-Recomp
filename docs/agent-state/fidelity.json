@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 545,
+  "revision": 546,
   "status": "running",
-  "updated_utc": "2027-01-01T05:00:00Z",
+  "updated_utc": "2027-01-01T06:00:00Z",
   "last_confirmed": {
-    "kind": "practice_abort_unqualified_main_guard_pr_open",
-    "source_sha": "08ebf2c7ffd808ac701dc01985ef6ad2d58610fc",
+    "kind": "practice_abort_qualified_main_integrated_verified",
+    "source_sha": "1c4a57b231c2e7eada0524ba30bdf4ea8a5bb2a8",
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3617",
-    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev544 and Windows rev632 (#3615 integrated wide ghost repair). Main dc7745ab. Existing actual Switcher raw D7/3C scratch aliases before GO and #3584's qualified MAIN reentry establish a credible latent save-integrity mechanism: practice_route_abort() alone used raw D7 and inactive race to restore career SRAM/root even during nonfrontend NMI. PR3617 uses existing qualified_stock_frontend_menu, retains scratch and revokes result authority on unqualified D7; ordinary genuine frontend D7 still restores immediately, and established settled MAIN/shutdown restoration unchanged. Extended existing extracted shipping C++ abort regression for raw D7 at NMI8610 and frontend F60C; retained race, transition and recovery checks. Exact two-file patch reviewed, PR mergeable at lookup. No native cancellation at alias, demonstrated corruption, or compiled test result yet. Inspect exact-head automatic checks, fix any invalidated extraction/production regressions at cause, integrate proportionately; no manual redundant dispatch, nominee replacement, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev545 and Windows rev633. Windows delivery independently reviewed and merged fidelity PR3617 at 1c4a57b231c2e7eada0524ba30bdf4ea8a5bb2a8. Exact-head automatic runs independently checked: four applicable successes, visual baseline skipped. Tooling job164404004442 four shard summaries 1846+1881+2069+1972=7768 cases, 174 skipped, zero failures. Native Windows job164404004424 successful real Win32 build, parallel authentic journeys, Unicode cold replay, controller and storage compatibility, retained Practice lifecycle. Both changed blobs independently match recorded tested head, squash and current main. Actual native abort on raw D7 alias and actual career corruption remain unobserved; compiled negative/positive source regression and native compatibility bound integration, not formal acceptance. Windows rev633 owns the consolidated candidate export 53095462634 at 88c6ceb1dd5e569d8e22383f86a94182727d995c; do not duplicate. Old nominee remains frozen; expired Actions package and no established durable copy per Windows. Prior repaired Zoo earned cold Resume is source-bound to older producer 52228545506, not successor. Coordinate exact same-run cohort/binding byte audit then targeted successor Zoo external cut if required by changed storage scope; retain QA08 and Zoo auditory holds. No new production change, dispatch, nomination, physical or gate credit this invocation. Development model: OpenAI GPT-6.2 (exact snapshot unavailable); Windows delivery reviewed/integrated."
   },
   "completed_run_ids": [
     45293798231,
@@ -743,13 +743,18 @@
     53079120043,
     53079120023,
     53079120085,
-    53079120104
+    53079120104,
+    53091541167,
+    53091540990,
+    53091540999,
+    53091541171,
+    53091540963
   ],
   "next": {
-    "work_id": "deferred_records_replay_admission_notice",
-    "action": "Inspect #3616 exact-head automatic checks and resolve failures at cause, integrate after proportionate compiled and native compatibility verification.",
-    "first_move": "Read live main policy and both checkpoints; fetch exact PR head, workflows, relevant job logs and check main changes before merging. No duplicate dispatch; keep #3615 separate.",
-    "pass_condition": "Compiled refusal/retry and ordinary native replay compatibility verified; merge exact tested changes, record limitations and move to a distinct material gameplay defect or journey."
+    "work_id": "consolidated_candidate_zoo_consumer",
+    "action": "Coordinate successor cohort with Windows rev633 and advance a distinct material gameplay defect while export is active; no duplicated build or speculative audio research.",
+    "first_move": "Read both live checkpoints; inspect existing run 53095462634 and exact source. If successful and Windows has verified same-run package/binding/fixture, use exact cohort for targeted Zoo earned cold cut when needed for storage acceptance; otherwise continue independent player journey work.",
+    "pass_condition": "Exact candidate-bound evidence with explicit scope and limitations, or independently verified integrated runtime repair; preserve formal holds."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -759,10 +764,10 @@
   "update_rule": "After each real execution/commit, update this file on your own persistent agent-state/fidelity branch with exact source SHA, run/PR result and next first_move; do not overwrite success with older evidence or treat this file as accepted QA.",
   "last_delivered": {
     "type": "integrated_runtime_correction",
-    "pr_number": 3612,
-    "commit_sha": "3cc5dcb95c8f30c58be489a0586faa189ee64f1e",
-    "source_sha": "3299590b4b49a67a599484cece8947b0d3d3b2ea",
-    "gameplay_scope": "Revocation of stale Records replay request on guest freeze fault; compiled injected failure and native replay compatibility"
+    "pr_number": 3617,
+    "commit_sha": "1c4a57b231c2e7eada0524ba30bdf4ea8a5bb2a8",
+    "source_sha": "08ebf2c7ffd808ac701dc01985ef6ad2d58610fc",
+    "gameplay_scope": "Practice/replay abort protects career save ownership at unqualified stock MAIN alias; compiled fault regression and actual native compatibility"
   },
   "first_course": {
     "course": "USA Zoom Zoo Circuit",
@@ -797,8 +802,8 @@
     "residual_audit": "Raw audit rev186/187/192."
   },
   "shipping_coordination": {
-    "status": "Windows rev528; #3540 exact head b5137cfc all six applicable workflows green, awaiting Windows-owned integration. PR package independently byte-audited, not nominated or complete five-file fixture cohort.",
-    "next": "Coordinate single exact-main export after #3540 integration; ensure reusable-input export and same-run fixture/package/binding. Existing corrected harness 9db84167. See https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8128041669",
+    "status": "Windows rev633 integrated #3617, owns consolidated candidate export 53095462634; no successor nominated.",
+    "next": "Coordinate same-run exact cohort and binding with Windows for fidelity Zoo consumer; no duplicate export. See https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8274096181",
     "controller_audit": "TRACE=OFF; QA shim not shipping. Artifact16752103755 SHA256 a47a7f62b5f04d11879ed8638b776b59afe875d3e5ed6acf264fcbb919062b9f;15/15 CRC;397 runs,5230 nonzero frames,338 adjacent distinct nonzero transitions. Host blob7936a495 forces zero after holds. Full rev216.",
     "historical_zoo_candidate": {
       "source_sha": "08aeb05f985773e6a3b3d8239ca228c3218d0b0e",
@@ -962,7 +967,7 @@
     "previous_source_sha": "51e2aa7e70e695c5edf06fb6f3be4e84d379cbe6",
     "prior_source_sha": "019ab74d59ec824c5d1d356403d9a3e3bf91190c"
   },
-  "last_continuation": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and fidelity rev538; Windows rev626 integrated wide pause and next owns widescreen ghost. Reviewed live open QA issues and shipping native root. Source-confirmed pending Records replay may survive loss of acknowledged modal freeze (pause state/frame/WRAM fault); fault closes already-closed child and sets retry notice but next guest callback can consume pending request and launch stale replay without fresh confirmation. PR3612 from exact main8fd04a19a2a9ca5d01f88a5188484fe6fe1dbb34 revokes queued request at Records freeze failure; extracted shipping host tick regression covers pause loss, frame mismatch, WRAM mismatch, normal deferred resume/refusal then acknowledged retry, ordinary Records fault. No change to save ownership, gameplay, normal replay, or Windows ghost work. Exact head3299590b4b49a67a599484cece8947b0d3d3b2ea. Four automatic workflows queued/in progress at lookup, visual baseline skipped. No actual natural native freeze failure or compiled execution confirmed yet. Next inspect exact-head checks, repair failure at cause and integrate proportionately. Retain QA08/Zoo auditory holds, no redundant dispatch, candidate replacement, physical or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+  "last_continuation": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev545 and Windows rev633. Windows delivery independently reviewed and merged fidelity PR3617 at 1c4a57b231c2e7eada0524ba30bdf4ea8a5bb2a8. Exact-head automatic runs independently checked: four applicable successes, visual baseline skipped. Tooling job164404004442 four shard summaries 1846+1881+2069+1972=7768 cases, 174 skipped, zero failures. Native Windows job164404004424 successful real Win32 build, parallel authentic journeys, Unicode cold replay, controller and storage compatibility, retained Practice lifecycle. Both changed blobs independently match recorded tested head, squash and current main. Actual native abort on raw D7 alias and actual career corruption remain unobserved; compiled negative/positive source regression and native compatibility bound integration, not formal acceptance. Windows rev633 owns the consolidated candidate export 53095462634 at 88c6ceb1dd5e569d8e22383f86a94182727d995c; do not duplicate. Old nominee remains frozen; expired Actions package and no established durable copy per Windows. Prior repaired Zoo earned cold Resume is source-bound to older producer 52228545506, not successor. Coordinate exact same-run cohort/binding byte audit then targeted successor Zoo external cut if required by changed storage scope; retain QA08 and Zoo auditory holds. No new production change, dispatch, nomination, physical or gate credit this invocation. Development model: OpenAI GPT-6.2 (exact snapshot unavailable); Windows delivery reviewed/integrated.",
   "pending_dsp_kon_koff_poll": {
     "source_branch": "experiments/fidelity-dsp-kon-koff-poll-20261219",
     "base_sha": "40b4faefde46098d064877d9675b0edcab048cf9",
@@ -4592,7 +4597,7 @@
     "base_sha": "dc7745ab1afb746b100600973fcdf3d82f3458f5",
     "head_sha": "08ebf2c7ffd808ac701dc01985ef6ad2d58610fc",
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3617",
-    "status": "open_automatic_checks_pending",
+    "status": "merged_all_applicable_checks_passed",
     "blobs": {
       "tools/baldosa_native_modern_root.cpp": "261469f80b114a98f4f60e246c13fbbf420c89b4",
       "tests/unit/test_baldosa_practice_restore_transaction.py": "aa2c3079c8d8f64076c8b7fa71fe8d2a583f9282"
@@ -4604,6 +4609,17 @@
       53091541171,
       53091540963
     ],
-    "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev544 and Windows rev632 (#3615 integrated wide ghost repair). Main dc7745ab. Existing actual Switcher raw D7/3C scratch aliases before GO and #3584's qualified MAIN reentry establish a credible latent save-integrity mechanism: practice_route_abort() alone used raw D7 and inactive race to restore career SRAM/root even during nonfrontend NMI. PR3617 uses existing qualified_stock_frontend_menu, retains scratch and revokes result authority on unqualified D7; ordinary genuine frontend D7 still restores immediately, and established settled MAIN/shutdown restoration unchanged. Extended existing extracted shipping C++ abort regression for raw D7 at NMI8610 and frontend F60C; retained race, transition and recovery checks. Exact two-file patch reviewed, PR mergeable at lookup. No native cancellation at alias, demonstrated corruption, or compiled test result yet. Inspect exact-head automatic checks, fix any invalidated extraction/production regressions at cause, integrate proportionately; no manual redundant dispatch, nominee replacement, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev544 and Windows rev632 (#3615 integrated wide ghost repair). Main dc7745ab. Existing actual Switcher raw D7/3C scratch aliases before GO and #3584's qualified MAIN reentry establish a credible latent save-integrity mechanism: practice_route_abort() alone used raw D7 and inactive race to restore career SRAM/root even during nonfrontend NMI. PR3617 uses existing qualified_stock_frontend_menu, retains scratch and revokes result authority on unqualified D7; ordinary genuine frontend D7 still restores immediately, and established settled MAIN/shutdown restoration unchanged. Extended existing extracted shipping C++ abort regression for raw D7 at NMI8610 and frontend F60C; retained race, transition and recovery checks. Exact two-file patch reviewed, PR mergeable at lookup. No native cancellation at alias, demonstrated corruption, or compiled test result yet. Inspect exact-head automatic checks, fix any invalidated extraction/production regressions at cause, integrate proportionately; no manual redundant dispatch, nominee replacement, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "merge_sha": "1c4a57b231c2e7eada0524ba30bdf4ea8a5bb2a8",
+    "tooling_job": 164404004442,
+    "windows_job": 164404004424,
+    "tests": 7768,
+    "skipped": 174,
+    "failures": 0,
+    "verified_blobs": {
+      "tools/baldosa_native_modern_root.cpp": "261469f80b114a98f4f60e246c13fbbf420c89b4",
+      "tests/unit/test_baldosa_practice_restore_transaction.py": "aa2c3079c8d8f64076c8b7fa71fe8d2a583f9282"
+    },
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev545 and Windows rev633. Windows delivery independently reviewed and merged fidelity PR3617 at 1c4a57b231c2e7eada0524ba30bdf4ea8a5bb2a8. Exact-head automatic runs independently checked: four applicable successes, visual baseline skipped. Tooling job164404004442 four shard summaries 1846+1881+2069+1972=7768 cases, 174 skipped, zero failures. Native Windows job164404004424 successful real Win32 build, parallel authentic journeys, Unicode cold replay, controller and storage compatibility, retained Practice lifecycle. Both changed blobs independently match recorded tested head, squash and current main. Actual native abort on raw D7 alias and actual career corruption remain unobserved; compiled negative/positive source regression and native compatibility bound integration, not formal acceptance. Windows rev633 owns the consolidated candidate export 53095462634 at 88c6ceb1dd5e569d8e22383f86a94182727d995c; do not duplicate. Old nominee remains frozen; expired Actions package and no established durable copy per Windows. Prior repaired Zoo earned cold Resume is source-bound to older producer 52228545506, not successor. Coordinate exact same-run cohort/binding byte audit then targeted successor Zoo external cut if required by changed storage scope; retain QA08 and Zoo auditory holds. No new production change, dispatch, nomination, physical or gate credit this invocation. Development model: OpenAI GPT-6.2 (exact snapshot unavailable); Windows delivery reviewed/integrated."
   }
 }

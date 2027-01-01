@@ -1,0 +1,10 @@
+{
+  "schema": "ur-experiment-career-pr-package/1",
+  "run_id": 53184704240,
+  "source_sha": "92865e5f59d7d6dc317f992d9dd55c04224e4b1b",
+  "head_sha": "35cb490dd34c9444a28a221af95b4731aacffbd0",
+  "package_id": 18421177196,
+  "binding_id": 18420594471,
+  "package_outer_sha256": "dc79c2b59a77f7fd75d1cfb177e6c18756b5daad0f5bc2a60b21045a1dd97337",
+  "binding_outer_sha256": "76d4684129de7f7e889498a58511da6ee41c52de30aa65fe7080fc225d6a87a3"
+}

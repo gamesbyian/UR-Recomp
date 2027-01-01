@@ -1,0 +1,10 @@
+{
+  "schema": "ur-experiment-attract-pr-package/1",
+  "run_id": 53110789722,
+  "source_sha": "c6326e05a5d11fb6c3f616e43965a269f325fee0",
+  "head_sha": "ca4fe3a759965f3f1fde11c41d76a37401c56833",
+  "package_id": 18392325142,
+  "binding_id": 18391971368,
+  "package_outer_sha256": "cd90be77ba003a5b08395a3a2c5ab688f86a9183ae3d3a6d960859201a737bfa",
+  "binding_outer_sha256": "cde176fcff61a31a6e5c9db6259c2d56e1c10c0d697287a5051c82a82ba722c6"
+}

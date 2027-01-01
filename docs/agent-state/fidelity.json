@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 560,
+  "revision": 561,
   "status": "running",
-  "updated_utc": "2027-01-01T20:00:00Z",
+  "updated_utc": "2027-01-01T20:56:01Z",
   "last_confirmed": {
-    "kind": "native_career_source_ownership_integrated",
-    "source_sha": "588ccc9fe0dd10fcf0d1cd70d3ab31a7b66795dd",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3624#issuecomment-8289686238",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev559 and Windows rev647. PR3624 exact head35cb490dd34c9444a28a221af95b4731aacffbd0 five applicable workflows successful, visual skipped. Full tooling job164696173377: 7771 cases, 174 skipped, 7597 passed, zero failures, including new compiled ownership regression. Native Windows job164696173865 built and packaged real PE; enabled controller, cold earned Unicode Records, parallel authentic journeys and storage/recovery checks passed; dedicated source-qualified tour continuation/cold reopen skipped. Only intervening main change #3623 additive retention workflow, no overlap. Expected-head squash588ccc9fe0dd10fcf0d1cd70d3ab31a7b66795dd; all three changed blobs verified equal tested head on merge and main. Integration comment8289686238. Windows rev647 explicitly owns targeted exact-package career Resume/Restart/Next Event and cold persistence compatibility (issue978 comment8289177796); no duplicate native dispatch, new build, nominee or formal credit. Natural erroneous career dispatch remains unobserved, credible latent risk mitigated. Next distinct material defect or genuine fifth Monster qualification with viable winning input; QA08/Zoo auditory holds remain. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "exact_repaired_next_event_consumer_started",
+    "source_sha": "5b1294642748e4497addaca1e99e6ba1e6c72a8d",
+    "url": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8290842908",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev560 and Windows rev648. Main588ccc9fe0dd10fcf0d1cd70d3ab31a7b66795dd unchanged. Windows exact PR consumer53196223207 validate164732737149/native164732885684 succeeded, receipt not audited here; Windows owns Resume/Restart/cancel and earned Zoo cold witness, explicitly excludes contextual Next Event. Distinct exact-PE experiment from main uses the same pinned #3624 PR package/binding and separate previously audited codec fixture retrieval (no old game executed), existing Zoo cut harness with four genuine qualifications as setup; manual Monster, replay and final seeded award omitted from execution. Targets contextual Next Event automatic Monster admission, active pre-result interruption, separate cancellation after F6 before handoff, both cold Resume and unchanged career ranks/archives/no publication. Earlier durability and four-race phases are setup, not new independent acceptance. Exact request commit5b1294642748e4497addaca1e99e6ba1e6c72a8d, source readback and exact push run53199009055 in progress. No native result, new production edit, recompilation, nomination or formal credit. Natural erroneous career dispatch remains unobserved; genuine fifth Monster qualification lacks viable winning input; QA08/Zoo auditory holds remain. Next inspect actual receipt and exact source bindings; repair any demonstrated defect at cause. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -4889,5 +4889,32 @@
     "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3624#issuecomment-8289686238",
     "windows_handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8289177796",
     "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev559 and Windows rev647. PR3624 exact head35cb490dd34c9444a28a221af95b4731aacffbd0 five applicable workflows successful, visual skipped. Full tooling job164696173377: 7771 cases, 174 skipped, 7597 passed, zero failures, including new compiled ownership regression. Native Windows job164696173865 built and packaged real PE; enabled controller, cold earned Unicode Records, parallel authentic journeys and storage/recovery checks passed; dedicated source-qualified tour continuation/cold reopen skipped. Only intervening main change #3623 additive retention workflow, no overlap. Expected-head squash588ccc9fe0dd10fcf0d1cd70d3ab31a7b66795dd; all three changed blobs verified equal tested head on merge and main. Integration comment8289686238. Windows rev647 explicitly owns targeted exact-package career Resume/Restart/Next Event and cold persistence compatibility (issue978 comment8289177796); no duplicate native dispatch, new build, nominee or formal credit. Natural erroneous career dispatch remains unobserved, credible latent risk mitigated. Next distinct material defect or genuine fifth Monster qualification with viable winning input; QA08/Zoo auditory holds remain. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+  },
+  "pending_career_next_event_ownership": {
+    "status": "exact_consumer_in_progress",
+    "branch": "experiments/fidelity-next-event-ownership-20270101",
+    "base_sha": "588ccc9fe0dd10fcf0d1cd70d3ab31a7b66795dd",
+    "source_sha": "5b1294642748e4497addaca1e99e6ba1e6c72a8d",
+    "request_blob": "2362789370e5d12c3789015bfe68c955969bffcf",
+    "manifest_blob": "5afaea36015b60581a2177f817a623e03df31403",
+    "retrieval_blob": "80f3d981788c4f64e32dd5236835d851298f99b2",
+    "wrapper_blob": "55ba19311fc8f2d175ac0b14c8a79012d650e37b",
+    "harness_blob": "e937e3b1d3d2a90ddea0df82d2471e25db32d123",
+    "run_id": 53199009055,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53199009055",
+    "producer_run": 53184704240,
+    "producer_head": "35cb490dd34c9444a28a221af95b4731aacffbd0",
+    "producer_source": "92865e5f59d7d6dc317f992d9dd55c04224e4b1b",
+    "package_id": 18421177196,
+    "binding_id": 18420594471,
+    "package_outer_sha256": "dc79c2b59a77f7fd75d1cfb177e6c18756b5daad0f5bc2a60b21045a1dd97337",
+    "binding_outer_sha256": "76d4684129de7f7e889498a58511da6ee41c52de30aa65fe7080fc225d6a87a3",
+    "zip_sha256": "1e13d5b7b31f287873298a3b09fd7f47de3a7d0d7523dcaf093d01d7df071669",
+    "exe_sha256": "f83221b0bc3fcd26bd8a038fe06255cc0303ad592f49863a7b7d1363229dfa64",
+    "fixture_run": 53145921373,
+    "fixture_cohort": 18406731752,
+    "fixture_sha256": "b00cc11ba049ddb0b5e96fa073ea2b28c2f6ff63fd249797cc8df448794802f2",
+    "handoff": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8290842908",
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, live fidelity rev560 and Windows rev648. Main588ccc9fe0dd10fcf0d1cd70d3ab31a7b66795dd unchanged. Windows exact PR consumer53196223207 validate164732737149/native164732885684 succeeded, receipt not audited here; Windows owns Resume/Restart/cancel and earned Zoo cold witness, explicitly excludes contextual Next Event. Distinct exact-PE experiment from main uses the same pinned #3624 PR package/binding and separate previously audited codec fixture retrieval (no old game executed), existing Zoo cut harness with four genuine qualifications as setup; manual Monster, replay and final seeded award omitted from execution. Targets contextual Next Event automatic Monster admission, active pre-result interruption, separate cancellation after F6 before handoff, both cold Resume and unchanged career ranks/archives/no publication. Earlier durability and four-race phases are setup, not new independent acceptance. Exact request commit5b1294642748e4497addaca1e99e6ba1e6c72a8d, source readback and exact push run53199009055 in progress. No native result, new production edit, recompilation, nomination or formal credit. Natural erroneous career dispatch remains unobserved; genuine fifth Monster qualification lacks viable winning input; QA08/Zoo auditory holds remain. Next inspect actual receipt and exact source bindings; repair any demonstrated defect at cause. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

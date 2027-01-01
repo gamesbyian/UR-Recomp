@@ -3872,6 +3872,16 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
 // Reuse the shipping QuickPracticeLaunch state machine and stock input
 // transport. The original guest must enter the requested original course,
 // not merely show a 1P picker, before the host releases controller focus.
+// The source owns MAIN and rider select only under the frontend NMI.
+// Loading scratch has been observed to alias both IDs. Do not extend this
+// qualification to other Practice stages without their own source evidence.
+constexpr std::uint8_t practice_source_menu(std::uint8_t menu,
+    std::uint8_t nmi_low, std::uint8_t nmi_high) noexcept {
+    return menu == 0xd7u || menu == 0x3cu
+        ? ur::product::qualified_stock_frontend_menu(menu, nmi_low, nmi_high)
+        : menu;
+}
+
 void observe_practice_guest() {
     using namespace ur::product;
     if (!quick_practice_launch_owns_player_input(g_practice_launch)) return;
@@ -3902,18 +3912,20 @@ void observe_practice_guest() {
     // the very next frame after a cursor move (measured on the real guest:
     // a one-step tour/track move works, a multi-step walk strands). Give each
     // queued input a short physical-style gap before the next is considered.
+    const auto source_menu = practice_source_menu(
+        g_ram[0x009f], g_ram[0x0053], g_ram[0x0054]);
     if (g_practice_input_gap > 0 && !in_race) {
         // Release the prior input without queuing a second edge. Still
         // observe original menu identity on *every* guest frame: a transient
         // scene during this gap invalidates the saved cursor acknowledgement
         // and 60-frame settlement before the next Practice action.
         g_practice_launch = ur::product::quick_practice_launch_observe_source_menu(
-            g_practice_launch, g_ram[0x009f]);
+            g_practice_launch, source_menu);
         --g_practice_input_gap;
         return;
     }
     const QuickPracticeLaunchObservation observation{
-        g_ram[0x009f], g_ram[0x009b], in_race,
+        source_menu, g_ram[0x009b], in_race,
         identity.valid ? identity.course_index - 1 : -1};
     const auto step = advance_quick_practice_launch(
         g_practice_launch, observation);

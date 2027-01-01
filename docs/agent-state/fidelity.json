@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 556,
+  "revision": 557,
   "status": "running",
-  "updated_utc": "2027-01-01T16:03:12Z",
+  "updated_utc": "2027-01-01T16:55:37Z",
   "last_confirmed": {
-    "kind": "qualified_main_successor_zoo_cut_passed_receipt_audited",
-    "source_sha": "83b70ae20908de4bb05eb880ac41fcdbecdd7cf4",
-    "url": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8285077145",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev555 and Windows rev643. Exact successor consumer53155975043 validate164605540914/native164605689028 success. Independently downloaded receipt18408267051 and binding18406726606; outer SHA256 match API/upload and checkpoint, receipt inner and binding inner hashes verified. Consumer source blobs33490459a38331f2a85815b092e47939c13b64a8/bb9f8482ccfd75bd414105b630d0af915fc4bfb7 and manifest7a52b7d208dbea6a41eb272fab6a30be26de6e87 reviewed, source/ZIP/PE/fixture hashes match receipt and binding; cohort checked by consumer and prior Windows byte audit, not independently redownloaded. External kill unearned unchanged/no phantom; earned durable rank2510 holder0 checksum valid, exact acknowledged save frame6839, cold Resume settled with typed progression. Three raw cold SRAM differences outside record table (1872,4263,8191), no whole-image equivalence claim. Actual Bowl/Switcher/Dragster add flags11110, cold preserved; manual Monster and automatic Next Event interruption and cancel publish nothing, cold career/source preserved; private Switcher replay valid checksum and 4701 frame-aligned ghost samples, authority preserved. Seeded final Bowl medal committed5599 cold medal1 and cleared continuation; not genuine five-event tour. Audio disabled, no raw private scratch or physical/independent acceptance. No new persistence defect indicated. Producer includes #3619, predates #3621. Windows #3622 owns retention; receipt expires Jan15. No new production edit, duplicate build, nominee or formal ledger change. Next focus distinct material defect or genuine fifth Monster qualification with viable winning input; preserve QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "exact_practice_ownership_breadth_queued",
+    "source_sha": "c8ae9f72e21fd708e4c791a669212a2246c6d03e",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3621#issuecomment-8286147098",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev556 and Windows rev644. Main22381f24ec387c4cc2d16baaef9ada711507f92c includes merged #3622 retention through Apr1; Windows independently audited exact #3621 development package and one Dragster Practice lifecycle. Chose distinct compatibility scope: dedicated ten-course breadth skipped in original PR. Verified successful producer53149599844 exact PR head/base, merged PR and tested synthetic source/tree/parents; live package/binding wrapper digests match Windows audit, both unexpired (not independently redownloaded). Existing tools/baldosa_native_practice_courses_probe.py blob04ab5343b06fb93cd50cb369bb59f71d4edf92a8 identical on synthetic source and current main. Reused prior proven exact PR package retrieval pattern on experiment-only branch; same read-only fetch separation, manifest/ZIP/PE/ROM identities. Ten existing route cases, five tier0 fresh and five tier2 formatted, source identity/stock menu sequence, scratch restore, no result publication or .urrun/.urghost/.urmatch, exact formatted seed bytes; fresh cases have no prior bytes. Raw logs/saves ephemeral, hashes and bounded receipt only. No repeat build, production change, standing workflow change, nominee or formal credit. Exact push run53169585592 queued. Natural false dispatch, actual finishes, genuine tier2 unlock and physical input unproven; fifth genuine Monster qualification and QA08/Zoo auditory holds remain. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -772,10 +772,10 @@
     53155975043
   ],
   "next": {
-    "work_id": "qualified_main_successor_zoo_cut",
-    "action": "Audit exact run53155975043 receipt and binding, earned/unearned, cold Resume, interruption, private replay and controlled award; resolve cause of any failures and coordinate with Windows. No repeat build or nomination.",
-    "first_move": "Read current main policy and live checkpoints; inspect exact consumer jobs/artifacts and verify source/package/fixture identities.",
-    "pass_condition": "Actual immutable successor runtime receipt audited, limitations retained; no formal credit. Then distinct material defects or missing player journeys, genuine Monster winning input required."
+    "work_id": "practice_ownership_breadth",
+    "action": "Audit exact run53169585592 and bounded receipt, verify source/package identities and all ten source course admissions, scratch restoration, formatted save and no archive publication; correct demonstrated product or harness failures at cause.",
+    "first_move": "Read current main policy and live checkpoints; inspect exact consumer jobs/artifact and compare binding to recorded producer.",
+    "pass_condition": "Actual ten-course compatibility receipt reviewed with limitations retained, or actionable cause resolved; no formal credit. Then distinct material defect or unfinished player journey; no blind Monster input rerun."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -4812,5 +4812,31 @@
     "binding_inner_sha256": "14fb9cadbc88d53f05ddd9aba1bb244f610ff3d3f7d429305ce5bc8652d5848c",
     "audit_comment": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8285077145",
     "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, live fidelity rev555 and Windows rev643. Exact successor consumer53155975043 validate164605540914/native164605689028 success. Independently downloaded receipt18408267051 and binding18406726606; outer SHA256 match API/upload and checkpoint, receipt inner and binding inner hashes verified. Consumer source blobs33490459a38331f2a85815b092e47939c13b64a8/bb9f8482ccfd75bd414105b630d0af915fc4bfb7 and manifest7a52b7d208dbea6a41eb272fab6a30be26de6e87 reviewed, source/ZIP/PE/fixture hashes match receipt and binding; cohort checked by consumer and prior Windows byte audit, not independently redownloaded. External kill unearned unchanged/no phantom; earned durable rank2510 holder0 checksum valid, exact acknowledged save frame6839, cold Resume settled with typed progression. Three raw cold SRAM differences outside record table (1872,4263,8191), no whole-image equivalence claim. Actual Bowl/Switcher/Dragster add flags11110, cold preserved; manual Monster and automatic Next Event interruption and cancel publish nothing, cold career/source preserved; private Switcher replay valid checksum and 4701 frame-aligned ghost samples, authority preserved. Seeded final Bowl medal committed5599 cold medal1 and cleared continuation; not genuine five-event tour. Audio disabled, no raw private scratch or physical/independent acceptance. No new persistence defect indicated. Producer includes #3619, predates #3621. Windows #3622 owns retention; receipt expires Jan15. No new production edit, duplicate build, nominee or formal ledger change. Next focus distinct material defect or genuine fifth Monster qualification with viable winning input; preserve QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+  },
+  "pending_practice_ownership_breadth": {
+    "status": "queued",
+    "branch": "experiments/fidelity-practice-ownership-breadth-20270101",
+    "base_sha": "22381f24ec387c4cc2d16baaef9ada711507f92c",
+    "source_sha": "c8ae9f72e21fd708e4c791a669212a2246c6d03e",
+    "run_id": 53169585592,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53169585592",
+    "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3621#issuecomment-8286147098",
+    "producer_run": 53149599844,
+    "producer_head": "7d093496f831c7cb8e356c2fdc29351a7a351252",
+    "producer_source": "eae6711ed2f96c86cf336a496ff7dde4ae2e7617",
+    "producer_tree": "1f88619e781918f4db3ad32d72034f0366762973",
+    "producer_base": "63fc46c8b5b02de9a73462efa7b4823bdd0b8cf5",
+    "package_id": 18406677163,
+    "binding_id": 18406298260,
+    "package_outer_sha256": "f497bdc056a1afdba35df9ab3670feb45109672f9eadbba89f8eeb8b88d0c221",
+    "binding_outer_sha256": "e142c413d8af89a0363f304fb9abe1c779e9982057708fc3004fe86015a123cc",
+    "zip_sha256": "cfe5f3ab04fd4b4a6d322d1090fda71aaad4b57cf2425f35ed47ed51556d362f",
+    "exe_sha256": "0dafc77e59ac28f5f32798e985c64c7050425b8330ff067e22b880c8bdd0cc75",
+    "probe_blob": "04ab5343b06fb93cd50cb369bb59f71d4edf92a8",
+    "request_blob": "e6da0b957f05ff68404fa4d97a7e09bb16d9774f",
+    "manifest_blob": "d087231a579d7e918911f324a9088e6dd2372836",
+    "retrieval_blob": "5387c1c82ee3c5c25657195ba84ded1d1d0b16e1",
+    "harness_blob": "b53ee2305eed4070d7f1772a0fda06212590e708",
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev556 and Windows rev644. Main22381f24ec387c4cc2d16baaef9ada711507f92c includes merged #3622 retention through Apr1; Windows independently audited exact #3621 development package and one Dragster Practice lifecycle. Chose distinct compatibility scope: dedicated ten-course breadth skipped in original PR. Verified successful producer53149599844 exact PR head/base, merged PR and tested synthetic source/tree/parents; live package/binding wrapper digests match Windows audit, both unexpired (not independently redownloaded). Existing tools/baldosa_native_practice_courses_probe.py blob04ab5343b06fb93cd50cb369bb59f71d4edf92a8 identical on synthetic source and current main. Reused prior proven exact PR package retrieval pattern on experiment-only branch; same read-only fetch separation, manifest/ZIP/PE/ROM identities. Ten existing route cases, five tier0 fresh and five tier2 formatted, source identity/stock menu sequence, scratch restore, no result publication or .urrun/.urghost/.urmatch, exact formatted seed bytes; fresh cases have no prior bytes. Raw logs/saves ephemeral, hashes and bounded receipt only. No repeat build, production change, standing workflow change, nominee or formal credit. Exact push run53169585592 queued. Natural false dispatch, actual finishes, genuine tier2 unlock and physical input unproven; fifth genuine Monster qualification and QA08/Zoo auditory holds remain. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

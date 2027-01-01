@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 540,
+  "revision": 541,
   "status": "running",
-  "updated_utc": "2027-01-01T00:03:04Z",
+  "updated_utc": "2027-01-01T00:59:00Z",
   "last_confirmed": {
-    "kind": "records_replay_freeze_fault_integrated",
-    "source_sha": "3cc5dcb95c8f30c58be489a0586faa189ee64f1e",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3612#issuecomment-8268601087",
-    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev539 and Windows rev627. PR3612 exact head3299590b4b49a67a599484cece8947b0d3d3b2ea: four applicable automatic workflows passed, visual baseline skipped. Tooling job164277905592: 7767 tests observed including174 skips, zero failures; full suite includes compiled host tick injected pause/frame/WRAM failures, intact resume refusal/retry, ordinary Records failure. Native Windows job164277906012 passed source-earned Unicode replay cold Records, parallel authentic journeys and controller/storage regressions. Main unchanged at8fd04a19a2a9ca5d01f88a5188484fe6fe1dbb34 before expected-head squash3cc5dcb95c8f30c58be489a0586faa189ee64f1e; both changed blobs match tested head, squash and main. Native natural freeze-loss and warning rendering remain unverified; source-confirmed failure and compiled injected regression plus native compatibility are proportionate for integration. No additional dispatch, nominee change, physical or formal acceptance. Windows owns #3613 wide ghost. Retain QA08/Zoo auditory holds. Next distinct material gameplay defect or incomplete player journey; further freeze instrumentation only if credible risk justifies it. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "practice_stale_profile_notice_pr_open",
+    "source_sha": "4b5f03c78e4f81750f339de39adf111f619e1987",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3614",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev540 and Windows rev628. Main629ee894c663ae94d531ba4436b43328d3706b28 includes Windows #3613 wide ghost evidence; Windows owns expanded-only ghost admission investigation. PR3614 changes native Quick Practice confirmation when previously admitted profile authority becomes stale: named_profile_still_playable() sets restart-required root notice but existing early return keeps child picker open, which suppresses the notice in root and native destination presenters. Close picker without scratch acquisition or guest launch, preserve existing authority/restart requirement. Extended existing compiled production-branch harness with injected stale profile refusal and no sandbox call, idle launch, unchanged target; existing cases preserved. Exact two-file PR diff reviewed, GitHub reports mergeable true/unstable, no exact-head runs visible at initial lookup. Source-confirmed; compiled execution and actual rendered/native stale-profile refusal not yet verified. No main integration, additional workflow dispatch, nominee change, physical or formal acceptance. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -736,10 +736,10 @@
     53052469611
   ],
   "next": {
-    "work_id": "distinct_material_player_journey",
-    "action": "Review live material defects and incomplete player journeys; select a distinct source-confirmed or runtime-demonstrated defect with clear observable consequence.",
-    "first_move": "Read current AGENTS/checkpoint and Windows ownership, inspect open QA issues and native product paths; prioritize functional defect or cheapest meaningful acceptance discriminator. Avoid overlap with #3613 wide ghost, retain QA08/Zoo auditory holds.",
-    "pass_condition": "Integrated correction or substantive new native gameplay evidence, proportionate verified regressions, no inferred formal acceptance."
+    "work_id": "practice_stale_profile_notice_integration",
+    "action": "Inspect exact PR3614 head automatic checks; repair actual failure and integrate if proportionate verification passes.",
+    "first_move": "Read current main AGENTS/checkpoint, PR3614 exact-head workflow status, relevant tooling and native bridge outcomes. Confirm main changes do not invalidate scope; expected-head squash only with sufficient applicable evidence. No duplicate dispatch. Consider actual stale-profile injection in existing disposable Practice journey only if warranted by material remaining risk.",
+    "pass_condition": "Integrated correction with compiled stale-profile refusal and existing Practice compatibility, or explicit failed evidence and concrete repair. No inferred acceptance."
   },
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
@@ -4515,5 +4515,18 @@
       "tools/baldosa_native_modern_root.cpp": "d320ea7bc91dcbf2dfa9c0307ed9b21987a44ea2",
       "tests/unit/test_baldosa_native_1p_records_probe.py": "9d5c55d22901849f3c658e6c3f9ae4c11ffb1523"
     }
+  },
+  "pending_practice_stale_profile_notice": {
+    "status": "open_automatic_checks_pending",
+    "pr": 3614,
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3614",
+    "branch": "fidelity/practice-stale-profile-notice-20270101",
+    "base_sha": "629ee894c663ae94d531ba4436b43328d3706b28",
+    "head_sha": "4b5f03c78e4f81750f339de39adf111f619e1987",
+    "blobs": {
+      "tools/baldosa_native_modern_root.cpp": "e46c05e7ac0b4b83a19f1da54b4fd8506e3fad20",
+      "tests/unit/test_baldosa_practice_restore_transaction.py": "2953e869d797541b61889dd8dc8067af73163b2c"
+    },
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev540 and Windows rev628. Main629ee894c663ae94d531ba4436b43328d3706b28 includes Windows #3613 wide ghost evidence; Windows owns expanded-only ghost admission investigation. PR3614 changes native Quick Practice confirmation when previously admitted profile authority becomes stale: named_profile_still_playable() sets restart-required root notice but existing early return keeps child picker open, which suppresses the notice in root and native destination presenters. Close picker without scratch acquisition or guest launch, preserve existing authority/restart requirement. Extended existing compiled production-branch harness with injected stale profile refusal and no sandbox call, idle launch, unchanged target; existing cases preserved. Exact two-file PR diff reviewed, GitHub reports mergeable true/unstable, no exact-head runs visible at initial lookup. Source-confirmed; compiled execution and actual rendered/native stale-profile refusal not yet verified. No main integration, additional workflow dispatch, nominee change, physical or formal acceptance. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

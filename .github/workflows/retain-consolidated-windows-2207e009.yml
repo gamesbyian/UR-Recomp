@@ -1,0 +1,91 @@
+name: Retain exact consolidated ROM-free Windows package 2207e009
+
+# One-shot preservation of existing public ROM-free package and binding only.
+# No rebuild, new release, fixture/save export, or acceptance credit.
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/retain-consolidated-windows-2207e009.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  retain:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Download and verify exact existing package and binding wrappers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STORE: ${{ runner.temp }}/retained-2207e009
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$STORE"
+          while read -r id sha; do
+            curl --fail --location --silent --show-error --retry 2 \
+              --connect-timeout 20 --max-time 120 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" \
+              --output "$STORE/$id.zip"
+            printf '%s  %s\n' "$sha" "$STORE/$id.zip" | sha256sum -c -
+          done <<'ORIGINALS'
+          18391873077 dd3b9808e3fbe376b8ca7503626ea48323d724985b8aec7db3a551c8ceff12a8
+          18392646338 91f5d29a7caaf960076f5f5b4e9aa07469401638ee29b9a62aa0ef25024cdcdd
+          ORIGINALS
+      - name: Check inner package and executable identity without extraction
+        env:
+          STORE: ${{ runner.temp }}/retained-2207e009
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, io, json, os, pathlib, zipfile
+          root = pathlib.Path(os.environ["STORE"])
+          digest = lambda b: hashlib.sha256(b).hexdigest()
+          expected_zip = "c92678c426d280210d8f22ffb35d4bedb7df2130657a29fc2852bfdeb50c30a8"
+          expected_exe = "b90f0d8f1c7b592c4e8bbde82c3d7fbf68ff7aef141aea014928b3e6c425479a"
+          source = "2207e009e637523af366f1e9f1d32b0869f59fa4"
+          def verify(z):
+              names = z.namelist()
+              if len(names) != len(set(names)) or z.testzip() is not None:
+                  raise ValueError("Duplicate member or bad CRC")
+              for name in names:
+                  p = pathlib.PurePosixPath(name)
+                  if p.is_absolute() or ".." in p.parts or chr(92) in name:
+                      raise ValueError("Unsafe path")
+                  if name.lower().endswith((".sfc", ".smc", ".swc", ".rom", ".srm", ".sav")):
+                      raise ValueError("Unexpected ROM/save")
+              return names
+          with zipfile.ZipFile(root / "18391873077.zip") as z:
+              names = verify(z)
+              inner_name = "UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
+              if inner_name not in names or len(names) != 2:
+                  raise ValueError("Unexpected package wrapper inventory")
+              inner = z.read(inner_name)
+              if digest(inner) != expected_zip:
+                  raise ValueError("Package SHA mismatch")
+              with zipfile.ZipFile(io.BytesIO(inner)) as p:
+                  names = verify(p)
+                  exe, = [n for n in names if n.endswith("/UniracersSNESRecomp.exe") or n == "UniracersSNESRecomp.exe"]
+                  if digest(p.read(exe)) != expected_exe:
+                      raise ValueError("Executable SHA mismatch")
+          with zipfile.ZipFile(root / "18392646338.zip") as z:
+              if verify(z) != ["candidate-binding.json"]:
+                  raise ValueError("Unexpected binding inventory")
+              j = json.loads(z.read("candidate-binding.json"))
+              if (j.get("source_revision") != source or j.get("zip_sha256") != expected_zip
+                  or j.get("journey_and_packaged_executable_sha256") != expected_exe):
+                  raise ValueError("Binding mismatch")
+          print("Exact previously audited package, PE and binding verified; no rebuild or acceptance.")
+          PY
+      - name: Preserve unchanged original ZIP wrappers within existing repository
+        uses: actions/upload-artifact@v4
+        with:
+          name: retained-consolidated-windows-2207e009
+          path: ${{ runner.temp }}/retained-2207e009/*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90

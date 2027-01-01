@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 544,
+  "revision": 545,
   "status": "running",
-  "updated_utc": "2027-01-01T04:04:21Z",
+  "updated_utc": "2027-01-01T05:00:00Z",
   "last_confirmed": {
-    "kind": "deferred_records_replay_admission_notice_integrated",
-    "source_sha": "b566f89f6c245f38d29ca265b2ee6eb8e4635b28",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3616#issuecomment-8272674478",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, fidelity rev543 and Windows rev631. PR3616 exact head adee023965a0a351e675bf3b7ffb1ea7800928d1: four applicable automatic workflows passed, visual baseline skipped. Tooling job164364389752: 7768 tests including174 skips, zero failures, four shard summaries inspected. Native Windows job164364389477: actual source-earned Unicode replay after cold Records, parallel authentic Windows journeys and controller/storage compatibility passed. Main unchanged from base71e38e0a97e176ccc28c261ad22d95bc396f29a7 before expected-head squash b566f89f6c245f38d29ca265b2ee6eb8e4635b28; both changed blobs independently match tested head, squash and main. Compiled branch regressions and native ordinary-replay compatibility proportionate for source-confirmed notice defect; natural fault and actual rendered refusal remain unverified. Next choose distinct material defect or incomplete player journey, prioritize actual observable defects; avoid Windows #3615 margin-only ghost repair, retain QA08/Zoo auditory holds. No extra dispatch, nominee change, physical or formal acceptance. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "practice_abort_unqualified_main_guard_pr_open",
+    "source_sha": "08ebf2c7ffd808ac701dc01985ef6ad2d58610fc",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3617",
+    "result": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev544 and Windows rev632 (#3615 integrated wide ghost repair). Main dc7745ab. Existing actual Switcher raw D7/3C scratch aliases before GO and #3584's qualified MAIN reentry establish a credible latent save-integrity mechanism: practice_route_abort() alone used raw D7 and inactive race to restore career SRAM/root even during nonfrontend NMI. PR3617 uses existing qualified_stock_frontend_menu, retains scratch and revokes result authority on unqualified D7; ordinary genuine frontend D7 still restores immediately, and established settled MAIN/shutdown restoration unchanged. Extended existing extracted shipping C++ abort regression for raw D7 at NMI8610 and frontend F60C; retained race, transition and recovery checks. Exact two-file patch reviewed, PR mergeable at lookup. No native cancellation at alias, demonstrated corruption, or compiled test result yet. Inspect exact-head automatic checks, fix any invalidated extraction/production regressions at cause, integrate proportionately; no manual redundant dispatch, nominee replacement, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -4585,5 +4585,25 @@
       "tools/baldosa_native_modern_root.cpp": "d048fc23ebd3b21cd4083fbffc9bc9614d1b2bc8",
       "tests/unit/test_baldosa_native_1p_records_probe.py": "7dcfb9d83fc5b265e79ee0821f5390ee2fa7d4f5"
     }
+  },
+  "pending_practice_abort_qualified_main": {
+    "pr": 3617,
+    "branch": "fidelity/practice-abort-qualified-main-20270101",
+    "base_sha": "dc7745ab1afb746b100600973fcdf3d82f3458f5",
+    "head_sha": "08ebf2c7ffd808ac701dc01985ef6ad2d58610fc",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3617",
+    "status": "open_automatic_checks_pending",
+    "blobs": {
+      "tools/baldosa_native_modern_root.cpp": "261469f80b114a98f4f60e246c13fbbf420c89b4",
+      "tests/unit/test_baldosa_practice_restore_transaction.py": "aa2c3079c8d8f64076c8b7fa71fe8d2a583f9282"
+    },
+    "runs": [
+      53091541167,
+      53091540990,
+      53091540999,
+      53091541171,
+      53091540963
+    ],
+    "scope": "Read live main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide, project plan, fidelity rev544 and Windows rev632 (#3615 integrated wide ghost repair). Main dc7745ab. Existing actual Switcher raw D7/3C scratch aliases before GO and #3584's qualified MAIN reentry establish a credible latent save-integrity mechanism: practice_route_abort() alone used raw D7 and inactive race to restore career SRAM/root even during nonfrontend NMI. PR3617 uses existing qualified_stock_frontend_menu, retains scratch and revokes result authority on unqualified D7; ordinary genuine frontend D7 still restores immediately, and established settled MAIN/shutdown restoration unchanged. Extended existing extracted shipping C++ abort regression for raw D7 at NMI8610 and frontend F60C; retained race, transition and recovery checks. Exact two-file patch reviewed, PR mergeable at lookup. No native cancellation at alias, demonstrated corruption, or compiled test result yet. Inspect exact-head automatic checks, fix any invalidated extraction/production regressions at cause, integrate proportionately; no manual redundant dispatch, nominee replacement, physical or formal credit. Retain QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

@@ -106,6 +106,150 @@ class NativeOnePlayerRecordsProbeTests(unittest.TestCase):
             probe.shortened_replay_record(source.replace(b"100 50", b"100 51"))
 
 
+    def test_pending_replay_admission_refusal_feedback(self):
+        """Execute actual queued admission against changed eligibility."""
+        compiler = shutil.which("g++") or shutil.which("clang++")
+        if not compiler:
+            self.skipTest("No C++17 compiler")
+        source = (ROOT / "tools/baldosa_native_modern_root.cpp").read_text(
+            encoding="utf-8")
+        start = source.index("void start_pending_records_replay() {")
+        end = source.index("void back() {", start)
+        harness = r'''
+#include <cassert>
+#include <cstdint>
+#include <cstdio>
+#include <string>
+namespace ur::product {
+enum class NativeReplayPhase { Idle, Armed };
+struct Target { bool valid; };
+Target quick_practice_target_for_track(std::uint8_t) { return {true}; }
+int begin_quick_practice_launch(Target) { return 1; }
+}
+using ur::product::NativeReplayPhase;
+struct Root { std::string u8string() { return "root"; } };
+Root modern_user_data_root() { return {}; }
+bool g_records_replay_pending = true, g_records_modal_paused = false;
+bool g_records_open = false, source_ready = true, attract_ready = true;
+bool profile_playable = true, sandbox_allowed = true, arm_allowed = true;
+unsigned g_title_guest_frame = 100, g_records_replay_requested_frame = 100;
+unsigned sandbox_calls = 0, arm_calls = 0, cancel_calls = 0;
+int course = 1, g_practice_target_track = -1, g_practice_input_gap = 0;
+int g_practice_launch = 0;
+const char* profile = "racer";
+std::string g_root_notice, g_replay_selection_owner;
+struct Selection { std::string path, record; } selection;
+Selection* g_replay_selection = &selection;
+struct Replay {
+    NativeReplayPhase state = NativeReplayPhase::Idle;
+    NativeReplayPhase phase() const { return state; }
+    bool arm_profile_record(const std::string&, const char*,
+        const std::string&, const std::string&, const std::string&, int) {
+        ++arm_calls;
+        if (arm_allowed) state = NativeReplayPhase::Armed;
+        return arm_allowed;
+    }
+} g_private_replay;
+struct Observer { void reset() {} } g_private_replay_observer;
+bool replay_source_main_ready() { return source_ready; }
+bool original_stock_attract_source_ready() { return attract_ready; }
+int replay_selection_course() { return course; }
+const char* ur_baldosa_modern_profile_selected_id() { return profile; }
+bool named_profile_still_playable() {
+    if (!profile_playable) g_root_notice = "RACER CHANGED - RESTART GAME";
+    return profile_playable;
+}
+int native_replay_target(int c) { return c; }
+bool begin_practice_session() { ++sandbox_calls; return sandbox_allowed; }
+void cancel_private_replay(const char*) {
+    ++cancel_calls;
+    g_private_replay.state = NativeReplayPhase::Idle;
+}
+'''
+        main = r'''
+void reset() {
+    g_records_replay_pending = true;
+    g_records_modal_paused = false;
+    source_ready = attract_ready = profile_playable = true;
+    sandbox_allowed = arm_allowed = true;
+    g_title_guest_frame = g_records_replay_requested_frame = 100;
+    sandbox_calls = arm_calls = cancel_calls = 0;
+    course = 1;
+    profile = "racer";
+    g_private_replay.state = NativeReplayPhase::Idle;
+    g_practice_target_track = -1;
+    g_practice_launch = 0;
+    g_root_notice = "PREPARING SOURCE REPLAY - B TO CANCEL";
+}
+void refused(const char* notice) {
+    assert(!g_records_replay_pending && g_root_notice == notice);
+    assert(g_practice_target_track == -1 && !g_practice_launch);
+    assert(!sandbox_calls && !arm_calls);
+    start_pending_records_replay();
+    assert(!sandbox_calls && !arm_calls && g_root_notice == notice);
+}
+int main() {
+    reset();
+    source_ready = false;
+    start_pending_records_replay();
+    assert(g_records_replay_pending && !arm_calls && !sandbox_calls);
+    assert(g_root_notice == "PREPARING SOURCE REPLAY - B TO CANCEL");
+    source_ready = true;
+    course = -1;
+    start_pending_records_replay();
+    refused("REPLAY SELECTION CHANGED - RETRY RECORDS");
+    reset();
+    profile = nullptr;
+    start_pending_records_replay();
+    refused("REPLAY SELECTION CHANGED - RETRY RECORDS");
+    reset();
+    profile = "";
+    start_pending_records_replay();
+    refused("REPLAY SELECTION CHANGED - RETRY RECORDS");
+    reset();
+    profile_playable = false;
+    start_pending_records_replay();
+    refused("RACER CHANGED - RESTART GAME");
+    reset();
+    g_private_replay.state = NativeReplayPhase::Armed;
+    start_pending_records_replay();
+    refused("REPLAY BUSY - RETRY RECORDS");
+    assert(g_private_replay.state == NativeReplayPhase::Armed);
+    reset();
+    g_title_guest_frame += 1801;
+    start_pending_records_replay();
+    refused("SOURCE MENU NOT READY - RETRY RECORDS");
+    reset();
+    arm_allowed = false;
+    start_pending_records_replay();
+    assert(!g_records_replay_pending && arm_calls == 1 && !sandbox_calls);
+    assert(g_root_notice == "REPLAY SELECTION CHANGED - RETRY RECORDS");
+    reset();
+    sandbox_allowed = false;
+    start_pending_records_replay();
+    assert(arm_calls == 1 && sandbox_calls == 1 && cancel_calls == 1);
+    assert(g_root_notice == "REPLAY SANDBOX UNAVAILABLE");
+    assert(!g_practice_launch);
+    reset();
+    g_records_modal_paused = true;
+    start_pending_records_replay();
+    assert(g_records_replay_pending && !arm_calls && !sandbox_calls);
+    g_records_modal_paused = false;
+    start_pending_records_replay();
+    assert(!g_records_replay_pending && arm_calls == 1 && sandbox_calls == 1);
+    assert(g_practice_target_track == 0 && g_practice_launch == 1);
+    assert(g_root_notice.empty());
+}
+'''
+        with tempfile.TemporaryDirectory() as temp:
+            cpp = Path(temp) / "replay.cpp"
+            binary = Path(temp) / "replay"
+            cpp.write_text(harness + source[start:end] + main, encoding="utf-8")
+            subprocess.run([compiler, "-std=c++17", "-Wall", "-Wextra",
+                            "-Werror", "-pedantic", str(cpp), "-o", str(binary)],
+                           check=True, capture_output=True, text=True)
+            subprocess.run([str(binary)], check=True, capture_output=True, text=True)
+
     def test_records_freeze_fault_revokes_pending_replay(self):
         """Execute the shipping host tick with injected freeze failures."""
         compiler = shutil.which("g++") or shutil.which("clang++")

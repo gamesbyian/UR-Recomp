@@ -2437,9 +2437,21 @@ void start_pending_records_replay() {
     g_root_notice.clear();
         const int course = replay_selection_course();
         const char* profile = ur_baldosa_modern_profile_selected_id();
-        if (course < 1 || !profile || !*profile || !named_profile_still_playable() ||
-            !original_stock_attract_source_ready() ||
-            g_private_replay.phase() != NativeReplayPhase::Idle) return;
+        // Eligibility may change during the source-menu wait. Records has
+        // already closed, so refusal must leave feedback at the root.
+        if (course < 1 || !profile || !*profile) {
+            g_root_notice = "REPLAY SELECTION CHANGED - RETRY RECORDS";
+            return;
+        }
+        if (!named_profile_still_playable()) return; // retains restart notice
+        if (!original_stock_attract_source_ready()) {
+            g_root_notice = "SOURCE MENU NOT READY - RETRY RECORDS";
+            return;
+        }
+        if (g_private_replay.phase() != NativeReplayPhase::Idle) {
+            g_root_notice = "REPLAY BUSY - RETRY RECORDS";
+            return;
+        }
         const auto target = quick_practice_target_for_track(
             static_cast<std::uint8_t>(course - 1));
         if (!target.valid || !g_private_replay.arm_profile_record(

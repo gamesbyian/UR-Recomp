@@ -1,6 +1,8 @@
 #include "local_tournament_session_coordinator.hpp"
 #include "local_tournament_predecessor_fixture.hpp"
 #include "baldosa_native_tournament_host.hpp"
+#include "local_tournament_launch_path_lock.hpp"
+#include "local_tournament_atomic_replace.hpp"
 #include <iterator>
 #include <map>
 
@@ -138,6 +140,81 @@ int live_lease_process(const std::string& mode) {
     return 2;
 }
 
+// Independent OS processes use the same exact launch pathname lock and
+// production checkpoint writer/retirer. This is a storage witness, not gameplay.
+int launch_retirement_process(const std::string& mode) {
+    const auto root = fs::current_path() / fs::u8path(u8"launch-测试-🎮");
+    const auto path = root / "pending.urlaunch";
+    const auto filename = path.u8string();
+    using LaunchStatus = LocalTournamentLaunchFileStatus;
+    const auto model = make_local_round_robin(
+        {"alpha", "beta"}, {"course:01"});
+    check(bool(model), "valid launch retirement model");
+    const std::string instance(32, 'a'), old_id(32, 'b'), new_id(32, 'c');
+    LocalTournamentLaunchState issued;
+    check(local_tournament_arm_fixture(issued, *model, instance, old_id, 0) ==
+              LocalTournamentLaunchStatus::Armed && issued.pending.has_value(),
+          "old launch fixture armed");
+    const auto old = *issued.pending;
+    auto newer = old;
+    newer.attempt_id = new_id;
+    const auto ready = [](const char* name) {
+        std::ofstream marker(fs::current_path() / name);
+        marker << "ready\n";
+        marker.close();
+        check(bool(marker), "process readiness marker");
+    };
+    if (mode == "launch-seed") {
+        check(fs::create_directory(root), "isolated launch root");
+        check(save_local_tournament_launch_file(filename, old) == LaunchStatus::Saved,
+              "old launch saved through production API");
+        return 0;
+    }
+    if (mode == "launch-publisher") {
+        TournamentLaunchPathLock lock(path);
+        check(lock.acquired(), "publisher holds exact OS launch lock");
+        ready("publisher-ready");
+        check(std::getchar() == 'P', "parent authorizes replacement");
+        // The same staging primitive invoked by save(), while holding the
+        // exact same lock. No alternate serialization or direct overwrite.
+        check(write_host_replace_staged(path,
+                  encode_local_tournament_pending_fixture(newer), "urlaunch"),
+              "publisher replaces launch under lock");
+        return 0;
+    }
+    if (mode == "launch-stale-retire") {
+        {
+            TournamentLaunchPathLock probe(path, true);
+            check(!probe.acquired() && probe.busy(),
+                  "separate retire process sees publisher lock busy");
+        }
+        ready("retire-ready");
+        check(retire_local_tournament_launch_file(filename, old) == LaunchStatus::Rejected,
+              "stale retirement rejects replacement after lock release");
+        return 0;
+    }
+    if (mode == "launch-exact-retire") {
+        const auto restored = load_local_tournament_launch_file(filename, *model, instance);
+        check(restored.loaded() && restored.pending->attempt_id == new_id &&
+                  encode_local_tournament_pending_fixture(*restored.pending) ==
+                      encode_local_tournament_pending_fixture(newer),
+              "replacement restores exact canonical attempt");
+        std::ifstream input(path, std::ios::binary);
+        const std::string disk{std::istreambuf_iterator<char>(input),
+                               std::istreambuf_iterator<char>()};
+        check(bool(input) && disk == encode_local_tournament_pending_fixture(newer),
+              "replacement bytes are canonical");
+        input.close();
+        check(retire_local_tournament_launch_file(filename, newer) == LaunchStatus::Saved &&
+                  !fs::exists(path),
+              "exact retirement succeeds after external lock-holder death");
+        check(retire_local_tournament_launch_file(filename, newer) == LaunchStatus::Missing,
+              "exact retirement remains idempotent");
+        return 0;
+    }
+    return 2;
+}
+
 // Exercise actual bytes emitted by the predecessor writer, without running
 // the current serializer to construct the input. This fixture is ROM-free.
 void predecessor_migration(const fs::path& root) {
@@ -223,7 +300,11 @@ void predecessor_migration(const fs::path& root) {
 }
 
 int main(int argc, char** argv) {
-    if (argc == 2) return live_lease_process(argv[1]);
+    if (argc == 2) {
+        const std::string mode = argv[1];
+        if (mode.rfind("launch-", 0) == 0) return launch_retirement_process(mode);
+        return live_lease_process(mode);
+    }
     if (argc != 1) return 2;
     const auto unique =
         std::chrono::steady_clock::now().time_since_epoch().count();

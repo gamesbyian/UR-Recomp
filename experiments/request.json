@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
+  "kind": "windows_zoo_cut",
+  "question": "Does the exact consolidated Career/Practice Windows PE preserve genuine four-event progression, cold Resume, Monster and Next Event interruption/cancellation, private replay and controlled final award across the existing bounded native journeys?",
+  "expected": "Execute standing consumer on audited producer 53209456545 without recompilation; verify actual earned records, interruption and cold persistence on this executable, distinguish controlled seeded final award from genuine fifth qualification, retain bounded receipt, no gate credit.",
   "owner": "windows",
-  "attempt": 24
+  "attempt": 1
 }

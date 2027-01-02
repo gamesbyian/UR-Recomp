@@ -166,15 +166,17 @@
         }
       },
       "reference_evidence": [
-        "https://github.com/gamesbyian/UR-Recomp/actions/runs/49248072046"
+        "https://github.com/gamesbyian/UR-Recomp/actions/runs/49248072046",
+        "https://github.com/gamesbyian/UR-Recomp/actions/runs/51957986205",
+        "https://github.com/gamesbyian/UR-Recomp/actions/runs/51965677063"
       ],
       "discrepancies": [
         {
           "domain": "auditory",
           "disposition": "credible_latent_risk",
-          "note": "Additional native programmed effect reported in bounded Zoo trace; perceptual significance and identity unresolved.",
+          "note": "Earlier paired Zoo DAC/callback comparison rejects a capture-stage artifact for the sampled scenario: native RMS +4.002/+5.999 dB in adjacent five-frame windows; effect lanes 6/7 activity differs beyond common music lag. Additional programmed effect reported later; perceptual consequence and source identity remain unresolved. No transfer to current PE.",
           "evidence_ref": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51971790274",
-          "next_check": "Compare relevant audio in matched gameplay with audible output."
+          "next_check": "Compare actual audible matched gameplay output around the localized effect on a stable intended candidate, with a bounded reference and adjacent controls; decide whether the difference is materially detectable."
         }
       ],
       "next_check": "Review observable behavior on a stable intended candidate using existing relevant evidence; close remaining visual/audio/input/competitive and applicable persistence gaps."
@@ -323,6 +325,13 @@
           "note": "Observed one-frame milestone difference had no earned outcome/rank consequence in the earlier bounded paired route; this disposition is limited to that competitive scenario, not input latency or continuous presentation.",
           "evidence_ref": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52112769399",
           "next_check": "Assess responsiveness and presentation separately on the intended candidate."
+        },
+        {
+          "domain": "visual",
+          "disposition": "unresolved",
+          "note": "Earlier paired run had one-frame early terminal onset and transient track/menu difference at relative +4664, with identical settled result and ranks. Continuous transition presentation not adjudicated; outcome equivalence does not decide visual significance.",
+          "evidence_ref": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52112769399",
+          "next_check": "Review existing transition presentation evidence first; only if absent, compare a bounded matched visible finish-to-result window on the intended candidate."
         }
       ],
       "next_check": "Review observable behavior on a stable intended candidate using existing relevant evidence; close remaining visual/audio/input/competitive and applicable persistence gaps."
@@ -390,6 +399,521 @@
       "reference_evidence": [],
       "discrepancies": [],
       "next_check": "Finish genuine Monster result and cold completed Tour; never count seeded award as fifth event."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:06",
+      "source_sha": "eae6711ed2f96c86cf336a496ff7dde4ae2e7617",
+      "exe_sha256": "0dafc77e59ac28f5f32798e985c64c7050425b8330ff067e22b880c8bdd0cc75",
+      "input_provenance": "Exact source probe blob 04ab5343b06fb93cd50cb369bb59f71d4edf92a8; stock formatted tier-2 seed (not earned unlock); 5 picker steps, semantic pad edges and stock route, turbo wait 5000 then quit.",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53169585592",
+      "artifact_id": 18414096268,
+      "artifact_sha256": "fe2581feb7c899d29285d5ad5da85edbcae963280dfcadbdc6a61d3eea9d3ea6",
+      "evidence_section": "wobble_jumper",
+      "scope": "Authenticated bounded Windows development PE receipt, USA retail ROM, actual original course admission and scratch restoration, audio disabled, raw logs/saves not retained. No physical or release-candidate qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Verified stock route admitted original course 6, zero-based track 5."
+        },
+        "result": {
+          "status": "not_observed",
+          "note": "Quit before result; the probe rejects result publication."
+        },
+        "progression": {
+          "status": "not_observed",
+          "note": "No completed event or career progression observed."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Scratch SRAM restored, formatted baseline byte-identical, no run/ghost/match publication."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8286757699",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "Audio disabled in the exact Windows admission run."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Verified original-course admission; no result or completed journey on this build."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Scratch SRAM restored, formatted baseline byte-identical, no run/ghost/match publication. Broader stability and cold earned-result persistence untested."
+        }
+      },
+      "reference_evidence": [],
+      "discrepancies": [],
+      "next_check": "Obtain a genuine result and applicable progression/persistence on an identified stable build, then adjudicate observable quality."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:13",
+      "source_sha": "eae6711ed2f96c86cf336a496ff7dde4ae2e7617",
+      "exe_sha256": "0dafc77e59ac28f5f32798e985c64c7050425b8330ff067e22b880c8bdd0cc75",
+      "input_provenance": "Exact source probe blob 04ab5343b06fb93cd50cb369bb59f71d4edf92a8; never-played tier-0 save; 7 picker steps, semantic pad edges and stock route, turbo wait 5000 then quit.",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53169585592",
+      "artifact_id": 18414096268,
+      "artifact_sha256": "fe2581feb7c899d29285d5ad5da85edbcae963280dfcadbdc6a61d3eea9d3ea6",
+      "evidence_section": "jumps_stunt",
+      "scope": "Authenticated bounded Windows development PE receipt, USA retail ROM, actual original course admission and scratch restoration, audio disabled, raw logs/saves not retained. No physical or release-candidate qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Verified stock route admitted original course 13, zero-based track 12."
+        },
+        "result": {
+          "status": "not_observed",
+          "note": "Quit before result; the probe rejects result publication."
+        },
+        "progression": {
+          "status": "not_observed",
+          "note": "No completed event or career progression observed."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Scratch SRAM restored and no run/ghost/match publication; fresh save had no prior baseline."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8286757699",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "Audio disabled in the exact Windows admission run."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Earlier separately built paired Jumps experiment had 240 matched sampled states, active zero-score result and symmetric idle noncompletion; earlier native Practice also reached result. No transfer to this PE, independent nonzero score or continuous presentation proof."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Verified original-course admission; no result or completed journey on this build."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Scratch SRAM restored and no run/ghost/match publication; fresh save had no prior baseline. Broader stability and cold earned-result persistence untested."
+        }
+      },
+      "reference_evidence": [
+        "https://github.com/gamesbyian/UR-Recomp/actions/runs/51912856395",
+        "https://github.com/gamesbyian/UR-Recomp/actions/runs/51887121630"
+      ],
+      "discrepancies": [],
+      "next_check": "Use prior genuine Jumps result/input evidence first; bind actual result and applicable persistence to an identified executable. Assess nonzero scoring and observable presentation separately."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:16",
+      "source_sha": "eae6711ed2f96c86cf336a496ff7dde4ae2e7617",
+      "exe_sha256": "0dafc77e59ac28f5f32798e985c64c7050425b8330ff067e22b880c8bdd0cc75",
+      "input_provenance": "Exact source probe blob 04ab5343b06fb93cd50cb369bb59f71d4edf92a8; stock formatted tier-2 seed (not earned unlock); 15 picker steps, semantic pad edges and stock route, turbo wait 5000 then quit.",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53169585592",
+      "artifact_id": 18414096268,
+      "artifact_sha256": "fe2581feb7c899d29285d5ad5da85edbcae963280dfcadbdc6a61d3eea9d3ea6",
+      "evidence_section": "last_one_bounder",
+      "scope": "Authenticated bounded Windows development PE receipt, USA retail ROM, actual original course admission and scratch restoration, audio disabled, raw logs/saves not retained. No physical or release-candidate qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Verified stock route admitted original course 16, zero-based track 15."
+        },
+        "result": {
+          "status": "not_observed",
+          "note": "Quit before result; the probe rejects result publication."
+        },
+        "progression": {
+          "status": "not_observed",
+          "note": "No completed event or career progression observed."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Scratch SRAM restored, formatted baseline byte-identical, no run/ghost/match publication."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8286757699",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "Audio disabled in the exact Windows admission run."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Verified original-course admission; no result or completed journey on this build."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Scratch SRAM restored, formatted baseline byte-identical, no run/ghost/match publication. Broader stability and cold earned-result persistence untested."
+        }
+      },
+      "reference_evidence": [],
+      "discrepancies": [],
+      "next_check": "Obtain a genuine result and applicable progression/persistence on an identified stable build, then adjudicate observable quality."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:25",
+      "source_sha": "eae6711ed2f96c86cf336a496ff7dde4ae2e7617",
+      "exe_sha256": "0dafc77e59ac28f5f32798e985c64c7050425b8330ff067e22b880c8bdd0cc75",
+      "input_provenance": "Exact source probe blob 04ab5343b06fb93cd50cb369bb59f71d4edf92a8; never-played tier-0 save; 14 picker steps, semantic pad edges and stock route, turbo wait 5000 then quit.",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53169585592",
+      "artifact_id": 18414096268,
+      "artifact_sha256": "fe2581feb7c899d29285d5ad5da85edbcae963280dfcadbdc6a61d3eea9d3ea6",
+      "evidence_section": "short_cut_circuit",
+      "scope": "Authenticated bounded Windows development PE receipt, USA retail ROM, actual original course admission and scratch restoration, audio disabled, raw logs/saves not retained. No physical or release-candidate qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Verified stock route admitted original course 25, zero-based track 24."
+        },
+        "result": {
+          "status": "not_observed",
+          "note": "Quit before result; the probe rejects result publication."
+        },
+        "progression": {
+          "status": "not_observed",
+          "note": "No completed event or career progression observed."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Scratch SRAM restored and no run/ghost/match publication; fresh save had no prior baseline."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8286757699",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "Audio disabled in the exact Windows admission run."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Verified original-course admission; no result or completed journey on this build."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Scratch SRAM restored and no run/ghost/match publication; fresh save had no prior baseline. Broader stability and cold earned-result persistence untested."
+        }
+      },
+      "reference_evidence": [],
+      "discrepancies": [],
+      "next_check": "Obtain a genuine result and applicable progression/persistence on an identified stable build, then adjudicate observable quality."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:26",
+      "source_sha": "eae6711ed2f96c86cf336a496ff7dde4ae2e7617",
+      "exe_sha256": "0dafc77e59ac28f5f32798e985c64c7050425b8330ff067e22b880c8bdd0cc75",
+      "input_provenance": "Exact source probe blob 04ab5343b06fb93cd50cb369bb59f71d4edf92a8; stock formatted tier-2 seed (not earned unlock); 25 picker steps, semantic pad edges and stock route, turbo wait 5000 then quit.",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53169585592",
+      "artifact_id": 18414096268,
+      "artifact_sha256": "fe2581feb7c899d29285d5ad5da85edbcae963280dfcadbdc6a61d3eea9d3ea6",
+      "evidence_section": "down_up_runner",
+      "scope": "Authenticated bounded Windows development PE receipt, USA retail ROM, actual original course admission and scratch restoration, audio disabled, raw logs/saves not retained. No physical or release-candidate qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Verified stock route admitted original course 26, zero-based track 25."
+        },
+        "result": {
+          "status": "not_observed",
+          "note": "Quit before result; the probe rejects result publication."
+        },
+        "progression": {
+          "status": "not_observed",
+          "note": "No completed event or career progression observed."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Scratch SRAM restored, formatted baseline byte-identical, no run/ghost/match publication."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8286757699",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "Audio disabled in the exact Windows admission run."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Verified original-course admission; no result or completed journey on this build."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Scratch SRAM restored, formatted baseline byte-identical, no run/ghost/match publication. Broader stability and cold earned-result persistence untested."
+        }
+      },
+      "reference_evidence": [],
+      "discrepancies": [],
+      "next_check": "Obtain a genuine result and applicable progression/persistence on an identified stable build, then adjudicate observable quality."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:34",
+      "source_sha": "eae6711ed2f96c86cf336a496ff7dde4ae2e7617",
+      "exe_sha256": "0dafc77e59ac28f5f32798e985c64c7050425b8330ff067e22b880c8bdd0cc75",
+      "input_provenance": "Exact source probe blob 04ab5343b06fb93cd50cb369bb59f71d4edf92a8; never-played tier-0 save; 18 picker steps, semantic pad edges and stock route, turbo wait 5000 then quit.",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53169585592",
+      "artifact_id": 18414096268,
+      "artifact_sha256": "fe2581feb7c899d29285d5ad5da85edbcae963280dfcadbdc6a61d3eea9d3ea6",
+      "evidence_section": "east_race",
+      "scope": "Authenticated bounded Windows development PE receipt, USA retail ROM, actual original course admission and scratch restoration, audio disabled, raw logs/saves not retained. No physical or release-candidate qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Verified stock route admitted original course 34, zero-based track 33."
+        },
+        "result": {
+          "status": "not_observed",
+          "note": "Quit before result; the probe rejects result publication."
+        },
+        "progression": {
+          "status": "not_observed",
+          "note": "No completed event or career progression observed."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Scratch SRAM restored and no run/ghost/match publication; fresh save had no prior baseline."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8286757699",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "Audio disabled in the exact Windows admission run."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Verified original-course admission; no result or completed journey on this build."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Scratch SRAM restored and no run/ghost/match publication; fresh save had no prior baseline. Broader stability and cold earned-result persistence untested."
+        }
+      },
+      "reference_evidence": [],
+      "discrepancies": [],
+      "next_check": "Obtain a genuine result and applicable progression/persistence on an identified stable build, then adjudicate observable quality."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:36",
+      "source_sha": "eae6711ed2f96c86cf336a496ff7dde4ae2e7617",
+      "exe_sha256": "0dafc77e59ac28f5f32798e985c64c7050425b8330ff067e22b880c8bdd0cc75",
+      "input_provenance": "Exact source probe blob 04ab5343b06fb93cd50cb369bb59f71d4edf92a8; stock formatted tier-2 seed (not earned unlock); 35 picker steps, semantic pad edges and stock route, turbo wait 5000 then quit.",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53169585592",
+      "artifact_id": 18414096268,
+      "artifact_sha256": "fe2581feb7c899d29285d5ad5da85edbcae963280dfcadbdc6a61d3eea9d3ea6",
+      "evidence_section": "vertical_sprinter",
+      "scope": "Authenticated bounded Windows development PE receipt, USA retail ROM, actual original course admission and scratch restoration, audio disabled, raw logs/saves not retained. No physical or release-candidate qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Verified stock route admitted original course 36, zero-based track 35."
+        },
+        "result": {
+          "status": "not_observed",
+          "note": "Quit before result; the probe rejects result publication."
+        },
+        "progression": {
+          "status": "not_observed",
+          "note": "No completed event or career progression observed."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Scratch SRAM restored, formatted baseline byte-identical, no run/ghost/match publication."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8286757699",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "Audio disabled in the exact Windows admission run."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Verified original-course admission; no result or completed journey on this build."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Scratch SRAM restored, formatted baseline byte-identical, no run/ghost/match publication. Broader stability and cold earned-result persistence untested."
+        }
+      },
+      "reference_evidence": [],
+      "discrepancies": [],
+      "next_check": "Obtain a genuine result and applicable progression/persistence on an identified stable build, then adjudicate observable quality."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:40",
+      "source_sha": "eae6711ed2f96c86cf336a496ff7dde4ae2e7617",
+      "exe_sha256": "0dafc77e59ac28f5f32798e985c64c7050425b8330ff067e22b880c8bdd0cc75",
+      "input_provenance": "Exact source probe blob 04ab5343b06fb93cd50cb369bb59f71d4edf92a8; stock formatted tier-2 seed (not earned unlock); 39 picker steps, semantic pad edges and stock route, turbo wait 5000 then quit.",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53169585592",
+      "artifact_id": 18414096268,
+      "artifact_sha256": "fe2581feb7c899d29285d5ad5da85edbcae963280dfcadbdc6a61d3eea9d3ea6",
+      "evidence_section": "123_jump_last_ordinary",
+      "scope": "Authenticated bounded Windows development PE receipt, USA retail ROM, actual original course admission and scratch restoration, audio disabled, raw logs/saves not retained. No physical or release-candidate qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Verified stock route admitted original course 40, zero-based track 39."
+        },
+        "result": {
+          "status": "not_observed",
+          "note": "Quit before result; the probe rejects result publication."
+        },
+        "progression": {
+          "status": "not_observed",
+          "note": "No completed event or career progression observed."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Scratch SRAM restored, formatted baseline byte-identical, no run/ghost/match publication."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8286757699",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "Audio disabled in the exact Windows admission run."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "Entry/interruption evidence does not establish this complete product domain."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Verified original-course admission; no result or completed journey on this build."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Scratch SRAM restored, formatted baseline byte-identical, no run/ghost/match publication. Broader stability and cold earned-result persistence untested."
+        }
+      },
+      "reference_evidence": [],
+      "discrepancies": [],
+      "next_check": "Obtain a genuine result and applicable progression/persistence on an identified stable build, then adjudicate observable quality."
     }
   ]
 }

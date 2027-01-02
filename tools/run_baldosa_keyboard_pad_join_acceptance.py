@@ -1923,11 +1923,15 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
             replacement_active = end_active.read_bytes()
             replacement_session = end_root / replacement_id / "session.urtournament"
             replacement_lines = replacement_active.decode("ascii").splitlines()
-            if (replacement_lines[1] != "instance " + replacement_id or
-                    replacement_lines[2] != "legs 1" or
+            # Single-leg sessions deliberately use canonical v1 encoding,
+            # with an implicit leg count; v2 requires at least two legs.
+            if (replacement_lines[:3] != ["UR-LOCAL-TOURNAMENT-SESSION/1",
+                                          "instance " + replacement_id, "entrants 2"] or
+                    sum(row.startswith("entrant ") for row in replacement_lines) != 2 or
+                    any(row.startswith("legs ") for row in replacement_lines) or
                     replacement_session.read_bytes() != replacement_active or
                     list(replacement_session.parent.rglob("*.urfixture"))):
-                raise ValueError("Replacement did not persist an unplayed new event")
+                raise ValueError("Replacement did not persist a canonical unplayed single-leg event")
             end_after = end_snapshot()
             active_key = end_active.relative_to(end_user).as_posix()
             session_key = replacement_session.relative_to(end_user).as_posix()

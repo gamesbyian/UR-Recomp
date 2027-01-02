@@ -1,0 +1,112 @@
+name: Retain exact course evidence and End Event Windows package
+# Preserve original ZIP wrappers only; no ROM, raw save, cohort, rebuild or release.
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/retain-course-evidence-end-event-20270102.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: retain-course-end-event-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  retain:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Retrieve and verify pinned original artifact wrappers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STORE: ${{ runner.temp }}/retained-course-end-event
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$STORE"
+          while read -r id sha; do
+            curl --fail --location --silent --show-error --retry 2 \
+              --connect-timeout 20 --max-time 120 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" \
+              --output "$STORE/$id.zip"
+            printf '%s  %s\n' "$sha" "$STORE/$id.zip" | sha256sum -c -
+          done <<'ORIGINALS'
+          18444524133 e137d2b97f89e8f11f1066772b6ba8ef336aeb6383351986d87a2ebcd3fb3c2f
+          18444509241 ffea33a5ca2346cd6853476a2acc67dc2f7ca2a90a4f3f101dd6ddf15fc60d2b
+          18437842239 3974904505a12eb3088bb2802da7d2ae060fe2a9e239edb4b68b87c93f874d53
+          18414096268 fe2581feb7c899d29285d5ad5da85edbcae963280dfcadbdc6a61d3eea9d3ea6
+          18414673179 9c92f782d3168baf7aa7b6749e68d99f6fb73b5a86611464e2fa17e0ad368a
+          18424326434 d112a8ccae7bca2c11ee55ce74db8f2a45a3fba4f2bcfa00095a47a1adf0f211
+          18425636616 16ab3c4bab89efe0f015f61ac6eaf1f372f24e721eeb2734bc7bc2f9c4fad7ec
+          18408267051 d55d9ca007d4a10f0f3991407f47a76fa38a92ad9ee77877fcaa5586c0e1fdad
+          ORIGINALS
+      - name: Verify package binding and bounded receipt inventory
+        env:
+          STORE: ${{ runner.temp }}/retained-course-end-event
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, io, json, os, pathlib, struct, zipfile
+          root = pathlib.Path(os.environ["STORE"])
+          digest = lambda b: hashlib.sha256(b).hexdigest()
+          expected_zip = "1c77e5d42118b7f1000ba995a5a1131ad801ccf58295a5ca5b55da7c1aaa347e"
+          expected_exe = "aea59b8968fdd05456d36b52e6c0e2ec1d1efdbbb7db0fcf17fc4c044bcbcec0"
+          source = "1c8f16d1276742cd5eb7bb039f4c778a3f25fba2"
+          def verify(z):
+              names = z.namelist()
+              if len(names) != len(set(names)) or z.testzip() is not None:
+                  raise ValueError("Duplicate member or bad CRC")
+              for name in names:
+                  p = pathlib.PurePosixPath(name)
+                  if p.is_absolute() or ".." in p.parts or chr(92) in name:
+                      raise ValueError("Unsafe path")
+                  if name.lower().endswith((".sfc", ".smc", ".swc", ".rom", ".srm", ".sav")):
+                      raise ValueError("Unexpected ROM/save")
+              return names
+          with zipfile.ZipFile(root / "18444524133.zip") as z:
+              names = verify(z)
+              inner_name = "UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
+              if inner_name not in names or len(names) != 2:
+                  raise ValueError("Unexpected package wrapper inventory")
+              inner = z.read(inner_name)
+              if digest(inner) != expected_zip:
+                  raise ValueError("Package SHA mismatch")
+              with zipfile.ZipFile(io.BytesIO(inner)) as p:
+                  names = verify(p)
+                  if len(names) != 4:
+                      raise ValueError("Unexpected package inventory")
+                  exe, = [n for n in names if n.endswith("/UniracersSNESRecomp.exe") or n == "UniracersSNESRecomp.exe"]
+                  pe = p.read(exe)
+                  if digest(pe) != expected_exe or pe[:2] != b"MZ":
+                      raise ValueError("Executable identity mismatch")
+                  off = struct.unpack_from("<I", pe, 0x3c)[0]
+                  if pe[off:off+4] != b"PE\0\0" or struct.unpack_from("<H", pe, off+4)[0] != 0x8664 or struct.unpack_from("<H", pe, off+24)[0] != 0x20b:
+                      raise ValueError("Expected AMD64 PE32+")
+          with zipfile.ZipFile(root / "18444509241.zip") as z:
+              if verify(z) != ["candidate-binding.json"]:
+                  raise ValueError("Unexpected binding inventory")
+              j = json.loads(z.read("candidate-binding.json"))
+              if (j.get("source_revision") != source or j.get("zip_sha256") != expected_zip
+                  or j.get("journey_and_packaged_executable_sha256") != expected_exe):
+                  raise ValueError("Binding mismatch")
+          for id in ["18437842239", "18414096268", "18414673179", "18424326434", "18425636616", "18408267051"]:
+              with zipfile.ZipFile(root / (id + ".zip")) as z:
+                  if verify(z) != ["zoo-cut-receipt.json"]:
+                      raise ValueError("Unexpected bounded receipt inventory")
+                  j = json.loads(z.read("zoo-cut-receipt.json"))
+                  if not isinstance(j, dict):
+                      raise ValueError("Invalid receipt")
+          print("Exact package, executable, binding and six original bounded receipt wrappers verified.")
+          PY
+      - name: Preserve original wrappers in repository Actions storage
+        uses: actions/upload-artifact@v4
+        with:
+          name: retained-course-evidence-end-event-20270102
+          path: ${{ runner.temp }}/retained-course-end-event/*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90

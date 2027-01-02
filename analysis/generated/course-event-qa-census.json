@@ -5,12 +5,12 @@
       "denominator": 45,
       "functional": {
         "complete": 4,
-        "not_adjudicated": 26,
-        "partial": 15
+        "not_adjudicated": 25,
+        "partial": 16
       },
       "product": {
-        "not_adjudicated": 26,
-        "pending": 19
+        "not_adjudicated": 25,
+        "pending": 20
       },
       "historical_strict_passed": 0
     },
@@ -2389,9 +2389,76 @@
       "status": "unverified",
       "evidence_ref": null,
       "coverage_note": null,
-      "functional_status": "not_adjudicated",
-      "product_status": "not_adjudicated",
-      "product_review": null
+      "functional_status": "partial",
+      "product_status": "pending",
+      "product_review": {
+        "rom": "usa-retail",
+        "course_id": "course:43",
+        "source_sha": "4fecb5d8f1141855518587e45d99668affa8ebf1",
+        "exe_sha256": "755ace7ace489e1dcc605d456c551b9f4da8aeb2cd91451cb9575249b399caf8",
+        "input_provenance": "Exact common deliberate script SHA256 64281d7797ba2c783a6d74c2ee261ddf1f223efeb77929c4078a262fa2379f19; synthetic MIKE tier-3 seed SHA256 e6aadb013fce79b1a080627f9e01a05b2e48c27a3b0471c12a0b06284e05840b; stock Authentic menu access, no earned unlock.",
+        "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51931557194",
+        "artifact_id": 17906230855,
+        "artifact_sha256": "7ffa966cbb23643c1cf5e0855056f485e12c0657485d42bdca9cd9c3fe74e639",
+        "evidence_section": "evidence/hunter-outcome.json cases steer_jump",
+        "scope": "Authenticated paired native Linux and original USA retail Authentic Hunter route; exact native ELF and reference core identities, decoded text and sampled gameplay, synthetic preboot access. No physical or intended candidate qualification.",
+        "functional": {
+          "entry": {
+            "status": "observed",
+            "note": "Both stock routes admitted NEON course:43, zero-based track 42."
+          },
+          "result": {
+            "status": "observed",
+            "note": "Both observed stable decoded SOMEONE 0, MIKE 0, QUALIFY 245 at sample pair f3404/3410. No sampled tally or nonzero score attribution."
+          },
+          "progression": {
+            "status": "not_observed",
+            "note": "Synthetic tier-3 access; neither player qualified and no earned progression demonstrated."
+          },
+          "persistence": {
+            "status": "not_observed",
+            "note": "Both processes exited cleanly; cold earned-result persistence not exercised."
+          }
+        },
+        "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8301368936",
+        "quality": {
+          "visual": {
+            "status": "not_assessed",
+            "note": "Identical decoded settled result text; continuous visible presentation not assessed."
+          },
+          "auditory": {
+            "status": "not_assessed",
+            "note": "No audible output assessment."
+          },
+          "input_responsiveness": {
+            "status": "not_assessed",
+            "note": "Common scripted stimulus, not physical or responsiveness measurement."
+          },
+          "gameplay_behavior": {
+            "status": "not_assessed",
+            "note": "120/120 sampled gameplay records identical and same stable zero-score result text; meaningful nonzero stunt scoring and full outcome behavior remain unverified."
+          },
+          "competitive_consistency": {
+            "status": "not_assessed",
+            "note": "Both reached zero-score nonqualification; no verified nonzero scoring or competitive outcome."
+          },
+          "functional_correctness": {
+            "status": "not_assessed",
+            "note": "Entry and terminal observed, not qualifying result or earned progression."
+          },
+          "stability_persistence": {
+            "status": "not_assessed",
+            "note": "Clean exits, no cold earned-result persistence or broad stability assessment."
+          }
+        },
+        "reference_evidence": [
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/51931557194"
+        ],
+        "discrepancies": [],
+        "next_check": "Obtain an attributable nonzero score and applicable genuine progression/cold persistence on an identified stable build; no repeat of zero-score paired breadth.",
+        "functional_status": "partial",
+        "product_status": "pending"
+      }
     },
     {
       "rom": "usa-retail",

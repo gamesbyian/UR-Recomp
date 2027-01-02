@@ -29,6 +29,7 @@ import json
 import os
 import re
 import subprocess
+import shutil
 import time
 from pathlib import Path
 
@@ -1869,6 +1870,89 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
         "sha256": after_score, "release_gate_credit": 0,
     }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
+    # Isolate the actual one-of-six scored event so this replacement witness
+    # cannot disturb the existing six-fixture progression. Both roots are
+    # disposable CI data; only bounded hashes and route receipts are retained.
+    end_user = out / "tournament_end_event_user_漢字-🚲"
+    shutil.copytree(tournament_user, end_user)
+    end_root = end_user / "local-tournaments"
+    end_active = end_root / "active.urtournament"
+
+    def end_snapshot():
+        paths = [*end_root.rglob("*.urtournament"), *end_root.rglob("*.urfixture"),
+                 *(end_user / "multiplayer-runs").glob("*")]
+        if any(p.is_symlink() or not p.is_file() for p in paths):
+            raise ValueError("End Event state is not ordinary test-owned files")
+        return {p.relative_to(end_user).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in paths}
+
+    end_before = end_snapshot()
+    end_markers = (
+        f"UR_BALDOSA_END_EVENT incumbent={new_id} fixtures=6 credited=1",
+        "UR_BALDOSA_END_EVENT armed=1",
+        "UR_BALDOSA_END_EVENT navigation_disarmed=1",
+        "UR_BALDOSA_END_EVENT armed=2",
+        "UR_BALDOSA_END_EVENT setup=1",
+        "UR_BALDOSA_END_EVENT cancelled=1",
+    )
+    end_route_receipts = {}
+    for variant in ("end-event-cancel", "end-event-replace", "end-event-cold"):
+        log = run_game(exe, rom, end_user, out / ("tournament_" + variant),
+                       "40", POSITIVE_JOIN, video, timeout, tournament_variant=variant)
+        verify_tournament_freeze(log)
+        reject_unexpected_stock_route(log, variant)
+        if any(m in log for m in ("fixture_armed=", "receipt=committed",
+                                  "receipt=rejected", "receipt=pending")):
+            raise ValueError("End Event unexpectedly admitted or credited a race")
+        end_route_receipts[variant] = [line for line in log.splitlines()
+                                      if line.startswith("UR_BALDOSA_END_EVENT ")]
+        history_marker = "UR_BALDOSA_END_EVENT history=" + expected_history
+        if variant == "end-event-cancel":
+            ordered(log, (*end_markers, history_marker), variant)
+            if "event_created=1" in log or end_snapshot() != end_before:
+                raise ValueError("End Event cancellation changed durable authority")
+        elif variant == "end-event-replace":
+            found = re.findall(r"(?m)^UR_BALDOSA_END_EVENT replacement=([0-9a-f]{32}) fixtures=1 credited=0$", log)
+            if len(found) != 1 or found[0] in (old_id, new_id):
+                raise ValueError("Replacement lacks unique new event identity")
+            replacement_id = found[0]
+            ordered(log, (*end_markers, "UR_BALDOSA_END_EVENT setup=2",
+                          "UR_BALDOSA_NATIVE_TOURNAMENT event_created=1",
+                          f"UR_BALDOSA_END_EVENT replacement={replacement_id} fixtures=1 credited=0",
+                          history_marker), variant)
+            replacement_active = end_active.read_bytes()
+            replacement_session = end_root / replacement_id / "session.urtournament"
+            replacement_lines = replacement_active.decode("ascii").splitlines()
+            # Single-leg sessions deliberately use canonical v1 encoding,
+            # with an implicit leg count; v2 requires at least two legs.
+            if (replacement_lines[:3] != ["UR-LOCAL-TOURNAMENT-SESSION/1",
+                                          "instance " + replacement_id, "entrants 2"] or
+                    sum(row.startswith("entrant ") for row in replacement_lines) != 2 or
+                    any(row.startswith("legs ") for row in replacement_lines) or
+                    replacement_session.read_bytes() != replacement_active or
+                    list(replacement_session.parent.rglob("*.urfixture"))):
+                raise ValueError("Replacement did not persist a canonical unplayed single-leg event")
+            end_after = end_snapshot()
+            active_key = end_active.relative_to(end_user).as_posix()
+            session_key = replacement_session.relative_to(end_user).as_posix()
+            if (set(end_after) - set(end_before) != {session_key} or
+                    set(end_before) - set(end_after) or
+                    end_after[active_key] == end_before[active_key] or
+                    any(end_after.get(k) != v for k, v in end_before.items() if k != active_key)):
+                raise ValueError("Replacement changed abandoned/completed evidence")
+        else:
+            ordered(log, (f"UR_BALDOSA_END_EVENT incumbent={replacement_id} fixtures=1 credited=0",
+                          history_marker), variant)
+            if "event_created=1" in log or end_snapshot() != end_after:
+                raise ValueError("Cold replacement changed persisted evidence")
+    if tournament_bytes() != after_score or active.read_bytes() != new_active:
+        raise ValueError("End Event probe changed the independent progression root")
+    end_event_receipt = {"incumbent": new_id, "replacement": replacement_id,
+                         "prior_history": expected_history, "before": end_before,
+                         "after": end_after, "cancel_unchanged": True,
+                         "cold_unchanged": True, "routes": end_route_receipts,
+                         "release_gate_credit": 0}
+
     # A different opponent in the same persisted event, chosen by P2's
     # own join cursor. Independently identify its first-leg fixture.
     alternate_index = next(i for i, (a, b) in enumerate(pair_order)
@@ -2307,6 +2391,7 @@ def run(exe: Path, rom: Path, out: Path, video: str, timeout: int) -> dict:
     }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     receipt = {
+        "tournament_end_event": end_event_receipt,
         "tournament_native_three_entrant_sixth_score": sixth_result,
         "tournament_native_three_entrant_completed_standings": final_rows,
         "tournament_native_three_entrant_fifth_score": fifth_result,

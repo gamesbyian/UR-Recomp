@@ -1012,6 +1012,9 @@ jobs:
             ${{ runner.temp }}/ur-keyboard-pad-join/tournament_three_cold/log.txt
             ${{ runner.temp }}/ur-keyboard-pad-join/tournament_three_score/log.txt
             ${{ runner.temp }}/ur-keyboard-pad-join/tournament_three_score_cold/log.txt
+            ${{ runner.temp }}/ur-keyboard-pad-join/tournament_end-event-cancel/log.txt
+            ${{ runner.temp }}/ur-keyboard-pad-join/tournament_end-event-replace/log.txt
+            ${{ runner.temp }}/ur-keyboard-pad-join/tournament_end-event-cold/log.txt
             ${{ runner.temp }}/ur-keyboard-pad-join/tournament_three_alternate/log.txt
             ${{ runner.temp }}/ur-keyboard-pad-join/tournament_three_alternate_cold/log.txt
             ${{ runner.temp }}/ur-keyboard-pad-join/tournament_select_andrew/log.txt

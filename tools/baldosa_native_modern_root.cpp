@@ -6675,6 +6675,134 @@ static void drive_root_smoke(unsigned frame) {
         // before confirmation, then actual panel inputs. No guest state writes.
         const bool tournament_play = std::strcmp(opt, "39") == 0;
         const bool tournament_cold = std::strcmp(opt, "40") == 0;
+        // Exercise the real two-confirm End Event flow with the same SDL
+        // seat ownership as ordinary tournament play. No guest state writes.
+        const bool end_cancel = tournament_cold && variant &&
+            std::strcmp(variant, "end-event-cancel") == 0;
+        const bool end_replace = tournament_cold && variant &&
+            std::strcmp(variant, "end-event-replace") == 0;
+        const bool end_cold = tournament_cold && variant &&
+            std::strcmp(variant, "end-event-cold") == 0;
+        if (end_cancel || end_replace || end_cold) {
+            using namespace ur::product;
+            using Page = LocalTournamentPanelPage;
+            static std::string incumbent;
+            const auto expect = [&](Page page) {
+                if (!g_tournament_panel_open || !g_tournament_modal_frozen ||
+                    !g_tournament_session || g_tournament_panel.page != page ||
+                    !confirmed_join_still_admissible() || g_stock_target != -1 ||
+                    g_stock_handed_off) std::abort();
+            };
+            const auto expect_incumbent = [&]() {
+                if (!g_tournament_session ||
+                    g_tournament_session->definition.instance_id != incumbent)
+                    std::abort();
+            };
+            if (frame == 300u) {
+                expect(Page::Standings);
+                incumbent = g_tournament_session->definition.instance_id;
+                const auto& state = g_tournament_session->results;
+                const auto credited = std::count_if(state.results.begin(),
+                    state.results.end(), [](const auto& v) { return v.has_value(); });
+                if (state.fixtures.size() != (end_cold ? 1u : 6u) ||
+                    credited != (end_cold ? 0 : 1) ||
+                    g_tournament_panel.completed_event) std::abort();
+                std::fprintf(stderr,
+                    "UR_BALDOSA_END_EVENT incumbent=%s fixtures=%zu credited=%zu\n",
+                    incumbent.c_str(), state.fixtures.size(),
+                    static_cast<std::size_t>(credited));
+            }
+            if (!end_cold) {
+                if (frame == 320u || frame == 400u) {
+                    expect(Page::Standings);
+                    expect_incumbent();
+                    if (!g_tournament_end_confirming ||
+                        g_tournament_notice != "A AGAIN: END THIS EVENT") std::abort();
+                    std::fprintf(stderr, "UR_BALDOSA_END_EVENT armed=%u\n",
+                        frame == 320u ? 1u : 2u);
+                }
+                if (frame == 370u) {
+                    expect(Page::Standings);
+                    expect_incumbent();
+                    if (g_tournament_end_confirming) std::abort();
+                    std::fprintf(stderr, "UR_BALDOSA_END_EVENT navigation_disarmed=1\n");
+                }
+                if (frame == 440u || (end_replace && frame == 540u)) {
+                    expect(Page::Setup);
+                    expect_incumbent();
+                    if (!g_tournament_replace_unfinished || g_tournament_end_confirming ||
+                        g_tournament_notice != "START REPLACES THE EVENT" ||
+                        local_tournament_setup_selected_count(g_tournament_panel) != 2)
+                        std::abort();
+                    std::fprintf(stderr, "UR_BALDOSA_END_EVENT setup=%u\n",
+                        frame == 440u ? 1u : 2u);
+                }
+                if (frame == 480u) {
+                    expect(Page::Standings);
+                    expect_incumbent();
+                    if (g_tournament_end_confirming || g_tournament_replace_unfinished)
+                        std::abort();
+                    std::fprintf(stderr, "UR_BALDOSA_END_EVENT cancelled=1\n");
+                }
+                if (end_replace && frame == 580u) {
+                    expect(Page::Setup);
+                    expect_incumbent();
+                    if (g_tournament_panel.cursor !=
+                        local_tournament_setup_start_row(g_tournament_panel)) std::abort();
+                }
+                if (end_replace && frame == 620u) {
+                    expect(Page::Fixtures);
+                    const auto& state = g_tournament_session->results;
+                    if (g_tournament_session->definition.instance_id == incumbent ||
+                        state.fixtures.size() != 1 ||
+                        state.results.size() != 1 || state.results[0]) std::abort();
+                    std::fprintf(stderr, "UR_BALDOSA_END_EVENT replacement=%s fixtures=1 credited=0\n",
+                        g_tournament_session->definition.instance_id.c_str());
+                }
+            }
+            if (frame == 680u) {
+                expect(Page::History);
+                if (g_tournament_history.size() != 1) std::abort();
+                std::fprintf(stderr, "UR_BALDOSA_END_EVENT history=%s\n",
+                    g_tournament_history[0].c_str());
+            }
+            if (frame == 740u && (g_tournament_panel_open || g_tournament_modal_frozen ||
+                    g_two_seat_join.open() || g_stock_target != -1 || !g_visible))
+                std::abort();
+            static constexpr Step common[] = {
+                {196u, 0, SDL_GAMEPAD_BUTTON_DPAD_RIGHT},
+                {660u, 0, SDL_GAMEPAD_BUTTON_DPAD_LEFT},
+                {700u, 0, SDL_GAMEPAD_BUTTON_EAST},
+                {720u, 0, SDL_GAMEPAD_BUTTON_EAST},
+            };
+            static constexpr Step cancel[] = {
+                {310u, 0, SDL_GAMEPAD_BUTTON_SOUTH},
+                {340u, 0, SDL_GAMEPAD_BUTTON_DPAD_RIGHT},
+                {360u, 0, SDL_GAMEPAD_BUTTON_DPAD_LEFT},
+                {380u, 0, SDL_GAMEPAD_BUTTON_SOUTH},
+                {420u, 0, SDL_GAMEPAD_BUTTON_SOUTH},
+                {460u, 0, SDL_GAMEPAD_BUTTON_EAST},
+            };
+            static constexpr Step replace[] = {
+                {500u, 0, SDL_GAMEPAD_BUTTON_SOUTH},
+                {520u, 0, SDL_GAMEPAD_BUTTON_SOUTH},
+                {560u, 0, SDL_GAMEPAD_BUTTON_DPAD_UP},
+                {600u, 0, SDL_GAMEPAD_BUTTON_SOUTH},
+                {640u, 0, SDL_GAMEPAD_BUTTON_DPAD_LEFT},
+            };
+            const auto drive = [&](const auto& route) {
+                for (const auto& step : route) {
+                    if (frame != step.frame && frame != step.frame + 1u) continue;
+                    if (!pads[step.seat] || !SDL_SetJoystickVirtualButton(
+                            pads[step.seat], step.button, frame == step.frame))
+                        std::abort();
+                }
+            };
+            drive(common);
+            if (!end_cold) drive(cancel);
+            if (end_replace) drive(replace);
+            return;
+        }
         // Independent cold, read-only tournament journey: actual device removal
         // while frozen, replacement, fresh join, then ordinary Back.
         if (tournament_cold && variant && std::strcmp(variant, "p2-hotplug") == 0) {

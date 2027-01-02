@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 572,
+  "revision": 573,
   "status": "running",
-  "updated_utc": "2027-01-02T08:04:00Z",
+  "updated_utc": "2027-01-02T08:57:22Z",
   "last_confirmed": {
-    "kind": "hunter_neon_register_integrated",
-    "source_sha": "d36ffcef5c275b95409de21e4b26aac8823efaeb",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3635",
-    "result": "Read main AGENTS blob8fb3e6393bf621656d2c0d3d12826f4e3acd9694, execution guide, live Fidelity571 and Windows659. PR3635 exact head1e3ab0cd5adb1b5718477682a8cb22a80240ce6d hygiene53263761189 succeeded; exact push experiment30fee26cc6740b1e95d43133ed08e414f23aadbb run53263789533 validate164948513389 and script164948636344 passed. Inspected exact recipe and successful job logs: pinned source/generated blobs, actual Python generator --check, regeneration, no generated diff, final --check. Corpus and generator blobs match experiment, PR and prior main. Main unchanged before expected-head squash d36ffcef5c275b95409de21e4b26aac8823efaeb; integrated source00f5f041e45035b878a078399089bb29eb1fc6c2 and generated4b7bfdbd4d1dc7e42d27959b6fb5a03d9fb78180 exact. PR comment8302379410. Main USA complete4 partial16 unadjudicated25; product pending20 qualified0, historical strict0, gates0/12. Windows #3636 owns retention of six supplemental receipts including Hunter, packaged End Event probe. Rechecked prior Jumps recorded-input and Zoo effect records: Jumps original holdword transport failed with no retained diagnostics and native player0/opponent620, so no credible new scoring credit; Zoo prior paired summaries identify extra ~147ms programmed source14 activity and +4/+6 dB transient, no latched audible contribution or causal producer. Do not repeat closed blind Jumps inputs or trace expansion; seek distinct course-specific scoring input, genuinely winning Monster input or actionable perceptual endpoint. No new gameplay, product edit, nominee, physical claim or gate credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "original_jumps_scoring_calibration_dispatched",
+    "source_sha": "4119389cd6d85c317554a29e577efbbc9ac18790",
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53275533890",
+    "result": "Read current main AGENTS blob8fb3e6393bf621656d2c0d3d12826f4e3acd9694, execution guide, live fidelity572 and Windows660. Windows independently integrated #3636 retention and owns packaged End Event. Existing Jumps paired steer/jump stimulus produced 0/0; unrelated Bowl recording gave native SOMEONE0/MIKE620 but original transport failed. Public technique references https://www.world-of-nintendo.com/super_nes/uniracers.shtml and https://www.consoleclassix.com/snes/uniracers.html identify stationary jump then hold X/Z-flip head bounce and low-air stunts. Rather than another blind native build or broad sampling, original-only calibration reuses established stock Jumps menu route and proven snesref staging, with two distinct short/long Z-flip recovery sequences after initial movement/braking; retains actual rider selection, Now Playing, entry rider bytes, settled result screen and input/core/runner digests. No original or native execution result yet; exact push confirmed queued. Selection/card and text require actual attribution review; a positive MIKE/record score is not automatically player score. No production edit, course-row change, nominee, physical claim or gate credit. Main current census complete4 partial16 unadjudicated25, product pending20 qualified0, historical strict0; ledger 0/12. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -787,7 +787,7 @@
     53258086720,
     53263789533
   ],
-  "next": "Seek a distinct candidate-bound observable gap with viable course-specific input or actionable audible endpoint; do not repeat closed Jumps zero-score or Zoo trace-only experiments. Windows #3636 retains Hunter and owns packaged End Event path. Reconcile new evidence only when row materially changes.",
+  "next": "Inspect exact run jobs and retained bounded receipt. If positive attributable player score on original (not record-holder text), reuse exact input in paired stable-build native test, verify result and applicable progression/persistence before row change. If both zero or no valid scoring opportunity, do not rerun blind inputs; distinguish script failure from score outcome, repair only demonstrated transport failure proportionately. Preserve Zoo/QA08 unresolved holds, coordinate Windows candidate and avoid redundant native builds.",
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
     "action": "Audit source-consumer differences from retained complete AV witness or prepare an exact-candidate Windows route without re-running Linux."
@@ -5092,5 +5092,18 @@
     "integration_comment": "https://github.com/gamesbyian/UR-Recomp/pull/3635#issuecomment-8302379410",
     "validate_job": 164948513389,
     "script_job": 164948636344
+  },
+  "pending_jumps_head_bounce_calibration": {
+    "status": "queued_original_only_calibration_no_runtime_result",
+    "branch": "experiments/fidelity-jumps-head-bounce-calibration-20270102",
+    "base_sha": "e69b51f0ea16d22115cef6db31aa76961e9cf629",
+    "source_sha": "4119389cd6d85c317554a29e577efbbc9ac18790",
+    "probe_blob": "2825d8d5b96cc6b79a301d4ee1e5312fb4f6811a",
+    "recipe_blob": "b62a5f2d95263fb4de5c1ea57b016dc56d66e2da",
+    "request_blob": "8a48e090a4aed5870c4b917b1fbc26cdf475dd33",
+    "run_id": 53275533890,
+    "url": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53275533890",
+    "scope": "Read current main AGENTS blob8fb3e6393bf621656d2c0d3d12826f4e3acd9694, execution guide, live fidelity572 and Windows660. Windows independently integrated #3636 retention and owns packaged End Event. Existing Jumps paired steer/jump stimulus produced 0/0; unrelated Bowl recording gave native SOMEONE0/MIKE620 but original transport failed. Public technique references https://www.world-of-nintendo.com/super_nes/uniracers.shtml and https://www.consoleclassix.com/snes/uniracers.html identify stationary jump then hold X/Z-flip head bounce and low-air stunts. Rather than another blind native build or broad sampling, original-only calibration reuses established stock Jumps menu route and proven snesref staging, with two distinct short/long Z-flip recovery sequences after initial movement/braking; retains actual rider selection, Now Playing, entry rider bytes, settled result screen and input/core/runner digests. No original or native execution result yet; exact push confirmed queued. Selection/card and text require actual attribution review; a positive MIKE/record score is not automatically player score. No production edit, course-row change, nominee, physical claim or gate credit. Main current census complete4 partial16 unadjudicated25, product pending20 qualified0, historical strict0; ledger 0/12. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "follow_up": "Inspect exact run jobs and retained bounded receipt. If positive attributable player score on original (not record-holder text), reuse exact input in paired stable-build native test, verify result and applicable progression/persistence before row change. If both zero or no valid scoring opportunity, do not rerun blind inputs; distinguish script failure from score outcome, repair only demonstrated transport failure proportionately. Preserve Zoo/QA08 unresolved holds, coordinate Windows candidate and avoid redundant native builds."
   }
 }

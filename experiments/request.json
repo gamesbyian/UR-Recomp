@@ -1,8 +1,8 @@
 {
   "schema": "ur-agent-experiment-request/1",
-  "kind": "windows_candidate",
-  "question": "Does exact-source Windows A/B/C cold recovery pass, and is the playable ROM-free candidate retained before any QA-02 fault failure?",
-  "expected": "Run QA-02 preflight and real Win32 A/B/C; independently retain ROM-free candidate and binding before fault probe, preserve four-file diagnostics and report no gate credit without verifier.",
-  "owner": "windows",
-  "attempt": 24
+  "kind": "script_linux",
+  "question": "Does Switcher finish-to-result presentation show a material visual discrepancy in the actual paired guest framebuffers, rather than merely the previously observed one-frame result lead?",
+  "expected": "Retain 53 same-relative-frame RGB pairs before the result and seven separately clocked result-relative pairs, metadata, pixel counts, unscaled lossless paired frames, or isolate capture failure. No acceptance.",
+  "owner": "fidelity",
+  "attempt": 1
 }

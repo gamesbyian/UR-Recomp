@@ -474,7 +474,12 @@ def replay_script(slot: int, result_menu: int, frames: list[int],
         # A guest whose result clock differs from the source-authentic result
         # fails independent host-acknowledgment validation.
         lines.append(f"dump qa01-frame-{source_result_frame:06d}")
-    lines += ["wait 6", "dump result-stable"]
+    if slot == 4 and continuous_window is not None:
+        for offset in range(1, 6):
+            lines += ["wait 1", f"dump visible-post-{offset:02d}"]
+        lines += ["wait 1", "dump result-stable"]
+    else:
+        lines += ["wait 6", "dump result-stable"]
     if source_followthrough:
         previous = 6
         for offset in SOURCE_RESULT_FOLLOWTHROUGH_OFFSETS:

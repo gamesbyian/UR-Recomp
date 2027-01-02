@@ -29,5 +29,367 @@
       "evidence_ref": "analysis/generated/stunt-boundary-probe.json",
       "coverage_note": "Six input-only, paired Snes9x/native landing stunt-maneuver thresholds on Jumpover CIRCUIT-B (not a timed stunt course); full circuit checkpoint/lap/finish/result and every 45-second stunt course remain unverified."
     }
+  ],
+  "product_observations": [
+    {
+      "rom": "usa-retail",
+      "course_id": "course:01",
+      "source_sha": "c1cb42db091a3c2a78178715b65573bbdba50da3",
+      "exe_sha256": "be5d295d0d72097a38c9aec412a6d8876139aea10a4f68455983ce13a3001675",
+      "fixture_sha256": "162e1f3077918e0bc314eed00b78d227f4e770a3fb9497fe07efed940ebfca79",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53229807160",
+      "artifact_id": 18437842239,
+      "artifact_sha256": "3974904505a12eb3088bb2802da7d2ae060fe2a9e239edb4b68b87c93f874d53",
+      "evidence_section": "resumed-dragster",
+      "scope": "Exact c1cb42db Windows development PE, automated named Career, audio disabled; authenticated bounded receipt, raw logs and saves not retained; no physical or release-candidate qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Ordinary cold Resume and named Dragster entry, track index 0."
+        },
+        "result": {
+          "status": "observed",
+          "note": "Settled actual result; earned fourth qualification."
+        },
+        "progression": {
+          "status": "observed",
+          "note": "Tour reached flags 11110 and continued to the next selection."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Cold raw and typed flags 11110; prior Records preserved."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8296889048",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "Audio disabled in the packaged progression run; comparable listening and sound delivery evidence outstanding."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "Prior paired reference/native observation available at linked run; requires scope and candidate reconciliation before product qualification."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Bounded named Career entry/result/progression documented; broader functional contexts and intended candidate review pending."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Cold save/continuation observed for this route; broader stability and candidate-bound qualification pending."
+        }
+      },
+      "reference_evidence": [
+        "https://github.com/gamesbyian/UR-Recomp/actions/runs/52072117536"
+      ],
+      "discrepancies": [
+        {
+          "domain": "competitive_consistency",
+          "disposition": "immaterial",
+          "note": "Observed one-frame milestone difference had no earned outcome/rank consequence in the earlier bounded paired route; this disposition is limited to that competitive scenario, not input latency or continuous presentation.",
+          "evidence_ref": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52072117536",
+          "next_check": "Assess responsiveness and presentation separately on the intended candidate."
+        }
+      ],
+      "next_check": "Review observable behavior on a stable intended candidate using existing relevant evidence; close remaining visual/audio/input/competitive and applicable persistence gaps."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:02",
+      "source_sha": "c1cb42db091a3c2a78178715b65573bbdba50da3",
+      "exe_sha256": "be5d295d0d72097a38c9aec412a6d8876139aea10a4f68455983ce13a3001675",
+      "fixture_sha256": "162e1f3077918e0bc314eed00b78d227f4e770a3fb9497fe07efed940ebfca79",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53229807160",
+      "artifact_id": 18437842239,
+      "artifact_sha256": "3974904505a12eb3088bb2802da7d2ae060fe2a9e239edb4b68b87c93f874d53",
+      "evidence_section": "tour-progression",
+      "scope": "Exact c1cb42db Windows development PE, automated named Career, audio disabled; authenticated bounded receipt, raw logs and saves not retained; no physical or release-candidate qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Ordinary named Zoo entry; 5195 input frames matched."
+        },
+        "result": {
+          "status": "observed",
+          "note": "Actual result and save, earned rank and qualification."
+        },
+        "progression": {
+          "status": "observed",
+          "note": "Return to Tour selection with earned Zoo flag 01000."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "External process termination and cold earned rank/qualification; unearned negative retained."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8296889048",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "Audio disabled in the packaged progression run; comparable listening and sound delivery evidence outstanding."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "Prior paired reference/native observation available at linked run; requires scope and candidate reconciliation before product qualification."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Bounded named Career entry/result/progression documented; broader functional contexts and intended candidate review pending."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Cold save/continuation observed for this route; broader stability and candidate-bound qualification pending."
+        }
+      },
+      "reference_evidence": [
+        "https://github.com/gamesbyian/UR-Recomp/actions/runs/49248072046"
+      ],
+      "discrepancies": [
+        {
+          "domain": "auditory",
+          "disposition": "credible_latent_risk",
+          "note": "Additional native programmed effect reported in bounded Zoo trace; perceptual significance and identity unresolved.",
+          "evidence_ref": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51971790274",
+          "next_check": "Compare relevant audio in matched gameplay with audible output."
+        }
+      ],
+      "next_check": "Review observable behavior on a stable intended candidate using existing relevant evidence; close remaining visual/audio/input/competitive and applicable persistence gaps."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:03",
+      "source_sha": "c1cb42db091a3c2a78178715b65573bbdba50da3",
+      "exe_sha256": "be5d295d0d72097a38c9aec412a6d8876139aea10a4f68455983ce13a3001675",
+      "fixture_sha256": "162e1f3077918e0bc314eed00b78d227f4e770a3fb9497fe07efed940ebfca79",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53229807160",
+      "artifact_id": 18437842239,
+      "artifact_sha256": "3974904505a12eb3088bb2802da7d2ae060fe2a9e239edb4b68b87c93f874d53",
+      "evidence_section": "resumed-bowl",
+      "scope": "Exact c1cb42db Windows development PE, automated named Career, audio disabled; authenticated bounded receipt, raw logs and saves not retained; no physical or release-candidate qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Cold Resume and ordinary Bowl selection, track index 2."
+        },
+        "result": {
+          "status": "observed",
+          "note": "Actual settled Stunt result and new qualification."
+        },
+        "progression": {
+          "status": "observed",
+          "note": "Returned to selection with flags 01100."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Preserved on exit; next cold Switcher Resume has 01100."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8296889048",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "Audio disabled in the packaged progression run; comparable listening and sound delivery evidence outstanding."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "Prior paired reference/native observation available at linked run; requires scope and candidate reconciliation before product qualification."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Bounded named Career entry/result/progression documented; broader functional contexts and intended candidate review pending."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Cold save/continuation observed for this route; broader stability and candidate-bound qualification pending."
+        }
+      },
+      "reference_evidence": [
+        "https://github.com/gamesbyian/UR-Recomp/actions/runs/52098438575"
+      ],
+      "discrepancies": [
+        {
+          "domain": "competitive_consistency",
+          "disposition": "immaterial",
+          "note": "Observed one-frame milestone difference had no earned outcome/rank consequence in the earlier bounded paired route; this disposition is limited to that competitive scenario, not input latency or continuous presentation.",
+          "evidence_ref": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52098438575",
+          "next_check": "Assess responsiveness and presentation separately on the intended candidate."
+        }
+      ],
+      "next_check": "Review observable behavior on a stable intended candidate using existing relevant evidence; close remaining visual/audio/input/competitive and applicable persistence gaps."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:04",
+      "source_sha": "c1cb42db091a3c2a78178715b65573bbdba50da3",
+      "exe_sha256": "be5d295d0d72097a38c9aec412a6d8876139aea10a4f68455983ce13a3001675",
+      "fixture_sha256": "162e1f3077918e0bc314eed00b78d227f4e770a3fb9497fe07efed940ebfca79",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53229807160",
+      "artifact_id": 18437842239,
+      "artifact_sha256": "3974904505a12eb3088bb2802da7d2ae060fe2a9e239edb4b68b87c93f874d53",
+      "evidence_section": "resumed-switcher",
+      "scope": "Exact c1cb42db Windows development PE, automated named Career, audio disabled; authenticated bounded receipt, raw logs and saves not retained; no physical or release-candidate qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Cold Resume and ordinary Switcher selection, track index 3."
+        },
+        "result": {
+          "status": "observed",
+          "note": "Actual settled race result and new qualification."
+        },
+        "progression": {
+          "status": "observed",
+          "note": "Returned to selection with flags 01110."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Preserved on exit; next cold Dragster Resume has 01110."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8296889048",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "Audio disabled in the packaged progression run; comparable listening and sound delivery evidence outstanding."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "Prior paired reference/native observation available at linked run; requires scope and candidate reconciliation before product qualification."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Bounded named Career entry/result/progression documented; broader functional contexts and intended candidate review pending."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Cold save/continuation observed for this route; broader stability and candidate-bound qualification pending."
+        }
+      },
+      "reference_evidence": [
+        "https://github.com/gamesbyian/UR-Recomp/actions/runs/52112769399"
+      ],
+      "discrepancies": [
+        {
+          "domain": "competitive_consistency",
+          "disposition": "immaterial",
+          "note": "Observed one-frame milestone difference had no earned outcome/rank consequence in the earlier bounded paired route; this disposition is limited to that competitive scenario, not input latency or continuous presentation.",
+          "evidence_ref": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52112769399",
+          "next_check": "Assess responsiveness and presentation separately on the intended candidate."
+        }
+      ],
+      "next_check": "Review observable behavior on a stable intended candidate using existing relevant evidence; close remaining visual/audio/input/competitive and applicable persistence gaps."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:05",
+      "source_sha": "c1cb42db091a3c2a78178715b65573bbdba50da3",
+      "exe_sha256": "be5d295d0d72097a38c9aec412a6d8876139aea10a4f68455983ce13a3001675",
+      "fixture_sha256": "162e1f3077918e0bc314eed00b78d227f4e770a3fb9497fe07efed940ebfca79",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53229807160",
+      "artifact_id": 18437842239,
+      "artifact_sha256": "3974904505a12eb3088bb2802da7d2ae060fe2a9e239edb4b68b87c93f874d53",
+      "evidence_section": "monster-interrupted",
+      "scope": "Exact c1cb42db Windows development PE, automated named Career, audio disabled; authenticated bounded receipt, raw logs and saves not retained; no physical or release-candidate qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Cold Resume selected Monster, actual active course index 4."
+        },
+        "result": {
+          "status": "not_observed",
+          "note": "Interrupted before a genuine result; no earned fifth flag."
+        },
+        "progression": {
+          "status": "not_observed",
+          "note": "No fifth qualification or completed tour witnessed."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Interrupted exit preserved flags 11110; no phantom publication."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8296889048",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "Audio disabled in the packaged progression run; comparable listening and sound delivery evidence outstanding."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Actual interrupted Monster entry only; genuine result and award outstanding."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Cold save/continuation observed for this route; broader stability and candidate-bound qualification pending."
+        }
+      },
+      "reference_evidence": [],
+      "discrepancies": [],
+      "next_check": "Finish genuine Monster result and cold completed Tour; never count seeded award as fifth event."
+    }
   ]
 }

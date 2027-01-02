@@ -1,5 +1,17 @@
 # QA01/07 first-USA-event missing-witness matrix (2026-10-19)
 
+> **2027-01-01 controlling acceptance update:** The dated strict decision
+> and witness matrix below are preserved as historical research evidence.
+> The [current course register](ORIGINAL-COURSE-EVENT-CENSUS.md) and
+> [AGENTS.md](../AGENTS.md) govern prospective product qualification.
+> Internal equivalence, exhaustive address exceptions or absolute machine
+> phase are not independent product requirements. Investigate discrepancies
+> when they affect observable quality or present a credible material risk.
+> Preserve source identity, actual gameplay, independent review, data
+> integrity and applicable persistence and physical evidence. A strict
+> diagnostic failure alone neither passes nor fails the product.
+
+
 **Decision: HOLD, 0/45 USA, 0/12 Windows gates.** This is an independent acceptance-side decision checklist for the strongest current candidate, **USA Zoom Zoo Circuit**. Read alongside [the independent event authority](QA01-INDEPENDENT-FIRST-USA-EVENT-ACCEPTANCE-20261018.md), [45-event census](ORIGINAL-COURSE-EVENT-CENSUS.md), [bounded release campaign](QA-BOUNDED-RELEASE-CAMPAIGN.md) and [release ledger](RELEASE-QUALITY-LEDGER.json). The ledger remains sole release gate authority; this matrix does not rewrite the 45 rows or award credit.
 
 **Scope / provenance caveat:** This matrix is a crosswalk of existing main-branch authorities and immutable archive identities, not a new download, guest execution, byte-for-byte independent reproduction, or green CI qualification. In particular, RF054's 18-file case archive excludes raw WRAM/SRAM frames: its reported 78 WRAM comparisons cannot be independently reconstructed from that case ZIP. The later retained raw captures are **different binary epochs** and cannot fill RF054's missing original frames by substitution.

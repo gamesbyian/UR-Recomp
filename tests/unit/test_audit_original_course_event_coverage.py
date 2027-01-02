@@ -48,6 +48,94 @@ class OriginalCourseCensusTests(unittest.TestCase):
             ["course:01", "course:02", "course:03", "course:20"],
         )
 
+    @staticmethod
+    def synthetic_product_observation():
+        link = "https://github.com/gamesbyian/UR-Recomp/actions/runs/123"
+        return {
+            "rom": "usa-retail", "course_id": "course:01",
+            "source_sha": "a" * 40, "exe_sha256": "b" * 64,
+            "fixture_sha256": "c" * 64, "artifact_id": 456,
+            "artifact_sha256": "d" * 64, "native_run": link,
+            "evidence_section": "fixture", "scope": "synthetic control",
+            "next_check": "synthetic control", "functional_review": link,
+            "functional": {k: {"status": "observed", "note": "synthetic control"}
+                           for k in audit.FUNCTIONAL_STEPS},
+            "quality": {k: {"status": "not_assessed", "note": "synthetic control"}
+                        for k in audit.QUALITY_DOMAINS},
+            "reference_evidence": [link],
+            "discrepancies": [{"domain": "competitive_consistency",
+                "disposition": "immaterial", "note": "synthetic control",
+                "evidence_ref": link, "next_check": "synthetic control"}],
+        }
+
+    def test_product_metrics_preserve_strict_admission_and_count_distinct_courses(self):
+        from copy import deepcopy
+        row = self.synthetic_product_observation()
+        partial = deepcopy(row)
+        partial["course_id"] = "course:02"
+        partial["functional"]["result"]["status"] = "not_observed"
+        report = audit.build_census(self.catalog, dict(self.evidence,
+            product_observations=[row, partial]))
+        primary = report["product_quality_metrics"]["usa-retail"]
+        self.assertEqual(primary, {
+            "denominator": 45,
+            "functional": {"complete": 1, "partial": 1, "not_adjudicated": 43},
+            "product": {"pending": 2, "not_adjudicated": 43},
+            "historical_strict_passed": 0,
+        })
+        self.assertEqual(report["status_counts"], {"partial": 4, "unverified": 131})
+        self.assertEqual(report["product_quality_metrics"]["europe-retail"]["functional"],
+                         {"not_adjudicated": 45})
+        actual = audit.build_census(self.catalog, self.evidence)
+        self.assertEqual(sum(actual["product_quality_metrics"]["usa-retail"]["functional"].values()),45)
+        self.assertEqual(sum(actual["product_quality_metrics"]["usa-retail"]["product"].values()),45)
+
+    def test_product_migration_requires_review_and_does_not_grant_automatic_credit(self):
+        from copy import deepcopy
+        row = self.synthetic_product_observation()
+        self.assertEqual(audit.product_admission(row), ("complete", "pending"))
+        for key, bad in (("source_sha", "wrong"), ("artifact_id", True),
+                         ("functional_review", ""), ("scope", "")):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                audit.product_admission(dict(row, **{key: bad}))
+        altered = deepcopy(row)
+        altered["functional"]["result"]["status"] = "not_observed"
+        self.assertEqual(audit.product_admission(altered), ("partial", "pending"))
+        altered = deepcopy(row)
+        altered["functional"]["result"]["status"] = "not_applicable"
+        with self.assertRaises(ValueError):
+            audit.product_admission(altered)
+        with self.assertRaises(ValueError):
+            audit.build_census(self.catalog, dict(self.evidence,
+                product_observations=[row, row]))
+
+    def test_qualification_requires_all_domains_and_resolved_discrepancies(self):
+        from copy import deepcopy
+        # Synthetic schema control only, never persisted as runtime evidence.
+        row = self.synthetic_product_observation()
+        link = row["functional_review"]
+        row["qualification_review"] = link
+        row["rom_sha256"] = audit.EXPECTED_ROM_SHA256[row["rom"]]
+        with self.assertRaisesRegex(ValueError, "lacks sufficient"):
+            audit.product_admission(row)
+        row["quality"] = {k: {"status": "sufficient", "note": "synthetic control",
+                              "evidence_ref": link} for k in audit.QUALITY_DOMAINS}
+        self.assertEqual(audit.product_admission(row), ("complete", "qualified"))
+        for disposition in ("critical", "material", "credible_latent_risk", "unresolved"):
+            bad = deepcopy(row)
+            bad["discrepancies"][0]["disposition"] = disposition
+            with self.subTest(disposition=disposition), self.assertRaises(ValueError):
+                audit.product_admission(bad)
+        for key in ("reference_evidence", "rom_sha256"):
+            bad = deepcopy(row)
+            bad[key] = [] if key == "reference_evidence" else "0" * 64
+            with self.assertRaises(ValueError):
+                audit.product_admission(bad)
+        bad = deepcopy(row)
+        del bad["quality"]["auditory"]["evidence_ref"]
+        with self.assertRaises(ValueError):
+            audit.product_admission(bad)
+
     def test_historical_optimizer_start_x_is_never_promoted_to_runtime_spawn(self):
         report = audit.build_census(self.catalog, self.evidence)
         source = report["historical_start_probes"]

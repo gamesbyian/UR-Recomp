@@ -140,6 +140,86 @@ def validated_witness(witness: dict, kind: str, *, rom: str | None = None) -> bo
     )
 
 
+QUALITY_DOMAINS = (
+    "visual", "auditory", "input_responsiveness", "gameplay_behavior",
+    "competitive_consistency", "functional_correctness", "stability_persistence",
+)
+FUNCTIONAL_STEPS = ("entry", "result", "progression", "persistence")
+DISPOSITIONS = ("critical", "material", "credible_latent_risk", "immaterial", "unresolved")
+
+
+def nonempty(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def product_evidence_ref(value: object) -> bool:
+    return canonical_evidence_ref(value) or (
+        isinstance(value, str) and re.fullmatch(
+            r"https://github[.]com/gamesbyian/UR-Recomp/(?:actions/runs/[0-9]+"
+            r"(?:/artifacts/[0-9]+)?|(?:issues|pull)/[0-9]+"
+            r"(?:#issuecomment-[0-9]+)?)", value, flags=re.ASCII,
+        ) is not None
+    )
+
+
+def product_admission(row: dict) -> tuple[str, str]:
+    """Validate evidence records, not the truth of the external observations.
+
+    Keep functional completion and qualification separate from legacy strict
+    admission. A materiality conclusion is scoped to its evidence.
+    """
+    if not all(canonical_hex_digest(row.get(k), n) for k, n in (
+        ("source_sha", 40), ("exe_sha256", 64), ("fixture_sha256", 64),
+        ("artifact_sha256", 64),
+    )):
+        raise ValueError("product observation lacks exact build/evidence identity")
+    if (not product_evidence_ref(row.get("native_run"))
+            or type(row.get("artifact_id")) is not int or row["artifact_id"] <= 0
+            or not all(nonempty(row.get(k)) for k in ("scope", "evidence_section", "next_check"))):
+        raise ValueError("product observation lacks evidence scope")
+    steps = row.get("functional")
+    quality = row.get("quality")
+    if not isinstance(steps, dict) or set(steps) != set(FUNCTIONAL_STEPS):
+        raise ValueError("product observation lacks functional steps")
+    for k, v in steps.items():
+        allowed = ("observed", "not_observed") if k in ("entry", "result") else (
+            "observed", "not_observed", "not_applicable")
+        if not isinstance(v, dict) or v.get("status") not in allowed or not nonempty(v.get("note")):
+            raise ValueError("invalid functional step")
+    if not isinstance(quality, dict) or set(quality) != set(QUALITY_DOMAINS):
+        raise ValueError("product observation lacks quality domains")
+    for v in quality.values():
+        if (not isinstance(v, dict) or v.get("status") not in ("sufficient", "pending", "not_assessed")
+                or not nonempty(v.get("note"))):
+            raise ValueError("invalid quality disposition")
+        if v["status"] == "sufficient" and not product_evidence_ref(v.get("evidence_ref")):
+            raise ValueError("sufficient quality requires evidence")
+    refs = row.get("reference_evidence")
+    discrepancies = row.get("discrepancies")
+    if not isinstance(refs, list) or not all(product_evidence_ref(ref) for ref in refs):
+        raise ValueError("invalid reference evidence")
+    if not isinstance(discrepancies, list):
+        raise ValueError("missing discrepancy assessment")
+    for d in discrepancies:
+        if (not isinstance(d, dict) or d.get("domain") not in QUALITY_DOMAINS
+                or d.get("disposition") not in DISPOSITIONS
+                or not product_evidence_ref(d.get("evidence_ref"))
+                or not all(nonempty(d.get(k)) for k in ("note", "next_check"))):
+            raise ValueError("invalid discrepancy assessment")
+    complete = all(v["status"] != "not_observed" for v in steps.values())
+    if complete and not product_evidence_ref(row.get("functional_review")):
+        raise ValueError("functional completion requires reviewed evidence")
+    review = row.get("qualification_review")
+    if review is not None:
+        if (not product_evidence_ref(review) or not complete or not refs
+                or row.get("rom_sha256") != EXPECTED_ROM_SHA256[row["rom"]]
+                or any(v["status"] != "sufficient" for v in quality.values())
+                or any(d["disposition"] != "immaterial" for d in discrepancies)):
+            raise ValueError("product qualification lacks sufficient reviewed evidence")
+        return "complete", "qualified"
+    return ("complete" if complete else "partial"), "pending"
+
+
 def build_census(catalog: dict, source: dict) -> dict:
     courses = validate_catalog(catalog)
     observations = source.get("observations")
@@ -166,6 +246,19 @@ def build_census(catalog: dict, source: dict) -> dict:
         ):
             raise ValueError(f"complete event pass lacks independent witness: {key}")
         keyed[key] = observation
+    product = {}
+    product_rows = source.get("product_observations", [])
+    if not isinstance(product_rows, list):
+        raise ValueError("expected product observation list")
+    for observation in product_rows:
+        if not isinstance(observation, dict):
+            raise ValueError("product observation must be an object")
+        key = (observation.get("rom"), observation.get("course_id"))
+        if key[0] not in COMPARISON_ROMS or key[1] not in known or key in product:
+            raise ValueError(f"unknown or duplicate product observation: {key}")
+        functional, qualified = product_admission(observation)
+        product[key] = dict(observation, functional_status=functional,
+                            product_status=qualified)
     entries = []
     for rom in COMPARISON_ROMS:
         for course in courses:
@@ -183,6 +276,10 @@ def build_census(catalog: dict, source: dict) -> dict:
                 "evidence_ref": note["evidence_ref"] if note else None,
                 "coverage_note": note.get("coverage_note") if note else None,
             }
+            review = product.get((rom, course["id"]))
+            row["functional_status"] = review["functional_status"] if review else "not_adjudicated"
+            row["product_status"] = review["product_status"] if review else "not_adjudicated"
+            row["product_review"] = review
             entries.append(row)
     counts = Counter(row["status"] for row in entries)
     coordinate_probes = [historic_start_probe(course) for course in courses]
@@ -193,11 +290,21 @@ def build_census(catalog: dict, source: dict) -> dict:
     by_family = {kind: dict(sorted(Counter(
         row["status"] for row in entries if row["event_kind"] == kind
     ).items())) for kind in SLOT_KINDS}
+    metrics = {}
+    for rom in COMPARISON_ROMS:
+        regional = [r for r in entries if r["rom"] == rom]
+        metrics[rom] = {
+            "denominator": len(regional),
+            "functional": dict(sorted(Counter(r["functional_status"] for r in regional).items())),
+            "product": dict(sorted(Counter(r["product_status"] for r in regional).items())),
+            "historical_strict_passed": sum(r["status"] == "passed" for r in regional),
+        }
     return {
         "schema_version": 1,
+        "product_quality_metrics": metrics,
         "source_catalog": "analysis/data/course-corpus.json",
         "source_observations": "analysis/data/course-event-runtime-evidence.json",
-        "meaning": "release-event acceptance, not RNC/parser or static contact coverage",
+        "meaning": "Separate functional completion, observable product qualification, and historical strict research admission; static coverage confers none.",
         "primary_release_rom": PRIMARY_RELEASE_ROM,
         "regions": list(COMPARISON_ROMS),
         "denominators": {
@@ -253,6 +360,7 @@ def main() -> int:
         args.out.write_text(rendered, encoding="utf-8")
     print(json.dumps(report["denominators"], sort_keys=True))
     print(json.dumps(report["status_counts"], sort_keys=True))
+    print(json.dumps(report["product_quality_metrics"][PRIMARY_RELEASE_ROM], sort_keys=True))
     return 0
 
 

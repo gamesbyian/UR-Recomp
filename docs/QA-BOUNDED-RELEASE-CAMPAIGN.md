@@ -15,12 +15,13 @@
 > functional completion (legitimate entry through result and applicable
 > progression/persistence), product qualification (functional completion plus
 > sufficient observable product evidence and explicit disposition of known
-> discrepancies), and reference-equivalence research. The future headline is
-> product qualification; retain the historical strict count until the existing
-> evidence register and admission implementation are reconciled. Never imply
+> discrepancies), and reference-equivalence research. The current headline is
+> product qualification; the historical strict count remains separately available. Never imply
 > that a policy reclassification is a newly executed test. Preserve a
 > course-specific evidence scope, build identity, scenario/outcome, known
 > discrepancy and rationale, missing evidence and cheapest remaining check.
+
+**2027-01-01 register migration:** Read the [current course census](ORIGINAL-COURSE-EVENT-CENSUS.md) and generated product_quality_metrics for course progress. The initial review records four functionally complete USA courses, five product reviews pending (including partial Monster), and zero independently product-qualified courses. The exact release nominee and release gate counts remain unchanged. Older strict admission rules in the historical sections and linked QA01 documents are research guidance only unless connected to a current product consequence or an actual integrity requirement.
 
 **2026-12-15 development policy:** [AGENTS.md](../AGENTS.md) supersedes
 historical research timeboxes, agent-hour allocations, checkpoint reviews,

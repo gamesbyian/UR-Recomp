@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 568,
+  "revision": 569,
   "status": "running",
-  "updated_utc": "2027-01-02T03:58:15Z",
+  "updated_utc": "2027-01-02T05:01:00Z",
   "last_confirmed": {
-    "kind": "native_tournament_end_event_contract_test_repaired",
-    "source_sha": "bf66d28550eb2c9d1a248111dbd9f558a4a642d5",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3630#issuecomment-8298313678",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed fidelity rev567 and checked Windows rev655. PR3630 initial head a72f8205bf5b9738499caa1f756b7fa78696d120 six applicable workflows passed, visual skipped; tooling run53239270075 job164870448730 reported 7771 observed, one failing test_native_tournament_entry_uses_existing_join_and_receipt_authority. Existing static assertion expected old single completed-incumbent call signature. Amended only that contract test to check both mutually exclusive exact incumbent arguments and unfinished-event guard, preserving existing join/receipt/arming assertions. Commit bf66d28550eb2c9d1a248111dbd9f558a4a642d5, test blob e0e88851fb07a54d08c41cc0bdfe53328db5ea5a; compare confirmed only one changed file and all five replacement substrings present in unchanged shipping root. Initial Windows coordinator164870448357 and Linux contracts164870448539 (31 tests) passed including process lease/retirement; initial native Windows and Linux builds passed. Intervening main #3629 additive retention workflow only. New exact-head automatic workflows listed; await their outcomes, integrate after proportionate verification and exact five production/test blob identity (plus new sixth test), then target packaged End Event/rearm. No amended full-suite pass yet, merge, manual duplicate build, nominee, packaged End Event/cross-file cut or formal credit. Fifth genuine Monster qualification and QA08/Zoo auditory holds remain. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "end_event_integrated_course_reconciliation_opened",
+    "source_sha": "ab5ca30836bae8e79cdae40e0ee4acb6bd540410",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3633",
+    "result": "Read current main AGENTS blob8fb3e6393bf621656d2c0d3d12826f4e3acd9694 and execution guide; resumed live fidelity rev568, Windows rev656. #3630 amended exact head bf66d28550eb2c9d1a248111dbd9f558a4a642d5 seven applicable workflows passed; visual skipped. Nonoverlapping intervening main retention/register migration. Expected-head squash ab5ca30836bae8e79cdae40e0ee4acb6bd540410; six changed blob identities equal on tested and integrated commit. PR comment8299332052. Windows owns #3632 retention of exact End Event package and both census receipts. Read current census: USA complete4 partial1 unadjudicated40; product pending5 unadjudicated40, qualified0; historical strict0. Reconciled previously audited run53169585592 exact PE and artifact18414096268, source probe and canonical course names; eight new partial rows Wobble/Jumps/Last One/Short Cut/Down+Up/East/Vertical/123 Jump, exact entry/scratch restore, no result; no duplicate Dragster/Bowl. Linked earlier Jumps paired zero-score and terminal evidence without transferring across PE; Zoo localized DAC/effect risk and Switcher transition presentation uncertainty explicit. Opened #3633 exact head a7892057f9bac2b478df56dbc8b045dcefac6638 with source and generator-equivalent updated census in one commit, proposed complete4 partial9 unadjudicated32, product pending13 unadjudicated32 qualified0, strict0; actual Python generator --check and automatic checks still pending; main counts unchanged. Next verify actual generator output and integrate proportionately; locate exact executable identity for historical native terminal evidence (eight Stunt routes, no score attribution; no duplicate admission-only breadth); then bounded candidate Zoo audible comparison or actual result gap with viable input, coordinate Windows package/rearm. No new gameplay, new build or candidate nomination, gate credit or physical claim. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -4988,7 +4988,7 @@
     "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev565; Windows rev653 owns exact consolidated career progression consumer53229807160, no duplicate dispatch. PR3628 exact head a789287bd93655ec7ad0ad093be0fda8e6812bb8 six applicable automatic workflows successful. Windows coordinator164831329142 compiled and passed full UTF-8 lifecycle including unrelated Chinese/emoji directory assertions and process lease/retirement; Linux contracts164831328744 passed 31 tests; tooling164831329270 7771 cases,174 skipped,7597 passed,zero failures. Linux native boot smoke164831329134, Windows native build and enabled journeys/storage164831329228, and hygiene passed. Main base unchanged before expected-head squash6e770e5c9b87bac5f8422e9fda4447589e6a2435; both changed blobs match head, merge and main. PR evidence comment8296323378. Source-identified locale conversion risk mitigated, no pre-fix packaged crash or forced legacy-code-page reproduction; new assertion is compiled coordinator coverage, not packaged unrelated-directory player journey. Dedicated native career continuation skipped in automatic CI. No redundant build dispatch, nominee change or formal credit. Next distinct material discriminator: packaged End Event/rearm persistence if prior evidence not sufficient, or genuine fifth Monster qualification when viable winning input exists; coordinate Windows progression and preserve QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "pending_native_tournament_end_event": {
-    "status": "obsolete_contract_test_repaired_automatic_checks_pending",
+    "status": "merged_exact_amended_head_seven_workflows_passed",
     "pr": 3630,
     "branch": "fidelity/native-end-event-20270102",
     "base_sha": "6e770e5c9b87bac5f8422e9fda4447589e6a2435",
@@ -5029,6 +5029,33 @@
       53245099054
     ],
     "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3630#issuecomment-8298313678",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed fidelity rev567 and checked Windows rev655. PR3630 initial head a72f8205bf5b9738499caa1f756b7fa78696d120 six applicable workflows passed, visual skipped; tooling run53239270075 job164870448730 reported 7771 observed, one failing test_native_tournament_entry_uses_existing_join_and_receipt_authority. Existing static assertion expected old single completed-incumbent call signature. Amended only that contract test to check both mutually exclusive exact incumbent arguments and unfinished-event guard, preserving existing join/receipt/arming assertions. Commit bf66d28550eb2c9d1a248111dbd9f558a4a642d5, test blob e0e88851fb07a54d08c41cc0bdfe53328db5ea5a; compare confirmed only one changed file and all five replacement substrings present in unchanged shipping root. Initial Windows coordinator164870448357 and Linux contracts164870448539 (31 tests) passed including process lease/retirement; initial native Windows and Linux builds passed. Intervening main #3629 additive retention workflow only. New exact-head automatic workflows listed; await their outcomes, integrate after proportionate verification and exact five production/test blob identity (plus new sixth test), then target packaged End Event/rearm. No amended full-suite pass yet, merge, manual duplicate build, nominee, packaged End Event/cross-file cut or formal credit. Fifth genuine Monster qualification and QA08/Zoo auditory holds remain. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed fidelity rev567 and checked Windows rev655. PR3630 initial head a72f8205bf5b9738499caa1f756b7fa78696d120 six applicable workflows passed, visual skipped; tooling run53239270075 job164870448730 reported 7771 observed, one failing test_native_tournament_entry_uses_existing_join_and_receipt_authority. Existing static assertion expected old single completed-incumbent call signature. Amended only that contract test to check both mutually exclusive exact incumbent arguments and unfinished-event guard, preserving existing join/receipt/arming assertions. Commit bf66d28550eb2c9d1a248111dbd9f558a4a642d5, test blob e0e88851fb07a54d08c41cc0bdfe53328db5ea5a; compare confirmed only one changed file and all five replacement substrings present in unchanged shipping root. Initial Windows coordinator164870448357 and Linux contracts164870448539 (31 tests) passed including process lease/retirement; initial native Windows and Linux builds passed. Intervening main #3629 additive retention workflow only. New exact-head automatic workflows listed; await their outcomes, integrate after proportionate verification and exact five production/test blob identity (plus new sixth test), then target packaged End Event/rearm. No amended full-suite pass yet, merge, manual duplicate build, nominee, packaged End Event/cross-file cut or formal credit. Fifth genuine Monster qualification and QA08/Zoo auditory holds remain. Development model: OpenAI GPT-6.2 (exact snapshot unavailable).",
+    "merge_sha": "ab5ca30836bae8e79cdae40e0ee4acb6bd540410",
+    "integration_comment": "https://github.com/gamesbyian/UR-Recomp/pull/3630#issuecomment-8299332052",
+    "integration_result": "Seven applicable workflows passed, visual skipped; six changed blobs match integrated commit. Packaged End Event/cancellation/rearm and cross-file cut remain unverified."
+  },
+  "pending_course_register_reconciliation": {
+    "status": "pr_open_generator_check_pending",
+    "pr": 3633,
+    "head_sha": "a7892057f9bac2b478df56dbc8b045dcefac6638",
+    "base_sha": "ab5ca30836bae8e79cdae40e0ee4acb6bd540410",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3633",
+    "main_metrics": {
+      "complete": 4,
+      "partial": 1,
+      "not_adjudicated": 40,
+      "product_qualified": 0,
+      "product_pending": 5,
+      "historical_strict": 0
+    },
+    "proposed_metrics": {
+      "complete": 4,
+      "partial": 9,
+      "not_adjudicated": 32,
+      "product_qualified": 0,
+      "product_pending": 13,
+      "historical_strict": 0
+    },
+    "result": "Read current main AGENTS blob8fb3e6393bf621656d2c0d3d12826f4e3acd9694 and execution guide; resumed live fidelity rev568, Windows rev656. #3630 amended exact head bf66d28550eb2c9d1a248111dbd9f558a4a642d5 seven applicable workflows passed; visual skipped. Nonoverlapping intervening main retention/register migration. Expected-head squash ab5ca30836bae8e79cdae40e0ee4acb6bd540410; six changed blob identities equal on tested and integrated commit. PR comment8299332052. Windows owns #3632 retention of exact End Event package and both census receipts. Read current census: USA complete4 partial1 unadjudicated40; product pending5 unadjudicated40, qualified0; historical strict0. Reconciled previously audited run53169585592 exact PE and artifact18414096268, source probe and canonical course names; eight new partial rows Wobble/Jumps/Last One/Short Cut/Down+Up/East/Vertical/123 Jump, exact entry/scratch restore, no result; no duplicate Dragster/Bowl. Linked earlier Jumps paired zero-score and terminal evidence without transferring across PE; Zoo localized DAC/effect risk and Switcher transition presentation uncertainty explicit. Opened #3633 exact head a7892057f9bac2b478df56dbc8b045dcefac6638 with source and generator-equivalent updated census in one commit, proposed complete4 partial9 unadjudicated32, product pending13 unadjudicated32 qualified0, strict0; actual Python generator --check and automatic checks still pending; main counts unchanged. Next verify actual generator output and integrate proportionately; locate exact executable identity for historical native terminal evidence (eight Stunt routes, no score attribution; no duplicate admission-only breadth); then bounded candidate Zoo audible comparison or actual result gap with viable input, coordinate Windows package/rearm. No new gameplay, new build or candidate nomination, gate credit or physical claim. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

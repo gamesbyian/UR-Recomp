@@ -577,13 +577,23 @@ int main(int argc, char** argv) {
           local_tournament_coordinator_complete(*completed.session) &&
           local_tournament_standings(completed.session->results).size() == 3,
           "fresh process has complete ranked tournament after real disk loading");
+    // History enumerates the shared root before validating ASCII instance
+    // tokens. A directory with a name outside the Windows narrow code page
+    // must not abort the scan or hide the genuine completed event.
+    const auto unrelated_unicode = tour / fs::u8path(u8"unrelated-测试-🎮");
+    check(fs::create_directory(unrelated_unicode),
+          "create unrelated Unicode directory in tournament root");
     const auto initial_history =
         load_completed_local_tournament_history(paths);
     check(initial_history.scanned && !initial_history.truncated &&
+          initial_history.unavailable_instances == 0 &&
+          initial_history.incomplete_instances == 0 &&
           initial_history.completed.size() == 1 &&
           initial_history.completed[0].definition.instance_id == instance &&
           local_tournament_coordinator_complete(initial_history.completed[0]),
-          "completed tournament is explicitly archived before any successor");
+          "completed tournament remains visible with unrelated Unicode directory");
+    check(fs::is_directory(unrelated_unicode),
+          "History ignores unrelated Unicode directory without modifying it");
     const fs::path fixture_directory = tour / instance / "fixtures";
     check(fs::exists(fixture_directory), "instance receipt directory exists");
     const fs::path hidden_directory = tour / instance / "hidden-fixtures";

@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 571,
+  "revision": 572,
   "status": "running",
-  "updated_utc": "2027-01-02T07:03:00Z",
+  "updated_utc": "2027-01-02T08:04:00Z",
   "last_confirmed": {
-    "kind": "stunt_register_integrated_hunter_paired_result_reconciled",
-    "source_sha": "3d71b299134cbe8f8166be9280e1018f2ff5e2a9",
+    "kind": "hunter_neon_register_integrated",
+    "source_sha": "d36ffcef5c275b95409de21e4b26aac8823efaeb",
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3635",
-    "result": "Read current main AGENTS blob8fb3e6393bf621656d2c0d3d12826f4e3acd9694 and execution guide, resumed fidelity rev570, checked Windows rev658 (same-PE Dragster evidence and End Event package retention; Windows owns packaged path). #3634 hygiene53258056647 success; exact experiment03d6b3df9a68fa85c4a87f517c4dcc12e74e3e16/run53258086720 validate164930511460 and script164930645271 successful, actual generator --check, regeneration no diff, second --check. Compared source/generated/corpus/generator blobs across PR/experiment and intervening main (only additive retention workflow); expected-head squash3d71b299134cbe8f8166be9280e1018f2ff5e2a9, both integrated blobs exact. PR comment8301349051. Main USA complete4 partial15 unadjudicated26, product pending19/qualified0, strict0, gates0/12. Reopened existing paired Hunter Neon artifact17906230855 from run51931557194, actual ZIP31373 bytes SHA256 7ffa966cbb23643c1cf5e0855056f485e12c0657485d42bdca9cd9c3fe74e639 and all11 CRCs clean. Receipt/source4fecb5d8f1141855518587e45d99668affa8ebf1 and binaries.sha256 bind ELF755ace7ace489e1dcc605d456c551b9f4da8aeb2cd91451cb9575249b399caf8 and ref core351baa374307cbd2baeb416b3f3ca0a35431d9e896133ff8f7aa2125cc9c3253. Recomputed 120/120 sample records exactly equal, both settled NEON result f3404/3410 SOMEONE0 MIKE0 QUALIFY245; entry f1112 native/f1111 original means first observed relative result2292/2293 frames, not exact onset. Synthetic tier3, zero result, no earned/cold persistence. Issue978 comment8301368936. #3635 exact head1e3ab0cd5adb1b5718477682a8cb22a80240ce6d adds one partial row, proposed complete4 partial16 unadjudicated25, product pending20 qualified0 strict0; hygiene53263761189 passed; main-derived generator experiment30fee26cc6740b1e95d43133ed08e414f23aadbb queued run53263789533. No new gameplay or product defect repair, build, nominee or gate credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "result": "Read main AGENTS blob8fb3e6393bf621656d2c0d3d12826f4e3acd9694, execution guide, live Fidelity571 and Windows659. PR3635 exact head1e3ab0cd5adb1b5718477682a8cb22a80240ce6d hygiene53263761189 succeeded; exact push experiment30fee26cc6740b1e95d43133ed08e414f23aadbb run53263789533 validate164948513389 and script164948636344 passed. Inspected exact recipe and successful job logs: pinned source/generated blobs, actual Python generator --check, regeneration, no generated diff, final --check. Corpus and generator blobs match experiment, PR and prior main. Main unchanged before expected-head squash d36ffcef5c275b95409de21e4b26aac8823efaeb; integrated source00f5f041e45035b878a078399089bb29eb1fc6c2 and generated4b7bfdbd4d1dc7e42d27959b6fb5a03d9fb78180 exact. PR comment8302379410. Main USA complete4 partial16 unadjudicated25; product pending20 qualified0, historical strict0, gates0/12. Windows #3636 owns retention of six supplemental receipts including Hunter, packaged End Event probe. Rechecked prior Jumps recorded-input and Zoo effect records: Jumps original holdword transport failed with no retained diagnostics and native player0/opponent620, so no credible new scoring credit; Zoo prior paired summaries identify extra ~147ms programmed source14 activity and +4/+6 dB transient, no latched audible contribution or causal producer. Do not repeat closed blind Jumps inputs or trace expansion; seek distinct course-specific scoring input, genuinely winning Monster input or actionable perceptual endpoint. No new gameplay, product edit, nominee, physical claim or gate credit. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -784,9 +784,10 @@
     53213198952,
     53251368099,
     53257775480,
-    53258086720
+    53258086720,
+    53263789533
   ],
-  "next": "Verify actual generator and byte-identical outputs, integrate expected head if nonoverlapping main and matching blobs. Preserve Hunter artifact through Windows coordinated retention as necessary; no repeat zero-score paired breadth. Prioritize distinct material observable gap: candidate-bound Zoo effect comparison with actionable perceptual endpoint or viable genuine Monster result coordinated with Windows, and attributable nonzero Stunt score.",
+  "next": "Seek a distinct candidate-bound observable gap with viable course-specific input or actionable audible endpoint; do not repeat closed Jumps zero-score or Zoo trace-only experiments. Windows #3636 retains Hunter and owns packaged End Event path. Reconcile new evidence only when row materially changes.",
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
     "action": "Audit source-consumer differences from retained complete AV witness or prepare an exact-candidate Windows route without re-running Linux."
@@ -5076,7 +5077,7 @@
     "integration_comment": "https://github.com/gamesbyian/UR-Recomp/pull/3634#issuecomment-8301349051"
   },
   "pending_course_hunter_neon_reconciliation": {
-    "status": "open_generator_verification_queued_hygiene_passed",
+    "status": "merged_exact_generator_reproduction_and_hygiene_passed",
     "pr": 3635,
     "head_sha": "1e3ab0cd5adb1b5718477682a8cb22a80240ce6d",
     "source_blob": "00f5f041e45035b878a078399089bb29eb1fc6c2",
@@ -5086,6 +5087,10 @@
     "run_id": 53263789533,
     "url": "https://github.com/gamesbyian/UR-Recomp/pull/3635",
     "audit_comment": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8301368936",
-    "follow_up": "Verify actual generator and byte-identical outputs, integrate expected head if nonoverlapping main and matching blobs. Preserve Hunter artifact through Windows coordinated retention as necessary; no repeat zero-score paired breadth. Prioritize distinct material observable gap: candidate-bound Zoo effect comparison with actionable perceptual endpoint or viable genuine Monster result coordinated with Windows, and attributable nonzero Stunt score."
+    "follow_up": "Verify actual generator and byte-identical outputs, integrate expected head if nonoverlapping main and matching blobs. Preserve Hunter artifact through Windows coordinated retention as necessary; no repeat zero-score paired breadth. Prioritize distinct material observable gap: candidate-bound Zoo effect comparison with actionable perceptual endpoint or viable genuine Monster result coordinated with Windows, and attributable nonzero Stunt score.",
+    "merge_sha": "d36ffcef5c275b95409de21e4b26aac8823efaeb",
+    "integration_comment": "https://github.com/gamesbyian/UR-Recomp/pull/3635#issuecomment-8302379410",
+    "validate_job": 164948513389,
+    "script_job": 164948636344
   }
 }

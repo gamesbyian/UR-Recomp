@@ -1,0 +1,80 @@
+name: Retain supplemental course journey evidence
+# Preserve original ZIP wrappers only; no ROM, raw save, cohort, rebuild or release.
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/retain-supplemental-journeys-20270102.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: retain-supplemental-journeys-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  retain:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Retrieve and verify pinned original artifact wrappers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STORE: ${{ runner.temp }}/retained-supplemental-journeys
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$STORE"
+          while read -r id sha; do
+            if [[ ! "$sha" =~ ^[0-9a-f]{64}$ ]]; then
+              echo "Malformed pinned digest for artifact $id" >&2
+              exit 1
+            fi
+            curl --fail --location --silent --show-error --retry 2 \
+              --connect-timeout 20 --max-time 120 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" \
+              --output "$STORE/$id.zip"
+            printf '%s  %s\n' "$sha" "$STORE/$id.zip" | sha256sum -c -
+          done <<'ORIGINALS'
+          18444652925 4d08b622ad8207d04cafdad6344765df23387ee19d6a8949806b060520f17834
+          18445313570 87d4a6410d268823cd7e83700322e01904d3e92e6439634c714e1a27e644a754
+          18444444337 f920a45616c1d01205d559dafe9360591b2eba869e45ab2fb405ad8e33f60b67
+          18445247421 c8aceb739cddf06554e1e0fc4e57f7d7793386b582dad2c757356da9739abd59
+          18445925505 3d201280a1a77199e790c70207a43fd80a7446438e46473cfdfefd9b9bc5a07d
+          17906230855 7ffa966cbb23643c1cf5e0855056f485e12c0657485d42bdca9cd9c3fe74e639
+          ORIGINALS
+      - name: Validate bounded evidence archives
+        env:
+          STORE: ${{ runner.temp }}/retained-supplemental-journeys
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, pathlib, zipfile
+          root = pathlib.Path(os.environ["STORE"])
+          expected = ["18444652925","18445313570","18444444337","18445247421","18445925505","17906230855"]
+          if {p.stem for p in root.glob("*.zip")} != set(expected):
+              raise ValueError("Unexpected wrapper inventory")
+          for id in expected:
+              with zipfile.ZipFile(root / (id + ".zip")) as z:
+                  names = z.namelist()
+                  if not names or len(names) != len(set(names)) or z.testzip() is not None:
+                      raise ValueError("Empty, duplicate or corrupt member")
+                  for name in names:
+                      p = pathlib.PurePosixPath(name)
+                      if p.is_absolute() or ".." in p.parts or chr(92) in name:
+                          raise ValueError("Unsafe path")
+                      if name.lower().endswith((".sfc", ".smc", ".swc", ".rom", ".srm", ".sav", ".exe", ".dll", ".zip", ".7z")):
+                          raise ValueError("Unexpected ROM, save, binary or nested archive")
+                  print(id, len(names), "members; CRCs verified")
+          PY
+      - name: Preserve original wrappers in repository Actions storage
+        uses: actions/upload-artifact@v4
+        with:
+          name: retained-supplemental-journeys-20270102
+          path: ${{ runner.temp }}/retained-supplemental-journeys/*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90

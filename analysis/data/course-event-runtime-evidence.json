@@ -226,7 +226,7 @@
         },
         "gameplay_behavior": {
           "status": "not_assessed",
-          "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+          "note": "Scoped development evidence does not yet establish this product requirement for the intended release. Separate historical Linux ELF 3f16106e011f1e95fd7ae2207f8e6b6a6935f940eaf7fed8593b6929bc621449 reached actual Bowl Practice tally/result and preserved seeded save; not transferred to this PE."
         },
         "competitive_consistency": {
           "status": "not_assessed",
@@ -242,7 +242,8 @@
         }
       },
       "reference_evidence": [
-        "https://github.com/gamesbyian/UR-Recomp/actions/runs/52098438575"
+        "https://github.com/gamesbyian/UR-Recomp/actions/runs/52098438575",
+        "https://github.com/gamesbyian/UR-Recomp/actions/runs/51887121630"
       ],
       "discrepancies": [
         {
@@ -467,69 +468,69 @@
     {
       "rom": "usa-retail",
       "course_id": "course:13",
-      "source_sha": "eae6711ed2f96c86cf336a496ff7dde4ae2e7617",
-      "exe_sha256": "0dafc77e59ac28f5f32798e985c64c7050425b8330ff067e22b880c8bdd0cc75",
-      "input_provenance": "Exact source probe blob 04ab5343b06fb93cd50cb369bb59f71d4edf92a8; never-played tier-0 save; 7 picker steps, semantic pad edges and stock route, turbo wait 5000 then quit.",
-      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/53169585592",
-      "artifact_id": 18414096268,
-      "artifact_sha256": "fe2581feb7c899d29285d5ad5da85edbcae963280dfcadbdc6a61d3eea9d3ea6",
-      "evidence_section": "jumps_stunt",
-      "scope": "Authenticated bounded Windows development PE receipt, USA retail ROM, actual original course admission and scratch restoration, audio disabled, raw logs/saves not retained. No physical or release-candidate qualification.",
+      "source_sha": "d348910beac81fa12013148d58ed0bd7fe78082f",
+      "exe_sha256": "3f16106e011f1e95fd7ae2207f8e6b6a6935f940eaf7fed8593b6929bc621449",
+      "input_provenance": "Exact per-case route SHA256 fbeb6d11ddd5be710c0fe5932fcf9e351efbbac81d96c44ee00fe863c414294c; 2400-frame archived Bowl controller prefix SHA256 9d825b1dd224f2eaff530e0e628a213bd044ea204a01796b59b8d4ba191ff67c; seeded tier2 save SHA256 a793bf106ea12550005fba08e436d49acbd589a60208a126503ca2c5f4090284. Stimulus only, not an independent result oracle or earned unlock.",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51887121630",
+      "artifact_id": 17888097487,
+      "artifact_sha256": "1ade9fbbf7bca867d78f288c0044bb647764aea927d2f629cd0098232f2671fe",
+      "evidence_section": "evidence/stunt-practice-receipt.json cases course:13",
+      "scope": "Authenticated bounded native Linux Modern Practice receipt, exact ELF, USA retail ROM, seeded tier2. Derived text and state observations; raw dumps not retained. No physical, candidate or earned Career qualification.",
       "functional": {
         "entry": {
           "status": "observed",
-          "note": "Verified stock route admitted original course 13, zero-based track 12."
+          "note": "Actual stock route admitted Jumps, zero-based track 12."
         },
         "result": {
-          "status": "not_observed",
-          "note": "Quit before result; the probe rejects result publication."
+          "status": "observed",
+          "note": "Actual tally menu 0x2F, result 0x18 and stable observation six frames later; entry to result 3763 host frames; decoded score tokens 0/620, player attribution and score correctness unverified."
         },
         "progression": {
           "status": "not_observed",
-          "note": "No completed event or career progression observed."
+          "note": "No earned Career progression or genuine unlock demonstrated; Practice is intentionally isolated."
         },
         "persistence": {
           "status": "observed",
-          "note": "Scratch SRAM restored and no run/ghost/match publication; fresh save had no prior baseline."
+          "note": "Exact seeded save remained byte-identical; no earned run or ghost publication. No cold earned-result persistence."
         }
       },
-      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8286757699",
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8300460529",
       "quality": {
         "visual": {
           "status": "not_assessed",
-          "note": "Entry/interruption evidence does not establish this complete product domain."
+          "note": "Decoded course, tally and settled result text only; no complete visible presentation review."
         },
         "auditory": {
           "status": "not_assessed",
-          "note": "Audio disabled in the exact Windows admission run."
+          "note": "No audible output review."
         },
         "input_responsiveness": {
           "status": "not_assessed",
-          "note": "Entry/interruption evidence does not establish this complete product domain."
+          "note": "Scripted input prefix, not a responsiveness or physical controller witness."
         },
         "gameplay_behavior": {
           "status": "not_assessed",
-          "note": "Earlier separately built paired Jumps experiment had 240 matched sampled states, active zero-score result and symmetric idle noncompletion; earlier native Practice also reached result. No transfer to this PE, independent nonzero score or continuous presentation proof."
+          "note": "Actual timed Stunt terminal reached; score attribution and independent nonzero scoring/outcomes not established. Earlier paired Jumps experiment had 240 matched sampled states, zero-score result and symmetric idle noncompletion; no transfer to this ELF or independent nonzero score."
         },
         "competitive_consistency": {
           "status": "not_assessed",
-          "note": "Entry/interruption evidence does not establish this complete product domain."
+          "note": "No independent score or competitive outcome comparison."
         },
         "functional_correctness": {
           "status": "not_assessed",
-          "note": "Verified original-course admission; no result or completed journey on this build."
+          "note": "Actual entry/tally/result and Practice isolation observed, not earned progression or verified score correctness."
         },
         "stability_persistence": {
           "status": "not_assessed",
-          "note": "Scratch SRAM restored and no run/ghost/match publication; fresh save had no prior baseline. Broader stability and cold earned-result persistence untested."
+          "note": "Exact seed unchanged and no earned artifacts in bounded Practice route; broader stability and cold earned persistence untested."
         }
       },
       "reference_evidence": [
         "https://github.com/gamesbyian/UR-Recomp/actions/runs/51912856395",
-        "https://github.com/gamesbyian/UR-Recomp/actions/runs/51887121630"
+        "https://github.com/gamesbyian/UR-Recomp/actions/runs/53169585592"
       ],
       "discrepancies": [],
-      "next_check": "Use prior genuine Jumps result/input evidence first; bind actual result and applicable persistence to an identified executable. Assess nonzero scoring and observable presentation separately."
+      "next_check": "Obtain an attributable result and applicable earned progression/cold persistence on an identified stable build; compare relevant observable score/presentation, not repeated admission-only breadth."
     },
     {
       "rom": "usa-retail",
@@ -914,6 +915,390 @@
       "reference_evidence": [],
       "discrepancies": [],
       "next_check": "Obtain a genuine result and applicable progression/persistence on an identified stable build, then adjudicate observable quality."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:23",
+      "source_sha": "d348910beac81fa12013148d58ed0bd7fe78082f",
+      "exe_sha256": "3f16106e011f1e95fd7ae2207f8e6b6a6935f940eaf7fed8593b6929bc621449",
+      "input_provenance": "Exact per-case route SHA256 66f80538b2dc4886ab56e5ea2ccf987496eb4d0eaa9697e4b13b59d28c065057; 2400-frame archived Bowl controller prefix SHA256 9d825b1dd224f2eaff530e0e628a213bd044ea204a01796b59b8d4ba191ff67c; seeded tier2 save SHA256 a793bf106ea12550005fba08e436d49acbd589a60208a126503ca2c5f4090284. Stimulus only, not an independent result oracle or earned unlock.",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51887121630",
+      "artifact_id": 17888097487,
+      "artifact_sha256": "1ade9fbbf7bca867d78f288c0044bb647764aea927d2f629cd0098232f2671fe",
+      "evidence_section": "evidence/stunt-practice-receipt.json cases course:23",
+      "scope": "Authenticated bounded native Linux Modern Practice receipt, exact ELF, USA retail ROM, seeded tier2. Derived text and state observations; raw dumps not retained. No physical, candidate or earned Career qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Actual stock route admitted Hill Climb, zero-based track 22."
+        },
+        "result": {
+          "status": "observed",
+          "note": "Actual tally menu 0x2F, result 0x18 and stable observation six frames later; entry to result 3464 host frames; decoded score tokens 0/143, player attribution and score correctness unverified."
+        },
+        "progression": {
+          "status": "not_observed",
+          "note": "No earned Career progression or genuine unlock demonstrated; Practice is intentionally isolated."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Exact seeded save remained byte-identical; no earned run or ghost publication. No cold earned-result persistence."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8300460529",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Decoded course, tally and settled result text only; no complete visible presentation review."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "No audible output review."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Scripted input prefix, not a responsiveness or physical controller witness."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Actual timed Stunt terminal reached; score attribution and independent nonzero scoring/outcomes not established."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "No independent score or competitive outcome comparison."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Actual entry/tally/result and Practice isolation observed, not earned progression or verified score correctness."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Exact seed unchanged and no earned artifacts in bounded Practice route; broader stability and cold earned persistence untested."
+        }
+      },
+      "reference_evidence": [],
+      "discrepancies": [],
+      "next_check": "Obtain an attributable result and applicable earned progression/cold persistence on an identified stable build; compare relevant observable score/presentation, not repeated admission-only breadth."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:33",
+      "source_sha": "d348910beac81fa12013148d58ed0bd7fe78082f",
+      "exe_sha256": "3f16106e011f1e95fd7ae2207f8e6b6a6935f940eaf7fed8593b6929bc621449",
+      "input_provenance": "Exact per-case route SHA256 40f5215db2b2ee6f9294a575fca4bbfd347e360d06ccb8b9b6962e8f952332e7; 2400-frame archived Bowl controller prefix SHA256 9d825b1dd224f2eaff530e0e628a213bd044ea204a01796b59b8d4ba191ff67c; seeded tier2 save SHA256 a793bf106ea12550005fba08e436d49acbd589a60208a126503ca2c5f4090284. Stimulus only, not an independent result oracle or earned unlock.",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51887121630",
+      "artifact_id": 17888097487,
+      "artifact_sha256": "1ade9fbbf7bca867d78f288c0044bb647764aea927d2f629cd0098232f2671fe",
+      "evidence_section": "evidence/stunt-practice-receipt.json cases course:33",
+      "scope": "Authenticated bounded native Linux Modern Practice receipt, exact ELF, USA retail ROM, seeded tier2. Derived text and state observations; raw dumps not retained. No physical, candidate or earned Career qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Actual stock route admitted Downer, zero-based track 32."
+        },
+        "result": {
+          "status": "observed",
+          "note": "Actual tally menu 0x2F, result 0x18 and stable observation six frames later; entry to result 3763 host frames; decoded score tokens 0/620, player attribution and score correctness unverified."
+        },
+        "progression": {
+          "status": "not_observed",
+          "note": "No earned Career progression or genuine unlock demonstrated; Practice is intentionally isolated."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Exact seeded save remained byte-identical; no earned run or ghost publication. No cold earned-result persistence."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8300460529",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Decoded course, tally and settled result text only; no complete visible presentation review."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "No audible output review."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Scripted input prefix, not a responsiveness or physical controller witness."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Actual timed Stunt terminal reached; score attribution and independent nonzero scoring/outcomes not established."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "No independent score or competitive outcome comparison."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Actual entry/tally/result and Practice isolation observed, not earned progression or verified score correctness."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Exact seed unchanged and no earned artifacts in bounded Practice route; broader stability and cold earned persistence untested."
+        }
+      },
+      "reference_evidence": [],
+      "discrepancies": [],
+      "next_check": "Obtain an attributable result and applicable earned progression/cold persistence on an identified stable build; compare relevant observable score/presentation, not repeated admission-only breadth."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:08",
+      "source_sha": "31c91649d085c073130b5571d2bbd749a4f20567",
+      "exe_sha256": "3f16106e011f1e95fd7ae2207f8e6b6a6935f940eaf7fed8593b6929bc621449",
+      "input_provenance": "Exact per-case route SHA256 844aab32bef870635e5379d523c048f9ba375a47e9a8754d8a366896485a6ee8; 2400-frame archived Bowl controller prefix SHA256 9d825b1dd224f2eaff530e0e628a213bd044ea204a01796b59b8d4ba191ff67c; seeded tier2 save SHA256 a793bf106ea12550005fba08e436d49acbd589a60208a126503ca2c5f4090284. Stimulus only, not an independent result oracle or earned unlock.",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51894360660",
+      "artifact_id": 17890463923,
+      "artifact_sha256": "364fe2f5d462786341f57c928338f1bc9f6dbebc1ceb0998e4e3811b9280da60",
+      "evidence_section": "evidence/stunt-practice-receipt.json cases course:08",
+      "scope": "Authenticated bounded native Linux Modern Practice receipt, exact ELF, USA retail ROM, seeded tier2. Derived text and state observations; raw dumps not retained. No physical, candidate or earned Career qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Actual stock route admitted Skier, zero-based track 7."
+        },
+        "result": {
+          "status": "observed",
+          "note": "Actual tally menu 0x2F, result 0x18 and stable observation six frames later; entry to result 3683 host frames; decoded score tokens 0/480, player attribution and score correctness unverified."
+        },
+        "progression": {
+          "status": "not_observed",
+          "note": "No earned Career progression or genuine unlock demonstrated; Practice is intentionally isolated."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Exact seeded save remained byte-identical; no earned run or ghost publication. No cold earned-result persistence."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8300460529",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Decoded course, tally and settled result text only; no complete visible presentation review."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "No audible output review."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Scripted input prefix, not a responsiveness or physical controller witness."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Actual timed Stunt terminal reached; score attribution and independent nonzero scoring/outcomes not established."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "No independent score or competitive outcome comparison."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Actual entry/tally/result and Practice isolation observed, not earned progression or verified score correctness."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Exact seed unchanged and no earned artifacts in bounded Practice route; broader stability and cold earned persistence untested."
+        }
+      },
+      "reference_evidence": [],
+      "discrepancies": [],
+      "next_check": "Obtain an attributable result and applicable earned progression/cold persistence on an identified stable build; compare relevant observable score/presentation, not repeated admission-only breadth."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:18",
+      "source_sha": "31c91649d085c073130b5571d2bbd749a4f20567",
+      "exe_sha256": "3f16106e011f1e95fd7ae2207f8e6b6a6935f940eaf7fed8593b6929bc621449",
+      "input_provenance": "Exact per-case route SHA256 c95b6d894f38a2595af712b2289eb63076527ad0c6de39528b3eb627ced447de; 2400-frame archived Bowl controller prefix SHA256 9d825b1dd224f2eaff530e0e628a213bd044ea204a01796b59b8d4ba191ff67c; seeded tier2 save SHA256 a793bf106ea12550005fba08e436d49acbd589a60208a126503ca2c5f4090284. Stimulus only, not an independent result oracle or earned unlock.",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51894360660",
+      "artifact_id": 17890463923,
+      "artifact_sha256": "364fe2f5d462786341f57c928338f1bc9f6dbebc1ceb0998e4e3811b9280da60",
+      "evidence_section": "evidence/stunt-practice-receipt.json cases course:18",
+      "scope": "Authenticated bounded native Linux Modern Practice receipt, exact ELF, USA retail ROM, seeded tier2. Derived text and state observations; raw dumps not retained. No physical, candidate or earned Career qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Actual stock route admitted Circle, zero-based track 17."
+        },
+        "result": {
+          "status": "observed",
+          "note": "Actual tally menu 0x2F, result 0x18 and stable observation six frames later; entry to result 3763 host frames; decoded score tokens 0/620, player attribution and score correctness unverified."
+        },
+        "progression": {
+          "status": "not_observed",
+          "note": "No earned Career progression or genuine unlock demonstrated; Practice is intentionally isolated."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Exact seeded save remained byte-identical; no earned run or ghost publication. No cold earned-result persistence."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8300460529",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Decoded course, tally and settled result text only; no complete visible presentation review."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "No audible output review."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Scripted input prefix, not a responsiveness or physical controller witness."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Actual timed Stunt terminal reached; score attribution and independent nonzero scoring/outcomes not established."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "No independent score or competitive outcome comparison."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Actual entry/tally/result and Practice isolation observed, not earned progression or verified score correctness."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Exact seed unchanged and no earned artifacts in bounded Practice route; broader stability and cold earned persistence untested."
+        }
+      },
+      "reference_evidence": [],
+      "discrepancies": [],
+      "next_check": "Obtain an attributable result and applicable earned progression/cold persistence on an identified stable build; compare relevant observable score/presentation, not repeated admission-only breadth."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:28",
+      "source_sha": "31c91649d085c073130b5571d2bbd749a4f20567",
+      "exe_sha256": "3f16106e011f1e95fd7ae2207f8e6b6a6935f940eaf7fed8593b6929bc621449",
+      "input_provenance": "Exact per-case route SHA256 f75da2976d9fdd43926c43da1ba1aabd12a042a4517877a18d2e0c110c37b6b3; 2400-frame archived Bowl controller prefix SHA256 9d825b1dd224f2eaff530e0e628a213bd044ea204a01796b59b8d4ba191ff67c; seeded tier2 save SHA256 a793bf106ea12550005fba08e436d49acbd589a60208a126503ca2c5f4090284. Stimulus only, not an independent result oracle or earned unlock.",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51894360660",
+      "artifact_id": 17890463923,
+      "artifact_sha256": "364fe2f5d462786341f57c928338f1bc9f6dbebc1ceb0998e4e3811b9280da60",
+      "evidence_section": "evidence/stunt-practice-receipt.json cases course:28",
+      "scope": "Authenticated bounded native Linux Modern Practice receipt, exact ELF, USA retail ROM, seeded tier2. Derived text and state observations; raw dumps not retained. No physical, candidate or earned Career qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Actual stock route admitted Spine, zero-based track 27."
+        },
+        "result": {
+          "status": "observed",
+          "note": "Actual tally menu 0x2F, result 0x18 and stable observation six frames later; entry to result 3763 host frames; decoded score tokens 0/620, player attribution and score correctness unverified."
+        },
+        "progression": {
+          "status": "not_observed",
+          "note": "No earned Career progression or genuine unlock demonstrated; Practice is intentionally isolated."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Exact seeded save remained byte-identical; no earned run or ghost publication. No cold earned-result persistence."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8300460529",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Decoded course, tally and settled result text only; no complete visible presentation review."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "No audible output review."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Scripted input prefix, not a responsiveness or physical controller witness."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Actual timed Stunt terminal reached; score attribution and independent nonzero scoring/outcomes not established."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "No independent score or competitive outcome comparison."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Actual entry/tally/result and Practice isolation observed, not earned progression or verified score correctness."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Exact seed unchanged and no earned artifacts in bounded Practice route; broader stability and cold earned persistence untested."
+        }
+      },
+      "reference_evidence": [],
+      "discrepancies": [],
+      "next_check": "Obtain an attributable result and applicable earned progression/cold persistence on an identified stable build; compare relevant observable score/presentation, not repeated admission-only breadth."
+    },
+    {
+      "rom": "usa-retail",
+      "course_id": "course:38",
+      "source_sha": "31c91649d085c073130b5571d2bbd749a4f20567",
+      "exe_sha256": "3f16106e011f1e95fd7ae2207f8e6b6a6935f940eaf7fed8593b6929bc621449",
+      "input_provenance": "Exact per-case route SHA256 0706236185f9fadca06374eb84dcb80cc986967eb0d6c50bfd4c1785c6b4ee3c; 2400-frame archived Bowl controller prefix SHA256 9d825b1dd224f2eaff530e0e628a213bd044ea204a01796b59b8d4ba191ff67c; seeded tier2 save SHA256 a793bf106ea12550005fba08e436d49acbd589a60208a126503ca2c5f4090284. Stimulus only, not an independent result oracle or earned unlock.",
+      "native_run": "https://github.com/gamesbyian/UR-Recomp/actions/runs/51894360660",
+      "artifact_id": 17890463923,
+      "artifact_sha256": "364fe2f5d462786341f57c928338f1bc9f6dbebc1ceb0998e4e3811b9280da60",
+      "evidence_section": "evidence/stunt-practice-receipt.json cases course:38",
+      "scope": "Authenticated bounded native Linux Modern Practice receipt, exact ELF, USA retail ROM, seeded tier2. Derived text and state observations; raw dumps not retained. No physical, candidate or earned Career qualification.",
+      "functional": {
+        "entry": {
+          "status": "observed",
+          "note": "Actual stock route admitted Little Dipper, zero-based track 37."
+        },
+        "result": {
+          "status": "observed",
+          "note": "Actual tally menu 0x2F, result 0x18 and stable observation six frames later; entry to result 3763 host frames; decoded score tokens 0/620, player attribution and score correctness unverified."
+        },
+        "progression": {
+          "status": "not_observed",
+          "note": "No earned Career progression or genuine unlock demonstrated; Practice is intentionally isolated."
+        },
+        "persistence": {
+          "status": "observed",
+          "note": "Exact seeded save remained byte-identical; no earned run or ghost publication. No cold earned-result persistence."
+        }
+      },
+      "functional_review": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8300460529",
+      "quality": {
+        "visual": {
+          "status": "not_assessed",
+          "note": "Decoded course, tally and settled result text only; no complete visible presentation review."
+        },
+        "auditory": {
+          "status": "not_assessed",
+          "note": "No audible output review."
+        },
+        "input_responsiveness": {
+          "status": "not_assessed",
+          "note": "Scripted input prefix, not a responsiveness or physical controller witness."
+        },
+        "gameplay_behavior": {
+          "status": "not_assessed",
+          "note": "Actual timed Stunt terminal reached; score attribution and independent nonzero scoring/outcomes not established."
+        },
+        "competitive_consistency": {
+          "status": "not_assessed",
+          "note": "No independent score or competitive outcome comparison."
+        },
+        "functional_correctness": {
+          "status": "not_assessed",
+          "note": "Actual entry/tally/result and Practice isolation observed, not earned progression or verified score correctness."
+        },
+        "stability_persistence": {
+          "status": "not_assessed",
+          "note": "Exact seed unchanged and no earned artifacts in bounded Practice route; broader stability and cold earned persistence untested."
+        }
+      },
+      "reference_evidence": [],
+      "discrepancies": [],
+      "next_check": "Obtain an attributable result and applicable earned progression/cold persistence on an identified stable build; compare relevant observable score/presentation, not repeated admission-only breadth."
     }
   ]
 }

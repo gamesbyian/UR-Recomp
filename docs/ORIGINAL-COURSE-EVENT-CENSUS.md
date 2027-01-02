@@ -1,23 +1,63 @@
-> **2026-12-25 evidence administration:** This census preserves historical
-> observations and strict admission results. The prospective product-quality
-> standard is [AGENTS.md](../AGENTS.md); the [release campaign](QA-BOUNDED-RELEASE-CAMPAIGN.md#december-25-gate-policy-review)
-> records the migration boundary. Internal-difference significance requires
-> a reasoned materiality disposition; a diagnostic result is not in itself
-> a product qualification.
->
-> The existing generated register covers 45 primary rows, plus 90 comparison
-> rows. At this policy baseline, the four primary partial observations have
-> evidence references but no recorded candidate SHA in the source observation
-> register; the other 41 primary entries have no admitted runtime observation
-> in that register. None has been independently re-adjudicated for functional
-> completion or product qualification in this documentation change. Preserve
-> 0/45 historical strict admission and report revised functional and product
-> metrics as not yet adjudicated rather than crediting or failing untested rows.
-> Use the existing evidence references and exact source/build identities to
-> review each row; first establish valid entry/result, progression and
-> applicable persistence, then evaluate relevant product observations and
-> discrepancy materiality. An absent register observation is not proof no
-> useful evidence exists elsewhere in the repository.
+# Original course event acceptance register
+
+**Current standard (2027-01-01):** [AGENTS.md](../AGENTS.md) governs observable
+product quality. The existing [source register](../analysis/data/course-event-runtime-evidence.json)
+and [generated census](../analysis/generated/course-event-qa-census.json) now
+report three distinct measures over the same 45 USA courses and 90 comparative
+regional cases. The primary headline is product qualification.
+
+| USA measure | Initial migration |
+|---|---:|
+| Functional completion on an identified development build | 4/45 |
+| Observable product qualification | 0/45 |
+| Historical strict reference admission | 0/45 |
+
+The four functional rows are Dragster, Zoo, Bowl and Switcher. Monster has
+partial entry/interruption evidence; 40 courses have yet to receive a product
+review. This is an evidence re-adjudication, not newly executed gameplay.
+The exact Windows development PE and authenticated bounded receipt from
+[run 53229807160](https://github.com/gamesbyian/UR-Recomp/actions/runs/53229807160)
+support all four through legitimate entry, settled result, progression and
+cold persistence. Audio was disabled and raw logs/saves are unavailable.
+Prior paired observations are separately linked; no candidate, physical,
+complete tour or product-gate credit is inferred.
+
+## Maintaining the register
+
+Extend the existing source register's product_observations entries by unique
+ROM/course identity. Record the exact tested source, executable, fixture,
+run and retained evidence digest, scope, entry/result/progression/persistence
+steps and their observed outcomes. A reviewed complete functional journey
+requires actual entry and result plus applicable progression and persistence.
+A real partial attempt stays partial; a missing review is not a failure.
+Replace/reconcile an entry on materially different evidence, preserving
+historical references and limitations. Direct or physical observations may use
+a repo-local evidence record and digest with documented input provenance; a
+GitHub-hosted artifact or replay fixture is not compulsory. Never count repeats or comparison ROMs
+in the USA denominator.
+
+For product qualification, document relevant visual, auditory, responsiveness,
+gameplay, competitive, functional and stability/persistence evidence. Record
+known discrepancies with evidence, scoped disposition and cheapest next check.
+An independent qualification review must cover the same identified test source,
+the correct ROM edition, relevant reference evidence, all seven product
+domains and any applicable physical requirements. Critical, material,
+credible latent risk or unresolved discrepancies block affected qualification;
+immaterial findings require a reasoned bounded conclusion. Internal byte
+inequality alone is insufficient to hold acceptance. Do not create a new
+test merely to restate a known immaterial observation.
+
+Run the existing generator with
+`python3 tools/audit_original_course_event_coverage.py` after changing the
+register, and its `--check` mode to confirm reproducibility. The original
+observations, status_counts, by_rom and per-row status remain historical
+strict admissions for existing consumers. Use product_quality_metrics and
+per-row functional_status/product_status for current progress.
+The validator checks record completeness, not whether a claimed external
+review is true. Exact intended-release candidate binding and the twelve
+release gates remain separately governed by the release ledger.
+
+## Historical strict evidence
 
 > **Independent three-guest Bowl source-memory decision (October 18, 2026; 0/45):** Independently downloaded and SHA-256 rehashed the **78-member genuine 2014-USA Bowl source-movie/Snes9x/Baldosa artifact** from [run 39169304323](https://github.com/gamesbyian/UR-Recomp/actions/runs/39169304323), exact source `d8fc9099ea2827c6a919ec01bd2c49472701803c`, ZIP `c2262b40e43b4e167cbdf291623b0e34207561187e103af39eca7a46fa4b0edc`. Independently reopened all **48** actual 131,072-byte WRAM and 8192-byte SRAM files for the three executions at eight original-source-relative handoff offsets and recomputed **all 24+24 three-way unmasked comparisons**. The historical original 2014 movie and the separately booted **fresh Snes9x already differ at Bowl result +334** by **44 WRAM/71 SRAM bytes**, long before either fresh guest reaches Switcher; movie versus fresh native differs 45 WRAM/73 SRAM. At +334 fresh Snes9x versus Baldosa differs only **2 WRAM addresses (7E:00C6, 7E:00C8) and 3 SRAM offsets (0EF6, 0F31, 0F33)**. At +340 the fresh original/native difference grows to **33 WRAM bytes** and at +341 the fresh original has entered Switcher while native has not, rising to 666 WRAM differences. The actual movie still enters Switcher at result **+342**, fresh original **+341**, native **+344**. **Do not attribute the historical movie↔fresh original offset to Baldosa CPU/APU alone:** those source histories and source/snapshot bytes were not initially equal. Nor does this waive the **real fresh original/native** progression mismatch or justify a controller rephase. [Independent exact-byte 8-offset receipt](../analysis/data/qa01-independently-rehashed-bowl-movie-three-guest-memory-20261018.json). Cause still unproved; unchanged **0/45** official accepted events, **0/12** release gates.
 

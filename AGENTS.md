@@ -93,6 +93,18 @@ is never by itself a product failure or a product pass.
 Never self-certify a gate, claim a physical test that did not occur, or
 transfer acceptance to another candidate without evidence satisfying its contract.
 
+For course progress, use the [current acceptance register](docs/ORIGINAL-COURSE-EVENT-CENSUS.md)
+and its generated product_quality_metrics. Report functional completion,
+product qualification and historical strict admission separately. Update the
+existing source register only when new evidence or a justified adjudication
+changes a course row; regenerate and check the census in the same PR.
+Fidelity owns course-row reconciliation; Windows supplies matching build and
+player-journey evidence. Do not duplicate register edits or certify a release
+gate on the basis of functional completion. A missing review is unadjudicated,
+not a failed course. Close the cheapest meaningful product gap against a
+stable candidate, instead of repeating strict machine comparisons without
+an observable or credible material consequence.
+
 ## Boundaries
 
 Protect credentials, saves, user data and repository/CI integrity. No source

@@ -6684,8 +6684,8 @@ static void drive_root_smoke(unsigned frame) {
         const bool end_cold = tournament_cold && variant &&
             std::strcmp(variant, "end-event-cold") == 0;
         if (end_cancel || end_replace || end_cold) {
-            using Page = LocalTournamentPanelPage;
             using namespace ur::product;
+            using Page = LocalTournamentPanelPage;
             static std::string incumbent;
             const auto expect = [&](Page page) {
                 if (!g_tournament_panel_open || !g_tournament_modal_frozen ||

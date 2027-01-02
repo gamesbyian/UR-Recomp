@@ -72,7 +72,8 @@ LocalTournamentCoordinatorResult create_local_tournament_coordinator(
     const std::vector<std::string>& ordinary_race_course_pool,
     bool replace_existing_tournament,
     std::size_t legs,
-    std::string_view completed_incumbent) {
+    std::string_view completed_incumbent,
+    std::string_view ended_incumbent) {
     if (!valid_paths(paths)) {
         return error(Status::InvalidRequest, "missing host-owned storage roots");
     }
@@ -102,11 +103,16 @@ LocalTournamentCoordinatorResult create_local_tournament_coordinator(
         }
         expected_active = *prior.session;
     }
-    if (!completed_incumbent.empty() &&
+    if (!completed_incumbent.empty() && !ended_incumbent.empty()) {
+        return error(Status::InvalidRequest, "ambiguous replacement intent");
+    }
+    const auto pinned_incumbent = completed_incumbent.empty()
+        ? ended_incumbent : completed_incumbent;
+    if (!pinned_incumbent.empty() &&
         (!replace_existing_tournament || !expected_active ||
-         expected_active->instance_id != completed_incumbent)) {
+         expected_active->instance_id != pinned_incumbent)) {
         return error(Status::InvalidRequest,
-                     "completed incumbent changed; reopen tournament");
+                     "incumbent changed; reopen tournament");
     }
     // A CAS on active.urtournament serializes pointer updates, but does not
     // protect a live guest race. If the incumbent owns a live fixture, a

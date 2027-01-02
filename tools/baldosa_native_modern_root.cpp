@@ -920,6 +920,8 @@ ur::product::BaldosaNativeTournamentHost g_tournament_host;
 bool g_tournament_selected = false;
 bool g_vs_selected = false;
 bool g_tournament_panel_open = false;
+bool g_tournament_end_confirming = false;
+bool g_tournament_replace_unfinished = false;
 bool g_tournament_keyboard_confirm = false;
 long long g_tournament_p1_source = -1;
 ur::product::LocalTournamentPanelState g_tournament_panel;
@@ -931,6 +933,8 @@ std::string g_tournament_notice;
 std::size_t g_tournament_history_cursor = 0;
 void reset_tournament_panel() {
     g_tournament_panel_open = false;
+    g_tournament_end_confirming = false;
+    g_tournament_replace_unfinished = false;
     g_tournament_selected = false;
     g_vs_selected = false;
     g_tournament_panel = {};
@@ -1604,6 +1608,8 @@ bool refresh_tournament_catalog() {
 }
 void tournament_overview() {
     using namespace ur::product;
+    g_tournament_end_confirming = false;
+    g_tournament_replace_unfinished = false;
     g_tournament_panel = {};
     g_tournament_panel.page = LocalTournamentPanelPage::Standings;
     if (!g_tournament_session) return;
@@ -1713,6 +1719,30 @@ void tournament_navigate(ur::product::LocalTournamentPanelNav nav) {
         return;
     }
     const auto previous = g_tournament_panel.page;
+    // End Event is a two-edge opt-in, just as in the existing Modern host.
+    // Neither confirming nor entering Setup changes durable event state.
+    if (nav == Nav::Confirm && previous == Page::Standings &&
+        g_tournament_session && !g_tournament_panel.completed_event) {
+        if (!g_tournament_end_confirming) {
+            g_tournament_end_confirming = true;
+            g_tournament_notice = "A AGAIN: END THIS EVENT";
+            return;
+        }
+        g_tournament_end_confirming = false;
+        if (!tournament_setup()) {
+            g_tournament_notice = "EVENT SETUP UNAVAILABLE";
+            return;
+        }
+        g_tournament_replace_unfinished = true;
+        g_tournament_notice = "START REPLACES THE EVENT";
+        return;
+    }
+    g_tournament_end_confirming = false;
+    if (nav == Nav::Back && previous == Page::Setup && g_tournament_session) {
+        tournament_overview();
+        g_tournament_notice.clear();
+        return;
+    }
     if (previous == Page::History && !g_tournament_history.empty() &&
         (nav == Nav::Up || nav == Nav::Down)) {
         const auto n = g_tournament_history.size();
@@ -1750,6 +1780,12 @@ void tournament_navigate(ur::product::LocalTournamentPanelNav nav) {
         return;
     }
     if (request.kind == Request::Create) {
+        if (g_tournament_session &&
+            !local_tournament_coordinator_complete(*g_tournament_session) &&
+            !g_tournament_replace_unfinished) {
+            g_tournament_notice = "EVENT IN PROGRESS";
+            return;
+        }
         if (!refresh_tournament_catalog()) {
             g_tournament_notice = "RACER CATALOG CHANGED";
             return;
@@ -1760,9 +1796,12 @@ void tournament_navigate(ur::product::LocalTournamentPanelNav nav) {
             ? g_tournament_session->definition.instance_id : std::string{};
         const auto created = create_local_tournament_coordinator(
             g_tournament_paths, *token, request.roster, g_tournament_catalog,
-            request.courses, !incumbent.empty(), request.legs, incumbent);
+            request.courses, !incumbent.empty(), request.legs,
+            g_tournament_replace_unfinished ? std::string_view{} : std::string_view(incumbent),
+            g_tournament_replace_unfinished ? std::string_view(incumbent) : std::string_view{});
         if (!created.usable()) {
-            g_tournament_notice = "EVENT NOT CREATED";
+            g_tournament_notice = created.status == Status::Busy
+                ? "FIXTURE BUSY - RETRY" : "EVENT NOT CREATED";
             return;
         }
         g_tournament_session = *created.session;
@@ -3641,7 +3680,8 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
                 else add("START " + std::to_string(local_tournament_setup_race_count(state)) + " RACES", i == state.cursor);
             }
             tournament_detail = std::to_string(local_tournament_setup_selected_count(state)) + " RACERS SELECTED";
-            tournament_help = "A SELECT   L/R CHANGE";
+            tournament_help = g_tournament_replace_unfinished
+                ? "START REPLACES THE EVENT" : "A SELECT   L/R CHANGE";
         } else if (state.page == Page::History) {
             view.tournament_page = "HISTORY";
             const auto first = g_tournament_history_cursor >= 6 ? g_tournament_history_cursor - 5 : 0;
@@ -3657,7 +3697,7 @@ extern "C" int ur_baldosa_modern_root_draw_frame(
                     add(local_tournament_standing_row(standing, g_tournament_catalog));
                 tournament_detail = local_tournament_result_notice(results, g_tournament_catalog);
                 tournament_help = state.completed_event
-                    ? "A NEW EVENT  L/R PAGE" : "L/R PAGE  B BACK";
+                    ? "A NEW EVENT  L/R PAGE" : "A END EVENT  L/R PAGE";
             } else {
                 view.tournament_page = "FIXTURES";
                 const auto first = state.fixture_cursor >= 6 ? state.fixture_cursor - 5 : 0;

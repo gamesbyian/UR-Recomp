@@ -71,7 +71,10 @@ LocalTournamentCoordinatorResult create_local_tournament_coordinator(
     std::size_t legs = 1,
     // Native successor setup pins the exact completed incumbent. Existing
     // explicit replacement callers may omit this stricter precondition.
-    std::string_view completed_incumbent = {});
+    std::string_view completed_incumbent = {},
+    // Explicit End Event pins the exact observed instance without requiring
+    // completion. The incumbent lease still excludes a running fixture.
+    std::string_view ended_incumbent = {});
 
 // Restore only the current durable session and fixture-indexed validated
 // receipts. An interrupted previous process's pending race is never resumed;

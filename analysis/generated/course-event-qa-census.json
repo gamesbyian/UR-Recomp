@@ -475,7 +475,7 @@
         "quality": {
           "visual": {
             "status": "not_assessed",
-            "note": "Scoped development evidence does not yet establish this product requirement for the intended release."
+            "note": "Separate Linux development paired replay (source 9a08272d749b31dbc4465b637c8679f9fb807b6e, native ELF SHA256 a3904d09ee11c61ae027c4fde8750cf1b8ff1070213b704bc92d60e65d813330) independently verified 60/60 matching unmasked RGB pairs over the sampled black interval and result fade, including MIKE 1:08.81. Not transferred to this Windows PE; physical presentation, blackout onset, full-course and later animation remain unassessed."
           },
           "auditory": {
             "status": "not_assessed",
@@ -503,7 +503,8 @@
           }
         },
         "reference_evidence": [
-          "https://github.com/gamesbyian/UR-Recomp/actions/runs/52112769399"
+          "https://github.com/gamesbyian/UR-Recomp/actions/runs/52112769399",
+          "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8306434740"
         ],
         "discrepancies": [
           {
@@ -515,10 +516,10 @@
           },
           {
             "domain": "visual",
-            "disposition": "unresolved",
-            "note": "Earlier paired run had one-frame early terminal onset and transient track/menu difference at relative +4664, with identical settled result and ranks. Continuous transition presentation not adjudicated; outcome equivalence does not decide visual significance.",
-            "evidence_ref": "https://github.com/gamesbyian/UR-Recomp/actions/runs/52112769399",
-            "next_check": "Review existing transition presentation evidence first; only if absent, compare a bounded matched visible finish-to-result window on the intended candidate."
+            "disposition": "immaterial",
+            "note": "Prior one-frame early terminal onset and transient track/menu difference at +4664 recur on the new paired Linux replay. All 53 same-race-relative frames +4650..4702 are entirely black in both; all seven result-relative onset..+6 pairs equal, with reveal at +2 in each guest. Independently verified all 120 contact-sheet image hashes and 3,440,640 compared pixel positions. The transient internal state is not visible in this sampled route; only a one-guest-frame earlier reveal. Immaterial for sampled guest image content only; not physical display, consumed-input timing, blackout onset, later fade or intended Windows candidate.",
+            "evidence_ref": "https://github.com/gamesbyian/UR-Recomp/issues/978#issuecomment-8306434740",
+            "next_check": "Use existing evidence for other visual scopes; assess physical presentation and responsiveness on the intended candidate. Do not repeat the same sampled transition merely for strict timing equality."
           }
         ],
         "next_check": "Review observable behavior on a stable intended candidate using existing relevant evidence; close remaining visual/audio/input/competitive and applicable persistence gaps.",

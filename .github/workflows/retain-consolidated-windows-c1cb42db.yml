@@ -1,0 +1,95 @@
+name: Retain exact consolidated Career/Practice ROM-free Windows package c1cb42db
+
+# One-shot preservation of existing public ROM-free package and binding only.
+# No rebuild, new release, fixture/save export, or acceptance credit.
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/retain-consolidated-windows-c1cb42db.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: retain-consolidated-c1cb42db-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  retain:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Download and verify exact existing package and binding wrappers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STORE: ${{ runner.temp }}/retained-c1cb42db
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$STORE"
+          while read -r id sha; do
+            curl --fail --location --silent --show-error --retry 2 \
+              --connect-timeout 20 --max-time 120 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" \
+              --output "$STORE/$id.zip"
+            printf '%s  %s\n' "$sha" "$STORE/$id.zip" | sha256sum -c -
+          done <<'ORIGINALS'
+          18431840344 d4aead859ef6c2a9f282c5368b75ff6045853d1237f27b20fd025b7e8d6b441e
+          18431640685 0a53d4450b785656134e6f060ecb0561efa3e165b5ae765c5bae12c31f77d88c
+          ORIGINALS
+      - name: Check inner package and executable identity without extraction
+        env:
+          STORE: ${{ runner.temp }}/retained-c1cb42db
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, io, json, os, pathlib, zipfile
+          root = pathlib.Path(os.environ["STORE"])
+          digest = lambda b: hashlib.sha256(b).hexdigest()
+          expected_zip = "01af06fa6b159146764dd7963ec373799a9141579ea5f6449a426b52abf80eac"
+          expected_exe = "be5d295d0d72097a38c9aec412a6d8876139aea10a4f68455983ce13a3001675"
+          source = "c1cb42db091a3c2a78178715b65573bbdba50da3"
+          def verify(z):
+              names = z.namelist()
+              if len(names) != len(set(names)) or z.testzip() is not None:
+                  raise ValueError("Duplicate member or bad CRC")
+              for name in names:
+                  p = pathlib.PurePosixPath(name)
+                  if p.is_absolute() or ".." in p.parts or chr(92) in name:
+                      raise ValueError("Unsafe path")
+                  if name.lower().endswith((".sfc", ".smc", ".swc", ".rom", ".srm", ".sav")):
+                      raise ValueError("Unexpected ROM/save")
+              return names
+          with zipfile.ZipFile(root / "18431840344.zip") as z:
+              names = verify(z)
+              inner_name = "UR-Recomp-Baldosa-Windows-x64-ROMLESS.zip"
+              if inner_name not in names or len(names) != 2:
+                  raise ValueError("Unexpected package wrapper inventory")
+              inner = z.read(inner_name)
+              if digest(inner) != expected_zip:
+                  raise ValueError("Package SHA mismatch")
+              with zipfile.ZipFile(io.BytesIO(inner)) as p:
+                  names = verify(p)
+                  exe, = [n for n in names if n.endswith("/UniracersSNESRecomp.exe") or n == "UniracersSNESRecomp.exe"]
+                  if digest(p.read(exe)) != expected_exe:
+                      raise ValueError("Executable SHA mismatch")
+          with zipfile.ZipFile(root / "18431640685.zip") as z:
+              if verify(z) != ["candidate-binding.json"]:
+                  raise ValueError("Unexpected binding inventory")
+              j = json.loads(z.read("candidate-binding.json"))
+              if (j.get("source_revision") != source or j.get("zip_sha256") != expected_zip
+                  or j.get("journey_and_packaged_executable_sha256") != expected_exe):
+                  raise ValueError("Binding mismatch")
+          print("Exact producer package, PE and binding verified; no rebuild or acceptance.")
+          PY
+      - name: Preserve unchanged original ZIP wrappers within existing repository
+        uses: actions/upload-artifact@v4
+        with:
+          name: retained-consolidated-windows-c1cb42db
+          path: ${{ runner.temp }}/retained-c1cb42db/*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90

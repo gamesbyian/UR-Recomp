@@ -54,6 +54,19 @@ std::size_t g_tournament_history_cursor = 0;
 std::string g_tournament_notice;
 struct Session { LocalTournamentState results; };
 std::optional<Session> g_tournament_session;
+bool g_tournament_end_confirming = false;
+bool g_tournament_replace_unfinished = false;
+bool tournament_setup() {
+    g_tournament_panel = make_local_tournament_setup(
+        {{"alpha", {"Alpha", 0}}, {"bravo", {"Bravo", 1}}}, "alpha", "bravo");
+    return true;
+}
+void tournament_overview() {
+    g_tournament_panel = {};
+    g_tournament_panel.page = Page::Standings;
+    g_tournament_end_confirming = false;
+    g_tournament_replace_unfinished = false;
+}
 bool scan_incomplete = true;
 void tournament_refresh_history() {
     g_tournament_history_cursor = 0;
@@ -125,6 +138,29 @@ int main() {
     navigate(Nav::Confirm);
     assert(g_tournament_panel.selected[8]);
     assert(g_tournament_notice.empty());
+    // Real shipping navigation: two distinct confirms, intervening input
+    // resets confirmation, Back withdraws the replacement before START.
+    g_tournament_session.emplace();
+    tournament_overview();
+    navigate(Nav::Confirm);
+    assert(g_tournament_end_confirming);
+    assert(g_tournament_notice == "A AGAIN: END THIS EVENT");
+    assert(!g_tournament_replace_unfinished);
+    navigate(Nav::Right);
+    assert(!g_tournament_end_confirming);
+    navigate(Nav::Left);
+    navigate(Nav::Confirm);
+    assert(g_tournament_panel.page == Page::Standings);
+    navigate(Nav::Confirm);
+    assert(g_tournament_panel.page == Page::Setup);
+    assert(g_tournament_replace_unfinished);
+    assert(g_tournament_notice == "START REPLACES THE EVENT");
+    navigate(Nav::Back);
+    assert(g_tournament_panel.page == Page::Standings);
+    assert(!g_tournament_end_confirming && !g_tournament_replace_unfinished);
+    assert(g_tournament_session.has_value());
+    navigate(Nav::Confirm);
+    assert(g_tournament_end_confirming && !g_tournament_replace_unfinished);
 }
 '''
         compilers = [c for c in ("g++", "clang++") if shutil.which(c)]

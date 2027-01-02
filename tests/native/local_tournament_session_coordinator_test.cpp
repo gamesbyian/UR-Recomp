@@ -689,6 +689,48 @@ int main(int argc, char** argv) {
         {"course:01", "course:04"}, true, 1, other_instance);
     check(premature_successor.status == Status::InvalidRequest,
           "unfinished active event cannot be replaced via completed-event UI");
+    // Explicit End Event is a distinct, identity-pinned replacement path.
+    // A stale UI cannot replace the incumbent, even with explicit intent.
+    const std::string ended_successor(32, 'e');
+    const auto stale_end = create_local_tournament_coordinator(
+        paths, ended_successor, {"alpha", "beta"}, catalog,
+        {"course:01"}, true, 1, {}, instance);
+    check(stale_end.status == Status::InvalidRequest,
+          "stale End Event cannot replace a different active event");
+    // Exercise the explicit end path in a disposable independent store,
+    // leaving the main History and corruption scenarios unchanged.
+    const auto end_root = tour / "end-event-witness";
+    const LocalTournamentCoordinatorPaths end_paths{
+        end_root.u8string(), paths.multiplayer_runs_directory};
+    auto end_incumbent = create_local_tournament_coordinator(
+        end_paths, other_instance, {"alpha", "beta"}, catalog, {"course:01"});
+    check(end_incumbent.usable(), "create unfinished End Event incumbent");
+    if (end_incumbent.usable()) {
+        auto& live = *end_incumbent.session;
+        const std::string attempt(32, 'd');
+        check(arm_local_tournament_fixture(live, 0, attempt, "alpha", "beta") ==
+              Status::Armed, "arm incumbent before replacement");
+        const auto busy_end = create_local_tournament_coordinator(
+            end_paths, ended_successor, {"alpha", "beta"}, catalog,
+            {"course:01"}, true, 1, {}, other_instance);
+        check(busy_end.status == Status::Busy,
+              "End Event cannot supersede a live fixture owner");
+        check(cancel_local_tournament_capture(live, attempt) == Status::Cancelled,
+              "ordinary cancellation retires exact launch");
+        const auto ended = create_local_tournament_coordinator(
+            end_paths, ended_successor, {"alpha", "beta"}, catalog,
+            {"course:01"}, true, 1, {}, other_instance);
+        check(ended.usable(), "explicit End Event replaces exact unfinished instance");
+        const auto cold = restore_local_tournament_coordinator(end_paths, catalog);
+        check(cold.usable() && cold.session->definition.instance_id == ended_successor &&
+              !cold.session->results.results[0], "cold reopen selects unplayed successor");
+        const auto old_plan = end_root / other_instance / "session.urtournament";
+        check(fs::exists(old_plan), "ended archive remains");
+        const auto history = load_completed_local_tournament_history(end_paths);
+        check(history.scanned && history.completed.empty() &&
+              history.incomplete_instances == 2, "neither unfinished event enters History");
+    }
+    fs::remove_all(end_root);
     const auto after_replacement =
         load_completed_local_tournament_history(paths);
     check(after_replacement.scanned && !after_replacement.truncated &&

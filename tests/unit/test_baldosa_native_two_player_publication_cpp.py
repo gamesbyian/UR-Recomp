@@ -117,7 +117,17 @@ class BaldosaNativeTwoPlayerPublicationTests(unittest.TestCase):
         self.assertIn("if (!restore_tournament_panel(failure_reason))", panel)
         self.assertIn("stock_route_abort(failure_reason);", panel)
         self.assertNotIn("append_multiplayer_match_pair(", panel)
-        self.assertIn("request.courses, !incumbent.empty(), request.legs, incumbent", panel)
+        # Both replacement paths must pin the observed incumbent. Only
+        # explicit End Event may bypass the completed-event precondition.
+        self.assertIn("request.courses, !incumbent.empty(), request.legs,", panel)
+        self.assertIn(
+            "g_tournament_replace_unfinished ? std::string_view{} : std::string_view(incumbent),",
+            panel)
+        self.assertIn(
+            "g_tournament_replace_unfinished ? std::string_view(incumbent) : std::string_view{}",
+            panel)
+        self.assertIn("!local_tournament_coordinator_complete(*g_tournament_session) &&", panel)
+        self.assertIn("!g_tournament_replace_unfinished)", panel)
         self.assertIn("local_tournament_coordinator_complete(*g_tournament_session)", panel)
         self.assertIn("Request::NewEvent", panel)
         self.assertLess(panel.index("Request::NewEvent"), panel.index("Request::Create"))

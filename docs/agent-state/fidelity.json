@@ -10,14 +10,14 @@
     "guardrails": "Do not infer gate credit from script success. Prefer runtime repairs and real gameplay. Never duplicate a succeeded experiment without a new falsifiable question."
   },
   "owner": "fidelity",
-  "revision": 566,
+  "revision": 567,
   "status": "running",
-  "updated_utc": "2027-01-02T02:00:32Z",
+  "updated_utc": "2027-01-02T03:01:14Z",
   "last_confirmed": {
-    "kind": "tournament_history_unicode_entry_integrated",
-    "source_sha": "6e770e5c9b87bac5f8422e9fda4447589e6a2435",
-    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3628#issuecomment-8296323378",
-    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev565; Windows rev653 owns exact consolidated career progression consumer53229807160, no duplicate dispatch. PR3628 exact head a789287bd93655ec7ad0ad093be0fda8e6812bb8 six applicable automatic workflows successful. Windows coordinator164831329142 compiled and passed full UTF-8 lifecycle including unrelated Chinese/emoji directory assertions and process lease/retirement; Linux contracts164831328744 passed 31 tests; tooling164831329270 7771 cases,174 skipped,7597 passed,zero failures. Linux native boot smoke164831329134, Windows native build and enabled journeys/storage164831329228, and hygiene passed. Main base unchanged before expected-head squash6e770e5c9b87bac5f8422e9fda4447589e6a2435; both changed blobs match head, merge and main. PR evidence comment8296323378. Source-identified locale conversion risk mitigated, no pre-fix packaged crash or forced legacy-code-page reproduction; new assertion is compiled coordinator coverage, not packaged unrelated-directory player journey. Dedicated native career continuation skipped in automatic CI. No redundant build dispatch, nominee change or formal credit. Next distinct material discriminator: packaged End Event/rearm persistence if prior evidence not sufficient, or genuine fifth Monster qualification when viable winning input exists; coordinate Windows progression and preserve QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+    "kind": "native_tournament_end_event_implementation_opened",
+    "source_sha": "a72f8205bf5b9738499caa1f756b7fa78696d120",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3630",
+    "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed fidelity rev566, Windows rev654 independently audited career progression and owns #3629 retention. Main6e770e5c9b87bac5f8422e9fda4447589e6a2435. Reconciled #983 and legacy Modern panel contract: legacy implements two-confirm End Event, but native root has only completed-event succession and no action on unfinished Standings (source-confirmed missing functionality; no packaged reproduction). PR3630 exact heada72f8205bf5b9738499caa1f756b7fa78696d120 restores two ordinary confirm edges, intervening-input reset, Setup Back withdrawal and replacement-only-on-START. Coordinator takes separately pinned explicit ended incumbent, preserves completed-only successor check, existing live lease and active CAS; Busy shows retry. Added shipping navigation extracted regression and native coordinator exact stale refusal, live owner Busy, cancellation, explicit unfinished replacement, cold successor and incomplete History exclusion. Five-file compare verified, exact automatic runs not yet listed. No test execution, merge, new build dispatch, nominee or formal credit. Previous-process orphan pending remains inert; packaged cancellation/rearm and cross-file cuts remain unverified. Next verify exact-head CI, repair at cause, compare intervening main and integrate proportionately; then target actual packaged End Event/rearm. Preserve fifth genuine Monster qualification and QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   },
   "completed_run_ids": [
     45293798231,
@@ -783,12 +783,7 @@
     53213198955,
     53213198952
   ],
-  "next": {
-    "work_id": "tournament_history_unicode_entry",
-    "action": "Inspect exact-head PR3628 applicable automatic checks, confirm compiled native history scan and relevant regressions, repair failures or integrate proportionately.",
-    "first_move": "Read live checkpoints/current main policy; inspect exact-head coordinator Windows, POSIX and native workflow results. Coordinate distinct exact-cohort earned progression/PCM scope with Windows, no redundant dispatch.",
-    "pass_condition": "Verified integrated history path correction with bounded evidence; no claimed pre-fix packaged crash or formal credit. Preserve other unresolved holds."
-  },
+  "next": "Resolve PR3630 applicable exact-head checks and integrate after proportionate verification. Then exercise distinct packaged End Event/rearm and cold persistence, coordinate Windows lane; preserve genuine fifth Monster and auditory holds.",
   "fallback": {
     "trigger": "Two substantive attempts without actionable causal progress, preserve negative evidence and pivot.",
     "action": "Audit source-consumer differences from retained complete AV witness or prepare an exact-candidate Windows route without re-running Linux."
@@ -4991,5 +4986,21 @@
     "failures": 0,
     "comment": "https://github.com/gamesbyian/UR-Recomp/pull/3628#issuecomment-8296323378",
     "result": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35, execution guide and live fidelity rev565; Windows rev653 owns exact consolidated career progression consumer53229807160, no duplicate dispatch. PR3628 exact head a789287bd93655ec7ad0ad093be0fda8e6812bb8 six applicable automatic workflows successful. Windows coordinator164831329142 compiled and passed full UTF-8 lifecycle including unrelated Chinese/emoji directory assertions and process lease/retirement; Linux contracts164831328744 passed 31 tests; tooling164831329270 7771 cases,174 skipped,7597 passed,zero failures. Linux native boot smoke164831329134, Windows native build and enabled journeys/storage164831329228, and hygiene passed. Main base unchanged before expected-head squash6e770e5c9b87bac5f8422e9fda4447589e6a2435; both changed blobs match head, merge and main. PR evidence comment8296323378. Source-identified locale conversion risk mitigated, no pre-fix packaged crash or forced legacy-code-page reproduction; new assertion is compiled coordinator coverage, not packaged unrelated-directory player journey. Dedicated native career continuation skipped in automatic CI. No redundant build dispatch, nominee change or formal credit. Next distinct material discriminator: packaged End Event/rearm persistence if prior evidence not sufficient, or genuine fifth Monster qualification when viable winning input exists; coordinate Windows progression and preserve QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
+  },
+  "pending_native_tournament_end_event": {
+    "status": "pr_open_automatic_checks_not_yet_listed",
+    "pr": 3630,
+    "branch": "fidelity/native-end-event-20270102",
+    "base_sha": "6e770e5c9b87bac5f8422e9fda4447589e6a2435",
+    "head_sha": "a72f8205bf5b9738499caa1f756b7fa78696d120",
+    "url": "https://github.com/gamesbyian/UR-Recomp/pull/3630",
+    "blobs": {
+      "native/product/local_tournament_session_coordinator.cpp": "046c806b95182056cddbb199fcb2983869d3fbf6",
+      "native/product/local_tournament_session_coordinator.hpp": "a579d8d686741b84200f5c19a9623a22347e9641",
+      "tests/native/local_tournament_session_coordinator_test.cpp": "4b265a79c6f6bbfdf029fe5177b1a1e63343ce78",
+      "tests/unit/test_local_tournament_panel_cpp.py": "c550a3a8e8562ddf7e8c4fe0cf963c50b17a4835",
+      "tools/baldosa_native_modern_root.cpp": "c0892398f3a2a42a24beeeeea4b368552ceed1f9"
+    },
+    "scope": "Read current main AGENTS blob305e90da7e17e4fa8f98fc18a692b8309faa2c35 and execution guide; resumed fidelity rev566, Windows rev654 independently audited career progression and owns #3629 retention. Main6e770e5c9b87bac5f8422e9fda4447589e6a2435. Reconciled #983 and legacy Modern panel contract: legacy implements two-confirm End Event, but native root has only completed-event succession and no action on unfinished Standings (source-confirmed missing functionality; no packaged reproduction). PR3630 exact heada72f8205bf5b9738499caa1f756b7fa78696d120 restores two ordinary confirm edges, intervening-input reset, Setup Back withdrawal and replacement-only-on-START. Coordinator takes separately pinned explicit ended incumbent, preserves completed-only successor check, existing live lease and active CAS; Busy shows retry. Added shipping navigation extracted regression and native coordinator exact stale refusal, live owner Busy, cancellation, explicit unfinished replacement, cold successor and incomplete History exclusion. Five-file compare verified, exact automatic runs not yet listed. No test execution, merge, new build dispatch, nominee or formal credit. Previous-process orphan pending remains inert; packaged cancellation/rearm and cross-file cuts remain unverified. Next verify exact-head CI, repair at cause, compare intervening main and integrate proportionately; then target actual packaged End Event/rearm. Preserve fifth genuine Monster qualification and QA08/Zoo auditory holds. Development model: OpenAI GPT-6.2 (exact snapshot unavailable)."
   }
 }

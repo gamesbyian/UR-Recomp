@@ -300,7 +300,9 @@ LocalTournamentCompletedHistory load_completed_local_tournament_history(
             if (entry_error) ++history.unavailable_instances;
             continue;
         }
-        const auto instance_id = it->path().filename().string();
+        // An unrelated Unicode directory must be ignored, not converted
+        // through the Windows active code page before token validation.
+        const auto instance_id = it->path().filename().u8string();
         if (!local_tournament_valid_instance_token(instance_id)) continue;
         if (archive_paths.size() >= kMaxArchives) {
             history.truncated = true;
@@ -311,7 +313,7 @@ LocalTournamentCompletedHistory load_completed_local_tournament_history(
     if (ec) return history; // do not publish a partial, successful scan
     std::sort(archive_paths.begin(), archive_paths.end());
     for (const auto& instance_root : archive_paths) {
-        const std::string instance = instance_root.filename().string();
+        const std::string instance = instance_root.filename().u8string();
         // Historical completed events remain readable after profiles are
         // deleted/renamed. All credited fixtures still require exact stored
         // receipts and catalog-independent, authoritative saved 2P pairs.

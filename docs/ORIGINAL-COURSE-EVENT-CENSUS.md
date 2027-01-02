@@ -31,7 +31,9 @@ steps and their observed outcomes. A reviewed complete functional journey
 requires actual entry and result plus applicable progression and persistence.
 A real partial attempt stays partial; a missing review is not a failure.
 Replace/reconcile an entry on materially different evidence, preserving
-historical references and limitations. Never count repeats or comparison ROMs
+historical references and limitations. Direct or physical observations may use
+a repo-local evidence record and digest with documented input provenance; a
+GitHub-hosted artifact or replay fixture is not compulsory. Never count repeats or comparison ROMs
 in the USA denominator.
 
 For product qualification, document relevant visual, auditory, responsiveness,

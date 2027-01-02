@@ -109,6 +109,19 @@ class OriginalCourseCensusTests(unittest.TestCase):
             audit.build_census(self.catalog, dict(self.evidence,
                 product_observations=[row, row]))
 
+    def test_direct_observation_does_not_require_hosted_fixture_or_artifact(self):
+        row = self.synthetic_product_observation()
+        for key in ("fixture_sha256", "artifact_id", "artifact_sha256"):
+            del row[key]
+        row.update(input_provenance="synthetic physical-observer control",
+                   evidence_ref="analysis/data/human-observer-receipt.json",
+                   evidence_sha256="e" * 64,
+                   native_run="analysis/data/human-observer-receipt.json")
+        self.assertEqual(audit.product_admission(row), ("complete", "pending"))
+        del row["evidence_sha256"]
+        with self.assertRaises(ValueError):
+            audit.product_admission(row)
+
     def test_qualification_requires_all_domains_and_resolved_discrepancies(self):
         from copy import deepcopy
         # Synthetic schema control only, never persisted as runtime evidence.

@@ -169,12 +169,22 @@ def product_admission(row: dict) -> tuple[str, str]:
     admission. A materiality conclusion is scoped to its evidence.
     """
     if not all(canonical_hex_digest(row.get(k), n) for k, n in (
-        ("source_sha", 40), ("exe_sha256", 64), ("fixture_sha256", 64),
-        ("artifact_sha256", 64),
+        ("source_sha", 40), ("exe_sha256", 64),
     )):
-        raise ValueError("product observation lacks exact build/evidence identity")
+        raise ValueError("product observation lacks exact build identity")
+    if "fixture_sha256" in row:
+        if not canonical_hex_digest(row["fixture_sha256"], 64):
+            raise ValueError("invalid fixture identity")
+    elif not nonempty(row.get("input_provenance")):
+        raise ValueError("product observation lacks input provenance")
+    if "artifact_id" in row or "artifact_sha256" in row:
+        if (type(row.get("artifact_id")) is not int or row["artifact_id"] <= 0
+                or not canonical_hex_digest(row.get("artifact_sha256"), 64)):
+            raise ValueError("invalid retained artifact identity")
+    elif (not canonical_evidence_ref(row.get("evidence_ref"))
+          or not canonical_hex_digest(row.get("evidence_sha256"), 64)):
+        raise ValueError("product observation lacks retained evidence identity")
     if (not product_evidence_ref(row.get("native_run"))
-            or type(row.get("artifact_id")) is not int or row["artifact_id"] <= 0
             or not all(nonempty(row.get(k)) for k in ("scope", "evidence_section", "next_check"))):
         raise ValueError("product observation lacks evidence scope")
     steps = row.get("functional")

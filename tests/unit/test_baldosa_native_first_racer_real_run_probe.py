@@ -309,6 +309,139 @@ class FirstRacerPlayedRecordAcceptance(unittest.TestCase):
         with self.assertRaises(ValueError):
             chain.verify_switcher_records(before, played, before)
 
+    def test_monster_motion_diagnostic_is_bounded_and_scalar_only(self):
+        script = chain.monster_attempt_script()
+        self.assertIn("until 009F == BC 1200\n", script)
+        words = [line.split()[1:] for line in script.splitlines()
+                 if line.startswith("holdword ")]
+        # Repeat the first complete circuit at an estimated flying-lap phase.
+        circuit = ([["080", "60"]] * 4 +
+                         [["040", "60"]] * 2 + [["080", "60"]] * 2 +
+                         [["080", "20"], ["040", "40"], ["040", "60"],
+                          ["040", "20"], ["080", "40"], ["080", "60"]] +
+                         [["080", "40"], ["040", "20"]] +
+                         [["040", "60"]] * 6 +
+                         [["040", "20"], ["080", "40"],
+                          ["080", "40"], ["040", "20"]] +
+                         [["040", "60"]] * 3 +
+                         [["040", "30"], ["080", "30"]] +
+                         [["080", "60"]] * 3)
+        lap2_circuit = circuit[:22] + [["040", "60"], ["040", "40"]] + circuit[22:]
+        self.assertEqual(words, [["080", "180"]] + circuit +
+                         [["080", "70"]] + lap2_circuit +
+                         [["080", "70"]] + circuit +
+                         [["080", "300"]] * 2 + [["080", "200"], ["080", "40"]])
+        self.assertIn("dump monster-lap2-lower-07\nholdword 040 60\n"
+                      "dump monster-lap2-west-extension-01\nholdword 040 40\n"
+                      "dump monster-lap2-west-extension-02\nholdword 040 20\n", script)
+        self.assertEqual(sum(int(frames) for _, frames in words), 6300)
+        self.assertIn("dump monster-drive-04\nholdword 040 60\n"
+                      "dump monster-drive-05\nholdword 040 60\n"
+                      "dump monster-drive-06\nholdword 080 60\n", script)
+        self.assertIn("dump monster-drive-08\nholdword 080 20\n"
+                      "holdword 040 40\ndump monster-drive-09\n"
+                      "holdword 040 60\ndump monster-drive-10\n"
+                      "holdword 040 20\nholdword 080 40\n"
+                      "dump monster-drive-11\n", script)
+        self.assertIn("dump monster-drive-12\nholdword 080 40\n"
+                      "holdword 040 20\ndump monster-lower-01\n", script)
+        self.assertIn("dump monster-lower-07\nholdword 040 20\n"
+                      "holdword 080 40\ndump monster-lower-08\n"
+                      "holdword 080 40\nholdword 040 20\n"
+                      "dump monster-lower-09\n", script)
+        self.assertIn("dump monster-lower-12\nholdword 040 30\n"
+                      "holdword 080 30\ndump monster-lower-13\n", script)
+        labels = [line.split()[1] for line in script.splitlines()
+                  if line.startswith("dump ")]
+        self.assertEqual(len(labels), len(set(labels)))
+        for lap in (2, 3):
+            self.assertIn(f"monster-lap{lap}-start", labels)
+            self.assertIn(f"monster-lap{lap}-lower-16", labels)
+        self.assertTrue(script.endswith("quit\n"))
+        with tempfile.TemporaryDirectory() as tmp:
+            dumps = Path(tmp)
+            raw = bytearray(0x20000)
+            raw[0x00CE] = 4
+            raw[0x0313] = 1
+            raw[0x0411:0x0413] = (1234).to_bytes(2, "little")
+            raw[0x0EF1:0x0EF3] = (3).to_bytes(2, "little")
+            raw[0x04B7:0x04B9] = (-123).to_bytes(2, "little", signed=True)
+            (dumps / "monster-active.wram.bin").write_bytes(raw)
+            (dumps / "unrelated.wram.bin").write_bytes(b"not a sample")
+            report = chain.monster_motion_summary(dumps)
+            self.assertFalse(report["raw_dumps_retained"])
+            self.assertEqual(set(report["samples"]), {"monster-active"})
+            row = report["samples"]["monster-active"]
+            self.assertEqual(row["track_id"], 4)
+            self.assertEqual(row["p1_world_xy"], [1234, 0])
+            self.assertEqual(row["p1_laps_remaining"], 3)
+            self.assertEqual(row["p1_velocity_xy"], [-123, 0])
+
+    def test_monster_geometry_is_bounded_authenticated_and_aggregate_only(self):
+        raw = bytearray(0x20000)
+        # Synthetic 8192 x 8192 world, every coarse sector selects record 0.
+        raw[0x1000d:0x1000f] = bytes((32, 32))
+        raw[0x1800f:0x1802f] = bytes((2, 0)) * 16
+        raw[0xc001] = 7
+        identity = dict(stream_index=5, full_payload_verified=True, fine_record_count=1)
+        result = chain.monster_local_contact_summary(bytes(raw), [0, 0], identity)
+        self.assertEqual(result, dict(cell_count=9, selector_present_count=9,
+                                     center_behavior_code=7,
+                                     selector_present_west=0, selector_present_east=6,
+                                     selector_present_north=0, selector_present_south=6))
+        self.assertEqual(chain.monster_local_contact_summary(
+            bytes(raw), [7776, 880], identity)["cell_count"], 25)
+        for invalid in (dict(identity, stream_index=4),
+                        dict(identity, full_payload_verified=False)):
+            with self.assertRaises(ValueError):
+                chain.monster_local_contact_summary(bytes(raw), [0, 0], invalid)
+        with self.assertRaises(ValueError):
+            chain.monster_local_contact_summary(bytes(raw), [8192, 0], identity)
+
+    def test_monster_requires_real_result_bronze_and_cold_retirement(self):
+        before = dict(profile="mike", rider=0, medal=0, flags=[1,1,1,1,0],
+                      continuation="0:0:0:11110", generation=10, raw_typed_match=True,
+                      other_medals_sha256="m", other_flags_sha256="f",
+                      other_ranks_sha256="r", rank_checksum_valid=True,
+                      medal_checksum_valid=True,
+                      monster_ranks=[[60000,0],[60000,0],[60000,0]])
+        played = dict(before, medal=1, flags=[0]*5, continuation="", generation=12,
+                      monster_ranks=[[2500,0],[60000,0],[60000,0]])
+        cold = dict(played, live_tour_saves=[], live_circuit_saves=[],
+                    live_tour_completions=[])
+        log = ("UR_BALDOSA_NATIVE_TOUR play_actions_opened=1\n"
+               "UR_BALDOSA_NATIVE_TOUR route_requested=resume rider=0 row=0\n"
+               "UR_BALDOSA_NATIVE_TOUR route_settled=resume menu=f6 rider=0 row=0\n"
+               "script f=1200 dump monster-active\n"
+               "UR_BALDOSA_LIVE_TOUR_COMPLETION status=committed rider=0 tour=0 host_frame=7100\n"
+               "script f=7200 dump monster-result\n"
+               "UR_BALDOSA_LIVE_CIRCUIT_SAVE status=committed\n"
+               "script f=7900 dump monster-post-result\n"
+               "script f=7901 quit\n")
+        chain.verify_monster_completion(log, before, played, cold)
+        for bad in (log.replace("monster-active", "wrong-track"),
+                    log.replace("LIVE_CIRCUIT_SAVE", "NOT_CIRCUIT_SAVE"),
+                    log.replace("LIVE_TOUR_COMPLETION", "NOT_TOUR_COMPLETION"),
+                    log.replace("status=committed rider=0", "status=refused rider=0"),
+                    log.replace("committed rider=0 tour=0", "committed rider=1 tour=0"),
+                    log.replace("route_settled=resume", "route_settled=restart"),
+                    log + "UR_BALDOSA_LIVE_TOUR_COMPLETION status=committed rider=0 tour=0 host_frame=7902\n"):
+            with self.assertRaises(ValueError):
+                chain.verify_monster_completion(bad, before, played, cold)
+        for bad in (dict(played, medal=0), dict(played, flags=[1]*5),
+                    dict(played, continuation=before["continuation"]),
+                    dict(played, other_medals_sha256="changed"),
+                    dict(played, medal_checksum_valid=False),
+                    dict(played, monster_ranks=before["monster_ranks"])):
+            with self.assertRaises(ValueError):
+                chain.verify_monster_completion(log, before, bad, cold)
+        with self.assertRaises(ValueError):
+            chain.verify_monster_completion(log, before, played,
+                                            dict(cold, continuation=before["continuation"]))
+        with self.assertRaises(ValueError):
+            chain.verify_monster_completion(log, before, played,
+                                            dict(cold, live_tour_completions=["unexpected"]))
+
     def test_records_tree_includes_sidecars_and_refuses_redirected_owners(self):
         with tempfile.TemporaryDirectory() as temp:
             user = Path(temp)
